@@ -16,7 +16,12 @@ import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import * as Clipboard from 'expo-clipboard'
 
-import { sendEmailCode, changeLoginPasswordAPI, resetLoginPasswordAPI } from '@/api/auth'
+import {
+    sendEmailCode,
+    checkEmailCode,
+    changeLoginPasswordAPI,
+    resetLoginPasswordAPI,
+} from '@/api/auth'
 import { setLoginOrRegister } from '@/store/slices/userslices'
 import { md5Password } from '@/utils/crypto'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -210,6 +215,7 @@ const VerificationCode = () => {
         control,
         clearErrors,
         getValues,
+        setError,
         setValue,
         trigger,
         watch,
@@ -438,6 +444,27 @@ const VerificationCode = () => {
             const allData = { ...formData, ...normalizedValues }
 
             if (step === 1) {
+                if (type === 'forget') {
+                    const res = await checkEmailCode({
+                        email: allData.email,
+                        email_code: allData.code,
+                        code_type: 'change_password',
+                    })
+
+                    if (!(res?.extra?.code === 0 && res?.data?.valid)) {
+                        const errorMessage = res?.extra?.msg || t_local.login_code_check
+                        setError('code', {
+                            type: 'manual',
+                            message: errorMessage,
+                        })
+                        toast.show({
+                            message: errorMessage,
+                            type: 'error',
+                        })
+                        return
+                    }
+                }
+
                 setFormData(allData)
                 setStep(2)
                 return
@@ -611,6 +638,7 @@ const VerificationCode = () => {
                                 className="text-[14px] text-[--color-text]"
                                 style={styles.suggestionText}
                                 fontFamily="regular"
+                                useFontForAllLanguages
                             >
                                 {item}
                             </AppText>
@@ -660,20 +688,22 @@ const VerificationCode = () => {
                                             handleSendCode()
                                         }}
                                     >
-                                        <AlignAndroidText
-                                            className={`text-[12px] ${
+                                        <AppText
+                                            className={`text-[12px] font-medium ${
                                                 countdown > 0
                                                     ? 'text-[--color-text-subtle]'
                                                     : 'text-[#000]'
                                             }`}
                                             style={styles.sendCodeText}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {countdown > 0
                                                 ? `${t_local.login_code_time}${countdown}S`
                                                 : !firstMAC
                                                   ? t_local.login_send_code
                                                   : t_local.login_resend_code}
-                                        </AlignAndroidText>
+                                        </AppText>
                                     </Pressable>
                                 )
                             }
@@ -995,12 +1025,14 @@ const VerificationCode = () => {
                                         handleSendCode()
                                     }}
                                 >
-                                    <AlignAndroidText
-                                        className={`text-[12px] ${
+                                    <AppText
+                                        className={`text-[12px] font-medium ${
                                             countdown > 0
                                                 ? 'text-[--color-text-subtle]'
                                                 : 'text-[#000]'
                                         }`}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
                                         style={styles.sendCodeText}
                                     >
                                         {countdown > 0
@@ -1008,7 +1040,7 @@ const VerificationCode = () => {
                                             : !firstMAC
                                               ? t_local.login_send_code
                                               : t_local.login_resend_code}
-                                    </AlignAndroidText>
+                                    </AppText>
                                 </Pressable>
                             )
                         }
@@ -1116,7 +1148,7 @@ const VerificationCode = () => {
                             <View className="w-full" style={styles.formSection}>
                                 {bannerText ? (
                                     <View
-                                        className="flex-row items-center gap-1 border border-[--color-border-line] bg-[--color-border-header]"
+                                        className="flex-row gap-3 items-center border border-[--color-border-line] bg-[--color-border-header]"
                                         style={styles.infoCard}
                                     >
                                         <Icon

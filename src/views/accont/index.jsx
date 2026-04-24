@@ -35,6 +35,7 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 import { TopTabsBar } from '@/components/Toptabs'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
+import { assetSnapshot } from '@/api/accont'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { proportStyles } from '@/styles/proportStyles'
@@ -76,13 +77,20 @@ const MarginBalanceCard = ({}) => {
     // 页面聚焦时重新拉取划转信息
     useEffect(() => {
         if (!isFocused) return
-        getTransferInfo()
+        // getTransferInfo()
+        //     .then((res) => {
+        //         console.log('res.data>>>>>>>>>>>>', res.data)
+        //         setTransferInfo(res.data)
+        //     })
+        //     .catch((err) => {
+        //         console.log('获取划转信息失败', err)
+        //     })
+        assetSnapshot()
             .then((res) => {
-                console.log('res.data>>>>>>>>>>>>', res.data)
                 setTransferInfo(res.data)
             })
             .catch((err) => {
-                console.log('获取划转信息失败', err)
+                console.log('获取资产信息失败', err)
             })
     }, [isFocused])
 
@@ -121,9 +129,9 @@ const MarginBalanceCard = ({}) => {
                     >
                         {showBalance
                             ? '***'
-                            : '$' + Number.isFinite(Number(transferInfo?.fundAcctBal))
-                              ? truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
-                              : '--'}
+                            : Number.isFinite(Number(transferInfo?.fundAcctBal))
+                              ? '$' + truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
+                              : '0'}
                     </AppText>
                 </View>
                 {/* 交易账户余额 */}
@@ -149,9 +157,9 @@ const MarginBalanceCard = ({}) => {
                     >
                         {showBalance
                             ? '***'
-                            : '$' + Number.isFinite(Number(transferInfo?.tradeAcctBal))
-                              ? truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
-                              : '--'}
+                            : Number.isFinite(Number(transferInfo?.tradeAcctBal))
+                              ? '$' + truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
+                              : '0'}
                     </AppText>
                 </View>
             </View>
@@ -368,21 +376,25 @@ export default function AccountPage({ route, navigation }) {
                         {/* 充值 */}
                         <Pressable
                             onPress={() => {
-                                if (!userType) return
+                                // if (!userType) return
                                 // userType 1=老用户（走旧充值流程）2=xcard用户（需判断是否绑卡）
-                                if (userType === 1) {
+                                if (userType === 1 || isUserRechageRef.current) {
                                     navigation.navigate('SelectAssetScreen', { type: 'receive' })
                                     return
                                 }
-                                if (isUserRechageRef.current === null) return
-                                if (isUserRechageRef.current) {
-                                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                                } else {
-                                    // 未绑卡，弹出绑卡引导
-                                    setBindcardcontent('xcard_bind_card_before_recharge')
-                                    setBindCardPresentKey((k) => k + 1)
-                                    setBindCardPopVisible(true)
-                                }
+
+                                setBindcardcontent('xcard_bind_card_before_recharge')
+                                setBindCardPresentKey((k) => k + 1)
+                                setBindCardPopVisible(true)
+                                // if (isUserRechageRef.current === null) return
+                                // if (isUserRechageRef.current) {
+                                //     navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                                // } else {
+                                //     // 未绑卡，弹出绑卡引导
+                                //     setBindcardcontent('xcard_bind_card_before_recharge')
+                                //     setBindCardPresentKey((k) => k + 1)
+                                //     setBindCardPopVisible(true)
+                                // }
                             }}
                             className="flex-col items-center"
                             style={proportStyles.gap4}

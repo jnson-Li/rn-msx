@@ -5,7 +5,7 @@ import { getStockhomeAssets } from '@/api/us-trade'
 import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { StyleSheet, View, Pressable } from 'react-native'
+import { InteractionManager, StyleSheet, View, Pressable, Platform } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
@@ -24,7 +24,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
-
+import { xcardRechargeRate } from '@/api/xcard.js'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
 const styles = StyleSheet.create({
     guestImage: {
@@ -63,10 +63,18 @@ const styles = StyleSheet.create({
     },
     eyeIcon: {
         marginLeft: proportionalScale(4),
+        width: proportionalScale(20),
+        height: proportionalScale(32),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     balanceValue: {
         fontSize: proportionalFontScale(32),
         lineHeight: proportionalFontScale(38),
+    },
+    balanceValue2: {
+        // fontSize: proportionalFontScale(14),
+        // lineHeight: proportionalFontScale(20),
     },
     balanceRow: {
         gap: proportionalScale(8),
@@ -102,6 +110,9 @@ const HomeHead = ({ navigation }) => {
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
+    const xcardHasBindCardRef = useRef(null)
+    const guestAnimationRef = useRef(null)
+    const [guestAnimationLayoutReady, setGuestAnimationLayoutReady] = useState(false)
 
     const [currentAmount, setCurrentAmount] = useState({
         daily_change_percent: 0,
@@ -110,10 +121,15 @@ const HomeHead = ({ navigation }) => {
     })
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
-
     useEffect(() => {
         isMountedRef.current = true
-
+        xcardRechargeRate()
+            .then((res) => {
+                xcardHasBindCardRef.current = res?.data?.hasBindCard
+            })
+            .catch(() => {
+                xcardHasBindCardRef.current = null
+            })
         return () => {
             isMountedRef.current = false
         }
@@ -168,7 +184,7 @@ const HomeHead = ({ navigation }) => {
     }, [setCurrentAmount])
 
     const handleDeposit = useCallback(() => {
-        if (userType?.userType === 1) {
+        if (userType?.userType === 1 || xcardHasBindCardRef.current) {
             navigation.navigate('SelectAssetScreen', { type: 'receive' })
             return
         }
@@ -177,14 +193,50 @@ const HomeHead = ({ navigation }) => {
         setBindCardPresentKey((k) => k + 1)
         setBindCardPopVisible(true)
     }, [navigation, userType?.userType])
+
+    const playGuestAnimation = useCallback(() => {
+        if (isLoggedIn) return
+
+        guestAnimationRef.current?.reset?.()
+        guestAnimationRef.current?.play?.()
+    }, [isLoggedIn])
+
+    useEffect(() => {
+        if (isLoggedIn || !isFocused || !guestAnimationLayoutReady) {
+            guestAnimationRef.current?.pause?.()
+            return
+        }
+
+        let cancelled = false
+        const task = InteractionManager.runAfterInteractions(() => {
+            requestAnimationFrame(() => {
+                if (cancelled) return
+                playGuestAnimation()
+            })
+        })
+
+        return () => {
+            cancelled = true
+            task.cancel?.()
+            guestAnimationRef.current?.pause?.()
+        }
+    }, [guestAnimationLayoutReady, isFocused, isLoggedIn, playGuestAnimation, theme])
+
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
                 <VStack className="items-center justify-center w-full ">
                     <LottieView
+                        ref={guestAnimationRef}
                         source={theme === 'light' ? homeLogin_ligth : homeLogin}
                         style={styles.guestImage}
                         resizeMode="contain"
+                        onLayout={() => {
+                            setGuestAnimationLayoutReady(true)
+                            requestAnimationFrame(() => {
+                                playGuestAnimation()
+                            })
+                        }}
                         autoPlay
                         loop
                     />
@@ -252,7 +304,13 @@ const HomeHead = ({ navigation }) => {
                             {t('stonks_stock_account_balance')}
                         </AlignAndroidText>
                         <Pressable
-                            onPress={() => {
+                            hitSlop={8}
+                            pressRetentionOffset={12}
+                            onStartShouldSetResponder={() => true}
+                            onMoveShouldSetResponder={() => true}
+                            onResponderTerminationRequest={() => false}
+                            onPress={(event) => {
+                                event.stopPropagation?.()
                                 dispatch(setShowBalance(!showBalance))
                             }}
                             style={styles.eyeIcon}
@@ -287,9 +345,20 @@ const HomeHead = ({ navigation }) => {
                                 style={styles.todayProfitRow}
                                 // onPress={() => setVisible(true)}
                             >
-                                <DottedUnderlineText dotColor={jsTheme[theme].colorText}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={{
+                                        paddingBottom:
+                                            i18n.language === 'zh'
+                                                ? Platform.OS === 'ios'
+                                                    ? 2
+                                                    : 4
+                                                : 0,
+                                    }}
+                                    useFontForAllLanguages
+                                >
                                     {t('stonks_assets_today_earnings')}
-                                </DottedUnderlineText>
+                                </AppText>
                                 <AppText
                                     className={`ml-2 ${
                                         showBalance
@@ -303,7 +372,7 @@ const HomeHead = ({ navigation }) => {
                                     useFontForAllLanguages
                                 >
                                     {showBalance
-                                        ? '******'
+                                        ? '****'
                                         : (Number(currentAmount?.daily_change_amount) || 0) < 0
                                           ? '-$' +
                                             Math.abs(
@@ -328,7 +397,7 @@ const HomeHead = ({ navigation }) => {
                                     useFontForAllLanguages
                                 >
                                     {showBalance
-                                        ? '******'
+                                        ? '**'
                                         : ` (${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
                                 </AppText>
                             </Pressable>

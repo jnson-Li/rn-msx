@@ -1,4 +1,4 @@
-import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,7 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import { useNavigation, useIsFocused } from '@react-navigation/native'
+import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
 import { formatNumber, truncateDecimals } from '@/utils/utils.js'
@@ -29,8 +29,15 @@ import OverviewTab from './components/OverviewTab'
 import { useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
+import Animated, {
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from 'react-native-reanimated'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
+
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
@@ -49,17 +56,27 @@ const styles = StyleSheet.create({
     tabScrollContainer: {
         marginBottom: proportionalVerticalScale(16),
     },
+    tabViewport: {
+        width: '100%',
+        overflow: 'hidden',
+    },
+    tabContent: {
+        alignSelf: 'flex-start',
+    },
     tabRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: proportionalScale(24),
         paddingHorizontal: proportionalScale(16),
+        alignSelf: 'flex-start',
     },
     tabItem: {
         position: 'relative',
         paddingTop: proportionalVerticalScale(12),
         paddingBottom: proportionalVerticalScale(12),
         alignItems: 'center',
+    },
+    tabItemSpacing: {
+        marginRight: proportionalScale(24),
     },
     tabText: {
         fontSize: proportionalFontScale(16),
@@ -160,23 +177,90 @@ const TAB_LIST = [
     { key: CHART_TABS.FINANCE, labelKey: 'stonks_chart_tab_finance' },
     { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
+const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+const isKlineMessageForSymbol = (message, symbol) => {
+    const targetSymbol = normalizeSymbol(symbol)
+    const messageSymbol = String(message?.symbol || '')
+
+    if (!targetSymbol || !messageSymbol) return false
+
+    return (
+        messageSymbol.includes(`_${targetSymbol}_`) ||
+        normalizeSymbol(messageSymbol) === targetSymbol ||
+        messageSymbol.includes(targetSymbol)
+    )
+}
 
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
     const { i18n, t } = useTranslation()
-    const [currentUS, setCurrentUS] = useState({})
+    const [currentUS, setCurrentUS] = useState(() =>
+        detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
+    )
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const [searchListModel, setSearchListModel] = useState(false)
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [tickerData, setTickerData] = useState({})
     const [detailLoading, setDetailLoading] = useState(true)
+    const [tabLayouts, setTabLayouts] = useState({})
+    const [tabViewportWidth, setTabViewportWidth] = useState(0)
+    const [tabContentWidth, setTabContentWidth] = useState(0)
     const tickerRef = useRef({})
+    const tabTranslateX = useSharedValue(0)
+    const hasTabPositionInitializedRef = useRef(false)
     const dispatch = useDispatch()
+
+    const animateActiveTabIntoView = useCallback(
+        (tabKey, animated = true) => {
+            const layout = tabLayouts[tabKey]
+            if (!layout || !tabViewportWidth || !tabContentWidth) return
+
+            const centerOffset = layout.x + layout.width / 2 - tabViewportWidth / 2
+            const maxOffset = Math.max(tabContentWidth - tabViewportWidth, 0)
+            const nextOffset = -Math.min(Math.max(centerOffset, 0), maxOffset)
+
+            if (!animated) {
+                tabTranslateX.value = nextOffset
+                return
+            }
+
+            tabTranslateX.value = withTiming(nextOffset, {
+                duration: 320,
+                easing: Easing.bezier(0.22, 1, 0.36, 1),
+            })
+        },
+        [tabContentWidth, tabLayouts, tabTranslateX, tabViewportWidth],
+    )
+
+    const animatedTabContentStyle = useAnimatedStyle(() => ({
+        transform: [{ translateX: tabTranslateX.value }],
+    }))
+
+    useEffect(() => {
+        if (!tabLayouts[activeTab] || !tabViewportWidth || !tabContentWidth) return
+
+        if (hasTabPositionInitializedRef.current) return
+
+        requestAnimationFrame(() => {
+            animateActiveTabIntoView(activeTab, false)
+            hasTabPositionInitializedRef.current = true
+        })
+    }, [activeTab, tabLayouts, tabViewportWidth, tabContentWidth, animateActiveTabIntoView])
+
+    useEffect(() => {
+        if (!hasTabPositionInitializedRef.current) return
+        if (!tabLayouts[activeTab] || !tabViewportWidth || !tabContentWidth) return
+
+        requestAnimationFrame(() => {
+            animateActiveTabIntoView(activeTab, true)
+        })
+    }, [activeTab, animateActiveTabIntoView])
 
     useEffect(() => {
         const onKline = (message) => {
-            if (!message) return
+            if (!message || !isKlineMessageForSymbol(message, currentUS?.symbol)) return
+
             const next = { ...tickerRef.current }
             if (message.close !== undefined) next.close = message.close
             if (message.high !== undefined) next.high = message.high
@@ -184,22 +268,32 @@ const Stonks100ChartDetails = ({ route }) => {
             if (message.volume !== undefined) next.volume = message.volume
             if (message.change_prec !== undefined) next.change_prec = message.change_prec
             if (message.change !== undefined) next.change = message.change
+
+            const hasChanged =
+                next.close !== tickerRef.current.close ||
+                next.high !== tickerRef.current.high ||
+                next.low !== tickerRef.current.low ||
+                next.volume !== tickerRef.current.volume ||
+                next.change_prec !== tickerRef.current.change_prec ||
+                next.change !== tickerRef.current.change
+
+            if (!hasChanged) return
+
             tickerRef.current = next
             setTickerData(next)
         }
         emitter.on('kline', onKline)
         return () => emitter.off('kline', onKline)
-    }, [])
+    }, [currentUS?.symbol])
 
     useEffect(() => {
         tickerRef.current = {}
         setTickerData({})
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.close ?? currentUS?.price
+    const displayPrice = tickerData.close
     const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
-
     const searchListModelOpen = useCallback(() => {
         setSearchListModel(true)
     }, [])
@@ -238,13 +332,16 @@ const Stonks100ChartDetails = ({ route }) => {
                 let baseData = {}
                 let symbol = detailInfo?.symbol
 
-                if (detailInfo && typeof detailInfo === 'object' && Object.keys(detailInfo).length > 1) {
+                if (
+                    detailInfo &&
+                    typeof detailInfo === 'object' &&
+                    Object.keys(detailInfo).length > 1
+                ) {
                     baseData = detailInfo
                     if (!cancelled) {
                         setCurrentUS(detailInfo)
                     }
                 }
-
                 if (!symbol) {
                     const listRes = await queryUsStocksList({
                         page: 1,
@@ -418,6 +515,20 @@ const Stonks100ChartDetails = ({ route }) => {
                             textStyle={styles.authButtonText}
                             textClassName=""
                             onPress={() => {
+                                if (!currentUS?.symbol) return
+                                const navState = navigation.getState?.()
+                                const routes = navState?.routes || []
+                                for (let i = routes.length - 2; i >= 0; i--) {
+                                    const r = routes[i]
+                                    if (
+                                        r?.name === 'Stonks100DetailsV2' &&
+                                        (r?.params?.symbol === currentUS.symbol ||
+                                            r?.params?.detailInfo?.symbol === currentUS.symbol)
+                                    ) {
+                                        navigation.dispatch(StackActions.pop(routes.length - 1 - i))
+                                        return
+                                    }
+                                }
                                 navigation.navigate('Stonks100DetailsV2', currentUS)
                             }}
                             type="green"
@@ -445,7 +556,7 @@ const Stonks100ChartDetails = ({ route }) => {
             <View style={styles.tabPanel}>
                 <View
                     style={styles.emptyStateWrap}
-                    className="flex-col items-center justify-center"
+                    className="flex-col justify-center items-center"
                 >
                     <NoDataIcon size={108} fill={''} />
                     <AppText
@@ -471,34 +582,57 @@ const Stonks100ChartDetails = ({ route }) => {
                 style={styles.tabScrollContainer}
                 className="border-b border-[--color-border-line]"
             >
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.tabRow}
+                <View
+                    style={styles.tabViewport}
+                    onLayout={(event) => {
+                        setTabViewportWidth(event.nativeEvent.layout.width)
+                    }}
                 >
-                    {TAB_LIST.map((tab) => (
-                        <Pressable
-                            key={tab.key}
-                            onPress={() => setActiveTab(tab.key)}
-                            style={styles.tabItem}
+                    <Animated.View style={[styles.tabContent, animatedTabContentStyle]}>
+                        <View
+                            style={styles.tabRow}
+                            onLayout={(event) => {
+                                setTabContentWidth(event.nativeEvent.layout.width)
+                            }}
                         >
-                            <AppText
-                                className={
-                                    activeTab === tab.key
-                                        ? 'text-[--color-text]'
-                                        : 'text-[--color-text-subtle]'
-                                }
-                                style={styles.tabText}
-                                fontFamily="medium"
-                            >
-                                {t(tab.labelKey)}
-                            </AppText>
-                            {activeTab === tab.key ? (
-                                <View style={styles.tabActiveDash} className="bg-[--color-text]" />
-                            ) : null}
-                        </Pressable>
-                    ))}
-                </ScrollView>
+                            {TAB_LIST.map((tab, index) => (
+                                <Pressable
+                                    key={tab.key}
+                                    onPress={() => setActiveTab(tab.key)}
+                                    onLayout={(event) => {
+                                        const { x, width } = event.nativeEvent.layout
+                                        setTabLayouts((prev) => ({
+                                            ...prev,
+                                            [tab.key]: { x, width },
+                                        }))
+                                    }}
+                                    style={[
+                                        styles.tabItem,
+                                        index < TAB_LIST.length - 1 && styles.tabItemSpacing,
+                                    ]}
+                                >
+                                    <AppText
+                                        className={
+                                            activeTab === tab.key
+                                                ? 'text-[--color-text]'
+                                                : 'text-[--color-text-subtle]'
+                                        }
+                                        style={styles.tabText}
+                                        fontFamily="medium"
+                                    >
+                                        {t(tab.labelKey)}
+                                    </AppText>
+                                    {activeTab === tab.key ? (
+                                        <View
+                                            style={styles.tabActiveDash}
+                                            className="bg-[--color-text]"
+                                        />
+                                    ) : null}
+                                </Pressable>
+                            ))}
+                        </View>
+                    </Animated.View>
+                </View>
             </View>
             {renderActiveTabPanel()}
 
@@ -516,7 +650,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="justify-between items-center w-full">
                             <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -531,6 +665,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             navigation={navigation}
                             close={searchListModelClose}
                             detailsRouteName="Stonks100ChartDetailsV2"
+                            useReplace
                         />
                     </View>
                 </ActionsheetContent>

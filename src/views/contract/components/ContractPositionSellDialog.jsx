@@ -95,6 +95,7 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                             // offset: -80,
                         })
                     }
+                    showdata.resetSliderAndInput?.()
                 } else {
                     console.log('合约交易失败', res)
                     toast.show({
@@ -105,11 +106,14 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         // offset: -80,
                     })
                 }
-                if (contract.contractOrderType === 'limit') {
-                    showdata.limitOrderChange && showdata.limitOrderChange() // 刷新当前委托列表
-                } else {
-                    showdata.posListChange && showdata.posListChange() // 刷新当前持仓
-                }
+                // if (contract.contractOrderType === 'limit') {
+                //     showdata.limitOrderChange && showdata.limitOrderChange() // 刷新当前委托列表
+                //     showdata.posListChange && showdata.posListChange() // 刷新当前持仓
+                // } else {
+                //     showdata.posListChange && showdata.posListChange() // 刷新当前持仓
+                // }
+                showdata.limitOrderChange && showdata.limitOrderChange() // 刷新当前委托列表
+                showdata.posListChange && showdata.posListChange()
             })
             .catch((error) => {
                 console.log('合约交易失败', error, params)
@@ -122,16 +126,15 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     // offset: -80,
                 })
             })
-        showdata.setScroolValue && showdata.setScroolValue(0) // 重置滑块
         bottomSheetRef.current?.close()
     }
 
     useImperativeHandle(ref, () => ({
-        open: (mode, totalAmount, setScroolValue, limitOrderChange, posListChange) => {
+        open: (mode, totalAmount, resetSliderAndInput, limitOrderChange, posListChange) => {
             setShowdata({
                 mode,
                 totalAmount,
-                setScroolValue,
+                resetSliderAndInput,
                 limitOrderChange,
                 posListChange,
             })
@@ -144,7 +147,11 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
         <BottomCard ref={bottomSheetRef}>
             <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
                 <View className="flex-row items-center justify-between">
-                    <AppText fontFamily="medium" className="text-[--color-text] font-[600]" style={proportStyles.fs16}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-[600]"
+                        style={proportStyles.fs16}
+                    >
                         {contract.contractOrderType === 'limit'
                             ? t('stonks_limit_order_sell')
                             : t('stonks_market_order_sell')}
@@ -163,14 +170,16 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                             proportStyles.br4,
                         ]}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[#fff] text-center font-[600]"
                             style={proportStyles.fs12}
                         >
                             {t('stonks_open_short')}
                         </AppText>
                     </View>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text] font-[500]"
                         style={[proportStyles.fs14, proportStyles.lh20]}
                     >
@@ -181,7 +190,8 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                         className="bg-[--color-bg-perpetual-t16]"
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-perpetual] text-center font-[400]"
                             style={proportStyles.fs12}
                         >
@@ -193,7 +203,8 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                         className={`bg-[--color-bg-orange-t12]`}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize12}
                             className={`text-[--color-text-down] font-[500]`}
                         >
@@ -215,13 +226,15 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 </View>
                 <View className="flex-col" style={proportStyles.gap8}>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {t('commonall_enterfield_title_price')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
@@ -232,7 +245,8 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
@@ -240,7 +254,8 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                                 ? t('commonall_enterfield_text_amount_ccy')
                                 : t('commonall_enterfield_text_quantity')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages
@@ -254,13 +269,15 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                         </AppText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
                             {t('stonks_margin')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                             useFontForAllLanguages

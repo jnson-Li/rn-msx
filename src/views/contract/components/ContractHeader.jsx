@@ -18,6 +18,7 @@ import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPre
 import AppText from '@/components/AppText'
 import KLineIcon from '@/assets/icon/share/KLineIcon'
 import FundIcon from '@/assets/icon/share/FundIcon'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const ContractHeader = ({
     onPressOpen,
@@ -25,6 +26,8 @@ const ContractHeader = ({
     realTimeData: externalRealTimeData = null, // 外部传入的实时数据
     useInternalData = true,
     marklist = [],
+    contractInfo = null,
+    onFavoriteChange,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
@@ -32,7 +35,7 @@ const ContractHeader = ({
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const favoriteClickAtRef = useRef(0)
 
-    const currentContract = useSelector((state) => state.contract.currentContract)
+    const currentContract = contractInfo
     const [realtimeVersion, setRealtimeVersion] = useState(0)
     const { t } = useTranslation()
     const toast = useToast()
@@ -41,7 +44,8 @@ const ContractHeader = ({
 
     const RealTimeDataRef = useRef(null)
     const lastHeaderCloseRef = useRef(null)
-
+    const backgroundColor = theme === 'light' ? '#d9d9d9' : '#555555'
+    const highlightColor = theme === 'light' ? '#ffffff' : '#666666'
     useEffect(() => {
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
@@ -61,7 +65,7 @@ const ContractHeader = ({
         return () => {
             unsubscribe && unsubscribe()
         }
-    }, [])
+    }, [currentContract?.symbol])
 
     useEffect(() => {
         // 切币种时先清空旧tick，避免短时间展示上一币种价格
@@ -100,6 +104,7 @@ const ContractHeader = ({
 
                 const newFavorite = isCollection ? 0 : 1
                 dispatch(setCurrentContract((prev) => ({ ...prev, is_favorite: newFavorite })))
+                onFavoriteChange?.(newFavorite)
                 setIsCollection(!isCollection)
             } catch (error) {
                 console.error('Toggle favorite error:', error)
@@ -108,7 +113,7 @@ const ContractHeader = ({
                 })
             }
         })
-    }, [requireLogin, currentContract, isCollection, toast, t, dispatch])
+    }, [requireLogin, currentContract, isCollection, toast, t, dispatch, onFavoriteChange])
 
     useEffect(() => {
         setIsCollection(currentContract?.is_favorite === 1)
@@ -136,62 +141,45 @@ const ContractHeader = ({
     }, [currentChange, currentChangePercent])
 
     // 没获取到 当前的实时价格时应该也加载骨架屏
-    if (!currentContract?.symbol) {
+    if (!currentContract?.symbol || !currentContract?.type) {
         return (
             <View className="">
                 <HStack
                     className="items-center justify-between"
                     style={[proportStyles.pt16, proportStyles.pb16]}
                 >
-                    <SkeletonLoading background="#adadad" highlight="#ffffff">
+                    <SkeletonLoading background={backgroundColor} highlight={highlightColor}>
                         <View style={proportStyles.gap8}>
                             <View className="flex-row items-center justify-between w-full">
                                 <View className="flex-row items-center" style={proportStyles.gap4}>
-                                    <View
-                                        className="bg-[#adadad]"
-                                        style={[
-                                            { width: 60 },
-                                            proportStyles.h24,
-                                            proportStyles.br4,
-                                        ]}
-                                    />
-                                    <View
-                                        className="bg-[#adadad]"
-                                        style={[
-                                            proportStyles.w32,
-                                            proportStyles.h18,
-                                            proportStyles.br4,
-                                        ]}
-                                    />
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh16}
-                                    />
+                                    <View className="bg-[#adadad]" style={styles.skeletonSymbol} />
+                                    <View className="bg-[#adadad]" style={styles.skeletonTag} />
+                                    <View className="bg-[#adadad]" style={styles.skeletonArrow} />
                                 </View>
                                 <View className="flex-row items-center" style={proportStyles.gap16}>
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh22}
-                                    />
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh22}
-                                    />
-                                    <View
-                                        className="rounded-full bg-[#adadad]"
-                                        style={proportStyles.wh22}
-                                    />
+                                    {isLoggedIn ? (
+                                        <View
+                                            className="rounded-full bg-[#adadad]"
+                                            style={styles.skeletonFavoriteIcon}
+                                        />
+                                    ) : null}
+                                    {isShow ? (
+                                        <>
+                                            <View
+                                                className="rounded-full bg-[#adadad]"
+                                                style={styles.skeletonToolIcon}
+                                            />
+                                            <View
+                                                className="rounded-full bg-[#adadad]"
+                                                style={styles.skeletonToolIcon}
+                                            />
+                                        </>
+                                    ) : null}
                                 </View>
                             </View>
                             <View className="flex-row items-center" style={proportStyles.gap4}>
-                                <View
-                                    className="bg-[#adadad]"
-                                    style={[{ width: 80 }, proportStyles.h16, proportStyles.br4]}
-                                />
-                                <View
-                                    className="bg-[#adadad]"
-                                    style={[{ width: 100 }, proportStyles.h14, proportStyles.br4]}
-                                />
+                                <View className="bg-[#adadad]" style={styles.skeletonPrice} />
+                                <View className="bg-[#adadad]" style={styles.skeletonChange} />
                             </View>
                         </View>
                     </SkeletonLoading>
@@ -246,10 +234,7 @@ const ContractHeader = ({
                             </Pressable>
                             <View className="flex-row items-center" style={proportStyles.gap16}>
                                 {isLoggedIn && (
-                                    <Pressable
-                                        hitSlop={styles.favoriteHitSlop}
-                                        onPress={handleToggleFavorite}
-                                    >
+                                    <Pressable hitSlop={8} onPress={handleToggleFavorite}>
                                         <FavoriteIcon isCheck={isCollection} />
                                     </Pressable>
                                 )}
@@ -266,9 +251,10 @@ const ContractHeader = ({
                                         <Pressable
                                             onPress={() => {
                                                 // 跳转详情页时显式带上 symbol/type，避免详情页订阅时缺少必要字段（useTradingData 依赖 currentContract.type）。
-                                                navigation.navigate('ContractDetails', {
+                                                navigation.replace('ContractDetails', {
                                                     symbol: currentContract?.symbol,
                                                     type: currentContract?.type,
+                                                    contractInfo: currentContract,
                                                 })
                                             }}
                                         >
@@ -313,5 +299,38 @@ const styles = {
         bottom: proportStyles.h40.height,
         left: proportStyles.w40.width,
         right: proportStyles.w40.width,
+    },
+    skeletonSymbol: {
+        width: proportionalScale(88),
+        height: proportionalVerticalScale(24),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonTag: {
+        width: proportionalScale(54),
+        height: proportionalVerticalScale(20),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonArrow: {
+        width: proportionalScale(16),
+        height: proportionalVerticalScale(16),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonFavoriteIcon: {
+        width: proportionalScale(20),
+        height: proportionalVerticalScale(20),
+    },
+    skeletonToolIcon: {
+        width: proportionalScale(20),
+        height: proportionalVerticalScale(20),
+    },
+    skeletonPrice: {
+        width: proportionalScale(92),
+        height: proportionalVerticalScale(16),
+        borderRadius: proportStyles.br4.borderRadius,
+    },
+    skeletonChange: {
+        width: proportionalScale(128),
+        height: proportionalVerticalScale(14),
+        borderRadius: proportStyles.br4.borderRadius,
     },
 }

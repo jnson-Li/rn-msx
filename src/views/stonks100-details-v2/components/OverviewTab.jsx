@@ -6,7 +6,7 @@ import { formatNumber } from '@/utils/utils.js'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, StackActions } from '@react-navigation/native'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -252,7 +252,23 @@ const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
                 style={styles.tradeButton}
                 textStyle={styles.tradeButtonText}
                 textClassName=""
-                onPress={() => navigation.navigate('Stonks100DetailsV2', currentUS)}
+                onPress={() => {
+                    if (!currentUS?.symbol) return
+                    const navState = navigation.getState?.()
+                    const routes = navState?.routes || []
+                    for (let i = routes.length - 2; i >= 0; i--) {
+                        const r = routes[i]
+                        if (
+                            r?.name === 'Stonks100DetailsV2' &&
+                            (r?.params?.symbol === currentUS.symbol ||
+                                r?.params?.detailInfo?.symbol === currentUS.symbol)
+                        ) {
+                            navigation.dispatch(StackActions.pop(routes.length - 1 - i))
+                            return
+                        }
+                    }
+                    navigation.navigate('Stonks100DetailsV2', currentUS)
+                }}
                 type="green"
             >
                 {t('commonall_enterfield_btn_trade')}
@@ -323,12 +339,13 @@ const styles = StyleSheet.create({
     },
     tradeButton: {
         height: pv(44),
-        marginHorizontal: ps(16),
+        marginHorizontal: pv(16),
         marginVertical: pv(16),
         borderRadius: pv(22),
     },
     tradeButtonText: {
-        fontSize: pf(14),
+        fontSize: pf(16),
+        fontWeight: '500',
     },
 })
 

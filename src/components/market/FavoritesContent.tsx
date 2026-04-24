@@ -30,6 +30,8 @@ interface Props {
     contentContainerStyle?: any
     onPressMore?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
+    showCategoryTabs?: boolean
+    shouldDisableItemPress?: () => boolean
 }
 
 const styles = StyleSheet.create({
@@ -77,6 +79,8 @@ export default function FavoritesContent({
     contentContainerStyle,
     onPressMore,
     onCategoryTabsInteractionChange,
+    showCategoryTabs = true,
+    shouldDisableItemPress,
 }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const favoriteState = useSelector((state: RootState) => state.favorite)
@@ -200,6 +204,7 @@ export default function FavoritesContent({
                 contentContainerStyle={contentContainerStyle}
                 onPressMore={onPressMore}
                 showEmptyActionButton
+                shouldDisableItemPress={shouldDisableItemPress}
             />
         </View>
     )

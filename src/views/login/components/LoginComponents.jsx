@@ -661,6 +661,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
                                                 fontFamily="regular"
+                                                useFontForAllLanguages
                                             >
                                                 {item}
                                             </AppText>
@@ -788,12 +789,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                     }}
                                                 >
                                                     <AppText
-                                                        className={`text-[12px] ${
+                                                        className={`text-[12px] font-medium ${
                                                             countdown > 0
                                                                 ? 'text-[--color-text-subtle]'
                                                                 : 'text-[#000]'
                                                         }`}
                                                         style={styles.sendCodeText}
+                                                        fontFamily="medium"
                                                         useFontForAllLanguages
                                                     >
                                                         {countdown > 0

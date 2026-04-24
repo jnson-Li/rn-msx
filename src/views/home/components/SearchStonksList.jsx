@@ -16,6 +16,7 @@ import { queryUsStocksList } from '@/api/us-trade'
 import { debounce } from 'lodash-es'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
+import { StackActions } from '@react-navigation/native'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -50,7 +51,12 @@ const styles = StyleSheet.create({
     },
 })
 
-const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100DetailsV2' }) => {
+const SearchStonksList = ({
+    navigation,
+    close,
+    detailsRouteName = 'Stonks100DetailsV2',
+    useReplace = false,
+}) => {
     const { t, i18n } = useTranslation()
     const dispatch = useDispatch()
     const [searchText, setSearchText] = useState('')
@@ -161,7 +167,13 @@ const SearchStonksList = ({ navigation, close, detailsRouteName = 'Stonks100Deta
                         style={{ height: ITEM_HEIGHT }}
                         onPress={() => {
                             close()
-                            navigation.navigate(detailsRouteName, item)
+                            if (useReplace) {
+                                navigation.dispatch(
+                                    StackActions.replace(detailsRouteName, item),
+                                )
+                            } else {
+                                navigation.navigate(detailsRouteName, item)
+                            }
                         }}
                     >
                         <View className="flex-row items-center w-1/2 gap-3">

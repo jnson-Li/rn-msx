@@ -29,9 +29,24 @@ export interface KLineItem {
     vol: Number
     time?: Number
 }
+
+const normalizeSymbol = (value?: string) => String(value || '').replace(/\.M$/i, '')
+const isKlineMessageForSymbol = (message: any, symbol?: string) => {
+    const targetSymbol = normalizeSymbol(symbol)
+    const messageSymbol = String(message?.symbol || '')
+
+    if (!targetSymbol || !messageSymbol) return false
+
+    return (
+        messageSymbol.includes(`_${targetSymbol}_`) ||
+        normalizeSymbol(messageSymbol) === targetSymbol ||
+        messageSymbol.includes(targetSymbol)
+    )
+}
+
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     // const [period, setPeriod] = useState<IPeriod>('15m')
     const { theme, period } = useSelector((state) => state.user)
 
@@ -41,6 +56,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const lastId = useRef<number>(null)
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
+    const chartKey = `${normalizeSymbol(symbol)}-${String(type)}-${period}`
 
     const klineDataFormatter = (res: any) => {
         const arr = res.data
@@ -94,6 +110,10 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     }
 
     const initKLineList = async () => {
+        if (!symbol) {
+            setLoading(true)
+            return
+        }
         setLoading(true)
         try {
             // const res = await fetch_kline_list(period)
@@ -104,7 +124,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 pageIndex: 1,
                 pageSize: 600,
             })
-            console.log('[ k线数据res ] >', res.data)
+            // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
                 return
             }
@@ -254,18 +274,32 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         } else {
             setKLineState(KLineState.TIME_LINE)
         }
+        setGoodsRWA({})
         initKLineList()
 
         // const interval = setInterval(simulationUpdate, 25000)
         // return () => {
         //     clearInterval(interval)
         // }
-    }, [period, symbol])
+    }, [period, symbol, type])
     useEffect(() => {
-        const handler = (e) => setGoodsRWA(e)
+        const handler = (e: any) => {
+            if (!isKlineMessageForSymbol(e, symbol)) return
+
+            setGoodsRWA((prev: any) => {
+                const hasChanged =
+                    prev?.close !== e?.close ||
+                    prev?.high !== e?.high ||
+                    prev?.low !== e?.low ||
+                    prev?.volume !== e?.volume ||
+                    prev?.timestamp !== e?.timestamp
+
+                return hasChanged ? e : prev
+            })
+        }
         emitter.on('kline', handler)
         return () => emitter.off('kline', handler)
-    }, [])
+    }, [symbol])
 
     useEffect(() => {
         goodsWebSocket()
@@ -328,6 +362,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             )}
             <View style={styles.kline}>
                 <KLineChart
+                    key={chartKey}
                     ref={kLineRef}
                     loading={loading}
                     style={styles.kline}

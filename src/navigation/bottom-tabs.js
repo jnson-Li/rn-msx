@@ -1,6 +1,5 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import ContractPage from '@/views/contract'
@@ -32,33 +31,6 @@ import {
     DealActiveIcon,
     DealInActiveIcon,
 } from '../assets/icon/tabs-icon'
-function createTabStack(MainComponent) {
-    const InnerStack = createNativeStackNavigator()
-    return function TabStackScreen({ route }) {
-        return (
-            <InnerStack.Navigator screenOptions={{ headerShown: false }}>
-                <InnerStack.Screen name="Main" initialParams={route?.params}>
-                    {(props) => (
-                        <MainComponent
-                            {...props}
-                            route={{
-                                ...props.route,
-                                // 每次切 tab 传入的新 params 要覆盖旧的 inner params
-                                params: { ...props.route?.params, ...route?.params },
-                            }}
-                        />
-                    )}
-                </InnerStack.Screen>
-            </InnerStack.Navigator>
-        )
-    }
-}
-
-const HomePageStack = createTabStack(HomePage)
-const MarketPageStack = createTabStack(MarketPage)
-const ContractPageStack = createTabStack(ContractPage)
-const WalletStack = createTabStack(Wallet)
-const AccontPageStack = createTabStack(AccontPage)
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
@@ -71,9 +43,9 @@ export default function BottomTabs() {
 
     const tabLabelFontSize = proportionalFontScale(11)
     const tabLabelLineHeight = proportionalFontScale(15)
-    const tabIconSize = proportionalScale(22)
-    const contractIconSize = proportionalScale(22)
-    const contractBubbleSize = proportionalScale(48)
+    const tabIconSize = proportionalScale(24)
+    const contractIconSize = proportionalScale(20)
+    const contractBubbleSize = proportionalScale(44)
     const contractProtrusionHeight = proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT)
     const tabBarHeight = proportionalVerticalScale(56)
 

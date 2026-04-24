@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
     },
     section: {
-        marginBottom: moderateVerticalScale(40, 0.9),
+        marginBottom: moderateVerticalScale(10, 0.9),
     },
     sectionTitle: {
         fontSize: adaptiveFont(16),
@@ -146,8 +146,14 @@ const styles = StyleSheet.create({
     gridText: {
         fontSize: adaptiveFont(12),
     },
-    logoutTip: {
+    logoutTitle: {
         fontSize: adaptiveFont(18),
+    },
+    logoutTip: {
+        fontSize: adaptiveFont(14),
+    },
+    logoutBtn: {
+        fontSize: adaptiveFont(16),
     },
 })
 
@@ -330,28 +336,31 @@ export default function PersonalCenter({ navigation }) {
         (item) => {
             switch (item.key) {
                 case 'recharge':
-                    if (userType == null) return
-                    console.log('[ userType ] >', userType)
+                    // if (userType == null) return
                     // 判断当前用户来源 1:老用户 2:xcard用户
-                    if (userType && userType === 1) {
+                    if ((userType && userType === 1) || isUserRechageRef.current) {
                         navigation.navigate('SelectAssetScreen', {
                             type: 'receive',
                         })
                         return
                     }
-                    if (isUserRechageRef.current === null) {
-                        return
-                    }
-                    console.log('[ isUserRechageRef ] >', isUserRechageRef.current, userType)
-                    if (isUserRechageRef.current) {
-                        navigation.navigate('SelectAssetScreen', {
-                            type: 'receive',
-                        })
-                    } else {
-                        setBindcardcontent('xcard_bind_card_before_recharge')
-                        setBindCardPresentKey((k) => k + 1)
-                        setBindCardPopVisible(true)
-                    }
+
+                    setBindcardcontent('xcard_bind_card_before_recharge')
+                    setBindCardPresentKey((k) => k + 1)
+                    setBindCardPopVisible(true)
+                    // if (isUserRechageRef.current === null) {
+                    //     return
+                    // }
+                    // if (isUserRechageRef.current) {
+                    //     navigation.navigate('SelectAssetScreen', {
+                    //         type: 'receive',
+                    //     })
+                    // } else {
+                    //     setBindcardcontent('xcard_bind_card_before_recharge')
+                    //     setBindCardPresentKey((k) => k + 1)
+                    //     setBindCardPopVisible(true)
+                    // }
+
                     break
                 case 'withdrawal':
                     navigation.navigate('SelectAssetScreen', {
@@ -806,41 +815,52 @@ export default function PersonalCenter({ navigation }) {
                 }}
             >
                 <ModalBackdrop />
-                <ModalContent className="p-5">
-                    <ModalHeader>
-                        <Heading size="md" className="text-[--color-text]">
-                            {t('log_out')}
-                        </Heading>
-                    </ModalHeader>
-                    <ModalBody className="py-6">
-                        <AppText
-                            className="text-[--color-text] font-bold"
-                            style={styles.logoutTip}
-                            fontFamily="bold"
-                        >
-                            {t('log_out_tip')}
-                        </AppText>
+                <ModalContent>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] font-medium text-center"
+                        style={styles.logoutTitle}
+                    >
+                        {t('log_out')}
+                    </AppText>
+                    <ModalBody className="p-6">
+                        <View className="flex-row items-center justify-center">
+                            <AppText
+                                className="text-[--color-text] text-center "
+                                style={styles.logoutTip}
+                            >
+                                {t('log_out_tip')}
+                            </AppText>
+                        </View>
                     </ModalBody>
-                    <ModalFooter>
-                        <UIButton
+                    <ModalFooter className="flex-row items-center justify-center h-16 border-t border-[--color-border-line]">
+                        <Pressable
+                            className="items-center justify-center flex-1"
                             onPress={() => {
                                 setLogOutModal(false)
                             }}
                         >
-                            <ButtonText className="text-[--color-text]">
+                            <AppText
+                                className="text-[--color-text] font-medium"
+                                style={styles.logoutBtn}
+                            >
                                 {t('colisting_general_btn_cancel')}
-                            </ButtonText>
-                        </UIButton>
-                        <UIButton
-                            className="ml-2 rounded-full"
+                            </AppText>
+                        </Pressable>
+                        <View className="border-r border-[--color-border-line] h-full" />
+                        <Pressable
+                            className="items-center justify-center flex-1"
                             onPress={() => {
                                 logOut()
                             }}
                         >
-                            <ButtonText className="text-[--color-text-error]">
-                                {t('ok_component_okline_common_confirm')}
-                            </ButtonText>
-                        </UIButton>
+                            <AppText
+                                className="text-[--color-text-error] font-medium"
+                                style={styles.logoutBtn}
+                            >
+                                {t('log_out_confirm')}
+                            </AppText>
+                        </Pressable>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

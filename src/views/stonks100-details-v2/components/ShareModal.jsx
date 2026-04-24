@@ -384,7 +384,7 @@ const ShareModal = ({}, ref) => {
                     <Image source={bgImage} style={styles.bgImage} contentFit="contain" />
                     <View className="relative flex-1 px-4 pb-4">
                         <HStack className="justify-between items-center mt-[12px]">
-                            <View className="flex items-center justify-start">
+                            <View className="flex justify-start items-center">
                                 <Image source={logo} style={styles.logo} contentFit="contain" />
                             </View>
                             {/* <AppText className="text-[12px] font-[500] text-[--color-text-subtle]" fontFamily="medium">
@@ -416,8 +416,8 @@ const ShareModal = ({}, ref) => {
                             </View>
 
                             <View className="flex flex-col gap-[18px]">
-                                <View className="flex-row items-center justify-between border-b border-white/20" />
-                                <View className="flex-row items-center justify-between">
+                                <View className="flex-row justify-between items-center border-b border-white/20" />
+                                <View className="flex-row justify-between items-center">
                                     <View className="flex-col gap-[4px] flex-1">
                                         {i18n.language === 'zh' ? (
                                             <>
@@ -473,7 +473,7 @@ const ShareModal = ({}, ref) => {
                     <ActionsheetDragIndicator className="mb-4 h-1 w-12 rounded-full bg-[--color-icon-weak]" />
                 </ActionsheetDragIndicatorWrapper>
 
-                <View className="px-5 pt-1 " style={{ maxHeight: 700 }}>
+                <View className="px-5 pt-1" style={{ maxHeight: 700 }}>
                     <View style={{ paddingBottom: 16 }}>
                         <AppText
                             className="text-[16px] text-center font-[600] text-[--color-text]"
@@ -615,7 +615,7 @@ const ShareModal = ({}, ref) => {
                                         className="text-[--color-text] text-[14px] text-nowrap"
                                         fontFamily="regular"
                                     >
-                                        {t('commonall_enterfield_btn_copy_link')}
+                                        {t('colisting_share_btn_copy_link')}
                                     </AppText>
                                 </View>
                             </HStack>

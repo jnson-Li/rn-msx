@@ -47,6 +47,7 @@ interface Props {
     tabStyle?: StyleProp<ViewStyle>
     labelStyle?: StyleProp<TextStyle>
     indicatorStyle?: StyleProp<ViewStyle>
+    onSwipeStateChange?: (swiping: boolean) => void
 }
 
 type ReanimatedIndicatorTabBarProps = TabBarProps<MainSwipeTabsRoute> & {
@@ -261,6 +262,7 @@ export default function MainSwipeTabs({
     tabStyle,
     labelStyle,
     indicatorStyle,
+    onSwipeStateChange,
 }: Props) {
     const { width } = useWindowDimensions()
     const [containerWidth, setContainerWidth] = useState(0)
@@ -379,6 +381,8 @@ export default function MainSwipeTabs({
                 swipeEnabled={swipeEnabled}
                 lazy={lazy}
                 renderTabBar={renderTabBar}
+                onSwipeStart={() => onSwipeStateChange?.(true)}
+                onSwipeEnd={() => onSwipeStateChange?.(false)}
                 style={fillHeight ? styles.fill : { minHeight }}
             />
         </View>

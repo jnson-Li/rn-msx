@@ -6,15 +6,24 @@ export const useWebSocket = (options = {}) => {
     const [messages, setMessages] = useState([])
     const [error, setError] = useState(null)
     const ws = useRef(null)
+    const optionsRef = useRef(options)
+    const messagesRef = useRef([])
     const reconnectTimeout = useRef(null)
     const reconnectAttempts = useRef(0)
     const appState = useRef(AppState.currentState)
     // const reconnectTriggerRef = useRef(0)
 
-    const socketUrl = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=${
-        reconnectAttempts.current
-    }`
-    const { autoReconnect = true, reconnectInterval = 10000, maxReconnectAttempts = 5 } = options
+    const {
+        autoReconnect = true,
+        reconnectInterval = 10000,
+        maxReconnectAttempts = 5,
+        trackMessages = false,
+        maxMessages = 50,
+    } = options
+
+    useEffect(() => {
+        optionsRef.current = options
+    }, [options])
 
     // 稳定的connect函数
     const connect = useCallback(() => {
@@ -34,6 +43,9 @@ export const useWebSocket = (options = {}) => {
         }
 
         try {
+            const socketUrl = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=${
+                reconnectAttempts.current
+            }`
             console.log('Connecting WebSocket, attempt:', reconnectAttempts.current)
             ws.current = new WebSocket(socketUrl)
 
@@ -42,21 +54,29 @@ export const useWebSocket = (options = {}) => {
                 setIsConnected(true)
                 setError(null)
                 reconnectAttempts.current = 0 // 重置重连计数
-                if (options.onOpen) options.onOpen()
+                if (optionsRef.current.onOpen) optionsRef.current.onOpen()
             }
 
             ws.current.onmessage = (event) => {
                 const message = JSON.parse(event.data)
 
-                // console.log('Received message:', message)
-                setMessages((prev) => [...prev, message])
-                if (options.onMessage) options.onMessage(message)
+                const appendMessage = (prev) => {
+                    const next = [...prev, message]
+                    return next.length > maxMessages ? next.slice(-maxMessages) : next
+                }
+
+                if (trackMessages) {
+                    setMessages((prev) => appendMessage(prev))
+                } else {
+                    messagesRef.current = appendMessage(messagesRef.current)
+                }
+                if (optionsRef.current.onMessage) optionsRef.current.onMessage(message)
             }
 
             ws.current.onerror = (error) => {
                 console.error('useWebSocket error:', error)
                 setError(error)
-                if (options.onError) options.onError(error)
+                if (optionsRef.current.onError) optionsRef.current.onError(error)
             }
 
             ws.current.onclose = (event) => {
@@ -68,7 +88,7 @@ export const useWebSocket = (options = {}) => {
                     event.wasClean,
                 )
                 setIsConnected(false)
-                if (options.onClose) options.onClose(event)
+                if (optionsRef.current.onClose) optionsRef.current.onClose(event)
 
                 // 只在需要时自动重连
                 if (
@@ -103,7 +123,7 @@ export const useWebSocket = (options = {}) => {
                 }, delay)
             }
         }
-    }, [autoReconnect, reconnectInterval, maxReconnectAttempts, options])
+    }, [autoReconnect, reconnectInterval, maxReconnectAttempts, trackMessages, maxMessages])
 
     // 稳定的disconnect函数
     const disconnect = useCallback((code = 1000, reason = 'Manual disconnect') => {
@@ -138,7 +158,7 @@ export const useWebSocket = (options = {}) => {
         return () => {
             disconnect(1000, 'Component unmount')
         }
-    }, [])
+    }, [connect, disconnect])
 
     // AppState 监听
     useEffect(() => {
@@ -166,7 +186,6 @@ export const useWebSocket = (options = {}) => {
 
     return {
         isConnected,
-        messages,
         error,
         send: useCallback((data) => {
             if (ws.current && ws.current.readyState === WebSocket.OPEN) {
@@ -188,5 +207,6 @@ export const useWebSocket = (options = {}) => {
         disconnect,
         resetReconnectAttempts,
         reconnectAttempts: reconnectAttempts.current,
+        messages: trackMessages ? messages : messagesRef.current,
     }
 }

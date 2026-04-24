@@ -31,6 +31,7 @@ interface Props {
     activeCategoryKey?: string
     onPressMore?: () => void
     showEmptyActionButton?: boolean
+    shouldDisableItemPress?: () => boolean
 }
 
 const scaleUp = (size: number) => proportionalScale(size)
@@ -183,9 +184,11 @@ function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' |
 const MarketRow = memo(function MarketRow({
     item,
     activeCategoryKey,
+    shouldDisableItemPress,
 }: {
     item: MarketRowItem
     activeCategoryKey?: string
+    shouldDisableItemPress?: () => boolean
 }) {
     const price = Number(item.price ?? item.lastPrice ?? 0)
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
@@ -205,16 +208,14 @@ const MarketRow = memo(function MarketRow({
         <Pressable
             style={styles.row}
             onPress={() => {
+                if (shouldDisableItemPress?.()) return
                 if (activeCategoryKey === 'crypto') return
                 if (item.product === 1) {
                     navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: item.symbol,
                     })
                 } else {
-                    navigation.navigate('BottomTabs', {
-                        screen: 'ContractPage',
-                        params: { symbol: item.symbol },
-                    })
+                    navigation.navigate('ContractDetails', { symbol: item.symbol })
                 }
             }}
         >
@@ -431,6 +432,7 @@ export default function MarketList({
     activeCategoryKey,
     onPressMore,
     showEmptyActionButton = false,
+    shouldDisableItemPress,
 }: Props) {
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
@@ -438,7 +440,13 @@ export default function MarketList({
     // }, [items, limit])
 
     const renderItem: ListRenderItem<MarketRowItem> = ({ item }) => {
-        return <MarketRow item={item} activeCategoryKey={activeCategoryKey} />
+        return (
+            <MarketRow
+                item={item}
+                activeCategoryKey={activeCategoryKey}
+                shouldDisableItemPress={shouldDisableItemPress}
+            />
+        )
     }
 
     const shouldShowInitialLoading = !hasRequested && !error && items.length === 0
@@ -543,6 +551,7 @@ export default function MarketList({
                             key={item.symbol + item.product}
                             item={item}
                             activeCategoryKey={activeCategoryKey}
+                            shouldDisableItemPress={shouldDisableItemPress}
                         />
                     ))}
                 </View>

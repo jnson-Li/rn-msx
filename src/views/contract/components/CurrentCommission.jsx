@@ -28,6 +28,9 @@ function CurrentCommission(
     const { t } = useTranslation()
     const toast = useToast()
     const symbol = contract.currentContract?.symbol
+    const normalizedCurrentCommissionList = Array.isArray(currentCommissionList)
+        ? currentCommissionList
+        : []
 
     // const {
     //     data: currentCommissionList,
@@ -153,14 +156,20 @@ function CurrentCommission(
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center flex-1 flex-wrap gap-[8px] ">
                             <View
-                                className={`pb-[2px] pt-[1px] px-[4px] bg-[${getPositionBgColor()}] rounded-[4px]`}
+                                className={`bg-[${getPositionBgColor()}]`}
+                                style={[proportStyles.pb2, proportStyles.ph4, proportStyles.br4]}
                             >
-                                <AppText fontFamily="medium" className="text-[#fff] text-center text-[12px] font-[600]">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[#fff] text-center font-[600]"
+                                    style={proportStyles.fs12}
+                                >
                                     {getPositionText()}
                                 </AppText>
                             </View>
 
-                            <AppText fontFamily="medium"
+                            <AppText
+                                fontFamily="medium"
                                 className="text-[--color-text] text-[14px] font-[500]"
                                 useFontForAllLanguages
                             >
@@ -174,7 +183,9 @@ function CurrentCommission(
                                 style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                                 className="bg-[--color-bg-perpetual-t16]"
                             >
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    useFontForAllLanguages
+                                    fontFamily="medium"
                                     className="text-[--color-text-perpetual] text-center font-[400]"
                                     style={proportStyles.fs12}
                                 >
@@ -185,7 +196,9 @@ function CurrentCommission(
                                 style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                                 className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                             >
-                                <AppText fontFamily="medium"
+                                <AppText
+                                    useFontForAllLanguages
+                                    fontFamily="medium"
                                     style={proportStyles.fontSize12}
                                     className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                                 >
@@ -203,7 +216,10 @@ function CurrentCommission(
 
                         <Pressable onPress={() => cancelOrder(item.id)}>
                             <View className="pb-[2px] pt-[2px] px-3 bg-[--color-background-primary100] rounded-[4px]">
-                                <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[500] text-center">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text] text-[14px] font-[500] text-center"
+                                >
                                     {t('stonks_cancelled_order')}
                                 </AppText>
                             </View>
@@ -211,10 +227,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {t('swaptrade_mid_label_price')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[500]"
                             style={proportStyles.fs12}
                         >
@@ -223,10 +243,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {`${t('commonall_colheader_title_amount')} (${getFilledAmountText()})`}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className="text-[--color-text] font-[500]"
                             style={proportStyles.fs12}
@@ -236,10 +260,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {`${t('ok_component_okline_trade_record_filled')}${t('commonall_colheader_title_amount')}(${getFilledAmountText()})`}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
                         >
@@ -248,10 +276,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {t('stonks_margin')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
@@ -261,10 +293,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {t('stonks_trigger_condition')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
                         >
@@ -273,10 +309,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {t('commonall_enterfield_title_type')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
                         >
@@ -287,10 +327,14 @@ function CurrentCommission(
                     </View>
 
                     <View className="flex-row items-center justify-between py-1">
-                        <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400]"
+                        >
                             {t('commonall_text_title_time')}
                         </AppText>
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             useFontForAllLanguages
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs12}
@@ -308,12 +352,12 @@ function CurrentCommission(
         return `${item.orderId}-${item.ctime}-${index}`
     }, [])
 
-    if (currentCommissionList.length === 0)
+    if (normalizedCurrentCommissionList.length === 0)
         return <EmptyDataComponent customText={t('common_no_related_data')} showEmpty={true} />
 
     return (
         <>
-            {currentCommissionList.map((item, index) => (
+            {normalizedCurrentCommissionList.map((item, index) => (
                 <OrderItem key={keyExtractor(item, index)} item={item} index={index} />
             ))}
         </>

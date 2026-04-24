@@ -18,7 +18,7 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
 
 export default function TransactionDetail({ route, navigation }) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const toast = useToast()
     const { theme } = useSelector((state) => state.user)
     const bottomRef = useRef(null)
@@ -31,6 +31,7 @@ export default function TransactionDetail({ route, navigation }) {
         navigation.setOptions({
             title:
                 (record.type === 2 ? t('ipo_subscribe_deposit') : t('account_asset_withdraw')) +
+                (i18n.language === 'en' ? ' ' : '') +
                 t('commonall_resultpage_title_details'),
             headerRight: () => (
                 <Pressable
@@ -42,7 +43,7 @@ export default function TransactionDetail({ route, navigation }) {
                 </Pressable>
             ),
         })
-    }, [navigation, record.type, t])
+    }, [navigation, record.type, t, i18n])
 
     const getStatusText = (status) => {
         switch (status) {
@@ -328,8 +329,8 @@ export default function TransactionDetail({ route, navigation }) {
                 <View style={[styles.bottomCardContent]}>
                     <AppText
                         fontFamily="medium"
-                        className="font-[600] text-[--color-text]"
-                        style={proportStyles.fs18}
+                        className="font-[600] text-[--color-text] leading-normal"
+                        style={[proportStyles.fs18]}
                     >
                         {t('stonks_withdraw_not_arrived_title')}
                     </AppText>

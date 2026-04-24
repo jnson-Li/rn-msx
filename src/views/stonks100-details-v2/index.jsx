@@ -99,7 +99,23 @@ const Stonks100Details = ({ route }) => {
     }
 
     useEffect(() => {
-        fetchData()
+        let cancelled = false
+
+        const load = async () => {
+            try {
+                await fetchData()
+            } catch (error) {
+                if (!cancelled) {
+                    console.error('Error fetching stonks detail page data:', error)
+                }
+            }
+        }
+
+        load()
+
+        return () => {
+            cancelled = true
+        }
     }, [detailInfo?.symbol])
     useEffect(() => {
         if (!isFocused) return
@@ -113,17 +129,11 @@ const Stonks100Details = ({ route }) => {
     }, [fetchOrderCount])
 
     const goRwaContract = useCallback(() => {
-        navigation.navigate('BottomTabs', {
-            screen: 'ContractPage',
-            params: { symbol: currentUS?.symbol || 'TSLA' },
-        })
+        navigation.navigate('ContractDetails', { symbol: currentUS?.symbol || 'TSLA' })
     }, [navigation, currentUS?.symbol])
 
     const goCryptoContract = useCallback(() => {
-        navigation.navigate('BottomTabs', {
-            screen: 'ContractPage',
-            params: { symbol: 'BTCUSDT' },
-        })
+        navigation.navigate('ContractDetails', { symbol: 'BTCUSDT' })
     }, [navigation])
 
     const goOrderHistory = useCallback(() => {

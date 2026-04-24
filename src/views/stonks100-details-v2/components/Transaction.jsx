@@ -1,4 +1,4 @@
-import { View, Pressable, Platform, StyleSheet } from 'react-native'
+import { View, Pressable, Platform, StyleSheet, Keyboard } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
@@ -57,41 +57,6 @@ const ENABLE_NEW_KYC_CHECK = true
 
 /** 个股详情：status === 2 表示已下架 */
 const delistedFromStockDetail = (us) => Number(us?.status) === 2
-
-const MarketAmountInput = memo(
-    ({ inputKey, label, value, currencyText, onOpenCurrency, onChangeText }) => (
-        <FloatingTextInput
-            key={inputKey}
-            label={label}
-            value={value}
-            onChangeText={onChangeText}
-            style={styles.marketAmountInput}
-            className="!bg-[--background-color-bg-rh]"
-            rightElement={
-                <Pressable onPress={onOpenCurrency} style={styles.currencySelector}>
-                    <AppText
-                        className="text-[--color-text] font-[400]"
-                        style={styles.currencySelectorText}
-                        fontFamily="regular"
-                    >
-                        {currencyText}
-                    </AppText>
-                    <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
-                </Pressable>
-            }
-        />
-        // <Input
-        //     value={value}
-        //     onChangeText={onChangeText}
-        //     className="!bg-[--background-color-bg-rh]"
-        // />
-    ),
-    (prev, next) =>
-        prev.inputKey === next.inputKey &&
-        prev.label === next.label &&
-        prev.value === next.value &&
-        prev.currencyText === next.currencyText,
-)
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
@@ -342,20 +307,23 @@ const Transaction = memo(({ currentUS }) => {
     const handleDeposit = useCallback(() => {
         requireLogin(
             () => {
-                // 1: 老用户 2: Xcard 用户（与资产页充值逻辑一致）
-                if (depositUserType == null) return
-                if (depositUserType === 1) {
+                // 1: 老用户 2: Xcard 用户（与资产页充值逻辑一致）统一充值逻辑
+                // if (depositUserType == null) return
+                if (depositUserType === 1 || xcardHasBindCardRef.current) {
                     navigation.navigate('SelectAssetScreen', { type: 'receive' })
                     return
                 }
-                if (xcardHasBindCardRef.current === null) return
-                if (xcardHasBindCardRef.current) {
-                    navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                } else {
-                    setBindCardContentKey('xcard_bind_card_before_recharge')
-                    setBindCardPresentKey((k) => k + 1)
-                    setBindCardPopVisible(true)
-                }
+                setBindCardContentKey('xcard_bind_card_before_recharge')
+                setBindCardPresentKey((k) => k + 1)
+                setBindCardPopVisible(true)
+                // if (xcardHasBindCardRef.current === null) return
+                // if (xcardHasBindCardRef.current) {
+                //     navigation.navigate('SelectAssetScreen', { type: 'receive' })
+                // } else {
+                //     setBindCardContentKey('xcard_bind_card_before_recharge')
+                //     setBindCardPresentKey((k) => k + 1)
+                //     setBindCardPopVisible(true)
+                // }
             },
             { stack: 'Stonks100DetailsV2' },
         )
@@ -492,6 +460,7 @@ const Transaction = memo(({ currentUS }) => {
     }, [isSwapped, usSharesInput, effectivePriceNum])
 
     const handlePlaceOrder = () => {
+        Keyboard.dismiss()
         requireLogin(
             async () => {
                 setBuyLoading(true)
@@ -502,14 +471,14 @@ const Transaction = memo(({ currentUS }) => {
                 // }
                 // if (biometricIdentification) authentication()
                 try {
-                    if (ENABLE_NEW_KYC_CHECK) {
-                        const kycPassed = await ensureKycPassed()
-                        console.log('[ kycPassed ] >', kycPassed)
-                        if (!kycPassed) {
-                            setBuyLoading(false)
-                            return
-                        }
-                    }
+                    // if (ENABLE_NEW_KYC_CHECK) {
+                    //     const kycPassed = await ensureKycPassed()
+                    //     console.log('[ kycPassed ] >', kycPassed)
+                    //     if (!kycPassed) {
+                    //         setBuyLoading(false)
+                    //         return
+                    //     }
+                    // }
 
                     if (isSwapped) {
                         if (!usSharesInput || Number(usSharesInput) <= 0) {
@@ -523,7 +492,7 @@ const Transaction = memo(({ currentUS }) => {
                     } else if (!legalTenderInput || Number(legalTenderInput) <= 0) {
                         setBuyLoading(false)
                         toast.show({
-                            message: t('stonks_please_enter_amount_send'),
+                            message: t('stonks_please_enter_amount'),
                             type: 'error',
                         })
                         return
@@ -917,7 +886,7 @@ const Transaction = memo(({ currentUS }) => {
                     )}
 
                     {/* 可用 */}
-                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -944,7 +913,7 @@ const Transaction = memo(({ currentUS }) => {
                                     hitSlop={8}
                                     onPress={handleDeposit}
                                     style={styles.plusBtn}
-                                    className="items-center justify-center"
+                                    className="justify-center items-center"
                                 >
                                     <DepositIcon size={scaleUp(16)} />
                                 </Pressable>
@@ -953,7 +922,7 @@ const Transaction = memo(({ currentUS }) => {
                     </HStack>
 
                     {/* 可买/可卖 */}
-                    <HStack className="items-center justify-between w-full" style={styles.infoLine}>
+                    <HStack className="justify-between items-center w-full" style={styles.infoLine}>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.metaLabel}
@@ -977,7 +946,7 @@ const Transaction = memo(({ currentUS }) => {
                             className=" bg-[--background-color-bg-tip]"
                             style={styles.tradeTimeBanner}
                         >
-                            <View className="flex-row items-center gap-2">
+                            <View className="flex-row gap-2 items-center">
                                 <Icon
                                     size={scaleUp(16)}
                                     className="text-[#FDBE54]"
@@ -1222,7 +1191,7 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="justify-between items-center w-full">
                             <AppText
                                 className="text-[--color-text] font-[500]"
                                 style={styles.sheetTitle}
@@ -1257,7 +1226,7 @@ const Transaction = memo(({ currentUS }) => {
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack
-                            className="items-center justify-between w-full"
+                            className="justify-between items-center w-full"
                             style={styles.sheetHeader}
                         >
                             <AppText
@@ -1396,6 +1365,7 @@ const styles = StyleSheet.create({
     },
     infoValue: {
         fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(18),
         fontWeight: '400',
     },
     plusBtn: {
@@ -1466,7 +1436,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        paddingHorizontal: scaleUp(16),
         paddingVertical: scaleUpVertical(14),
         // borderBottomWidth: StyleSheet.hairlineWidth,
         // borderBottomColor: 'rgba(255,255,255,0.06)',

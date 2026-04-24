@@ -33,7 +33,7 @@ const HistoryTradeItem = ({ item, t }) => {
     const getActionText = () => {
         const actionType = isOpenPosition ? t('stonks_open') : t('stonks_close')
         const positionType = isLong ? t('stonks_open_long') : t('stonks_open_short')
-        return actionType + positionType
+        return actionType + ' ' + positionType
     }
 
     const getPnlColor = (value) => {
@@ -54,14 +54,20 @@ const HistoryTradeItem = ({ item, t }) => {
         <View className="bg-[--color-background-primary50]" style={styles.tradeItemContainer}>
             <View className="flex-row items-center gap-[8px] mb-[10px]">
                 <View
-                    className={`pb-[2px] pt-[1px] px-[4px] bg-[${getTagBackgroundColor()}] rounded-[4px]`}
+                    className={`bg-[${getTagBackgroundColor()}] `}
+                    style={[proportStyles.pb2, proportStyles.ph4, proportStyles.br4]}
                 >
-                    <AppText fontFamily="medium" className="text-[#fff] text-center text-[12px] font-[600]">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[#fff] text-center font-[600]"
+                        style={proportStyles.fs12}
+                    >
                         {getActionText()}
                     </AppText>
                 </View>
 
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text] text-[14px] font-[500]"
                     useFontForAllLanguages
                 >
@@ -75,7 +81,9 @@ const HistoryTradeItem = ({ item, t }) => {
                     style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                     className="bg-[--color-bg-perpetual-t16]"
                 >
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
+                        useFontForAllLanguages
                         className="text-[--color-text-perpetual] text-center font-[400]"
                         style={proportStyles.fs12}
                     >
@@ -86,7 +94,8 @@ const HistoryTradeItem = ({ item, t }) => {
                     style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                     className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                 >
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         style={proportStyles.fontSize12}
                         useFontForAllLanguages
                         className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
@@ -112,7 +121,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('stonks_average_fill_price')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text] font-[600]"
                     style={proportStyles.fs12}
@@ -125,7 +135,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {`${t('commonall_colheader_title_amount')}(${getFilledAmountText()})`}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text] font-[600]"
                     style={proportStyles.fs12}
@@ -138,7 +149,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('commonall_column_tab_fees')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text] font-[600]"
                     style={proportStyles.fs12}
@@ -151,7 +163,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('stonks_realized_pnl')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className={`text-[${getPnlColor(item.realPnl) === 'green' ? '--color-text-up' : getPnlColor(item.realPnl) === 'red' ? '--color-text-down' : '--color-text-subtle'}] font-[600]`}
                     style={proportStyles.fs12}
@@ -164,7 +177,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('commonall_enterfield_title_type')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text-subtle] font-[600]"
                     style={proportStyles.fs12}
                 >
@@ -176,7 +190,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('commonall_text_title_time')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text-subtle] font-[600]"
                     style={proportStyles.fs12}
@@ -189,7 +204,8 @@ const HistoryTradeItem = ({ item, t }) => {
                 <AppText fontFamily="medium" className="text-[--color-text-weak] font-[400]">
                     {t('stonks_margin')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text-subtle] font-[600]"
                     style={proportStyles.fs12}

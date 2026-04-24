@@ -113,7 +113,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: proportionalScale(16),
         paddingVertical: proportionalVerticalScale(14),
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: 'rgba(255,255,255,0.06)',
@@ -401,7 +400,9 @@ const Stonks100HistoryOrdersV2 = () => {
                         disabled={downloading}
                         onPress={handleDownloadRecord}
                         className={
-                            downloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text-up]'
+                            downloading
+                                ? 'bg-[--color-text-subtle-weak]'
+                                : 'bg-[--color-text-green]'
                         }
                         style={styles.sheetDownloadBtn}
                     >

@@ -51,6 +51,7 @@ export default function HomeMarketSection({
     onPressOpenSearch,
 }: Props) {
     const isInteractingWithCategoryTabsRef = useRef(false)
+    const isPagerSwipingRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -137,6 +138,12 @@ export default function HomeMarketSection({
         isInteractingWithCategoryTabsRef.current = interacting
     }, [])
 
+    const shouldDisableMarketItemPress = useCallback(() => isPagerSwipingRef.current, [])
+
+    const handlePagerSwipeStateChange = useCallback((swiping: boolean) => {
+        isPagerSwipingRef.current = swiping
+    }, [])
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key as HomeMainTabKey
         const tabState = getTabState(sceneTab)
@@ -161,6 +168,7 @@ export default function HomeMarketSection({
                         contentContainerStyle={styles.favoritesContentContainer}
                         onPressMore={onPressOpenSearch}
                         onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
+                        shouldDisableItemPress={shouldDisableMarketItemPress}
                     />
                 </View>
             )
@@ -187,6 +195,7 @@ export default function HomeMarketSection({
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     onPressMore={onPressOpenSearch}
+                    shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             </View>
         )
@@ -212,6 +221,7 @@ export default function HomeMarketSection({
                             : proportionalVerticalScale(490)
                     }
                     shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
+                    onSwipeStateChange={handlePagerSwipeStateChange}
                 />
             ) : null}
 

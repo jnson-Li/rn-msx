@@ -363,6 +363,9 @@ export const obfuscateEmail = (email) => {
 
 export const truncateDecimals2 = (value, decimals) => {
     if (value === null || value === undefined || value === '') return '0'
+
+    if (Number(value) === 0) return '0'
+
     const strValue = String(value)
     if (!strValue.includes('.')) {
         // 没有小数点，补0

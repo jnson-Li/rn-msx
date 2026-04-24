@@ -12,6 +12,22 @@ interface Props {
     loading?: boolean
 }
 
+const splitPeriodLabel = (title: string) => {
+    const match = title.match(/^(\d+(?:\.\d+)?)(.*)$/u)
+
+    if (!match) {
+        return {
+            numericText: '',
+            unitText: title,
+        }
+    }
+
+    return {
+        numericText: match[1],
+        unitText: match[2],
+    }
+}
+
 export function KLinePeriod(props: Props) {
     const { t, i18n } = useTranslation()
     const { period, loading } = props
@@ -19,10 +35,16 @@ export function KLinePeriod(props: Props) {
 
     const periodList = useMemo(
         () =>
-            KLINE_PERIOD_OPTIONS.map((item) => ({
-                period: item.period,
-                title: t(item.labelKey),
-            })),
+            KLINE_PERIOD_OPTIONS.map((item) => {
+                const title = t(item.labelKey)
+                const { numericText, unitText } = splitPeriodLabel(title)
+
+                return {
+                    period: item.period,
+                    numericText,
+                    unitText,
+                }
+            }),
         [i18n.language, t],
     )
 
@@ -52,9 +74,11 @@ export function KLinePeriod(props: Props) {
                                     ? 'text-[--color-text]'
                                     : 'text-[--color-text-subtle]'
                             } text-[12px]`}
-                            useFontForAllLanguages
                         >
-                            {item.title}
+                            {item.numericText ? (
+                                <AppText useFontForAllLanguages>{item.numericText}</AppText>
+                            ) : null}
+                            <AppText>{item.unitText}</AppText>
                         </AppText>
                     </Pressable>
                 ))}

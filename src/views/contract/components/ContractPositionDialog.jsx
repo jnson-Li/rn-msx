@@ -27,10 +27,13 @@ import { proportStyles } from '@/styles/proportStyles'
 
 const ContractPositionDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
-    const options = [
-        { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
-        { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
-    ]
+    const options = useMemo(
+        () => [
+            { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
+            { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
+        ],
+        [t],
+    )
     const [closePositionData, setClosePositionData] = useState({
         price: '',
         quantity: '',
@@ -39,8 +42,12 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         fontFamily: 'regular',
         useFontForAllLanguages: true,
     })
-    // 委托类型
-    const [entrustType, setEntrustType] = useState(options[0])
+    // 委托类型只保存 key，label 根据当前语言从 options 中实时获取
+    const [entrustTypeKey, setEntrustTypeKey] = useState('marketPrice')
+    const entrustType = useMemo(
+        () => options.find((item) => item.key === entrustTypeKey) || options[0],
+        [entrustTypeKey, options],
+    )
     const [currentPosition, setCurrentPosition] = useState({})
     const [realTimeMarkPrice, setRealTimeMarkPrice] = useState(0) // 实时标记价格
     const [positionNumber, setPositionNumber] = useState(0)
@@ -48,6 +55,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     const subscribedRef = useRef(null)
     const currentContract = useSelector((state) => state.contract.currentContract)
     const isManualInputRef = useRef(false)
+    const clearQuantityOnNextChangeRef = useRef(false) //
     const bottomSheetRef = useRef(null)
 
     const toast = useToast()
@@ -204,9 +212,48 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         // 否则直接返回数字
         return currentAmount
     }
+    //
+    const handleQuantityFocus = useCallback(() => {
+        // 滑块选择后输入框会展示“百分比 + 数量”；聚焦编辑时改为和余额展示一致的真实金额。
+        if (inputSource === 'slider') {
+            setInputSource('manual')
+            isManualInputRef.current = true
+            setClosePositionData((prev) => ({
+                ...prev,
+                quantity: String(truncateDecimals(currentPosition.nowAmtTotal, 4)),
+            }))
+            setPositionNumber(100)
+        }
+    }, [currentPosition.nowAmtTotal, inputSource])
+
+    const clearQuantityInput = useCallback(() => {
+        setInputSource('manual')
+        isManualInputRef.current = true
+        setClosePositionData((prev) => ({
+            ...prev,
+            quantity: '',
+        }))
+        setPositionNumber(0)
+    }, [])
+
+    const handleQuantityKeyPress = useCallback(
+        ({ nativeEvent }) => {
+            if (nativeEvent?.key !== 'Backspace') return
+            clearQuantityOnNextChangeRef.current = true
+            clearQuantityInput()
+        },
+        [clearQuantityInput],
+    )
 
     // 输入框变化 - 手动输入
     const handleQuantityChange = (text) => {
+        if (clearQuantityOnNextChangeRef.current) {
+            clearQuantityOnNextChangeRef.current = false
+            clearQuantityInput()
+            return
+        }
+        //
+
         // 标记为手动输入
         setInputSource('manual')
         isManualInputRef.current = true // 标记接下来的滑块变化不要触发
@@ -218,7 +265,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         const maxAmount = parseFloat(currentPosition.nowAmtTotal)
 
         if (!isNaN(inputAmount) && !isNaN(maxAmount) && inputAmount > maxAmount) {
-            formattedText = String(maxAmount)
+            formattedText = String(truncateDecimals(currentPosition.nowAmtTotal, 4))
         }
 
         setClosePositionData((prev) => ({
@@ -269,7 +316,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             })
             setPositionNumber(0)
             setInputSource('manual') // 重置输入来源
-            setEntrustType(options[0]) // 重置委托类型
+            setEntrustTypeKey('marketPrice') // 重置委托类型
             setRealTimeMarkPrice(0) // 重置实时标记价格
             subscribedRef.current?.() // 取消订阅
             subscribedRef.current = null
@@ -277,20 +324,36 @@ const ContractPositionDialog = forwardRef((props, ref) => {
     }, [])
 
     const clickPositionButton = () => {
-        const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
-        const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
-        const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
+        // const inputAmount = parseFloat(closePositionData.quantity) // 用户输入的金额
+        // const totalVolume = parseFloat(currentPosition.nowVolTotal) // 总持仓数量
+        // const currentTotalAmount = totalVolume * realTimeMarkPrice // 当前总金额
 
-        // 计算平仓比例，并限制在 0~1 之间，避免精度问题导致“差一点点”
-        let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
-        if (closeRatio > 0.999999) {
-            closeRatio = 1
-        } else if (closeRatio < 0) {
-            closeRatio = 0
-        }
+        // // 计算平仓比例，并限制在 0~1 之间，避免精度问题导致“差一点点”
+        // let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+        // if (closeRatio > 0.999999) {
+        //     closeRatio = 1
+        // } else if (closeRatio < 0) {
+        //     closeRatio = 0
+        // }
 
-        //  实际平仓数量 = 总持仓数量 × 平仓比例
-        const closeQuantity = totalVolume * closeRatio
+        // //  实际平仓数量 = 总持仓数量 × 平仓比例
+        // const closeQuantity = totalVolume * closeRatio
+        const inputAmount = Number(closePositionData.quantity)
+        const totalVolume = currentPosition.nowVolTotal
+        const maxAmount = Number(currentPosition.nowAmtTotal)
+
+        const orderPrice =
+            entrustType.key === 'limitPrice'
+                ? Number(closePositionData.price)
+                : Number(realTimeMarkPrice)
+
+        const isCloseAll = positionNumber === 100 || inputAmount >= maxAmount * 0.9999
+
+        const closeQuantity = isCloseAll
+            ? totalVolume
+            : orderPrice > 0
+              ? inputAmount / orderPrice
+              : 0
 
         let params = {
             symbol: currentPosition?.symbol,
@@ -314,7 +377,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         // position: 'top',
                         // offset: -80,
                     })
-                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange() // 刷新当前委托
+                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange()
                 } else {
                     toast.show({
                         message: t('stonks_closing_successful'),
@@ -323,6 +386,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         // position: 'top',
                         // offset: -80,
                     })
+                    currentPosition.stopProfitOnChange && currentPosition.stopProfitOnChange()
                 }
             })
             .catch(() => {
@@ -592,7 +656,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     options={options}
                                     defaultSelectedKey={entrustType.key}
                                     onSelect={(opction) => {
-                                        setEntrustType(opction)
+                                        setEntrustTypeKey(opction.key)
                                         // console.log('选中:', key, opction)
                                     }}
                                 />
@@ -648,6 +712,8 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     style={[inputFontStyle]}
                                     value={getDisplayText()}
                                     placeholderTextColor="#afafaf"
+                                    onFocus={handleQuantityFocus}
+                                    onKeyPress={handleQuantityKeyPress}
                                     onChangeText={handleQuantityChange}
                                     className="text-[--color-text]"
                                 />

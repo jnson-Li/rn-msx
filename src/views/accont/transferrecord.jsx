@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import { proportStyles } from '@/styles/proportStyles'
+import EmptyDataComponent from '@/components/EmptyDataComponent'
 
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
@@ -74,17 +75,12 @@ export default function TransferRecord() {
         // 3  资金账户
         // 1  交易账户
         // 5  X Card账户
-        if (from == '3' && to == '1')
-            return `(${t('xcard_funds')} > ${t('tradechart_header_nav_btn_trade')})`
-        if (from == '3' && to == '5') return `(${t('xcard_funds')} > ${t('account_asset_xcard')})`
-        if (from == '1' && to == '3')
-            return `(${t('tradechart_header_nav_btn_trade')} > ${t('xcard_funds')})`
-        if (from == '5' && to == '3') return `(${t('account_asset_xcard')} > ${t('xcard_funds')})`
-        if (from == '1' && to == '5')
-            return `(${t('tradechart_header_nav_btn_trade')} > ${t('account_asset_xcard')})`
-        if (from == '5' && to == '1')
-            return `(${t('account_asset_xcard')} > ${t('tradechart_header_nav_btn_trade')})`
-        return ''
+        const map = {
+            3: t('xcard_funding'),
+            1: t('account_asset_trading'),
+            5: t('account_asset_xcard'),
+        }
+        return { from: map[from] ?? '', to: map[to] ?? '' }
     }
 
     const renderState = (state) => {
@@ -99,6 +95,7 @@ export default function TransferRecord() {
     }
 
     const renderItem = ({ item }) => {
+        const direction = handleDirect(item.fromAcctType, item.toAcctType)
         return (
             <TouchableOpacity
                 activeOpacity={0.8}
@@ -109,14 +106,30 @@ export default function TransferRecord() {
                 }}
             >
                 <View className="flex-row justify-between">
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs14}
-                    >
-                        {t('account_asset_transfer') +
-                            handleDirect(item.fromAcctType, item.toAcctType)}
-                    </AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {direction.from}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {' -> '}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {direction.to}
+                        </AppText>
+                    </View>
                     <AppText
                         fontFamily="medium"
                         className="font-[500] text-[--color-text]"
@@ -156,41 +169,54 @@ export default function TransferRecord() {
 
     const colors = jsTheme[theme]
 
-    if (Array.isArray(recordList) && recordList.length === 0 && !loading) {
-        return (
-            <View
-                style={{ height: '80%' }}
-                className="items-center justify-center bg-[--color-background]"
-            >
-                <Image
-                    source={theme === 'dark' ? EmptyDark : EmptyLight}
-                    style={[styles.emptyImage, proportStyles.mb12]}
-                    resizeMode="contain"
-                />
-                <AppText
-                    fontFamily="medium"
-                    className="text-[--color-text-subtle]"
-                    style={proportStyles.fs14}
-                >
-                    {t('common_no_related_data')}
-                </AppText>
-            </View>
-        )
-    }
+    // if (Array.isArray(recordList) && recordList.length === 0 && !loading) {
+    //     return (
+    //         <View
+    //             style={{ height: '80%' }}
+    //             className="items-center justify-center bg-[--color-background]"
+    //         >
+    //             <Image
+    //                 source={theme === 'dark' ? EmptyDark : EmptyLight}
+    //                 style={[styles.emptyImage, proportStyles.mb12]}
+    //                 resizeMode="contain"
+    //             />
+    //             <AppText
+    //                 fontFamily="medium"
+    //                 className="text-[--color-text-subtle]"
+    //                 style={proportStyles.fs14}
+    //             >
+    //                 {t('common_no_related_data')}
+    //             </AppText>
+    //         </View>
+    //     )
+    // }
 
     return (
         <View
-            className="flex-1 bg-[--color-background]"
+            className="flex-1 mt-4 bg-[--color-background]"
             style={[proportStyles.ph20, proportStyles.pb16]}
         >
             <FlatList
                 data={recordList}
                 keyExtractor={(_, index) => `transfer-${index}`}
                 renderItem={renderItem}
-                contentContainerStyle={proportStyles.pb16}
+                contentContainerStyle={[proportStyles.pb16, { flexGrow: 1 }]}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.2}
                 showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                    !loading ? (
+                        <View
+                            style={{ flex: 1 }}
+                            className="items-center justify-center bg-[--color-background]"
+                        >
+                            <EmptyDataComponent
+                                showEmpty={true}
+                                customText={t('common_no_related_data')}
+                            />
+                        </View>
+                    ) : null
+                }
                 ListFooterComponent={
                     loading && hasMore ? (
                         <View className="items-center justify-center" style={proportStyles.pv12}>

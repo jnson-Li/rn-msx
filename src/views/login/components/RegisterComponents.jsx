@@ -9,7 +9,13 @@ import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/co
 import { Button, ButtonText } from '@/components/ui/button'
 
 // 业务 API
-import { sendEmailCode, xcardUserRegisterV2, getUserProfile, getUserType } from '@/api/auth'
+import {
+    sendEmailCode,
+    checkEmailCode,
+    xcardUserRegisterV2,
+    getUserProfile,
+    getUserType,
+} from '@/api/auth'
 import {
     setUserInfo,
     setIsLoggedIn,
@@ -159,7 +165,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(16),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
-        paddingHorizontal: proportionalScale(16),
+        paddingHorizontal: proportionalScale(32),
     },
     modalButton: {
         height: proportionalVerticalScale(44),
@@ -203,9 +209,9 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         clearErrors,
         handleSubmit,
         watch,
+        setError,
         setValue,
         reset,
-        resetField,
         formState: { errors, submitCount },
     } = useForm({
         defaultValues: {
@@ -307,7 +313,38 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         if (step === 1) {
             setStep(2)
         } else if (step === 2) {
-            setStep(3)
+            setLoginLoading(true)
+            try {
+                Keyboard.dismiss()
+                const res = await checkEmailCode({
+                    email: currentData.email,
+                    email_code: currentData.code,
+                    code_type: 'register',
+                })
+
+                if (res?.extra?.code === 0 && res?.data?.valid) {
+                    setStep(3)
+                    return
+                }
+
+                const errorMessage = res?.extra?.msg || t_local.login_code_check
+                setError('code', {
+                    type: 'manual',
+                    message: errorMessage,
+                })
+                toast.show({
+                    message: errorMessage,
+                    type: 'error',
+                })
+            } catch (error) {
+                console.error('校验注册验证码失败:', error)
+                toast.show({
+                    message: t_local.stonks_register_failed_retr,
+                    type: 'error',
+                })
+            } finally {
+                setLoginLoading(false)
+            }
         } else if (step === 3) {
             handleFinalRegister(currentData)
         }
@@ -360,7 +397,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 pwd: encryptedPwd,
                 confirm_pwd: encryptedPwd,
                 device_id: 'app',
-                xCardInviteCode: data.invitationCode,
+                xCardInviteCode: '',
                 cardNumber: data.xcard?.replace(/\s/g, ''),
             })
 
@@ -396,12 +433,9 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         return err?.message ? String(err.message) : undefined
     }
     const handleClearEmail = () => {
-        resetField('email', {
-            defaultValue: '',
-        })
+        handleFieldChange('email', '')
         setSuggestions([])
         setShowSuggestions(false)
-        setIsFocused(false)
     }
     const handleEmailChange = (text) => {
         handleFieldChange('email', text)
@@ -553,6 +587,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                 className="text-[14px] text-[--color-text]"
                                                 style={styles.suggestionText}
                                                 fontFamily="regular"
+                                                useFontForAllLanguages
                                             >
                                                 {item}
                                             </AppText>
@@ -611,7 +646,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     />
                                 )}
                             />
-                            <Pressable
+                            {/* <Pressable
                                 className="flex-row items-center mt-4"
                                 style={styles.toggleRow}
                                 onPress={() => setShowInvitationCode(!showInvitationCode)}
@@ -662,7 +697,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         />
                                     )}
                                 />
-                            )}
+                            )} */}
                         </>
                     )}
 
@@ -719,9 +754,10 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                                     }}
                                                 >
                                                     <AppText
-                                                        className={`text-[12px] ${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[#000]'}`}
+                                                        className={`text-[12px] font-medium ${countdown > 0 ? 'text-[--color-text-subtle]' : 'text-[#000]'}`}
                                                         style={styles.sendCodeText}
                                                         useFontForAllLanguages
+                                                        fontFamily="medium"
                                                     >
                                                         {countdown > 0
                                                             ? `${t_local.login_code_time}${countdown}S`

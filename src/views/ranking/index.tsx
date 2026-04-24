@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
 })
 
 export default function RankingScreen() {
+    const isTabSwipingRef = useRef(false)
     const {
         activeTab,
         activeCategory,
@@ -61,6 +62,11 @@ export default function RankingScreen() {
         return idx < 0 ? 0 : idx
     }, [activeTab, routes])
     const insets = useSafeAreaInsets()
+    const shouldDisableMarketItemPress = useCallback(() => isTabSwipingRef.current, [])
+    const handleSwipeStateChange = useCallback((swiping: boolean) => {
+        isTabSwipingRef.current = swiping
+    }, [])
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key
         const tabState = getTabState(sceneTab)
@@ -83,6 +89,7 @@ export default function RankingScreen() {
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
+                    shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             </View>
         )
@@ -101,6 +108,7 @@ export default function RankingScreen() {
                     renderScene={renderScene}
                     minHeight={proportionalVerticalScale(420)}
                     fillHeight
+                    onSwipeStateChange={handleSwipeStateChange}
                 />
             ) : null}
         </View>

@@ -426,7 +426,7 @@ export default function rechargeScreen({ route, navigation }) {
                             <AppText
                                 fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
-                                style={[proportStyles.fs18, proportStyles.lh18]}
+                                style={[proportStyles.fs18]}
                             >
                                 {t('account_asset_minimum_deposit')}
                             </AppText>
@@ -447,11 +447,7 @@ export default function rechargeScreen({ route, navigation }) {
                             <AppText
                                 fontFamily="medium"
                                 className=" text-[--color-text] font-[500]"
-                                style={[
-                                    proportStyles.fs16,
-                                    proportStyles.lh17,
-                                    styles.modalButtonText,
-                                ]}
+                                style={[proportStyles.fs16, styles.modalButtonText]}
                             >
                                 {t('account_asset_ok')}
                             </AppText>

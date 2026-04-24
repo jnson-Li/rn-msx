@@ -10,9 +10,8 @@ import Button from '@/components/Button'
 import { proportStyles } from '@/styles/proportStyles'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
-import { formatDecimalInput } from '@/utils/utils'
+import { formatDecimalInput, truncateDecimals, truncateDecimals2 } from '@/utils/utils'
 import { calculateActualMargin } from '@/views/contract/utils'
-import { truncateDecimals } from '@/utils/utils.js'
 import { useTranslation } from 'react-i18next'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useIsFocused } from '@react-navigation/native'
@@ -130,7 +129,7 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
                 className="text-[--color-text] ml-2 font-[500] text-[12px]"
                 useFontForAllLanguages
             >
-                {availableBalance} USDT
+                {truncateDecimals2(availableBalance, 2)} USDT
             </AppText>
         </VStack>
     )
@@ -290,7 +289,13 @@ const Order = ({
     const options = useMemo(
         () => [
             { key: 'amount', label: 'USDT' },
-            { key: 'number', label: currentContract?.type === 1 ? symbol + '.M' : symbol },
+            {
+                key: 'number',
+                label:
+                    currentContract?.type === 1
+                        ? symbol + '.M'
+                        : String(symbol).replace('USDT', ''),
+            },
         ],
         [symbol, currentContract?.type],
     )
@@ -332,6 +337,7 @@ const Order = ({
 
     const [currencyTypeSelect, setCurrencyTypeSelect] = useState(options[0])
     const [scroolValue, setScroolValue] = useState(0)
+
     const [totalAmount, setTotalAmount] = useState(0)
     const [userSelectMode, setUserSelectMode] = useState('amount')
 
@@ -342,11 +348,12 @@ const Order = ({
 
     useEffect(() => {
         setScroolValue(0) // 重置滑块
+        updateInputField('number', '')
 
         if (orderType === 'limit') {
             limitFirstTime.current = true
         }
-    }, [orderType, symbol])
+    }, [orderType, symbol, updateInputField])
 
     // 抽离的价格更新函数
     const updatePriceBasedOnOrderType = useCallback(
@@ -482,6 +489,14 @@ const Order = ({
                 newTotalAmount = isScroolValueChange
                     ? truncateDecimals(balance * (scroolValue / 100) * leverage, 2)
                     : truncateDecimals(totalAmount, 2)
+
+                if (!Number(newTotalAmount)) {
+                    setTotalAmount(0)
+                    setUserSelectMode(isAmountMode ? 'amount' : 'number')
+                    handleLeargeChange('')
+                    return
+                }
+
                 caculateNumber = truncateDecimals(newTotalAmount / (price || 1), 9)
                 setTotalAmount(truncateDecimals(newTotalAmount, 2))
             } else {
@@ -577,13 +592,26 @@ const Order = ({
         [isLoggedIn, userInputInfo.number, userInputInfo.price, leverage, balance],
     )
 
+    const resetSliderAndInput = useCallback(() => {
+        setScroolValue(0)
+        setTotalAmount(0)
+        updateMultipleInputFields({
+            number: '',
+        })
+        changeOrderInputInfo?.({
+            ...userInputInfo,
+            number: '',
+        })
+        updateInputField('number', '')
+    }, [updateInputField])
+
     const handleBuyClick = useCallback(() => {
         requireLogin(() => {
             verifyFunc() &&
                 closeThePositionBuyRef.current?.open(
                     userSelectMode,
                     totalAmount,
-                    setScroolValue,
+                    resetSliderAndInput,
                     limitOrderChange,
                     posListChange,
                 )
@@ -593,6 +621,7 @@ const Order = ({
         closeThePositionBuyRef,
         userSelectMode,
         totalAmount,
+        resetSliderAndInput,
         limitOrderChange,
         posListChange,
     ])
@@ -603,7 +632,7 @@ const Order = ({
                 closeThePositionSellRef.current?.open(
                     userSelectMode,
                     totalAmount,
-                    setScroolValue,
+                    resetSliderAndInput,
                     limitOrderChange,
                     posListChange,
                 )
@@ -613,6 +642,7 @@ const Order = ({
         closeThePositionSellRef,
         userSelectMode,
         totalAmount,
+        resetSliderAndInput,
         limitOrderChange,
         posListChange,
     ])
@@ -720,7 +750,7 @@ const Order = ({
                                 placeholder={t('swaptrade_input_placeholder_label_amount')}
                                 keyboardType="numeric"
                                 style={[inputFontStyle]}
-                                value={userInputInfo.number}
+                                value={userInputInfo.number ?? ''}
                                 placeholderTextColor="#afafaf"
                                 onChangeText={handleInputChange}
                                 className="text-[--color-text] text-[14px] font-[500]"
@@ -766,7 +796,7 @@ const Order = ({
                     title={
                         isLoggedIn
                             ? validatePayment(currencyTypeSelect.key)
-                                ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                                ? 'USDT' + t('stonks_insufficient_balance')
                                 : t('stonks_buy_long')
                             : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }
@@ -788,7 +818,7 @@ const Order = ({
                     title={
                         isLoggedIn
                             ? validatePayment(currencyTypeSelect.key)
-                                ? currencyTypeSelect?.label + t('stonks_insufficient_balance')
+                                ? 'USDT' + t('stonks_insufficient_balance')
                                 : t('stonks_sell_short')
                             : `${t('commonall_modal_btn_log_in')}/${t('commonall_modal_btn_sign_in')}`
                     }

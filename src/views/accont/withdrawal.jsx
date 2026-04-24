@@ -78,7 +78,7 @@ export default function withdrawalScreen({ route, navigation }) {
         },
         mode: 'onChange', // onChange onBlur
     })
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
 
     // 设置导航栏
     useLayoutEffect(() => {
@@ -504,7 +504,11 @@ export default function withdrawalScreen({ route, navigation }) {
                 >
                     <View>
                         <FormField
-                            label={t('account_asset_withdraw') + t('account_asset_address')}
+                            label={
+                                t('account_asset_withdraw') +
+                                (i18n.language === 'en' ? ' ' : '') +
+                                t('account_asset_address')
+                            }
                             name="address"
                             control={control}
                             rules={{
@@ -534,7 +538,11 @@ export default function withdrawalScreen({ route, navigation }) {
                             }
                         />
                         <FormField
-                            label={t('account_asset_withdraw') + t('account_asset_network')}
+                            label={
+                                t('account_asset_withdraw') +
+                                (i18n.language === 'en' ? ' ' : '') +
+                                t('account_asset_network')
+                            }
                             name="network"
                             control={control}
                             rules={{ required: '提现网络不能为空' }}
@@ -565,7 +573,9 @@ export default function withdrawalScreen({ route, navigation }) {
                         />
                         <FormField
                             label={
-                                t('account_asset_withdraw') + t('commonall_colheader_title_amount')
+                                t('account_asset_withdraw') +
+                                (i18n.language === 'en' ? ' ' : '') +
+                                t('commonall_colheader_title_amount')
                             }
                             name="amount"
                             control={control}
@@ -815,7 +825,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             <AppText
                                 fontFamily="medium"
                                 className="text-[--color-text] font-[600]"
-                                style={[proportStyles.fs18, proportStyles.lh18]}
+                                style={[proportStyles.fs18]}
                             >
                                 {t('account_asset_withdraw_fee_title')}
                             </AppText>
