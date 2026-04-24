@@ -397,7 +397,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 pwd: encryptedPwd,
                 confirm_pwd: encryptedPwd,
                 device_id: 'app',
-                xCardInviteCode: data.invitationCode,
+                xCardInviteCode: '',
                 cardNumber: data.xcard?.replace(/\s/g, ''),
             })
 
@@ -646,7 +646,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     />
                                 )}
                             />
-                            <Pressable
+                            {/* <Pressable
                                 className="flex-row items-center mt-4"
                                 style={styles.toggleRow}
                                 onPress={() => setShowInvitationCode(!showInvitationCode)}
@@ -697,7 +697,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         />
                                     )}
                                 />
-                            )}
+                            )} */}
                         </>
                     )}
 
