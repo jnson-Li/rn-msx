@@ -64,7 +64,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                 ...prev,
                 {
                     name: 'USDC',
-                    subtitle: 'USDT Coin',
+                    subtitle: 'USDC Coin',
                     logo: require('@/assets/images/chain-logo/USDC.png'),
                 },
             ])

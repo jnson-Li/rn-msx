@@ -49,6 +49,7 @@ export default function withdrawalScreen({ route, navigation }) {
 
     const [selectChain, setSelectChain] = useState(withdrawalInfo.name === 'USDT' ? 0 : 2) //设置选择的链;
     const selectNetworkCardRef = useRef(null)
+    const bind2FACardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
     const [localBalance, setLocalBalance] = useState(withdrawalInfo?.balance)
     const [code2FA, setCode2FA] = useState('')
@@ -392,18 +393,23 @@ export default function withdrawalScreen({ route, navigation }) {
         }
         const amount = getValues('amount')
         const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
-        if (isCanWithdraw && String(withdrawalInfo.name).includes('USDT')) {
-            toast.show({
-                message: t('withdrawal_min_net_amount'),
-            })
+
+        const has2FAEnabled = !!userInfo.two_fa_enabled
+        const canSubmitWithout2FA = normalizedUserType === 1 && !has2FAEnabled
+
+        if (canSubmitWithout2FA) {
+            handleSubmit(onSubmit)()
             return
         }
-        if (normalizedUserType === 1 && !userInfo.two_fa_enabled) {
-            handleSubmit(onSubmit)()
-        } else {
+
+        if (has2FAEnabled) {
             setCodeError2FA(false)
             setShow2FAModal(true)
+            return
         }
+
+        bind2FACardRef.current?.open()
+        // TODO: 打开底部弹窗，引导用户先完成认证并开启 2FA
     }, [
         hasResolvedUserType,
         hasPosition,
@@ -813,6 +819,59 @@ export default function withdrawalScreen({ route, navigation }) {
                     ))}
                 </View>
             </BottomCard>
+            {/* 2fa弹窗 - 绑定身份验证器App */}
+            <BottomCard ref={bind2FACardRef} clickisable={false}>
+                <View style={[proportStyles.gap24, proportStyles.pb8]}>
+                    <View className="flex-col items-center" style={proportStyles.gap12}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text] font-[600] text-center"
+                            style={[proportStyles.fs18, proportStyles.lh20]}
+                        >
+                            {t('verification_setup_identity_app')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-weak] font-[400] text-center leading-normal"
+                            style={[proportStyles.fs14]}
+                        >
+                            {t('verification_bind_the_identity_tip')}
+                        </AppText>
+                    </View>
+                    <View className="flex-row" style={proportStyles.gap12}>
+                        <Pressable
+                            className="flex-1  border border-[--color-text] items-center justify-center"
+                            style={[proportStyles.h40, proportStyles.br10]}
+                            onPress={() => bind2FACardRef.current?.close()}
+                        >
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[500]"
+                                style={[proportStyles.fs16]}
+                            >
+                                {t('colisting_general_btn_cancel')}
+                            </AppText>
+                        </Pressable>
+                        <Pressable
+                            className="flex-1  bg-[--btn-bg-color] items-center justify-center"
+                            style={[proportStyles.h40, proportStyles.br10]}
+                            onPress={() => {
+                                bind2FACardRef.current?.close()
+                                navigation.navigate('GoogleVerification')
+                            }}
+                        >
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--bg-color] font-[500]"
+                                style={[proportStyles.fs16]}
+                            >
+                                {t('account_asset_ok')}
+                            </AppText>
+                        </Pressable>
+                    </View>
+                </View>
+            </BottomCard>
+
             {/* 网络费用模态框 */}
             <ModalAlert
                 visible={visible}

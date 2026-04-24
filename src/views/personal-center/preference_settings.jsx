@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
         alignItems: 'center',
-        justifyContent: 'center',
+        paddingTop: proportionalVerticalScale(180),
     },
 })
 

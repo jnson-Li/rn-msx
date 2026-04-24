@@ -366,6 +366,8 @@
     "bind_the_identity_verification_app_tip1": "使用身份驗證 App",
     "verification_code_error": "驗證碼錯誤",
     "verification_bind_the_identity": "驗證新的身份驗證 App",
+    "verification_setup_identity_app": "設置身份驗證其App",
+    "verification_bind_the_identity_tip": "此操作需要先綁定身份驗證器App，是否前往綁定身份驗證器App",
     "input_verification_code_the_identity": "請輸入此 App 生成的 6 位驗證碼",
     "input_verification_code_the_identity_login": "請輸入身份驗證pp 生成的 6 位驗證碼",
     "input_email_code1": "請輸入發送到郵箱",

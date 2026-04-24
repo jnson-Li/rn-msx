@@ -368,6 +368,8 @@
     "bind_the_identity_verification_app_tip1": "인증 app 사용",
     "verification_code_error": "인증 코드 오류",
     "verification_bind_the_identity": "새로운 인증 app을 인증합니다.",
+    "verification_setup_identity_app": "신원 확인 앱 설정",
+    "verification_bind_the_identity_tip": "이 작업은 인증 앱을 먼저 연동해야 합니다. 인증 앱을 연동하러 가시겠습니까?",
     "input_verification_code_the_identity": "이 앱에서 생성한 6 비트 인증 코드를 입력하십시오.",
     "input_verification_code_the_identity_login": "pp에서 만든 6 비트 인증 코드를 입력하십시오.",
     "input_email_code1": "메일함으로 보내주세요",

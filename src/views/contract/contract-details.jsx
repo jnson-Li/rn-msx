@@ -1,4 +1,4 @@
-import { View, Pressable, ScrollView } from 'react-native'
+import { View, Pressable, ScrollView, Text } from 'react-native'
 import { HStack } from '@/components/ui'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
 import AppText from '@/components/AppText'
@@ -15,6 +15,9 @@ import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import BackIcon from '@/assets/icon/BackIcon'
+import { jsTheme } from '@/theme/jstheme'
+import { proportStyles } from '@/styles/proportStyles'
+import { ps } from '@/utils/size-matters'
 
 export default function ContractDetails({ route }) {
     const bottomCardRef = useRef(null)
@@ -30,6 +33,7 @@ export default function ContractDetails({ route }) {
             : null,
     )
     const [isFavorite, setIsFavorite] = useState(routeContractInfo?.is_favorite)
+    const [detailTabWidth, setDetailTabWidth] = useState(0)
     const detailContractRef = useRef(detailContract)
     const headerContract = useMemo(
         () =>
