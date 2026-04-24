@@ -1,8 +1,7 @@
-import { View, Pressable, ScrollView } from 'react-native'
+import { View, Pressable, ScrollView, Text } from 'react-native'
 import { HStack } from '@/components/ui'
-import TabView from '@/components/TabView'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
@@ -15,12 +14,16 @@ import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import BackIcon from '@/assets/icon/BackIcon'
+import { jsTheme } from '@/theme/jstheme'
+import { proportStyles } from '@/styles/proportStyles'
+import { ps } from '@/utils/size-matters'
 
 export default function ContractDetails({ route }) {
     const bottomCardRef = useRef(null)
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
+    const theme = useSelector((state) => state.user.theme)
     const fetchSeqRef = useRef(0)
     const routeContractInfo = route.params?.contractInfo
     const detailSymbol = route.params?.symbol
@@ -30,6 +33,7 @@ export default function ContractDetails({ route }) {
             : null,
     )
     const [isFavorite, setIsFavorite] = useState(routeContractInfo?.is_favorite)
+    const [detailTabWidth, setDetailTabWidth] = useState(0)
     const detailContractRef = useRef(detailContract)
     const headerContract = useMemo(
         () =>
@@ -110,20 +114,7 @@ export default function ContractDetails({ route }) {
         }
     }, [dispatch, detailSymbol, routeContractInfo])
 
-    const tabsConfig = useMemo(
-        () => [
-            {
-                title: t('commonall_resultpage_title_details'),
-                component: () => (
-                    <Stonk100Details
-                        contractInfo={detailContract}
-                        onChangeTradePress={handleTradePress}
-                    />
-                ),
-            },
-        ],
-        [t, detailContract, handleTradePress],
-    )
+    const detailTabTitle = useMemo(() => t('commonall_resultpage_title_details'), [t])
 
     console.log('headerContract.coType', headerContract)
     return (
@@ -148,12 +139,49 @@ export default function ContractDetails({ route }) {
                     </View>
                 </HStack>
 
-                <TabView
-                    tabs={tabsConfig}
-                    topTabsText="text-[16px]"
-                    className="px-4"
-                    border="partial"
-                    disabledScroll={false}
+                <View
+                    style={{
+                        backgroundColor: jsTheme[theme].bgColor,
+                        borderBottomWidth: 1,
+                        borderColor: jsTheme[theme].colorBorderLine,
+                    }}
+                >
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            position: 'relative',
+                            paddingRight: 16,
+                        }}
+                    >
+                        <View style={[proportStyles.pv12, proportStyles.pl16]}>
+                            <Text
+                                onLayout={({ nativeEvent }) => {
+                                    setDetailTabWidth(nativeEvent.layout.width)
+                                }} // { paddingVertical: 12, paddingRight: 16 }
+                                style={{
+                                    fontSize: 14,
+                                    fontWeight: '500',
+                                    color: jsTheme[theme].colorText,
+                                }}
+                            >
+                                {detailTabTitle}
+                            </Text>
+                        </View>
+                        <View
+                            style={{
+                                position: 'absolute',
+                                left: ps(16),
+                                bottom: 0,
+                                width: detailTabWidth,
+                                height: 2,
+                                backgroundColor: jsTheme[theme].colorText,
+                            }}
+                        />
+                    </View>
+                </View>
+                <Stonk100Details
+                    contractInfo={detailContract}
+                    onChangeTradePress={handleTradePress}
                 />
             </ScrollView>
             <ContractDialog
