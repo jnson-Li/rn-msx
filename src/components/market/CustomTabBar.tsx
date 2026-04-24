@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     },
     label: {
         flexShrink: 0,
-        fontSize: proportionalFontScale(16),
+        fontSize: proportionalFontScale(15),
         lineHeight: proportionalFontScale(24),
         fontWeight: '600',
     },

@@ -1,7 +1,7 @@
 import { View, Pressable, ScrollView } from 'react-native'
 import { HStack } from '@/components/ui'
-import TabView from '@/components/TabView'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
+import AppText from '@/components/AppText'
 import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
@@ -110,26 +110,11 @@ export default function ContractDetails({ route }) {
         }
     }, [dispatch, detailSymbol, routeContractInfo])
 
-    const tabsConfig = useMemo(
-        () => [
-            {
-                title: t('commonall_resultpage_title_details'),
-                component: () => (
-                    <Stonk100Details
-                        contractInfo={detailContract}
-                        onChangeTradePress={handleTradePress}
-                    />
-                ),
-            },
-        ],
-        [t, detailContract, handleTradePress],
-    )
-
     console.log('headerContract.coType', headerContract)
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
-                <HStack className="items-center w-full px-4 gap-1">
+                <HStack className="items-center w-full gap-1 px-4">
                     <Pressable className="font-bold" onPress={handleTradePress}>
                         <BackIcon />
                     </Pressable>
@@ -148,13 +133,23 @@ export default function ContractDetails({ route }) {
                     </View>
                 </HStack>
 
-                <TabView
-                    tabs={tabsConfig}
-                    topTabsText="text-[16px]"
-                    className="px-4"
-                    border="partial"
-                    disabledScroll={false}
-                />
+                <View className="flex-1">
+                    <View className="px-4 py-2 ">
+                        <View style={{ alignSelf: 'flex-start' }}>
+                            <AppText
+                                className="text-[16px] text-[--color-text]"
+                                fontFamily="medium"
+                            >
+                                {t('commonall_resultpage_title_details')}
+                            </AppText>
+                            <View className="mt-3 h-[2px] bg-[--color-text]" />
+                        </View>
+                    </View>
+                    <Stonk100Details
+                        contractInfo={detailContract}
+                        onChangeTradePress={handleTradePress}
+                    />
+                </View>
             </ScrollView>
             <ContractDialog
                 ref={bottomCardRef}

@@ -257,8 +257,8 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                         className="text-[--color-text] font-[600]"
                         style={[
                             styles.balanceText,
-                            proportStyles.fontSize32,
-                            proportStyles.lh38,
+                            proportStyles.fontSize30,
+                            // proportStyles.lh38,
                             styles.balanceTextFill,
                         ]}
                         numberOfLines={1}
