@@ -4046,6 +4046,42 @@ index 143d819..5cff5b0 100644
  
      private boolean isMultipleTouch = false;
  
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MACDRenderer.java b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MACDRenderer.java
+index cb21677..0cb834a 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MACDRenderer.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MACDRenderer.java
+@@ -96,10 +96,10 @@ public class MACDRenderer extends BaseRenderer {
+         canvas.drawText(text, x, y, view.getCommonTextPaint());
+         x += macdPaint.measureText(text);
+ 
+-        text = macdIndexLabel + getValueFormatter().format(values[Constants.INDEX_MACD_MACD]) + "  ";
++        text = macdIndexLabel + getValueFormatter().format(values[Constants.INDEX_MACD_MACD]) + "    ";
+         canvas.drawText(text, x, y, macdPaint);
+         x += macdPaint.measureText(text);
+-        text = difIndexLabel + getValueFormatter().format(values[Constants.INDEX_MACD_DIF]) + "  ";
++        text = difIndexLabel + getValueFormatter().format(values[Constants.INDEX_MACD_DIF]) + "    ";
+         canvas.drawText(text, x, y, difPaint);
+         x += difPaint.measureText(text);
+         text = deaIndexLabel + getValueFormatter().format(values[Constants.INDEX_MACD_DEA]);
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java
+index c19afca..4b9ad8c 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java
+@@ -174,12 +174,12 @@ public class MainRenderer extends BaseRenderer {
+             if (status == Status.MAIN_MA ) {
+                 String text;
+                 if (Float.MIN_VALUE != values[Constants.INDEX_MA_1]) {
+-                    text = indexMa1 + getValueFormatter().format(values[Constants.INDEX_MA_1]) + "  ";
++                    text = indexMa1 + getValueFormatter().format(values[Constants.INDEX_MA_1]) + "    ";
+                     canvas.drawText(text, x, y, indexPaintOne);
+                     x += indexPaintOne.measureText(text);
+                 }
+                 if (Float.MIN_VALUE != values[Constants.INDEX_MA_2]) {
+-                    text = indexMa2 + getValueFormatter().format(values[Constants.INDEX_MA_2]) + "  ";
++                    text = indexMa2 + getValueFormatter().format(values[Constants.INDEX_MA_2]) + "    ";
+                     canvas.drawText(text, x, y, indexPaintTwo);
+                     x += indexPaintTwo.measureText(text);
+                 }
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
 index 9c0d5b3..83281f5 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
@@ -4249,7 +4285,7 @@ index eac0e9f..cc4522a 100644
  
  @property(nonatomic,strong) NSString* volFormatter;
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
-index cc652e7..c80e0de 100644
+index cc652e7..f5fb21d 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 @@ -137,6 +137,46 @@ -(void)setDecreaseColor:(UIColor *)decreaseColor{
@@ -4389,7 +4425,7 @@ index cc652e7..c80e0de 100644
      }
  }
  -(void)drawLongPressCrossLine:(CGContextRef)context {
-@@ -549,24 +610,64 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -549,24 +610,65 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          y = [self.mainRenderer getY:self.mMainMinValue];
      }
      if((-_scrollX - rect.size.width) > 0) {
@@ -4418,7 +4454,8 @@ index cc652e7..c80e0de 100644
 +        
 +                CGFloat bgWidth = rect.size.width + 2 * paddingX;
 +                CGFloat bgHeight = rect.size.height + 2 * paddingY;
-+                CGRect backgroundRect = CGRectMake(self.frame.size.width - bgWidth,
++                CGFloat rightInset = 4.0;
++                CGRect backgroundRect = CGRectMake(self.frame.size.width - bgWidth - rightInset,
 +                                                  y - bgHeight / 2.0,
 +                                                  bgWidth,
 +                                                bgHeight);
@@ -4460,7 +4497,7 @@ index cc652e7..c80e0de 100644
         CGContextSetLineWidth(context, 0.5);
         CGFloat locations[] = {5,5};
         CGContextSetLineDash(context, 0, locations, 2);
-@@ -579,7 +680,8 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -579,7 +681,8 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          CGContextSetLineWidth(context, 0.5);
          CGFloat locations1[] = {};
          CGContextSetLineDash(context, 0, locations1, 0);
@@ -4470,7 +4507,7 @@ index cc652e7..c80e0de 100644
          CGContextMoveToPoint(context,self.frame.size.width * 0.8, y - r);
          
          CGFloat curX = self.frame.size.width * 0.8;
-@@ -593,21 +695,23 @@ -(void)drawRealTimePrice:(CGContextRef)context {
+@@ -593,21 +696,23 @@ -(void)drawRealTimePrice:(CGContextRef)context {
          CGFloat maxY = CGRectGetMaxY(arcRect);
          
          CGContextMoveToPoint(context,minX, midY);
@@ -4539,7 +4576,7 @@ index 962e630..be58dd2 100644
                          minValue:(CGFloat)minValue
                         chartRect:(CGRect)chartRect
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
-index 29f52c3..d45f4c3 100644
+index 29f52c3..71b0a62 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
 @@ -42,8 +42,8 @@ - (instancetype)initWithMaxValue:(CGFloat)maxValue minValue:(CGFloat)minValue ch
@@ -4570,17 +4607,20 @@ index 29f52c3..d45f4c3 100644
      }
  }
  
-@@ -194,40 +194,49 @@ - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
+@@ -193,41 +193,50 @@ - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
+        volFormatter:(NSString *)volFormatter{
      NSMutableAttributedString *topAttributeText = [[NSMutableAttributedString alloc] init];
      if(curPoint.MA5Price != 0) {
-         NSString *str = [NSString stringWithFormat:[@"MA5:" stringByAppendingString: mainValueFormatter],curPoint.MA5Price];
+-        NSString *str = [NSString stringWithFormat:[@"MA5:" stringByAppendingString: mainValueFormatter],curPoint.MA5Price];
 -        NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_ma5Color}];
++        NSString *str = [[NSString stringWithFormat:[@"MA5:" stringByAppendingString: mainValueFormatter],curPoint.MA5Price] stringByAppendingString:@"    "];
 +        NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: self.ma1Color ?: [UIColor colorWithCGColor:ChartColors_ma5Color.CGColor]}];
          [topAttributeText appendAttributedString:attr];
      }
      if(curPoint.MA10Price != 0) {
-         NSString *str = [NSString stringWithFormat:[@"MA10:" stringByAppendingString: mainValueFormatter],curPoint.MA10Price];
+-        NSString *str = [NSString stringWithFormat:[@"MA10:" stringByAppendingString: mainValueFormatter],curPoint.MA10Price];
 -        NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_ma10Color}];
++        NSString *str = [[NSString stringWithFormat:[@"MA10:" stringByAppendingString: mainValueFormatter],curPoint.MA10Price] stringByAppendingString:@"    "];
 +        NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: self.ma2Color ?: [UIColor colorWithCGColor:ChartColors_ma10Color.CGColor]}];
          [topAttributeText appendAttributedString:attr];
      }
@@ -4642,7 +4682,7 @@ index 29f52c3..d45f4c3 100644
  
  
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
-index 8368368..3d816df 100644
+index 8368368..44ba8d3 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
 +++ b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
 @@ -14,6 +14,7 @@ @interface SecondaryChartRenderer()
@@ -4686,6 +4726,21 @@ index 8368368..3d816df 100644
  
  - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
   mainValueFormatter:(NSString *)mainValueFormatter
+@@ -136,12 +142,12 @@ - (void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint
+                  [topAttributeText appendAttributedString:attr];
+              }
+             if(curPoint.macd != 0) {
+-              NSString *str = [NSString stringWithFormat:[@"MACD:" stringByAppendingString: mainValueFormatter], curPoint.macd];
++              NSString *str = [[NSString stringWithFormat:[@"MACD:" stringByAppendingString: mainValueFormatter], curPoint.macd] stringByAppendingString:@"    "];
+                  NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_macdColor}];
+                  [topAttributeText appendAttributedString:attr];
+              }
+             if(curPoint.dif != 0) {
+-                 NSString *str = [NSString stringWithFormat:[@"DIF:" stringByAppendingString: mainValueFormatter], curPoint.dif];
++                 NSString *str = [[NSString stringWithFormat:[@"DIF:" stringByAppendingString: mainValueFormatter], curPoint.dif] stringByAppendingString:@"    "];
+                  NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_difColor}];
+                  [topAttributeText appendAttributedString:attr];
+              }
 diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.h b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.h
 index f70dd2c..b4ed446 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.h

@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(10),
     },
     articleTitle: {
-        fontSize: proportionalFontScale(14),
-        lineHeight: proportionalFontScale(20),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
     },
     articleAbstract: {
         fontSize: proportionalFontScale(12),

@@ -59,18 +59,20 @@ const styles = StyleSheet.create({
     },
     balanceHeaderRow: {
         marginTop: proportionalVerticalScale(16),
-        marginBottom: proportionalVerticalScale(4),
+        // marginBottom: proportionalVerticalScale(4),
     },
     eyeIcon: {
         marginLeft: proportionalScale(4),
-        width: proportionalScale(20),
+        // width: proportionalScale(20),
         height: proportionalScale(32),
+        paddingRight: proportionalScale(20),
         alignItems: 'center',
         justifyContent: 'center',
+        // backgroundColor: '#F5F5F5',
     },
     balanceValue: {
-        fontSize: proportionalFontScale(32),
-        lineHeight: proportionalFontScale(38),
+        fontSize: proportionalFontScale(30),
+        // lineHeight: proportionalFontScale(36),
     },
     balanceValue2: {
         // fontSize: proportionalFontScale(14),

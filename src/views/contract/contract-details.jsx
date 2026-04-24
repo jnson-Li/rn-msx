@@ -1,7 +1,8 @@
 import { View, Pressable, ScrollView, Text } from 'react-native'
 import { HStack } from '@/components/ui'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
-import { useDispatch, useSelector } from 'react-redux'
+import AppText from '@/components/AppText'
+import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
@@ -23,7 +24,6 @@ export default function ContractDetails({ route }) {
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
-    const theme = useSelector((state) => state.user.theme)
     const fetchSeqRef = useRef(0)
     const routeContractInfo = route.params?.contractInfo
     const detailSymbol = route.params?.symbol
@@ -114,13 +114,11 @@ export default function ContractDetails({ route }) {
         }
     }, [dispatch, detailSymbol, routeContractInfo])
 
-    const detailTabTitle = useMemo(() => t('commonall_resultpage_title_details'), [t])
-
     console.log('headerContract.coType', headerContract)
     return (
         <>
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
-                <HStack className="items-center w-full px-4 gap-1">
+                <HStack className="items-center w-full gap-1 px-4">
                     <Pressable className="font-bold" onPress={handleTradePress}>
                         <BackIcon />
                     </Pressable>
@@ -139,50 +137,23 @@ export default function ContractDetails({ route }) {
                     </View>
                 </HStack>
 
-                <View
-                    style={{
-                        backgroundColor: jsTheme[theme].bgColor,
-                        borderBottomWidth: 1,
-                        borderColor: jsTheme[theme].colorBorderLine,
-                    }}
-                >
-                    <View
-                        style={{
-                            flexDirection: 'row',
-                            position: 'relative',
-                            paddingRight: 16,
-                        }}
-                    >
-                        <View style={[proportStyles.pv12, proportStyles.pl16]}>
-                            <Text
-                                onLayout={({ nativeEvent }) => {
-                                    setDetailTabWidth(nativeEvent.layout.width)
-                                }} // { paddingVertical: 12, paddingRight: 16 }
-                                style={{
-                                    fontSize: 14,
-                                    fontWeight: '500',
-                                    color: jsTheme[theme].colorText,
-                                }}
+                <View className="flex-1">
+                    <View className="px-4 py-2 ">
+                        <View style={{ alignSelf: 'flex-start' }}>
+                            <AppText
+                                className="text-[16px] text-[--color-text]"
+                                fontFamily="medium"
                             >
-                                {detailTabTitle}
-                            </Text>
+                                {t('commonall_resultpage_title_details')}
+                            </AppText>
+                            <View className="mt-3 h-[2px] bg-[--color-text]" />
                         </View>
-                        <View
-                            style={{
-                                position: 'absolute',
-                                left: ps(16),
-                                bottom: 0,
-                                width: detailTabWidth,
-                                height: 2,
-                                backgroundColor: jsTheme[theme].colorText,
-                            }}
-                        />
                     </View>
+                    <Stonk100Details
+                        contractInfo={detailContract}
+                        onChangeTradePress={handleTradePress}
+                    />
                 </View>
-                <Stonk100Details
-                    contractInfo={detailContract}
-                    onChangeTradePress={handleTradePress}
-                />
             </ScrollView>
             <ContractDialog
                 ref={bottomCardRef}

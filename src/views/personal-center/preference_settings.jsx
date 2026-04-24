@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
         alignItems: 'center',
-        justifyContent: 'center',
+        paddingTop: proportionalVerticalScale(180),
     },
 })
 
@@ -264,21 +264,12 @@ export default function PreferenceSettings() {
                         onPress={item.onPress}
                         disabled={loading || activeSheet !== null}
                     >
-                        <AppText
-                            className="font-[500] leading-normal"
-                            style={[styles.settingLabel, { color: colors.colorText }]}
-                            fontFamily="medium"
-                        >
+                        <AppText className="text-[--color-text]" fontFamily="medium">
                             {item.label}
                         </AppText>
 
                         <View style={styles.rowRight}>
-                            <AppText
-                                className={`${i18n.language === 'en' ? 'font-[500]' : 'font-[400]'} leading-normal`}
-                                style={[styles.settingValue, { color: colors.colorTextPrimary }]}
-                                numberOfLines={1}
-                                fontFamily={i18n.language === 'en' ? 'medium' : 'regular'}
-                            >
+                            <AppText className="text-[--color-text]" numberOfLines={1}>
                                 {item.value}
                             </AppText>
                             <RightArrow3 size={16} fill={colors.colorTextSubtleWeak} />
