@@ -145,7 +145,8 @@ function ContractLeverageDialog(props, ref) {
 
     return (
         <BottomCard ref={ref} handleChanges={handleBottomChanges}>
-            <AppText fontFamily="medium"
+            <AppText
+                fontFamily="medium"
                 className="text-[--color-text]"
                 style={[proportStyles.fs16, { fontWeight: '600' }]}
             >
@@ -157,14 +158,16 @@ function ContractLeverageDialog(props, ref) {
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageReduce}
                 >
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle]"
                         style={[proportStyles.fs30, { fontWeight: '400' }]}
                     >
                         -
                     </AppText>
                 </Pressable>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text]"
                     style={[proportStyles.fs20, proportStyles.mb9, { fontWeight: '400' }]}
@@ -176,7 +179,8 @@ function ContractLeverageDialog(props, ref) {
                     // style={{ backgroundColor: 'red' }}
                     onPress={leverageAdd}
                 >
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         className="text-[--color-text-subtle]"
                         style={[proportStyles.fs30, { fontWeight: '400' }]}
                     >
@@ -197,27 +201,41 @@ function ContractLeverageDialog(props, ref) {
             </View>
             <View style={proportStyles.mt20}>
                 <View className="flex-row justify-between items-center" style={proportStyles.pt10}>
-                    <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         {t('stonks_leverage_set_to')}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         useFontForAllLanguages
                         className="text-[--color-text]"
                         style={[proportStyles.fs12, { fontWeight: 'bold' }]}
                     >{`${leverage}X`}</AppText>
                 </View>
                 <View className="flex-row justify-between items-center" style={proportStyles.pv16}>
-                    <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         {t('stonks_current_leverage')}
                     </AppText>
-                    <AppText fontFamily="medium"
+                    <AppText
+                        fontFamily="medium"
                         useFontForAllLanguages
                         className="text-[--color-text]"
                         style={[proportStyles.fs12, { fontWeight: 'bold' }]}
                     >{`${contractLeverage}X`}</AppText>
                 </View>
                 <View className="flex-row justify-between items-center" style={proportStyles.pb10}>
-                    <AppText fontFamily="medium" className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text-subtle]"
+                        style={proportStyles.fs12}
+                    >
                         {t('stonks_adjusting_leverage_orders')}
                     </AppText>
                 </View>

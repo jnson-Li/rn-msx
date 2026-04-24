@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     symbolText: {
-        fontSize: scaleUpFont(15),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
     },
     contractTag: {
@@ -77,11 +77,11 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(5),
     },
     contractTagText: {
-        fontSize: scaleUpFont(13),
-        lineHeight: scaleUpFont(17),
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
     },
     priceText: {
-        fontSize: scaleUpFont(15),
+        fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
     },
     changeBadge: {
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
         marginBottom: scaleUpVertical(10),
     },
     headerText: {
-        fontSize: scaleUpFont(13),
-        lineHeight: scaleUpFont(17),
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
     },
     headerName: {
         flex: 1,

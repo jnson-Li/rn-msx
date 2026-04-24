@@ -48,7 +48,7 @@ const isKlineMessageForSymbol = (message, symbol) => {
 const DetailHeader = ({ currentUS, showChartButton = true }) => {
     const [goodsRWA, setGoodsRWA] = useState({})
     const isFocused = useIsFocused()
-    const { period, theme } = useSelector((state) => state.user)
+    const { period, theme, isLoggedIn } = useSelector((state) => state.user)
     const navigation = useNavigation()
 
     const { t } = useTranslation()
@@ -80,9 +80,9 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     }, [currentUS?.is_favorite, currentUS?.symbol])
 
     useEffect(() => {
-        if (!currentUS?.symbol) return
+        if (!isLoggedIn || !currentUS?.symbol) return
         getFavoriteCheck()
-    }, [currentUS?.symbol])
+    }, [currentUS?.symbol, isLoggedIn])
 
     const getFavoriteCheck = async () => {
         const params = {
@@ -382,13 +382,15 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                         )}
                     </VStack>
                     <HStack className="gap-2 justify-end items-center">
-                        <Pressable
-                            onPress={handleFollow}
-                            className="flex-row justify-center items-center"
-                            style={styles.favoriteButton}
-                        >
-                            <FavoriteIcon isCheck={isFavorite} />
-                        </Pressable>
+                        {isLoggedIn ? (
+                            <Pressable
+                                onPress={handleFollow}
+                                className="flex-row justify-center items-center"
+                                style={styles.favoriteButton}
+                            >
+                                <FavoriteIcon isCheck={isFavorite} />
+                            </Pressable>
+                        ) : null}
 
                         {showChartButton ? (
                             <Pressable

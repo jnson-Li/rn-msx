@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(22),
     },
     actionButtonText: {
-        fontSize: proportionalFontScale(14),
-        lineHeight: proportionalVerticalScale(22),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
     },
 })
 

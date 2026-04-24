@@ -27,7 +27,7 @@ interface Props {
 const styles = StyleSheet.create({
     title: {
         marginBottom: proportionalVerticalScale(24),
-        fontSize: proportionalFontScale(17),
+        fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(24),
     },
     skeletonItem: {
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(28),
     },
     itemTitle: {
-        fontSize: proportionalFontScale(15),
+        fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(22),
     },
     itemTime: {

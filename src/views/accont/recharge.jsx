@@ -40,7 +40,7 @@ export default function rechargeScreen({ route, navigation }) {
 
     useLayoutEffect(() => {
         navigation.setOptions({
-            title: t('commonall_column_tab_receive') + ' ' + rechargeInfo.name,
+            title: t('ipo_subscribe_deposit') + ' ' + rechargeInfo.name,
             headerRight: () => (
                 <Pressable
                     onPress={() => {

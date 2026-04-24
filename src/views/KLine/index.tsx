@@ -391,6 +391,24 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         <ActivityIndicator color={'#00C805'} size={40} />
                     </View>
                 ) : null}
+                <>
+                    <View
+                        pointerEvents="none"
+                        style={[
+                            styles.sideBorderMask,
+                            styles.leftBorderMask,
+                            { backgroundColor: theme == 'light' ? '#ffffff' : '#000000' },
+                        ]}
+                    />
+                    <View
+                        pointerEvents="none"
+                        style={[
+                            styles.sideBorderMask,
+                            styles.rightBorderMask,
+                            { backgroundColor: theme == 'light' ? '#ffffff' : '#000000' },
+                        ]}
+                    />
+                </>
             </View>
         </View>
     )
@@ -412,5 +430,17 @@ const styles = StyleSheet.create({
         height: '100%',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    sideBorderMask: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        width: 1,
+    },
+    leftBorderMask: {
+        left: 0,
+    },
+    rightBorderMask: {
+        right: 0,
     },
 })
