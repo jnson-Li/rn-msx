@@ -249,7 +249,7 @@ export default function ContractTabsContent({
                 <TopTabsNeo
                     tabs={tabs}
                     topTabsText="text-[14px]"
-                    keepMounted={true}
+                    // keepMounted={true}
                     onChange={setCurrentTab}
                 >
                     <MyPosition
