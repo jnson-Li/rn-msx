@@ -573,7 +573,7 @@
     "account_asset_transferred": "振替済み",
     "account_asset_estimated_fee": "予想手数料",
     "account_asset_actual_arrival": "実際の着金額",
-    "account_asset_transfer_min_amount": "振替金額は{num} USD未満にできません",
+    "account_asset_transfer_min_amount": "振替金額は{num} USDT未満にできません",
     "account_asset_enter_transfer_amount": "最小振替金額 {num} USDT",
     "account_asset_from": "から",
     "account_asset_to": "へ",

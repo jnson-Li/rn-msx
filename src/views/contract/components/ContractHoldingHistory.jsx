@@ -53,17 +53,23 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                 <View className="flex-row items-center gap-[8px]">
                     {/* 多空标签 */}
                     <View
-                        className={`pb-[2px] pt-[1px] px-[4px] bg-[${
-                            isLong ? '--color-text-up' : '--color-text-down'
-                        }] rounded-[4px]`}
+                        className={` bg-[${isLong ? '--color-text-up' : '--color-text-down'}] `}
+                        style={[proportStyles.pb2, proportStyles.ph4, proportStyles.br4]}
                     >
-                        <AppText fontFamily="medium" className="text-[#fff] text-center text-[12px] font-[600]">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[#fff] text-center font-[600]"
+                            style={proportStyles.fs12}
+                        >
                             {isLong ? t('stonks_open_long') : t('stonks_open_short')}
                         </AppText>
                     </View>
 
                     {/* 交易对 */}
-                    <AppText fontFamily="medium" className="text-[--color-text] text-[14px] font-[500]">
+                    <AppText
+                        fontFamily="medium"
+                        className="text-[--color-text] text-[14px] font-[500]"
+                    >
                         {item.coType == 1 ? item?.symbol + 'USDT' : item?.symbol}
                     </AppText>
 
@@ -72,7 +78,9 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                         style={[proportStyles.pv2, proportStyles.ph6, proportStyles.br4]}
                         className="bg-[--color-bg-perpetual-t16]"
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
+                            useFontForAllLanguages
                             className="text-[--color-text-perpetual] text-center font-[400]"
                             style={proportStyles.fs12}
                         >
@@ -85,7 +93,8 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                         style={[proportStyles.ph6, proportStyles.pv2, proportStyles.br4]}
                         className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                     >
-                        <AppText fontFamily="medium"
+                        <AppText
+                            fontFamily="medium"
                             style={proportStyles.fontSize12}
                             useFontForAllLanguages
                             className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
@@ -118,13 +127,15 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
 
             {/* PnL 和成交量 */}
             <View className="flex-row items-center justify-between py-1">
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text-subtle] font-[400]"
                     style={proportStyles.fs12}
                 >
                     {t('stonks_close_position_pnl')}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text-subtle] font-[400]"
                     style={proportStyles.fs12}
                 >
@@ -132,27 +143,34 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                 </AppText>
             </View>
             <View className="flex-row items-center justify-between pt-1">
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     useFontForAllLanguages
                     className={`text-[--color-text-${getPnLColor(pnlValue) === 'green' ? 'up' : getPnLColor(pnlValue) === 'red' ? 'down' : 'subtle'}] font-[600]`}
                     style={proportStyles.fs16}
                 >
                     {formatPnL(pnlValue)}
                 </AppText>
-                <AppText fontFamily="medium" useFontForAllLanguages className="text-[--color-text] font-[600]">
+                <AppText
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                    className="text-[--color-text] font-[600]"
+                >
                     {item.sellVolTotal + ' ' + getFilledAmountText()}
                 </AppText>
             </View>
 
             {/* 开仓/平仓价格和最大持仓 */}
             <View className="flex-row items-center justify-between pt-2">
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text-subtle] font-[400]"
                     style={proportStyles.fs12}
                 >
                     {`${t('stonks_opening_prices')}/${t('stonks_closing_price')}`}
                 </AppText>
-                <AppText fontFamily="medium"
+                <AppText
+                    fontFamily="medium"
                     className="text-[--color-text-subtle] font-[400]"
                     style={proportStyles.fs12}
                 >
@@ -160,28 +178,52 @@ const PositionHistoryItem = ({ item, t, onShare }) => {
                 </AppText>
             </View>
             <View className="flex-row items-center justify-between pb-2">
-                <AppText fontFamily="medium" useFontForAllLanguages className="text-[--color-text] font-[600]">
+                <AppText
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                    className="text-[--color-text] font-[600]"
+                >
                     {`${truncateDecimals(item.avgPrice, 2)}/${truncateDecimals(item.closePrice, 2)}`}
                 </AppText>
-                <AppText fontFamily="medium" useFontForAllLanguages className="text-[--color-text] font-[600]">
+                <AppText
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                    className="text-[--color-text] font-[600]"
+                >
                     {item.buyVolTotal}
                 </AppText>
             </View>
 
             {/* 开仓/平仓时间 */}
             <View className="flex-row items-center justify-between py-1">
-                <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle] font-[400]"
+                    style={proportStyles.fs12}
+                >
                     {t('stonks_opening_time')}
                 </AppText>
-                <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle] font-[400]"
+                    style={proportStyles.fs12}
+                >
                     {formatTimestamp(item.ctime, 'YYYY-MM-DD HH:mm:ss')}
                 </AppText>
             </View>
             <View className="flex-row items-center justify-between">
-                <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle] font-[400]"
+                    style={proportStyles.fs12}
+                >
                     {t('stonks_closing_time')}
                 </AppText>
-                <AppText fontFamily="medium" className="text-[--color-text-subtle] font-[400]" style={proportStyles.fs12}>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-subtle] font-[400]"
+                    style={proportStyles.fs12}
+                >
                     {formatTimestamp(item.closeTime, 'YYYY-MM-DD HH:mm:ss')}
                 </AppText>
             </View>

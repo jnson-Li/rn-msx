@@ -98,6 +98,7 @@ const PositionListItem = React.memo(
                             className="bg-[--color-bg-perpetual-t16]"
                         >
                             <AppText
+                                useFontForAllLanguages
                                 fontFamily="medium"
                                 className="text-[--color-text-perpetual] text-center font-[400]"
                                 style={proportStyles.fs12}
@@ -112,6 +113,7 @@ const PositionListItem = React.memo(
                             <AppText
                                 fontFamily="medium"
                                 style={proportStyles.fontSize12}
+                                useFontForAllLanguages
                                 className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}
                             >
                                 {item.marginMode === 1

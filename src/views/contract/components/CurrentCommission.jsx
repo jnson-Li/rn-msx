@@ -156,11 +156,13 @@ function CurrentCommission(
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center flex-1 flex-wrap gap-[8px] ">
                             <View
-                                className={`pb-[2px] pt-[1px] px-[4px] bg-[${getPositionBgColor()}] rounded-[4px]`}
+                                className={`bg-[${getPositionBgColor()}]`}
+                                style={[proportStyles.pb2, proportStyles.ph4, proportStyles.br4]}
                             >
                                 <AppText
                                     fontFamily="medium"
-                                    className="text-[#fff] text-center text-[12px] font-[600]"
+                                    className="text-[#fff] text-center font-[600]"
+                                    style={proportStyles.fs12}
                                 >
                                     {getPositionText()}
                                 </AppText>
@@ -182,6 +184,7 @@ function CurrentCommission(
                                 className="bg-[--color-bg-perpetual-t16]"
                             >
                                 <AppText
+                                    useFontForAllLanguages
                                     fontFamily="medium"
                                     className="text-[--color-text-perpetual] text-center font-[400]"
                                     style={proportStyles.fs12}
@@ -194,6 +197,7 @@ function CurrentCommission(
                                 className={`${item.longFlag === 1 ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}`}
                             >
                                 <AppText
+                                    useFontForAllLanguages
                                     fontFamily="medium"
                                     style={proportStyles.fontSize12}
                                     className={`text-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}] font-[500]`}

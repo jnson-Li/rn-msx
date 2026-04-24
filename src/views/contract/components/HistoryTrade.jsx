@@ -54,11 +54,13 @@ const HistoryTradeItem = ({ item, t }) => {
         <View className="bg-[--color-background-primary50]" style={styles.tradeItemContainer}>
             <View className="flex-row items-center gap-[8px] mb-[10px]">
                 <View
-                    className={`pb-[2px] pt-[1px] px-[4px] bg-[${getTagBackgroundColor()}] rounded-[4px]`}
+                    className={`bg-[${getTagBackgroundColor()}] `}
+                    style={[proportStyles.pb2, proportStyles.ph4, proportStyles.br4]}
                 >
                     <AppText
                         fontFamily="medium"
-                        className="text-[#fff] text-center text-[12px] font-[600]"
+                        className="text-[#fff] text-center font-[600]"
+                        style={proportStyles.fs12}
                     >
                         {getActionText()}
                     </AppText>
@@ -81,6 +83,7 @@ const HistoryTradeItem = ({ item, t }) => {
                 >
                     <AppText
                         fontFamily="medium"
+                        useFontForAllLanguages
                         className="text-[--color-text-perpetual] text-center font-[400]"
                         style={proportStyles.fs12}
                     >

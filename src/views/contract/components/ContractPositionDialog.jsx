@@ -27,10 +27,13 @@ import { proportStyles } from '@/styles/proportStyles'
 
 const ContractPositionDialog = forwardRef((props, ref) => {
     const { t } = useTranslation()
-    const options = [
-        { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
-        { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
-    ]
+    const options = useMemo(
+        () => [
+            { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
+            { key: 'limitPrice', label: t('ok_component_okline_onchart_limit') },
+        ],
+        [t],
+    )
     const [closePositionData, setClosePositionData] = useState({
         price: '',
         quantity: '',
@@ -39,8 +42,12 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         fontFamily: 'regular',
         useFontForAllLanguages: true,
     })
-    // 委托类型
-    const [entrustType, setEntrustType] = useState(options[0])
+    // 委托类型只保存 key，label 根据当前语言从 options 中实时获取
+    const [entrustTypeKey, setEntrustTypeKey] = useState('marketPrice')
+    const entrustType = useMemo(
+        () => options.find((item) => item.key === entrustTypeKey) || options[0],
+        [entrustTypeKey, options],
+    )
     const [currentPosition, setCurrentPosition] = useState({})
     const [realTimeMarkPrice, setRealTimeMarkPrice] = useState(0) // 实时标记价格
     const [positionNumber, setPositionNumber] = useState(0)
@@ -309,7 +316,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             })
             setPositionNumber(0)
             setInputSource('manual') // 重置输入来源
-            setEntrustType(options[0]) // 重置委托类型
+            setEntrustTypeKey('marketPrice') // 重置委托类型
             setRealTimeMarkPrice(0) // 重置实时标记价格
             subscribedRef.current?.() // 取消订阅
             subscribedRef.current = null
@@ -649,7 +656,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     options={options}
                                     defaultSelectedKey={entrustType.key}
                                     onSelect={(opction) => {
-                                        setEntrustType(opction)
+                                        setEntrustTypeKey(opction.key)
                                         // console.log('选中:', key, opction)
                                     }}
                                 />

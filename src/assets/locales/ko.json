@@ -563,7 +563,7 @@
     "account_asset_transferred": "이체 완료",
     "account_asset_estimated_fee": "예상 수수료",
     "account_asset_actual_arrival": "실제 입금액",
-    "account_asset_transfer_min_amount": "이체 금액은 {num} USD보다 작을 수 없습니다",
+    "account_asset_transfer_min_amount": "이체 금액은 {num} USDT보다 작을 수 없습니다",
     "account_asset_enter_transfer_amount": "최소 이체 금액 {num} USDT",
     "account_asset_from": "에서",
     "account_asset_to": "로",
