@@ -865,7 +865,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 className="text-[--bg-color] font-[500]"
                                 style={[proportStyles.fs16]}
                             >
-                                {t('account_asset_ok')}
+                                {t('common_settings')}
                             </AppText>
                         </Pressable>
                     </View>
@@ -1025,7 +1025,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 className="flex-1 text-[--color-text] font-[600] text-center leading-normal"
                                 style={[proportStyles.fs16]}
                             >
-                                {t('verification_bind_the_identity')}
+                                {t('google_verification')}
                             </AppText>
                         </View>
                         <AppText

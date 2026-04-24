@@ -730,7 +730,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                             </Pressable>
                         </View>
                     </View>
-                    <View style={[proportStyles.mb30, proportStyles.mt10]}>
+                    <View style={[proportStyles.mb10, proportStyles.mt10]}>
                         <StepSelector
                             steps={numbersteps}
                             value={positionNumber}
@@ -765,7 +765,7 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                         className="border-b border-[--color-background-primary100]"
                         style={[proportStyles.mt20, proportStyles.mb20]}
                     ></View>
-                    <View style={proportStyles.mb20}>
+                    <View>
                         <Button
                             title={t('commonall_filter_btn_apply')}
                             type={isButtonEnabled ? 'black' : 'disable'}

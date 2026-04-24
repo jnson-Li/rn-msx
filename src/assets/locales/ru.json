@@ -466,6 +466,7 @@
     "skip": "Пропустить",
     "account_asset_platform_description": "Активы платформы, доступные для спотовой торговли RWA, контрактной торговли RWA и контрактной торговли крипто-крипто",
     "account_asset_ok": "Хорошо",
+    "common_settings": "Настройки",
     "account_asset_enter_withdraw_amount": "Введите сумму вывода",
     "account_asset_long_press_paste": "Удерживайте для вставки адреса",
     "account_asset_select_withdraw_network": "Выберите сеть для вывода",
