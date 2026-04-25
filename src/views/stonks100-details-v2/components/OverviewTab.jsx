@@ -269,7 +269,7 @@ const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
                     }
                     navigation.navigate('Stonks100DetailsV2', currentUS)
                 }}
-                type="green"
+                type="darkdeal"
             >
                 {t('commonall_enterfield_btn_trade')}
             </AppButton>
