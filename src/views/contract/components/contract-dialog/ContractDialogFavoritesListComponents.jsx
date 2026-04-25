@@ -24,6 +24,7 @@ import { truncateDecimalTrimZero } from '@/utils/utils.js'
 import { scale, verticalScale } from '@/utils/size-matters'
 import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
+import { CONTRACT_DIALOG_DARK_THEME } from './contractDialogDarkTheme'
 
 const FavoritesListComponents = React.memo(
     ({
@@ -34,6 +35,7 @@ const FavoritesListComponents = React.memo(
         onSortChange,
         onCloseDialog,
         theme,
+        forceDark = false,
         onSelect,
         hideRwaForRegion = false,
     }) => {
@@ -463,7 +465,7 @@ const FavoritesListComponents = React.memo(
         )
 
         return (
-            <View>
+            <View style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
                 <HeaderComponents
                     onSortChange={onSortChange}
                     activeIndex={activeIndex}
@@ -479,6 +481,7 @@ const FavoritesListComponents = React.memo(
                         renderItem={({ item }) => (
                             <ContractDialogContractListItem
                                 item={item}
+                                forceDark={forceDark}
                                 onPressFavorite={handleCanlcelFavorite}
                                 onPressItem={(clickedItem) =>
                                     handleSelectContract(String(clickedItem.symbol))
@@ -496,7 +499,9 @@ const FavoritesListComponents = React.memo(
                                         <View className="flex-col items-center justify-center flex-1">
                                             <Image
                                                 source={
-                                                    theme == 'light' ? frameLightPic : frameDarkPic
+                                                    forceDark || theme == 'dark'
+                                                        ? frameDarkPic
+                                                        : frameLightPic
                                                 }
                                                 style={styles.emptyImage}
                                                 contentFit="contain"

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { useSelector, useDispatch } from 'react-redux'
 import { emitter } from '@/utils/bus'
+import { vars } from 'nativewind'
 
 export interface KLineItem {
     /** 秒时间戳 */
@@ -44,11 +45,29 @@ const isKlineMessageForSymbol = (message: any, symbol?: string) => {
     )
 }
 
+const FIXED_DARK_THEME = vars({
+    '--bg-color': '#000000',
+    '--color-text': '#ffffff',
+    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
+    '--color-text-up': '#00C805',
+    '--color-text-down': '#FF5000',
+    '--color-background-primary100': '#333333',
+    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
+})
+
+const FIXED_DARK_COLORS = {
+    background: '#000000',
+    text: '#ffffff',
+    gridLine: '#3d3a3a',
+    upText: '#00C805',
+    downText: '#FF5000',
+}
+
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
     const [loading, setLoading] = useState(true)
     // const [period, setPeriod] = useState<IPeriod>('15m')
-    const { theme, period } = useSelector((state) => state.user)
+    const { period } = useSelector((state) => state.user)
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
     const [goodsRWA, setGoodsRWA] = useState<any>({})
@@ -306,7 +325,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])
 
     return (
-        <View style={styles.page}>
+        <View style={[FIXED_DARK_THEME as any, styles.page]}>
             <KLinePeriod period={period} loading={loading} />
             {!isContract && (
                 <View
@@ -325,13 +344,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <AppText style={{ fontSize: 13, color: '#FF5000' }} useFontForAllLanguages>
+                        <AppText
+                            style={{ fontSize: 13, color: FIXED_DARK_COLORS.downText }}
+                            useFontForAllLanguages
+                        >
                             {goodsRWA?.ask ?? '--'}
                         </AppText>
                         <AppText
                             style={{
                                 fontSize: 12,
-                                color: '#FF5000',
+                                color: FIXED_DARK_COLORS.downText,
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
@@ -346,13 +368,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             gap: 6,
                         }}
                     >
-                        <AppText style={{ fontSize: 13, color: '#00C805' }} useFontForAllLanguages>
+                        <AppText
+                            style={{ fontSize: 13, color: FIXED_DARK_COLORS.upText }}
+                            useFontForAllLanguages
+                        >
                             {goodsRWA?.bid ?? '--'}
                         </AppText>
                         <AppText
                             style={{
                                 fontSize: 12,
-                                color: '#00C805',
+                                color: FIXED_DARK_COLORS.upText,
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}
@@ -372,13 +397,13 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     mainValueFormatter={getPriceFormatter()}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
-                    backgroundFillBottomColor={theme == 'light' ? '#ffffff' : '#000000'}
-                    backgroundFillTopColor={theme == 'light' ? '#ffffff' : '#000000'}
-                    gridLineColor={theme == 'light' ? '#e4e5eb' : '#3d3a3a'}
-                    priceLabelRightTextColor={theme == 'light' ? '#000000' : '#ffffff'}
-                    priceLabelRightBackgroundColor={theme == 'light' ? '#ffffff' : '#000000'}
-                    increaseColor="#00C805"
-                    decreaseColor="#FF5000"
+                    backgroundFillBottomColor={FIXED_DARK_COLORS.background}
+                    backgroundFillTopColor={FIXED_DARK_COLORS.background}
+                    gridLineColor={FIXED_DARK_COLORS.gridLine}
+                    priceLabelRightTextColor={FIXED_DARK_COLORS.text}
+                    priceLabelRightBackgroundColor={FIXED_DARK_COLORS.background}
+                    increaseColor={FIXED_DARK_COLORS.upText}
+                    decreaseColor={FIXED_DARK_COLORS.downText}
                     gridColumns={4}
                     ma1Color="#FF59C5"
                     ma2Color="#AB6EF5"
@@ -387,8 +412,10 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     volMa2Color="#AB6EF5"
                 />
                 {loading ? (
-                    <View style={styles.loading} className="bg-[--bg-color]">
-                        <ActivityIndicator color={'#00C805'} size={40} />
+                    <View
+                        style={[styles.loading, { backgroundColor: FIXED_DARK_COLORS.background }]}
+                    >
+                        <ActivityIndicator color={FIXED_DARK_COLORS.upText} size={40} />
                     </View>
                 ) : null}
                 <>
@@ -397,7 +424,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         style={[
                             styles.sideBorderMask,
                             styles.leftBorderMask,
-                            { backgroundColor: theme == 'light' ? '#ffffff' : '#000000' },
+                            { backgroundColor: FIXED_DARK_COLORS.background },
                         ]}
                     />
                     <View
@@ -405,7 +432,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         style={[
                             styles.sideBorderMask,
                             styles.rightBorderMask,
-                            { backgroundColor: theme == 'light' ? '#ffffff' : '#000000' },
+                            { backgroundColor: FIXED_DARK_COLORS.background },
                         ]}
                     />
                 </>
@@ -419,6 +446,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'flex-end',
         paddingTop: 50,
+        backgroundColor: FIXED_DARK_COLORS.background,
     },
     kline: {
         height: '100%',

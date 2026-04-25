@@ -18,6 +18,7 @@ import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { scale, verticalScale } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
+import { CONTRACT_DIALOG_DARK_THEME } from './contractDialogDarkTheme'
 
 const CryptoCurrencyListComponents = React.memo(
     ({
@@ -29,6 +30,7 @@ const CryptoCurrencyListComponents = React.memo(
         onCloseDialog,
         onSelect,
         theme,
+        forceDark = false,
     }) => {
         const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
@@ -229,7 +231,7 @@ const CryptoCurrencyListComponents = React.memo(
         )
 
         return (
-            <View className="flex-1">
+            <View className="flex-1" style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
                 <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
                 <View style={{ height: '88%' }}>
                     <FlatList
@@ -240,6 +242,7 @@ const CryptoCurrencyListComponents = React.memo(
                         renderItem={({ item }) => (
                             <ContractDialogContractListItem
                                 item={item}
+                                forceDark={forceDark}
                                 onPressFavorite={handleAddFavoriteOrCancel}
                                 onPressItem={(clickedItem) =>
                                     handleSelectContract(String(clickedItem.symbol))
@@ -306,7 +309,9 @@ const CryptoCurrencyListComponents = React.memo(
                                         <View className="flex-col items-center justify-center flex-1">
                                             <Image
                                                 source={
-                                                    theme == 'light' ? frameLightPic : frameDarkPic
+                                                    forceDark || theme == 'dark'
+                                                        ? frameDarkPic
+                                                        : frameLightPic
                                                 }
                                                 style={styles.emptyImage}
                                                 contentFit="contain"

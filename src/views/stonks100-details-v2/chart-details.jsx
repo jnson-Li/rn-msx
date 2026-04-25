@@ -1,6 +1,7 @@
 import { View, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
 import { queryUsStocksDetail, queryUsStocksList } from '@/api/us-trade.js'
 import DetailHeader from './components/DetailHeader'
@@ -29,12 +30,32 @@ import OverviewTab from './components/OverviewTab'
 import { useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
+import { vars } from 'nativewind'
 import Animated, {
     Easing,
     useAnimatedStyle,
     useSharedValue,
     withTiming,
 } from 'react-native-reanimated'
+
+const FIXED_DARK_THEME = vars({
+    '--bg-color': '#000000',
+    '--color-text': '#ffffff',
+    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
+    '--color-text-up': '#00C805',
+    '--color-text-down': '#FF5000',
+    '--color-background-primary100': '#333333',
+    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
+})
+
+const FIXED_DARK_COLORS = {
+    background: '#000000',
+    text: '#ffffff',
+    subtleText: 'rgba(255, 255, 255, 0.5)',
+    upText: '#00C805',
+    downText: '#FF5000',
+    borderLine: 'rgba(255, 255, 255, 0.12)',
+}
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 
@@ -396,8 +417,8 @@ const Stonks100ChartDetails = ({ route }) => {
                         <View style={styles.tickerContainer} className="items-start">
                             <VStack style={styles.tickerLeft}>
                                 <AppText
-                                    className="text-[--color-text] font-[500]"
-                                    style={styles.tickerPrice}
+                                    className="font-[500]"
+                                    style={[styles.tickerPrice, { color: FIXED_DARK_COLORS.text }]}
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
@@ -405,8 +426,10 @@ const Stonks100ChartDetails = ({ route }) => {
                                 </AppText>
                                 <HStack style={styles.tickerSubRow}>
                                     <AppText
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.tickerSubText}
+                                        style={[
+                                            styles.tickerSubText,
+                                            { color: FIXED_DARK_COLORS.subtleText },
+                                        ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
@@ -414,12 +437,14 @@ const Stonks100ChartDetails = ({ route }) => {
                                     </AppText>
                                     {displayChangePrec !== undefined && (
                                         <AppText
-                                            className={
-                                                isNegative
-                                                    ? 'text-[--color-text-down]'
-                                                    : 'text-[--color-text-up]'
-                                            }
-                                            style={styles.tickerSubText}
+                                            style={[
+                                                styles.tickerSubText,
+                                                {
+                                                    color: isNegative
+                                                        ? FIXED_DARK_COLORS.downText
+                                                        : FIXED_DARK_COLORS.upText,
+                                                },
+                                            ]}
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
@@ -432,16 +457,20 @@ const Stonks100ChartDetails = ({ route }) => {
                             <VStack style={styles.tickerRight}>
                                 <HStack style={styles.tickerRow}>
                                     <AppText
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.tickerLabel}
+                                        style={[
+                                            styles.tickerLabel,
+                                            { color: FIXED_DARK_COLORS.subtleText },
+                                        ]}
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
                                         {t('stonks_24h_high')}
                                     </AppText>
                                     <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.tickerValue}
+                                        style={[
+                                            styles.tickerValue,
+                                            { color: FIXED_DARK_COLORS.text },
+                                        ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
@@ -450,16 +479,20 @@ const Stonks100ChartDetails = ({ route }) => {
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
                                     <AppText
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.tickerLabel}
+                                        style={[
+                                            styles.tickerLabel,
+                                            { color: FIXED_DARK_COLORS.subtleText },
+                                        ]}
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
                                         {t('stonks_24h_low')}
                                     </AppText>
                                     <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.tickerValue}
+                                        style={[
+                                            styles.tickerValue,
+                                            { color: FIXED_DARK_COLORS.text },
+                                        ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
@@ -468,8 +501,10 @@ const Stonks100ChartDetails = ({ route }) => {
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
                                     <AppText
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.tickerLabel}
+                                        style={[
+                                            styles.tickerLabel,
+                                            { color: FIXED_DARK_COLORS.subtleText },
+                                        ]}
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
@@ -477,8 +512,10 @@ const Stonks100ChartDetails = ({ route }) => {
                                         {currentUS?.symbol ? `${currentUS.symbol}.M` : '--'})
                                     </AppText>
                                     <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.tickerValue}
+                                        style={[
+                                            styles.tickerValue,
+                                            { color: FIXED_DARK_COLORS.text },
+                                        ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
@@ -489,16 +526,20 @@ const Stonks100ChartDetails = ({ route }) => {
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
                                     <AppText
-                                        className="text-[--color-text-subtle]"
-                                        style={styles.tickerLabel}
+                                        style={[
+                                            styles.tickerLabel,
+                                            { color: FIXED_DARK_COLORS.subtleText },
+                                        ]}
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
                                         {t('stonks_24h_turnover')} (USDT)
                                     </AppText>
                                     <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.tickerValue}
+                                        style={[
+                                            styles.tickerValue,
+                                            { color: FIXED_DARK_COLORS.text },
+                                        ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
@@ -531,7 +572,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                 }
                                 navigation.navigate('Stonks100DetailsV2', currentUS)
                             }}
-                            type="green"
+                            type="darkdeal"
                         >
                             {t('commonall_enterfield_btn_trade')}
                         </AppButton>
@@ -556,12 +597,12 @@ const Stonks100ChartDetails = ({ route }) => {
             <View style={styles.tabPanel}>
                 <View
                     style={styles.emptyStateWrap}
-                    className="flex-col justify-center items-center"
+                    className="flex-col items-center justify-center"
                 >
                     <NoDataIcon size={108} fill={''} />
                     <AppText
-                        className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                        style={styles.noDataText}
+                        className="text-[12px] font-[400] text-center mt-[20px]"
+                        style={[styles.noDataText, { color: FIXED_DARK_COLORS.text }]}
                         fontFamily="regular"
                     >
                         {t('colisting_list_text_nodata')}
@@ -574,13 +615,28 @@ const Stonks100ChartDetails = ({ route }) => {
     return (
         <SafeAreaView
             edges={['top', 'bottom']}
-            className="flex-1 bg-[--bg-color]"
-            style={styles.safeArea}
+            className="flex-1"
+            style={[
+                FIXED_DARK_THEME,
+                styles.safeArea,
+                { backgroundColor: FIXED_DARK_COLORS.background },
+            ]}
         >
-            <DetailHeader currentUS={currentUS} showChartButton={false} />
+            <StatusBar style="light" translucent={true} />
+            <DetailHeader
+                currentUS={currentUS}
+                showChartButton={false}
+                forceContractDialogDark
+                forceFavoriteDark
+            />
             <View
-                style={styles.tabScrollContainer}
-                className="border-b border-[--color-border-line]"
+                style={[
+                    styles.tabScrollContainer,
+                    {
+                        borderBottomWidth: StyleSheet.hairlineWidth,
+                        borderBottomColor: FIXED_DARK_COLORS.borderLine,
+                    },
+                ]}
             >
                 <View
                     style={styles.tabViewport}
@@ -612,20 +668,25 @@ const Stonks100ChartDetails = ({ route }) => {
                                     ]}
                                 >
                                     <AppText
-                                        className={
-                                            activeTab === tab.key
-                                                ? 'text-[--color-text]'
-                                                : 'text-[--color-text-subtle]'
-                                        }
-                                        style={styles.tabText}
+                                        style={[
+                                            styles.tabText,
+                                            {
+                                                color:
+                                                    activeTab === tab.key
+                                                        ? FIXED_DARK_COLORS.text
+                                                        : FIXED_DARK_COLORS.subtleText,
+                                            },
+                                        ]}
                                         fontFamily="medium"
                                     >
                                         {t(tab.labelKey)}
                                     </AppText>
                                     {activeTab === tab.key ? (
                                         <View
-                                            style={styles.tabActiveDash}
-                                            className="bg-[--color-text]"
+                                            style={[
+                                                styles.tabActiveDash,
+                                                { backgroundColor: FIXED_DARK_COLORS.text },
+                                            ]}
                                         />
                                     ) : null}
                                 </Pressable>
@@ -642,18 +703,23 @@ const Stonks100ChartDetails = ({ route }) => {
                 onClose={() => searchListModelClose()}
             >
                 <ActionsheetBackdrop className="bg-[#000000]" />
-                <ActionsheetContent className="bg-[--bg-color] border-0">
+                <ActionsheetContent
+                    className="border-0"
+                    style={{ backgroundColor: FIXED_DARK_COLORS.background }}
+                >
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
+                            style={[
+                                styles.dragIndicator,
+                                { backgroundColor: FIXED_DARK_COLORS.text },
+                            ]}
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
-                        <HStack className="justify-between items-center w-full">
+                        <HStack className="items-center justify-between w-full">
                             <AppText
-                                className="text-[--color-text] font-[500]"
-                                style={styles.sheetTitle}
+                                className="font-[500]"
+                                style={[styles.sheetTitle, { color: FIXED_DARK_COLORS.text }]}
                                 fontFamily="medium"
                                 useFontForAllLanguages
                             >

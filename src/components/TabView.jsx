@@ -35,9 +35,11 @@ export default function TabView({
     initialTab = 0,
     disabledScroll = true,
     independent = false,
+    themeOverride,
     ...props
 }) {
-    const { theme } = useSelector((state) => state.user)
+    const { theme: reduxTheme } = useSelector((state) => state.user)
+    const theme = themeOverride ?? reduxTheme
     const [swipeEnabledState, setSwipeEnabledState] = useState(disabledScroll ?? true)
     const isDark = theme === 'dark'
     const themeVars = isDark ? jsTheme.dark : jsTheme.light
@@ -89,6 +91,7 @@ export default function TabView({
                         onChange={onChange}
                         onLockSwipe={lockSwipe}
                         onUnlockSwipe={unlockSwipe}
+                        themeOverride={themeOverride}
                         {...props}
                     />
                 )}
@@ -137,10 +140,11 @@ export default function TabView({
     return content
 }
 
-function MyTabBar({ state, descriptors, navigation, onChange, textSize, border }) {
+function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, themeOverride }) {
     const [textWidths, setTextWidths] = useState({})
     const [containerWidth] = useState(width - 30)
-    const theme = useSelector((state) => state.user.theme)
+    const reduxTheme = useSelector((state) => state.user.theme)
+    const theme = themeOverride ?? reduxTheme
     const scrollViewRef = useRef(null)
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     const tabHorizontalPadding = 16

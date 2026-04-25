@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react'
-import { View } from 'react-native'
-// import TradingViewWebView from '@/views/tradingview/TradingViewWebView'
+import { View, StyleSheet } from 'react-native'
 import { emitter } from '@/utils/bus'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
@@ -8,7 +7,12 @@ import Button from '@/components/Button'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
-
+import AppButton from '@/components/AppButton'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
 export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
     const { t } = useTranslation()
     const currentContract = contractInfo
@@ -37,21 +41,30 @@ export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
             ) : (
                 <View style={{ flex: 1 }} />
             )}
-            <View
-                className="border-t border-[--color-border-line]"
-                style={{ paddingTop: verticalScale(16), paddingHorizontal: scale(16) }}
+
+            <AppButton
+                style={styles.authButton}
+                textStyle={styles.authButtonText}
+                textClassName=""
+                onPress={() => {
+                    onChangeTradePress()
+                }}
+                type="darkdeal"
             >
-                <Button
-                    title={t('commonall_modal_btn_trade')}
-                    // type="black"
-                    isRounded
-                    fontColor={'#000000'}
-                    style={{ backgroundColor: '#BCFF2F' }}
-                    onPress={() => {
-                        onChangeTradePress()
-                    }}
-                ></Button>
-            </View>
+                {t('commonall_modal_btn_trade')}
+            </AppButton>
         </View>
     )
 }
+const styles = StyleSheet.create({
+    authButton: {
+        height: proportionalVerticalScale(44),
+        marginHorizontal: proportionalVerticalScale(16),
+        marginVertical: proportionalVerticalScale(16),
+        borderRadius: proportionalVerticalScale(22),
+    },
+    authButtonText: {
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
+    },
+})

@@ -1,4 +1,5 @@
-import { View, Pressable, ScrollView, Text } from 'react-native'
+import { View, Pressable, ScrollView } from 'react-native'
+import { StatusBar } from 'expo-status-bar'
 import { HStack } from '@/components/ui'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
 import AppText from '@/components/AppText'
@@ -11,18 +12,32 @@ import ContractDialog, {
 } from '@/views/contract/components/ContractDialog'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import BackIcon from '@/assets/icon/BackIcon'
-import { jsTheme } from '@/theme/jstheme'
-import { proportStyles } from '@/styles/proportStyles'
-import { ps } from '@/utils/size-matters'
+import { vars } from 'nativewind'
+
+const FIXED_DARK_COLORS = vars({
+    '--bg-color': '#000000',
+    '--color-text': '#ffffff',
+    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
+    '--color-text-up': '#00C805',
+    '--color-text-down': '#FF5000',
+    '--color-text-perpetual': '#FEAE2B',
+    '--color-bg-perpetual-t16': 'rgba(254, 174, 43, 0.20)',
+    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
+})
+
+const FIXED_DARK_BACKGROUND = '#000000'
+const FIXED_DARK_TEXT = '#ffffff'
 
 export default function ContractDetails({ route }) {
     const bottomCardRef = useRef(null)
     const { t } = useTranslation()
     const isFocused = useIsFocused()
+    const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
     const fetchSeqRef = useRef(0)
     const routeContractInfo = route.params?.contractInfo
@@ -33,7 +48,6 @@ export default function ContractDetails({ route }) {
             : null,
     )
     const [isFavorite, setIsFavorite] = useState(routeContractInfo?.is_favorite)
-    const [detailTabWidth, setDetailTabWidth] = useState(0)
     const detailContractRef = useRef(detailContract)
     const headerContract = useMemo(
         () =>
@@ -116,16 +130,21 @@ export default function ContractDetails({ route }) {
 
     console.log('headerContract.coType', headerContract)
     return (
-        <>
+        <View style={[FIXED_DARK_COLORS, { flex: 1, backgroundColor: FIXED_DARK_BACKGROUND }]}>
+            <StatusBar style="light" translucent={true} backgroundColor={FIXED_DARK_BACKGROUND} />
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
-                <HStack className="items-center w-full gap-1 px-4">
+                <HStack
+                    className="items-center w-full gap-1 px-4"
+                    style={{ paddingTop: insets.top }}
+                >
                     <Pressable className="font-bold" onPress={handleTradePress}>
-                        <BackIcon />
+                        <BackIcon fill={FIXED_DARK_TEXT} />
                     </Pressable>
                     <View style={{ flex: 1 }}>
                         <ContractHeader
                             contractInfo={headerContract}
                             onFavoriteChange={setIsFavorite}
+                            forceFavoriteDark
                             onPressOpen={() => {
                                 bottomCardRef.current?.present()
                             }}
@@ -141,12 +160,16 @@ export default function ContractDetails({ route }) {
                     <View className="px-4 py-2 ">
                         <View style={{ alignSelf: 'flex-start' }}>
                             <AppText
-                                className="text-[16px] text-[--color-text]"
+                                className="text-[16px]"
+                                style={{ color: FIXED_DARK_TEXT }}
                                 fontFamily="medium"
                             >
                                 {t('commonall_resultpage_title_details')}
                             </AppText>
-                            <View className="mt-3 h-[2px] bg-[--color-text]" />
+                            <View
+                                className="mt-3 h-[2px]"
+                                style={{ backgroundColor: FIXED_DARK_TEXT }}
+                            />
                         </View>
                     </View>
                     <Stonk100Details
@@ -157,6 +180,7 @@ export default function ContractDetails({ route }) {
             </ScrollView>
             <ContractDialog
                 ref={bottomCardRef}
+                forceDark
                 initialActiveTab={
                     headerContract && headerContract.type == 1
                         ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
@@ -166,6 +190,6 @@ export default function ContractDetails({ route }) {
                     navigation.navigate('ContractDetails', { symbol })
                 }}
             />
-        </>
+        </View>
     )
 }
