@@ -18,12 +18,16 @@ export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
     const currentContract = contractInfo
     const insets = useSafeAreaInsets()
     useEffect(() => {
-        const unsubscribe = pubSub.subscribe('RealTimeData', (data) => {
-            // console.log('RealTimeData', data);
-            emitter.emit('kline', data)
-            // dispatch(setGoodsRWA(data))
-            // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
-        })
+        const unsubscribe = pubSub.subscribe(
+            'RealTimeData',
+            (data) => {
+                // console.log('RealTimeData', data);
+                emitter.emit('kline', data)
+                // dispatch(setGoodsRWA(data))
+                // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
+            },
+            { immediate: false },
+        )
         return () => {
             unsubscribe()
         }
