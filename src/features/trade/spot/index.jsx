@@ -17,7 +17,6 @@ import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useWebSocket } from '@/hooks/useWebSocket'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import { emitter } from '@/utils/bus'
 import { proportionalScale } from '@/utils/size-matters'
@@ -26,7 +25,7 @@ import CurrentHoldings from '@/views/stonks100-details-v2/components/CurrentHold
 import ShareModal from '@/views/stonks100-details-v2/components/ShareModal'
 import Transaction from '@/views/stonks100-details-v2/components/Transaction'
 
-export default function SpotTradeView({ symbol }) {
+export default function SpotTradeView({ symbol, market }) {
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const isFocused = useIsFocused()
@@ -36,10 +35,9 @@ export default function SpotTradeView({ symbol }) {
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const { myAcctPosList } = useSelector((state) => state.deal)
-    const { isLoggedIn, period, theme } = useSelector((state) => state.user)
+    const { isLoggedIn, theme } = useSelector((state) => state.user)
 
     const [currentUS, setCurrentUS] = useState({})
-    const [quote, setQuote] = useState({})
     const [isFavorite, setIsFavorite] = useState(false)
     const [activeBottomTab, setActiveBottomTab] = useState('entrust')
     const [orderCount, setOrderCount] = useState(0)
@@ -48,28 +46,6 @@ export default function SpotTradeView({ symbol }) {
         (value) => value !== undefined && value !== null && value !== '',
         [],
     )
-
-    const { isConnected, connect, send, resetReconnectAttempts } = useWebSocket({
-        onMessage: (message) => {
-            const hasQuoteFields =
-                hasValue(message?.close) ||
-                hasValue(message?.change) ||
-                hasValue(message?.change_prec)
-
-            if (hasQuoteFields) {
-                setQuote((prev) => ({
-                    ...prev,
-                    ...message,
-                }))
-            }
-            emitter.emit('kline', message)
-        },
-        onError: (error) => {
-            console.error('WebSocket error:', error)
-        },
-        autoReconnect: true,
-        reconnectInterval: 10000,
-    })
 
     const fetchStockDetail = useCallback(async () => {
         if (!symbol) return
@@ -181,35 +157,6 @@ export default function SpotTradeView({ symbol }) {
         emitter.emit('OPEN_RWA_SEARCH')
     }, [])
 
-    const getSubscriptionType = useCallback((value = '') => {
-        if (value.includes('.HK')) return 2
-        if (value.includes('USDT')) return 3
-        return 1
-    }, [])
-
-    const handleSendSubscribe = useCallback(() => {
-        if (!isConnected || !currentUS?.symbol) return
-
-        send({
-            action: 'subscribe',
-            symbol: `${getSubscriptionType(currentUS.symbol)}_${currentUS.symbol}_${
-                period === 'time' ? '1m' : period
-            }`,
-            marklist: [],
-        })
-    }, [currentUS?.symbol, getSubscriptionType, isConnected, period, send])
-
-    const handleSendUnsubscribe = useCallback(() => {
-        if (!isConnected || !currentUS?.symbol) return
-
-        send({
-            action: 'unsubscribe',
-            symbol: `${getSubscriptionType(currentUS.symbol)}_${currentUS.symbol}_${
-                period === 'time' ? '1m' : period
-            }`,
-        })
-    }, [currentUS?.symbol, getSubscriptionType, isConnected, period, send])
-
     useEffect(() => {
         fetchStockDetail()
     }, [fetchStockDetail])
@@ -221,52 +168,6 @@ export default function SpotTradeView({ symbol }) {
     useEffect(() => {
         fetchFavoriteStatus()
     }, [fetchFavoriteStatus])
-
-    useEffect(() => {
-        if (!currentUS?.symbol) {
-            setQuote({})
-            return
-        }
-
-        setQuote({
-            close: currentUS?.price,
-            change: currentUS?.todaysChange,
-            change_prec: currentUS?.todaysChangePerc,
-        })
-    }, [currentUS?.symbol])
-
-    useEffect(() => {
-        if (!isConnected) {
-            resetReconnectAttempts()
-            connect()
-        }
-
-        let isMounted = true
-        let timerId = null
-
-        if (isMounted && isFocused) {
-            timerId = setTimeout(() => {
-                handleSendSubscribe()
-            }, 500)
-        }
-
-        return () => {
-            isMounted = false
-            if (timerId) {
-                clearTimeout(timerId)
-            }
-            handleSendUnsubscribe()
-        }
-    }, [
-        currentUS?.symbol,
-        connect,
-        handleSendSubscribe,
-        handleSendUnsubscribe,
-        isConnected,
-        isFocused,
-        period,
-        resetReconnectAttempts,
-    ])
 
     useEffect(() => {
         if (!isFocused) return
@@ -299,10 +200,10 @@ export default function SpotTradeView({ symbol }) {
 
     const transactionPanel = useMemo(() => <Transaction currentUS={currentUS} />, [currentUS])
     const displaySymbol = currentUS?.symbol ? `${currentUS.symbol}.M/USDT` : undefined
-    const displayPrice = hasValue(quote?.close) ? quote.close : currentUS?.price
-    const displayChange = hasValue(quote?.change) ? quote.change : currentUS?.todaysChange
-    const displayChangePercent = hasValue(quote?.change_prec)
-        ? quote.change_prec
+    const displayPrice = hasValue(market?.latestPrice) ? market.latestPrice : currentUS?.price
+    const displayChange = hasValue(market?.change) ? market.change : currentUS?.todaysChange
+    const displayChangePercent = hasValue(market?.changePercent)
+        ? market.changePercent
         : currentUS?.todaysChangePerc
 
     const renderBottomContent = useCallback((tabKey) => {

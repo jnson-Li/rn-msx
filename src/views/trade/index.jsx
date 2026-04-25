@@ -4,6 +4,7 @@ import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
+import { useTradeRealtimeMarket } from '@/features/trade/shared/hooks/useTradeRealtimeMarket'
 
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
@@ -16,18 +17,24 @@ export default function TradePage({ route }) {
         mode: activeMode,
         initialSymbol,
     })
+    const { market } = useTradeRealtimeMarket({
+        mode: activeMode,
+        symbol,
+    })
+
+    console.log('market', market)
 
     const content = useMemo(() => {
         if (activeMode === 'rwaContract') {
-            return <RwaContractView symbol={symbol} />
+            return <RwaContractView symbol={symbol} market={market} />
         }
-        // 目前先不做币币合约
-        // if (activeMode === 'cryptoContract') {
-        //     return <CryptoContractView symbol={symbol} />
-        // }
 
-        return <SpotTradeView symbol={symbol} />
-    }, [activeMode, symbol])
+        if (activeMode === 'cryptoContract') {
+            return <CryptoContractView symbol={symbol} market={market} />
+        }
+
+        return <SpotTradeView symbol={symbol} market={market} />
+    }, [activeMode, market, symbol])
 
     return (
         <TradePageShell
