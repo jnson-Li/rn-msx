@@ -1,4 +1,5 @@
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native'
+import { StatusBar } from 'expo-status-bar'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +22,7 @@ import {
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import ShareModal from './components/ShareModal'
 import AppText from '@/components/AppText'
+import { jsTheme } from '@/theme/jstheme'
 
 const scaleUpFont = (n) => proportionalFontScale(n)
 const scaleUp = (n) => proportionalScale(n)
@@ -37,7 +39,7 @@ const Stonks100Details = ({ route }) => {
     const [orderCount, setOrderCount] = useState(0)
     const shareModalRef = useRef(null)
     const { myAcctPosList } = useSelector((state) => state.deal)
-    const { isLoggedIn } = useSelector((state) => state.user)
+    const { isLoggedIn, theme } = useSelector((state) => state.user)
 
     const warmStonksListCache = useCallback(async () => {
         try {
@@ -149,6 +151,11 @@ const Stonks100Details = ({ route }) => {
             className="flex-1 bg-[--bg-color]"
             style={styles.safeArea}
         >
+            <StatusBar
+                style={theme === 'dark' ? 'light' : 'dark'}
+                translucent={true}
+                backgroundColor={jsTheme[theme].bgColor}
+            />
             {/* 顶部三 tab */}
             {/* <View style={styles.topRow}>
                 <AppText

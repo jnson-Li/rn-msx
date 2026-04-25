@@ -45,10 +45,10 @@ import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
 import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
 import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
 
-function withSafeArea(Component) {
+function withSafeArea(Component, safeAreaProps) {
     return function Wrapped(props) {
         return (
-            <SafeArealayout>
+            <SafeArealayout {...safeAreaProps}>
                 <Component {...props} />
             </SafeArealayout>
         )
@@ -254,7 +254,7 @@ export const publicRoutes = [
 
     {
         routeName: 'ContractDetails',
-        component: withSafeArea(ContractDetails),
+        component: withSafeArea(ContractDetails, { TopSafeArea: false }),
         headerShown: false,
         presentation: 'card',
     },

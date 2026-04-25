@@ -21,6 +21,7 @@ import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { scale, verticalScale } from '@/utils/size-matters'
 import navigation from '@/navigation/navigation'
+import { CONTRACT_DIALOG_DARK_THEME } from './contractDialogDarkTheme'
 
 // --- REGION-RWA-FILTER: RWA 看板(Tab 使用 getRwaData)---
 const RwaMarketBoardListComponents = React.memo(
@@ -33,6 +34,7 @@ const RwaMarketBoardListComponents = React.memo(
         onCloseDialog,
         onSelect,
         theme,
+        forceDark = false,
         hideRwaForRegion = false,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -269,7 +271,7 @@ const RwaMarketBoardListComponents = React.memo(
 
         // console.log('contractList', contractList)
         return (
-            <View className="flex-1">
+            <View className="flex-1" style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
                 <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />
                 <View style={{ height: '88%' }}>
                     <FlatList
@@ -280,6 +282,7 @@ const RwaMarketBoardListComponents = React.memo(
                         renderItem={({ item }) => (
                             <ContractDialogContractListItem
                                 item={item}
+                                forceDark={forceDark}
                                 onPressItem={(selectedItem) =>
                                     handleSelectContract(
                                         String(selectedItem.symbol ?? '').replace('.M', ''),
@@ -339,7 +342,9 @@ const RwaMarketBoardListComponents = React.memo(
                                         <View className="flex-col items-center justify-center flex-1">
                                             <Image
                                                 source={
-                                                    theme == 'light' ? frameLightPic : frameDarkPic
+                                                    forceDark || theme == 'dark'
+                                                        ? frameDarkPic
+                                                        : frameLightPic
                                                 }
                                                 style={styles.emptyImage}
                                                 contentFit="contain"

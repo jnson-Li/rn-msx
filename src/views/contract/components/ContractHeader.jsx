@@ -28,6 +28,7 @@ const ContractHeader = ({
     marklist = [],
     contractInfo = null,
     onFavoriteChange,
+    forceFavoriteDark = false,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
@@ -46,6 +47,12 @@ const ContractHeader = ({
     const lastHeaderCloseRef = useRef(null)
     const backgroundColor = theme === 'light' ? '#d9d9d9' : '#555555'
     const highlightColor = theme === 'light' ? '#ffffff' : '#666666'
+    const favoriteIconProps = forceFavoriteDark
+        ? {
+              fill: isCollection ? '#FEAE2B' : '#000000',
+              borderColor: isCollection ? '#FEAE2B' : '#ffffff',
+          }
+        : {}
     useEffect(() => {
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
@@ -235,7 +242,10 @@ const ContractHeader = ({
                             <View className="flex-row items-center" style={proportStyles.gap16}>
                                 {isLoggedIn && (
                                     <Pressable hitSlop={8} onPress={handleToggleFavorite}>
-                                        <FavoriteIcon isCheck={isCollection} />
+                                        <FavoriteIcon
+                                            {...favoriteIconProps}
+                                            isCheck={isCollection}
+                                        />
                                     </Pressable>
                                 )}
 

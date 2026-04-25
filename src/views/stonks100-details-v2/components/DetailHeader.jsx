@@ -45,7 +45,12 @@ const isKlineMessageForSymbol = (message, symbol) => {
     )
 }
 
-const DetailHeader = ({ currentUS, showChartButton = true }) => {
+const DetailHeader = ({
+    currentUS,
+    showChartButton = true,
+    forceContractDialogDark = false,
+    forceFavoriteDark = false,
+}) => {
     const [goodsRWA, setGoodsRWA] = useState({})
     const isFocused = useIsFocused()
     const { period, theme, isLoggedIn } = useSelector((state) => state.user)
@@ -295,6 +300,12 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     const hasDisplayPrice = hasValue(displayPrice)
     const hasDisplayChange = hasValue(displayChange) && hasValue(displayChangePrec)
     const isNegativeChange = Number(displayChange) < 0
+    const favoriteIconProps = forceFavoriteDark
+        ? {
+              fill: isFavorite ? '#FEAE2B' : '#000000',
+              borderColor: isFavorite ? '#FEAE2B' : '#ffffff',
+          }
+        : {}
 
     const renderSkeleton = (style) => (
         <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
@@ -388,7 +399,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                                 className="flex-row justify-center items-center"
                                 style={styles.favoriteButton}
                             >
-                                <FavoriteIcon isCheck={isFavorite} />
+                                <FavoriteIcon {...favoriteIconProps} isCheck={isFavorite} />
                             </Pressable>
                         ) : null}
 
@@ -407,6 +418,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
             <ContractDialog
                 initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
                 ref={contractDialogRef}
+                forceDark={forceContractDialogDark}
                 onSelect={handleContractSelect}
             />
         </>

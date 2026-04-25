@@ -2,31 +2,31 @@ import React from 'react'
 import { TouchableOpacity, View, Pressable } from 'react-native'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { scale, ps } from '@/utils/size-matters'
-import { useSelector } from 'react-redux'
 const ContractDialogContractListItem = React.memo(
     ({
         item,
         onPressFavorite,
         onPressItem,
         itemContainerClassName = 'py-2.5 flex-1',
+        forceDark = false,
         children,
     }) => {
-        const theme = useSelector((state) => state.user.theme)
+        const isFavorite = item.is_favorite || item.isFavorite
+        const favoriteIconProps = forceDark
+            ? {
+                  fill: isFavorite ? '#FEAE2B' : '#000000',
+                  borderColor: isFavorite ? '#FEAE2B' : '#ffffff',
+              }
+            : {
+                  fill: isFavorite ? '#FEAE2B' : undefined,
+                  borderColor: isFavorite ? '#FEAE2B' : undefined,
+              }
+
         // console.log('item>>>>>>>>>>>>', item)
         return (
             <View className="flex-row items-center">
                 <Pressable hitSlop={styles.favoriteHitSlop} onPress={() => onPressFavorite?.(item)}>
-                    <FavoriteIcon
-                        // borderColor={item.is_favorite || item.isFavorite ? '#FEAE2B' : '#afafaf'}
-                        fill={
-                            item.is_favorite || item.isFavorite
-                                ? '#FEAE2B'
-                                : theme === 'dark'
-                                  ? '#000'
-                                  : '#fff'
-                        }
-                        isCheck={item.is_favorite || item.isFavorite}
-                    />
+                    <FavoriteIcon {...favoriteIconProps} isCheck={isFavorite} />
                 </Pressable>
                 <Pressable
                     onPress={() => onPressItem?.(item)}

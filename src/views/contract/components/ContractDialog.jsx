@@ -16,6 +16,7 @@ import FavoritesListComponentsNew from './contract-dialog/ContractDialogFavorite
 import RWAContractsListComponentsNew from './contract-dialog/ContractDialogRWAContractsListComponents'
 import CryptoCurrencyListComponentsNew from './contract-dialog/ContractDialogCryptoCurrencyListComponents'
 import RwaMarketBoardListComponentsNew from './contract-dialog/ContractDialogRwaMarketBoardListComponents'
+import { CONTRACT_DIALOG_DARK_THEME } from './contract-dialog/contractDialogDarkTheme'
 
 const CONTRACT_DIALOG_REDUX_TAB = {
     FAVORITES: 0,
@@ -67,6 +68,9 @@ const INITIAL_TAB_TO_TAB_KEY = {
     [CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES]: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
 }
 
+const FIXED_DARK_THEME_NAME = 'dark'
+const FIXED_DARK_COLORS = jsTheme.dark
+
 function contractDialogReduxTabToVisibleIndex(activeTab, hideRwa) {
     const visibleOrder = hideRwa ? HIDE_RWA_VISIBLE_TAB_ORDER : VISIBLE_TAB_ORDER
     const tabKey = REDUX_TAB_TO_VISIBLE_TAB_KEY[activeTab] ?? CONTRACT_DIALOG_TAB_KEY.FAVORITES
@@ -90,11 +94,13 @@ function contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwa) {
     return index >= 0 ? index : null
 }
 
-const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => {
+const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = false } = {}, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
-    const theme = useSelector((state) => state.user.theme)
+    const reduxTheme = useSelector((state) => state.user.theme)
+    const theme = forceDark ? FIXED_DARK_THEME_NAME : reduxTheme
+    const themeColors = jsTheme[theme]
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const insets = useSafeAreaInsets()
@@ -178,6 +184,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
                             onSortChange={createSortChangeHandler(0)}
                             onCloseDialog={handleCloseDialog}
                             theme={theme}
+                            forceDark={forceDark}
                             onSelect={onSelect}
                             hideRwaForRegion={hideRwaForRegion}
                         />
@@ -199,6 +206,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(4)}
                             theme={theme}
+                            forceDark={forceDark}
                             onSelect={onSelect}
                             hideRwaForRegion={hideRwaForRegion}
                         />
@@ -220,6 +228,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(1)}
                             theme={theme}
+                            forceDark={forceDark}
                             onSelect={onSelect}
                         />
                     ) : null,
@@ -240,6 +249,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
                             onCloseDialog={handleCloseDialog}
                             onSortChange={createSortChangeHandler(3)}
                             theme={theme}
+                            forceDark={forceDark}
                             onSelect={onSelect}
                         />
                     ) : null,
@@ -261,6 +271,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
         createSortChangeHandler,
         handleCloseDialog,
         theme,
+        forceDark,
         isShow,
         hideRwaForRegion,
         t,
@@ -295,19 +306,22 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
             snapPoints={snapPoints}
             onChange={setIsShow}
             onDismiss={handleDismiss}
-            handleIndicatorStyle={{ backgroundColor: jsTheme[theme].colorText }}
+            handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
             backdropComponent={renderBackdrop}
             enablePanDownToClose={true}
             enableContentPanningGesture={false}
             enableDynamicSizing={false}
             backgroundStyle={{
-                backgroundColor: jsTheme[theme].bgColor,
+                backgroundColor: themeColors.bgColor,
                 borderRadius: scale(25),
             }}
         >
-            <View className="flex-1">
+            <View className="flex-1" style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
                 <View className="mt-[20px]" style={[proportStyles.ph20]}>
-                    <View className="py-2 bg-[--color-background-primary50] rounded-[8px]">
+                    <View
+                        className="py-2 rounded-[8px]"
+                        style={{ backgroundColor: themeColors.colorBackgroundPrimary50 }}
+                    >
                         <Input
                             variant="outline"
                             size="md"
@@ -325,7 +339,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
                                 value={searchContract}
                                 onChangeText={handleSearchChange}
                                 placeholder={t('stonks_search_name_or_code')}
-                                placeholderTextColor="#afafaf"
+                                placeholderTextColor={themeColors.colorTextSubtleWeak}
                                 className="text-[--color-text-subtle-weak]"
                             />
                         </Input>
@@ -337,6 +351,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab } = {}, ref) => 
                         tabs={tabs}
                         border="partial"
                         independent={true}
+                        themeOverride={forceDark ? FIXED_DARK_THEME_NAME : undefined}
                         initialTab={contractDialogVisibleTabIndex}
                         textSize="sm"
                         onChange={(index) => {
