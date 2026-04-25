@@ -48,12 +48,13 @@ const BottomCard = forwardRef(
             enableContentPanningGesture = true,
             enableDynamicSizing = true,
             keyboardBehavior = 'interactive',
+            stackBehavior = 'replace',
+            name,
         },
         ref,
     ) => {
         const bottomSheetRef = useRef(null)
         const theme = useSelector((state) => state.user.theme)
-        const isAnimatingRef = useRef(false)
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
@@ -103,25 +104,19 @@ const BottomCard = forwardRef(
 
         useImperativeHandle(ref, () => ({
             open: () => {
-                if (isAnimatingRef.current) return
-                isAnimatingRef.current = true
                 bottomSheetRef.current?.present()
-                setTimeout(() => {
-                    isAnimatingRef.current = false
-                }, 300)
             },
             close: () => {
-                if (isAnimatingRef.current) return
-                isAnimatingRef.current = true
+                Keyboard.dismiss()
                 bottomSheetRef.current?.dismiss()
-                setTimeout(() => {
-                    isAnimatingRef.current = false
-                }, 300)
             },
         }))
 
         const handleSheetChanges = useCallback(
             (index) => {
+                if (index === -1) {
+                    Keyboard.dismiss()
+                }
                 if (handleChanges) {
                     handleChanges(index >= 0, index)
                 }
@@ -148,6 +143,9 @@ const BottomCard = forwardRef(
         return (
             <BottomSheetModal
                 ref={bottomSheetRef}
+                name={name}
+                stackBehavior={stackBehavior}
+                enableDismissOnClose={true}
                 onChange={handleSheetChanges}
                 {...(finalSnapPoints.length > 0 && { snapPoints: finalSnapPoints })}
                 enablePanDownToClose={true}
