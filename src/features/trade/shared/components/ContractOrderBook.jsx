@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { memo, useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import AppText from '@/components/AppText'
@@ -6,8 +6,11 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
+const HEADER_HEIGHT = scaleUp(20)
+const MID_PRICE_HEIGHT = scaleUp(32)
+const ROW_HEIGHT = scaleUp(18)
 
-export default function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
+function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
     const askRows = useMemo(
         () =>
             asks || [
@@ -30,6 +33,19 @@ export default function ContractOrderBook({ height, asks, bids, midPrice, midPri
             ],
         [bids],
     )
+    const visibleRowCount = useMemo(() => {
+        if (!height) return 5
+        const availableHeight = Math.max(height - HEADER_HEIGHT - MID_PRICE_HEIGHT, ROW_HEIGHT * 2)
+        return Math.max(1, Math.floor(availableHeight / (ROW_HEIGHT * 2)))
+    }, [height])
+    const visibleAsks = useMemo(
+        () => askRows.slice(Math.max(0, askRows.length - visibleRowCount)),
+        [askRows, visibleRowCount],
+    )
+    const visibleBids = useMemo(
+        () => bidRows.slice(0, visibleRowCount),
+        [bidRows, visibleRowCount],
+    )
 
     return (
         <View style={[styles.container, height ? { height } : null]}>
@@ -42,8 +58,8 @@ export default function ContractOrderBook({ height, asks, bids, midPrice, midPri
                 </AppText>
             </View>
 
-            {askRows.map(([price, amount], index) => (
-                <OrderBookRow
+            {visibleAsks.map(([price, amount], index) => (
+                <MemoOrderBookRow
                     key={`ask-${index}`}
                     price={price}
                     amount={amount}
@@ -70,8 +86,8 @@ export default function ContractOrderBook({ height, asks, bids, midPrice, midPri
                 </AppText>
             </View>
 
-            {bidRows.map(([price, amount], index) => (
-                <OrderBookRow
+            {visibleBids.map(([price, amount], index) => (
+                <MemoOrderBookRow
                     key={`bid-${index}`}
                     price={price}
                     amount={amount}
@@ -116,10 +132,20 @@ function OrderBookRow({ price, amount, side, depth }) {
     )
 }
 
+const MemoOrderBookRow = memo(
+    OrderBookRow,
+    (prev, next) =>
+        prev.price === next.price &&
+        prev.amount === next.amount &&
+        prev.side === next.side &&
+        prev.depth === next.depth,
+)
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
         paddingTop: scaleUp(12),
+        overflow: 'hidden',
     },
     header: {
         flexDirection: 'row',
@@ -132,7 +158,7 @@ const styles = StyleSheet.create({
     },
     row: {
         position: 'relative',
-        minHeight: scaleUp(18),
+        minHeight: ROW_HEIGHT,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -167,3 +193,13 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(14),
     },
 })
+
+export default memo(
+    ContractOrderBook,
+    (prev, next) =>
+        prev.height === next.height &&
+        prev.midPrice === next.midPrice &&
+        prev.midPriceSub === next.midPriceSub &&
+        prev.asks === next.asks &&
+        prev.bids === next.bids,
+)

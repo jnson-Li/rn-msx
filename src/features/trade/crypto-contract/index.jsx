@@ -8,7 +8,7 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 
-export default function CryptoContractView({ symbol, market }) {
+export default function CryptoContractView({ symbol, market, orderBook }) {
     const theme = useSelector((state) => state.user.theme)
     const mockMarket = useContractMarketMock(symbol)
     const displayMarket = {
@@ -16,7 +16,7 @@ export default function CryptoContractView({ symbol, market }) {
         latestPrice: market?.latestPrice ?? mockMarket.latestPrice,
         change: market?.change ?? mockMarket.change,
         changePercent: market?.changePercent ?? mockMarket.changePercent,
-        orderBook: mockMarket.orderBook,
+        orderBook: orderBook || mockMarket.orderBook,
     }
 
     return (

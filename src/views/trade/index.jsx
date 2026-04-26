@@ -17,24 +17,22 @@ export default function TradePage({ route }) {
         mode: activeMode,
         initialSymbol,
     })
-    const { market } = useTradeRealtimeMarket({
+    const { market, orderBook } = useTradeRealtimeMarket({
         mode: activeMode,
         symbol,
     })
 
-    console.log('market', market)
-
     const content = useMemo(() => {
         if (activeMode === 'rwaContract') {
-            return <RwaContractView symbol={symbol} market={market} />
+            return <RwaContractView symbol={symbol} market={market} orderBook={orderBook} />
         }
 
         if (activeMode === 'cryptoContract') {
-            return <CryptoContractView symbol={symbol} market={market} />
+            return <CryptoContractView symbol={symbol} market={market} orderBook={orderBook} />
         }
 
         return <SpotTradeView symbol={symbol} market={market} />
-    }, [activeMode, market, symbol])
+    }, [activeMode, market, orderBook, symbol])
 
     return (
         <TradePageShell
