@@ -7,8 +7,7 @@ class SocketService {
         this.isConnecting = false
         this.manuallyClosed = false
         this.pendingConnectPromise = null
-        this.quoteSubscription = null // { key, marklist, callbacks }
-        this.depthSubscription = null // { stream, callbacks }
+        this.currentSubscription = null // { key, marklist, callbacks }
         this.reconnectTimer = null
         this.reconnectAttempts = 0
         this.maxReconnectAttempts = 5
@@ -24,6 +23,7 @@ class SocketService {
             this._prevAppState = nextState
 
             if (nextState === 'background' || nextState === 'inactive') {
+                // 进入后台：立刻关闭连接，禁止在后台发起无效重连，重置计数
                 console.log('[TradingWebSocket] app backgrounded, closing connection')
                 this.manuallyClosed = true
                 this.clearReconnectTimer()
@@ -36,6 +36,7 @@ class SocketService {
                 }
                 this.isConnected = false
             } else if (nextState === 'active' && prev !== 'active') {
+                // 回到前台：重置状态并重新连接
                 console.log('[TradingWebSocket] app foregrounded, reconnecting')
                 this.manuallyClosed = false
                 this.reconnectAttempts = 0
@@ -45,6 +46,8 @@ class SocketService {
             }
         })
     }
+
+    static PAGE_SIZE = 600
 
     getReadyStateLabel() {
         const state = this.ws?.readyState
@@ -109,7 +112,7 @@ class SocketService {
                         readyState: this.getReadyStateLabel(),
                     })
 
-                    this.resubscribeAll()
+                    this.resubscribeCurrentSubscription()
                     resolve()
                 }
 
@@ -181,120 +184,79 @@ class SocketService {
     }
 
     handleMessage(data) {
-        if (data?.action === 'order_book_update') {
-            this.depthSubscription?.callbacks?.forEach((callback) => {
+        if (this.currentSubscription && this.currentSubscription.callbacks) {
+            this.currentSubscription.callbacks.forEach((callback) => {
                 try {
                     callback(data)
                 } catch (error) {
-                    console.error('[TradingWebSocket] depth callback failed', error)
+                    console.error('[TradingWebSocket] callback failed', error)
                 }
             })
-            return
         }
-
-        this.quoteSubscription?.callbacks?.forEach((callback) => {
-            try {
-                callback(data)
-            } catch (error) {
-                console.error('[TradingWebSocket] quote callback failed', error)
-            }
-        })
     }
 
     subscribe(symbol, sType, resolution, callback, marklist = []) {
         const subscriptionKey = `${sType}_${symbol}_${resolution}`
 
-        if (this.quoteSubscription && this.quoteSubscription.key === subscriptionKey) {
-            this.quoteSubscription.callbacks.add(callback)
+        if (this.currentSubscription && this.currentSubscription.key === subscriptionKey) {
+            this.currentSubscription.callbacks.add(callback)
 
-            if (JSON.stringify(this.quoteSubscription.marklist) !== JSON.stringify(marklist)) {
-                this.quoteSubscription.marklist = marklist
+            if (JSON.stringify(this.currentSubscription.marklist) !== JSON.stringify(marklist)) {
+                console.log('[TradingWebSocket] update subscription marklist', {
+                    subscriptionKey,
+                })
+                this.currentSubscription.marklist = marklist
 
                 if (this.isConnected) {
-                    this.sendQuoteSubscriptionRequest(subscriptionKey, marklist)
+                    this.sendSubscriptionRequest(subscriptionKey, marklist)
                 }
             }
         } else {
-            if (this.quoteSubscription && this.quoteSubscription.key !== subscriptionKey) {
-                this.sendQuoteUnsubscriptionRequest(this.quoteSubscription.key)
+            if (this.currentSubscription && this.currentSubscription.key !== subscriptionKey) {
+                console.log('[TradingWebSocket] replace subscription', {
+                    from: this.currentSubscription.key,
+                    to: subscriptionKey,
+                })
+                this.sendUnsubscriptionRequest(this.currentSubscription.key)
             }
 
-            this.quoteSubscription = {
+            this.currentSubscription = {
                 key: subscriptionKey,
                 marklist,
                 callbacks: new Set([callback]),
             }
 
             if (this.isConnected) {
-                this.sendQuoteSubscriptionRequest(subscriptionKey, marklist)
+                this.sendSubscriptionRequest(subscriptionKey, marklist)
             } else {
                 this.connect().catch((error) => {
-                    console.error('[TradingWebSocket] connect before quote subscribe failed', error)
+                    console.error('[TradingWebSocket] connect before subscribe failed', error)
                 })
             }
         }
 
-        return () => this.unsubscribeQuote(callback)
+        return () => this.unsubscribe(callback)
     }
 
-    subscribeDepth(stream, callback) {
-        if (!stream) return () => {}
-
-        if (this.depthSubscription && this.depthSubscription.stream === stream) {
-            this.depthSubscription.callbacks.add(callback)
-        } else {
-            if (this.depthSubscription && this.depthSubscription.stream !== stream) {
-                this.sendDepthUnsubscriptionRequest(this.depthSubscription.stream)
-            }
-
-            this.depthSubscription = {
-                stream,
-                callbacks: new Set([callback]),
-            }
-
-            if (this.isConnected) {
-                this.sendDepthSubscriptionRequest(stream)
-            } else {
-                this.connect().catch((error) => {
-                    console.error('[TradingWebSocket] connect before depth subscribe failed', error)
-                })
-            }
+    unsubscribe(callback) {
+        if (!this.currentSubscription) {
+            return
         }
 
-        return () => this.unsubscribeDepth(callback)
-    }
+        const subscriptionKey = this.currentSubscription.key
+        this.currentSubscription.callbacks.delete(callback)
 
-    unsubscribeQuote(callback) {
-        if (!this.quoteSubscription) return
-
-        const subscriptionKey = this.quoteSubscription.key
-        this.quoteSubscription.callbacks.delete(callback)
-
-        if (this.quoteSubscription.callbacks.size === 0) {
+        if (this.currentSubscription.callbacks.size === 0) {
             if (this.isConnected) {
-                this.sendQuoteUnsubscriptionRequest(subscriptionKey)
+                this.sendUnsubscriptionRequest(subscriptionKey)
             }
-            this.quoteSubscription = null
-            console.log('[TradingWebSocket] unsubscribed quote', { subscriptionKey })
+
+            this.currentSubscription = null
+            console.log('[TradingWebSocket] unsubscribed', { subscriptionKey })
         }
     }
 
-    unsubscribeDepth(callback) {
-        if (!this.depthSubscription) return
-
-        const stream = this.depthSubscription.stream
-        this.depthSubscription.callbacks.delete(callback)
-
-        if (this.depthSubscription.callbacks.size === 0) {
-            if (this.isConnected) {
-                this.sendDepthUnsubscriptionRequest(stream)
-            }
-            this.depthSubscription = null
-            console.log('[TradingWebSocket] unsubscribed depth', { stream })
-        }
-    }
-
-    sendQuoteSubscriptionRequest(subscriptionKey, marklist) {
+    sendSubscriptionRequest(subscriptionKey, marklist) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
             const message = {
                 action: 'subscribe',
@@ -302,73 +264,46 @@ class SocketService {
                 marklist,
             }
 
-            console.log('[TradingWebSocket] send quote subscribe', message)
+            console.log('[TradingWebSocket] send subscribe', message)
             this.ws.send(JSON.stringify(message))
             return true
         }
 
-        console.warn('[TradingWebSocket] skip quote subscribe, socket not open', {
+        console.warn('[TradingWebSocket] skip subscribe, socket not open', {
             subscriptionKey,
             readyState: this.getReadyStateLabel(),
         })
         return false
     }
 
-    sendQuoteUnsubscriptionRequest(subscriptionKey) {
+    sendUnsubscriptionRequest(subscriptionKey) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
             const message = {
                 action: 'unsubscribe',
                 symbol: subscriptionKey,
             }
 
-            console.log('[TradingWebSocket] send quote unsubscribe', message)
+            console.log('[TradingWebSocket] send unsubscribe', message)
             this.ws.send(JSON.stringify(message))
             return true
         }
 
+        console.warn('[TradingWebSocket] skip unsubscribe, socket not open', {
+            subscriptionKey,
+            readyState: this.getReadyStateLabel(),
+        })
         return false
     }
 
-    sendDepthSubscriptionRequest(stream) {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            const message = {
-                action: 'subscribe',
-                streams: [stream],
-            }
-
-            console.log('[TradingWebSocket] send depth subscribe', message)
-            this.ws.send(JSON.stringify(message))
-            return true
-        }
-
-        return false
-    }
-
-    sendDepthUnsubscriptionRequest(stream) {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            const message = {
-                action: 'unsubscribe',
-                streams: [stream],
-            }
-
-            console.log('[TradingWebSocket] send depth unsubscribe', message)
-            this.ws.send(JSON.stringify(message))
-            return true
-        }
-
-        return false
-    }
-
-    resubscribeAll() {
-        if (this.quoteSubscription) {
-            this.sendQuoteSubscriptionRequest(
-                this.quoteSubscription.key,
-                this.quoteSubscription.marklist,
+    resubscribeCurrentSubscription() {
+        if (this.currentSubscription) {
+            console.log('[TradingWebSocket] resubscribe after reconnect', {
+                subscriptionKey: this.currentSubscription.key,
+            })
+            this.sendSubscriptionRequest(
+                this.currentSubscription.key,
+                this.currentSubscription.marklist,
             )
-        }
-
-        if (this.depthSubscription) {
-            this.sendDepthSubscriptionRequest(this.depthSubscription.stream)
         }
     }
 
@@ -424,12 +359,19 @@ class SocketService {
         }
 
         this.isConnected = false
-        this.quoteSubscription = null
-        this.depthSubscription = null
+        this.currentSubscription = null
     }
 
     getConnectionStatus() {
         return this.isConnected
+    }
+
+    getCurrentSubscription() {
+        return this.currentSubscription
+    }
+
+    hasActiveSubscription() {
+        return this.currentSubscription !== null
     }
 }
 

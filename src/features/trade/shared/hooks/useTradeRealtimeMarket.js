@@ -3,8 +3,9 @@ import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 
 import { emitter } from '@/utils/bus'
+import tradingSocketService from '@/features/trade/shared/services/socketservice'
+import tradeSocketGateway from '@/features/trade/shared/services/tradeSocketGateway'
 import { pubSub } from '@/views/contract/utils/pubsub'
-import tradingSocketService from '@/views/contract/utils/socketservice'
 
 const ORDER_BOOK_FLUSH_MS = 120
 const ORDER_BOOK_MAX_LEVELS = 24
@@ -21,7 +22,7 @@ function resolveQuoteSubscription({ mode, symbol, resolution }) {
     if (mode === 'spot') {
         return {
             socketSymbol: symbol,
-            socketType: symbol.includes('.HK') ? 2 : symbol.includes('USDT') ? 3 : 1,
+            socketType: resolveSpotSocketType(symbol),
             resolution,
         }
     }
@@ -45,6 +46,12 @@ function resolveDepthStream(mode, symbol) {
     if (!symbol || mode === 'spot') return null
     if (mode === 'rwaContract') return `${symbol}@depth@stock`
     return `${symbol}@depth@spot`
+}
+
+function resolveSpotSocketType(symbol = '') {
+    if (symbol.includes('.HK')) return 2
+    if (symbol.includes('USDT')) return 3
+    return 1
 }
 
 function sortOrderLevels(levels, side) {
@@ -74,10 +81,7 @@ function mergeOrderLevels(previousLevels, updates, side) {
         levelMap.set(priceKey, amountValue)
     })
 
-    return sortOrderLevels(
-        Array.from(levelMap.entries()).map(([price, amount]) => [price, amount]),
-        side,
-    ).slice(0, ORDER_BOOK_MAX_LEVELS)
+    return sortOrderLevels(Array.from(levelMap.entries()), side).slice(0, ORDER_BOOK_MAX_LEVELS)
 }
 
 function normalizeQuoteData(data, subscription, mode) {
@@ -103,7 +107,6 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
     const orderBookRef = useRef(null)
     const pendingOrderBookRef = useRef(null)
     const orderBookFlushTimerRef = useRef(null)
-    const connectionStatusTimerRef = useRef(null)
 
     const quoteSubscription = useMemo(
         () => resolveQuoteSubscription({ mode, symbol, resolution }),
@@ -114,6 +117,12 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
     useEffect(() => {
         orderBookRef.current = orderBook
     }, [orderBook])
+
+    const resetOrderBook = useCallback(() => {
+        setOrderBook(null)
+        orderBookRef.current = null
+        pendingOrderBookRef.current = null
+    }, [])
 
     const handleQuoteData = useCallback(
         (data) => {
@@ -155,10 +164,11 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
             const nextOrderBook = {
                 asks: mergeOrderLevels(previous?.asks, data.a || [], 'ask'),
                 bids: mergeOrderLevels(previous?.bids, data.b || [], 'bid'),
-                midPrice: data.currentPrice || previous?.midPrice || null,
-                midPriceSub: data.currentPrice || previous?.midPriceSub || null,
-                step: data.step || previous?.step,
-                symbol: data.s || previous?.symbol,
+                // midPrice 用于主显示；midPriceSub 暂时保留给次级显示，当前同源。
+                midPrice: data.currentPrice ?? previous?.midPrice ?? null,
+                midPriceSub: data.currentPrice ?? previous?.midPriceSub ?? null,
+                step: data.step ?? previous?.step,
+                symbol: data.s ?? previous?.symbol,
                 lastUpdateIdStart: data.U ?? previous?.lastUpdateIdStart,
                 lastUpdateIdEnd: data.u ?? previous?.lastUpdateIdEnd,
                 raw: data,
@@ -176,23 +186,17 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
     useEffect(() => {
         if (!isFocused) return
 
+        const unsubscribeStatus = tradingSocketService.subscribeStatus(setIsConnected)
+
         tradingSocketService
             .connect()
-            .then(() => setIsConnected(true))
             .catch((error) => {
                 setIsConnected(false)
                 console.warn('[useTradeRealtimeMarket] connect failed:', error)
             })
 
-        connectionStatusTimerRef.current = setInterval(() => {
-            setIsConnected(tradingSocketService.getConnectionStatus())
-        }, 3000)
-
         return () => {
-            if (connectionStatusTimerRef.current) {
-                clearInterval(connectionStatusTimerRef.current)
-                connectionStatusTimerRef.current = null
-            }
+            unsubscribeStatus?.()
             tradingSocketService.disconnect(1000, 'Trade page blurred')
             setIsConnected(false)
         }
@@ -206,12 +210,14 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
 
         setMarket(null)
 
-        const unsubscribe = tradingSocketService.subscribe(
-            quoteSubscription.socketSymbol,
-            quoteSubscription.socketType,
-            quoteSubscription.resolution,
+        const unsubscribe = tradeSocketGateway.subscribeQuote(
+            {
+                symbol: quoteSubscription.socketSymbol,
+                socketType: quoteSubscription.socketType,
+                resolution: quoteSubscription.resolution,
+                marklist: [],
+            },
             handleQuoteData,
-            [],
         )
 
         return () => {
@@ -221,17 +227,13 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
 
     useEffect(() => {
         if (!isFocused || !depthStream) {
-            setOrderBook(null)
-            orderBookRef.current = null
-            pendingOrderBookRef.current = null
+            resetOrderBook()
             return
         }
 
-        setOrderBook(null)
-        orderBookRef.current = null
-        pendingOrderBookRef.current = null
+        resetOrderBook()
 
-        const unsubscribe = tradingSocketService.subscribeDepth(depthStream, handleDepthData)
+        const unsubscribe = tradeSocketGateway.subscribeDepth(depthStream, handleDepthData)
 
         return () => {
             unsubscribe?.()
@@ -241,21 +243,15 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
                 orderBookFlushTimerRef.current = null
             }
 
-            orderBookRef.current = null
-            pendingOrderBookRef.current = null
+            resetOrderBook()
         }
-    }, [depthStream, handleDepthData, isFocused])
+    }, [depthStream, handleDepthData, isFocused, resetOrderBook])
 
     useEffect(() => {
         return () => {
             if (orderBookFlushTimerRef.current) {
                 clearTimeout(orderBookFlushTimerRef.current)
                 orderBookFlushTimerRef.current = null
-            }
-
-            if (connectionStatusTimerRef.current) {
-                clearInterval(connectionStatusTimerRef.current)
-                connectionStatusTimerRef.current = null
             }
         }
     }, [])
