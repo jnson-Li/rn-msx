@@ -4,17 +4,24 @@ import { useSelector } from 'react-redux'
 
 import AppText from '@/components/AppText'
 import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
-import ContractOrderPanel from '@/features/trade/shared/components/ContractOrderPanel'
+import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
+import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
+import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 
 export default function CryptoContractView({ symbol, market, orderBook }) {
     const theme = useSelector((state) => state.user.theme)
-    const currentContract = useSelector((state) => state.contract.currentContract)
     const mockMarket = useContractMarketMock(symbol)
+    const { config, patchConfig } = useContractSymbolConfig({
+        symbol,
+        contractType: 3,
+    })
+
     useContractPageBootstrap(symbol)
+
     const displayMarket = {
         ...mockMarket,
         latestPrice: market?.latestPrice ?? mockMarket.latestPrice,
@@ -22,6 +29,11 @@ export default function CryptoContractView({ symbol, market, orderBook }) {
         changePercent: market?.changePercent ?? mockMarket.changePercent,
         orderBook: orderBook || mockMarket.orderBook,
     }
+    const form = useContractOrderForm({
+        bestPrice: displayMarket.latestPrice || '26.15',
+        initialMarginMode: config?.marginMode ?? 1,
+        initialLeverage: config?.leverage ?? 1,
+    })
 
     return (
         <View style={styles.container}>
@@ -35,14 +47,27 @@ export default function CryptoContractView({ symbol, market, orderBook }) {
             />
 
             <View style={styles.configBarWrap}>
-                {/* 币币合约 contractType 固定传3 */}
-                <TradeContractConfigBar symbol={symbol} contractType={3} />
+                <TradeContractConfigBar
+                    symbol={symbol}
+                    contractType={3}
+                    leverTypes={config?.leverTypes}
+                    marginMode={form.marginMode}
+                    leverage={form.leverage}
+                    onMarginModeConfirm={(nextMode) => {
+                        form.setMarginMode(nextMode)
+                        patchConfig({ marginMode: nextMode })
+                    }}
+                    onLeverageConfirm={(nextLeverage) => {
+                        form.setLeverage(nextLeverage)
+                        patchConfig({ leverage: String(nextLeverage) })
+                    }}
+                />
             </View>
 
             <ContractOrderPanel
-                bestPrice={displayMarket.latestPrice}
                 orderBook={displayMarket.orderBook}
                 quantityUnit={symbol}
+                form={form}
             />
 
             <View style={styles.placeholder}>
@@ -58,13 +83,13 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    placeholder: {
-        paddingHorizontal: 16,
-        paddingTop: 12,
-    },
     configBarWrap: {
         paddingHorizontal: 16,
         paddingTop: 8,
+    },
+    placeholder: {
+        paddingHorizontal: 16,
+        paddingTop: 12,
     },
     desc: {
         fontSize: 14,

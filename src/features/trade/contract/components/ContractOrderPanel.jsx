@@ -4,30 +4,27 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
 import AppText from '@/components/AppText'
-import ContractOrderBook from '@/features/trade/shared/components/ContractOrderBook'
 import TradeAmountSlider from '@/features/trade/shared/components/TradeAmountSlider'
 import TradeBalanceRow from '@/features/trade/shared/components/TradeBalanceRow'
 import TradeOrderTypeSelect from '@/features/trade/shared/components/TradeOrderTypeSelect'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
 import TradeQuantityInputRow from '@/features/trade/shared/components/TradeQuantityInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
-import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
+import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractOrderPanel({
     availableText = '0.00 USDT',
-    bestPrice = '26.15',
     orderBook,
     quantityUnit,
+    form,
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const [tradeColumnHeight, setTradeColumnHeight] = useState(0)
-    const form = useContractOrderForm({ bestPrice })
-
     return (
         <View style={styles.container}>
             <View style={styles.columns}>
@@ -44,14 +41,14 @@ export default function ContractOrderPanel({
                         value={form.orderType}
                         title={t('rwa_order_type_title')}
                         options={form.orderTypeOptions}
-                        onChange={form.setOrderType}
+                        onChange={form.handleOrderTypeChange}
                     />
 
                     {form.orderType === 'limit' ? (
                         <TradePriceInputRow
                             value={form.price}
                             unit="USDT"
-                            onChangeText={form.setPrice}
+                            onChangeText={form.handlePriceChange}
                             onBestPricePress={form.handleBestPricePress}
                         />
                     ) : (
@@ -78,8 +75,8 @@ export default function ContractOrderPanel({
                                 ? t('rwa_currency_unit_amt')
                                 : t('rwa_currency_unit_qty')
                         }
-                        onChangeText={form.setQuantity}
-                        onUnitChange={form.setQuantityUnit}
+                        onChangeText={form.handleQuantityChange}
+                        onUnitChange={form.handleQuantityUnitChange}
                     />
 
                     <View style={styles.infoWrap}>

@@ -9,16 +9,24 @@ import { HStack } from '@/components/ui'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
-import ContractLeverageDialog from '@/views/contract/components/ContractLeverageDialog'
-import ContractMoneyRateDialog from '@/views/contract/components/ContractMoneyRateDialog'
-import ContractSwitchMarginDialog from '@/views/contract/components/ContractSwitchMarginDialog'
+import TradeContractLeverageDialog from '@/features/trade/contract/components/TradeContractLeverageDialog'
+import TradeContractMoneyRateDialog from '@/features/trade/contract/components/TradeContractMoneyRateDialog'
+import TradeContractMarginModeDialog from '@/features/trade/contract/components/TradeContractMarginModeDialog'
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import { useContractFundingRate } from '@/features/trade/contract/hooks/useContractFundingRate'
 
-export default function TradeContractConfigBar({ isShow = true, symbol, contractType }) {
+export default function TradeContractConfigBar({
+    isShow = true,
+    symbol,
+    contractType,
+    leverTypes,
+    marginMode,
+    leverage,
+    onMarginModeConfirm,
+    onLeverageConfirm,
+}) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
-    const userConfig = useSelector((state) => state.contract.contractUserConfig)
     const { requireLogin } = useRequireLogin()
     const { moneyRate, hours, minutes, seconds } = useContractFundingRate({
         symbol,
@@ -28,8 +36,11 @@ export default function TradeContractConfigBar({ isShow = true, symbol, contract
     const moneyRateRef = useRef(null)
     const switchMarginRef = useRef(null)
     const leverageRef = useRef(null)
+    const displayMarginMode = marginMode ?? 1
+    const displayLeverage = leverage ?? 1
+    const displaySymbol = contractType === 1 ? `${symbol}USDT` : symbol
 
-    if (!isShow || !userConfig) return null
+    if (!isShow || !symbol || !contractType) return null
 
     return (
         <>
@@ -53,7 +64,7 @@ export default function TradeContractConfigBar({ isShow = true, symbol, contract
                             className="text-[--color-text] font-[500]"
                             style={[proportStyles.fs14, { includeFontPadding: false }]}
                         >
-                            {userConfig?.marginMode === 1
+                            {displayMarginMode === 1
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                         </AppText>
@@ -82,7 +93,7 @@ export default function TradeContractConfigBar({ isShow = true, symbol, contract
                             useFontForAllLanguages
                             style={[proportStyles.fs14, { includeFontPadding: false }]}
                         >
-                            {userConfig?.leverage || 1}X
+                            {displayLeverage}X
                         </AppText>
                         <Icon
                             size={proportStyles.h16.height}
@@ -118,9 +129,24 @@ export default function TradeContractConfigBar({ isShow = true, symbol, contract
                 </Pressable>
             </HStack>
 
-            <ContractMoneyRateDialog ref={moneyRateRef} />
-            <ContractSwitchMarginDialog ref={switchMarginRef} />
-            <ContractLeverageDialog ref={leverageRef} />
+            <TradeContractMoneyRateDialog ref={moneyRateRef} />
+            <TradeContractMarginModeDialog
+                ref={switchMarginRef}
+                symbol={symbol}
+                contractType={contractType}
+                currentMarginMode={displayMarginMode}
+                displaySymbol={displaySymbol}
+                onConfirm={onMarginModeConfirm}
+            />
+            <TradeContractLeverageDialog
+                ref={leverageRef}
+                symbol={symbol}
+                contractType={contractType}
+                marginMode={displayMarginMode}
+                leverage={displayLeverage}
+                leverTypes={leverTypes}
+                onConfirm={onLeverageConfirm}
+            />
         </>
     )
 }
