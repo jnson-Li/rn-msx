@@ -276,16 +276,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
                 <View style={styles.earningsRow}>
                     <Pressable onPress={onTodayEarningsPress} style={styles.earningsLabelPressable}>
-                        <AppText
+                        <AlignAndroidText
                             className="text-[--color-text]"
                             style={{
-                                paddingBottom:
-                                    i18n.language === 'zh' ? (Platform.OS === 'ios' ? 2 : 4) : 0,
+                                paddingBottom: Platform.OS === 'ios' ? 2 : 3,
                             }}
-                            useFontForAllLanguages
                         >
                             {t('stonks_assets_today_earnings')}
-                        </AppText>
+                        </AlignAndroidText>
                     </Pressable>
                     <View style={styles.earningsValueWrap}>
                         <AppText

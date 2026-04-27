@@ -10,7 +10,7 @@ import { BackHandler, Platform, ToastAndroid, View, Pressable, Text } from 'reac
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus'
-import { clearSessionAndLogout } from '@/utils/logout'
+import { forceLogoutToLogin } from '@/utils/logout'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { preloadServiceToken } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -146,11 +146,7 @@ export default function RootRouter() {
     }, [isDark])
 
     const logOut = async () => {
-        await clearSessionAndLogout()
-        navigationRef.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
+        await forceLogoutToLogin()
     }
     useEffect(() => {
         emitter.on('logOut', logOut)

@@ -1,8 +1,12 @@
+import { Alert } from 'react-native'
+import { forceLogoutToLogin } from '@/utils/logout'
+
 let globalToast = null
 let tFunc = null
 let tFuncReady = false
 let lastToastMessage = ''
 let lastToastTime = 0
+let unauthorizedAlertVisible = false
 const pendingTranslations = []
 const TOAST_INTERVAL = 2000 // 2秒内不重复提示相同错误
 
@@ -114,9 +118,6 @@ function showToast(messageKey) {
                         message,
                         type: 'error',
                         duration: 2000,
-                        position: 'bottom',
-                        offset: 60,
-                        isLogin: true,
                     })
                 }
             }
@@ -128,10 +129,51 @@ function showToast(messageKey) {
 
 function safeGetCode(error) {
     try {
-        return typeof error?.code !== 'undefined' ? error.code : -1
+        const code = typeof error?.code !== 'undefined' ? error.code : error?.response?.status
+        return Number(code ?? -1)
     } catch {
         return -1
     }
+}
+
+function resolveMessageKey(error) {
+    const code = safeGetCode(error)
+
+    if (code === 401) {
+        return error?.msg || error?.message || error?.data?.message || 'authentication_expired'
+    }
+
+    return error?.msg || error?.message || errorCodeMap[code] || 'business_error'
+}
+
+async function showUnauthorizedAlert(error) {
+    if (unauthorizedAlertVisible) return
+
+    unauthorizedAlertVisible = true
+
+    const [title, message, confirmText] = await Promise.all([
+        translate('common_notice'),
+        translate(resolveMessageKey(error)),
+        translate('ok_component_okline_common_confirm'),
+    ])
+
+    Alert.alert(
+        title,
+        message,
+        [
+            {
+                text: confirmText,
+                onPress: async () => {
+                    try {
+                        await forceLogoutToLogin()
+                    } finally {
+                        unauthorizedAlertVisible = false
+                    }
+                },
+            },
+        ],
+        { cancelable: false },
+    )
 }
 /**
  * 统一处理响应错误，异步返回 Promise.reject({code, message, raw})
@@ -182,7 +224,18 @@ export function handleResponseError(error) {
     //     messageKey = errorCodeMap[code] || 'business_error'
     // }
 
-    showToast(error.msg)
+    const code = safeGetCode(error)
+
+    if (code === 401) {
+        showUnauthorizedAlert(error).catch((alertError) => {
+            console.error('401弹窗显示失败:', alertError)
+            unauthorizedAlertVisible = false
+            forceLogoutToLogin()
+        })
+        return
+    }
+
+    showToast(resolveMessageKey(error))
 
     // return Promise.reject({
     //     code,

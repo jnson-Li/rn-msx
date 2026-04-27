@@ -387,12 +387,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 console.log('[ 登录返回 ] >', res)
 
                 if (res.extra.code === 0) {
+                    storeData(res.data?.token)
+                    initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
                     })
-                    storeData(res.data?.token)
-                    initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
