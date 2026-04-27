@@ -1,6 +1,7 @@
 {
     "stonks_next_step": "Далее",
     "login_failed": "Ошибка входа",
+    "authentication_expired": "Сессия истекла. Войдите снова.",
     "no_permission": "Нет разрешения",
     "no_permission_yet": "Пока нет разрешения",
     "webview_xcard_load_failed": "Не удалось загрузить страницу. Проверьте сеть и повторите попытку",

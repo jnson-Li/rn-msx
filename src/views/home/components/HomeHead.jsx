@@ -347,20 +347,14 @@ const HomeHead = ({ navigation }) => {
                                 style={styles.todayProfitRow}
                                 // onPress={() => setVisible(true)}
                             >
-                                <AppText
+                                <AlignAndroidText
                                     className="text-[--color-text]"
                                     style={{
-                                        paddingBottom:
-                                            i18n.language === 'zh'
-                                                ? Platform.OS === 'ios'
-                                                    ? 2
-                                                    : 4
-                                                : 0,
+                                        paddingBottom: Platform.OS === 'ios' ? 2 : 3,
                                     }}
-                                    useFontForAllLanguages
                                 >
                                     {t('stonks_assets_today_earnings')}
-                                </AppText>
+                                </AlignAndroidText>
                                 <AppText
                                     className={`ml-2 ${
                                         showBalance

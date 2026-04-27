@@ -1,6 +1,7 @@
 {
     "stonks_next_step": "下一步",
     "login_failed": "登入失敗",
+    "authentication_expired": "登入已過期，請重新登入",
     "no_permission": "沒有權限",
     "no_permission_yet": "暫無權限",
     "webview_xcard_load_failed": "頁面載入失敗，請檢查網絡後重試",

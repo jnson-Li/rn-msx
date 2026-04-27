@@ -4,7 +4,6 @@ import { PendingQueen } from './pending-queen'
 import { handleResponseError } from '@/utils/handle-response-error'
 import { getDeviceInfo } from '@/utils/device-info'
 // import perf from '@react-native-firebase/perf'
-import { emitter } from '@/utils/bus'
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
@@ -103,9 +102,13 @@ service.interceptors.response.use(
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}
             // if (code === 401) {
-            //     emitter.emit('logOut')
             //     handleResponseError(data)
-            //     return new Promise(() => {})
+            //     return Promise.reject({
+            //         code,
+            //         message: msg,
+            //         raw: data,
+            //         isUnauthorized: true,
+            //     })
             // }
             return {
                 data: responseData,
@@ -137,9 +140,19 @@ service.interceptors.response.use(
 
             // 这里捕捉到真正的 HTTP 401
             // if (error?.response?.status === 401) {
-            //     emitter.emit('logOut')
-            //     handleResponseError(data)
-            //     return new Promise(() => {})
+            //     const responseData = error?.response?.data ?? {}
+            //     handleResponseError({
+            //         code: 401,
+            //         msg: responseData?.msg || responseData?.message,
+            //         data: responseData,
+            //         response: error.response,
+            //     })
+            //     return Promise.reject({
+            //         code: 401,
+            //         message: responseData?.msg || responseData?.message || error?.message,
+            //         raw: responseData,
+            //         isUnauthorized: true,
+            //     })
             // }
 
             return Promise.reject(error)

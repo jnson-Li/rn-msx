@@ -1,6 +1,7 @@
 {
     "stonks_next_step": "Próximo",
     "login_failed": "Falha no login",
+    "authentication_expired": "A sessão expirou. Faça login novamente.",
     "no_permission": "Sem permissão",
     "no_permission_yet": "Sem permissão por enquanto",
     "market_list_error_title": "Falha ao carregar",
