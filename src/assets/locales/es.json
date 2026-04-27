@@ -1,6 +1,7 @@
 {
     "stonks_next_step": "Siguiente",
     "login_failed": "Error de inicio de sesión",
+    "authentication_expired": "La sesión ha expirado. Inicia sesión de nuevo.",
     "no_permission": "Sin permiso",
     "no_permission_yet": "Sin permiso por ahora",
     "market_list_error_title": "Error al cargar",

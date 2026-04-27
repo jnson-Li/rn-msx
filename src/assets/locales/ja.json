@@ -1,6 +1,7 @@
 {
     "stonks_next_step": "次へ",
     "login_failed": "ログイン失敗",
+    "authentication_expired": "ログインの有効期限が切れました。再度ログインしてください。",
     "no_permission": "権限がありません",
     "no_permission_yet": "現在権限がありません",
     "webview_xcard_load_failed": "ページの読み込みに失敗しました。ネットワークを確認して再度お試しください",

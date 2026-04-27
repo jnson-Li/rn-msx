@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.0.8",
-    "buildNumber": "100171",
+    "buildNumber": "100173",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -150,7 +150,7 @@
         "react-native-worklets": "0.7.4",
         "react-redux": "^9.2.0",
         "redux-persist": "^6.0.0",
-        "rn-kline": "link:local_packages/rn-kline",
+        "rn-kline": "git+https://github.com/jnson-Li/rn-kline.git#v3.0.1-msx.3",
         "uuid": "^13.0.0",
         "victory-native": "^41.19.2"
     },

@@ -101,15 +101,15 @@ service.interceptors.response.use(
         if (status === 200 && data && typeof data === 'object') {
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}
-            if (code === 401) {
-                handleResponseError(data)
-                return Promise.reject({
-                    code,
-                    message: msg,
-                    raw: data,
-                    isUnauthorized: true,
-                })
-            }
+            // if (code === 401) {
+            //     handleResponseError(data)
+            //     return Promise.reject({
+            //         code,
+            //         message: msg,
+            //         raw: data,
+            //         isUnauthorized: true,
+            //     })
+            // }
             return {
                 data: responseData,
                 extra: {
@@ -139,21 +139,21 @@ service.interceptors.response.use(
             }
 
             // 这里捕捉到真正的 HTTP 401
-            if (error?.response?.status === 401) {
-                const responseData = error?.response?.data ?? {}
-                handleResponseError({
-                    code: 401,
-                    msg: responseData?.msg || responseData?.message,
-                    data: responseData,
-                    response: error.response,
-                })
-                return Promise.reject({
-                    code: 401,
-                    message: responseData?.msg || responseData?.message || error?.message,
-                    raw: responseData,
-                    isUnauthorized: true,
-                })
-            }
+            // if (error?.response?.status === 401) {
+            //     const responseData = error?.response?.data ?? {}
+            //     handleResponseError({
+            //         code: 401,
+            //         msg: responseData?.msg || responseData?.message,
+            //         data: responseData,
+            //         response: error.response,
+            //     })
+            //     return Promise.reject({
+            //         code: 401,
+            //         message: responseData?.msg || responseData?.message || error?.message,
+            //         raw: responseData,
+            //         isUnauthorized: true,
+            //     })
+            // }
 
             return Promise.reject(error)
         } catch (innerError) {
