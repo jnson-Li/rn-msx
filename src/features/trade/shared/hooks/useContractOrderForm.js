@@ -14,6 +14,7 @@ export function useContractOrderForm({
     const [amountPercent, setAmountPercent] = useState(0)
     const [marginMode, setMarginMode] = useState(initialMarginMode)
     const [leverage, setLeverage] = useState(Number(initialLeverage || 1))
+    const [quantityInputSource, setQuantityInputSource] = useState('manual')
 
     const orderTypeOptions = useMemo(
         () => [
@@ -40,12 +41,19 @@ export function useContractOrderForm({
     }, [bestPrice])
 
     const handleSliderStageChange = useCallback((stage) => {
+        setQuantityInputSource('slider')
         setAmountPercent(stage * 25)
+    }, [])
+
+    const handleSliderPercentChange = useCallback((percent) => {
+        setQuantityInputSource('slider')
+        setAmountPercent(percent)
     }, [])
 
     const handleOrderTypeChange = useCallback(
         (nextOrderType) => {
             setOrderType(nextOrderType)
+            setQuantityInputSource('manual')
             resetAmountSelection()
 
             if (nextOrderType === 'market') {
@@ -59,6 +67,7 @@ export function useContractOrderForm({
 
     const handlePriceChange = useCallback(
         (nextPrice) => {
+            setQuantityInputSource('manual')
             setPrice(nextPrice)
             resetAmountSelection()
         },
@@ -67,6 +76,7 @@ export function useContractOrderForm({
 
     const handleQuantityChange = useCallback(
         (nextQuantity) => {
+            setQuantityInputSource('manual')
             setQuantity(nextQuantity)
             resetAmountSelection()
         },
@@ -76,6 +86,7 @@ export function useContractOrderForm({
     const handleQuantityUnitChange = useCallback(
         (nextUnit) => {
             if (!nextUnit || nextUnit === quantityUnit) return
+            setQuantityInputSource('manual')
             setQuantityUnit(nextUnit)
             setQuantity('')
             resetAmountSelection()
@@ -104,6 +115,7 @@ export function useContractOrderForm({
         setQuantity,
         quantityUnit,
         setQuantityUnit,
+        quantityInputSource,
         amountPercent,
         setAmountPercent,
         marginMode,
@@ -114,6 +126,7 @@ export function useContractOrderForm({
         resetAmountSelection,
         handleBestPricePress,
         handleSliderStageChange,
+        handleSliderPercentChange,
         handleOrderTypeChange,
         handlePriceChange,
         handleQuantityChange,

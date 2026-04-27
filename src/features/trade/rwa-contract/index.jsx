@@ -16,6 +16,7 @@ import { useContractMarketMock } from '@/features/trade/shared/hooks/useContract
 
 export default function RwaContractView({ symbol, market, orderBook }) {
     const theme = useSelector((state) => state.user.theme)
+    const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     const mockMarket = useContractMarketMock(displaySymbol)
@@ -73,10 +74,12 @@ export default function RwaContractView({ symbol, market, orderBook }) {
             </View>
 
             <ContractOrderPanel
-                availableText={accountState.availableBalanceText}
                 orderBook={displayMarket.orderBook}
                 quantityUnit={quantityUnit}
                 form={form}
+                accountState={accountState}
+                currentPrice={displayMarket.latestPrice}
+                holdMarginRate={currentContract?.holdMarginRate}
             />
 
             <View style={styles.placeholder}>

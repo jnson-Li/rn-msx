@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
+import { useDispatch, useSelector } from 'react-redux'
 
 import { getStockContractPositions } from '@/api/contract'
+import { setTradeContractAccountState } from '@/store/slices/trade-contract-slice'
 
 function toSafeNumber(value) {
     const nextValue = Number(value)
@@ -18,10 +20,9 @@ function formatUsdtAmount(value) {
 
 export function useContractAccountState({ symbol, contractType }) {
     const isFocused = useIsFocused()
+    const dispatch = useDispatch()
+    const accountState = useSelector((state) => state.tradeContract.accountState)
     const [loading, setLoading] = useState(false)
-    const [balance, setBalance] = useState(0)
-    const [pnlTotal, setPnlTotal] = useState(0)
-    const [positions, setPositions] = useState([])
 
     const refresh = useCallback(async () => {
         if (!isFocused) return
@@ -31,21 +32,40 @@ export function useContractAccountState({ symbol, contractType }) {
         try {
             const res = await getStockContractPositions({ page: 1, pageSize: 100 })
             const data = res?.data || {}
-            setBalance(toSafeNumber(data.balance))
-            setPnlTotal(toSafeNumber(data.pnlTotal))
-            setPositions(Array.isArray(data.posList) ? data.posList : [])
+            const balance = toSafeNumber(data.balance)
+            const pnlTotal = toSafeNumber(data.pnlTotal)
+            const positions = Array.isArray(data.posList) ? data.posList : []
+            const availableBalance = balance + Math.min(pnlTotal, 0)
+
+            dispatch(
+                setTradeContractAccountState({
+                    loading: false,
+                    balance,
+                    pnlTotal,
+                    positions,
+                    availableBalance,
+                    availableBalanceText: `${formatUsdtAmount(availableBalance)} USDT`,
+                }),
+            )
         } catch (error) {
             console.warn('[useContractAccountState] fetch failed:', error)
         } finally {
             setLoading(false)
         }
-    }, [contractType, isFocused, symbol])
+    }, [contractType, dispatch, isFocused, symbol])
 
     useEffect(() => {
         if (!isFocused || !symbol || !contractType) {
-            setBalance(0)
-            setPnlTotal(0)
-            setPositions([])
+            dispatch(
+                setTradeContractAccountState({
+                    loading: false,
+                    balance: 0,
+                    pnlTotal: 0,
+                    positions: [],
+                    availableBalance: 0,
+                    availableBalanceText: '0.00 USDT',
+                }),
+            )
             return
         }
 
@@ -58,18 +78,15 @@ export function useContractAccountState({ symbol, contractType }) {
         return () => {
             clearInterval(timer)
         }
-    }, [contractType, isFocused, refresh, symbol])
-
-    const availableBalance = balance + Math.min(pnlTotal, 0)
-    const availableBalanceText = `${formatUsdtAmount(availableBalance)} USDT`
+    }, [contractType, dispatch, isFocused, refresh, symbol])
 
     return {
         loading,
-        balance,
-        pnlTotal,
-        positions,
-        availableBalance,
-        availableBalanceText,
+        balance: accountState.balance,
+        pnlTotal: accountState.pnlTotal,
+        positions: accountState.positions,
+        availableBalance: accountState.availableBalance,
+        availableBalanceText: accountState.availableBalanceText,
         refresh,
     }
 }

@@ -13,19 +13,29 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
 import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
+import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractOrderPanel({
-    availableText = '0.00 USDT',
     orderBook,
     quantityUnit,
     form,
+    accountState,
+    currentPrice,
+    holdMarginRate,
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const [tradeColumnHeight, setTradeColumnHeight] = useState(0)
+    const calculations = useContractOrderCalculations({
+        form,
+        accountState,
+        currentPrice,
+        holdMarginRate,
+    })
+
     return (
         <View style={styles.container}>
             <View style={styles.columns}>
@@ -82,24 +92,16 @@ export default function ContractOrderPanel({
 
                     <TradeAmountSlider
                         onStageChange={form.handleSliderStageChange}
-                        onPercentChange={form.setAmountPercent}
+                        onPercentChange={form.handleSliderPercentChange}
                     />
 
                     <View style={styles.infoWrap}>
                         <TradeBalanceRow
                             label={t('account_asset_available')}
-                            value={availableText}
+                            value={accountState?.availableBalanceText || '0.00 USDT'}
                             showDeposit
                         />
                     </View>
-
-                    <AppText
-                        className="text-[--color-text-subtle]"
-                        style={styles.percentText}
-                        fontFamily="regular"
-                    >
-                        {form.amountPercent}%
-                    </AppText>
 
                     <TradeSubmitButton
                         title={t('stonks_buy_long')}
@@ -107,18 +109,37 @@ export default function ContractOrderPanel({
                         variant="buy"
                         theme={theme}
                     />
-                    <View style={styles.TradeInfoRow}>
-                        <TradeInfoRow label={'最大'} value={'0.00 USDT'} />
-                        <TradeInfoRow label={'保证金'} value={'0.00 USDT'} />
+                    <View style={styles.tradeInfoRow}>
+                        {calculations.shouldShowLiquidation ? (
+                            <TradeInfoRow
+                                label={t('stonks_liquidation_price')}
+                                value={calculations.liquidationPrices.longPrice}
+                            />
+                        ) : null}
+                        <TradeInfoRow
+                            label={t('commonall_enterfield_btn_max')}
+                            value={calculations.maxDisplayText}
+                        />
+                        <TradeInfoRow label={t('stonks_margin')} value={calculations.marginDisplayText} />
                     </View>
+
                     <TradeSubmitButton
                         title={t('stonks_sell_short')}
                         variant="sell"
                         theme={theme}
                     />
-                    <View style={styles.TradeInfoRow}>
-                        <TradeInfoRow label={'最大'} value={'0.00 USDT'} />
-                        <TradeInfoRow label={'保证金'} value={'0.00 USDT'} />
+                    <View style={styles.tradeInfoRow}>
+                        {calculations.shouldShowLiquidation ? (
+                            <TradeInfoRow
+                                label={t('stonks_liquidation_price')}
+                                value={calculations.liquidationPrices.shortPrice}
+                            />
+                        ) : null}
+                        <TradeInfoRow
+                            label={t('commonall_enterfield_btn_max')}
+                            value={calculations.maxDisplayText}
+                        />
+                        <TradeInfoRow label={t('stonks_margin')} value={calculations.marginDisplayText} />
                     </View>
                 </View>
 
@@ -159,11 +180,7 @@ const styles = StyleSheet.create({
     infoWrap: {
         marginTop: scaleUp(10),
     },
-    percentText: {
-        fontSize: scaleUpFont(12),
-        lineHeight: scaleUpFont(18),
-    },
-    TradeInfoRow: {
+    tradeInfoRow: {
         marginTop: scaleUp(12),
     },
 })

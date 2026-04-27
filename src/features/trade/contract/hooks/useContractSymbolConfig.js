@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
+import { useDispatch, useSelector } from 'react-redux'
 
 import { getStockContractUserConfig } from '@/api/contract'
+import {
+    patchTradeContractConfig,
+    setTradeContractConfig,
+} from '@/store/slices/trade-contract-slice'
 
 export function useContractSymbolConfig({ symbol, contractType }) {
     const isFocused = useIsFocused()
-    const [config, setConfig] = useState(null)
+    const dispatch = useDispatch()
+    const config = useSelector((state) => state.tradeContract.currentConfig)
     const [loading, setLoading] = useState(false)
 
     const refreshConfig = useCallback(async () => {
@@ -19,7 +25,7 @@ export function useContractSymbolConfig({ symbol, contractType }) {
                 symbol: String(symbol),
             })
             const nextConfig = res?.data || null
-            setConfig(nextConfig)
+            dispatch(setTradeContractConfig(nextConfig))
             return nextConfig
         } catch (error) {
             console.warn('[useContractSymbolConfig] fetch failed:', error)
@@ -31,20 +37,17 @@ export function useContractSymbolConfig({ symbol, contractType }) {
 
     const patchConfig = useCallback((patch) => {
         if (!patch) return
-        setConfig((prev) => ({
-            ...(prev || {}),
-            ...patch,
-        }))
-    }, [])
+        dispatch(patchTradeContractConfig(patch))
+    }, [dispatch])
 
     useEffect(() => {
         if (!isFocused || !symbol || !contractType) {
-            setConfig(null)
+            dispatch(setTradeContractConfig(null))
             return
         }
 
         refreshConfig()
-    }, [contractType, isFocused, refreshConfig, symbol])
+    }, [contractType, dispatch, isFocused, refreshConfig, symbol])
 
     return {
         config,

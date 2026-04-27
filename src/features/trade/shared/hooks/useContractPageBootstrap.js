@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 
 import { getStockContractDetailBySymbol } from '@/api/contract'
-import { setCurrentContract } from '@/store/slices/contractslices'
+import { setTradeContractDetail } from '@/store/slices/trade-contract-slice'
 
 export function useContractPageBootstrap(symbol) {
     const dispatch = useDispatch()
@@ -19,7 +19,7 @@ export function useContractPageBootstrap(symbol) {
 
                 if (!detail || cancelled) return
 
-                dispatch(setCurrentContract(detail))
+                dispatch(setTradeContractDetail(detail))
             } catch (error) {
                 console.warn('[useContractPageBootstrap] bootstrap failed:', error)
             }
