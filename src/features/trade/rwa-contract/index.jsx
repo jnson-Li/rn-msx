@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 
 import AppText from '@/components/AppText'
 import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
+import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
@@ -19,6 +20,10 @@ export default function RwaContractView({ symbol, market, orderBook }) {
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     const mockMarket = useContractMarketMock(displaySymbol)
     const { config, patchConfig } = useContractSymbolConfig({
+        symbol,
+        contractType: 1,
+    })
+    const accountState = useContractAccountState({
         symbol,
         contractType: 1,
     })
@@ -68,6 +73,7 @@ export default function RwaContractView({ symbol, market, orderBook }) {
             </View>
 
             <ContractOrderPanel
+                availableText={accountState.availableBalanceText}
                 orderBook={displayMarket.orderBook}
                 quantityUnit={quantityUnit}
                 form={form}

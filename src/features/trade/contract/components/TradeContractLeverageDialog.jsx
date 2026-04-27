@@ -1,7 +1,6 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useDispatch } from 'react-redux'
 
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
@@ -9,7 +8,6 @@ import StepSelector from '@/components/StepSelector'
 import AppText from '@/components/AppText'
 import { updateStockContractUserLeverage } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
-import { setContractUserConfig } from '@/store/slices/contractslices'
 import { proportStyles } from '@/styles/proportStyles'
 
 function buildLeverageMarks(leverTypes) {
@@ -55,7 +53,6 @@ function TradeContractLeverageDialog(
     { symbol, contractType, marginMode, leverage: currentLeverage = 1, leverTypes, onConfirm },
     ref,
 ) {
-    const dispatch = useDispatch()
     const { t } = useTranslation()
     const toast = useToast()
     const bottomSheetRef = useRef(null)
@@ -98,12 +95,6 @@ function TradeContractLeverageDialog(
                     message: t('stonks_adjust_leverage_success'),
                     type: 'success',
                 })
-                dispatch(
-                    setContractUserConfig((prev) => ({
-                        ...prev,
-                        leverage,
-                    })),
-                )
                 onConfirm?.(leverage)
                 bottomSheetRef.current?.close()
             })

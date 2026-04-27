@@ -1,14 +1,12 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useDispatch } from 'react-redux'
 
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import AppText from '@/components/AppText'
 import { updateStockContractUserMargin } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
-import { setContractUserConfig } from '@/store/slices/contractslices'
 import { proportStyles } from '@/styles/proportStyles'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 
@@ -16,7 +14,6 @@ function TradeContractMarginModeDialog(
     { symbol, contractType, currentMarginMode = 1, displaySymbol, onConfirm },
     ref,
 ) {
-    const dispatch = useDispatch()
     const toast = useToast()
     const { t } = useTranslation()
     const bottomSheetRef = useRef(null)
@@ -43,12 +40,6 @@ function TradeContractMarginModeDialog(
                         message: t('stonks_margin_mode_changed_successfully'),
                         type: 'success',
                     })
-                    dispatch(
-                        setContractUserConfig((prev) => ({
-                            ...prev,
-                            marginMode: activeMarginMode,
-                        })),
-                    )
                     onConfirm?.(activeMarginMode)
                     bottomSheetRef.current?.close()
                     return

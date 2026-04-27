@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import TradeAmountSlider from '@/features/trade/shared/components/TradeAmountSlider'
 import TradeBalanceRow from '@/features/trade/shared/components/TradeBalanceRow'
+import TradeInfoRow from '@/features/trade/shared/components/TradeInfoRow'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
@@ -79,6 +80,11 @@ export default function ContractOrderPanel({
                         onUnitChange={form.handleQuantityUnitChange}
                     />
 
+                    <TradeAmountSlider
+                        onStageChange={form.handleSliderStageChange}
+                        onPercentChange={form.setAmountPercent}
+                    />
+
                     <View style={styles.infoWrap}>
                         <TradeBalanceRow
                             label={t('account_asset_available')}
@@ -86,11 +92,6 @@ export default function ContractOrderPanel({
                             showDeposit
                         />
                     </View>
-
-                    <TradeAmountSlider
-                        onStageChange={form.handleSliderStageChange}
-                        onPercentChange={form.setAmountPercent}
-                    />
 
                     <AppText
                         className="text-[--color-text-subtle]"
@@ -106,11 +107,19 @@ export default function ContractOrderPanel({
                         variant="buy"
                         theme={theme}
                     />
+                    <View style={styles.TradeInfoRow}>
+                        <TradeInfoRow label={'最大'} value={'0.00 USDT'} />
+                        <TradeInfoRow label={'保证金'} value={'0.00 USDT'} />
+                    </View>
                     <TradeSubmitButton
                         title={t('stonks_sell_short')}
                         variant="sell"
                         theme={theme}
                     />
+                    <View style={styles.TradeInfoRow}>
+                        <TradeInfoRow label={'最大'} value={'0.00 USDT'} />
+                        <TradeInfoRow label={'保证金'} value={'0.00 USDT'} />
+                    </View>
                 </View>
 
                 <View style={styles.orderBookColumn}>
@@ -153,5 +162,8 @@ const styles = StyleSheet.create({
     percentText: {
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(18),
+    },
+    TradeInfoRow: {
+        marginTop: scaleUp(12),
     },
 })
