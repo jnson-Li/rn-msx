@@ -17,7 +17,16 @@ class TradeSocketGateway {
 
     handleMessage(data) {
         if (data?.action === 'order_book_update') {
-            this.depthSubscription?.callbacks?.forEach((callback) => callback(data))
+            const subscription = this.depthSubscription
+            if (!subscription) return
+
+            // 不匹配则丢弃，避免旧品种的 asks/bids 被 merge 进新品种的订单簿。
+            if (data.s != null && subscription.stream) {
+                const streamSymbol = subscription.stream.split('@')[0]
+                if (data.s !== streamSymbol) return
+            }
+
+            subscription.callbacks.forEach((callback) => callback(data))
             return
         }
 

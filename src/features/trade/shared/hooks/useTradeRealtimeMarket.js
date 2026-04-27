@@ -101,8 +101,10 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
     const resolution = normalizeResolution(period)
 
     const [market, setMarket] = useState(null)
-    const [orderBook, setOrderBook] = useState(null)
+    const [orderBookEntry, setOrderBookEntry] = useState({ data: null, forMode: null })
     const [isConnected, setIsConnected] = useState(false)
+
+    const orderBook = orderBookEntry.forMode === mode ? orderBookEntry.data : null
 
     const orderBookRef = useRef(null)
     const pendingOrderBookRef = useRef(null)
@@ -119,10 +121,10 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
     }, [orderBook])
 
     const resetOrderBook = useCallback(() => {
-        setOrderBook(null)
+        setOrderBookEntry({ data: null, forMode: mode })
         orderBookRef.current = null
         pendingOrderBookRef.current = null
-    }, [])
+    }, [mode])
 
     const handleQuoteData = useCallback(
         (data) => {
@@ -153,8 +155,8 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
         const nextOrderBook = pendingOrderBookRef.current
         pendingOrderBookRef.current = null
         orderBookRef.current = nextOrderBook
-        setOrderBook(nextOrderBook)
-    }, [])
+        setOrderBookEntry({ data: nextOrderBook, forMode: mode })
+    }, [mode])
 
     const handleDepthData = useCallback(
         (data) => {
@@ -188,12 +190,10 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
 
         const unsubscribeStatus = tradingSocketService.subscribeStatus(setIsConnected)
 
-        tradingSocketService
-            .connect()
-            .catch((error) => {
-                setIsConnected(false)
-                console.warn('[useTradeRealtimeMarket] connect failed:', error)
-            })
+        tradingSocketService.connect().catch((error) => {
+            setIsConnected(false)
+            console.warn('[useTradeRealtimeMarket] connect failed:', error)
+        })
 
         return () => {
             unsubscribeStatus?.()

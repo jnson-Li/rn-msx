@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
 import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
@@ -15,6 +16,7 @@ import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHea
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 
 export default function RwaContractView({ symbol, market, orderBook }) {
+    const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
@@ -80,6 +82,14 @@ export default function RwaContractView({ symbol, market, orderBook }) {
                 accountState={accountState}
                 currentPrice={displayMarket.latestPrice}
                 holdMarginRate={currentContract?.holdMarginRate}
+                displaySymbol={displaySymbol}
+                marginModeLabel={
+                    form.marginMode === 1
+                        ? t('trade_charts_subtitle_riskreward_crossposition')
+                        : t('trade_charts_subtitle_riskreward_isoposition')
+                }
+                symbol={symbol}
+                contractType={1}
             />
 
             <View style={styles.placeholder}>

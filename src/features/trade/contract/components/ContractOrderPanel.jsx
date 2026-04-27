@@ -1,9 +1,12 @@
-import React, { useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
 import AppText from '@/components/AppText'
+import { createStockContractOrder } from '@/api/contract'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { useToast } from '@/hooks/useToast.jsx'
 import TradeAmountSlider from '@/features/trade/shared/components/TradeAmountSlider'
 import TradeBalanceRow from '@/features/trade/shared/components/TradeBalanceRow'
 import TradeInfoRow from '@/features/trade/shared/components/TradeInfoRow'
@@ -14,6 +17,7 @@ import ContractOrderBook from '@/features/trade/contract/components/ContractOrde
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
 import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
+import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -23,18 +27,135 @@ export default function ContractOrderPanel({
     quantityUnit,
     form,
     accountState,
+    limitOrdersState,
     currentPrice,
     holdMarginRate,
+    displaySymbol,
+    marginModeLabel,
+    symbol,
+    contractType,
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
+    const { requireLogin, isLoggedIn } = useRequireLogin()
+    const toast = useToast()
     const [tradeColumnHeight, setTradeColumnHeight] = useState(0)
+    const longDialogRef = useRef(null)
+    const shortDialogRef = useRef(null)
     const calculations = useContractOrderCalculations({
         form,
         accountState,
         currentPrice,
         holdMarginRate,
     })
+
+    const submitSummary = useMemo(
+        () => ({
+            orderType: form.orderType,
+            displaySymbol,
+            marginModeLabel,
+            leverageLabel: `${form.leverage || 1}X`,
+            priceText: form.price || currentPrice || '--',
+            quantityLabel:
+                form.quantityUnit === 'USDT'
+                    ? t('swaptrade_input_placeholder_label_total')
+                    : t('swaptrade_input_placeholder_label_amount'),
+            quantityText:
+                form.quantity && form.quantityUnit ? `${form.quantity} ${form.quantityUnit}` : '--',
+            marginText: calculations.marginDisplayText,
+        }),
+        [calculations.marginDisplayText, currentPrice, displaySymbol, form, marginModeLabel, t],
+    )
+
+    const handleSubmit = async (side) => {
+        let wasTriggered = false
+
+        const runSubmit = async () => {
+            wasTriggered = true
+
+            const priceValue = Number(form.price)
+            const quantityValue = Number(form.quantity)
+
+            if (form.orderType === 'limit' && (!priceValue || priceValue <= 0)) {
+                toast.show({
+                    message: t('contract_valid_price'),
+                    type: 'warning',
+                })
+                return false
+            }
+
+            if (!quantityValue || quantityValue <= 0) {
+                toast.show({
+                    message: t('contract_valid_amount'),
+                    type: 'warning',
+                })
+                return false
+            }
+
+            if (calculations.requiredMargin > (accountState?.availableBalance || 0)) {
+                toast.show({
+                    message: `${form.quantityUnit} ${t('stonks_insufficient_balance')}`,
+                    type: 'warning',
+                })
+                return false
+            }
+
+            const params = {
+                symbol,
+                orderType: form.orderType === 'limit' ? 1 : 2,
+                openType: 1,
+                marginMode: form.marginMode,
+                side: side === 'long' ? 1 : 2,
+                leverage: Number(form.leverage) || 1,
+                coType: contractType,
+            }
+
+            if (form.orderType === 'limit') {
+                params.price = Number(form.price)
+            }
+
+            if (form.quantityUnit === 'USDT') {
+                params.amt = calculations.totalAmount
+            } else {
+                params.vol = Number(form.quantity)
+            }
+
+            try {
+                const res = await createStockContractOrder(params)
+                if (res?.extra?.code === 0) {
+                    toast.show({
+                        message:
+                            form.orderType === 'limit'
+                                ? t('stonks_order_placed')
+                                : t('stonks_contract_trade_successful'),
+                        type: 'success',
+                    })
+                    await Promise.all([accountState?.refresh?.(), limitOrdersState?.refresh?.()])
+                    form.resetAmountSelection?.()
+                    form.setQuantity?.('')
+                    return true
+                }
+
+                toast.show({
+                    message: res?.extra?.msg || '合约交易失败',
+                })
+                return false
+            } catch (error) {
+                console.warn('[ContractOrderPanel] submit failed:', error)
+                toast.show({
+                    message: '合约交易失败',
+                })
+                return false
+            }
+        }
+
+        if (!isLoggedIn) {
+            requireLogin(() => {})
+            return false
+        }
+
+        return await runSubmit()
+    }
 
     return (
         <View style={styles.container}>
@@ -105,9 +226,10 @@ export default function ContractOrderPanel({
 
                     <TradeSubmitButton
                         title={t('stonks_buy_long')}
-                        disabled
+                        // disabled
                         variant="buy"
                         theme={theme}
+                        onPress={() => longDialogRef.current?.open()}
                     />
                     <View style={styles.tradeInfoRow}>
                         {calculations.shouldShowLiquidation ? (
@@ -120,13 +242,17 @@ export default function ContractOrderPanel({
                             label={t('commonall_enterfield_btn_max')}
                             value={calculations.maxDisplayText}
                         />
-                        <TradeInfoRow label={t('stonks_margin')} value={calculations.marginDisplayText} />
+                        <TradeInfoRow
+                            label={t('stonks_margin')}
+                            value={calculations.marginDisplayText}
+                        />
                     </View>
 
                     <TradeSubmitButton
                         title={t('stonks_sell_short')}
                         variant="sell"
                         theme={theme}
+                        onPress={() => shortDialogRef.current?.open()}
                     />
                     <View style={styles.tradeInfoRow}>
                         {calculations.shouldShowLiquidation ? (
@@ -139,7 +265,10 @@ export default function ContractOrderPanel({
                             label={t('commonall_enterfield_btn_max')}
                             value={calculations.maxDisplayText}
                         />
-                        <TradeInfoRow label={t('stonks_margin')} value={calculations.marginDisplayText} />
+                        <TradeInfoRow
+                            label={t('stonks_margin')}
+                            value={calculations.marginDisplayText}
+                        />
                     </View>
                 </View>
 
@@ -147,6 +276,18 @@ export default function ContractOrderPanel({
                     <ContractOrderBook height={tradeColumnHeight} {...orderBook} />
                 </View>
             </View>
+            <TradeContractSubmitDialog
+                ref={longDialogRef}
+                side="long"
+                summary={submitSummary}
+                onConfirm={() => handleSubmit('long')}
+            />
+            <TradeContractSubmitDialog
+                ref={shortDialogRef}
+                side="short"
+                summary={submitSummary}
+                onConfirm={() => handleSubmit('short')}
+            />
         </View>
     )
 }
