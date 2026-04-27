@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import AppText from '@/components/AppText'
-import AppActionSheet from '@/components/AppActionSheet'
+import BottomCard from '@/components/BottomCard'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import Icon from '@/components/Icon'
 import {
@@ -15,14 +15,8 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-export default function TradeOrderTypeSelect({
-    value,
-    options,
-    title,
-    snapPoints = [32],
-    onChange,
-}) {
-    const [isOpen, setIsOpen] = useState(false)
+export default function ContractOrderTypeSelect({ value, options, title, onChange }) {
+    const sheetRef = useRef(null)
     const activeOption = useMemo(
         () => options.find((item) => item.value === value) || options[0],
         [options, value],
@@ -30,13 +24,13 @@ export default function TradeOrderTypeSelect({
 
     const handleSelect = (nextValue) => {
         onChange?.(nextValue)
-        setIsOpen(false)
+        sheetRef.current?.close()
     }
 
     return (
         <>
             <Pressable
-                onPress={() => setIsOpen(true)}
+                onPress={() => sheetRef.current?.open()}
                 style={styles.fieldCard}
                 className="bg-[--color-background-primary50]"
             >
@@ -50,12 +44,17 @@ export default function TradeOrderTypeSelect({
                 <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
             </Pressable>
 
-            <AppActionSheet
-                isOpen={isOpen}
-                title={title}
-                snapPoints={snapPoints}
-                onClose={() => setIsOpen(false)}
-            >
+            <BottomCard ref={sheetRef}>
+                {title ? (
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sheetCenterTitle}
+                        fontFamily="semibold"
+                    >
+                        {title}
+                    </AppText>
+                ) : null}
+
                 {options.map((item) => {
                     const isSelected = item.value === activeOption?.value
 
@@ -87,7 +86,7 @@ export default function TradeOrderTypeSelect({
                         </Pressable>
                     )
                 })}
-            </AppActionSheet>
+            </BottomCard>
         </>
     )
 }
@@ -107,12 +106,18 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(14),
         fontWeight: '500',
     },
+    sheetCenterTitle: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+        textAlign: 'center',
+        marginBottom: scaleUpVertical(16),
+    },
     sheetOptionRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        paddingHorizontal: scaleUp(16),
+        // paddingHorizontal: scaleUp(16),
         paddingVertical: scaleUpVertical(14),
     },
     sheetOptionLeft: {

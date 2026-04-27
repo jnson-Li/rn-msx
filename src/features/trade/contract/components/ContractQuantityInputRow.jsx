@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-import AppActionSheet from '@/components/AppActionSheet'
+import BottomCard from '@/components/BottomCard'
 import AppText from '@/components/AppText'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
@@ -17,7 +17,7 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-export default function TradeQuantityInputRow({
+export default function ContractQuantityInputRow({
     value,
     unit,
     unitOptions = [],
@@ -28,7 +28,7 @@ export default function TradeQuantityInputRow({
     style,
 }) {
     const { t } = useTranslation()
-    const [isOpen, setIsOpen] = useState(false)
+    const sheetRef = useRef(null)
     const options = useMemo(() => {
         const mergedOptions = unitOptions.length ? unitOptions : [unit].filter(Boolean)
         return Array.from(new Set(mergedOptions.filter(Boolean)))
@@ -38,7 +38,7 @@ export default function TradeQuantityInputRow({
 
     const handleSelect = (nextUnit) => {
         onUnitChange?.(nextUnit)
-        setIsOpen(false)
+        sheetRef.current?.close()
     }
 
     return (
@@ -54,7 +54,7 @@ export default function TradeQuantityInputRow({
                             <Pressable
                                 disabled={!canSelectUnit}
                                 hitSlop={8}
-                                onPress={() => setIsOpen(true)}
+                                onPress={() => sheetRef.current?.open()}
                                 style={styles.unitSelector}
                             >
                                 <AppText
@@ -78,12 +78,17 @@ export default function TradeQuantityInputRow({
                 />
             </View>
 
-            <AppActionSheet
-                isOpen={isOpen}
-                title={title || t('rwa_currency_unit_qty')}
-                // snapPoints={[32]}
-                onClose={() => setIsOpen(false)}
-            >
+            <BottomCard ref={sheetRef}>
+                {title ? (
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.sheetCenterTitle}
+                        fontFamily="semibold"
+                    >
+                        {title}
+                    </AppText>
+                ) : null}
+
                 {options.map((item) => {
                     const isSelected = item === unit
 
@@ -105,7 +110,7 @@ export default function TradeQuantityInputRow({
                         </Pressable>
                     )
                 })}
-            </AppActionSheet>
+            </BottomCard>
         </>
     )
 }
@@ -121,12 +126,17 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(20),
         includeFontPadding: false,
     },
+    sheetCenterTitle: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(22),
+        textAlign: 'center',
+        // marginBottom: scaleUpVertical(16),
+    },
     sheetOptionRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        // paddingHorizontal: scaleUp(16),
         paddingVertical: scaleUpVertical(14),
     },
     sheetOptionTitle: {

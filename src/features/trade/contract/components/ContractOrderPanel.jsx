@@ -6,12 +6,12 @@ import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import TradeAmountSlider from '@/features/trade/shared/components/TradeAmountSlider'
 import TradeBalanceRow from '@/features/trade/shared/components/TradeBalanceRow'
-import TradeOrderTypeSelect from '@/features/trade/shared/components/TradeOrderTypeSelect'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
-import TradeQuantityInputRow from '@/features/trade/shared/components/TradeQuantityInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
+import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
+import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -37,7 +37,7 @@ export default function ContractOrderPanel({
                         }
                     }}
                 >
-                    <TradeOrderTypeSelect
+                    <ContractOrderTypeSelect
                         value={form.orderType}
                         title={t('rwa_order_type_title')}
                         options={form.orderTypeOptions}
@@ -66,7 +66,7 @@ export default function ContractOrderPanel({
                         </View>
                     )}
 
-                    <TradeQuantityInputRow
+                    <ContractQuantityInputRow
                         value={form.quantity}
                         unit={form.quantityUnit}
                         unitOptions={quantityUnit ? ['USDT', quantityUnit] : ['USDT']}
