@@ -3,10 +3,10 @@ import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
-import AppText from '@/components/AppText'
 import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
 import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
+import ContractPortfolioSection from '@/features/trade/contract/components/ContractPortfolioSection'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
@@ -91,11 +91,10 @@ export default function CryptoContractView({ symbol, market, orderBook }) {
                 contractType={3}
             />
 
-            <View style={styles.placeholder}>
-                <AppText className="text-[--color-text-subtle]" style={styles.desc}>
-                    当前品种: {symbol}
-                </AppText>
-            </View>
+            <ContractPortfolioSection
+                quantityUnit={quantityUnit}
+                // displaySymbol={symbol}
+            />
         </View>
     )
 }
@@ -107,13 +106,5 @@ const styles = StyleSheet.create({
     configBarWrap: {
         paddingHorizontal: 16,
         paddingTop: 8,
-    },
-    placeholder: {
-        paddingHorizontal: 16,
-        paddingTop: 12,
-    },
-    desc: {
-        fontSize: 14,
-        lineHeight: 20,
     },
 })

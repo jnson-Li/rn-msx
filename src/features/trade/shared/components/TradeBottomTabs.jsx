@@ -47,15 +47,15 @@ export default function TradeBottomTabs({ tabs, activeKey, onChange, renderConte
 
 const styles = StyleSheet.create({
     container: {
-        marginTop: proportionalScale(15),
+        marginTop: proportionalScale(20),
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: proportionalScale(16),
-        paddingTop: proportionalScale(12),
-        paddingBottom: proportionalScale(6),
+        paddingTop: proportionalScale(20),
+        paddingBottom: proportionalScale(20),
     },
     tabList: {
         flexDirection: 'row',
