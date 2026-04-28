@@ -1,4 +1,4 @@
-{
+﻿{
     "stonks_next_step": "다음",
     "login_failed": "로그인 실패",
     "no_permission": "권한 없음",
@@ -245,6 +245,9 @@
     "stonks_close": "청산",
     "stonks_open_long": "롱",
     "stonks_open_short": "숏",
+    "contract_position_open_long": "롱 오픈",
+    "contract_position_open_short": "숏 오픈",
+    "contract_est_liq_price": "예상 청산 가격",
     "stonks_margin": "증거금",
     "stonks_trigger_condition": "트리거 조건",
     "stonks_close_all_positions": "전체 청산",

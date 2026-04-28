@@ -1,4 +1,4 @@
-{
+﻿{
     "stonks_next_step": "Próximo",
     "login_failed": "Falha no login",
     "no_permission": "Sem permissão",
@@ -583,6 +583,9 @@
     "stonks_close": "Close",
     "stonks_open_long": "Long",
     "stonks_open_short": "Short",
+    "contract_position_open_long": "Abrir Long",
+    "contract_position_open_short": "Abrir Short",
+    "contract_est_liq_price": "Preço de Liq. Estimado",
     "stonks_margin": "Margin",
     "stonks_trigger_condition": "Trigger Condition",
     "stonks_close_all_positions": "Close All Positions",

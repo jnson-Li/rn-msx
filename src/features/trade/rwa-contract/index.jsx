@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -53,6 +53,21 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
         initialLeverage: config?.leverage ?? 1,
     })
 
+    const portfolioProps = useMemo(
+        () => ({
+            ...portfolio,
+            positions: accountState.positions,
+            displayPositions: portfolioRealtime.displayPositions,
+            onPositionRefresh: accountState.refresh,
+        }),
+        [
+            portfolio,
+            accountState.positions,
+            accountState.refresh,
+            portfolioRealtime.displayPositions,
+        ],
+    )
+
     return (
         <View style={styles.container}>
             <TradeSymbolHeader
@@ -100,11 +115,7 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
             />
 
             <ContractPortfolioSection
-                portfolio={{
-                    ...portfolio,
-                    positions: accountState.positions,
-                    displayPositions: portfolioRealtime.displayPositions,
-                }}
+                portfolio={portfolioProps}
                 quantityUnit={quantityUnit}
                 displaySymbol={displaySymbol}
             />

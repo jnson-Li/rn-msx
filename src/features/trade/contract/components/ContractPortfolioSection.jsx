@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import ContractStopProfitDialog from '@/features/trade/contract/components/ContractStopProfitDialog'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -12,6 +13,7 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractPortfolioSection({ portfolio, quantityUnit, displaySymbol }) {
     const { t } = useTranslation()
+    const stopProfitDialogRef = useRef(null)
 
     const tabs = useMemo(
         () => [
@@ -27,41 +29,54 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
         [portfolio.displayPositions.length, portfolio.orders.length, t],
     )
 
+    const handleOpenStopProfit = useCallback(
+        (item) => {
+            stopProfitDialogRef.current?.open(item, () => {
+                portfolio.onPositionRefresh?.()
+            })
+        },
+        [portfolio],
+    )
+
     return (
-        <TradeBottomTabs
-            tabs={tabs}
-            activeKey={portfolio.activeTab}
-            onChange={portfolio.setActiveTab}
-            renderContent={(key) =>
-                key === 'orders' ? (
-                    <ListWrap>
-                        {portfolio.orders.length ? (
-                            portfolio.orders.map((item, index) => (
-                                <OrderCard key={item.id || item.orderId || index} item={item} />
-                            ))
-                        ) : (
-                            <EmptyText text={t('ok_component_empty_no_data')} />
-                        )}
-                    </ListWrap>
-                ) : (
-                    <ListWrap>
-                        {portfolio.displayPositions.length ? (
-                            portfolio.displayPositions.map((item, index) => (
-                                <PositionCard
-                                    key={item.posNo || item.id || index}
-                                    item={item}
-                                    isLastChildern={index === portfolio.displayPositions.length - 1}
-                                    quantityUnit={quantityUnit}
-                                    displaySymbol={displaySymbol}
-                                />
-                            ))
-                        ) : (
-                            <EmptyText text={t('ok_component_empty_no_data')} />
-                        )}
-                    </ListWrap>
-                )
-            }
-        />
+        <>
+            <TradeBottomTabs
+                tabs={tabs}
+                activeKey={portfolio.activeTab}
+                onChange={portfolio.setActiveTab}
+                renderContent={(key) =>
+                    key === 'orders' ? (
+                        <ListWrap>
+                            {portfolio.orders.length ? (
+                                portfolio.orders.map((item, index) => (
+                                    <OrderCard key={item.id || item.orderId || index} item={item} />
+                                ))
+                            ) : (
+                                <EmptyText text={t('ok_component_empty_no_data')} />
+                            )}
+                        </ListWrap>
+                    ) : (
+                        <ListWrap>
+                            {portfolio.displayPositions.length ? (
+                                portfolio.displayPositions.map((item, index) => (
+                                    <PositionCard
+                                        key={item.posNo || item.id || index}
+                                        item={item}
+                                        isLastChildern={index === portfolio.displayPositions.length - 1}
+                                        quantityUnit={quantityUnit}
+                                        displaySymbol={displaySymbol}
+                                        onOpenStopProfit={handleOpenStopProfit}
+                                    />
+                                ))
+                            ) : (
+                                <EmptyText text={t('ok_component_empty_no_data')} />
+                            )}
+                        </ListWrap>
+                    )
+                }
+            />
+            <ContractStopProfitDialog ref={stopProfitDialogRef} />
+        </>
     )
 }
 
@@ -94,7 +109,7 @@ function formatRate(value) {
 }
 
 const PositionCard = React.memo(
-    function PositionCard({ item, quantityUnit, isLastChildern }) {
+    function PositionCard({ item, quantityUnit, isLastChildern, onOpenStopProfit }) {
         return (
             <View>
                 <View style={styles.cardHeader}>
@@ -170,7 +185,7 @@ const PositionCard = React.memo(
                 </View>
 
                 <View style={styles.buttonRow}>
-                    <GhostButton text="止盈止损" />
+                    <GhostButton text="止盈止损" onPress={() => onOpenStopProfit?.(item)} />
                     <GhostButton text="平仓" />
                     <GhostButton text="一键平仓" />
                 </View>
@@ -287,9 +302,13 @@ function Tag({ text, className, textClassName = 'text-[#fff]' }) {
     )
 }
 
-function GhostButton({ text }) {
+function GhostButton({ text, onPress }) {
     return (
-        <Pressable style={styles.ghostButton} className="bg-[--color-background-primary100]">
+        <Pressable
+            style={styles.ghostButton}
+            className="bg-[--color-background-primary100]"
+            onPress={onPress}
+        >
             <AppText
                 className="text-[--color-text]"
                 style={styles.ghostButtonText}

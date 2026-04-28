@@ -1,4 +1,4 @@
-{
+﻿{
     "stonks_next_step": "Далее",
     "login_failed": "Ошибка входа",
     "no_permission": "Нет разрешения",
@@ -245,6 +245,9 @@
     "stonks_close": "Закрыть",
     "stonks_open_long": "Лонг",
     "stonks_open_short": "Шорт",
+    "contract_position_open_long": "Открыть лонг",
+    "contract_position_open_short": "Открыть шорт",
+    "contract_est_liq_price": "Прогн. цена ликв.",
     "stonks_margin": "Маржа",
     "stonks_trigger_condition": "Усл.сраб.",
     "stonks_close_all_positions": "Закр.все",

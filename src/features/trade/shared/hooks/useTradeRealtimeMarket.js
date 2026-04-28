@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
-
+import { markPriceStore } from '@/features/trade/contract/utils/markPriceStore'
 import { emitter } from '@/utils/bus'
 import tradingSocketService from '@/features/trade/shared/services/socketservice'
 import tradeSocketGateway from '@/features/trade/shared/services/tradeSocketGateway'
@@ -143,7 +143,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                     ...data.mark_prices,
                 }))
             }
-
+            // 供弹窗实时价格使用
+            markPriceStore.setPrices(data.mark_prices)
             emitter.emit('kline', data)
             if (mode === 'spot') {
                 pubSub.publish('RwaRealTime', data)
