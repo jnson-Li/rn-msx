@@ -14,7 +14,9 @@ import '@/utils/easUpdate.js'
 import WebViewProvider from '@/views/webview/WebViewProvider'
 import WebViewSync from '@/views/webview/WebViewSync'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
+import { bootstrapApiDomain } from '@/api/api-domain-selector'
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
+bootstrapApiDomain()
 export default function App() {
     return (
         <Provider store={appStore}>

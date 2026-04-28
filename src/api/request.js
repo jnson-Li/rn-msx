@@ -6,6 +6,12 @@ import { getDeviceInfo } from '@/utils/device-info'
 // import perf from '@react-native-firebase/perf'
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import {
+    getActiveApiBaseURL,
+    isApiTimeoutError,
+    reportApiDomainTimeout,
+    resetApiDomainTimeoutCount,
+} from '@/api/api-domain-selector'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 
 let service = axios.create({
@@ -37,6 +43,8 @@ function isBinaryResponse(response) {
 service.interceptors.request.use(
     async (config) => {
         try {
+            config.baseURL = await getActiveApiBaseURL()
+            config.headers = config.headers || {}
             // 不覆盖 headers 类型
             Object.assign(config.headers, getDeviceInfo())
 
@@ -49,7 +57,6 @@ service.interceptors.request.use(
             if (language?.id) {
                 config.headers['my-stonks-lang'] = language.id
             }
-
             if (token) {
                 config.headers.Authorization = token
             }
@@ -70,7 +77,9 @@ service.interceptors.request.use(
             return config
         } catch (error) {
             console.error('[ interceptor error ]', error)
-            delete config.headers.Authorization
+            if (config.headers) {
+                delete config.headers.Authorization
+            }
             return config
         }
     },
@@ -82,6 +91,7 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
+        resetApiDomainTimeoutCount(response.config?.baseURL)
         // console.log(
         //     [
         //         '[HTTP Response]',
@@ -136,6 +146,10 @@ service.interceptors.response.use(
             if (axios.isCancel(error)) {
                 console.log('请求被取消:', error.message)
                 return new Promise(() => {})
+            }
+
+            if (isApiTimeoutError(error)) {
+                reportApiDomainTimeout(error?.config?.baseURL)
             }
 
             // 这里捕捉到真正的 HTTP 401
