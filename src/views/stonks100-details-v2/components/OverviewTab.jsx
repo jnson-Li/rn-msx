@@ -66,7 +66,7 @@ const OverviewTab = memo(({ symbol, currentUS, loading = false }) => {
         ? detail?.name_zh || detail?.name
         : detail?.name || detail?.name_zh
 
-    const displayIntro = detail?.description || detail?.intro || '--'
+    const displayIntro = detail?.intro || detail?.description || '--'
 
     const renderSkeleton = (width = ps(80)) => (
         <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>

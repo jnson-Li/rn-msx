@@ -483,6 +483,8 @@
     "account_asset_select_withdraw_network": "請選擇提現網絡",
     "account_asset_enter_correct_address": "請填寫正確的地址",
     "account_asset_address_cannot_empty": "提現地址不能為空",
+    "account_asset_network_cannot_empty": "網絡不能為空",
+    "account_asset_select_network": "請選擇網絡",
     "account_asset_amount_greater_than_zero": "提現數量必須大於0",
     "account_asset_scan_qr_code": "將二維碼放在框內掃描",
     "account_asset_wallet_balance": "錢包餘額",

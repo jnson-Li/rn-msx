@@ -822,6 +822,8 @@
     "account_asset_select_withdraw_network": "Please select withdrawal network",
     "account_asset_enter_correct_address": "Please enter the correct address",
     "account_asset_address_cannot_empty": "Withdrawal address cannot be empty",
+    "account_asset_network_cannot_empty": "Network cannot be empty",
+    "account_asset_select_network": "Please select network",
     "account_asset_amount_greater_than_zero": "Withdrawal amount must be greater than 0",
     "account_asset_scan_qr_code": "Place QR code within the frame to scan",
     "account_asset_wallet_balance": "Wallet Balance",

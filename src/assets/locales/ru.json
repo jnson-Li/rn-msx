@@ -473,6 +473,8 @@
     "account_asset_select_withdraw_network": "Выберите сеть для вывода",
     "account_asset_enter_correct_address": "Введите правильный адрес",
     "account_asset_address_cannot_empty": "Адрес вывода не может быть пустым",
+    "account_asset_network_cannot_empty": "Сеть не может быть пустой",
+    "account_asset_select_network": "Выберите сеть",
     "account_asset_amount_greater_than_zero": "Сумма вывода должна быть больше 0",
     "account_asset_scan_qr_code": "Поместите QR-код в рамку для сканирования",
     "account_asset_wallet_balance": "Баланс кошелька",

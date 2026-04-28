@@ -97,6 +97,8 @@
     "account_asset_select_withdraw_network": "Por favor, seleccione la red de retiro",
     "account_asset_enter_correct_address": "Por favor, ingrese la dirección correcta",
     "account_asset_address_cannot_empty": "La dirección de retiro no puede estar vacía",
+    "account_asset_network_cannot_empty": "La red no puede estar vacía",
+    "account_asset_select_network": "Por favor, seleccione la red",
     "account_asset_amount_greater_than_zero": "El monto del retiro debe ser mayor que 0",
     "account_asset_scan_qr_code": "Coloque el código QR dentro del marco para escanear",
     "account_asset_wallet_balance": "Saldo de la Billetera",
