@@ -19,12 +19,15 @@ export default function TradePage({ route }) {
         mode: activeMode,
         initialSymbol,
     })
+    // 用字符串做内容比较：contractPositions 每次轮询都是新引用，但 symbol 列表不变时
+    // marklistKey 是同一个字符串，marklist 引用保持稳定，避免 WebSocket 重新订阅
+    const marklistKey =
+        activeMode === 'spot'
+            ? ''
+            : Array.from(new Set(contractPositions.map((item) => item?.symbol).filter(Boolean))).join(',')
     const marklist = useMemo(
-        () =>
-            activeMode === 'spot'
-                ? []
-                : Array.from(new Set(contractPositions.map((item) => item?.symbol).filter(Boolean))),
-        [activeMode, contractPositions],
+        () => (marklistKey ? marklistKey.split(',') : []),
+        [marklistKey],
     )
     const { market, orderBook, markPricesMap } = useTradeRealtimeMarket({
         mode: activeMode,

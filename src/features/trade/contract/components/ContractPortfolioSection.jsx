@@ -50,6 +50,7 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                                 <PositionCard
                                     key={item.posNo || item.id || index}
                                     item={item}
+                                    isLastChildern={index === portfolio.displayPositions.length - 1}
                                     quantityUnit={quantityUnit}
                                     displaySymbol={displaySymbol}
                                 />
@@ -68,78 +69,129 @@ function ListWrap({ children }) {
     return <View style={styles.listWrap}>{children}</View>
 }
 
-function PositionCard({ item, quantityUnit, displaySymbol }) {
-    return (
-        <View style={styles.card}>
-            <View style={styles.cardHeader}>
-                <View style={styles.headerLeft}>
-                    <Tag
-                        text={item.longFlag === 1 ? '开多' : '开空'}
-                        className={
-                            item.longFlag === 1 ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'
-                        }
-                    />
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.symbolText}
-                        fontFamily="medium"
-                    >
-                        {item.symbol}
-                    </AppText>
-                    <TradePerpetualBadge />
-                    <Tag
-                        text={`${item.marginMode === 1 ? '全仓' : '逐仓'}${item.leverage || 1}X`}
-                        className={
-                            item.longFlag === 1
-                                ? 'bg-[--color-bg-green-t12]'
-                                : 'bg-[--color-bg-orange-t12]'
-                        }
-                        textClassName={
-                            item.longFlag === 1
-                                ? 'text-[--color-text-up]'
-                                : 'text-[--color-text-down]'
-                        }
-                    />
-                </View>
-            </View>
-
-            <TwoColRow
-                leftLabel="未实现盈亏"
-                leftValue={item.pnl ? `$${item.pnl}` : '--'}
-                rightLabel="收益率"
-                rightValue={item.rateReturn ? `${item.rateReturn}%` : '--'}
-                highlight
-            />
-            <TwoColRow
-                leftLabel={`持仓数量(${quantityUnit || '--'})`}
-                leftValue={item.nowVolTotal || '--'}
-                rightLabel="保证金"
-                rightValue={item.posMargin || '--'}
-            />
-            <TwoColRow
-                leftLabel="开仓价格"
-                leftValue={item.avgPrice || '--'}
-                rightLabel="标记价格"
-                rightValue={item.markPrice || '--'}
-            />
-            <TwoColRow
-                leftLabel="保证金比率"
-                leftValue={item.holdMarginRate || '--'}
-                rightLabel="强平价格"
-                rightValue={item.liqPrice || '--'}
-            />
-
-            <View style={styles.buttonRow}>
-                <GhostButton text="止盈止损" />
-                <GhostButton text="平仓" />
-                <GhostButton text="一键平仓" />
-            </View>
-            <View className="h-[1] py-[20px]"></View>
-        </View>
-    )
+function getPnlColorClass(value) {
+    const num = parseFloat(value)
+    if (isNaN(num) || num === 0) return 'text-[--color-text]'
+    return num > 0 ? 'text-[--color-text-up]' : 'text-[--color-text-down]'
 }
 
-function OrderCard({ item }) {
+function formatPnl(value) {
+    if (value === undefined || value === null || value === '') return '--'
+    const num = parseFloat(value)
+    if (isNaN(num)) return '--'
+    const abs = Math.abs(num).toFixed(2)
+    if (num < 0) return `-$${abs}`
+    return `$${abs}`
+}
+
+function formatRate(value) {
+    if (value === undefined || value === null || value === '') return '--'
+    const num = parseFloat(value)
+    if (isNaN(num)) return '--'
+    const abs = Math.abs(num).toFixed(2)
+    if (num < 0) return `-${abs}%`
+    return `${abs}%`
+}
+
+const PositionCard = React.memo(
+    function PositionCard({ item, quantityUnit, isLastChildern }) {
+        return (
+            <View>
+                <View style={styles.cardHeader}>
+                    <View style={styles.headerLeft}>
+                        <Tag
+                            text={item.longFlag === 1 ? '开多' : '开空'}
+                            className={
+                                item.longFlag === 1
+                                    ? 'bg-[--color-text-up]'
+                                    : 'bg-[--color-text-down]'
+                            }
+                        />
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.symbolText}
+                            fontFamily="medium"
+                        >
+                            {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
+                        </AppText>
+                        <TradePerpetualBadge />
+                        <Tag
+                            text={`${item.marginMode === 1 ? '全仓' : '逐仓'}${item.leverage || 1}X`}
+                            className={
+                                item.longFlag === 1
+                                    ? 'bg-[--color-bg-green-t12]'
+                                    : 'bg-[--color-bg-orange-t12]'
+                            }
+                            textClassName={
+                                item.longFlag === 1
+                                    ? 'text-[--color-text-up]'
+                                    : 'text-[--color-text-down]'
+                            }
+                        />
+                    </View>
+                </View>
+
+                <View className="flex-col" style={styles.cardGap}>
+                    <View>
+                        <TwoColRow
+                            leftLabel="未实现盈亏"
+                            leftValue={formatPnl(item.pnl)}
+                            leftValueClass={getPnlColorClass(item.pnl)}
+                            rightLabel="收益率"
+                            rightValue={formatRate(item.rateReturn)}
+                            rightValueClass={getPnlColorClass(item.rateReturn)}
+                            highlight
+                        />
+                    </View>
+                    <View>
+                        <TwoColRow
+                            leftLabel={`持仓数量(${quantityUnit || '--'})`}
+                            leftValue={item.nowVolTotal || '--'}
+                            rightLabel="保证金"
+                            rightValue={item.posMargin || '--'}
+                        />
+                    </View>
+                    <View>
+                        <TwoColRow
+                            leftLabel="开仓价格"
+                            leftValue={item.avgPrice || '--'}
+                            rightLabel="标记价格"
+                            rightValue={item.markPrice || '--'}
+                        />
+                    </View>
+                    <View>
+                        <TwoColRow
+                            leftLabel="保证金比率"
+                            leftValue={item.holdMarginRate || '--'}
+                            rightLabel="强平价格"
+                            rightValue={item.liqPrice || '--'}
+                        />
+                    </View>
+                </View>
+
+                <View style={styles.buttonRow}>
+                    <GhostButton text="止盈止损" />
+                    <GhostButton text="平仓" />
+                    <GhostButton text="一键平仓" />
+                </View>
+                {!isLastChildern && (
+                    <View
+                        className="h-[1] bg-[--color-border-line]"
+                        style={styles.cardUnderline}
+                    ></View>
+                )}
+            </View>
+        )
+    },
+    (prev, next) =>
+        prev.item.markPrice === next.item.markPrice &&
+        prev.item.pnl === next.item.pnl &&
+        prev.item.rateReturn === next.item.rateReturn &&
+        prev.item.nowVolTotal === next.item.nowVolTotal &&
+        prev.quantityUnit === next.quantityUnit,
+)
+
+const OrderCard = React.memo(function OrderCard({ item }) {
     return (
         <View style={styles.card}>
             <View style={styles.cardHeader}>
@@ -179,9 +231,20 @@ function OrderCard({ item }) {
             </View>
         </View>
     )
-}
+})
 
-function TwoColRow({ leftLabel, leftValue, rightLabel, rightValue, highlight = false }) {
+function TwoColRow({
+    leftLabel,
+    leftValue,
+    rightLabel,
+    rightValue,
+    highlight = false,
+    leftValueClass,
+    rightValueClass,
+}) {
+    const defaultClass = highlight ? 'text-[--color-text-up]' : 'text-[--color-text]'
+    const leftClass = leftValueClass || defaultClass
+    const rightClass = rightValueClass || defaultClass
     return (
         <>
             <View style={styles.metaRow}>
@@ -194,7 +257,7 @@ function TwoColRow({ leftLabel, leftValue, rightLabel, rightValue, highlight = f
             </View>
             <View style={styles.valueRow}>
                 <AppText
-                    className={highlight ? 'text-[--color-text-up]' : 'text-[--color-text]'}
+                    className={leftClass}
                     style={highlight ? styles.valueStrong : styles.valueText}
                     fontFamily="medium"
                     useFontForAllLanguages
@@ -202,7 +265,7 @@ function TwoColRow({ leftLabel, leftValue, rightLabel, rightValue, highlight = f
                     {leftValue}
                 </AppText>
                 <AppText
-                    className={highlight ? 'text-[--color-text-up]' : 'text-[--color-text]'}
+                    className={rightClass}
                     style={[highlight ? styles.valueStrong : styles.valueText, styles.valueRight]}
                     fontFamily="medium"
                     useFontForAllLanguages
@@ -259,7 +322,7 @@ const styles = StyleSheet.create({
     cardHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginBottom: scaleUp(10),
+        marginBottom: scaleUp(12),
     },
     headerLeft: {
         flexDirection: 'row',
@@ -267,13 +330,20 @@ const styles = StyleSheet.create({
         gap: scaleUp(8),
         flexWrap: 'wrap',
     },
+    cardGap: {
+        gap: scaleUp(10),
+    },
+    cardUnderline: {
+        marginTop: scaleUp(20),
+        marginBottom: scaleUp(20),
+    },
     symbolText: {
         fontSize: scaleUpFont(16),
     },
     tag: {
         borderRadius: scaleUp(4),
-        paddingHorizontal: scaleUp(6),
-        paddingVertical: scaleUp(2),
+        paddingHorizontal: scaleUp(4),
+        paddingVertical: scaleUp(1),
     },
     tagText: {
         fontSize: scaleUpFont(12),
@@ -302,7 +372,7 @@ const styles = StyleSheet.create({
     },
     buttonRow: {
         flexDirection: 'row',
-        gap: scaleUp(8),
+        gap: scaleUp(14),
         marginTop: scaleUp(12),
     },
     ghostButton: {
@@ -314,6 +384,7 @@ const styles = StyleSheet.create({
     },
     ghostButtonText: {
         fontSize: scaleUpFont(14),
+        fontWeight: 500,
     },
     emptyWrap: {
         paddingVertical: scaleUp(24),
