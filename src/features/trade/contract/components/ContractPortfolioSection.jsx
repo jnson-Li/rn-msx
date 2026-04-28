@@ -5,28 +5,26 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
-import { useContractPortfolioState } from '@/features/trade/contract/hooks/useContractPortfolioState'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-export default function ContractPortfolioSection({ quantityUnit }) {
+export default function ContractPortfolioSection({ portfolio, quantityUnit, displaySymbol }) {
     const { t } = useTranslation()
-    const portfolio = useContractPortfolioState()
 
     const tabs = useMemo(
         () => [
             {
                 key: 'positions',
-                label: `${t('stonks_my_token')} (${portfolio.positions.length})`,
+                label: `${t('stonks_my_token')} (${portfolio.displayPositions.length})`,
             },
             {
                 key: 'orders',
                 label: `${t('ok_component_okline_trade_settings_show_order_line')} (${portfolio.orders.length})`,
             },
         ],
-        [portfolio.orders.length, portfolio.positions.length, t],
+        [portfolio.displayPositions.length, portfolio.orders.length, t],
     )
 
     return (
@@ -47,12 +45,13 @@ export default function ContractPortfolioSection({ quantityUnit }) {
                     </ListWrap>
                 ) : (
                     <ListWrap>
-                        {portfolio.positions.length ? (
-                            portfolio.positions.map((item, index) => (
+                        {portfolio.displayPositions.length ? (
+                            portfolio.displayPositions.map((item, index) => (
                                 <PositionCard
                                     key={item.posNo || item.id || index}
                                     item={item}
                                     quantityUnit={quantityUnit}
+                                    displaySymbol={displaySymbol}
                                 />
                             ))
                         ) : (
@@ -69,7 +68,7 @@ function ListWrap({ children }) {
     return <View style={styles.listWrap}>{children}</View>
 }
 
-function PositionCard({ item, quantityUnit }) {
+function PositionCard({ item, quantityUnit, displaySymbol }) {
     return (
         <View style={styles.card}>
             <View style={styles.cardHeader}>
@@ -252,11 +251,8 @@ function EmptyText({ text }) {
 const styles = StyleSheet.create({
     listWrap: {
         paddingHorizontal: scaleUp(16),
-        // paddingTop: scaleUp(20),
-        // paddingBottom: scaleUp(20),
     },
     card: {
-        // padding: scaleUp(12),
         borderRadius: scaleUp(16),
         marginBottom: scaleUp(10),
     },

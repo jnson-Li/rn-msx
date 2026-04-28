@@ -95,12 +95,13 @@ function normalizeQuoteData(data, subscription, mode) {
     }
 }
 
-export function useTradeRealtimeMarket({ mode, symbol }) {
+export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     const isFocused = useIsFocused()
     const period = useSelector((state) => state.user.period)
     const resolution = normalizeResolution(period)
 
     const [market, setMarket] = useState(null)
+    const [markPricesMap, setMarkPricesMap] = useState({})
     const [orderBookEntry, setOrderBookEntry] = useState({ data: null, forMode: null })
     const [isConnected, setIsConnected] = useState(false)
 
@@ -136,6 +137,12 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
 
             const nextMarket = normalizeQuoteData(data, quoteSubscription, mode)
             setMarket(nextMarket)
+            if (data?.mark_prices && typeof data.mark_prices === 'object') {
+                setMarkPricesMap((prev) => ({
+                    ...prev,
+                    ...data.mark_prices,
+                }))
+            }
 
             emitter.emit('kline', data)
             if (mode === 'spot') {
@@ -205,6 +212,7 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
     useEffect(() => {
         if (!isFocused || !quoteSubscription) {
             setMarket(null)
+            setMarkPricesMap({})
             return
         }
 
@@ -215,7 +223,7 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
                 symbol: quoteSubscription.socketSymbol,
                 socketType: quoteSubscription.socketType,
                 resolution: quoteSubscription.resolution,
-                marklist: [],
+                marklist,
             },
             handleQuoteData,
         )
@@ -223,7 +231,7 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
         return () => {
             unsubscribe?.()
         }
-    }, [handleQuoteData, isFocused, quoteSubscription])
+    }, [handleQuoteData, isFocused, marklist, quoteSubscription])
 
     useEffect(() => {
         if (!isFocused || !depthStream) {
@@ -258,6 +266,7 @@ export function useTradeRealtimeMarket({ mode, symbol }) {
 
     return {
         market,
+        markPricesMap,
         orderBook,
         isConnected,
         quoteSubscription,

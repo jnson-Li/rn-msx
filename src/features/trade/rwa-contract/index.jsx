@@ -7,6 +7,8 @@ import TradeContractConfigBar from '@/features/trade/contract/components/TradeCo
 import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
 import ContractPortfolioSection from '@/features/trade/contract/components/ContractPortfolioSection'
+import { useContractPortfolioRealtime } from '@/features/trade/contract/hooks/useContractPortfolioRealtime'
+import { useContractPortfolioState } from '@/features/trade/contract/hooks/useContractPortfolioState'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
@@ -15,7 +17,7 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 
-export default function RwaContractView({ symbol, market, orderBook }) {
+export default function RwaContractView({ symbol, market, orderBook, markPricesMap }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
@@ -29,6 +31,11 @@ export default function RwaContractView({ symbol, market, orderBook }) {
     const accountState = useContractAccountState({
         symbol,
         contractType: 1,
+    })
+    const portfolio = useContractPortfolioState()
+    const portfolioRealtime = useContractPortfolioRealtime({
+        positions: accountState.positions,
+        markPricesMap,
     })
 
     useContractPageBootstrap(symbol)
@@ -93,6 +100,11 @@ export default function RwaContractView({ symbol, market, orderBook }) {
             />
 
             <ContractPortfolioSection
+                portfolio={{
+                    ...portfolio,
+                    positions: accountState.positions,
+                    displayPositions: portfolioRealtime.displayPositions,
+                }}
                 quantityUnit={quantityUnit}
                 displaySymbol={displaySymbol}
             />

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
 
 import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
@@ -13,26 +14,49 @@ import CryptoContractView from '@/features/trade/crypto-contract'
 export default function TradePage({ route }) {
     const { mode: initialMode, symbol: initialSymbol } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
+    const contractPositions = useSelector((state) => state.tradeContract.accountState.positions || [])
     const { symbol } = useTradePageSymbol({
         mode: activeMode,
         initialSymbol,
     })
-    const { market, orderBook } = useTradeRealtimeMarket({
+    const marklist = useMemo(
+        () =>
+            activeMode === 'spot'
+                ? []
+                : Array.from(new Set(contractPositions.map((item) => item?.symbol).filter(Boolean))),
+        [activeMode, contractPositions],
+    )
+    const { market, orderBook, markPricesMap } = useTradeRealtimeMarket({
         mode: activeMode,
         symbol,
+        marklist,
     })
 
     const content = useMemo(() => {
         if (activeMode === 'rwaContract') {
-            return <RwaContractView symbol={symbol} market={market} orderBook={orderBook} />
+            return (
+                <RwaContractView
+                    symbol={symbol}
+                    market={market}
+                    orderBook={orderBook}
+                    markPricesMap={markPricesMap}
+                />
+            )
         }
 
         if (activeMode === 'cryptoContract') {
-            return <CryptoContractView symbol={symbol} market={market} orderBook={orderBook} />
+            return (
+                <CryptoContractView
+                    symbol={symbol}
+                    market={market}
+                    orderBook={orderBook}
+                    markPricesMap={markPricesMap}
+                />
+            )
         }
 
         return <SpotTradeView symbol={symbol} market={market} />
-    }, [activeMode, market, orderBook, symbol])
+    }, [activeMode, market, markPricesMap, orderBook, symbol])
 
     return (
         <TradePageShell
