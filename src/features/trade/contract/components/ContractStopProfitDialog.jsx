@@ -6,7 +6,7 @@ import React, {
     useRef,
     useState,
 } from 'react'
-import { Keyboard, StyleSheet, TouchableWithoutFeedback, View } from 'react-native'
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText, { useAppFontStyle } from '@/components/AppText'
@@ -17,9 +17,8 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { stockContractPositionProfitLoss } from '@/api/contract'
 import { truncateDecimals } from '@/utils/utils.js'
 import { proportStyles } from '@/styles/proportStyles'
-import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { useMarkPrice } from '@/features/trade/contract/utils/markPriceStore'
-import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 
 const POSITION_TYPE = {
     LONG: 1,
@@ -284,45 +283,7 @@ function ContractStopProfitDialog(_, ref) {
                         </AppText>
                     </View>
 
-                    <View style={styles.cardHeader}>
-                        <View style={styles.headerLeft}>
-                            <Tag
-                                text={
-                                    position.longFlag === 1
-                                        ? t('contract_position_open_long')
-                                        : t('contract_position_open_short')
-                                }
-                                className={
-                                    position.longFlag === 1
-                                        ? 'bg-[--color-text-up]'
-                                        : 'bg-[--color-text-down]'
-                                }
-                            />
-                            <AppText
-                                className="text-[--color-text]"
-                                style={proportStyles.fs16}
-                                fontFamily="medium"
-                            >
-                                {position.coType === 1
-                                    ? `${position.symbol || ''}USDT`
-                                    : position.symbol}
-                            </AppText>
-                            <TradePerpetualBadge />
-                            <Tag
-                                text={`${position.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}${position.leverage || 1}X`}
-                                className={
-                                    position.longFlag === 1
-                                        ? 'bg-[--color-bg-green-t12]'
-                                        : 'bg-[--color-bg-orange-t12]'
-                                }
-                                textClassName={
-                                    position.longFlag === 1
-                                        ? 'text-[--color-text-up]'
-                                        : 'text-[--color-text-down]'
-                                }
-                            />
-                        </View>
-                    </View>
+                    <ContractInfoHeader position={position} />
 
                     <View
                         className="flex-col border-b border-[--color-background-primary100]"
@@ -573,39 +534,5 @@ function InputPairRow({
     )
 }
 
-function Tag({ text, className, textClassName = 'text-[#fff]' }) {
-    return (
-        <View style={styles.tag} className={className}>
-            <AppText className={textClassName} style={styles.tagText} fontFamily="medium">
-                {text}
-            </AppText>
-        </View>
-    )
-}
-
-const scaleUp = (size) => proportionalScale(size)
-const scaleUpFont = (size) => proportionalFontScale(size)
-
-const styles = StyleSheet.create({
-    cardHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: scaleUp(22),
-    },
-    headerLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: scaleUp(8),
-        // flexWrap: 'wrap',
-    },
-    tag: {
-        borderRadius: scaleUp(4),
-        paddingHorizontal: scaleUp(4),
-        paddingVertical: scaleUp(1),
-    },
-    tagText: {
-        fontSize: scaleUpFont(12),
-    },
-})
 
 export default forwardRef(ContractStopProfitDialog)

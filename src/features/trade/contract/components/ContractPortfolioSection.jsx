@@ -3,9 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
+import { cancelStockContractOrder, createStockContractOrder } from '@/api/contract'
+import { useToast } from '@/hooks/useToast.jsx'
+import { formatTimestamp } from '@/utils/utils.js'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import ContractStopProfitDialog from '@/features/trade/contract/components/ContractStopProfitDialog'
+import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -13,7 +18,9 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractPortfolioSection({ portfolio, quantityUnit, displaySymbol }) {
     const { t } = useTranslation()
+    const toast = useToast()
     const stopProfitDialogRef = useRef(null)
+    const closePositionDialogRef = useRef(null)
 
     const tabs = useMemo(
         () => [
@@ -33,9 +40,70 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
         (item) => {
             stopProfitDialogRef.current?.open(item, () => {
                 portfolio.onPositionRefresh?.()
+                portfolio.refreshOrders?.()
             })
         },
         [portfolio],
+    )
+
+    const handleOpenClosePosition = useCallback(
+        (item) => {
+            closePositionDialogRef.current?.open(item, () => {
+                portfolio.onPositionRefresh?.()
+            })
+        },
+        [portfolio],
+    )
+
+    const handleCancelOrder = useCallback(
+        async (item) => {
+            try {
+                const res = await cancelStockContractOrder({ orderId: item.id })
+                if (res?.extra?.code !== 0) {
+                    toast.show({
+                        message: res?.extra?.msg,
+                        type: 'warning',
+                    })
+                    return
+                }
+                toast.show({ message: t('stonks_order_cancelled_successfully'), type: 'success' })
+                portfolio.refreshOrders?.()
+            } catch (error) {
+                console.error('[ContractPortfolioSection] cancel order failed:', error)
+            }
+        },
+        [portfolio, t, toast],
+    )
+
+    const handleOneClickClosePosition = useCallback(
+        async (item) => {
+            const params = {
+                symbol: item?.symbol,
+                posId: item?.id,
+                orderType: 2,
+                openType: 2,
+                side: item?.longFlag,
+                vol: item?.nowVolTotal,
+                coType: item?.coType,
+            }
+            try {
+                const res = await createStockContractOrder(params)
+                if (res?.extra?.code !== 0) {
+                    toast.show({
+                        message: res?.extra?.msg,
+                    })
+                    return
+                }
+                toast.show({
+                    message: t('stonks_closing_successful'),
+                    type: 'success',
+                })
+                portfolio.onPositionRefresh?.()
+            } catch (error) {
+                console.error('[ContractPortfolioSection] one click close failed:', error)
+            }
+        },
+        [portfolio, t, toast],
     )
 
     return (
@@ -49,7 +117,12 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                         <ListWrap>
                             {portfolio.orders.length ? (
                                 portfolio.orders.map((item, index) => (
-                                    <OrderCard key={item.id || item.orderId || index} item={item} />
+                                    <OrderCard
+                                        key={item.id || item.orderId || index}
+                                        item={item}
+                                        isLastItem={index === portfolio.orders.length - 1}
+                                        onCancel={handleCancelOrder}
+                                    />
                                 ))
                             ) : (
                                 <EmptyText text={t('ok_component_empty_no_data')} />
@@ -62,10 +135,14 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                                     <PositionCard
                                         key={item.posNo || item.id || index}
                                         item={item}
-                                        isLastChildern={index === portfolio.displayPositions.length - 1}
+                                        isLastChildern={
+                                            index === portfolio.displayPositions.length - 1
+                                        }
                                         quantityUnit={quantityUnit}
                                         displaySymbol={displaySymbol}
                                         onOpenStopProfit={handleOpenStopProfit}
+                                        onOpenClosePosition={handleOpenClosePosition}
+                                        onOneClickClosePosition={handleOneClickClosePosition}
                                     />
                                 ))
                             ) : (
@@ -76,6 +153,7 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                 }
             />
             <ContractStopProfitDialog ref={stopProfitDialogRef} />
+            <ContractClosePositionDialog ref={closePositionDialogRef} />
         </>
     )
 }
@@ -109,42 +187,17 @@ function formatRate(value) {
 }
 
 const PositionCard = React.memo(
-    function PositionCard({ item, quantityUnit, isLastChildern, onOpenStopProfit }) {
+    function PositionCard({
+        item,
+        quantityUnit,
+        isLastChildern,
+        onOpenStopProfit,
+        onOpenClosePosition,
+        onOneClickClosePosition,
+    }) {
         return (
             <View>
-                <View style={styles.cardHeader}>
-                    <View style={styles.headerLeft}>
-                        <Tag
-                            text={item.longFlag === 1 ? '开多' : '开空'}
-                            className={
-                                item.longFlag === 1
-                                    ? 'bg-[--color-text-up]'
-                                    : 'bg-[--color-text-down]'
-                            }
-                        />
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.symbolText}
-                            fontFamily="medium"
-                        >
-                            {item.coType === 1 ? item.symbol + 'USDT' : item.symbol}
-                        </AppText>
-                        <TradePerpetualBadge />
-                        <Tag
-                            text={`${item.marginMode === 1 ? '全仓' : '逐仓'}${item.leverage || 1}X`}
-                            className={
-                                item.longFlag === 1
-                                    ? 'bg-[--color-bg-green-t12]'
-                                    : 'bg-[--color-bg-orange-t12]'
-                            }
-                            textClassName={
-                                item.longFlag === 1
-                                    ? 'text-[--color-text-up]'
-                                    : 'text-[--color-text-down]'
-                            }
-                        />
-                    </View>
-                </View>
+                <ContractInfoHeader position={item} style={styles.cardHeader} />
 
                 <View className="flex-col" style={styles.cardGap}>
                     <View>
@@ -186,8 +239,8 @@ const PositionCard = React.memo(
 
                 <View style={styles.buttonRow}>
                     <GhostButton text="止盈止损" onPress={() => onOpenStopProfit?.(item)} />
-                    <GhostButton text="平仓" />
-                    <GhostButton text="一键平仓" />
+                    <GhostButton text="平仓" onPress={() => onOpenClosePosition?.(item)} />
+                    <GhostButton text="一键平仓" onPress={() => onOneClickClosePosition?.(item)} />
                 </View>
                 {!isLastChildern && (
                     <View
@@ -206,44 +259,72 @@ const PositionCard = React.memo(
         prev.quantityUnit === next.quantityUnit,
 )
 
-const OrderCard = React.memo(function OrderCard({ item }) {
+function OrderInfoRow({ label, value }) {
     return (
-        <View style={styles.card}>
-            <View style={styles.cardHeader}>
-                <View style={styles.headerLeft}>
-                    <Tag
-                        text={`${item.openFlag === 1 ? '开' : '平'}${item.longFlag === 1 ? '多' : '空'}`}
-                        className={
-                            item.longFlag === 1 ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'
-                        }
-                    />
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.symbolText}
-                        fontFamily="medium"
+        <View style={styles.orderInfoRow}>
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={styles.valueText}
+                fontFamily="medium"
+            >
+                {label}
+            </AppText>
+            <AppText
+                className="text-[--color-text]"
+                style={styles.valueText}
+                fontFamily="medium"
+                useFontForAllLanguages
+            >
+                {value || '--'}
+            </AppText>
+        </View>
+    )
+}
+
+const OrderCard = React.memo(function OrderCard({ item, isLastItem, onCancel }) {
+    const { t } = useTranslation()
+    const positionLabel = `${item.openFlag === 1 ? t('stonks_open') : t('stonks_close')}${item.longFlag === 1 ? t('stonks_open_long') : t('stonks_open_short')}`
+    const directionTagClassName =
+        item.openFlag === 1
+            ? item.longFlag === 1
+                ? 'bg-[--color-text-up]'
+                : 'bg-[--color-text-down]'
+            : item.longFlag === 1
+              ? 'bg-[--color-text-down]'
+              : 'bg-[--color-text-up]'
+    return (
+        <View>
+            <ContractInfoHeader
+                position={item}
+                style={styles.cardHeader}
+                label={positionLabel}
+                directionTagClassName={directionTagClassName}
+                rightContent={
+                    <Pressable
+                        style={styles.cancelButton}
+                        className="bg-[--color-background-primary100]"
+                        onPress={() => onCancel?.(item)}
+                        hitSlop={8}
                     >
-                        {item.symbol}
-                    </AppText>
-                    <TradePerpetualBadge />
-                </View>
-            </View>
-
-            <TwoColRow
-                leftLabel="价格"
-                leftValue={item.price || '--'}
-                rightLabel="数量"
-                rightValue={item.vol || '--'}
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.valueText}
+                            fontFamily="medium"
+                        >
+                            撤单
+                        </AppText>
+                    </Pressable>
+                }
             />
-            <TwoColRow
-                leftLabel="保证金"
-                leftValue={item.orderMargin || '--'}
-                rightLabel="触发条件"
-                rightValue={item.triggerType === 1 ? '--' : item.price || '--'}
-            />
-
-            <View style={styles.buttonRow}>
-                <GhostButton text="撤单" />
+            <View style={styles.orderInfoGap}>
+                <OrderInfoRow label="价格" value={item.price} />
+                <OrderInfoRow label={`成交数量 (USDT)`} value={item.dealVol} />
+                <OrderInfoRow label={`委托数量 (USDT)`} value={item.vol} />
+                <OrderInfoRow label="时间" value={formatTimestamp(item.ctime)} />
             </View>
+            {!isLastItem && (
+                <View className="h-[1px] bg-[--color-border-line]" style={styles.cardUnderline} />
+            )}
         </View>
     )
 })
@@ -289,16 +370,6 @@ function TwoColRow({
                 </AppText>
             </View>
         </>
-    )
-}
-
-function Tag({ text, className, textClassName = 'text-[#fff]' }) {
-    return (
-        <View style={styles.tag} className={className}>
-            <AppText className={textClassName} style={styles.tagText} fontFamily="medium">
-                {text}
-            </AppText>
-        </View>
     )
 }
 
@@ -348,6 +419,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: scaleUp(8),
         flexWrap: 'wrap',
+    },
+    orderInfoGap: {
+        gap: scaleUp(10),
+    },
+    orderInfoRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
     },
     cardGap: {
         gap: scaleUp(10),
@@ -408,5 +487,11 @@ const styles = StyleSheet.create({
     emptyWrap: {
         paddingVertical: scaleUp(24),
         alignItems: 'center',
+    },
+    cancelButton: {
+        borderRadius: scaleUp(4),
+        paddingHorizontal: scaleUp(12),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 })
