@@ -205,6 +205,7 @@ export default function FavoritesContent({
                 onPressMore={onPressMore}
                 showEmptyActionButton
                 shouldDisableItemPress={shouldDisableItemPress}
+                isFavoritesList
             />
         </View>
     )

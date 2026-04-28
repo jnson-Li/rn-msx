@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from 'react'
+import React, { memo, useCallback, useState } from 'react'
 import {
     Dimensions,
     FlatList,
@@ -28,6 +28,14 @@ import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from '@/store'
+import {
+    addFavoriteSymbols,
+    bumpFavoriteSilentRefreshVersion,
+    removeFavoriteSymbol,
+} from '@/store/slices/favorite-slice'
+import { updateMarketFavoriteStatus } from '@/store/slices/market-data-slice'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -45,6 +53,7 @@ interface Props {
     onPressMore?: () => void
     showEmptyActionButton?: boolean
     shouldDisableItemPress?: () => boolean
+    isFavoritesList?: boolean
 }
 
 type ToastInstance = {
@@ -64,12 +73,21 @@ const scaleUpFont = (size: number) => proportionalFontScale(size)
 const FAVORITE_POPOVER_WIDTH = scaleUp(44)
 const FAVORITE_POPOVER_HEIGHT = scaleUpVertical(40)
 const FAVORITE_POPOVER_GAP = scaleUpVertical(10)
+const FAVORITE_POPOVER_BACKGROUND = '#3A3A3A'
+const FAVORITE_ICON_ACTIVE_COLOR = '#FEAE2B'
 
-const isFavoriteValue = (value: MarketRowItem['is_favorite'] | MarketRowItem['isFavorite']) =>
+const isFavoriteValue = (value: MarketRowItem['isFavorite'] | MarketRowItem['is_favorite']) =>
     value === true || value === 1
 
-const getFavoriteType = (item: MarketRowItem) =>
-    Number(item.favoriteType ?? item.type ?? item.product ?? 1)
+const getItemFavoriteValue = (item: MarketRowItem) =>
+    isFavoriteValue(item.isFavorite ?? item.is_favorite)
+
+const getFavoriteProduct = (item: MarketRowItem) => {
+    const product = Number(item.product ?? item.favoriteType ?? item.type)
+    return Number.isFinite(product) ? product : undefined
+}
+
+const getFavoriteType = (item: MarketRowItem) => getFavoriteProduct(item) ?? 1
 
 type OpenFavoritePopover = {
     key: string
@@ -212,7 +230,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: scaleUp(8),
-        backgroundColor: '#3A3A3A',
+        backgroundColor: FAVORITE_POPOVER_BACKGROUND,
         // paddingHorizontal: scaleUp(12),
         paddingVertical: scaleUpVertical(9),
     },
@@ -223,7 +241,7 @@ const styles = StyleSheet.create({
         width: scaleUp(10),
         height: scaleUp(10),
         marginLeft: scaleUp(-5),
-        backgroundColor: '#3A3A3A',
+        backgroundColor: FAVORITE_POPOVER_BACKGROUND,
         transform: [{ rotate: '45deg' }],
     },
     favoritePopoverText: {
@@ -265,9 +283,7 @@ const MarketRow = memo(function MarketRow({
     shouldDisableItemPress?: () => boolean
     onOpenPopover: (event: GestureResponderEvent, item: MarketRowItem, isFavorite: boolean) => void
 }) {
-    const [isFavorite, setIsFavorite] = useState(
-        isFavoriteValue(item.is_favorite ?? item.isFavorite),
-    )
+    const isFavorite = getItemFavoriteValue(item)
     const price = Number(item.price ?? item.lastPrice ?? 0)
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
@@ -281,10 +297,6 @@ const MarketRow = memo(function MarketRow({
 
     const priceText = `$${price}`
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
-
-    useEffect(() => {
-        setIsFavorite(isFavoriteValue(item.is_favorite ?? item.isFavorite))
-    }, [item.is_favorite, item.isFavorite, item.symbol])
 
     return (
         <Pressable
@@ -520,27 +532,22 @@ export default function MarketList({
     onPressMore,
     showEmptyActionButton = false,
     shouldDisableItemPress,
+    isFavoritesList = false,
 }: Props) {
+    const dispatch = useDispatch<AppDispatch>()
     const { requireLogin } = useRequireLogin()
     const toast = useToast() as ToastInstance | null
     const [openFavoritePopover, setOpenFavoritePopover] = useState<OpenFavoritePopover>(null)
-    const [localFavoriteByKey, setLocalFavoriteByKey] = useState<Record<string, boolean>>({})
+    const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
 
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
     }, [])
 
-    const getItemKey = useCallback((item: MarketRowItem) => item.symbol + item.product, [])
-
-    const getResolvedFavorite = useCallback(
-        (item: MarketRowItem) => {
-            const itemKey = getItemKey(item)
-            return (
-                localFavoriteByKey[itemKey] ?? isFavoriteValue(item.is_favorite ?? item.isFavorite)
-            )
-        },
-        [getItemKey, localFavoriteByKey],
-    )
+    const getItemKey = useCallback((item: MarketRowItem) => {
+        const product = getFavoriteProduct(item)
+        return `${item.symbol}:${product ?? ''}`
+    }, [])
 
     const openFavoritePopoverAtItem = useCallback(
         (event: GestureResponderEvent, item: MarketRowItem, isFavorite: boolean) => {
@@ -580,15 +587,29 @@ export default function MarketList({
             requireLogin(
                 async () => {
                     const nextFavorite = !popover.isFavorite
-                    setLocalFavoriteByKey((prev) => ({
-                        ...prev,
-                        [popover.key]: nextFavorite,
-                    }))
+                    dispatch(
+                        updateMarketFavoriteStatus({
+                            symbol: popover.item.symbol,
+                            product: getFavoriteProduct(popover.item),
+                            isFavorite: nextFavorite,
+                        }),
+                    )
+                    dispatch(bumpFavoriteSilentRefreshVersion())
 
                     if (popover.isFavorite) {
+                        dispatch(removeFavoriteSymbol(popover.item.symbol))
+
+                        if (isFavoritesList) {
+                            setHiddenFavoriteKeys((prev) => ({
+                                ...prev,
+                                [popover.key]: true,
+                            }))
+                        }
+
                         await favoriteDelete({
                             symbol: popover.item.symbol,
                             type: getFavoriteType(popover.item),
+                            silent: true,
                         })
                         toast?.show?.({
                             message: t('trade_tutorials_tooltips_remove_from_favorites'),
@@ -598,9 +619,12 @@ export default function MarketList({
                             type: 'success',
                         })
                     } else {
+                        dispatch(addFavoriteSymbols([popover.item.symbol]))
+
                         await favoriteAdd({
                             symbol: popover.item.symbol,
                             type: getFavoriteType(popover.item),
+                            silent: true,
                         })
                         toast?.show?.({
                             message: t('stonks_add_to_favorites'),
@@ -614,12 +638,16 @@ export default function MarketList({
                 { stack: 'Market' },
             )
         },
-        [closeFavoritePopover, openFavoritePopover, requireLogin, toast],
+        [closeFavoritePopover, dispatch, isFavoritesList, openFavoritePopover, requireLogin, toast],
     )
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
     //     return items
     // }, [items, limit])
+
+    const displayItems = isFavoritesList
+        ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)])
+        : items
 
     const renderItem: ListRenderItem<MarketRowItem> = ({ item }) => {
         return (
@@ -628,13 +656,13 @@ export default function MarketList({
                 activeCategoryKey={activeCategoryKey}
                 shouldDisableItemPress={shouldDisableItemPress}
                 onOpenPopover={(event, rowItem) =>
-                    openFavoritePopoverAtItem(event, rowItem, getResolvedFavorite(rowItem))
+                    openFavoritePopoverAtItem(event, rowItem, getItemFavoriteValue(rowItem))
                 }
             />
         )
     }
 
-    const shouldShowInitialLoading = !hasRequested && !error && items.length === 0
+    const shouldShowInitialLoading = !hasRequested && !error && displayItems.length === 0
     const header = (
         <MarketListHeader
             showHeader={showHeader}
@@ -644,7 +672,7 @@ export default function MarketList({
         />
     )
 
-    if ((loading && items.length === 0) || shouldShowInitialLoading) {
+    if ((loading && displayItems.length === 0) || shouldShowInitialLoading) {
         return (
             <View className="flex-1">
                 {header}
@@ -653,7 +681,7 @@ export default function MarketList({
         )
     }
 
-    if (error && items.length === 0) {
+    if (error && displayItems.length === 0) {
         return (
             <View className="flex-1">
                 {header}
@@ -678,7 +706,7 @@ export default function MarketList({
         )
     }
 
-    if (!items.length) {
+    if (!displayItems.length) {
         return (
             <View className="flex-col items-center justify-center flex-1 py-6">
                 <NoDataIcon size={96} fill={''} />
@@ -717,7 +745,7 @@ export default function MarketList({
 
             {scrollEnabled ? (
                 <FlatList
-                    data={items}
+                    data={displayItems}
                     keyExtractor={(item) => item.symbol + item.product}
                     renderItem={renderItem}
                     onScrollBeginDrag={closeFavoritePopover}
@@ -732,7 +760,7 @@ export default function MarketList({
                 />
             ) : (
                 <View style={contentContainerStyle}>
-                    {items.map((item) => (
+                    {displayItems.map((item) => (
                         <MarketRow
                             key={item.symbol + item.product}
                             item={item}
@@ -742,7 +770,7 @@ export default function MarketList({
                                 openFavoritePopoverAtItem(
                                     event,
                                     rowItem,
-                                    getResolvedFavorite(rowItem),
+                                    getItemFavoriteValue(rowItem),
                                 )
                             }
                         />
@@ -769,7 +797,19 @@ export default function MarketList({
                             onPress={handleFavoritePopoverPress}
                         >
                             <View style={styles.favoritePopoverArrow} />
-                            <FavoriteIcon isCheck={openFavoritePopover.isFavorite} />
+                            <FavoriteIcon
+                                isCheck={openFavoritePopover.isFavorite}
+                                fillColor={
+                                    openFavoritePopover.isFavorite
+                                        ? FAVORITE_ICON_ACTIVE_COLOR
+                                        : FAVORITE_POPOVER_BACKGROUND
+                                }
+                                borderColor={
+                                    openFavoritePopover.isFavorite
+                                        ? FAVORITE_ICON_ACTIVE_COLOR
+                                        : '#FFFFFF'
+                                }
+                            />
                         </Pressable>
                     ) : null}
                 </Pressable>

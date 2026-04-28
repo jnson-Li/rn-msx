@@ -19,6 +19,8 @@ interface UseMarketPollingParams {
     enabled: boolean
     refreshInterval?: number
     refreshKey?: number
+    silentRefreshKey?: number
+    initialFetchSilent?: boolean
 }
 
 export default function useMarketPolling({
@@ -30,10 +32,13 @@ export default function useMarketPolling({
     enabled,
     refreshInterval = 5000,
     refreshKey,
+    silentRefreshKey,
+    initialFetchSilent = false,
 }: UseMarketPollingParams) {
     const dispatch = useDispatch<AppDispatch>()
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const appStateRef = useRef(AppState.currentState)
+    const prevSilentRefreshKeyRef = useRef(silentRefreshKey)
 
     const clearTimer = useCallback(() => {
         if (timerRef.current) {
@@ -65,7 +70,8 @@ export default function useMarketPolling({
                     sortField: sort.field ?? undefined,
                     sortOrder: sort.order ?? undefined,
                 })
-                // console.log('[ Market List Response ] >', res.data.list.length)
+                const list = res.data.list ?? []
+                console.log('[ Market List Response ] >', list[0])
                 dispatch(
                     fetchMarketListSuccess({
                         scene,
@@ -73,7 +79,7 @@ export default function useMarketPolling({
                         category,
                         tags,
                         sort,
-                        list: res.data.list ?? [],
+                        list,
                         total: res.data.total ?? 0,
                         preserveListOnEmpty: silent,
                     }),
@@ -107,7 +113,7 @@ export default function useMarketPolling({
             return
         }
 
-        fetchList(false)
+        fetchList(initialFetchSilent)
 
         return clearTimer
     }, [
@@ -122,6 +128,22 @@ export default function useMarketPolling({
         clearTimer,
         refreshKey,
     ])
+
+    useEffect(() => {
+        const prevSilentRefreshKey = prevSilentRefreshKeyRef.current
+        prevSilentRefreshKeyRef.current = silentRefreshKey
+
+        if (
+            !enabled ||
+            typeof silentRefreshKey !== 'number' ||
+            silentRefreshKey <= 0 ||
+            prevSilentRefreshKey === silentRefreshKey
+        ) {
+            return
+        }
+
+        fetchList(true)
+    }, [enabled, fetchList, silentRefreshKey])
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (nextState) => {

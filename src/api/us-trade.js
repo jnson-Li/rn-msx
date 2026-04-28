@@ -167,7 +167,7 @@ export const favoriteAdd = (params) => {
         url: `/api/v1/favorite/${params.symbol}/${params.type}`,
         method: 'post',
     }).then((res) => {
-        if (res?.extra?.code === 0) {
+        if (res?.extra?.code === 0 && !params?.silent) {
             notifyFavoriteAdded(params?.symbol)
         }
 
@@ -180,7 +180,7 @@ export const favoriteDelete = (params) => {
         url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
         method: 'post',
     }).then((res) => {
-        if (res?.extra?.code === 0) {
+        if (res?.extra?.code === 0 && !params?.silent) {
             notifyFavoriteRemoved(params?.symbol)
         }
 
