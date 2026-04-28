@@ -418,7 +418,14 @@ const Stonks100ChartDetails = ({ route }) => {
                             <VStack style={styles.tickerLeft}>
                                 <AppText
                                     className="font-[500]"
-                                    style={[styles.tickerPrice, { color: FIXED_DARK_COLORS.text }]}
+                                    style={[
+                                        styles.tickerPrice,
+                                        {
+                                            color: isNegative
+                                                ? FIXED_DARK_COLORS.downText
+                                                : FIXED_DARK_COLORS.upText,
+                                        },
+                                    ]}
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
@@ -428,7 +435,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     <AppText
                                         style={[
                                             styles.tickerSubText,
-                                            { color: FIXED_DARK_COLORS.subtleText },
+                                            { color: FIXED_DARK_COLORS.text },
                                         ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
