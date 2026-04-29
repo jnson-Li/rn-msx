@@ -553,36 +553,35 @@ export default function withdrawalScreen({ route, navigation }) {
                                 </View>
                             }
                         />
-                        <Pressable
-                            disabled={symboyType(withdrawalInfo.name).isdisable}
-                            onPress={() => selectNetworkCardRef.current?.open()}
-                        >
-                            <FormField
-                                label={
-                                    t('account_asset_withdraw') +
-                                    (i18n.language === 'en' ? ' ' : '') +
-                                    t('account_asset_network')
-                                }
-                                name="network"
-                                control={control}
-                                rules={{ required: t('account_asset_network_cannot_empty') }}
-                                placeholder={t('account_asset_select_network')}
-                                errors={errors}
-                                onFocus={setNetworkInputFocused}
-                                onBlur={() => setNetworkInputFocused(null)}
-                                focusedField={networkInputFocused}
-                                readOnly={true}
-                                rightSlot={
-                                    <View
-                                        style={[
-                                            proportStyles.pt15,
-                                            { marginRight: -proportStyles.mr3.marginRight },
-                                        ]}
-                                    >
-                                        <DownArrow />
-                                    </View>
-                                }
-                            />
+                        <Pressable onPress={() => selectNetworkCardRef.current?.open()}>
+                            <View pointerEvents="none">
+                                <FormField
+                                    label={
+                                        t('account_asset_withdraw') +
+                                        (i18n.language === 'en' ? ' ' : '') +
+                                        t('account_asset_network')
+                                    }
+                                    name="network"
+                                    control={control}
+                                    rules={{ required: t('account_asset_network_cannot_empty') }}
+                                    placeholder={t('account_asset_select_network')}
+                                    errors={errors}
+                                    onFocus={setNetworkInputFocused}
+                                    onBlur={() => setNetworkInputFocused(null)}
+                                    focusedField={networkInputFocused}
+                                    readOnly={true}
+                                    rightSlot={
+                                        <View
+                                            style={[
+                                                proportStyles.pt15,
+                                                { marginRight: -proportStyles.mr3.marginRight },
+                                            ]}
+                                        >
+                                            <DownArrow />
+                                        </View>
+                                    }
+                                />
+                            </View>
                         </Pressable>
 
                         <FormField
