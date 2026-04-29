@@ -210,11 +210,12 @@ export const stockhomeNewKline = (data) => {
         data,
     })
 }
-// 查看除息日历
-export const stockhomeStockEvent = () => {
+// 查看除息日历（支持分页）
+export const stockhomeStockEvent = (params = {}) => {
     return service({
         url: `/api/v1/stock_wallet/stock_event`,
         method: 'get',
+        params,
     })
 }
 
