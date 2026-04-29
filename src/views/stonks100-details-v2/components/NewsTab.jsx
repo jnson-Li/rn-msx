@@ -234,7 +234,7 @@ const NewsTab = memo(({ currentUS }) => {
                     </AppText>
                     {!!item.summary && (
                         <AppText
-                            className="text-[--color-text-subtle]"
+                            className="text-[--color-text]"
                             style={styles.itemSummary}
                             fontFamily="regular"
                             useFontForAllLanguages
