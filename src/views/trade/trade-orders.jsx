@@ -1,5 +1,5 @@
 import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -59,13 +59,6 @@ const SPOT_TAB_MAP = {
     [SPOT_TABS.TRADE_HISTORY]: <OrderHistory statusFilter={2} fillContainer removeTopPadding />,
 }
 
-const CONTRACT_TAB_MAP = {
-    [CONTRACT_TABS.CURRENT_ORDERS]: <ContractCurrentOrdersTab />,
-    [CONTRACT_TABS.HISTORY_ORDERS]: <ContractHistoryOrdersTab />,
-    [CONTRACT_TABS.HISTORY_POSITIONS]: <ContractPositionHistoryTab />,
-    [CONTRACT_TABS.TRADE_HISTORY]: <ContractTradeHistoryTab />,
-    [CONTRACT_TABS.FUNDING_RATE]: <ContractFundingRateTab />,
-}
 
 export default function TradeOrdersPage() {
     const { isLoggedIn } = useSelector((state) => state.user)
@@ -78,6 +71,7 @@ export default function TradeOrdersPage() {
             : SPOT_TABS.CURRENT,
     )
     const [orderCount, setOrderCount] = useState(0)
+    const [contractOrderCount, setContractOrderCount] = useState(0)
     const { i18n, t } = useTranslation()
     const navigation = useNavigation()
     const { requireLogin } = useRequireLogin()
@@ -121,6 +115,19 @@ export default function TradeOrdersPage() {
         return () => emitter.off('DEALS_DONE', fetchOrderCount)
     }, [fetchOrderCount, i18n.language, marketType])
 
+    const contractTabMap = useMemo(
+        () => ({
+            [CONTRACT_TABS.CURRENT_ORDERS]: (
+                <ContractCurrentOrdersTab onCountChange={setContractOrderCount} />
+            ),
+            [CONTRACT_TABS.HISTORY_ORDERS]: <ContractHistoryOrdersTab />,
+            [CONTRACT_TABS.HISTORY_POSITIONS]: <ContractPositionHistoryTab />,
+            [CONTRACT_TABS.TRADE_HISTORY]: <ContractTradeHistoryTab />,
+            [CONTRACT_TABS.FUNDING_RATE]: <ContractFundingRateTab />,
+        }),
+        [setContractOrderCount],
+    )
+
     const isSpot = marketType === MARKET_TYPE.SPOT
     const activeLang = isSpot ? downloadLang : contractDownloadLang
     const setActiveLang = isSpot ? setDownloadLang : setContractDownloadLang
@@ -142,7 +149,7 @@ export default function TradeOrdersPage() {
         : [
               {
                   key: CONTRACT_TABS.CURRENT_ORDERS,
-                  label: t('ok_component_okline_trade_settings_show_order_line'),
+                  label: `${t('ok_component_okline_trade_settings_show_order_line')} (${contractOrderCount})`,
               },
               { key: CONTRACT_TABS.HISTORY_ORDERS, label: t('stonks_new_trade_history_orders') },
               { key: CONTRACT_TABS.HISTORY_POSITIONS, label: t('stonks_position_history') },
@@ -217,7 +224,7 @@ export default function TradeOrdersPage() {
             </ScrollView>
 
             <View style={styles.listContainer}>
-                {isSpot ? SPOT_TAB_MAP[activeTab] : CONTRACT_TAB_MAP[activeTab]}
+                {isSpot ? SPOT_TAB_MAP[activeTab] : contractTabMap[activeTab]}
             </View>
 
             {/* 市场类型切换 */}

@@ -1,27 +1,97 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { View, StyleSheet } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { cancelStockContractOrder, getStockContractLimitOrders } from '@/api/contract'
 import { emitter } from '@/utils/bus'
 import { useToast } from '@/hooks/useToast.jsx'
+import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import ContractHistoryList from './ContractHistoryList'
-import ContractRecordCard from './ContractRecordCard'
 import useContractHistoryPagination from '../../hooks/useContractHistoryPagination'
-import {
-    formatContractAction,
-    formatContractQtyUnit,
-    formatContractSymbol,
-    formatContractTime,
-    getContractActionColor,
-} from '../../utils/contractHistoryUtils'
-import {
-    proportionalFontScale,
-    proportionalScale,
-    proportionalVerticalScale,
-} from '@/utils/size-matters'
+import { formatContractQtyUnit, formatContractTime } from '../../utils/contractHistoryUtils'
+import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
-const ContractCurrentOrdersTab = () => {
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+
+function OrderInfoRow({ label, value }) {
+    return (
+        <View style={styles.orderInfoRow}>
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={styles.valueText}
+                fontFamily="regular"
+            >
+                {label}
+            </AppText>
+            <AppText
+                className="text-[--color-text]"
+                style={styles.valueText}
+                fontFamily="medium"
+                useFontForAllLanguages
+            >
+                {value || '--'}
+            </AppText>
+        </View>
+    )
+}
+
+const OrderCard = React.memo(function OrderCard({ item, cancellingId, onCancel }) {
+    const { t } = useTranslation()
+    return (
+        <View style={styles.contractRecordCard}>
+            <ContractInfoHeader
+                position={item}
+                style={styles.contractInfoHeader}
+                label={`${item.openFlag == 1 ? t('stonks_open') : t('stonks_close')}${item.longFlag == 1 ? t('stonks_open_long') : t('stonks_open_short')}`}
+                directionTagClassName={
+                    item.openFlag === 1
+                        ? item.longFlag === 1
+                            ? 'bg-[--color-text-up]'
+                            : 'bg-[--color-text-down]'
+                        : item.longFlag === 1
+                          ? 'bg-[--color-text-down]'
+                          : 'bg-[--color-text-up]'
+                }
+                rightContent={
+                    <Pressable
+                        style={styles.cancelButton}
+                        className="bg-[--color-background-primary100]"
+                        disabled={cancellingId === item?.id}
+                        onPress={() => onCancel?.(item)}
+                        hitSlop={8}
+                    >
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.cancelText}
+                            fontFamily="medium"
+                        >
+                            {t('stonks_cancelled_order')}
+                        </AppText>
+                    </Pressable>
+                }
+            />
+            <View style={styles.gap10}>
+                <OrderInfoRow label={t('swaptrade_home_txs_price')} value={item?.price} />
+                <OrderInfoRow
+                    label={t('stonks_filled_quantity')}
+                    value={item?.dealVol ?? item?.filledVol}
+                />
+                <OrderInfoRow
+                    label={`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${formatContractQtyUnit(item)})`}
+                    value={item?.vol}
+                />
+                <OrderInfoRow label={t('stonks_margin')} value={item?.orderMargin} />
+                <OrderInfoRow
+                    label={t('swaptrade_home_txs_time')}
+                    value={formatContractTime(item?.ctime)}
+                />
+            </View>
+        </View>
+    )
+})
+
+const ContractCurrentOrdersTab = ({ onCountChange }) => {
     const { t } = useTranslation()
     const toast = useToast()
     const [cancellingId, setCancellingId] = useState(null)
@@ -46,6 +116,10 @@ const ContractCurrentOrdersTab = () => {
         return () => emitter.off('DEALS_DONE', onRefresh)
     }, [onRefresh])
 
+    useEffect(() => {
+        onCountChange?.(orders.length)
+    }, [orders, onCountChange])
+
     const handleCancel = useCallback(
         async (item) => {
             setCancellingId(item.id)
@@ -58,13 +132,20 @@ const ContractCurrentOrdersTab = () => {
                 toast.show({ message: t('stonks_order_cancelled_successfully'), type: 'success' })
                 emitter.emit('DEALS_DONE')
                 onRefresh()
-            } catch (_) {
-                toast.show({ message: t('stonks_cancel_failed'), type: 'error' })
             } finally {
                 setCancellingId(null)
             }
         },
         [onRefresh, t, toast],
+    )
+
+    const renderItem = useCallback(
+        ({ item }) => <OrderCard item={item} cancellingId={cancellingId} onCancel={handleCancel} />,
+        [cancellingId, handleCancel],
+    )
+    const keyExtractor = useCallback(
+        (item, index) => `${item?.id ?? index}-${item?.ctime ?? index}`,
+        [],
     )
 
     return (
@@ -75,74 +156,38 @@ const ContractCurrentOrdersTab = () => {
             onRefresh={onRefresh}
             onEndReached={onEndReached}
             emptyText={t('stonks_new_rwa_no_commission_order')}
-            keyExtractor={(item, index) => String(item?.id ?? index)}
-            renderItem={({ item }) => {
-                const actionText = formatContractAction(item, t)
-                return (
-                    <ContractRecordCard
-                        titleLeft={
-                            <>
-                                <View
-                                    className={`bg-[${getContractActionColor(item)}]`}
-                                    style={styles.actionTag}
-                                >
-                                    <AppText
-                                        className="text-[#fff]"
-                                        style={styles.actionTagText}
-                                        fontFamily="medium"
-                                    >
-                                        {actionText}
-                                    </AppText>
-                                </View>
-                                <AppText
-                                    className="text-[--color-text]"
-                                    style={styles.symbolText}
-                                    fontFamily="medium"
-                                    useFontForAllLanguages
-                                >
-                                    {formatContractSymbol(item)}
-                                </AppText>
-                            </>
-                        }
-                        action={{
-                            label: t('stonks_cancel_order'),
-                            disabled: cancellingId === item?.id,
-                            onPress: () => handleCancel(item),
-                        }}
-                        rows={[
-                            { label: t('stonks_price_label'), value: item?.price ?? '--' },
-                            {
-                                label: t('stonks_filled_qty'),
-                                value: item?.dealVol ?? item?.filledVol ?? '--',
-                            },
-                            {
-                                label: `${t('stonks_order_qty')} (${formatContractQtyUnit(item)})`,
-                                value: item?.vol ?? '--',
-                            },
-                            { label: t('stonks_margin'), value: item?.orderMargin ?? '--' },
-                            {
-                                label: t('stonks_time_label'),
-                                value: formatContractTime(item?.ctime),
-                            },
-                        ]}
-                    />
-                )
-            }}
+            keyExtractor={keyExtractor}
+            renderItem={renderItem}
         />
     )
 }
 
 const styles = StyleSheet.create({
-    actionTag: {
-        borderRadius: proportionalScale(4),
-        paddingHorizontal: proportionalScale(4),
-        paddingVertical: proportionalVerticalScale(1),
+    contractRecordCard: {
+        marginBottom: scaleUp(20),
     },
-    actionTagText: {
-        fontSize: proportionalFontScale(12),
+    contractInfoHeader: {
+        marginTop: scaleUp(20),
+        marginBottom: scaleUp(20),
     },
-    symbolText: {
-        fontSize: proportionalFontScale(15),
+    cancelButton: {
+        borderRadius: scaleUp(4),
+        paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUp(4),
+    },
+    cancelText: {
+        fontSize: scaleUpFont(13),
+    },
+    orderInfoRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    valueText: {
+        fontSize: scaleUpFont(14),
+    },
+    gap10: {
+        gap: scaleUp(10),
     },
 })
 

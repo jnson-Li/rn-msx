@@ -181,7 +181,7 @@ export default function SpotTradeView({ symbol, market }) {
     }, [fetchOrderCount])
 
     const goOrderHistory = useCallback(() => {
-        navigation.navigate('Stonks100HistoryOrdersV2', currentUS)
+        navigation.navigate('TradeOrders', { marketType: 'spot' })
     }, [currentUS, navigation])
 
     const bottomTabs = useMemo(
