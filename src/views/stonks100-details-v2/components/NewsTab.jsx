@@ -59,11 +59,7 @@ const cleanBodyText = (raw) =>
         .replace(/^[\s\u3000]+|[\s\u3000]+$/g, '')
 
 const SkBlock = ({ width, height = pv(16) }) => (
-    <Skeleton
-        variant="rounded"
-        startColor={SKELETON_COLOR}
-        style={{ width, height }}
-    />
+    <Skeleton variant="rounded" startColor={SKELETON_COLOR} style={{ width, height }} />
 )
 
 const NewsTab = memo(({ currentUS }) => {
@@ -217,10 +213,7 @@ const NewsTab = memo(({ currentUS }) => {
         return (
             <Pressable
                 onPress={() => openDetail(item.item_id)}
-                style={({ pressed }) => [
-                    styles.itemPressable,
-                    pressed && { opacity: 0.7 },
-                ]}
+                style={({ pressed }) => [styles.itemPressable, pressed && { opacity: 0.7 }]}
             >
                 <VStack style={styles.itemContent}>
                     <AppText
@@ -292,10 +285,7 @@ const NewsTab = memo(({ currentUS }) => {
                 ItemSeparatorComponent={renderItemSeparator}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.4}
-                contentContainerStyle={[
-                    styles.listContent,
-                    list.length === 0 && styles.listEmpty,
-                ]}
+                contentContainerStyle={[styles.listContent, list.length === 0 && styles.listEmpty]}
                 ListEmptyComponent={listEmptyState}
                 ListFooterComponent={
                     loadingMore ? (
@@ -311,9 +301,7 @@ const NewsTab = memo(({ currentUS }) => {
 
     const renderDetailModal = () => {
         const visible = !!selectedItemId
-        const time = detail?.timestamp
-            ? formatNewsTimestamp(detail.timestamp, i18n.language)
-            : ''
+        const time = detail?.timestamp ? formatNewsTimestamp(detail.timestamp, i18n.language) : ''
         const title = detail?.title || ''
         const body = cleanBodyText(detail?.body)
         const headerTitle = `${currentUS?.name || currentUS?.name_zh || symbol || ''}${
@@ -332,10 +320,7 @@ const NewsTab = memo(({ currentUS }) => {
                 <SafeAreaProvider initialMetrics={initialWindowMetrics}>
                     <View style={styles.detailRoot}>
                         <StatusBar barStyle="light-content" />
-                        <SafeAreaView
-                            edges={['top', 'bottom']}
-                            style={styles.detailSafeArea}
-                        >
+                        <SafeAreaView edges={['top', 'bottom']} style={styles.detailSafeArea}>
                             <HStack style={styles.detailHeader}>
                                 <Pressable
                                     onPress={closeDetail}
@@ -491,6 +476,7 @@ const styles = StyleSheet.create({
     },
     itemSeparator: {
         height: StyleSheet.hairlineWidth,
+        marginVertical: pv(20),
         backgroundColor: 'rgba(255, 255, 255, 0.04)',
     },
     footerLoading: {
