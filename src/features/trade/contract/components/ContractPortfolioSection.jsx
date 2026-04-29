@@ -1,11 +1,13 @@
 import React, { useCallback, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
 import { cancelStockContractOrder, createStockContractOrder } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatTimestamp } from '@/utils/utils.js'
+import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
@@ -18,9 +20,14 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractPortfolioSection({ portfolio, quantityUnit, displaySymbol }) {
     const { t } = useTranslation()
+    const navigation = useNavigation()
     const toast = useToast()
     const stopProfitDialogRef = useRef(null)
     const closePositionDialogRef = useRef(null)
+
+    const goOrderHistory = useCallback(() => {
+        navigation.navigate('TradeOrders', { marketType: 'contract' })
+    }, [navigation])
 
     const tabs = useMemo(
         () => [
@@ -112,6 +119,11 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                 tabs={tabs}
                 activeKey={portfolio.activeTab}
                 onChange={portfolio.setActiveTab}
+                rightAction={
+                    <Pressable onPress={goOrderHistory} hitSlop={8}>
+                        <HistoryIcon size={scaleUp(22)} />
+                    </Pressable>
+                }
                 renderContent={(key) =>
                     key === 'orders' ? (
                         <ListWrap>

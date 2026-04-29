@@ -36,6 +36,14 @@ export const getStockContractHistoryOrders = (data) => {
         data,
     })
 }
+// 合约-股票-历史委托
+export const getStockContractHistoryEntrust = (data) => {
+    return service({
+        url: '/api/v1/co/stock/order/entrustHis',
+        method: 'post',
+        data,
+    })
+}
 
 // 合约-股票-限价订单列表
 export const getStockContractLimitOrders = (data) => {

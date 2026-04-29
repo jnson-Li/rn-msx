@@ -3,7 +3,7 @@ import InfoLogin from './InfoLogin'
 import SortIcon from './SortIcon'
 import { SuccessIcon, SuccessIcon2, SuccessIcon3 } from './SuccessIcon'
 import WarningLogin from './WarningLogin'
-import RightIcon from './RightIcon'
+import RightIcon, { RightIcon2 } from './RightIcon'
 import Tips from './Tips'
 import Recharge from './Recharge'
 import Withdrawal from './Withdrawal'
@@ -41,6 +41,7 @@ import SelectIcon from './SelectIcon'
 import NoDataIcon from './NoDataIcon'
 import ComingSoonIcon from './ComingSoonIcon'
 import LightningIcon from './LightningIcon'
+import FailedIcon from './FailedIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -50,6 +51,7 @@ export {
     SuccessIcon3,
     WarningLogin,
     RightIcon,
+    RightIcon2,
     Tips,
     Recharge,
     Withdrawal,
@@ -91,4 +93,5 @@ export {
     NoDataIcon,
     ComingSoonIcon,
     LightningIcon,
+    FailedIcon,
 }
