@@ -4,8 +4,8 @@ import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import { getUserFundingRateRecords } from '@/api/contract'
 import ContractHistoryList from './ContractHistoryList'
-import { formatContractTime } from './contractHistoryUtils'
-import useContractHistoryPagination from './useContractHistoryPagination'
+import { formatContractTime } from '../../utils/contractHistoryUtils'
+import useContractHistoryPagination from '../../hooks/useContractHistoryPagination'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)

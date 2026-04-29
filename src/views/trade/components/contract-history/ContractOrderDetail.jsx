@@ -14,7 +14,7 @@ import {
     formatContractQtyUnit,
     formatContractTime,
     formatContractSymbol,
-} from './contractHistoryUtils'
+} from '../../utils/contractHistoryUtils'
 
 function getPnlColorClass(value) {
     const num = parseFloat(value)

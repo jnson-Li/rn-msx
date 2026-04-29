@@ -177,3 +177,12 @@ export const getStockContractDetailBySymbol = (symbol) => {
         method: 'get',
     })
 }
+
+export const contractTradeHistoryExport = (data = {}) => {
+    return service({
+        url: `/api/v1/co/stock/order/record`,
+        method: 'post',
+        data: { lang: data?.lang ?? 'zh' },
+        responseType: 'arraybuffer',
+    })
+}

@@ -5,9 +5,9 @@ import AppText from '@/components/AppText'
 import { getStockContractHistoryEntrust } from '@/api/contract'
 import { emitter } from '@/utils/bus'
 import ContractHistoryList from './ContractHistoryList'
-import useContractHistoryPagination from './useContractHistoryPagination'
+import useContractHistoryPagination from '../../hooks/useContractHistoryPagination'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
-import { formatContractTime } from './contractHistoryUtils'
+import { formatContractTime } from '../../utils/contractHistoryUtils'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)

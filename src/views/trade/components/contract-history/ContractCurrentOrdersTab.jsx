@@ -7,14 +7,14 @@ import { emitter } from '@/utils/bus'
 import { useToast } from '@/hooks/useToast.jsx'
 import ContractHistoryList from './ContractHistoryList'
 import ContractRecordCard from './ContractRecordCard'
-import useContractHistoryPagination from './useContractHistoryPagination'
+import useContractHistoryPagination from '../../hooks/useContractHistoryPagination'
 import {
     formatContractAction,
     formatContractQtyUnit,
     formatContractSymbol,
     formatContractTime,
     getContractActionColor,
-} from './contractHistoryUtils'
+} from '../../utils/contractHistoryUtils'
 import {
     proportionalFontScale,
     proportionalScale,

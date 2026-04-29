@@ -3,17 +3,15 @@ import { useState, useEffect, useCallback } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useRoute } from '@react-navigation/native'
-import { Buffer } from 'buffer'
-import * as FileSystem from 'expo-file-system/legacy'
-import * as Sharing from 'expo-sharing'
-import { stockLimitOrders, stockOrderRecordExport } from '@/api/us-trade.js'
+import { stockLimitOrders } from '@/api/us-trade.js'
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon'
 import CurrentEntrustment from '@/views/stonks100-details-v2/components/CurrentEntrustment'
 import OrderHistory from '@/views/stonks100-details-v2/components/OrderHistory'
 import { emitter } from '@/utils/bus'
-import { useToast } from '@/hooks/useToast.jsx'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
+import { useSpotExport } from './hooks/useSpotExport'
+import { useContractExport } from './hooks/useContractExport'
 
 import {
     Actionsheet,
@@ -53,26 +51,21 @@ const CONTRACT_TABS = {
     FUNDING_RATE: 'funding_rate',
 }
 
-const DEFAULT_DOWNLOAD_LANG = 'zh'
-const normalizeExportLang = (lang) => (lang === 'en' ? 'en' : 'zh')
-
-const toBase64 = async (value) => {
-    if (!value) return ''
-    if (typeof value === 'string') return value
-    if (value instanceof ArrayBuffer) {
-        return Buffer.from(value).toString('base64')
-    }
-    if (ArrayBuffer.isView(value)) {
-        return Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString('base64')
-    }
-    if (typeof value?.arrayBuffer === 'function') {
-        const arrayBuffer = await value.arrayBuffer()
-        return Buffer.from(arrayBuffer).toString('base64')
-    }
-    throw new Error('invalid-export-data')
+const SPOT_TAB_MAP = {
+    [SPOT_TABS.CURRENT]: (
+        <CurrentEntrustment fillContainer nestedInScrollView={false} removeBottomPadding />
+    ),
+    [SPOT_TABS.HISTORY_ORDER]: <OrderHistory fillContainer removeTopPadding />,
+    [SPOT_TABS.TRADE_HISTORY]: <OrderHistory statusFilter={2} fillContainer removeTopPadding />,
 }
 
-const getExportFileName = (lang) => `${lang === 'zh' ? '现货历史记录' : 'SpotHistoryRecord'}.xlsx`
+const CONTRACT_TAB_MAP = {
+    [CONTRACT_TABS.CURRENT_ORDERS]: <ContractCurrentOrdersTab />,
+    [CONTRACT_TABS.HISTORY_ORDERS]: <ContractHistoryOrdersTab />,
+    [CONTRACT_TABS.HISTORY_POSITIONS]: <ContractPositionHistoryTab />,
+    [CONTRACT_TABS.TRADE_HISTORY]: <ContractTradeHistoryTab />,
+    [CONTRACT_TABS.FUNDING_RATE]: <ContractFundingRateTab />,
+}
 
 export default function TradeOrdersPage() {
     const { isLoggedIn } = useSelector((state) => state.user)
@@ -87,12 +80,16 @@ export default function TradeOrdersPage() {
     const [orderCount, setOrderCount] = useState(0)
     const { i18n, t } = useTranslation()
     const navigation = useNavigation()
-    const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const [showMarketTypeSheet, setShowMarketTypeSheet] = useState(false)
     const [showDownloadSheet, setShowDownloadSheet] = useState(false)
-    const [downloadLang, setDownloadLang] = useState(DEFAULT_DOWNLOAD_LANG)
-    const [downloading, setDownloading] = useState(false)
+    const { downloadLang, setDownloadLang, downloading, handleDownload } = useSpotExport()
+    const {
+        downloadLang: contractDownloadLang,
+        setDownloadLang: setContractDownloadLang,
+        downloading: contractDownloading,
+        handleDownload: handleContractDownload,
+    } = useContractExport()
 
     const handleSelectMarketType = useCallback((type) => {
         setMarketType(type)
@@ -124,64 +121,11 @@ export default function TradeOrdersPage() {
         return () => emitter.off('DEALS_DONE', fetchOrderCount)
     }, [fetchOrderCount, i18n.language, marketType])
 
-    const handleDownloadRecord = useCallback(async () => {
-        if (downloading) return
-        setDownloading(true)
-        try {
-            const lang = normalizeExportLang(downloadLang)
-            const res = await stockOrderRecordExport({ lang })
-
-            if (res?.extra?.code && res.extra.code !== 0) {
-                throw new Error(res.extra.msg || t('stonks_history_download_failed'))
-            }
-
-            const rawData = res?.data ?? res
-
-            if (rawData && (rawData instanceof ArrayBuffer || rawData.byteLength !== undefined)) {
-                try {
-                    const text = new TextDecoder().decode(new Uint8Array(rawData))
-                    const json = JSON.parse(text)
-                    if (json.code && json.code !== 0) {
-                        throw new Error(json.msg || t('stonks_history_download_failed'))
-                    }
-                } catch (e) {
-                    if (e instanceof SyntaxError) {
-                        /* not JSON, is valid file data */
-                    } else throw e
-                }
-            }
-
-            if (!rawData) throw new Error(t('stonks_history_download_failed'))
-            const base64 = await toBase64(rawData)
-            if (!base64) throw new Error('empty-file')
-
-            const fileName = getExportFileName(lang)
-            const dir = FileSystem.cacheDirectory || FileSystem.documentDirectory
-            const fileUri = `${dir}${fileName}`
-            await FileSystem.writeAsStringAsync(fileUri, base64, {
-                encoding: FileSystem.EncodingType.Base64,
-            })
-            if (await Sharing.isAvailableAsync()) {
-                await Sharing.shareAsync(fileUri, {
-                    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                    UTI: 'org.openxmlformats.spreadsheetml.sheet',
-                    dialogTitle: t('stonks_history_download_btn'),
-                })
-            }
-            setShowDownloadSheet(false)
-            toast.show({ message: t('stonks_history_download_success'), type: 'success' })
-        } catch (error) {
-            console.error('[ 历史下载错误 ] >', error)
-            toast.show({
-                message: error?.message || t('stonks_history_download_failed'),
-                type: 'error',
-            })
-        } finally {
-            setDownloading(false)
-        }
-    }, [downloadLang, downloading, t, toast])
-
     const isSpot = marketType === MARKET_TYPE.SPOT
+    const activeLang = isSpot ? downloadLang : contractDownloadLang
+    const setActiveLang = isSpot ? setDownloadLang : setContractDownloadLang
+    const isDownloading = isSpot ? downloading : contractDownloading
+    const onDownload = isSpot ? handleDownload : handleContractDownload
     const titleLabel = isSpot
         ? `${t('commonall_enterfield_btn_trade')}(${t('dela_spot')})`
         : `${t('commonall_enterfield_btn_trade')}(${t('tab_bar_text_contract')})`
@@ -206,7 +150,9 @@ export default function TradeOrdersPage() {
               { key: CONTRACT_TABS.FUNDING_RATE, label: t('stonks_funding_rate') },
           ]
 
-    const showDownloadBtn = isSpot && activeTab === SPOT_TABS.TRADE_HISTORY
+    const showDownloadBtn =
+        (isSpot && activeTab === SPOT_TABS.TRADE_HISTORY) ||
+        (!isSpot && activeTab === CONTRACT_TABS.TRADE_HISTORY)
 
     return (
         <SafeAreaView
@@ -271,39 +217,20 @@ export default function TradeOrdersPage() {
             </ScrollView>
 
             <View style={styles.listContainer}>
-                {isSpot ? (
-                    activeTab === SPOT_TABS.CURRENT ? (
-                        <CurrentEntrustment
-                            fillContainer
-                            nestedInScrollView={false}
-                            removeBottomPadding
-                        />
-                    ) : activeTab === SPOT_TABS.HISTORY_ORDER ? (
-                        <OrderHistory fillContainer removeTopPadding />
-                    ) : (
-                        <OrderHistory statusFilter={2} fillContainer removeTopPadding />
-                    )
-                ) : activeTab === CONTRACT_TABS.CURRENT_ORDERS ? (
-                    <ContractCurrentOrdersTab />
-                ) : activeTab === CONTRACT_TABS.HISTORY_ORDERS ? (
-                    <ContractHistoryOrdersTab />
-                ) : activeTab === CONTRACT_TABS.HISTORY_POSITIONS ? (
-                    <ContractPositionHistoryTab />
-                ) : activeTab === CONTRACT_TABS.TRADE_HISTORY ? (
-                    <ContractTradeHistoryTab />
-                ) : (
-                    <ContractFundingRateTab />
-                )}
+                {isSpot ? SPOT_TAB_MAP[activeTab] : CONTRACT_TAB_MAP[activeTab]}
             </View>
 
             {/* 市场类型切换 */}
             <Actionsheet
                 isOpen={showMarketTypeSheet}
-                snapPoints={[28]}
+                // snapPoints={[28]}
                 onClose={() => setShowMarketTypeSheet(false)}
             >
-                <ActionsheetBackdrop className="bg-[#000000]" />
-                <ActionsheetContent className="bg-[--color-background-window] border-0">
+                <ActionsheetBackdrop className="bg-[rgba(0,0,0,0.6)]" />
+                <ActionsheetContent
+                    style={styles.sheetContent}
+                    className="bg-[--color-background-window] border-0"
+                >
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
                             className="bg-[--color-text]"
@@ -315,10 +242,10 @@ export default function TradeOrdersPage() {
                         style={styles.sheetTitle}
                         fontFamily="medium"
                     >
-                        {t('stonks_asset_account')}
+                        {t('account_asset_bill')}
                     </AppText>
                     <Pressable
-                        style={styles.sheetOptionRow}
+                        style={[styles.sheetOptionRow, { borderBottomColor: 'transparent' }]}
                         onPress={() => handleSelectMarketType(MARKET_TYPE.SPOT)}
                     >
                         <AppText
@@ -333,7 +260,7 @@ export default function TradeOrdersPage() {
                         )}
                     </Pressable>
                     <Pressable
-                        style={styles.sheetOptionRow}
+                        style={[styles.sheetOptionRow, { borderBottomColor: 'transparent' }]}
                         onPress={() => handleSelectMarketType(MARKET_TYPE.CONTRACT)}
                     >
                         <AppText
@@ -341,7 +268,7 @@ export default function TradeOrdersPage() {
                             style={styles.sheetOptionText}
                             fontFamily="medium"
                         >
-                            {`${t('commonall_enterfield_btn_trade')}(${t('dela_contract')})`}
+                            {`${t('commonall_enterfield_btn_trade')}(${t('tab_bar_text_contract')})`}
                         </AppText>
                         {marketType === MARKET_TYPE.CONTRACT && (
                             <ChooseIcon size={proportionalScale(16)} />
@@ -350,14 +277,17 @@ export default function TradeOrdersPage() {
                 </ActionsheetContent>
             </Actionsheet>
 
-            {/* 现货导出 */}
+            {/* 导出 */}
             <Actionsheet
                 isOpen={showDownloadSheet}
-                snapPoints={[36]}
+                // snapPoints={[36]}
                 onClose={() => setShowDownloadSheet(false)}
             >
-                <ActionsheetBackdrop className="bg-[#000000]" />
-                <ActionsheetContent className="bg-[--color-background-window] border-0">
+                <ActionsheetBackdrop className="bg-[rgba(0,0,0,0.6)]" />
+                <ActionsheetContent
+                    style={styles.sheetContent}
+                    className="bg-[--color-background-window] border-0"
+                >
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
                             className="bg-[--color-text]"
@@ -371,7 +301,7 @@ export default function TradeOrdersPage() {
                     >
                         {t('stonks_history_download_title')}
                     </AppText>
-                    <Pressable style={styles.sheetOptionRow} onPress={() => setDownloadLang('zh')}>
+                    <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('zh')}>
                         <AppText
                             className="text-[--color-text]"
                             style={styles.sheetOptionText}
@@ -379,9 +309,9 @@ export default function TradeOrdersPage() {
                         >
                             {t('stonks_history_download_lang_zh')}
                         </AppText>
-                        {downloadLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
+                        {activeLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
                     </Pressable>
-                    <Pressable style={styles.sheetOptionRow} onPress={() => setDownloadLang('en')}>
+                    <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('en')}>
                         <AppText
                             className="text-[--color-text]"
                             style={styles.sheetOptionText}
@@ -389,26 +319,26 @@ export default function TradeOrdersPage() {
                         >
                             {t('stonks_history_download_lang_en')}
                         </AppText>
-                        {downloadLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
+                        {activeLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
                     </Pressable>
                     <Pressable
-                        disabled={downloading}
-                        onPress={handleDownloadRecord}
+                        disabled={isDownloading}
+                        onPress={() => onDownload(() => setShowDownloadSheet(false))}
                         className={
-                            downloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text-up]'
+                            isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text-up]'
                         }
                         style={styles.sheetDownloadBtn}
                     >
                         <AppText
                             className={
-                                downloading
+                                isDownloading
                                     ? 'text-[--color-text-subtle]'
                                     : 'text-[--color-text-dark]'
                             }
                             style={styles.sheetDownloadBtnText}
                             fontFamily="semibold"
                         >
-                            {downloading
+                            {isDownloading
                                 ? t('stonks_history_downloading')
                                 : t('stonks_history_download_btn')}
                         </AppText>
@@ -501,12 +431,16 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: proportionalVerticalScale(18),
     },
+    sheetContent: {
+        // paddingHorizontal: proportionalScale(0),
+        paddingBottom: proportionalScale(30),
+    },
     sheetOptionRow: {
         width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: proportionalScale(16),
+        // paddingHorizontal: proportionalScale(16),
         paddingVertical: proportionalVerticalScale(14),
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: 'rgba(255,255,255,0.06)',
