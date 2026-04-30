@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react'
+import React, { forwardRef, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -17,7 +17,7 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-export default function ContractQuantityInputRow({
+function ContractQuantityInputRow({
     value,
     unit,
     unitOptions = [],
@@ -26,7 +26,7 @@ export default function ContractQuantityInputRow({
     onChangeText,
     onUnitChange,
     style,
-}) {
+}, ref) {
     const { t } = useTranslation()
     const sheetRef = useRef(null)
     const options = useMemo(() => {
@@ -45,6 +45,7 @@ export default function ContractQuantityInputRow({
         <>
             <View style={style}>
                 <FloatingTextInput
+                    ref={ref}
                     label={label || t('rwa_currency_unit_qty')}
                     value={value}
                     onChangeText={onChangeText}
@@ -114,6 +115,8 @@ export default function ContractQuantityInputRow({
         </>
     )
 }
+
+export default forwardRef(ContractQuantityInputRow)
 
 const styles = StyleSheet.create({
     unitSelector: {

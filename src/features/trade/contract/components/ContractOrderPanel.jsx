@@ -42,12 +42,32 @@ export default function ContractOrderPanel({
     const [tradeColumnHeight, setTradeColumnHeight] = useState(0)
     const longDialogRef = useRef(null)
     const shortDialogRef = useRef(null)
+    const quantityInputRef = useRef(null)
     const calculations = useContractOrderCalculations({
         form,
         accountState,
         currentPrice,
         holdMarginRate,
     })
+
+    const hasQuantity = !!form.quantity && Number(form.quantity) > 0
+    const isInsufficientBalance =
+        hasQuantity && calculations.requiredMargin > (accountState?.availableBalance || 0)
+
+    const handleButtonPress = (dialogRef) => {
+        if (!isLoggedIn) {
+            requireLogin(() => {})
+            return
+        }
+        // 如果输入框中没有数量，聚焦到数量输入框
+        if (!hasQuantity) {
+            quantityInputRef.current?.focus()
+            return
+        }
+        // 余额不足
+        if (isInsufficientBalance) return
+        dialogRef.current?.open()
+    }
 
     const submitSummary = useMemo(
         () => ({
@@ -68,11 +88,7 @@ export default function ContractOrderPanel({
     )
 
     const handleSubmit = async (side) => {
-        let wasTriggered = false
-
         const runSubmit = async () => {
-            wasTriggered = true
-
             const priceValue = Number(form.price)
             const quantityValue = Number(form.quantity)
 
@@ -149,11 +165,6 @@ export default function ContractOrderPanel({
             }
         }
 
-        if (!isLoggedIn) {
-            requireLogin(() => {})
-            return false
-        }
-
         return await runSubmit()
     }
 
@@ -199,6 +210,7 @@ export default function ContractOrderPanel({
                     )}
 
                     <ContractQuantityInputRow
+                        ref={quantityInputRef}
                         value={form.quantity}
                         unit={form.quantityUnit}
                         unitOptions={quantityUnit ? ['USDT', quantityUnit] : ['USDT']}
@@ -225,11 +237,17 @@ export default function ContractOrderPanel({
                     </View>
 
                     <TradeSubmitButton
-                        title={t('stonks_buy_long')}
-                        // disabled
+                        title={
+                            !isLoggedIn
+                                ? `${t('commonall_modal_btn_sign_in')}/${t('commonall_modal_btn_log_in')}`
+                                : isInsufficientBalance
+                                  ? `USDT ${t('stonks_insufficient_balance')}`
+                                  : t('stonks_buy_long')
+                        }
                         variant="buy"
                         theme={theme}
-                        onPress={() => longDialogRef.current?.open()}
+                        disabled={isInsufficientBalance}
+                        onPress={() => handleButtonPress(longDialogRef)}
                     />
                     <View style={styles.tradeInfoRow}>
                         {calculations.shouldShowLiquidation ? (
@@ -250,10 +268,17 @@ export default function ContractOrderPanel({
                     </View>
 
                     <TradeSubmitButton
-                        title={t('stonks_sell_short')}
+                        title={
+                            !isLoggedIn
+                                ? `${t('commonall_modal_btn_sign_in')}/${t('commonall_modal_btn_log_in')}`
+                                : isInsufficientBalance
+                                  ? `USDT ${t('stonks_insufficient_balance')}`
+                                  : t('stonks_sell_short')
+                        }
                         variant="sell"
                         theme={theme}
-                        onPress={() => shortDialogRef.current?.open()}
+                        disabled={isInsufficientBalance}
+                        onPress={() => handleButtonPress(shortDialogRef)}
                     />
                     <View style={styles.tradeInfoRow}>
                         {calculations.shouldShowLiquidation ? (

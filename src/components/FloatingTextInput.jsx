@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { forwardRef, useImperativeHandle, useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { useAppFontStyle } from '@/components/AppText'
 
@@ -42,11 +42,15 @@ function FloatingTextInput({
     value,
     onChangeText,
     label = '价格',
-    inputHeight = 26, // 输入框显示时的高度
+    inputHeight = 26,
     rightElement,
     className,
-}) {
+}, ref) {
     const [isFocused, setIsFocused] = useState(false)
+
+    useImperativeHandle(ref, () => ({
+        focus: () => setIsFocused(true),
+    }))
     const hasValue = value != null && value !== ''
     const showExpanded = isFocused || hasValue
     const inputFontStyle = useAppFontStyle({
@@ -109,4 +113,4 @@ function FloatingTextInput({
     )
 }
 
-export default FloatingTextInput
+export default forwardRef(FloatingTextInput)
