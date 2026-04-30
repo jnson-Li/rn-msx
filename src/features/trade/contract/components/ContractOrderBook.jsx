@@ -1,50 +1,16 @@
-import React, { memo, useMemo } from 'react'
+import React, { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import AppText from '@/components/AppText'
+import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/useContractOrderBookDisplay'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
-const HEADER_HEIGHT = scaleUp(20)
-const MID_PRICE_HEIGHT = scaleUp(32)
 const ROW_HEIGHT = scaleUp(18)
 
 function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
-    const askRows = useMemo(
-        () =>
-            // asks ||
-            [
-                ['26.15', '0.0012'],
-                ['26.15', '0.0012'],
-                ['26.15', '0.0012'],
-                ['26.15', '0.0012'],
-                ['26.15', '0.0012'],
-            ],
-        [asks],
-    )
-    const bidRows = useMemo(
-        () =>
-            // bids ||
-            [
-                ['29.07', '1.2312'],
-                ['29.07', '1.2312'],
-                ['29.07', '1.2312'],
-                ['29.07', '1.2312'],
-                ['29.07', '1.2312'],
-            ],
-        [bids],
-    )
-    const visibleRowCount = useMemo(() => {
-        if (!height) return 5
-        const availableHeight = Math.max(height - HEADER_HEIGHT - MID_PRICE_HEIGHT, ROW_HEIGHT * 2)
-        return Math.max(1, Math.floor(availableHeight / (ROW_HEIGHT * 2)))
-    }, [height])
-    const visibleAsks = useMemo(
-        () => askRows.slice(Math.max(0, askRows.length - visibleRowCount)),
-        [askRows, visibleRowCount],
-    )
-    const visibleBids = useMemo(() => bidRows.slice(0, visibleRowCount), [bidRows, visibleRowCount])
+    const { visibleAsks, visibleBids } = useContractOrderBookDisplay({ asks, bids, height })
 
     return (
         <View style={[styles.container, height ? { height } : null]}>
@@ -70,13 +36,13 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
                 </View>
             </View>
 
-            {visibleAsks.map(([price, amount], index) => (
+            {visibleAsks.map(([price, amount, depth], index) => (
                 <MemoOrderBookRow
-                    key={`ask-${index}`}
+                    key={`ask-${index}-${price}`}
                     price={price}
                     amount={amount}
                     side="ask"
-                    depth={0.2 + index * 0.12}
+                    depth={depth}
                 />
             ))}
 
@@ -98,13 +64,13 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
                 </AppText>
             </View>
 
-            {visibleBids.map(([price, amount], index) => (
+            {visibleBids.map(([price, amount, depth], index) => (
                 <MemoOrderBookRow
-                    key={`bid-${index}`}
+                    key={`bid-${index}-${price}`}
                     price={price}
                     amount={amount}
                     side="bid"
-                    depth={0.2 + index * 0.12}
+                    depth={depth}
                 />
             ))}
         </View>
