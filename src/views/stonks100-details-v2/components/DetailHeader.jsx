@@ -25,7 +25,7 @@ import AppText from '@/components/AppText'
 import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
-// import Blurred3DBadge from '@/components/Blurred3DImage'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -315,10 +315,20 @@ const DetailHeader = ({
 
     return (
         <>
-            <HStack className="justify-between items-center w-full" style={styles.container}>
-                <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
-                    <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
+            <HStack className="justify-between items-center w-full gap-[10px]" style={styles.container}>
+                <Pressable onPress={() => navigation.goBack()} style={{ width: 22 }}>
+                    <Icon size={18} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
+                {!showChartButton && (
+                    <View className="flex-row items-center justify-center p-[2px] bg-[--color-background-primary100] rounded-full">
+                        <Blurred3DBadge
+                            src={currentUS?.icon}
+                            containerSize={scaleUp(28)}
+                            size={scaleUp(22)}
+                            symbol={currentUS?.symbol}
+                        />
+                    </View>
+                )}
                 <HStack className="flex-1 justify-between items-center" style={styles.leftContent}>
                     <VStack style={styles.headerInfo}>
                         {hasDisplaySymbol ? (
