@@ -39,6 +39,7 @@ export default function useMarketPolling({
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const appStateRef = useRef(AppState.currentState)
     const prevSilentRefreshKeyRef = useRef(silentRefreshKey)
+    const pollingGenerationRef = useRef(0)
 
     const clearTimer = useCallback(() => {
         if (timerRef.current) {
@@ -48,7 +49,7 @@ export default function useMarketPolling({
     }, [])
 
     const fetchList = useCallback(
-        async (silent = false) => {
+        async (silent = false, generation = pollingGenerationRef.current) => {
             try {
                 if (!silent) {
                     dispatch(
@@ -96,10 +97,14 @@ export default function useMarketPolling({
                     }),
                 )
             } finally {
-                if (enabled && appStateRef.current === 'active') {
+                if (
+                    generation === pollingGenerationRef.current &&
+                    enabled &&
+                    appStateRef.current === 'active'
+                ) {
                     clearTimer()
                     timerRef.current = setTimeout(() => {
-                        fetchList(true)
+                        fetchList(true, generation)
                     }, refreshInterval)
                 }
             }
@@ -109,13 +114,20 @@ export default function useMarketPolling({
 
     useEffect(() => {
         if (!enabled) {
+            pollingGenerationRef.current += 1
             clearTimer()
             return
         }
 
-        fetchList(initialFetchSilent)
+        pollingGenerationRef.current += 1
+        const generation = pollingGenerationRef.current
 
-        return clearTimer
+        fetchList(initialFetchSilent, generation)
+
+        return () => {
+            pollingGenerationRef.current += 1
+            clearTimer()
+        }
     }, [
         enabled,
         scene,
