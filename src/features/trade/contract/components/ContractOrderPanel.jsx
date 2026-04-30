@@ -250,12 +250,10 @@ export default function ContractOrderPanel({
                         onPress={() => handleButtonPress(longDialogRef)}
                     />
                     <View style={styles.tradeInfoRow}>
-                        {calculations.shouldShowLiquidation ? (
-                            <TradeInfoRow
-                                label={t('stonks_liquidation_price')}
-                                value={calculations.liquidationPrices.longPrice}
-                            />
-                        ) : null}
+                        <TradeInfoRow
+                            label={t('stonks_liquidation_price')}
+                            value={calculations.liquidationPrices.longPrice}
+                        />
                         <TradeInfoRow
                             label={t('commonall_enterfield_btn_max')}
                             value={calculations.maxDisplayText}
@@ -281,12 +279,10 @@ export default function ContractOrderPanel({
                         onPress={() => handleButtonPress(shortDialogRef)}
                     />
                     <View style={styles.tradeInfoRow}>
-                        {calculations.shouldShowLiquidation ? (
-                            <TradeInfoRow
-                                label={t('stonks_liquidation_price')}
-                                value={calculations.liquidationPrices.shortPrice}
-                            />
-                        ) : null}
+                        <TradeInfoRow
+                            label={t('stonks_liquidation_price')}
+                            value={calculations.liquidationPrices.shortPrice}
+                        />
                         <TradeInfoRow
                             label={t('commonall_enterfield_btn_max')}
                             value={calculations.maxDisplayText}

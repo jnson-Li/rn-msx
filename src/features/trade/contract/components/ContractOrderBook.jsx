@@ -13,7 +13,8 @@ const ROW_HEIGHT = scaleUp(18)
 function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
     const askRows = useMemo(
         () =>
-            asks || [
+            // asks ||
+            [
                 ['26.15', '0.0012'],
                 ['26.15', '0.0012'],
                 ['26.15', '0.0012'],
@@ -24,7 +25,8 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
     )
     const bidRows = useMemo(
         () =>
-            bids || [
+            // bids ||
+            [
                 ['29.07', '1.2312'],
                 ['29.07', '1.2312'],
                 ['29.07', '1.2312'],
@@ -47,12 +49,25 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
     return (
         <View style={[styles.container, height ? { height } : null]}>
             <View style={styles.header}>
-                <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
-                    价格
-                </AppText>
-                <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
-                    数量
-                </AppText>
+                <View className="flex-col">
+                    <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
+                        价格
+                    </AppText>
+                    <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
+                        (USDT)
+                    </AppText>
+                </View>
+                <View className="flex-col">
+                    <AppText
+                        className="text-[--color-text-subtle] self-end"
+                        style={styles.headerText}
+                    >
+                        数量
+                    </AppText>
+                    <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
+                        (USDT)
+                    </AppText>
+                </View>
             </View>
 
             {visibleAsks.map(([price, amount], index) => (
@@ -72,14 +87,14 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
                     fontFamily="medium"
                     useFontForAllLanguages
                 >
-                    {midPrice || '26.15'}
+                    {midPrice}
                 </AppText>
                 <AppText
                     className="text-[--color-text-subtle]"
                     style={styles.midPriceSub}
                     useFontForAllLanguages
                 >
-                    {midPriceSub || midPrice || '26.15'}
+                    {midPriceSub || midPrice}
                 </AppText>
             </View>
 
@@ -119,7 +134,7 @@ function OrderBookRow({ price, amount, side, depth }) {
                 {price}
             </AppText>
             <AppText
-                className="text-[--color-text]"
+                className="text-[--color-text-primary]"
                 style={styles.amountText}
                 useFontForAllLanguages
             >
@@ -149,8 +164,8 @@ const styles = StyleSheet.create({
         marginBottom: scaleUp(4),
     },
     headerText: {
-        fontSize: scaleUpFont(11),
-        lineHeight: scaleUpFont(16),
+        fontSize: scaleUpFont(10),
+        lineHeight: scaleUpFont(14),
     },
     row: {
         position: 'relative',
@@ -159,6 +174,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         overflow: 'hidden',
+        marginBottom: scaleUp(2),
     },
     depthBar: {
         position: 'absolute',
@@ -168,25 +184,24 @@ const styles = StyleSheet.create({
         opacity: 0.14,
     },
     priceText: {
-        fontSize: scaleUpFont(11),
-        lineHeight: scaleUpFont(16),
+        fontSize: scaleUpFont(12),
+        lineHeight: 'normal',
         zIndex: 1,
     },
     amountText: {
-        fontSize: scaleUpFont(11),
-        lineHeight: scaleUpFont(16),
+        fontSize: scaleUpFont(12),
+        lineHeight: 'normal',
         zIndex: 1,
     },
     midPriceWrap: {
-        paddingVertical: scaleUp(4),
+        paddingVertical: scaleUp(8),
     },
     midPrice: {
-        fontSize: scaleUpFont(14),
-        lineHeight: scaleUpFont(18),
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(24),
     },
     midPriceSub: {
-        fontSize: scaleUpFont(10),
-        lineHeight: scaleUpFont(14),
+        fontSize: scaleUpFont(12),
     },
 })
 
