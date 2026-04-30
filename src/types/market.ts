@@ -33,6 +33,7 @@ export interface MarketRowItem {
     todaysChange?: number
     todaysChangePerc?: number
     icon?: string
+    is_favorite?: number | boolean
     isFavorite?: number
     product?: number
     category?: string

@@ -1,8 +1,17 @@
-import React, { memo } from 'react'
-import { FlatList, ListRenderItem, Pressable, StyleSheet, View } from 'react-native'
+import React, { memo, useCallback, useRef, useState } from 'react'
+import {
+    Dimensions,
+    FlatList,
+    GestureResponderEvent,
+    ListRenderItem,
+    Modal,
+    Pressable,
+    StyleSheet,
+    View,
+} from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
-import { t } from 'i18next'
+import i18next, { t } from 'i18next'
 import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
@@ -15,6 +24,19 @@ import {
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { useToast } from '@/hooks/useToast.jsx'
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from '@/store'
+import {
+    addFavoriteSymbols,
+    bumpFavoritesVersion,
+    bumpFavoriteSilentRefreshVersion,
+    removeFavoriteSymbol,
+} from '@/store/slices/favorite-slice'
+import { updateMarketFavoriteStatus } from '@/store/slices/market-data-slice'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -32,11 +54,57 @@ interface Props {
     onPressMore?: () => void
     showEmptyActionButton?: boolean
     shouldDisableItemPress?: () => boolean
+    isFavoritesList?: boolean
+}
+
+type ToastInstance = {
+    show?: (options: {
+        message: string
+        duration?: number
+        position?: string
+        offset?: number
+        type?: string
+    }) => void
 }
 
 const scaleUp = (size: number) => proportionalScale(size)
 const scaleUpVertical = (size: number) => proportionalVerticalScale(size)
 const scaleUpFont = (size: number) => proportionalFontScale(size)
+
+const FAVORITE_POPOVER_WIDTH = scaleUp(44)
+const FAVORITE_POPOVER_HEIGHT = scaleUpVertical(40)
+const FAVORITE_POPOVER_GAP = scaleUpVertical(10)
+const FAVORITE_POPOVER_BACKGROUND = '#3A3A3A'
+const FAVORITE_ICON_ACTIVE_COLOR = '#FEAE2B'
+const MARKET_ROW_HEIGHT = scaleUpVertical(56)
+
+const isFavoriteValue = (value: MarketRowItem['isFavorite'] | MarketRowItem['is_favorite']) =>
+    value === true || value === 1
+
+const getItemFavoriteValue = (item: MarketRowItem) =>
+    isFavoriteValue(item.isFavorite ?? item.is_favorite)
+
+const getFavoriteProduct = (item: MarketRowItem) => {
+    const product = Number(item.product ?? item.favoriteType ?? item.type)
+    return Number.isFinite(product) ? product : undefined
+}
+
+const getFavoriteType = (item: MarketRowItem) => getFavoriteProduct(item) ?? 1
+
+type OpenFavoritePopover = {
+    key: string
+    item: MarketRowItem
+    isFavorite: boolean
+    top: number
+    left: number
+} | null
+
+type RowLayoutInWindow = {
+    x: number
+    y: number
+    width: number
+    height: number
+}
 
 const styles = StyleSheet.create({
     sortArrowContainer: {
@@ -49,8 +117,9 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: scaleUpVertical(56),
+        height: MARKET_ROW_HEIGHT,
         paddingVertical: scaleUpVertical(7),
+        position: 'relative',
     },
     iconWrapper: {
         width: scaleUp(32),
@@ -158,6 +227,37 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(20),
     },
+    favoriteModalBackdrop: {
+        ...StyleSheet.absoluteFillObject,
+    },
+    favoritePopover: {
+        position: 'absolute',
+        width: FAVORITE_POPOVER_WIDTH,
+        minHeight: FAVORITE_POPOVER_HEIGHT,
+        zIndex: 100,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: scaleUp(8),
+        backgroundColor: FAVORITE_POPOVER_BACKGROUND,
+        // paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUpVertical(9),
+    },
+    favoritePopoverArrow: {
+        position: 'absolute',
+        bottom: scaleUpVertical(-5),
+        left: '50%',
+        width: scaleUp(10),
+        height: scaleUp(10),
+        marginLeft: scaleUp(-5),
+        backgroundColor: FAVORITE_POPOVER_BACKGROUND,
+        transform: [{ rotate: '45deg' }],
+    },
+    favoritePopoverText: {
+        marginLeft: scaleUp(8),
+        fontSize: scaleUpFont(13),
+        lineHeight: scaleUpFont(18),
+    },
 })
 
 function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' | null }) {
@@ -185,73 +285,124 @@ const MarketRow = memo(function MarketRow({
     item,
     activeCategoryKey,
     shouldDisableItemPress,
+    onOpenPopover,
 }: {
     item: MarketRowItem
     activeCategoryKey?: string
     shouldDisableItemPress?: () => boolean
+    onOpenPopover: (item: MarketRowItem, isFavorite: boolean, layout: RowLayoutInWindow) => void
 }) {
+    const rowRef = useRef<View>(null)
+    const isFavorite = getItemFavoriteValue(item)
     const price = Number(item.price ?? item.lastPrice ?? 0)
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
     const hideContractTag =
         activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
+    const nameZhDisplay =
+        item.nameZh && item.nameZh.length > 7 ? `${item.nameZh.slice(0, 7)}...` : item.nameZh
     const displaySymbol =
-        activeCategoryKey === 'crypto' ? item.symbol.replace(/USDT$/i, '') : item.symbol
+        item.product === 1 && i18next.language === 'zh' && nameZhDisplay
+            ? nameZhDisplay
+            : activeCategoryKey === 'crypto'
+              ? item.symbol.replace(/USDT$/i, '')
+              : item.symbol
 
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
     const priceText = `$${price}`
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
+    const handleLongPress = useCallback(
+        (event: GestureResponderEvent) => {
+            if (shouldDisableItemPress?.()) return
+
+            const fallbackLayout = {
+                x: 0,
+                y: event.nativeEvent.pageY - event.nativeEvent.locationY,
+                width: Dimensions.get('window').width,
+                height: MARKET_ROW_HEIGHT,
+            }
+
+            if (!rowRef.current) {
+                onOpenPopover(item, isFavorite, fallbackLayout)
+                return
+            }
+
+            rowRef.current.measureInWindow((x, y, width, height) => {
+                if (!width || !height) {
+                    onOpenPopover(item, isFavorite, fallbackLayout)
+                    return
+                }
+
+                onOpenPopover(item, isFavorite, { x, y, width, height })
+            })
+        },
+        [isFavorite, item, onOpenPopover, shouldDisableItemPress],
+    )
 
     return (
-        <Pressable
-            style={styles.row}
-            onPress={() => {
-                if (shouldDisableItemPress?.()) return
-                if (activeCategoryKey === 'crypto') return
-                if (item.product === 1) {
-                    navigation.navigate('Stonks100ChartDetailsV2', {
-                        symbol: item.symbol,
-                    })
-                } else {
-                    navigation.navigate('ContractDetails', { symbol: item.symbol })
-                }
-            }}
-        >
-            <View
-                className="items-center justify-center bg-[--color-background-primary100]"
-                style={styles.iconWrapper}
+        <View ref={rowRef} collapsable={false}>
+            <Pressable
+                style={styles.row}
+                delayLongPress={260}
+                onLongPress={handleLongPress}
+                onPress={() => {
+                    if (shouldDisableItemPress?.()) return
+                    if (activeCategoryKey === 'crypto') return
+                    if (item.product === 1) {
+                        navigation.navigate('Stonks100ChartDetailsV2', {
+                            symbol: item.symbol,
+                        })
+                    } else {
+                        navigation.navigate('ContractDetails', { symbol: item.symbol })
+                    }
+                }}
             >
-                <Blurred3DBadge
-                    src={item.icon}
-                    symbol={item.symbol}
-                    product={item.product}
-                    containerSize={scaleUp(30)}
-                    size={scaleUp(22)}
-                />
-            </View>
+                <View
+                    className="items-center justify-center bg-[--color-background-primary100]"
+                    style={styles.iconWrapper}
+                >
+                    <Blurred3DBadge
+                        src={item.icon}
+                        symbol={item.symbol}
+                        product={item.product}
+                        containerSize={scaleUp(30)}
+                        size={scaleUp(22)}
+                    />
+                </View>
 
-            <View style={styles.symbolContainer}>
-                <View style={styles.symbolRow}>
-                    <AppText
-                        style={styles.symbolText}
-                        className="font-medium text-[--color-text]"
-                        fontFamily="medium"
-                        useFontForAllLanguages
-                    >
-                        {displaySymbol}
-                    </AppText>
-                    {item.product === 1 && (
-                        <View className="flex flex-row items-center justify-center">
-                            <AppText
-                                style={styles.symbolText}
-                                className="font-medium text-[--color-text]"
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                .M
-                            </AppText>
+                <View style={styles.symbolContainer}>
+                    <View style={styles.symbolRow}>
+                        <AppText
+                            style={styles.symbolText}
+                            className="font-medium text-[--color-text]"
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                        >
+                            {displaySymbol}
+                        </AppText>
+                        {item.product === 1 && (
+                            <View className="flex flex-row items-center justify-center">
+                                <AppText
+                                    style={styles.symbolText}
+                                    className="font-medium text-[--color-text]"
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
+                                    .M
+                                </AppText>
+                                <AppText
+                                    style={styles.contractTagText}
+                                    className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
+                                    / USDT
+                                </AppText>
+                            </View>
+                        )}
+                        {item.product === 3 && activeCategoryKey === 'crypto' && (
                             <AppText
                                 style={styles.contractTagText}
                                 className="text-center font-[500] ml-1 text-[--color-text-subtle]"
@@ -260,44 +411,8 @@ const MarketRow = memo(function MarketRow({
                             >
                                 / USDT
                             </AppText>
-                        </View>
-                    )}
-                    {item.product === 3 && activeCategoryKey === 'crypto' && (
-                        <AppText
-                            style={styles.contractTagText}
-                            className="text-center font-[500] ml-1 text-[--color-text-subtle]"
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            / USDT
-                        </AppText>
-                    )}
-                    {item.product === 3 && activeCategoryKey === 'all' && (
-                        <View
-                            style={[
-                                styles.contractTag,
-                                { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
-                            ]}
-                        >
-                            <AppText
-                                style={styles.contractTagText}
-                                className="text-center font-[400] text-[#EC980E]"
-                                fontFamily="regular"
-                            >
-                                {t('trade_pricelist_subtab_perpetual')}
-                            </AppText>
-                        </View>
-                    )}
-                    {item.product === 2 && (
-                        <View className="flex flex-row items-center justify-center">
-                            <AppText
-                                style={styles.symbolText}
-                                className="font-medium text-[--color-text]"
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                USDT
-                            </AppText>
+                        )}
+                        {item.product === 3 && activeCategoryKey === 'all' && (
                             <View
                                 style={[
                                     styles.contractTag,
@@ -312,47 +427,73 @@ const MarketRow = memo(function MarketRow({
                                     {t('trade_pricelist_subtab_perpetual')}
                                 </AppText>
                             </View>
-                        </View>
-                    )}
-                    {item.product === 3 && activeCategoryKey === 'crypto_futures' && (
-                        <View
-                            style={[
-                                styles.contractTag,
-                                { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
-                            ]}
-                        >
-                            <AppText
-                                style={styles.contractTagText}
-                                className="text-center font-[400] text-[#EC980E]"
-                                fontFamily="regular"
+                        )}
+                        {item.product === 2 && (
+                            <View className="flex flex-row items-center justify-center">
+                                <AppText
+                                    style={styles.symbolText}
+                                    className="font-medium text-[--color-text]"
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                >
+                                    USDT
+                                </AppText>
+                                <View
+                                    style={[
+                                        styles.contractTag,
+                                        { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
+                                    ]}
+                                >
+                                    <AppText
+                                        style={styles.contractTagText}
+                                        className="text-center font-[400] text-[#EC980E]"
+                                        fontFamily="regular"
+                                    >
+                                        {t('trade_pricelist_subtab_perpetual')}
+                                    </AppText>
+                                </View>
+                            </View>
+                        )}
+                        {item.product === 3 && activeCategoryKey === 'crypto_futures' && (
+                            <View
+                                style={[
+                                    styles.contractTag,
+                                    { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
+                                ]}
                             >
-                                {t('trade_pricelist_subtab_perpetual')}
-                            </AppText>
-                        </View>
-                    )}
+                                <AppText
+                                    style={styles.contractTagText}
+                                    className="text-center font-[400] text-[#EC980E]"
+                                    fontFamily="regular"
+                                >
+                                    {t('trade_pricelist_subtab_perpetual')}
+                                </AppText>
+                            </View>
+                        )}
+                    </View>
                 </View>
-            </View>
 
-            <AppText
-                style={styles.priceText}
-                className="text-right font-medium text-[--color-text]"
-                fontFamily="medium"
-                useFontForAllLanguages
-            >
-                {priceText}
-            </AppText>
-
-            <View className={`items-center ${badgeClass}`} style={styles.changeBadge}>
                 <AppText
-                    style={styles.changeText}
-                    className="font-[500] text-[--bg-color]"
+                    style={styles.priceText}
+                    className="text-right font-medium text-[--color-text]"
                     fontFamily="medium"
                     useFontForAllLanguages
                 >
-                    {changeText}
+                    {priceText}
                 </AppText>
-            </View>
-        </Pressable>
+
+                <View className={`items-center ${badgeClass}`} style={styles.changeBadge}>
+                    <AppText
+                        style={styles.changeText}
+                        className="font-[500] text-[--bg-color]"
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
+                        {changeText}
+                    </AppText>
+                </View>
+            </Pressable>
+        </View>
     )
 })
 
@@ -433,11 +574,128 @@ export default function MarketList({
     onPressMore,
     showEmptyActionButton = false,
     shouldDisableItemPress,
+    isFavoritesList = false,
 }: Props) {
+    const dispatch = useDispatch<AppDispatch>()
+    const { requireLogin } = useRequireLogin()
+    const toast = useToast() as ToastInstance | null
+    const [openFavoritePopover, setOpenFavoritePopover] = useState<OpenFavoritePopover>(null)
+    const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
+
+    const closeFavoritePopover = useCallback(() => {
+        setOpenFavoritePopover(null)
+    }, [])
+
+    const getItemKey = useCallback((item: MarketRowItem) => {
+        const product = getFavoriteProduct(item)
+        return `${item.symbol}:${product ?? ''}`
+    }, [])
+
+    const openFavoritePopoverAtItem = useCallback(
+        (item: MarketRowItem, isFavorite: boolean, layout: RowLayoutInWindow) => {
+            const screenWidth = Dimensions.get('window').width
+            const left = Math.min(
+                Math.max(scaleUp(12), layout.x + layout.width / 2 - FAVORITE_POPOVER_WIDTH / 2),
+                screenWidth - FAVORITE_POPOVER_WIDTH - scaleUp(12),
+            )
+            const top = Math.max(
+                scaleUpVertical(8),
+                layout.y +
+                    layout.height / 2 -
+                    MARKET_ROW_HEIGHT / 2 -
+                    FAVORITE_POPOVER_HEIGHT -
+                    FAVORITE_POPOVER_GAP,
+            )
+
+            setOpenFavoritePopover({
+                key: getItemKey(item),
+                item,
+                isFavorite,
+                top,
+                left,
+            })
+        },
+        [getItemKey],
+    )
+
+    const handleFavoritePopoverPress = useCallback(
+        (event: GestureResponderEvent) => {
+            event.stopPropagation()
+
+            const popover = openFavoritePopover
+            if (!popover?.item.symbol) return
+
+            closeFavoritePopover()
+
+            requireLogin(
+                async () => {
+                    const nextFavorite = !popover.isFavorite
+                    dispatch(
+                        updateMarketFavoriteStatus({
+                            symbol: popover.item.symbol,
+                            product: getFavoriteProduct(popover.item),
+                            isFavorite: nextFavorite,
+                        }),
+                    )
+                    dispatch(bumpFavoriteSilentRefreshVersion())
+
+                    if (popover.isFavorite) {
+                        if (!isFavoritesList) {
+                            dispatch(bumpFavoritesVersion())
+                        }
+
+                        dispatch(removeFavoriteSymbol(popover.item.symbol))
+
+                        if (isFavoritesList) {
+                            setHiddenFavoriteKeys((prev) => ({
+                                ...prev,
+                                [popover.key]: true,
+                            }))
+                        }
+
+                        await favoriteDelete({
+                            symbol: popover.item.symbol,
+                            type: getFavoriteType(popover.item),
+                            silent: true,
+                        })
+                        toast?.show?.({
+                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                            duration: 2000,
+                            position: 'center',
+                            offset: -20,
+                            type: 'success',
+                        })
+                    } else {
+                        dispatch(bumpFavoritesVersion())
+                        dispatch(addFavoriteSymbols([popover.item.symbol]))
+
+                        await favoriteAdd({
+                            symbol: popover.item.symbol,
+                            type: getFavoriteType(popover.item),
+                            silent: true,
+                        })
+                        toast?.show?.({
+                            message: t('stonks_add_to_favorites'),
+                            duration: 2000,
+                            position: 'center',
+                            offset: -20,
+                            type: 'success',
+                        })
+                    }
+                },
+                { stack: 'Market' },
+            )
+        },
+        [closeFavoritePopover, dispatch, isFavoritesList, openFavoritePopover, requireLogin, toast],
+    )
     // const displayItems = useMemo(() => {
     //     if (typeof limit === 'number') return items.slice(0, limit)
     //     return items
     // }, [items, limit])
+
+    const displayItems = isFavoritesList
+        ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)])
+        : items
 
     const renderItem: ListRenderItem<MarketRowItem> = ({ item }) => {
         return (
@@ -445,11 +703,14 @@ export default function MarketList({
                 item={item}
                 activeCategoryKey={activeCategoryKey}
                 shouldDisableItemPress={shouldDisableItemPress}
+                onOpenPopover={(rowItem, isFavorite, layout) =>
+                    openFavoritePopoverAtItem(rowItem, isFavorite, layout)
+                }
             />
         )
     }
 
-    const shouldShowInitialLoading = !hasRequested && !error && items.length === 0
+    const shouldShowInitialLoading = !hasRequested && !error && displayItems.length === 0
     const header = (
         <MarketListHeader
             showHeader={showHeader}
@@ -459,7 +720,7 @@ export default function MarketList({
         />
     )
 
-    if ((loading && items.length === 0) || shouldShowInitialLoading) {
+    if ((loading && displayItems.length === 0) || shouldShowInitialLoading) {
         return (
             <View className="flex-1">
                 {header}
@@ -468,7 +729,7 @@ export default function MarketList({
         )
     }
 
-    if (error && items.length === 0) {
+    if (error && displayItems.length === 0) {
         return (
             <View className="flex-1">
                 {header}
@@ -493,7 +754,7 @@ export default function MarketList({
         )
     }
 
-    if (!items.length) {
+    if (!displayItems.length) {
         return (
             <View className="flex-col items-center justify-center flex-1 py-6">
                 <NoDataIcon size={96} fill={''} />
@@ -532,9 +793,10 @@ export default function MarketList({
 
             {scrollEnabled ? (
                 <FlatList
-                    data={items}
+                    data={displayItems}
                     keyExtractor={(item) => item.symbol + item.product}
                     renderItem={renderItem}
+                    onScrollBeginDrag={closeFavoritePopover}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={contentContainerStyle}
                     removeClippedSubviews={false}
@@ -546,16 +808,56 @@ export default function MarketList({
                 />
             ) : (
                 <View style={contentContainerStyle}>
-                    {items.map((item) => (
+                    {displayItems.map((item) => (
                         <MarketRow
                             key={item.symbol + item.product}
                             item={item}
                             activeCategoryKey={activeCategoryKey}
                             shouldDisableItemPress={shouldDisableItemPress}
+                            onOpenPopover={(rowItem, isFavorite, layout) =>
+                                openFavoritePopoverAtItem(rowItem, isFavorite, layout)
+                            }
                         />
                     ))}
                 </View>
             )}
+            <Modal
+                visible={!!openFavoritePopover}
+                transparent
+                animationType="fade"
+                statusBarTranslucent
+                onRequestClose={closeFavoritePopover}
+            >
+                <Pressable style={styles.favoriteModalBackdrop} onPress={closeFavoritePopover}>
+                    {openFavoritePopover ? (
+                        <Pressable
+                            style={[
+                                styles.favoritePopover,
+                                {
+                                    top: openFavoritePopover.top,
+                                    left: openFavoritePopover.left,
+                                },
+                            ]}
+                            onPress={handleFavoritePopoverPress}
+                        >
+                            <View style={styles.favoritePopoverArrow} />
+                            <FavoriteIcon
+                                isCheck={openFavoritePopover.isFavorite}
+                                fillColor={
+                                    openFavoritePopover.isFavorite
+                                        ? FAVORITE_ICON_ACTIVE_COLOR
+                                        : FAVORITE_POPOVER_BACKGROUND
+                                }
+                                borderColor={
+                                    openFavoritePopover.isFavorite
+                                        ? FAVORITE_ICON_ACTIVE_COLOR
+                                        : '#FFFFFF'
+                                }
+                            />
+                        </Pressable>
+                    ) : null}
+                </Pressable>
+            </Modal>
         </View>
     )
 }

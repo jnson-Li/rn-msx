@@ -171,6 +171,33 @@ const marketDataSlice = createSlice({
         clearSceneMarketData: (state, action: PayloadAction<{ scene: MarketScene }>) => {
             state[action.payload.scene] = createEmptySceneData(action.payload.scene)
         },
+
+        updateMarketFavoriteStatus: (
+            state,
+            action: PayloadAction<{
+                symbol: string
+                product?: number
+                isFavorite: boolean
+            }>,
+        ) => {
+            const { symbol, product, isFavorite } = action.payload
+
+            Object.values(state).forEach((sceneData) => {
+                Object.values(sceneData.cacheByKey).forEach((cache) => {
+                    cache.list = cache.list.map((item) =>
+                        item.symbol === symbol &&
+                        (typeof product === 'undefined' ||
+                            Number(item.product ?? item.favoriteType ?? item.type) === product)
+                            ? {
+                                  ...item,
+                                  is_favorite: isFavorite ? 1 : 0,
+                                  isFavorite: isFavorite ? 1 : 0,
+                              }
+                            : item,
+                    )
+                })
+            })
+        },
     },
 })
 
@@ -181,6 +208,7 @@ export const {
     fetchMarketListSuccess,
     fetchMarketListFailure,
     clearSceneMarketData,
+    updateMarketFavoriteStatus,
 } = marketDataSlice.actions
 
 export default marketDataSlice.reducer

@@ -61,6 +61,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
+    const fillColor = theme === 'light' ? '#000' : '#fff'
 
     const {
         control,
@@ -777,10 +778,10 @@ export default function withdrawalScreen({ route, navigation }) {
                             proportStyles.pv12,
                         ]}
                     >
-                        <Tips size={proportStyles.w14.width} />
+                        <Tips size={proportStyles.w14.width} fill={fillColor} />
                         <AppText
                             fontFamily="medium"
-                            className="text-[--color-text] font-[400]"
+                            className="text-[--color-text] flex-1 font-[400]"
                             style={[proportStyles.fs12, proportStyles.lh20]}
                         >
                             {t('account_asset_withdraw_network_warning')}
