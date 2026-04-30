@@ -557,7 +557,9 @@ export default function withdrawalScreen({ route, navigation }) {
                         <Pressable
                             onPress={() => {
                                 Keyboard.dismiss()
-                                selectNetworkCardRef.current?.open()
+                                setTimeout(() => {
+                                    selectNetworkCardRef.current?.open()
+                                }, 150)
                             }}
                         >
                             <View pointerEvents="none">
@@ -763,7 +765,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </TouchableWithoutFeedback>
-            <BottomCard ref={selectNetworkCardRef}>
+            <BottomCard ref={selectNetworkCardRef} snapPoints={['80%']}>
                 <View style={[proportStyles.gap24]}>
                     <View className="flex-col" style={[proportStyles.gap24]}>
                         <AppText
