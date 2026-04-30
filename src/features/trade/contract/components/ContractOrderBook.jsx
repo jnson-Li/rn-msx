@@ -1,20 +1,36 @@
-import React, { memo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import React, { memo, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import AppText from '@/components/AppText'
+import DownArrow from '@/assets/icon/DownArrow'
 import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/useContractOrderBookDisplay'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
+import Icon from '@/components/Icon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const ROW_HEIGHT = scaleUp(18)
+const BOTTOM_BAR_HEIGHT = scaleUp(48)
 
 function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
-    const { visibleAsks, visibleBids } = useContractOrderBookDisplay({ asks, bids, height })
+    const [headerHeight, setHeaderHeight] = useState(0)
+    const [midHeight, setMidHeight] = useState(0)
+
+    const bookHeight = height ? height - BOTTOM_BAR_HEIGHT : undefined
+    const { visibleAsks, visibleBids } = useContractOrderBookDisplay({
+        asks,
+        bids,
+        height: bookHeight,
+        headerHeight,
+        midHeight,
+    })
 
     return (
         <View style={[styles.container, height ? { height } : null]}>
-            <View style={styles.header}>
+            <View
+                style={styles.header}
+                onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+            >
                 <View className="flex-col">
                     <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
                         价格
@@ -46,7 +62,10 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
                 />
             ))}
 
-            <View style={styles.midPriceWrap}>
+            <View
+                style={styles.midPriceWrap}
+                onLayout={(e) => setMidHeight(e.nativeEvent.layout.height)}
+            >
                 <AppText
                     className="text-[--color-text]"
                     style={styles.midPrice}
@@ -73,6 +92,25 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
                     depth={depth}
                 />
             ))}
+            {/* 底部操作 视图切换 */}
+            <View style={[styles.bottomArea]}>
+                <View className="flex-row  justify-between" style={[styles.bottomBar]}>
+                    <Pressable
+                        className="bg-[--color-border-header]"
+                        style={[styles.depthSelect, styles.blockBr]}
+                    >
+                        <AppText className="text-[--color-text]" style={styles.depthSelectText}>
+                            1
+                        </AppText>
+                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                    </Pressable>
+
+                    <Pressable
+                        className="bg-[--color-border-header]"
+                        style={[styles.displaySwitch, styles.blockBr]}
+                    ></Pressable>
+                </View>
+            </View>
         </View>
     )
 }
@@ -168,6 +206,37 @@ const styles = StyleSheet.create({
     },
     midPriceSub: {
         fontSize: scaleUpFont(12),
+    },
+    bottomArea: {
+        height: BOTTOM_BAR_HEIGHT,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    bottomBar: {
+        minHeight: scaleUp(BOTTOM_BAR_HEIGHT / 2),
+        gap: scaleUp(12),
+    },
+    blockBr: {
+        borderRadius: scaleUp(4),
+    },
+    depthSelect: {
+        flex: 1,
+        paddingHorizontal: scaleUp(8),
+        paddingVertical: scaleUp(2),
+        minHeight: scaleUp(24),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    depthSelectText: {
+        fontSize: scaleUpFont(12),
+        fontWeight: '400',
+    },
+    displaySwitch: {
+        width: scaleUp(24),
+        padding: scaleUp(4),
+        justifyContent: 'center',
     },
 })
 
