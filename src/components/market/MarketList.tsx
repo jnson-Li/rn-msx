@@ -2,11 +2,16 @@ import React, { memo, useCallback, useRef, useState } from 'react'
 import {
     Dimensions,
     FlatList,
+    findNodeHandle,
     GestureResponderEvent,
+    LayoutChangeEvent,
     ListRenderItem,
     Modal,
+    NativeScrollEvent,
+    NativeSyntheticEvent,
     Pressable,
     StyleSheet,
+    UIManager,
     View,
 } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
@@ -99,11 +104,31 @@ type OpenFavoritePopover = {
     left: number
 } | null
 
-type RowLayoutInWindow = {
-    x: number
-    y: number
-    width: number
-    height: number
+const measureInWindow = (
+    node: unknown,
+    callback: (x: number, y: number, width: number, height: number) => void,
+) => {
+    const measurableNode = node as
+        | {
+              measureInWindow?: (
+                  callback: (x: number, y: number, width: number, height: number) => void,
+              ) => void
+          }
+        | null
+        | undefined
+
+    if (measurableNode?.measureInWindow) {
+        measurableNode.measureInWindow(callback)
+        return true
+    }
+
+    const nativeHandle = findNodeHandle(
+        node as React.ComponentClass | React.Component | number | null,
+    )
+    if (!nativeHandle) return false
+
+    UIManager.measureInWindow(nativeHandle, callback)
+    return true
 }
 
 const styles = StyleSheet.create({
@@ -283,16 +308,17 @@ function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' |
 
 const MarketRow = memo(function MarketRow({
     item,
+    index,
     activeCategoryKey,
     shouldDisableItemPress,
     onOpenPopover,
 }: {
     item: MarketRowItem
+    index: number
     activeCategoryKey?: string
     shouldDisableItemPress?: () => boolean
-    onOpenPopover: (item: MarketRowItem, isFavorite: boolean, layout: RowLayoutInWindow) => void
+    onOpenPopover: (item: MarketRowItem, isFavorite: boolean, index: number) => void
 }) {
-    const rowRef = useRef<View>(null)
     const isFavorite = getItemFavoriteValue(item)
     const price = Number(item.price ?? item.lastPrice ?? 0)
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
@@ -313,36 +339,14 @@ const MarketRow = memo(function MarketRow({
 
     const priceText = `$${price}`
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
-    const handleLongPress = useCallback(
-        (event: GestureResponderEvent) => {
-            if (shouldDisableItemPress?.()) return
+    const handleLongPress = useCallback(() => {
+        if (shouldDisableItemPress?.()) return
 
-            const fallbackLayout = {
-                x: 0,
-                y: event.nativeEvent.pageY - event.nativeEvent.locationY,
-                width: Dimensions.get('window').width,
-                height: MARKET_ROW_HEIGHT,
-            }
-
-            if (!rowRef.current) {
-                onOpenPopover(item, isFavorite, fallbackLayout)
-                return
-            }
-
-            rowRef.current.measureInWindow((x, y, width, height) => {
-                if (!width || !height) {
-                    onOpenPopover(item, isFavorite, fallbackLayout)
-                    return
-                }
-
-                onOpenPopover(item, isFavorite, { x, y, width, height })
-            })
-        },
-        [isFavorite, item, onOpenPopover, shouldDisableItemPress],
-    )
+        onOpenPopover(item, isFavorite, index)
+    }, [index, isFavorite, item, onOpenPopover, shouldDisableItemPress])
 
     return (
-        <View ref={rowRef} collapsable={false}>
+        <View>
             <Pressable
                 style={styles.row}
                 delayLongPress={260}
@@ -579,9 +583,15 @@ export default function MarketList({
     const dispatch = useDispatch<AppDispatch>()
     const { requireLogin } = useRequireLogin()
     const toast = useToast() as ToastInstance | null
+    const rootRef = useRef<View>(null)
+    const listLayerRef = useRef<View>(null)
+    const listLayerHandleRef = useRef<number | null>(null)
+    const flatListRef = useRef<FlatList<MarketRowItem>>(null)
+    const listTopRef = useRef(0)
+    const scrollYRef = useRef(0)
+    const headerHeightRef = useRef(0)
     const [openFavoritePopover, setOpenFavoritePopover] = useState<OpenFavoritePopover>(null)
     const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
-
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
     }, [])
@@ -592,31 +602,84 @@ export default function MarketList({
     }, [])
 
     const openFavoritePopoverAtItem = useCallback(
-        (item: MarketRowItem, isFavorite: boolean, layout: RowLayoutInWindow) => {
+        (item: MarketRowItem, isFavorite: boolean, index: number) => {
             const screenWidth = Dimensions.get('window').width
-            const left = Math.min(
-                Math.max(scaleUp(12), layout.x + layout.width / 2 - FAVORITE_POPOVER_WIDTH / 2),
-                screenWidth - FAVORITE_POPOVER_WIDTH - scaleUp(12),
-            )
-            const top = Math.max(
-                scaleUpVertical(8),
-                layout.y +
-                    layout.height / 2 -
-                    MARKET_ROW_HEIGHT / 2 -
-                    FAVORITE_POPOVER_HEIGHT -
-                    FAVORITE_POPOVER_GAP,
-            )
+            const left = screenWidth / 2 - FAVORITE_POPOVER_WIDTH / 2
 
-            setOpenFavoritePopover({
-                key: getItemKey(item),
-                item,
-                isFavorite,
-                top,
-                left,
-            })
+            const openWithListTop = (listTop: number) => {
+                listTopRef.current = listTop
+                const rowTop = listTop + index * MARKET_ROW_HEIGHT - scrollYRef.current
+                const top = Math.max(
+                    scaleUpVertical(8),
+                    rowTop - FAVORITE_POPOVER_HEIGHT - FAVORITE_POPOVER_GAP,
+                )
+
+                console.log('[favoritePopover computed position]', {
+                    symbol: item.symbol,
+                    product: item.product,
+                    index,
+                    listTop,
+                    headerHeight: headerHeightRef.current,
+                    scrollY: scrollYRef.current,
+                    rowTop,
+                    top,
+                    left,
+                })
+
+                setOpenFavoritePopover({
+                    key: getItemKey(item),
+                    item,
+                    isFavorite,
+                    top,
+                    left,
+                })
+            }
+
+            const node = listLayerRef.current ?? listLayerHandleRef.current
+            if (
+                !measureInWindow(node, (_x, y) => {
+                    openWithListTop(y)
+                })
+            ) {
+                console.log('[favoritePopover measure fallback]', {
+                    symbol: item.symbol,
+                    product: item.product,
+                    index,
+                    listTop: listTopRef.current,
+                })
+                openWithListTop(listTopRef.current)
+            }
         },
         [getItemKey],
     )
+
+    const handleListScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        scrollYRef.current = event.nativeEvent.contentOffset.y
+    }, [])
+
+    const setListLayerRef = useCallback((node: View | null) => {
+        listLayerRef.current = node
+        listLayerHandleRef.current = node ? findNodeHandle(node) : null
+    }, [])
+
+    const updateListTop = useCallback((event: LayoutChangeEvent) => {
+        const target = (event.nativeEvent as { target?: number }).target ?? null
+        listLayerHandleRef.current = target
+        console.log('[updateListTop called]', {
+            ref: listLayerRef.current,
+            target,
+        })
+
+        requestAnimationFrame(() => {
+            const node = listLayerRef.current ?? listLayerHandleRef.current
+            const measured = measureInWindow(node, (_x, y) => {
+                listTopRef.current = y
+                console.log('[updateListTop measured]', y)
+            })
+
+            console.log('[updateListTop measured result]', measured)
+        })
+    }, [])
 
     const handleFavoritePopoverPress = useCallback(
         (event: GestureResponderEvent) => {
@@ -697,27 +760,32 @@ export default function MarketList({
         ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)])
         : items
 
-    const renderItem: ListRenderItem<MarketRowItem> = ({ item }) => {
+    const renderItem: ListRenderItem<MarketRowItem> = ({ item, index }) => {
         return (
             <MarketRow
                 item={item}
+                index={index}
                 activeCategoryKey={activeCategoryKey}
                 shouldDisableItemPress={shouldDisableItemPress}
-                onOpenPopover={(rowItem, isFavorite, layout) =>
-                    openFavoritePopoverAtItem(rowItem, isFavorite, layout)
-                }
+                onOpenPopover={openFavoritePopoverAtItem}
             />
         )
     }
 
     const shouldShowInitialLoading = !hasRequested && !error && displayItems.length === 0
     const header = (
-        <MarketListHeader
-            showHeader={showHeader}
-            sortState={sortState}
-            onPressSortPrice={onPressSortPrice}
-            onPressSortChange={onPressSortChange}
-        />
+        <View
+            onLayout={(event) => {
+                headerHeightRef.current = event.nativeEvent.layout.height
+            }}
+        >
+            <MarketListHeader
+                showHeader={showHeader}
+                sortState={sortState}
+                onPressSortPrice={onPressSortPrice}
+                onPressSortChange={onPressSortChange}
+            />
+        </View>
     )
 
     if ((loading && displayItems.length === 0) || shouldShowInitialLoading) {
@@ -788,35 +856,48 @@ export default function MarketList({
     }
 
     return (
-        <View className="flex-1">
+        <View ref={rootRef} collapsable={false} className="flex-1">
             {header}
-
             {scrollEnabled ? (
-                <FlatList
-                    data={displayItems}
-                    keyExtractor={(item) => item.symbol + item.product}
-                    renderItem={renderItem}
-                    onScrollBeginDrag={closeFavoritePopover}
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={contentContainerStyle}
-                    removeClippedSubviews={false}
-                    initialNumToRender={12}
-                    maxToRenderPerBatch={10}
-                    windowSize={10}
-                    updateCellsBatchingPeriod={50}
-                    // scrollEnabled={scrollEnabled}
-                />
+                <View
+                    ref={setListLayerRef}
+                    collapsable={false}
+                    className="flex-1"
+                    onLayout={updateListTop}
+                >
+                    <FlatList
+                        ref={flatListRef}
+                        data={displayItems}
+                        keyExtractor={(item) => item.symbol + item.product}
+                        renderItem={renderItem}
+                        onScrollBeginDrag={closeFavoritePopover}
+                        onScroll={handleListScroll}
+                        scrollEventThrottle={16}
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={contentContainerStyle}
+                        removeClippedSubviews={false}
+                        initialNumToRender={12}
+                        maxToRenderPerBatch={10}
+                        windowSize={10}
+                        updateCellsBatchingPeriod={50}
+                        // scrollEnabled={scrollEnabled}
+                    />
+                </View>
             ) : (
-                <View style={contentContainerStyle}>
-                    {displayItems.map((item) => (
+                <View
+                    ref={setListLayerRef}
+                    collapsable={false}
+                    onLayout={updateListTop}
+                    style={contentContainerStyle}
+                >
+                    {displayItems.map((item, index) => (
                         <MarketRow
                             key={item.symbol + item.product}
                             item={item}
+                            index={index}
                             activeCategoryKey={activeCategoryKey}
                             shouldDisableItemPress={shouldDisableItemPress}
-                            onOpenPopover={(rowItem, isFavorite, layout) =>
-                                openFavoritePopoverAtItem(rowItem, isFavorite, layout)
-                            }
+                            onOpenPopover={openFavoritePopoverAtItem}
                         />
                     ))}
                 </View>
