@@ -186,7 +186,7 @@ export default function ContractOrderPanel({
                     ) : (
                         <View
                             style={styles.placeholderCard}
-                            className="bg-[--color-background-primary50]"
+                            className="bg-[--background-color-bg-rh]"
                         >
                             <AppText
                                 className="text-[--color-text-subtle]"
@@ -245,6 +245,7 @@ export default function ContractOrderPanel({
                         <TradeInfoRow
                             label={t('stonks_margin')}
                             value={calculations.marginDisplayText}
+                            style={{ marginBottom: 0 }}
                         />
                     </View>
 
@@ -268,6 +269,7 @@ export default function ContractOrderPanel({
                         <TradeInfoRow
                             label={t('stonks_margin')}
                             value={calculations.marginDisplayText}
+                            style={{ marginBottom: 0 }}
                         />
                     </View>
                 </View>
@@ -295,20 +297,24 @@ export default function ContractOrderPanel({
 const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
-        paddingTop: scaleUp(8),
+        // backgroundColor: 'red',
+        paddingTop: scaleUp(12),
     },
     columns: {
         flexDirection: 'row',
         gap: scaleUp(14),
     },
     tradeColumn: {
-        flex: 1.65,
+        // flex: 1.65,
+        width: '60%',
     },
     orderBookColumn: {
-        flex: 1,
+        // flex: 1,
+        width: '40%',
+        flexShrink: 1,
     },
     placeholderCard: {
-        minHeight: scaleUp(44),
+        minHeight: scaleUp(40),
         borderRadius: scaleUp(8),
         justifyContent: 'center',
         paddingHorizontal: scaleUp(14),

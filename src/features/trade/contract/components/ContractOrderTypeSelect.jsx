@@ -32,7 +32,7 @@ export default function ContractOrderTypeSelect({ value, options, title, onChang
             <Pressable
                 onPress={() => sheetRef.current?.open()}
                 style={styles.fieldCard}
-                className="bg-[--color-background-primary50]"
+                className="bg-[--background-color-bg-rh]"
             >
                 <AppText
                     className="text-[--color-text]"
@@ -96,11 +96,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        minHeight: scaleUpVertical(44),
+        minHeight: scaleUpVertical(40),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(14),
         paddingVertical: scaleUpVertical(10),
-        marginTop: scaleUpVertical(12),
     },
     fieldCardMainText: {
         fontSize: scaleUpFont(14),

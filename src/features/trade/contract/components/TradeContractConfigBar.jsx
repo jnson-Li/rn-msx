@@ -46,18 +46,18 @@ export default function TradeContractConfigBar({
         <>
             <HStack className="items-center justify-between w-full" style={proportStyles.gap12}>
                 <View
-                    className="flex-row items-center"
-                    style={[proportStyles.gap8, { width: '60%' }]}
+                    className="flex-row items-center justify-between"
+                    style={[proportStyles.gap12, proportStyles.h40, { width: '60%' }]}
                 >
                     <Pressable
                         onPress={() => requireLogin(() => switchMarginRef?.current?.open())}
                         style={[
-                            { width: '50%' },
                             proportStyles.h38,
                             proportStyles.br8,
-                            proportStyles.ph16,
+                            proportStyles.ph12,
+                            { width: '60%' },
                         ]}
-                        className="flex-row items-center justify-between bg-[--color-background-primary100]"
+                        className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
                             fontFamily="medium"
@@ -79,13 +79,12 @@ export default function TradeContractConfigBar({
                     <Pressable
                         onPress={() => requireLogin(() => leverageRef?.current?.open())}
                         style={[
-                            { width: '40%' },
                             proportStyles.h38,
                             proportStyles.br8,
-                            proportStyles.ph16,
-                            { includeFontPadding: false },
+                            proportStyles.ph12,
+                            { width: '40%', flexShrink: 1 },
                         ]}
-                        className="flex-row items-center justify-between bg-[--color-background-primary100]"
+                        className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
                             fontFamily="medium"
@@ -107,6 +106,7 @@ export default function TradeContractConfigBar({
                 <Pressable
                     onPress={() => requireLogin(() => moneyRateRef?.current?.open(moneyRate ?? {}))}
                     className="flex-col items-end flex-1 flex-nowrap"
+                    style={{ width: '40%' }}
                 >
                     <DottedUnderlineText dotColor={jsTheme[theme].colorTextSubtle}>
                         <AppText

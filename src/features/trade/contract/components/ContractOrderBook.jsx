@@ -42,10 +42,7 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
         () => askRows.slice(Math.max(0, askRows.length - visibleRowCount)),
         [askRows, visibleRowCount],
     )
-    const visibleBids = useMemo(
-        () => bidRows.slice(0, visibleRowCount),
-        [bidRows, visibleRowCount],
-    )
+    const visibleBids = useMemo(() => bidRows.slice(0, visibleRowCount), [bidRows, visibleRowCount])
 
     return (
         <View style={[styles.container, height ? { height } : null]}>
@@ -144,7 +141,6 @@ const MemoOrderBookRow = memo(
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingTop: scaleUp(12),
         overflow: 'hidden',
     },
     header: {
