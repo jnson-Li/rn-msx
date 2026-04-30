@@ -1,8 +1,9 @@
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native'
-import { useState, useEffect, useRef, memo, useMemo } from 'react'
+import { useState, useEffect, memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HStack, VStack } from '@/components/ui'
-import SkeletonLoading from 'expo-skeleton-loading'
+
+import { Skeleton } from '@/components/ui/skeleton'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import { useNavigation, StackActions } from '@react-navigation/native'
@@ -11,14 +12,19 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { useSelector } from 'react-redux'
 import { fmtLocaleBigNumber, fmtNum, pickFirstItem, toNumber } from './financeFormatters'
 
 const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
 
+const SKELETON_COLOR = 'bg-[--color-background-primary100]'
+
 const isZhLang = (lang) => lang === 'zh' || lang === 'zh_TW'
+
+const SkBlock = ({ width, height = pv(16) }) => (
+    <Skeleton variant="rounded" startColor={SKELETON_COLOR} style={{ width, height }} />
+)
 
 const cleanIntroText = (raw) =>
     String(raw || '')
@@ -35,28 +41,11 @@ const OverviewTab = memo(
         const { t, i18n } = useTranslation()
         const navigation = useNavigation()
         const [introExpanded, setIntroExpanded] = useState(false)
-        const [introNeedsTruncation, setIntroNeedsTruncation] = useState(false)
-        const introMeasuredRef = useRef(false)
         const detail = currentUS || {}
-        const { theme } = useSelector((state) => state.user)
-
-        const skeletonBackground = theme === 'light' ? '#FFFFFF' : '#000000'
-        const skeletonHighlight = theme === 'light' ? '#EAEAEA' : '#191919'
 
         useEffect(() => {
-            introMeasuredRef.current = false
-            setIntroNeedsTruncation(false)
             setIntroExpanded(false)
         }, [symbol])
-
-        const onIntroTextLayout = (e) => {
-            if (introMeasuredRef.current) return
-            introMeasuredRef.current = true
-            const { lines } = e.nativeEvent
-            if (lines && lines.length > 4) {
-                setIntroNeedsTruncation(true)
-            }
-        }
 
         const overview = extInfo?.overview || {}
         const balanceItem = pickFirstItem(extInfo?.balance_sheets) || {}
@@ -90,14 +79,7 @@ const OverviewTab = memo(
             return price / bvps
         }, [detail?.price, balanceItem.book_value_per_share])
 
-        const renderSkeleton = (width = ps(80)) => (
-            <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
-                <View
-                    className="bg-[--color-background-primary100]"
-                    style={{ width, height: pv(16), borderRadius: ps(4) }}
-                />
-            </SkeletonLoading>
-        )
+        const renderSkeleton = (width = ps(80)) => <SkBlock width={width} />
 
         // 关键指标 一行两个：左项左对齐，右项右对齐
         const renderKeyIndicatorRow = (
@@ -215,44 +197,24 @@ const OverviewTab = memo(
                         >
                             {t('stonks_detail_intro')}
                         </AppText>
-                        {!isDetailLoaded && !isOverviewLoaded ? (
+                        {!isOverviewLoaded ? (
                             <VStack style={{ gap: pv(8) }}>
                                 {renderSkeleton(ps(280))}
                                 {renderSkeleton(ps(260))}
                                 {renderSkeleton(ps(200))}
                             </VStack>
                         ) : (
-                            <View>
+                            <Pressable onPress={() => setIntroExpanded((v) => !v)}>
                                 <AppText
                                     className="text-[--color-text]"
                                     style={styles.introText}
-                                    numberOfLines={
-                                        introExpanded || !introNeedsTruncation ? undefined : 4
-                                    }
-                                    onTextLayout={onIntroTextLayout}
+                                    numberOfLines={introExpanded ? undefined : 4}
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
                                     {displayIntro}
                                 </AppText>
-                                {introNeedsTruncation && (
-                                    <Pressable
-                                        onPress={() => setIntroExpanded((v) => !v)}
-                                        hitSlop={8}
-                                        style={styles.expandBtn}
-                                    >
-                                        <AppText
-                                            className="text-[--color-text-green-deep]"
-                                            style={styles.expandText}
-                                            fontFamily="medium"
-                                        >
-                                            {introExpanded
-                                                ? t('stonks_detail_show_less')
-                                                : t('stonks_detail_show_more')}
-                                        </AppText>
-                                    </Pressable>
-                                )}
-                            </View>
+                            </Pressable>
                         )}
                     </VStack>
 
@@ -372,14 +334,6 @@ const styles = StyleSheet.create({
     introText: {
         fontSize: pf(14),
         lineHeight: pf(22),
-    },
-    expandBtn: {
-        marginTop: pv(8),
-        alignSelf: 'flex-start',
-    },
-    expandText: {
-        fontSize: pf(13),
-        lineHeight: pf(18),
     },
     moduleDivider: {
         height: StyleSheet.hairlineWidth,
