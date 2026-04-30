@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import { View, Pressable, ScrollView, Text } from 'react-native'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
@@ -9,6 +9,13 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import {
+    addFavoriteSymbols,
+    bumpFavoritesVersion,
+    bumpFavoriteSilentRefreshVersion,
+    removeFavoriteSymbol,
+} from '@/store/slices/favorite-slice'
+import { updateMarketFavoriteStatus } from '@/store/slices/market-data-slice'
 import dayjs from 'dayjs'
 import SearchResultEmpty from '@/assets/icon/search/SearchResultEmpty'
 import {
@@ -366,6 +373,7 @@ const SearchResultList = ({
     onRequireLogin,
 }) => {
     const [activeTab, setActiveTab] = useState('all')
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
@@ -403,6 +411,20 @@ const SearchResultList = ({
             const newState = wasCollected ? 2 : 1
 
             updateCollectState(category, item.symbol, newState)
+            dispatch(
+                updateMarketFavoriteStatus({
+                    symbol,
+                    product: type,
+                    isFavorite: !wasCollected,
+                }),
+            )
+            dispatch(bumpFavoriteSilentRefreshVersion())
+            dispatch(bumpFavoritesVersion())
+            if (wasCollected) {
+                dispatch(removeFavoriteSymbol(symbol))
+            } else {
+                dispatch(addFavoriteSymbols([symbol]))
+            }
 
             try {
                 if (wasCollected) {
@@ -414,12 +436,26 @@ const SearchResultList = ({
                 }
             } catch (e) {
                 updateCollectState(category, item.symbol, wasCollected ? 1 : 2)
+                dispatch(
+                    updateMarketFavoriteStatus({
+                        symbol,
+                        product: type,
+                        isFavorite: wasCollected,
+                    }),
+                )
+                dispatch(bumpFavoriteSilentRefreshVersion())
+                dispatch(bumpFavoritesVersion())
+                if (wasCollected) {
+                    dispatch(addFavoriteSymbols([symbol]))
+                } else {
+                    dispatch(removeFavoriteSymbol(symbol))
+                }
                 console.warn('[search] toggle favorite failed:', e)
             } finally {
                 favoritePendingSet.delete(lockKey)
             }
         },
-        [updateCollectState, onToast, t],
+        [dispatch, updateCollectState, onToast, t],
     )
 
     const handleToggleFavorite = useCallback(
