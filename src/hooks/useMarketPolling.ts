@@ -72,7 +72,7 @@ export default function useMarketPolling({
                     sortOrder: sort.order ?? undefined,
                 })
                 const list = res.data.list ?? []
-                console.log('[ Market List Response ] >', list[0])
+                // console.log('[ Market List Response ] >', list[0])
                 dispatch(
                     fetchMarketListSuccess({
                         scene,
