@@ -201,7 +201,7 @@ const OverviewTab = memo(
                             <VStack style={{ gap: pv(8) }}>
                                 {renderSkeleton(ps(280))}
                                 {renderSkeleton(ps(260))}
-                                {renderSkeleton(ps(200))}
+                                {/* {renderSkeleton(ps(200))} */}
                             </VStack>
                         ) : (
                             <Pressable onPress={() => setIntroExpanded((v) => !v)}>
@@ -235,7 +235,7 @@ const OverviewTab = memo(
                                 peRatio,
                                 fmtNum(2),
                                 t('stonks_detail_pb_ratio'),
-                                pbRatio,
+                                '--',
                                 fmtNum(2),
                                 isOverviewLoaded && isDetailLoaded,
                             )}
@@ -248,7 +248,7 @@ const OverviewTab = memo(
                                 fmtBigNumber,
                                 isOverviewLoaded,
                             )}
-                            {renderKeyIndicatorRow(
+                            {/* {renderKeyIndicatorRow(
                                 t('stonks_detail_52w_high'),
                                 null,
                                 () => null,
@@ -256,7 +256,7 @@ const OverviewTab = memo(
                                 null,
                                 () => null,
                                 isOverviewLoaded,
-                            )}
+                            )} */}
                         </VStack>
                     </VStack>
 
