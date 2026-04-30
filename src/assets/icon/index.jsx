@@ -42,6 +42,8 @@ import NoDataIcon from './NoDataIcon'
 import ComingSoonIcon from './ComingSoonIcon'
 import LightningIcon from './LightningIcon'
 import FailedIcon from './FailedIcon'
+import OrderBookViewBothIcon from './OrderBookViewIcons'
+import { OrderBookViewSellIcon, OrderBookViewBuyIcon } from './OrderBookViewIcons'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -94,4 +96,7 @@ export {
     ComingSoonIcon,
     LightningIcon,
     FailedIcon,
+    OrderBookViewBothIcon,
+    OrderBookViewSellIcon,
+    OrderBookViewBuyIcon,
 }

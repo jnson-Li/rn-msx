@@ -11,6 +11,12 @@ function computeVisibleRowCount(bookHeight, fixedHeight) {
     return Math.max(1, Math.floor(available / (ROW_HEIGHT * 2)))
 }
 
+function computeSingleSideRowCount(bookHeight, fixedHeight) {
+    if (!bookHeight) return 10
+    const available = Math.max(bookHeight - fixedHeight, ROW_HEIGHT)
+    return Math.max(1, Math.floor(available / ROW_HEIGHT))
+}
+
 const PLACEHOLDER = ['--', '--', 0]
 
 function enrichRows(rows, count, fromEnd) {
@@ -42,21 +48,37 @@ function enrichRows(rows, count, fromEnd) {
  * 输出:
  *   visibleAsks / visibleBids — [price, amount, depth][]
  */
-export function useContractOrderBookDisplay({ asks, bids, height, headerHeight = 0, midHeight = 0 }) {
-    const fixedHeight = headerHeight + midHeight
-    const visibleRowCount = useMemo(
+export function useContractOrderBookDisplay({
+    asks,
+    bids,
+    height,
+    headerHeight = 0,
+    midHeight = 0,
+    viewMode = 'both',
+}) {
+    const fixedHeight = headerHeight + (viewMode === 'both' ? midHeight : 0)
+    const visibleBothSideRowCount = useMemo(
         () => computeVisibleRowCount(height, fixedHeight),
         [height, fixedHeight],
     )
+    const visibleSingleSideRowCount = useMemo(
+        () => computeSingleSideRowCount(height, fixedHeight),
+        [height, fixedHeight],
+    )
+
+    const askRowCount =
+        viewMode === 'both' ? visibleBothSideRowCount : viewMode === 'sell' ? visibleSingleSideRowCount : 0
+    const bidRowCount =
+        viewMode === 'both' ? visibleBothSideRowCount : viewMode === 'buy' ? visibleSingleSideRowCount : 0
 
     const visibleAsks = useMemo(
-        () => enrichRows(asks || [], visibleRowCount, true),
-        [asks, visibleRowCount],
+        () => enrichRows(asks || [], askRowCount, true),
+        [asks, askRowCount],
     )
 
     const visibleBids = useMemo(
-        () => enrichRows(bids || [], visibleRowCount, false),
-        [bids, visibleRowCount],
+        () => enrichRows(bids || [], bidRowCount, false),
+        [bids, bidRowCount],
     )
 
     return { visibleAsks, visibleBids }
