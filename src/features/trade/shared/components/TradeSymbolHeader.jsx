@@ -148,6 +148,7 @@ export default function TradeSymbolHeader({
 const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
+        paddingTop: scaleUp(16),
     },
     leftContent: {
         gap: scaleUp(4),

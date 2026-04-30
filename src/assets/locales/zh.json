@@ -918,6 +918,7 @@
     "stonks_new_trade_history_orders": "历史委托",
     "stonks_new_trade_history": "成交历史",
     "stonks_new_rwa_no_commission_order": "暂无委托",
+    "stonks_no_positions": "暂无持仓",
     "stonks_new_rwa_trade_history": "暂无历史",
     "stonks_history_download_title": "数据下载",
     "stonks_history_download_lang_zh": "中文",

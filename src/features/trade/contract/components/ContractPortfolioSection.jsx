@@ -8,6 +8,7 @@ import { cancelStockContractOrder, createStockContractOrder } from '@/api/contra
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatTimestamp } from '@/utils/utils.js'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
@@ -137,7 +138,7 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                                     />
                                 ))
                             ) : (
-                                <EmptyText text={t('ok_component_empty_no_data')} />
+                                <EmptyText text={t('stonks_new_rwa_no_commission_order')} />
                             )}
                         </ListWrap>
                     ) : (
@@ -158,7 +159,7 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                                     />
                                 ))
                             ) : (
-                                <EmptyText text={t('ok_component_empty_no_data')} />
+                                <EmptyText text={t('stonks_no_positions')} />
                             )}
                         </ListWrap>
                     )
@@ -406,7 +407,12 @@ function GhostButton({ text, onPress }) {
 function EmptyText({ text }) {
     return (
         <View style={styles.emptyWrap}>
-            <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
+            <NoDataIcon size={108} fill={''} />
+            <AppText
+                className="text-[--color-text] text-center"
+                style={styles.emptyText}
+                fontFamily="regular"
+            >
                 {text}
             </AppText>
         </View>
@@ -499,6 +505,11 @@ const styles = StyleSheet.create({
     emptyWrap: {
         paddingVertical: scaleUp(24),
         alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyText: {
+        fontSize: scaleUpFont(13),
+        marginTop: scaleUp(20),
     },
     cancelButton: {
         borderRadius: scaleUp(4),

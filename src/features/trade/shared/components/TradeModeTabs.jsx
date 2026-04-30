@@ -5,10 +5,10 @@ import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import AppText from '@/components/AppText'
 import { TRADE_MODES } from '../constants/tradeModes'
-
+import { ps } from '@/utils/size-matters'
 export default function TradeModeTabs({ activeMode, onChange }) {
     return (
-        <View style={styles.container}>
+        <View style={styles.container} className="border-b border-[--color-border-line]">
             {TRADE_MODES.map((item) => {
                 const isActive = item.key === activeMode
 
@@ -38,16 +38,16 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 16,
-        paddingTop: 8,
-        paddingBottom: 8,
-        gap: 20,
+        paddingHorizontal: ps(16),
+        gap: ps(24),
+        // backgroundColor: 'red',
     },
     tabItem: {
-        paddingVertical: 4,
+        // paddingVertical: 4,
+        height: ps(44),
     },
     tabText: {
-        fontSize: 18,
-        lineHeight: 24,
+        fontSize: ps(18),
+        lineHeight: ps(44),
     },
 })
