@@ -554,7 +554,12 @@ export default function withdrawalScreen({ route, navigation }) {
                                 </View>
                             }
                         />
-                        <Pressable onPress={() => selectNetworkCardRef.current?.open()}>
+                        <Pressable
+                            onPress={() => {
+                                Keyboard.dismiss()
+                                selectNetworkCardRef.current?.open()
+                            }}
+                        >
                             <View pointerEvents="none">
                                 <FormField
                                     label={
