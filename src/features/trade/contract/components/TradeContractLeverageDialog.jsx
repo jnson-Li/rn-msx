@@ -9,6 +9,9 @@ import AppText from '@/components/AppText'
 import { updateStockContractUserLeverage } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
 import { proportStyles } from '@/styles/proportStyles'
+import { ps } from '@/utils/size-matters'
+import LeveragePlusIcon from '@/assets/icon/LeveragePlusIcon'
+import LeverageMinusIcon from '@/assets/icon/LeverageMinusIcon'
 
 function buildLeverageMarks(leverTypes) {
     let minLeverage = 5
@@ -109,40 +112,44 @@ function TradeContractLeverageDialog(
         <BottomCard ref={bottomSheetRef}>
             <AppText
                 fontFamily="medium"
-                className="text-[--color-text]"
-                style={[proportStyles.fs16, { fontWeight: '600' }]}
+                className="text-[--color-text] text-center font-[600]"
+                style={[proportStyles.fs18]}
             >
                 {t('stonks_adjust_leverage')}
             </AppText>
 
-            <View className="flex-row items-center justify-between" style={proportStyles.mt20}>
-                <Pressable className="flex items-center justify-center" onPress={leverageReduce}>
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[--color-text-subtle]"
-                        style={[proportStyles.fs30, { fontWeight: '400' }]}
-                    >
-                        -
-                    </AppText>
+            <View
+                className="flex-row items-center justify-between"
+                style={[
+                    proportStyles.mt22,
+                    proportStyles.br7,
+                    // proportStyles.ph12,
+                    { backgroundColor: '#F2F2F2' },
+                ]}
+            >
+                <Pressable
+                    className="items-center justify-center"
+                    style={{ width: ps(56), height: ps(52) }}
+                    onPress={leverageAdd}
+                >
+                    <LeveragePlusIcon />
                 </Pressable>
 
                 <AppText
                     fontFamily="medium"
                     useFontForAllLanguages
                     className="text-[--color-text]"
-                    style={[proportStyles.fs20, proportStyles.mb9, { fontWeight: '400' }]}
+                    style={[proportStyles.fs18]}
                 >
-                    {leverage}X
+                    {leverage}x
                 </AppText>
 
-                <Pressable className="flex items-center justify-center" onPress={leverageAdd}>
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[--color-text-subtle]"
-                        style={[proportStyles.fs30, { fontWeight: '400' }]}
-                    >
-                        +
-                    </AppText>
+                <Pressable
+                    className="items-center justify-center"
+                    style={{ width: ps(56), height: ps(52) }}
+                    onPress={leverageReduce}
+                >
+                    <LeverageMinusIcon />
                 </Pressable>
             </View>
 
@@ -155,8 +162,8 @@ function TradeContractLeverageDialog(
                 />
             ) : null}
 
-            <View style={proportStyles.mt20}>
-                <View className="flex-row justify-between items-center" style={proportStyles.pt10}>
+            <View style={[proportStyles.mt22, proportStyles.gap12]} className="flex-col ">
+                <View className="flex-row justify-between items-center">
                     <AppText
                         fontFamily="medium"
                         className="text-[--color-text-subtle]"
@@ -174,7 +181,7 @@ function TradeContractLeverageDialog(
                     </AppText>
                 </View>
 
-                <View className="flex-row justify-between items-center" style={proportStyles.pv16}>
+                <View className="flex-row justify-between items-center">
                     <AppText
                         fontFamily="medium"
                         className="text-[--color-text-subtle]"

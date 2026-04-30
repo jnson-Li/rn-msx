@@ -14,6 +14,9 @@ import TradeContractMoneyRateDialog from '@/features/trade/contract/components/T
 import TradeContractMarginModeDialog from '@/features/trade/contract/components/TradeContractMarginModeDialog'
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import { useContractFundingRate } from '@/features/trade/contract/hooks/useContractFundingRate'
+import { proportionalScale } from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
 
 export default function TradeContractConfigBar({
     isShow = true,
@@ -68,12 +71,7 @@ export default function TradeContractConfigBar({
                                 ? t('trade_charts_subtitle_riskreward_crossposition')
                                 : t('trade_charts_subtitle_riskreward_isoposition')}
                         </AppText>
-                        <Icon
-                            size={proportStyles.h16.height}
-                            color="--color-text"
-                            icon="&#xe638;"
-                            style={proportStyles.mt1}
-                        />
+                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
                     </Pressable>
 
                     <Pressable
@@ -94,12 +92,7 @@ export default function TradeContractConfigBar({
                         >
                             {displayLeverage}X
                         </AppText>
-                        <Icon
-                            size={proportStyles.h16.height}
-                            color="--color-text"
-                            icon="&#xe638;"
-                            style={proportStyles.mt1}
-                        />
+                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
                     </Pressable>
                 </View>
 

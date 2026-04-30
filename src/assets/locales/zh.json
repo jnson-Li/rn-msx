@@ -307,6 +307,8 @@
     "market_empty_add_to_favorites": "添加自选",
     "stonks_margin_mode_changed_successfully": "修改保证金模式成功",
     "stonks_adjust_margin_mode": "调整保证金模式",
+    "stonks_cross_margin_desc": "所有仓位共用保证金，盈亏互抵，可有效降低强平风险，但强平时可能损失全部仓位",
+    "stonks_isolated_margin_desc": "各仓位的保证金与盈亏单独核算，强平时仅损失当前仓位",
     "stonks_adjusting_margin_applies_current_contract": "调整保证金模式仅对当前合约生效",
     "stonks_cross_margin_mode": "全仓保证金模式：保证金资产相同的全仓仓位共享该资产的全仓保证金。在强平事件中，交易者可能会损失全部该保证金和该保证金资产下的所有全仓仓位",
     "stonks_isolated_margin_mode": "逐仓保证金模式：一定数量保证金被分配到仓位上。如果仓位保证金亏损到低于维持保证金的水平，仓位将被强平。在逐仓模式下，您可以为这个仓位添加和减少保证金",

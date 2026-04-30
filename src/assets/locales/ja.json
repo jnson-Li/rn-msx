@@ -275,6 +275,8 @@
     "stonks_period": "期間",
     "stonks_hours": "時間",
     "stonks_adjust_margin_mode": "証拠金モードを調整",
+    "stonks_cross_margin_desc": "すべてのポジションが証拠金を共有し、損益が相殺されて清算リスクを軽減しますが、清算時にすべてのポジションを失う可能性があります",
+    "stonks_isolated_margin_desc": "各ポジションの証拠金と損益は独立して計算され、清算時には現在のポジションのみが失われます",
     "stonks_un_close_position": "未決済",
     "stonks_frozen_position": "保有ポジション凍結",
     "stonks_has_close_position": "決済済み",

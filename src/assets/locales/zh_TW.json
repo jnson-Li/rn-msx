@@ -275,6 +275,8 @@
     "stonks_period": "時間週期",
     "stonks_hours": "小時",
     "stonks_adjust_margin_mode": "調整保證金模式",
+    "stonks_cross_margin_desc": "所有倉位共用保證金，盈虧互抵，可有效降低強平風險，但強平時可能損失全部倉位",
+    "stonks_isolated_margin_desc": "各倉位的保證金與盈虧單獨核算，強平時僅損失當前倉位",
     "stonks_un_close_position": "未平倉",
     "stonks_frozen_position": "倉位已凍結",
     "stonks_has_close_position": "已平倉",

@@ -281,6 +281,8 @@
     "stonks_period": "Period",
     "stonks_hours": "h",
     "stonks_adjust_margin_mode": "Adjust Margin Mode",
+    "stonks_cross_margin_desc": "All positions share the same margin pool. Profits and losses offset each other, reducing liquidation risk, but all positions may be lost upon liquidation",
+    "stonks_isolated_margin_desc": "Each position's margin and profit/loss are calculated independently. Only the current position is lost upon liquidation",
     "stonks_un_close_position": "Open",
     "stonks_frozen_position": "Frozen",
     "stonks_has_close_position": "Closed",

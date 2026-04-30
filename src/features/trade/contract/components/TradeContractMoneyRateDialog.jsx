@@ -22,19 +22,19 @@ function TradeContractMoneyRateDialog(props, ref) {
 
     return (
         <BottomCard ref={bottomSheetRef}>
-            <View className="flex-col" style={[proportStyles.gap12, proportStyles.mb12]}>
+            <View className="flex-col">
                 <AppText
                     fontFamily="medium"
-                    className="text-[--color-text] font-[600]"
-                    style={proportStyles.fs16}
+                    className="text-[--color-text] font-[600] text-center"
+                    style={proportStyles.fs18}
                 >
                     {t('stonks_funding_rate_v2')}
                 </AppText>
 
-                <View className="flex-col" style={proportStyles.gap14}>
+                <View className="flex-col" style={[proportStyles.gap14, proportStyles.mt22]}>
                     <View className="flex-row items-center justify-between">
                         <AppText
-                            fontFamily="medium"
+                            fontFamily="regular"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
@@ -53,7 +53,7 @@ function TradeContractMoneyRateDialog(props, ref) {
 
                     <View className="flex-row items-center justify-between">
                         <AppText
-                            fontFamily="medium"
+                            fontFamily="regular"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
@@ -71,7 +71,7 @@ function TradeContractMoneyRateDialog(props, ref) {
 
                     <View className="flex-row items-center justify-between">
                         <AppText
-                            fontFamily="medium"
+                            fontFamily="regular"
                             className="text-[--color-text-subtle] font-[400]"
                             style={proportStyles.fs14}
                         >
@@ -94,8 +94,8 @@ function TradeContractMoneyRateDialog(props, ref) {
                 />
                 <AppText
                     fontFamily="medium"
-                    className="text-[--color-text] font-[400]"
-                    style={proportStyles.fs14}
+                    className="text-[--color-text] leading-normal"
+                    style={proportStyles.fs12}
                 >
                     {t('stonks_desc_text').replaceAll('8', moneyRate?.period)}
                 </AppText>

@@ -3,12 +3,10 @@ import { Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import AppText from '@/components/AppText'
 import { updateStockContractUserMargin } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
 import { proportStyles } from '@/styles/proportStyles'
-import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 
 function TradeContractMarginModeDialog(
     { symbol, contractType, currentMarginMode = 1, displaySymbol, onConfirm },
@@ -18,6 +16,7 @@ function TradeContractMarginModeDialog(
     const { t } = useTranslation()
     const bottomSheetRef = useRef(null)
     const [activeMarginMode, setActiveMarginMode] = useState(currentMarginMode || 1)
+    const [isUpdating, setIsUpdating] = useState(false)
 
     useEffect(() => {
         setActiveMarginMode(currentMarginMode || 1)
@@ -28,11 +27,12 @@ function TradeContractMarginModeDialog(
         close: () => bottomSheetRef.current?.close(),
     }))
 
-    const handleConfirm = () => {
+    const updateMarginMode = (marginMode) => {
+        setIsUpdating(true)
         updateStockContractUserMargin({
             coType: contractType,
             symbol,
-            marginMode: activeMarginMode,
+            marginMode,
         })
             .then((res) => {
                 if (res?.extra?.code === 0) {
@@ -40,7 +40,7 @@ function TradeContractMarginModeDialog(
                         message: t('stonks_margin_mode_changed_successfully'),
                         type: 'success',
                     })
-                    onConfirm?.(activeMarginMode)
+                    onConfirm?.(marginMode)
                     bottomSheetRef.current?.close()
                     return
                 }
@@ -56,105 +56,91 @@ function TradeContractMarginModeDialog(
             .catch((error) => {
                 console.warn('[TradeContractMarginModeDialog] update failed:', error)
             })
+            .finally(() => {
+                setIsUpdating(false)
+            })
+    }
+
+    const handleSelectMarginMode = (marginMode) => {
+        if (isUpdating || marginMode === activeMarginMode) {
+            return
+        }
+
+        setActiveMarginMode(marginMode)
+        updateMarginMode(marginMode)
     }
 
     return (
         <BottomCard ref={bottomSheetRef}>
-            <View className="flex-col" style={[proportStyles.gap12, proportStyles.mb12]}>
+            <View className="flex-col">
                 <AppText
                     fontFamily="medium"
-                    className="text-[--color-text] font-[600]"
-                    style={proportStyles.fs16}
+                    className="text-[--color-text] font-[600] text-center"
+                    style={proportStyles.fs18}
                 >
                     {t('stonks_adjust_margin_mode')}
                 </AppText>
 
-                <View className="flex-row items-center" style={[proportStyles.gap4, proportStyles.mb12]}>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[600] text-[--color-text]"
-                        style={proportStyles.fs14}
-                        useFontForAllLanguages
-                    >
-                        {displaySymbol}
-                    </AppText>
-                    <TradePerpetualBadge />
-                </View>
-
-                <View className="flex-row items-center" style={proportStyles.gap8}>
+                <View className="flex-col" style={[proportStyles.gap20, proportStyles.mt22]}>
                     <Pressable
-                        onPress={() => setActiveMarginMode(1)}
-                        className={`flex-1 border ${
+                        onPress={() => handleSelectMarginMode(1)}
+                        className={`border ${
                             activeMarginMode === 1
-                                ? 'border-[--color-text]'
-                                : 'border-[--color-border-line]'
+                                ? 'border-[--color-text] bg-[--color-background-secondary]'
+                                : 'border-[--color-border-header3]'
                         }`}
-                        style={[proportStyles.ph12, proportStyles.pv8, proportStyles.br8]}
+                        style={[
+                            proportStyles.ph14,
+                            proportStyles.pv14,
+                            proportStyles.br12,
+                            proportStyles.gap12,
+                        ]}
                     >
                         <AppText
                             fontFamily="medium"
-                            className="font-[500] text-[--color-text] text-center"
-                            style={proportStyles.fs14}
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs16}
                         >
                             {t('trade_charts_subtitle_riskreward_crossposition')}
                         </AppText>
+                        <AppText
+                            fontFamily="regular"
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('stonks_cross_margin_desc')}
+                        </AppText>
                     </Pressable>
                     <Pressable
-                        onPress={() => setActiveMarginMode(2)}
-                        className={`flex-1 border ${
+                        onPress={() => handleSelectMarginMode(2)}
+                        className={`border ${
                             activeMarginMode === 2
-                                ? 'border-[--color-text]'
-                                : 'border-[--color-border-line]'
+                                ? 'border-[--color-text] bg-[--color-background-secondary]'
+                                : 'border-[--color-border-header3]'
                         }`}
-                        style={[proportStyles.ph12, proportStyles.pv8, proportStyles.br8]}
+                        style={[
+                            proportStyles.ph14,
+                            proportStyles.pv14,
+                            proportStyles.br12,
+                            proportStyles.gap12,
+                        ]}
                     >
                         <AppText
                             fontFamily="medium"
-                            className="font-[500] text-[--color-text] text-center"
-                            style={proportStyles.fs14}
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs16}
                         >
                             {t('trade_charts_subtitle_riskreward_isoposition')}
                         </AppText>
+                        <AppText
+                            fontFamily="regular"
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('stonks_isolated_margin_desc')}
+                        </AppText>
                     </Pressable>
                 </View>
-
-                <View className="flex-col" style={proportStyles.gap12}>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs12}
-                    >
-                        * {t('stonks_adjusting_margin_applies_current_contract')}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs12}
-                    >
-                        * {t('stonks_cross_margin_mode')}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs12}
-                    >
-                        * {t('stonks_isolated_margin_mode')}
-                    </AppText>
-                </View>
-            </View>
-
-            <View
-                className="border-t border-[--color-background-primary100]"
-                style={proportStyles.pt20}
-            >
-                <Button
-                    title={t('commonall_filter_btn_apply')}
-                    type="black"
-                    isRounded
-                    fontColor="#000000"
-                    style={{ backgroundColor: '#BCFF2F' }}
-                    onPress={handleConfirm}
-                />
             </View>
         </BottomCard>
     )

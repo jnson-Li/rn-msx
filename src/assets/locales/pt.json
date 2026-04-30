@@ -624,6 +624,8 @@
     "stonks_contract_asset_overview": "Contract Asset Overview",
     "stonks_margin_mode_changed_successfully": "Margin mode changed successfully",
     "stonks_adjust_margin_mode": "Adjust Margin Mode",
+    "stonks_cross_margin_desc": "Todas as posições compartilham o mesmo pool de margem. Os lucros e perdas se compensam, reduzindo o risco de liquidação, mas todas as posições podem ser perdidas na liquidação",
+    "stonks_isolated_margin_desc": "A margem e o lucro/prejuízo de cada posição são calculados de forma independente. Apenas a posição atual é perdida na liquidação",
     "stonks_adjusting_margin_applies_current_contract": "Adjusting the margin mode applies only to the current contract",
     "stonks_cross_margin_mode": "Cross Margin Mode: Positions with the same margin asset share the cross margin of that asset. In the event of liquidation, the trader may lose the entire margin and all cross margin positions under that asset",
     "stonks_isolated_margin_mode": "Isolated Margin Mode: A fixed amount of margin is allocated to a position. If the margin falls below the maintenance margin level, the position will be liquidated. In isolated mode, you can add or remove margin for the specific position",
