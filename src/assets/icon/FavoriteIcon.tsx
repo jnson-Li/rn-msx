@@ -1,12 +1,28 @@
 import React from 'react'
-import { Path, Svg } from 'react-native-svg'
+import { Path, Svg, type SvgProps } from 'react-native-svg'
 import { useSelector } from 'react-redux'
+import type { RootState } from '@/store'
 
 const STAR_PATH =
     'M14.4263 6.82009L21.0827 8.26715L16.5453 13.3635L17.2312 20.1641L10.9993 17.4076L4.76747 20.1641L5.45339 13.3635L0.916016 8.26715L7.57238 6.82009L10.9993 0.914062L14.4263 6.82009Z'
 
-const FavoriteIcon = ({ isCheck, size = 18, fill, fillColor, borderColor, ...props }) => {
-    const theme = useSelector((state) => state.user.theme)
+export interface FavoriteIconProps extends Omit<SvgProps, 'fill' | 'width' | 'height'> {
+    isCheck?: boolean
+    size?: number
+    fill?: string
+    fillColor?: string
+    borderColor?: string
+}
+
+const FavoriteIcon = ({
+    isCheck = false,
+    size = 18,
+    fill = undefined,
+    fillColor = undefined,
+    borderColor = undefined,
+    ...props
+}: FavoriteIconProps) => {
+    const theme = useSelector((state: RootState) => state.user.theme)
 
     const checked =
         typeof isCheck === 'boolean'

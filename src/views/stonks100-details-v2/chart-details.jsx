@@ -3,7 +3,11 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
-import { queryUsStocksDetail, queryUsStocksList } from '@/api/us-trade.js'
+import {
+    queryUsStocksDetail,
+    queryUsStocksList,
+    queryStockExtInfo,
+} from '@/api/us-trade.js'
 import DetailHeader from './components/DetailHeader'
 import { KLinePage } from '../KLine'
 import {
@@ -27,6 +31,8 @@ import {
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
+import FinanceTab from './components/FinanceTab'
+import NewsTab from './components/NewsTab'
 import { useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
@@ -44,6 +50,7 @@ const FIXED_DARK_THEME = vars({
     '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
     '--color-text-up': '#00C805',
     '--color-text-down': '#FF5000',
+    '--color-text-green-deep': '#bcff2f',
     '--color-background-primary100': '#333333',
     '--color-border-line': 'rgba(255, 255, 255, 0.12)',
 })
@@ -224,6 +231,8 @@ const Stonks100ChartDetails = ({ route }) => {
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [tickerData, setTickerData] = useState({})
     const [detailLoading, setDetailLoading] = useState(true)
+    const [extInfo, setExtInfo] = useState(null)
+    const [extLoading, setExtLoading] = useState(false)
     const [tabLayouts, setTabLayouts] = useState({})
     const [tabViewportWidth, setTabViewportWidth] = useState(0)
     const [tabContentWidth, setTabContentWidth] = useState(0)
@@ -409,6 +418,39 @@ const Stonks100ChartDetails = ({ route }) => {
         }
     }, [detailInfo?.symbol, i18n.language, warmStonksListCache])
 
+    useEffect(() => {
+        let cancelled = false
+        const sym = currentUS?.symbol
+        if (!sym) return undefined
+
+        setExtInfo(null)
+        setExtLoading(true)
+
+        queryStockExtInfo({ symbol: sym })
+            .then((res) => {
+                if (cancelled) return
+                if (res?.extra?.code === 0 || res?.code === 0) {
+                    setExtInfo(res?.data ?? null)
+                } else {
+                    setExtInfo(null)
+                }
+            })
+            .catch((error) => {
+                if (!cancelled) {
+                    console.error('Error fetching stock ext info:', error)
+                }
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setExtLoading(false)
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [currentUS?.symbol, i18n.language])
+
     const renderActiveTabPanel = () => {
         if (activeTab === CHART_TABS.QUOTE) {
             return (
@@ -418,7 +460,14 @@ const Stonks100ChartDetails = ({ route }) => {
                             <VStack style={styles.tickerLeft}>
                                 <AppText
                                     className="font-[500]"
-                                    style={[styles.tickerPrice, { color: FIXED_DARK_COLORS.text }]}
+                                    style={[
+                                        styles.tickerPrice,
+                                        {
+                                            color: isNegative
+                                                ? FIXED_DARK_COLORS.downText
+                                                : FIXED_DARK_COLORS.upText,
+                                        },
+                                    ]}
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
@@ -428,7 +477,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     <AppText
                                         style={[
                                             styles.tickerSubText,
-                                            { color: FIXED_DARK_COLORS.subtleText },
+                                            { color: FIXED_DARK_COLORS.text },
                                         ]}
                                         fontFamily="medium"
                                         useFontForAllLanguages
@@ -587,8 +636,26 @@ const Stonks100ChartDetails = ({ route }) => {
                     <OverviewTab
                         symbol={currentUS?.symbol}
                         currentUS={currentUS}
+                        extInfo={extInfo}
                         loading={detailLoading}
+                        extLoading={extLoading}
                     />
+                </View>
+            )
+        }
+
+        if (activeTab === CHART_TABS.NEWS) {
+            return (
+                <View style={styles.tabPanel}>
+                    <NewsTab currentUS={currentUS} />
+                </View>
+            )
+        }
+
+        if (activeTab === CHART_TABS.FINANCE) {
+            return (
+                <View style={styles.tabPanel}>
+                    <FinanceTab extInfo={extInfo} loading={extLoading} />
                 </View>
             )
         }

@@ -167,7 +167,7 @@ export const favoriteAdd = (params) => {
         url: `/api/v1/favorite/${params.symbol}/${params.type}`,
         method: 'post',
     }).then((res) => {
-        if (res?.extra?.code === 0) {
+        if (res?.extra?.code === 0 && !params?.silent) {
             notifyFavoriteAdded(params?.symbol)
         }
 
@@ -180,7 +180,7 @@ export const favoriteDelete = (params) => {
         url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
         method: 'post',
     }).then((res) => {
-        if (res?.extra?.code === 0) {
+        if (res?.extra?.code === 0 && !params?.silent) {
             notifyFavoriteRemoved(params?.symbol)
         }
 
@@ -273,5 +273,33 @@ export const stockOrderRecordExport = (data = {}) => {
         method: 'post',
         data: { lang },
         responseType: 'arraybuffer',
+    })
+}
+
+// 股票概况/财务详情（包含 overview / income_statements / balance_sheets / cash_flow_statements）
+export const queryStockExtInfo = (data) => {
+    return service({
+        url: `/api/v1/stonks_ext/stock/info`,
+        method: 'post',
+        data,
+    })
+}
+
+
+// 股票新闻列表
+export const queryStockNewsList = (data) => {
+    return service({
+        url: `/api/v1/stonks_ext/stock/news/list`,
+        method: 'post',
+        data,
+    })
+}
+
+// 股票新闻详情
+export const queryStockNewsDetail = (data) => {
+    return service({
+        url: `/api/v1/stonks_ext/stock/news/detail`,
+        method: 'post',
+        data,
     })
 }

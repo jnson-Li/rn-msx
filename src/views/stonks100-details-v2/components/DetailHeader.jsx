@@ -25,7 +25,7 @@ import AppText from '@/components/AppText'
 import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
-// import Blurred3DBadge from '@/components/Blurred3DImage'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -51,7 +51,6 @@ const DetailHeader = ({
     forceContractDialogDark = false,
     forceFavoriteDark = false,
 }) => {
-    const [goodsRWA, setGoodsRWA] = useState({})
     const isFocused = useIsFocused()
     const { period, theme, isLoggedIn } = useSelector((state) => state.user)
     const navigation = useNavigation()
@@ -62,6 +61,18 @@ const DetailHeader = ({
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
     const currentSymbolRef = useRef('')
     const contractDialogRef = useRef(null)
+
+    // 首帧就用入口/列表带过来的快照价填充，避免先渲染骨架后才出现价格
+    const [goodsRWA, setGoodsRWA] = useState(() => {
+        if (currentUS?.symbol) {
+            return {
+                close: currentUS?.price,
+                change: currentUS?.todaysChange,
+                change_prec: currentUS?.todaysChangePerc,
+            }
+        }
+        return {}
+    })
 
     const openContractDialog = useCallback(() => {
         contractDialogRef.current?.present()
@@ -170,7 +181,65 @@ const DetailHeader = ({
         navigation.dispatch(StackActions.replace('Stonks100ChartDetailsV2', payload))
     }
 
-    const { isConnected, connect, disconnect, send, resetReconnectAttempts } = useWebSocket({
+    // 用 ref 持有最新订阅参数，便于在 onOpen / 切换 symbol 时取最新值
+    const subscribeArgsRef = useRef({ symbol: '', period: 'time' })
+    const wantsSubscribeRef = useRef(false)
+    useEffect(() => {
+        subscribeArgsRef.current = { symbol: currentUS?.symbol || '', period }
+        wantsSubscribeRef.current = !!(currentUS?.symbol && isFocused)
+    }, [currentUS?.symbol, period, isFocused])
+
+    // 标记上次已订阅的 symbol+period，避免 onOpen 与 useEffect 同时触发导致重复订阅
+    const lastSubscribedRef = useRef({ symbol: '', period: '' })
+
+    const buildChannel = useCallback((sym, per) => {
+        const prefix = (sym || '').includes('.HK')
+            ? 2
+            : (sym || '').includes('USDT')
+              ? 3
+              : 1
+        return `${prefix}_${sym}_${per == 'time' ? '1m' : per}`
+    }, [])
+
+    // sendRef + onMessageRef：让 useWebSocket 的回调始终拿到最新闭包，
+    // 同时保证 useWebSocket options 自身不需要重新订阅
+    const sendRef = useRef(null)
+
+    const sendSubscribe = useCallback(
+        (sym, per) => {
+            const symbol = sym || subscribeArgsRef.current.symbol
+            const periodVal = per || subscribeArgsRef.current.period
+            if (!symbol || !sendRef.current) return
+            sendRef.current({
+                action: 'subscribe',
+                symbol: buildChannel(symbol, periodVal),
+                marklist: [],
+            })
+        },
+        [buildChannel],
+    )
+    const sendUnsubscribe = useCallback(
+        (sym, per) => {
+            const symbol = sym || subscribeArgsRef.current.symbol
+            const periodVal = per || subscribeArgsRef.current.period
+            if (!symbol || !sendRef.current) return
+            sendRef.current({
+                action: 'unsubscribe',
+                symbol: buildChannel(symbol, periodVal),
+            })
+        },
+        [buildChannel],
+    )
+
+    const { isConnected, connect, send, resetReconnectAttempts } = useWebSocket({
+        // WS 一连上立刻订阅，跳过等 isConnected state propagation + 旧的 50ms 等待
+        onOpen: () => {
+            if (!wantsSubscribeRef.current) return
+            const { symbol, period: per } = subscribeArgsRef.current
+            if (!symbol) return
+            sendSubscribe(symbol, per)
+            lastSubscribedRef.current = { symbol, period: per }
+        },
         onMessage: (message) => {
             if (!isKlineMessageForSymbol(message, currentSymbolRef.current)) return
 
@@ -206,65 +275,49 @@ const DetailHeader = ({
         reconnectInterval: 10000,
     })
 
-    const handleSendSubscribe = () => {
-        if (isConnected && currentUS?.symbol) {
-            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
-            send({
-                action: 'subscribe',
-                symbol: `${
-                    (currentUS?.symbol || '').includes('.HK')
-                        ? 2
-                        : (currentUS?.symbol || '').includes('USDT')
-                          ? 3
-                          : 1
-                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
-                marklist: [],
-            })
-        }
-    }
-    const handleSendUnsubscribe = () => {
-        if (isConnected && currentUS?.symbol) {
-            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
-            send({
-                action: 'unsubscribe',
-                symbol: `${
-                    (currentUS?.symbol || '').includes('.HK')
-                        ? 2
-                        : (currentUS?.symbol || '').includes('USDT')
-                          ? 3
-                          : 1
-                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
-            })
-        }
-    }
+    sendRef.current = send
 
+    // 订阅切换：symbol / period 变更时立即先取消旧订阅、再订阅新的，不再等 50ms
     useEffect(() => {
         if (!currentUS?.symbol) return
 
         if (!isFocused) {
-            handleSendUnsubscribe()
-            disconnect(1000, 'Screen unfocused')
+            // 离焦只取消订阅，保留连接，避免下次进入又走一次 WS 握手
+            if (lastSubscribedRef.current.symbol) {
+                sendUnsubscribe(
+                    lastSubscribedRef.current.symbol,
+                    lastSubscribedRef.current.period,
+                )
+                lastSubscribedRef.current = { symbol: '', period: '' }
+            }
             return
         }
 
         if (!isConnected) {
             resetReconnectAttempts()
             connect()
+            // 连接还未 OPEN，订阅会由 onOpen 回调里发出
+            return
         }
 
-        let timerId = null
+        const last = lastSubscribedRef.current
+        if (last.symbol === currentUS.symbol && last.period === period) return
 
-        if (isConnected) {
-            timerId = setTimeout(() => {
-                handleSendSubscribe()
-            }, 500)
+        if (last.symbol) {
+            sendUnsubscribe(last.symbol, last.period)
         }
+        sendSubscribe(currentUS.symbol, period)
+        lastSubscribedRef.current = { symbol: currentUS.symbol, period }
 
         return () => {
-            if (timerId) {
-                clearTimeout(timerId)
+            // 切换/卸载时取消当前订阅
+            if (lastSubscribedRef.current.symbol) {
+                sendUnsubscribe(
+                    lastSubscribedRef.current.symbol,
+                    lastSubscribedRef.current.period,
+                )
+                lastSubscribedRef.current = { symbol: '', period: '' }
             }
-            handleSendUnsubscribe()
         }
     }, [
         currentUS?.symbol,
@@ -272,22 +325,51 @@ const DetailHeader = ({
         isFocused,
         period,
         connect,
-        disconnect,
         resetReconnectAttempts,
+        sendSubscribe,
+        sendUnsubscribe,
     ])
 
+    // 与 goodsRWA 的 useState 懒初始化保持同步：mount 时已经填过快照价，不要再触发一次 setState
+    const lastSymbolRef = useRef(currentUS?.symbol)
     useEffect(() => {
         if (!currentUS?.symbol) {
             setGoodsRWA({})
+            lastSymbolRef.current = undefined
             return
         }
 
-        setGoodsRWA({
-            close: currentUS?.price,
-            change: currentUS?.todaysChange,
-            change_prec: currentUS?.todaysChangePerc,
+        const isSymbolChanged = lastSymbolRef.current !== currentUS.symbol
+        lastSymbolRef.current = currentUS.symbol
+
+        setGoodsRWA((prev) => {
+            // 同 symbol 下 WS 已经推过实时价（带 timestamp），快照价不能倒回
+            if (!isSymbolChanged && hasValue(prev?.timestamp)) return prev
+            const base = isSymbolChanged ? {} : prev
+            const nextClose = currentUS?.price ?? base?.close
+            const nextChange = currentUS?.todaysChange ?? base?.change
+            const nextChangePrec = currentUS?.todaysChangePerc ?? base?.change_prec
+            // 内容没变就直接返回原 ref，避免无意义 re-render
+            if (
+                prev?.close === nextClose &&
+                prev?.change === nextChange &&
+                prev?.change_prec === nextChangePrec
+            ) {
+                return prev
+            }
+            return {
+                ...base,
+                close: nextClose,
+                change: nextChange,
+                change_prec: nextChangePrec,
+            }
         })
-    }, [currentUS?.symbol])
+    }, [
+        currentUS?.symbol,
+        currentUS?.price,
+        currentUS?.todaysChange,
+        currentUS?.todaysChangePerc,
+    ])
 
     const displayPrice = hasValue(goodsRWA?.close) ? goodsRWA.close : currentUS?.price
     const displayChange = hasValue(goodsRWA?.change) ? goodsRWA.change : currentUS?.todaysChange
@@ -315,10 +397,20 @@ const DetailHeader = ({
 
     return (
         <>
-            <HStack className="justify-between items-center w-full" style={styles.container}>
-                <Pressable onPress={() => navigation.goBack()} style={{ width: 32 }}>
-                    <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
+            <HStack className="justify-between items-center w-full gap-[10px]" style={styles.container}>
+                <Pressable onPress={() => navigation.goBack()} style={{ width: 22 }}>
+                    <Icon size={18} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
+                {!showChartButton && (
+                    <View className="flex-row items-center justify-center p-[2px] bg-[--color-background-primary100] rounded-full">
+                        <Blurred3DBadge
+                            src={currentUS?.icon}
+                            containerSize={scaleUp(28)}
+                            size={scaleUp(22)}
+                            symbol={currentUS?.symbol}
+                        />
+                    </View>
+                )}
                 <HStack className="flex-1 justify-between items-center" style={styles.leftContent}>
                     <VStack style={styles.headerInfo}>
                         {hasDisplaySymbol ? (

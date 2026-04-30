@@ -34,12 +34,26 @@ const Stonks100Details = ({ route }) => {
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
-    const [currentUS, setCurrentUS] = useState({})
+    const { myAcctPosList, stonkList } = useSelector((state) => state.deal)
+    const { isLoggedIn, theme } = useSelector((state) => state.user)
+
+    // 优先级：入口完整对象（含 price 等）→ 列表缓存命中的同 symbol 项 → 仅传入的 detailInfo
+    // 在 mount 第一帧就让 DetailHeader 拿到价格/涨跌幅，避免一上来骨架闪一下
+    const [currentUS, setCurrentUS] = useState(() => {
+        if (detailInfo && typeof detailInfo === 'object') {
+            if (Object.keys(detailInfo).length > 1) {
+                return detailInfo
+            }
+            if (detailInfo.symbol && Array.isArray(stonkList)) {
+                const cached = stonkList.find((item) => item?.symbol === detailInfo.symbol)
+                if (cached) return cached
+            }
+        }
+        return detailInfo || {}
+    })
     const [bottomTab, setBottomTab] = useState(0)
     const [orderCount, setOrderCount] = useState(0)
     const shareModalRef = useRef(null)
-    const { myAcctPosList } = useSelector((state) => state.deal)
-    const { isLoggedIn, theme } = useSelector((state) => state.user)
 
     const warmStonksListCache = useCallback(async () => {
         try {
@@ -93,6 +107,13 @@ const Stonks100Details = ({ route }) => {
                 setCurrentUS(detailInfo)
                 return
             } else if (Object.keys(detailInfo)?.length == 1 && detailInfo.symbol) {
+                // 先吃列表缓存（如果有），价格/涨跌幅立刻可见
+                const cached = Array.isArray(stonkList)
+                    ? stonkList.find((item) => item?.symbol === detailInfo.symbol)
+                    : null
+                if (cached) {
+                    setCurrentUS(cached)
+                }
                 const res = await getStockDetail()
                 if (res) return
             }

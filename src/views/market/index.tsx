@@ -186,6 +186,9 @@ export default function MarketScreen({ route }: Props) {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
     const favoritesVersion = useSelector((state: any) => state.favorite.favoritesVersion)
+    const favoriteSilentRefreshVersion = useSelector(
+        (state: any) => state.favorite.favoriteSilentRefreshVersion ?? 0,
+    )
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
     const [thirdLevelTagsByCategory, setThirdLevelTagsByCategory] = useState<
@@ -348,6 +351,11 @@ export default function MarketScreen({ route }: Props) {
         enabled: isFocused && !shouldPausePollingForRecommendGrid,
         refreshInterval: 5000,
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
+        silentRefreshKey: activeTab !== 'favorites' ? favoriteSilentRefreshVersion : undefined,
+        initialFetchSilent:
+            activeTab !== 'favorites' &&
+            favoriteSilentRefreshVersion > 0 &&
+            activeTabState.hasRequested,
     })
 
     const handleCategoryTabsInteractionChange = (interacting: boolean) => {

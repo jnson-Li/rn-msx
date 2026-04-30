@@ -61,6 +61,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
+    const fillColor = theme === 'light' ? '#000' : '#fff'
 
     const {
         control,
@@ -105,13 +106,13 @@ export default function withdrawalScreen({ route, navigation }) {
                 </Pressable>
             ),
         })
-        // 选择非USDT的时候,默认BASE链
-        setValue(
-            'network',
-            symboyType(withdrawalInfo.name).isdisable
-                ? selectNetwork[2].name
-                : selectNetwork[selectChain].name,
-        )
+        // 选择非USDT的时候,默认BASE链  目前提现只有USDT 默认不选择任何链
+        // setValue(
+        //     'network',
+        //     symboyType(withdrawalInfo.name).isdisable
+        //         ? selectNetwork[2].name
+        //         : selectNetwork[selectChain].name,
+        // )
         console.log('withdrawalInfo', withdrawalInfo)
     }, [navigation, withdrawalInfo])
 
@@ -300,9 +301,11 @@ export default function withdrawalScreen({ route, navigation }) {
     const buttonIsDisabled = useCallback(() => {
         if (userTypeLoading || !hasWithdrawableBalance || !hasResolvedUserType) return true
         const address = watch('address')
+        const network = watch('network')
         const amount = watch('amount')
         const amountNum = Number.parseFloat(amount)
         const isAddressValid = handleAddressValidation(address) === true
+        const isNetworkValid = !!network
         const isAmountValid = withdrawalInfo.name === 'USDT' ? amountNum > FIX_FEE : amountNum > 0
         const withinBalance =
             Number.isFinite(amountNum) && Number.isFinite(withdrawableBalance)
@@ -312,7 +315,15 @@ export default function withdrawalScreen({ route, navigation }) {
         if (selectChain === 3) {
             isTronLimitValid = amountNum <= 50000
         }
-        return Boolean(!(isAddressValid && isAmountValid && withinBalance && isTronLimitValid))
+        return Boolean(
+            !(
+                isAddressValid &&
+                isNetworkValid &&
+                isAmountValid &&
+                withinBalance &&
+                isTronLimitValid
+            ),
+        )
     }, [
         watch,
         handleAddressValidation,
@@ -543,40 +554,44 @@ export default function withdrawalScreen({ route, navigation }) {
                                 </View>
                             }
                         />
-                        <FormField
-                            label={
-                                t('account_asset_withdraw') +
-                                (i18n.language === 'en' ? ' ' : '') +
-                                t('account_asset_network')
-                            }
-                            name="network"
-                            control={control}
-                            rules={{ required: '提现网络不能为空' }}
-                            placeholder="请选择提现网络"
-                            errors={errors}
-                            onFocus={setNetworkInputFocused}
-                            onBlur={() => setNetworkInputFocused(null)}
-                            focusedField={networkInputFocused}
-                            readOnly={true}
-                            rightSlot={
-                                <Pressable
-                                    disabled={symboyType(withdrawalInfo.name).isdisable}
-                                    hitSlop={20}
-                                    onPress={() => {
-                                        selectNetworkCardRef.current?.open()
-                                    }}
-                                >
-                                    <View
-                                        style={[
-                                            proportStyles.pt15,
-                                            { marginRight: -proportStyles.mr3.marginRight },
-                                        ]}
-                                    >
-                                        <DownArrow />
-                                    </View>
-                                </Pressable>
-                            }
-                        />
+                        <Pressable
+                            onPress={() => {
+                                Keyboard.dismiss()
+                                setTimeout(() => {
+                                    selectNetworkCardRef.current?.open()
+                                }, 150)
+                            }}
+                        >
+                            <View pointerEvents="none">
+                                <FormField
+                                    label={
+                                        t('account_asset_withdraw') +
+                                        (i18n.language === 'en' ? ' ' : '') +
+                                        t('account_asset_network')
+                                    }
+                                    name="network"
+                                    control={control}
+                                    rules={{ required: t('account_asset_network_cannot_empty') }}
+                                    placeholder={t('account_asset_select_network')}
+                                    errors={errors}
+                                    onFocus={setNetworkInputFocused}
+                                    onBlur={() => setNetworkInputFocused(null)}
+                                    focusedField={networkInputFocused}
+                                    readOnly={true}
+                                    rightSlot={
+                                        <View
+                                            style={[
+                                                proportStyles.pt15,
+                                                { marginRight: -proportStyles.mr3.marginRight },
+                                            ]}
+                                        >
+                                            <DownArrow />
+                                        </View>
+                                    }
+                                />
+                            </View>
+                        </Pressable>
+
                         <FormField
                             label={
                                 t('account_asset_withdraw') +
@@ -750,7 +765,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </TouchableWithoutFeedback>
-            <BottomCard ref={selectNetworkCardRef}>
+            <BottomCard ref={selectNetworkCardRef} snapPoints={['80%']}>
                 <View style={[proportStyles.gap24]}>
                     <View className="flex-col" style={[proportStyles.gap24]}>
                         <AppText
@@ -770,10 +785,10 @@ export default function withdrawalScreen({ route, navigation }) {
                             proportStyles.pv12,
                         ]}
                     >
-                        <Tips size={proportStyles.w14.width} />
+                        <Tips size={proportStyles.w14.width} fill={fillColor} />
                         <AppText
                             fontFamily="medium"
-                            className="text-[--color-text] font-[400]"
+                            className="text-[--color-text] flex-1 font-[400]"
                             style={[proportStyles.fs12, proportStyles.lh20]}
                         >
                             {t('account_asset_withdraw_network_warning')}
