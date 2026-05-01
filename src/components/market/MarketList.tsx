@@ -330,13 +330,15 @@ const MarketRow = memo(function MarketRow({
         activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
     const nameZhDisplay =
         item.nameZh && item.nameZh.length > 7 ? `${item.nameZh.slice(0, 7)}...` : item.nameZh
+    // const displaySymbol =
+    //     item.product === 1 && i18next.language === 'zh' && nameZhDisplay
+    //         ?
+    //         nameZhDisplay
+    //         : activeCategoryKey === 'crypto'
+    //           ? item.symbol.replace(/USDT$/i, '')
+    //           : item.symbol
     const displaySymbol =
-        item.product === 1 && i18next.language === 'zh' && nameZhDisplay
-            ? nameZhDisplay
-            : activeCategoryKey === 'crypto'
-              ? item.symbol.replace(/USDT$/i, '')
-              : item.symbol
-
+        activeCategoryKey === 'crypto' ? item.symbol.replace(/USDT$/i, '') : item.symbol
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
     const priceText = `$${price}`
