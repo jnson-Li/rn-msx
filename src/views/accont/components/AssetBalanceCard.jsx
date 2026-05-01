@@ -114,8 +114,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         (currentValue) => {
             if (!isChartActiveSV.value) return
             if (!Number.isFinite(currentValue)) return
-            scheduleOnRN(setTodayEarnings, '--')
-            scheduleOnRN(setTodayEarningsPercent, '--')
             scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
         },
     )
@@ -141,7 +139,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             if (res.data) {
                 const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } =
                     res.data
-
+                console.log('[ res ] >', asset_snapshots)
                 if (!Array.isArray(asset_snapshots) || asset_snapshots.length === 0) {
                     return
                 }
@@ -157,17 +155,24 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     total_asset != null && total_asset !== '' ? String(total_asset) : '0.00'
                 balanceFromApiRef.current = totalStr
 
-                const amountStr = parseFloat(daily_change_amount).toFixed(2)
+                const dailyChangeAmountNum = Number.parseFloat(daily_change_amount)
+                const dailyChangePercentNum = Number.parseFloat(daily_change_percent)
+                const amountStr = Number.isFinite(dailyChangeAmountNum)
+                    ? dailyChangeAmountNum.toFixed(2)
+                    : '0.00'
+                const percentStr = Number.isFinite(dailyChangePercentNum)
+                    ? `${dailyChangePercentNum}`
+                    : '0'
                 originalEarnings.value = {
                     amount: amountStr,
-                    percent: daily_change_percent,
+                    percent: percentStr,
                 }
 
                 // 正在滑动看曲线时只更新 ref，避免与 scrub 抢显示；松手后 isActive 变 false 会 effect 恢复
                 if (!isChartPressActiveRef.current) {
                     setDisplayValue(totalStr)
                     setTodayEarnings(amountStr)
-                    setTodayEarningsPercent(daily_change_percent)
+                    setTodayEarningsPercent(percentStr)
                 }
             }
         } catch (err) {
@@ -182,15 +187,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
 
     const displayConfig = useMemo(() => {
         const palette = jsTheme[theme]
-
-        if (todayEarnings === '--') {
-            return {
-                earnings: '--',
-                percent: '--',
-                colorClass: 'text-[--color-text-weak]',
-                chartLineColor: palette.colorTextWeak,
-            }
-        }
 
         const amountValue = Number(String(todayEarnings).replace(/[$,%\s,]/g, ''))
         const percentValue = Number(String(todayEarningsPercent).replace(/[%\s,]/g, ''))
