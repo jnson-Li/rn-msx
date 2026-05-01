@@ -22,7 +22,7 @@ export default function CryptoContractView({ symbol, market, orderBook, markPric
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const quantityUnit = getContractQuantityUnit('cryptoContract', symbol)
-    const mockMarket = useContractMarketMock(symbol)
+    // const mockMarket = useContractMarketMock(symbol)
     const { config, patchConfig } = useContractSymbolConfig({
         symbol,
         contractType: 3,
@@ -40,11 +40,11 @@ export default function CryptoContractView({ symbol, market, orderBook, markPric
     useContractPageBootstrap(symbol)
 
     const displayMarket = {
-        ...mockMarket,
-        latestPrice: market?.latestPrice ?? mockMarket.latestPrice,
-        change: market?.change ?? mockMarket.change,
-        changePercent: market?.changePercent ?? mockMarket.changePercent,
-        orderBook: orderBook || mockMarket.orderBook,
+        // ...mockMarket,
+        latestPrice: market?.latestPrice || null, // ?? mockMarket.latestPrice,
+        change: market?.change || null, //?? mockMarket.change,
+        changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
+        orderBook: orderBook, // || mockMarket.orderBook,
     }
     const form = useContractOrderForm({
         bestPrice: displayMarket.latestPrice || '26.15',

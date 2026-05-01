@@ -23,7 +23,7 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
-    const mockMarket = useContractMarketMock(displaySymbol)
+    // const mockMarket = useContractMarketMock(displaySymbol)
     const { config, patchConfig } = useContractSymbolConfig({
         symbol,
         contractType: 1,
@@ -41,11 +41,11 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
     useContractPageBootstrap(symbol)
 
     const displayMarket = {
-        ...mockMarket,
-        latestPrice: market?.latestPrice ?? mockMarket.latestPrice,
-        change: market?.change ?? mockMarket.change,
-        changePercent: market?.changePercent ?? mockMarket.changePercent,
-        orderBook: orderBook || mockMarket.orderBook,
+        // ...mockMarket,
+        latestPrice: market?.latestPrice || null, //?? mockMarket.latestPrice,
+        change: market?.change || null, //?? mockMarket.change,
+        changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
+        orderBook: orderBook, // || mockMarket.orderBook,
     }
     const form = useContractOrderForm({
         bestPrice: displayMarket.latestPrice || '26.15',
