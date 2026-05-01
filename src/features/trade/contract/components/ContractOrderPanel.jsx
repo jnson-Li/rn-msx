@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -17,6 +17,8 @@ import ContractOrderBook from '@/features/trade/contract/components/ContractOrde
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
 import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
+import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
+import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -43,6 +45,23 @@ export default function ContractOrderPanel({
     const longDialogRef = useRef(null)
     const shortDialogRef = useRef(null)
     const quantityInputRef = useRef(null)
+    const orderBookStepSheetRef = useRef(null)
+    const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
+    // 设置当前订单簿价格精度步长
+    const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
+
+    useEffect(() => {
+        if (!orderBookSteps.length) {
+            setOrderBookPriceStep(null)
+            return
+        }
+        setOrderBookPriceStep((prev) =>
+            prev && orderBookSteps.includes(prev) ? prev : orderBookSteps[0],
+        )
+    }, [orderBookSteps])
+
+    const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
+    const orderBookPriceScaleEnabled = orderBookSteps.length > 0
     const calculations = useContractOrderCalculations({
         form,
         accountState,
@@ -296,7 +315,17 @@ export default function ContractOrderPanel({
                 </View>
 
                 <View style={styles.orderBookColumn}>
-                    <ContractOrderBook height={tradeColumnHeight} {...orderBook} />
+                    <ContractOrderBook
+                        height={tradeColumnHeight}
+                        {...orderBook}
+                        priceScaleLabel={orderBookPriceScaleLabel}
+                        priceScaleEnabled={orderBookPriceScaleEnabled}
+                        onPriceScalePress={
+                            orderBookPriceScaleEnabled
+                                ? () => orderBookStepSheetRef.current?.open()
+                                : undefined
+                        }
+                    />
                 </View>
             </View>
             <TradeContractSubmitDialog
@@ -310,6 +339,12 @@ export default function ContractOrderPanel({
                 side="short"
                 summary={submitSummary}
                 onConfirm={() => handleSubmit('short')}
+            />
+            <ContractOrderBookStepSheet
+                ref={orderBookStepSheetRef}
+                steps={orderBookSteps}
+                selectedStep={orderBookPriceStep}
+                onSelect={setOrderBookPriceStep}
             />
         </View>
     )

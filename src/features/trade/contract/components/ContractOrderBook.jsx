@@ -2,7 +2,6 @@ import React, { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import AppText from '@/components/AppText'
-import DownArrow from '@/assets/icon/DownArrow'
 import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/useContractOrderBookDisplay'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
@@ -13,7 +12,16 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 const ROW_HEIGHT = scaleUp(18)
 const BOTTOM_BAR_HEIGHT = scaleUp(48)
 
-function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
+function ContractOrderBook({
+    height,
+    asks,
+    bids,
+    midPrice,
+    midPriceSub,
+    priceScaleLabel = '1',
+    priceScaleEnabled = false,
+    onPriceScalePress,
+}) {
     const [headerHeight, setHeaderHeight] = useState(0)
     const [midHeight, setMidHeight] = useState(0)
     const [viewIconIndex, setViewIconIndex] = useState(0)
@@ -112,9 +120,11 @@ function ContractOrderBook({ height, asks, bids, midPrice, midPriceSub }) {
                     <Pressable
                         className="bg-[--color-border-header]"
                         style={[styles.depthSelect, styles.blockBr]}
+                        disabled={!priceScaleEnabled}
+                        onPress={priceScaleEnabled ? onPriceScalePress : undefined}
                     >
                         <AppText className="text-[--color-text]" style={styles.depthSelectText}>
-                            1
+                            {priceScaleLabel}
                         </AppText>
                         <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
                     </Pressable>
@@ -266,5 +276,8 @@ export default memo(
         prev.midPrice === next.midPrice &&
         prev.midPriceSub === next.midPriceSub &&
         prev.asks === next.asks &&
-        prev.bids === next.bids,
+        prev.bids === next.bids &&
+        prev.priceScaleLabel === next.priceScaleLabel &&
+        prev.priceScaleEnabled === next.priceScaleEnabled &&
+        prev.onPriceScalePress === next.onPriceScalePress,
 )
