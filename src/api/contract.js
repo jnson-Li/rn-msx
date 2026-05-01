@@ -186,3 +186,20 @@ export const contractTradeHistoryExport = (data = {}) => {
         responseType: 'arraybuffer',
     })
 }
+
+// 获取订单簿价格精度
+export const getStockContractOrderPriceScale = (params) => {
+    return service({
+        url: '/api/v1/co/orderbook/steps',
+        method: 'get',
+        params,
+    })
+}
+// 获取订单簿价格精度快照
+export const getStockContractOrderPriceScaleSnapshot = (params) => {
+    return service({
+        url: '/api/v1/co/orderbook/snapshot',
+        method: 'get',
+        params,
+    })
+}
