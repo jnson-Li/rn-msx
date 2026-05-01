@@ -9,6 +9,7 @@ import {
     Modal,
     NativeScrollEvent,
     NativeSyntheticEvent,
+    Platform,
     Pressable,
     StyleSheet,
     UIManager,
@@ -78,7 +79,8 @@ const scaleUpFont = (size: number) => proportionalFontScale(size)
 
 const FAVORITE_POPOVER_WIDTH = scaleUp(44)
 const FAVORITE_POPOVER_HEIGHT = scaleUpVertical(40)
-const FAVORITE_POPOVER_GAP = scaleUpVertical(10)
+const FAVORITE_POPOVER_GAP = Platform.OS === 'android' ? 0 : scaleUpVertical(10)
+const FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET = scaleUpVertical(20)
 const FAVORITE_POPOVER_BACKGROUND = '#3A3A3A'
 const FAVORITE_ICON_ACTIVE_COLOR = '#FEAE2B'
 const MARKET_ROW_HEIGHT = scaleUpVertical(56)
@@ -609,9 +611,12 @@ export default function MarketList({
             const openWithListTop = (listTop: number) => {
                 listTopRef.current = listTop
                 const rowTop = listTop + index * MARKET_ROW_HEIGHT - scrollYRef.current
+                const anchorTop =
+                    rowTop +
+                    (Platform.OS === 'android' ? FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET : 0)
                 const top = Math.max(
                     scaleUpVertical(8),
-                    rowTop - FAVORITE_POPOVER_HEIGHT - FAVORITE_POPOVER_GAP,
+                    anchorTop - FAVORITE_POPOVER_HEIGHT - FAVORITE_POPOVER_GAP,
                 )
 
                 console.log('[favoritePopover computed position]', {
@@ -622,6 +627,7 @@ export default function MarketList({
                     headerHeight: headerHeightRef.current,
                     scrollY: scrollYRef.current,
                     rowTop,
+                    anchorTop,
                     top,
                     left,
                 })
