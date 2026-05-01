@@ -270,6 +270,9 @@ export default function withdrawalScreen({ route, navigation }) {
     const handleAddressValidation = useCallback(
         (value) => {
             const trimmedValue = value.trim()
+            if (selectChain === null) {
+                return true
+            }
             // 如果选择的链为sol 则只验证 Solana 地址
             if (selectChain === 0) {
                 try {
@@ -534,7 +537,10 @@ export default function withdrawalScreen({ route, navigation }) {
                             name="address"
                             control={control}
                             rules={{
-                                required: t('account_asset_address_cannot_empty'),
+                                required:
+                                    selectChain === null
+                                        ? false
+                                        : t('account_asset_address_cannot_empty'),
                                 validate: handleAddressValidation,
                             }}
                             placeholder={t('account_asset_long_press_paste')}

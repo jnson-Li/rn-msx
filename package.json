@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.0.8",
-    "buildNumber": "100181",
+    "buildNumber": "100182",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
