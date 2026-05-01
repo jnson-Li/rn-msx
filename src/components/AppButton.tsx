@@ -62,7 +62,7 @@ const BUTTON_THEME_MAP = {
         withdraw: {
             bg: 'bg-[#000000]',
             text: 'text-[#FFFFFF]',
-            disabledBg: 'bg-[#AFAFAF]',
+            disabledBg: 'bg-[--color-text-subtle-weak]',
             disabledText: 'text-[#FFFFFF]',
         },
         darkdeal: {

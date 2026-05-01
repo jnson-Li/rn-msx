@@ -47,7 +47,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [codeError2FA, setCodeError2FA] = useState(false)
     const withdrawalInfo = route.params
 
-    const [selectChain, setSelectChain] = useState(withdrawalInfo.name === 'USDT' ? 0 : 2) //设置选择的链;
+    const [selectChain, setSelectChain] = useState(null) //设置选择的链; withdrawalInfo.name === 'USDT' ? 0 : 2
     const selectNetworkCardRef = useRef(null)
     const bind2FACardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
@@ -369,11 +369,16 @@ export default function withdrawalScreen({ route, navigation }) {
                             setCodeError2FA(true)
                         }
                     } else {
-                        toast.show({
-                            message: res.extra.msg,
-                            type: 'error',
-                            duration: 2000,
-                        })
+                        setShow2FAModal(false)
+                        setCodeError2FA(false)
+                        setCode2FA('')
+                        setTimeout(() => {
+                            toast.show({
+                                message: res.extra.msg,
+                                type: 'error',
+                                duration: 2000,
+                            })
+                        }, 300)
                     }
                 })
                 .catch((error) => {
@@ -1026,6 +1031,7 @@ export default function withdrawalScreen({ route, navigation }) {
             <ModalAlert
                 visible={show2FAModal}
                 onClose={() => {
+                    Keyboard.dismiss()
                     setShow2FAModal(false)
                     setCode2FA('')
                     setCodeError2FA(false)
