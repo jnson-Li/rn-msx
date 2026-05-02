@@ -152,9 +152,9 @@ export const getWebViewBaseURLForApiBaseURL = (baseURL: string) => {
     )
 }
 
-export const getActiveWebViewBaseURL = async (fallbackBaseURL = '') => {
+export const getActiveWebViewBaseURL = async () => {
     if (!isProductionApi()) {
-        return normalizeBaseURL(fallbackBaseURL)
+        return ''
     }
 
     const activeApiBaseURL = await getActiveApiBaseURL()

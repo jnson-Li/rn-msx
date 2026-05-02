@@ -29,7 +29,7 @@ export default function WebViewProvider({ children }) {
     const ref = useRef(null)
     const [token, setToken] = useState(null)
     const [webKey, setWebKey] = useState('xcard') // 'xcard' | 'globalTransfer'
-    const [webApi, setWebApi] = useState(process.env.EXPO_PUBLIC_XCARD_API || '')
+    const [webApi, setWebApi] = useState('')
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const [webLoading, setWebLoading] = useState(false)
@@ -61,7 +61,7 @@ export default function WebViewProvider({ children }) {
     useEffect(() => {
         let cancelled = false
 
-        getActiveWebViewBaseURL(process.env.EXPO_PUBLIC_XCARD_API || '')
+        getActiveWebViewBaseURL()
             .then((baseURL) => {
                 if (!cancelled && baseURL) {
                     setWebApi(baseURL)
@@ -131,13 +131,14 @@ export default function WebViewProvider({ children }) {
         ref.current?.reload?.()
     }, [])
 
-    const webSources = useMemo(
-        () => ({
-            xcard: { uri: `${webApi}#xcard` },
-            globalTransfer: { uri: `${webApi}#global-transfer` },
-        }),
-        [webApi],
-    )
+    const webSources = useMemo(() => {
+        const normalizedWebApi = webApi ? `${webApi.replace(/\/+$/, '')}/` : ''
+
+        return {
+            xcard: { uri: `${normalizedWebApi}#xcard` },
+            globalTransfer: { uri: `${normalizedWebApi}#global-transfer` },
+        }
+    }, [webApi])
     const webSource = webSources[webKey] ?? webSources.xcard
 
     useEffect(() => {
