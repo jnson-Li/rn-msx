@@ -85,6 +85,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                             product={item.product}
                             containerSize={getScaledSize(30)}
                             size={getScaledSize(22)}
+                            bgRadius={item.symbol == 'USDT' ? 22 : 8}
                         />
                     </View>
 
@@ -96,7 +97,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                                 className="font-[600] text-[--color-text]"
                                 useFontForAllLanguages
                             >
-                                {item.symbol + '.M'}
+                                {item.symbol == 'USDT' ? item.symbol : item.symbol + '.M'}
                             </AppText>
                             <AppText
                                 fontFamily="medium"
@@ -105,7 +106,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                                 useFontForAllLanguages
                             >
                                 {' '}
-                                / USDT
+                                {item.symbol == 'USDT' ? '' : '/ USDT'}
                             </AppText>
                         </View>
                         {/* <View className="flex-row gap-1">

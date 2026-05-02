@@ -15,6 +15,7 @@ type Blurred3DBadgeProps = {
     depth?: number
     rotateX?: number
     rotateY?: number
+    bgRadius?: number
 }
 
 const styles = StyleSheet.create({
@@ -65,6 +66,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     depth = 4,
     rotateX = 20,
     rotateY = -20,
+    bgRadius = 8,
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
 
@@ -164,7 +166,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             {
                 width: size,
                 height: size,
-                borderRadius: 8,
+                borderRadius: bgRadius,
                 backgroundColor: palette.colorBackgroundPrimary50,
                 zIndex: 2,
                 // borderWidth: 1,
@@ -177,7 +179,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 // elevation: 10,
             },
         ],
-        [palette.colorBackgroundPrimary50, size, theme],
+        [palette.colorBackgroundPrimary50, size, theme, bgRadius],
     )
 
     const bottomShadowStyle = useMemo(
