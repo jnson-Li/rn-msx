@@ -12,10 +12,8 @@ import {
     reportApiDomainTimeout,
     resetApiDomainTimeoutCount,
 } from '@/api/api-domain-selector'
-const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
-
 let service = axios.create({
-    baseURL: apiUrl,
+    baseURL: '',
     timeout: 25000,
 })
 
@@ -62,16 +60,16 @@ service.interceptors.request.use(
             }
             // await httpMetric.start()
 
-            // console.log(
-            //     [
-            //         '[HTTP Request]',
-            //         `method: ${(config.method || 'get').toUpperCase()}`,
-            //         `url: ${buildFullUrl(config)}`,
-            //         `params: ${safeStringify(config.params ?? null)}`,
-            //         `data: ${safeStringify(config.data ?? null)}`,
-            //         `headers: ${safeStringify(config.headers ?? null)}`,
-            //     ].join('\n'),
-            // )
+            console.log(
+                [
+                    '[HTTP Request]',
+                    `method: ${(config.method || 'get').toUpperCase()}`,
+                    `url: ${buildFullUrl(config)}`,
+                    `params: ${safeStringify(config.params ?? null)}`,
+                    `data: ${safeStringify(config.data ?? null)}`,
+                    `headers: ${safeStringify(config.headers ?? null)}`,
+                ].join('\n'),
+            )
             PendingQueen.addPending(config)
 
             return config
