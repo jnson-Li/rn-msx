@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     },
     // 固定槽高：单行大字 + adjustsFontSizeToFit 在槽内缩放，避免整块卡片高度随测量飘动
     balanceRow: {
-        height: verticalScale(40),
+        // height: verticalScale(40),
         alignSelf: 'stretch',
         justifyContent: 'center',
     },
@@ -251,12 +251,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     <AppText
                         fontFamily="semibold"
                         className="text-[--color-text] font-[600]"
-                        style={[
-                            styles.balanceText,
-                            proportStyles.fontSize30,
-                            // proportStyles.lh38,
-                            styles.balanceTextFill,
-                        ]}
+                        style={[proportStyles.fontSize30, styles.balanceTextFill]}
                         numberOfLines={1}
                         minimumFontScale={0.4}
                         useFontForAllLanguages

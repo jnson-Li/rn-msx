@@ -6,12 +6,12 @@ import { getDeviceInfo } from '@/utils/device-info'
 // import perf from '@react-native-firebase/perf'
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
-// import {
-//     getActiveApiBaseURL,
-//     isApiTimeoutError,
-//     reportApiDomainTimeout,
-//     resetApiDomainTimeoutCount,
-// } from '@/api/api-domain-selector'
+import {
+    getActiveApiBaseURL,
+    isApiTimeoutError,
+    reportApiDomainTimeout,
+    resetApiDomainTimeoutCount,
+} from '@/api/api-domain-selector'
 const apiUrl = process.env.EXPO_PUBLIC_VITE_API_PATH
 
 let service = axios.create({
@@ -43,7 +43,7 @@ function isBinaryResponse(response) {
 service.interceptors.request.use(
     async (config) => {
         try {
-            // config.baseURL = await getActiveApiBaseURL()
+            config.baseURL = await getActiveApiBaseURL()
             config.headers = config.headers || {}
             // 不覆盖 headers 类型
             Object.assign(config.headers, getDeviceInfo())
@@ -91,7 +91,7 @@ service.interceptors.response.use(
     async (response) => {
         // const { httpMetric } = response.config.metadata
         const { status, data } = response
-        // resetApiDomainTimeoutCount(response.config?.baseURL)
+        resetApiDomainTimeoutCount(response.config?.baseURL)
         // console.log(
         //     [
         //         '[HTTP Response]',
@@ -148,9 +148,9 @@ service.interceptors.response.use(
                 return new Promise(() => {})
             }
 
-            // if (isApiTimeoutError(error)) {
-            //     reportApiDomainTimeout(error?.config?.baseURL)
-            // }
+            if (isApiTimeoutError(error)) {
+                reportApiDomainTimeout(error?.config?.baseURL)
+            }
 
             // 这里捕捉到真正的 HTTP 401
             if (error?.response?.status === 401) {

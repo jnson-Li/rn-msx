@@ -15,6 +15,12 @@ const PRODUCTION_DOMAIN_POOL = [
     'https://api3.orbitexnovaraechoza.site',
 ]
 
+const PRODUCTION_WEBVIEW_DOMAIN_POOL = [
+    'https://app1.fluxarazenqiopulseva.mobi',
+    'https://app2.nexlyravortixlumora.tech',
+    'https://app3.orbitexnovaraechoza.site',
+]
+
 type CachedApiDomain = {
     baseURL: string
     updatedAt: number
@@ -128,6 +134,26 @@ export const getActiveApiBaseURL = async () => {
     }
 
     return selectedBaseURL || selectApiDomain()
+}
+
+export const getWebViewBaseURLForApiBaseURL = (baseURL: string) => {
+    const normalizedBaseURL = normalizeBaseURL(baseURL)
+    const domainIndex = PRODUCTION_DOMAIN_POOL.findIndex(
+        (domain) => normalizeBaseURL(domain) === normalizedBaseURL,
+    )
+
+    return domainIndex >= 0
+        ? PRODUCTION_WEBVIEW_DOMAIN_POOL[domainIndex]
+        : PRODUCTION_WEBVIEW_DOMAIN_POOL[0]
+}
+
+export const getActiveWebViewBaseURL = async (fallbackBaseURL = '') => {
+    if (!isProductionApi()) {
+        return normalizeBaseURL(fallbackBaseURL)
+    }
+
+    const activeApiBaseURL = await getActiveApiBaseURL()
+    return getWebViewBaseURLForApiBaseURL(activeApiBaseURL)
 }
 
 export const bootstrapApiDomain = () => {

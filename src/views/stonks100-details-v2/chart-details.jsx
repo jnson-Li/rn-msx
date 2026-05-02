@@ -3,11 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
-import {
-    queryUsStocksDetail,
-    queryUsStocksList,
-    queryStockExtInfo,
-} from '@/api/us-trade.js'
+import { queryUsStocksDetail, queryUsStocksList, queryStockExtInfo } from '@/api/us-trade.js'
 import DetailHeader from './components/DetailHeader'
 import { KLinePage } from '../KLine'
 import {
@@ -32,7 +28,6 @@ import {
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
 import FinanceTab from './components/FinanceTab'
-import NewsTab from './components/NewsTab'
 import { useDispatch } from 'react-redux'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
@@ -193,7 +188,7 @@ const styles = StyleSheet.create({
 const CHART_TABS = {
     QUOTE: 'quote',
     OVERVIEW: 'overview',
-    NEWS: 'news',
+    // NEWS: 'news',
     FINANCE: 'finance',
     REPORT: 'report',
 }
@@ -201,7 +196,7 @@ const CHART_TABS = {
 const TAB_LIST = [
     { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
     { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
-    { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
+    // { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
     { key: CHART_TABS.FINANCE, labelKey: 'stonks_chart_tab_finance' },
     { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
@@ -644,13 +639,13 @@ const Stonks100ChartDetails = ({ route }) => {
             )
         }
 
-        if (activeTab === CHART_TABS.NEWS) {
-            return (
-                <View style={styles.tabPanel}>
-                    <NewsTab currentUS={currentUS} />
-                </View>
-            )
-        }
+        // if (activeTab === CHART_TABS.NEWS) {
+        //     return (
+        //         <View style={styles.tabPanel}>
+        //             <NewsTab currentUS={currentUS} />
+        //         </View>
+        //     )
+        // }
 
         if (activeTab === CHART_TABS.FINANCE) {
             return (
