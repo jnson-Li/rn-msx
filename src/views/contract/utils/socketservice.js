@@ -1,4 +1,5 @@
 import { AppState } from 'react-native'
+import { getActiveKlineWebSocketURL } from '@/api/api-domain-selector'
 
 class SocketService {
     constructor() {
@@ -12,7 +13,7 @@ class SocketService {
         this.reconnectAttempts = 0
         this.maxReconnectAttempts = 5
         this.reconnectInterval = 10000
-        this.url = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=0`
+        this.url = ''
         this._prevAppState = AppState.currentState
         this._setupAppStateListener()
     }
@@ -73,6 +74,11 @@ class SocketService {
         }
     }
 
+    async resolveSocketUrl() {
+        this.url = await getActiveKlineWebSocketURL(this.reconnectAttempts)
+        return this.url
+    }
+
     connect() {
         if (this.ws) {
             const state = this.ws.readyState
@@ -93,92 +99,102 @@ class SocketService {
         this.clearReconnectTimer()
         this.isConnecting = true
 
-        this.pendingConnectPromise = new Promise((resolve, reject) => {
-            let settled = false
+        this.pendingConnectPromise = this.resolveSocketUrl()
+            .then(
+                (socketUrl) =>
+                    new Promise((resolve, reject) => {
+                        let settled = false
 
-            try {
-                const ws = new WebSocket(this.url)
-                this.ws = ws
+                        try {
+                            const ws = new WebSocket(socketUrl)
+                            this.ws = ws
 
-                ws.onopen = () => {
-                    settled = true
-                    this.isConnected = true
-                    this.isConnecting = false
-                    this.reconnectAttempts = 0
-                    this.pendingConnectPromise = null
+                            ws.onopen = () => {
+                                settled = true
+                                this.isConnected = true
+                                this.isConnecting = false
+                                this.reconnectAttempts = 0
+                                this.pendingConnectPromise = null
 
-                    console.log('[TradingWebSocket] connected', {
-                        url: this.url,
-                        readyState: this.getReadyStateLabel(),
-                    })
+                                console.log('[TradingWebSocket] connected', {
+                                    url: socketUrl,
+                                    readyState: this.getReadyStateLabel(),
+                                })
 
-                    this.resubscribeCurrentSubscription()
-                    resolve()
-                }
+                                this.resubscribeCurrentSubscription()
+                                resolve()
+                            }
 
-                ws.onmessage = (event) => {
-                    try {
-                        const data = JSON.parse(event.data)
-                        this.handleMessage(data)
-                    } catch (error) {
-                        console.error('[TradingWebSocket] message parse failed', error)
-                    }
-                }
+                            ws.onmessage = (event) => {
+                                try {
+                                    const data = JSON.parse(event.data)
+                                    this.handleMessage(data)
+                                } catch (error) {
+                                    console.error('[TradingWebSocket] message parse failed', error)
+                                }
+                            }
 
-                ws.onerror = (event) => {
-                    console.error('[TradingWebSocket] error event', {
-                        url: this.url,
-                        readyState: this.getReadyStateLabel(),
-                        message: event?.message ?? null,
-                        isTrusted: event?.isTrusted ?? null,
-                    })
+                            ws.onerror = (event) => {
+                                console.error('[TradingWebSocket] error event', {
+                                    url: socketUrl,
+                                    readyState: this.getReadyStateLabel(),
+                                    message: event?.message ?? null,
+                                    isTrusted: event?.isTrusted ?? null,
+                                })
 
-                    this.isConnected = false
+                                this.isConnected = false
 
-                    if (!settled) {
-                        settled = true
-                        this.isConnecting = false
-                        this.pendingConnectPromise = null
-                        reject(event)
-                    }
-                }
+                                if (!settled) {
+                                    settled = true
+                                    this.isConnecting = false
+                                    this.pendingConnectPromise = null
+                                    reject(event)
+                                }
+                            }
 
-                ws.onclose = (event) => {
-                    const wasActiveSocket = this.ws === ws
+                            ws.onclose = (event) => {
+                                const wasActiveSocket = this.ws === ws
 
-                    if (wasActiveSocket) {
-                        this.ws = null
-                    }
+                                if (wasActiveSocket) {
+                                    this.ws = null
+                                }
 
-                    this.isConnected = false
-                    this.isConnecting = false
-                    this.pendingConnectPromise = null
+                                this.isConnected = false
+                                this.isConnecting = false
+                                this.pendingConnectPromise = null
 
-                    console.warn('[TradingWebSocket] closed', {
-                        code: event?.code ?? null,
-                        reason: event?.reason ?? '',
-                        wasClean: event?.wasClean ?? null,
-                        manual: this.manuallyClosed,
-                        reconnectAttempts: this.reconnectAttempts,
-                    })
+                                console.warn('[TradingWebSocket] closed', {
+                                    code: event?.code ?? null,
+                                    reason: event?.reason ?? '',
+                                    wasClean: event?.wasClean ?? null,
+                                    manual: this.manuallyClosed,
+                                    reconnectAttempts: this.reconnectAttempts,
+                                })
 
-                    if (!settled) {
-                        settled = true
-                        reject(event)
-                    }
+                                if (!settled) {
+                                    settled = true
+                                    reject(event)
+                                }
 
-                    if (!this.manuallyClosed) {
-                        this.scheduleReconnect()
-                    }
-                }
-            } catch (error) {
-                settled = true
+                                if (!this.manuallyClosed) {
+                                    this.scheduleReconnect()
+                                }
+                            }
+                        } catch (error) {
+                            settled = true
+                            this.isConnected = false
+                            this.isConnecting = false
+                            this.pendingConnectPromise = null
+                            reject(error)
+                        }
+                    }),
+            )
+            .catch((error) => {
                 this.isConnected = false
                 this.isConnecting = false
                 this.pendingConnectPromise = null
-                reject(error)
-            }
-        })
+                throw error
+            })
 
         return this.pendingConnectPromise
     }

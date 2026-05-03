@@ -34,8 +34,13 @@ export function usePortfolioData(isActive = true) {
         stockMySpotPos({ page: 1, pageSize: 100 })
             .then((res) => {
                 const items = Array.isArray(res?.data?.items) ? res.data.items : []
+                // setSpotPositions(
+                //     items.filter((item) => item?.symbol?.toUpperCase() !== 'USDT'),
+                // )
                 setSpotPositions(
-                    items.filter((item) => item?.symbol?.toUpperCase() !== 'USDT'),
+                    [...items].sort((a, b) =>
+                        a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0,
+                    ),
                 )
             })
             .catch((err) => console.log('[usePortfolioData] fetchSpot error:', err))

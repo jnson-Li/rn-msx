@@ -14,6 +14,9 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
+const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -118,6 +121,16 @@ const AnnouncementDetails = ({ route }) => {
             .replace(/\\u0026/g, '&')
     }
 
+    const normalizeAnnouncementHtml = (html) => {
+        const decodedHtml = decodeHtml(html)
+
+        return STOCK_ICON_REPLACE_DOMAINS.reduce(
+            (normalizedHtml, domain) =>
+                normalizedHtml.split(domain).join(STOCK_ICON_REPLACE_DOMAIN_TO),
+            decodedHtml,
+        )
+    }
+
     const loadAnnouncementDetails = async () => {
         setLoading(true)
 
@@ -127,7 +140,7 @@ const AnnouncementDetails = ({ route }) => {
                 classKey: 'system_msg',
                 langKey: i18n.language,
             })
-
+            console.log('[ res公告 ] >', res)
             if (res?.extra?.code === 0) {
                 setAnnouncementDetails(res.data ?? {})
             }
@@ -206,7 +219,9 @@ const AnnouncementDetails = ({ route }) => {
                     )}
                     <RenderHTML
                         contentWidth={width}
-                        source={{ html: decodeHtml(announcementDetails?.actualContent ?? '') }}
+                        source={{
+                            html: normalizeAnnouncementHtml(announcementDetails?.actualContent ?? ''),
+                        }}
                         baseStyle={{ color: htmlTextColor }}
                         tagsStyles={{
                             p: {

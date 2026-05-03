@@ -1,18 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import axios from 'axios'
 
-const DEFAULT_API_URL = process.env.EXPO_PUBLIC_VITE_API_PATH || ''
-const PROD_API_URL = 'https://api9528mystks.mystonks.org'
+const API_ENV_FLAG_URL = process.env.EXPO_PUBLIC_VITE_API_PATH || ''
+const PROD_API_URL = 'https://x.msx.com/'
 const INSPECT_PATH = '/api/v1/base/inspect'
 const CACHE_KEY = 'api_domain_selector_cache'
 const CACHE_TTL_MS = 5 * 60 * 60 * 1000
 const INSPECT_TIMEOUT_MS = 5000
 const TIMEOUT_RESELECT_THRESHOLD = 3
+const KLINE_WEBSOCKET_PATH = '/api/v1/ws/kline'
 
-const PRODUCTION_DOMAIN_POOL = [
-    'https://api1.fluxarazenqiopulseva.mobi',
-    'https://api2.nexlyravortixlumora.tech',
-    'https://api3.orbitexnovaraechoza.site',
+const PRODUCTION_WEBVIEW_DOMAIN_POOL = [
+    'https://app1.fluxarazenqiopulseva.mobi',
+    'https://app2.nexlyravortixlumora.tech',
+    'https://app3.orbitexnovaraechoza.site',
 ]
 
 type CachedApiDomain = {
@@ -26,13 +27,25 @@ let consecutiveTimeoutCount = 0
 
 const normalizeBaseURL = (value: string) => value.replace(/\/+$/, '')
 
-const isProductionApi = () => normalizeBaseURL(DEFAULT_API_URL) === PROD_API_URL
+const isProductionApi = () => normalizeBaseURL(API_ENV_FLAG_URL) === normalizeBaseURL(PROD_API_URL)
+
+const isProductionWebViewDomain = (baseURL: string) => {
+    const normalizedBaseURL = normalizeBaseURL(baseURL)
+    return PRODUCTION_WEBVIEW_DOMAIN_POOL.some(
+        (domain) => normalizeBaseURL(domain) === normalizedBaseURL,
+    )
+}
 
 const getFallbackBaseURL = () =>
-    isProductionApi() ? PRODUCTION_DOMAIN_POOL[0] : normalizeBaseURL(DEFAULT_API_URL)
+    isProductionApi() ? PRODUCTION_WEBVIEW_DOMAIN_POOL[0] : normalizeBaseURL(API_ENV_FLAG_URL)
 
-const isCacheValid = (cache: CachedApiDomain | null) =>
-    !!cache?.baseURL && Date.now() - cache.updatedAt < CACHE_TTL_MS
+const isCacheValid = (cache: CachedApiDomain | null) => {
+    if (!cache?.baseURL || Date.now() - cache.updatedAt >= CACHE_TTL_MS) {
+        return false
+    }
+
+    return !isProductionApi() || isProductionWebViewDomain(cache.baseURL)
+}
 
 const readCachedDomain = async () => {
     try {
@@ -75,7 +88,7 @@ const inspectDomain = async (baseURL: string) => {
 }
 
 const selectFastestDomain = async () => {
-    const results = await Promise.allSettled(PRODUCTION_DOMAIN_POOL.map(inspectDomain))
+    const results = await Promise.allSettled(PRODUCTION_WEBVIEW_DOMAIN_POOL.map(inspectDomain))
     const fastest = results
         .filter((result): result is PromiseFulfilledResult<{ baseURL: string; latency: number }> =>
             Boolean(result && result.status === 'fulfilled'),
@@ -83,12 +96,12 @@ const selectFastestDomain = async () => {
         .map((result) => result.value)
         .sort((a, b) => a.latency - b.latency)[0]
 
-    return fastest?.baseURL || PRODUCTION_DOMAIN_POOL[0]
+    return fastest?.baseURL || PRODUCTION_WEBVIEW_DOMAIN_POOL[0]
 }
 
 export const selectApiDomain = async ({ force = false } = {}) => {
     if (!isProductionApi()) {
-        selectedBaseURL = normalizeBaseURL(DEFAULT_API_URL)
+        selectedBaseURL = normalizeBaseURL(API_ENV_FLAG_URL)
         return selectedBaseURL
     }
 
@@ -124,10 +137,48 @@ export const selectApiDomain = async ({ force = false } = {}) => {
 
 export const getActiveApiBaseURL = async () => {
     if (!isProductionApi()) {
-        return normalizeBaseURL(DEFAULT_API_URL)
+        return normalizeBaseURL(API_ENV_FLAG_URL)
     }
 
     return selectedBaseURL || selectApiDomain()
+}
+
+export const getWebViewBaseURLForApiBaseURL = (baseURL: string) => {
+    const normalizedBaseURL = normalizeBaseURL(baseURL)
+    return (
+        PRODUCTION_WEBVIEW_DOMAIN_POOL.find(
+            (domain) => normalizeBaseURL(domain) === normalizedBaseURL,
+        ) || PRODUCTION_WEBVIEW_DOMAIN_POOL[0]
+    )
+}
+
+export const getActiveWebViewBaseURL = async () => {
+    if (!isProductionApi()) {
+        return ''
+    }
+
+    const activeApiBaseURL = await getActiveApiBaseURL()
+    return getWebViewBaseURLForApiBaseURL(activeApiBaseURL)
+}
+
+export const getWebSocketBaseURLForApiBaseURL = (baseURL: string) => {
+    const normalizedBaseURL = normalizeBaseURL(baseURL)
+
+    if (normalizedBaseURL.startsWith('wss://') || normalizedBaseURL.startsWith('ws://')) {
+        return normalizedBaseURL
+    }
+
+    return normalizedBaseURL.replace(/^https:\/\//, 'wss://').replace(/^http:\/\//, 'ws://')
+}
+
+export const getActiveWebSocketBaseURL = async () => {
+    const activeApiBaseURL = await getActiveApiBaseURL()
+    return getWebSocketBaseURLForApiBaseURL(activeApiBaseURL)
+}
+
+export const getActiveKlineWebSocketURL = async (attempt = 0) => {
+    const activeWebSocketBaseURL = await getActiveWebSocketBaseURL()
+    return `${activeWebSocketBaseURL}${KLINE_WEBSOCKET_PATH}?t=${attempt}`
 }
 
 export const bootstrapApiDomain = () => {
