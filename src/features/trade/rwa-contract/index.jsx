@@ -16,12 +16,13 @@ import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractO
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
-
+import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
 export default function RwaContractView({ symbol, market, orderBook, markPricesMap }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
+    const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 1 })
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     // const mockMarket = useContractMarketMock(displaySymbol)
     const { config, patchConfig } = useContractSymbolConfig({
@@ -77,6 +78,8 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
                 changePercent={displayMarket.changePercent}
                 theme={theme}
                 badge={<TradePerpetualBadge />}
+                isFavorite={isFavorite}
+                onFavoritePress={onFavoritePress}
             />
 
             <View style={styles.configBarWrap}>

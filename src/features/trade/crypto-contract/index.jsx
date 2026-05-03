@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -16,12 +16,14 @@ import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractO
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
+import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
 
 export default function CryptoContractView({ symbol, market, orderBook, markPricesMap }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const quantityUnit = getContractQuantityUnit('cryptoContract', symbol)
+    const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 3 })
     // const mockMarket = useContractMarketMock(symbol)
     const { config, patchConfig } = useContractSymbolConfig({
         symbol,
@@ -76,6 +78,8 @@ export default function CryptoContractView({ symbol, market, orderBook, markPric
                 changePercent={displayMarket.changePercent}
                 theme={theme}
                 badge={<TradePerpetualBadge />}
+                isFavorite={isFavorite}
+                onFavoritePress={onFavoritePress}
             />
 
             <View style={styles.configBarWrap}>
