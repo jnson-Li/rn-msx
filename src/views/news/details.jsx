@@ -14,6 +14,9 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
+const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -119,6 +122,16 @@ const NewsDetails = ({ route }) => {
             .replace(/\\u0026/g, '&')
     }
 
+    const normalizeNewsContentHtml = (html) => {
+        const decodedHtml = decodeHtml(html)
+
+        return STOCK_ICON_REPLACE_DOMAINS.reduce(
+            (normalizedHtml, domain) =>
+                normalizedHtml.split(domain).join(STOCK_ICON_REPLACE_DOMAIN_TO),
+            decodedHtml,
+        )
+    }
+
     const getNewsDetails = async (channelType = 10001) => {
         setLoading(true)
 
@@ -128,7 +141,7 @@ const NewsDetails = ({ route }) => {
                 id: Number(id),
                 link_type: channelType,
             })
-            console.log('[ 新闻详情 ] >', res)
+            console.log('[ 新闻详情 ] >', res.data.abstract?.[0]?.content)
             if (res.extra.code == 0) {
                 newsDetailsRef.current = res.data
                 // getArticleRelated()
@@ -210,7 +223,11 @@ const NewsDetails = ({ route }) => {
                     </AppText>
                     <RenderHTML
                         contentWidth={width}
-                        source={{ html: decodeHtml(newsDetails?.content?.[0]?.content ?? '') }}
+                        source={{
+                            html: normalizeNewsContentHtml(
+                                newsDetails?.content?.[0]?.content ?? '',
+                            ),
+                        }}
                         baseStyle={{ color: htmlTextColor }}
                         tagsStyles={{
                             p: {
