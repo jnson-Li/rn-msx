@@ -57,6 +57,19 @@ const styles = StyleSheet.create({
     },
 })
 
+const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+
+const normalizeStockIconSrc = (src?: string | number | null) => {
+    if (typeof src !== 'string') {
+        return src
+    }
+
+    const matchedDomain = STOCK_ICON_REPLACE_DOMAINS.find((domain) => src.startsWith(domain))
+
+    return matchedDomain ? `${STOCK_ICON_REPLACE_DOMAIN_TO}${src.slice(matchedDomain.length)}` : src
+}
+
 const Blurred3DBadge = memo(function Blurred3DBadge({
     src,
     symbol,
@@ -69,22 +82,23 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     bgRadius = 8,
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
+    const normalizedSrc = useMemo(() => normalizeStockIconSrc(src), [src])
 
     useEffect(() => {
         setImageError(false)
-    }, [src])
+    }, [normalizedSrc])
 
     useEffect(() => {
-        if (typeof src !== 'string' || !src) return
+        if (typeof normalizedSrc !== 'string' || !normalizedSrc) return
 
-        Image.prefetch(src, 'memory-disk').catch(() => {})
-    }, [src])
+        Image.prefetch(normalizedSrc, 'memory-disk').catch(() => {})
+    }, [normalizedSrc])
     const { theme } = useSelector((state: any) => state.user)
     const isIos = Platform.OS === 'ios'
     const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
-    const imageSrc = imageError ? null : (src ?? null)
+    const imageSrc = imageError ? null : (normalizedSrc ?? null)
     const isCryptoProduct = Number(product) === 3
     const shouldRenderFallbackText = imageSrc == null || imageSrc === ''
 
