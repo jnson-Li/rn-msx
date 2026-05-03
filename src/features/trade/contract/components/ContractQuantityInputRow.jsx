@@ -17,16 +17,10 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-function ContractQuantityInputRow({
-    value,
-    unit,
-    unitOptions = [],
-    label,
-    title,
-    onChangeText,
-    onUnitChange,
-    style,
-}, ref) {
+function ContractQuantityInputRow(
+    { value, unit, unitOptions = [], label, title, onChangeText, onUnitChange, style },
+    ref,
+) {
     const { t } = useTranslation()
     const sheetRef = useRef(null)
     const options = useMemo(() => {
@@ -50,6 +44,9 @@ function ContractQuantityInputRow({
                     value={value}
                     onChangeText={onChangeText}
                     className="!bg-[--background-color-bg-rh]"
+                    containerStyle={styles.priceInput}
+                    inputHeight={18}
+                    labelStyle={styles.labelStyle}
                     rightElement={
                         unit ? (
                             <Pressable
@@ -145,5 +142,13 @@ const styles = StyleSheet.create({
     sheetOptionTitle: {
         fontSize: scaleUpFont(16),
         lineHeight: scaleUpFont(22),
+    },
+    priceInput: {
+        height: scaleUpVertical(40),
+        borderRadius: scaleUp(8),
+        paddingHorizontal: scaleUp(12),
+    },
+    labelStyle: {
+        fontSize: scaleUpFont(14),
     },
 })

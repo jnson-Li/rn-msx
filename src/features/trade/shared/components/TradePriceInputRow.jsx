@@ -30,6 +30,9 @@ export default function TradePriceInputRow({
                     value={value}
                     onChangeText={onChangeText}
                     className="!bg-[--background-color-bg-rh]"
+                    containerStyle={styles.priceInput}
+                    inputHeight={18}
+                    labelStyle={styles.labelStyle}
                 />
             </View>
 
@@ -65,11 +68,19 @@ const styles = StyleSheet.create({
         marginTop: scaleUpVertical(16),
     },
     bestPriceButtonInner: {
-        height: scaleUpVertical(50),
-        borderRadius: scaleUp(12),
+        height: scaleUpVertical(40),
+        borderRadius: scaleUp(8),
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: scaleUp(16),
+    },
+    priceInput: {
+        height: scaleUpVertical(40),
+        borderRadius: scaleUp(8),
+        paddingHorizontal: scaleUp(12),
+    },
+    labelStyle: {
+        fontSize: scaleUpFont(14),
     },
     bestPriceText: {
         fontSize: scaleUpFont(14),

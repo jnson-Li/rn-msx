@@ -29,23 +29,28 @@ const styles = StyleSheet.create({
     input: {
         width: 'auto',
         borderWidth: 0,
+        borderRadius: 0,
         backgroundColor: 'transparent',
     },
     inputField: {
         fontSize: proportionalFontScale(14),
-        lineHeight: proportionalVerticalScale(20),
         includeFontPadding: false,
     },
 })
 
-function FloatingTextInput({
-    value,
-    onChangeText,
-    label = '价格',
-    inputHeight = 26,
-    rightElement,
-    className,
-}, ref) {
+function FloatingTextInput(
+    {
+        value,
+        onChangeText,
+        label = '价格',
+        inputHeight = 26,
+        rightElement,
+        className,
+        containerStyle,
+        labelStyle,
+    },
+    ref,
+) {
     const [isFocused, setIsFocused] = useState(false)
 
     useImperativeHandle(ref, () => ({
@@ -61,7 +66,7 @@ function FloatingTextInput({
     return (
         <HStack
             className={`items-center bg-[--color-background-primary100] shrink-0 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
-            style={styles.container}
+            style={[styles.container, containerStyle]}
         >
             <View className="self-stretch flex-1">
                 {!showExpanded ? (
@@ -71,7 +76,10 @@ function FloatingTextInput({
                         }}
                         className="items-start justify-center flex-1"
                     >
-                        <Text className="text-[--color-text-subtle]" style={styles.collapsedLabel}>
+                        <Text
+                            className="text-[--color-text-subtle]"
+                            style={[styles.collapsedLabel, labelStyle]}
+                        >
                             {label}
                         </Text>
                     </TouchableOpacity>
@@ -93,11 +101,18 @@ function FloatingTextInput({
                             onBlur={() => {
                                 setIsFocused(false)
                             }}
+                            onFocus={() => {
+                                setIsFocused(true)
+                            }}
                         >
                             <InputField
                                 autoFocus={isFocused}
                                 className="text-[--color-text] px-0"
-                                style={[styles.inputField, inputFontStyle]}
+                                style={[
+                                    styles.inputField,
+                                    inputFontStyle,
+                                    { textAlignVertical: 'center' },
+                                ]}
                                 placeholderTextColor="#afafaf"
                                 placeholder="0.0"
                                 keyboardType="numeric"
