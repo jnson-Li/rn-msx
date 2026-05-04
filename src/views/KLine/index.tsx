@@ -64,7 +64,7 @@ const FIXED_DARK_COLORS = {
     downText: '#FF5000',
 }
 
-export function KLinePage({ symbol, type, isContract = false, pricePrecision, onLastPriceChange }) {
+export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
     const [loading, setLoading] = useState(true)
@@ -78,6 +78,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision, on
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
     const requestSeqRef = useRef(0)
+    const shouldSkipFirstCloseRef = useRef(true)
     const chartKey = `${normalizeSymbol(symbol)}-${String(type)}-${period}`
 
     const klineDataFormatter = (res: any) => {
@@ -155,8 +156,6 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision, on
             }
             const newData = klineDataFormatter(res)
             kLineRef.current?.resetData(newData, true, true)
-            // 组件中价格使用和K线相同价格
-            onLastPriceChange?.(newData[newData.length - 1]?.close)
         } catch (err) {
             if (requestSeq !== requestSeqRef.current) return
             console.error('[ K线数据加载失败 ] >', err)
@@ -310,6 +309,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision, on
             setKLineState(KLineState.TIME_LINE)
         }
         setGoodsRWA({})
+        shouldSkipFirstCloseRef.current = true
         initKLineList()
 
         // const interval = setInterval(simulationUpdate, 25000)
@@ -325,6 +325,13 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision, on
 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
+
+            if (e?.close !== undefined && shouldSkipFirstCloseRef.current) {
+                shouldSkipFirstCloseRef.current = false
+                return
+            }
+
+            // console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
                 const hasChanged =
                     prev?.close !== e?.close ||

@@ -32,20 +32,12 @@ const Stonks100Details = ({ route }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const isFocused = useIsFocused()
-    const { myAcctPosList } = useSelector((state) => state.deal)
-    const { isLoggedIn, theme } = useSelector((state) => state.user)
-
-    const [currentUS, setCurrentUS] = useState(() => {
-        if (detailInfo && typeof detailInfo === 'object') {
-            if (Object.keys(detailInfo).length > 1) {
-                return detailInfo
-            }
-        }
-        return detailInfo || {}
-    })
+    const [currentUS, setCurrentUS] = useState({})
     const [bottomTab, setBottomTab] = useState(0)
     const [orderCount, setOrderCount] = useState(0)
     const shareModalRef = useRef(null)
+    const { myAcctPosList } = useSelector((state) => state.deal)
+    const { isLoggedIn, theme } = useSelector((state) => state.user)
 
     const fetchOrderCount = useCallback(async () => {
         if (!isLoggedIn) {

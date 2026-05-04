@@ -263,6 +263,16 @@ export const truncateDecimals = (value, decimals) => {
 
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
+export const truncateDecimals5 = (value, decimals) => {
+    if (!value) return '--'
+
+    const strValue = String(value)
+    if (!strValue.includes('.')) return strValue
+    const [integerPart, decimalPart] = strValue.split('.')
+    if (decimalPart.length <= decimals) return strValue
+
+    return `${integerPart}.${decimalPart.substring(0, decimals)}`
+}
 
 export const truncateDecimals3 = (value, decimals = 2) => {
     // 如果值为空或无效，返回 '0'

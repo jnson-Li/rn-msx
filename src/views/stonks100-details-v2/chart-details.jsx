@@ -15,7 +15,7 @@ import AppButton from '@/components/AppButton'
 import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
-import { formatNumber, truncateDecimals } from '@/utils/utils.js'
+import { formatNumber, truncateDecimals5 } from '@/utils/utils.js'
 import Separator from '@/components/Separator'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import {
@@ -29,6 +29,7 @@ import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
 import FinanceTab from './components/FinanceTab'
 import AppText from '@/components/AppText'
+import { useSelector } from 'react-redux'
 import { vars } from 'nativewind'
 import Animated, {
     Easing,
@@ -188,7 +189,7 @@ const CHART_TABS = {
     OVERVIEW: 'overview',
     // NEWS: 'news',
     FINANCE: 'finance',
-    // REPORT: 'report',
+    REPORT: 'report',
 }
 
 const TAB_LIST = [
@@ -199,6 +200,7 @@ const TAB_LIST = [
     { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+const normalizePeriod = (value) => (value === 'time' ? '1m' : String(value || ''))
 // const isKlineMessageForSymbol = (message, symbol) => {
 //     const targetSymbol = normalizeSymbol(symbol)
 //     const messageSymbol = String(message?.symbol || '')
@@ -225,10 +227,22 @@ const isKlineMessageForSymbol = (message, symbol) => {
     return messageSymbol.includes(`:${targetSymbol}:`)
 }
 
+const isKlineMessageForSymbolAndPeriod = (message, symbol, period) => {
+    if (!isKlineMessageForSymbol(message, symbol)) return false
+
+    const targetPeriod = normalizePeriod(period)
+    const messageSymbol = String(message?.symbol || '')
+
+    if (!targetPeriod) return true
+
+    return messageSymbol.includes(`_${targetPeriod}`) || messageSymbol.includes(`:${targetPeriod}`)
+}
+
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
 
     const { i18n, t } = useTranslation()
+    const { period } = useSelector((state) => state.user)
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
     )
@@ -298,11 +312,15 @@ const Stonks100ChartDetails = ({ route }) => {
         if (isFocused) {
             shouldSkipFirstCloseRef.current = true
         }
-    }, [currentUS?.symbol, isFocused])
+    }, [currentUS?.symbol, period, isFocused])
 
     useEffect(() => {
         const onKline = (message) => {
-            if (!isFocused || !message || !isKlineMessageForSymbol(message, currentUS?.symbol))
+            if (
+                !isFocused ||
+                !message ||
+                !isKlineMessageForSymbolAndPeriod(message, currentUS?.symbol, period)
+            )
                 return
 
             if (message.close !== undefined && shouldSkipFirstCloseRef.current) {
@@ -335,7 +353,7 @@ const Stonks100ChartDetails = ({ route }) => {
         }
         emitter.on('kline', onKline)
         return () => emitter.off('kline', onKline)
-    }, [currentUS?.symbol, isFocused])
+    }, [currentUS?.symbol, period, isFocused])
 
     useEffect(() => {
         tickerRef.current = {}
@@ -479,7 +497,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {truncateDecimals(displayPrice, 2) ?? '--'}
+                                    {truncateDecimals5(displayPrice, 2) ?? '--'}
                                 </AppText>
                                 <HStack style={styles.tickerSubRow}>
                                     <AppText
@@ -490,7 +508,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ≈${displayPrice ? truncateDecimals(displayPrice, 2) : '--'}
+                                        ≈${displayPrice ? truncateDecimals5(displayPrice, 2) : '--'}
                                     </AppText>
                                     {displayChangePrec !== undefined && (
                                         <AppText
@@ -506,7 +524,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                             useFontForAllLanguages
                                         >
                                             {Number(displayChangePrec) > 0 ? '+' : ''}
-                                            {truncateDecimals(displayChangePrec, 2)}%
+                                            {truncateDecimals5(displayChangePrec, 2)}%
                                         </AppText>
                                     )}
                                 </HStack>
