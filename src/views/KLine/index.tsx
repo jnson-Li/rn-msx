@@ -116,7 +116,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision, on
         if (p === '4h') return 14400
 
         if (p === '1d') return 86400
-        if (p === '1W') return 604800
+        if (p === '1w') return 604800
 
         // 月、年用「近似值」
         if (p === '1mo') return 2592000 // 30 天

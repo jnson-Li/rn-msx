@@ -10,6 +10,8 @@ import navigation from '@/navigation/navigation'
 import { truncateDecimals } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import { proportStyles } from '@/styles/proportStyles'
+import BigNumber from 'bignumber.js'
+
 const screenHeight = Dimensions.get('window').height
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size

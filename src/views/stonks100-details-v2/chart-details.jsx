@@ -201,17 +201,30 @@ const TAB_LIST = [
     { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+// const isKlineMessageForSymbol = (message, symbol) => {
+//     const targetSymbol = normalizeSymbol(symbol)
+//     const messageSymbol = String(message?.symbol || '')
+
+//     if (!targetSymbol || !messageSymbol) return false
+//     console.log('[ messageSymbol ] >', messageSymbol, targetSymbol)
+//     return (
+//         messageSymbol.includes(`_${targetSymbol}_`) ||
+//         normalizeSymbol(messageSymbol) === targetSymbol ||
+//         messageSymbol.includes(targetSymbol)
+//     )
+// }
+
 const isKlineMessageForSymbol = (message, symbol) => {
     const targetSymbol = normalizeSymbol(symbol)
     const messageSymbol = String(message?.symbol || '')
 
     if (!targetSymbol || !messageSymbol) return false
 
-    return (
-        messageSymbol.includes(`_${targetSymbol}_`) ||
-        normalizeSymbol(messageSymbol) === targetSymbol ||
-        messageSymbol.includes(targetSymbol)
-    )
+    // 直接等于（兼容 messageSymbol 就是纯 ticker 的情况）
+    if (normalizeSymbol(messageSymbol) === targetSymbol) return true
+
+    // 格式 "kline his_sp:NVDA:15m" — symbol 夹在两个冒号之间
+    return messageSymbol.includes(`:${targetSymbol}:`)
 }
 
 const Stonks100ChartDetails = ({ route }) => {
@@ -308,6 +321,7 @@ const Stonks100ChartDetails = ({ route }) => {
             if (!hasChanged) return
 
             tickerRef.current = next
+
             setTickerData(next)
         }
         emitter.on('kline', onKline)
@@ -470,7 +484,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {displayPrice ?? '--'}
+                                    {truncateDecimals(displayPrice, 2) ?? '--'}
                                 </AppText>
                                 <HStack style={styles.tickerSubRow}>
                                     <AppText
@@ -600,7 +614,9 @@ const Stonks100ChartDetails = ({ route }) => {
                             <KLinePage
                                 symbol={currentUS?.symbol}
                                 type={1}
-                                onLastPriceChange={setKlineLastClose}
+                                onLastPriceChange={(price) => {
+                                    setKlineLastClose(price)
+                                }}
                             />
                         </View>
                         <AppButton
