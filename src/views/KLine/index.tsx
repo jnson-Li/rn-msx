@@ -64,7 +64,7 @@ const FIXED_DARK_COLORS = {
     downText: '#FF5000',
 }
 
-export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
+export function KLinePage({ symbol, type, isContract = false, pricePrecision, onLastPriceChange }) {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
     const [loading, setLoading] = useState(true)
@@ -155,6 +155,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             }
             const newData = klineDataFormatter(res)
             kLineRef.current?.resetData(newData, true, true)
+            // 组件中价格使用和K线相同价格
+            onLastPriceChange?.(newData[newData.length - 1]?.close)
         } catch (err) {
             if (requestSeq !== requestSeqRef.current) return
             console.error('[ K线数据加载失败 ] >', err)

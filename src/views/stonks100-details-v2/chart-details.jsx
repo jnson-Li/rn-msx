@@ -198,7 +198,7 @@ const TAB_LIST = [
     { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
     // { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
     { key: CHART_TABS.FINANCE, labelKey: 'stonks_chart_tab_finance' },
-    // { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
+    { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
 const isKlineMessageForSymbol = (message, symbol) => {
@@ -234,6 +234,9 @@ const Stonks100ChartDetails = ({ route }) => {
     const tickerRef = useRef({})
     const tabTranslateX = useSharedValue(0)
     const hasTabPositionInitializedRef = useRef(false)
+    // 存储k线最新价
+    const [klineLastClose, setKlineLastClose] = useState(null)
+
     const dispatch = useDispatch()
 
     const animateActiveTabIntoView = useCallback(
@@ -314,9 +317,10 @@ const Stonks100ChartDetails = ({ route }) => {
     useEffect(() => {
         tickerRef.current = {}
         setTickerData({})
+        setKlineLastClose(null)
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.close
+    const displayPrice = tickerData.close ?? klineLastClose
     const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
     const searchListModelOpen = useCallback(() => {
@@ -593,7 +597,11 @@ const Stonks100ChartDetails = ({ route }) => {
                             </VStack>
                         </View>
                         <View style={styles.chartContainer}>
-                            <KLinePage symbol={currentUS?.symbol} type={1} />
+                            <KLinePage
+                                symbol={currentUS?.symbol}
+                                type={1}
+                                onLastPriceChange={setKlineLastClose}
+                            />
                         </View>
                         <AppButton
                             style={styles.authButton}

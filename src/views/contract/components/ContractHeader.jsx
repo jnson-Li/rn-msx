@@ -57,6 +57,8 @@ const ContractHeader = ({
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
             (data) => {
+                const publishedSymbol = data.symbol?.split(':')?.[1]
+                if (publishedSymbol !== currentContract?.symbol) return
                 RealTimeDataRef.current = data
                 // RealTimeDataRef 是 ref，不会触发渲染。
                 // 通过 close 变化来触发一次渲染，让 price/change 展示保持跟 Order 同步。
@@ -84,6 +86,7 @@ const ContractHeader = ({
     const RealTimeData = RealTimeDataRef.current
 
     const currentPrice = RealTimeData?.close ?? currentContract?.price
+
     const currentChange = RealTimeData?.change ?? currentContract?.diffValue
     const currentChangePercent = RealTimeData?.change_prec ?? currentContract?.upDownsScope
 
