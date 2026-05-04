@@ -359,9 +359,7 @@ const MarketRow = memo(function MarketRow({
                     if (shouldDisableItemPress?.()) return
                     if (activeCategoryKey === 'crypto') return
                     if (item.product === 1) {
-                        navigation.navigate('Stonks100ChartDetailsV2', {
-                            symbol: item.symbol,
-                        })
+                        navigation.navigate('Stonks100ChartDetailsV2', item)
                     } else {
                         navigation.navigate('ContractDetails', { symbol: item.symbol })
                     }

@@ -28,8 +28,6 @@ import {
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
 import FinanceTab from './components/FinanceTab'
-import { useDispatch } from 'react-redux'
-import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
 import { vars } from 'nativewind'
 import Animated, {
@@ -229,6 +227,7 @@ const isKlineMessageForSymbol = (message, symbol) => {
 
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
+
     const { i18n, t } = useTranslation()
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
@@ -245,10 +244,9 @@ const Stonks100ChartDetails = ({ route }) => {
     const [tabViewportWidth, setTabViewportWidth] = useState(0)
     const [tabContentWidth, setTabContentWidth] = useState(0)
     const tickerRef = useRef({})
+    const shouldSkipFirstCloseRef = useRef(true)
     const tabTranslateX = useSharedValue(0)
     const hasTabPositionInitializedRef = useRef(false)
-
-    const dispatch = useDispatch()
 
     const animateActiveTabIntoView = useCallback(
         (tabKey, animated = true) => {
@@ -297,8 +295,21 @@ const Stonks100ChartDetails = ({ route }) => {
     }, [activeTab, animateActiveTabIntoView])
 
     useEffect(() => {
+        if (isFocused) {
+            shouldSkipFirstCloseRef.current = true
+        }
+    }, [currentUS?.symbol, isFocused])
+
+    useEffect(() => {
         const onKline = (message) => {
-            if (!message || !isKlineMessageForSymbol(message, currentUS?.symbol)) return
+            if (!isFocused || !message || !isKlineMessageForSymbol(message, currentUS?.symbol))
+                return
+
+            if (message.close !== undefined && shouldSkipFirstCloseRef.current) {
+                shouldSkipFirstCloseRef.current = false
+                return
+            }
+
             console.log('[ message ] >', message)
             const next = { ...tickerRef.current }
             if (message.close !== undefined) next.close = message.close
@@ -324,15 +335,15 @@ const Stonks100ChartDetails = ({ route }) => {
         }
         emitter.on('kline', onKline)
         return () => emitter.off('kline', onKline)
-    }, [currentUS?.symbol])
+    }, [currentUS?.symbol, isFocused])
 
     useEffect(() => {
         tickerRef.current = {}
         setTickerData({})
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.close
-    console.log('[ displayPrice ] >', displayPrice)
+    const displayPrice = tickerData.close ?? detailInfo?.close
+    // console.log('[ displayPrice ] >', displayPrice)
     const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
     const searchListModelOpen = useCallback(() => {
@@ -350,18 +361,6 @@ const Stonks100ChartDetails = ({ route }) => {
             emitter.off('OPEN_RWA_SEARCH', openSearch)
         }
     }, [searchListModelOpen, isFocused])
-
-    const warmStonksListCache = useCallback(async () => {
-        try {
-            const res = await queryUsStocksList({
-                page: 1,
-                pageSize: 500,
-            })
-            dispatch(setStonk100ListStore(res?.data?.data ?? []))
-        } catch (error) {
-            console.error('Error warming stonks list cache:', error)
-        }
-    }, [dispatch])
 
     useEffect(() => {
         let cancelled = false
@@ -422,12 +421,10 @@ const Stonks100ChartDetails = ({ route }) => {
         }
 
         fetchCurrentStock()
-        warmStonksListCache()
-
         return () => {
             cancelled = true
         }
-    }, [detailInfo?.symbol, i18n.language, warmStonksListCache])
+    }, [detailInfo?.symbol, i18n.language])
 
     useEffect(() => {
         let cancelled = false
