@@ -4,7 +4,14 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import AppText from '@/components/AppText'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
-export default function TradeBottomTabs({ tabs, activeKey, onChange, renderContent, rightAction }) {
+export default function TradeBottomTabs({
+    tabs,
+    activeKey,
+    onChange,
+    renderContent,
+    rightAction,
+    belowTabs,
+}) {
     const activeTab = tabs.find((item) => item.key === activeKey) || tabs[0]
 
     return (
@@ -40,6 +47,8 @@ export default function TradeBottomTabs({ tabs, activeKey, onChange, renderConte
                 {rightAction ? <View style={styles.rightAction}>{rightAction}</View> : null}
             </View>
 
+            {belowTabs ? <View style={styles.belowTabs}>{belowTabs}</View> : null}
+
             <View style={styles.content}>{renderContent?.(activeTab?.key)}</View>
         </View>
     )
@@ -61,9 +70,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: proportionalScale(24),
     },
-    tabItem: {
-        paddingBottom: proportionalScale(6),
-    },
+    // tabItem: {
+    //     paddingBottom: proportionalScale(6),
+    // },
     tabText: {
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(20),
@@ -72,6 +81,10 @@ const styles = StyleSheet.create({
     rightAction: {
         minWidth: proportionalScale(24),
         alignItems: 'flex-end',
+    },
+    belowTabs: {
+        paddingHorizontal: proportionalScale(16),
+        paddingBottom: proportionalScale(20),
     },
     content: {
         minHeight: proportionalScale(300),

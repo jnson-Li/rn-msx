@@ -2,8 +2,11 @@ import React, { useCallback, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
 
 import AppText from '@/components/AppText'
+import { Checkbox, CheckboxIndicator, CheckboxIcon } from '@/components/ui/checkbox'
+import { CheckIcon } from '@/components/ui/icon'
 import { cancelStockContractOrder, createStockContractOrder } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatTimestamp } from '@/utils/utils.js'
@@ -14,6 +17,8 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import ContractStopProfitDialog from '@/features/trade/contract/components/ContractStopProfitDialog'
 import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
+import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
+import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -21,10 +26,14 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractPortfolioSection({ portfolio, quantityUnit, displaySymbol }) {
     const { t } = useTranslation()
+    const dispatch = useDispatch()
     const navigation = useNavigation()
     const toast = useToast()
     const stopProfitDialogRef = useRef(null)
     const closePositionDialogRef = useRef(null)
+    const filterByCurrentSymbol = useSelector(
+        (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
+    )
 
     const goOrderHistory = useCallback(() => {
         navigation.navigate('TradeOrders', { marketType: 'contract' })
@@ -42,6 +51,56 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
             },
         ],
         [portfolio.displayPositions.length, portfolio.orders.length, t],
+    )
+    // 当前委托筛选
+    const visibleOrders = useMemo(() => {
+        if (!filterByCurrentSymbol) return portfolio.orders
+        if (!displaySymbol) return []
+        return portfolio.orders.filter(
+            (item) => getContractPortfolioDisplaySymbol(item) === displaySymbol,
+        )
+    }, [displaySymbol, filterByCurrentSymbol, portfolio.orders])
+    // 当前持仓筛选
+    const visiblePositions = useMemo(() => {
+        if (!filterByCurrentSymbol) return portfolio.displayPositions
+        if (!displaySymbol) return []
+        return portfolio.displayPositions.filter(
+            (item) => getContractPortfolioDisplaySymbol(item) === displaySymbol,
+        )
+    }, [displaySymbol, filterByCurrentSymbol, portfolio.displayPositions])
+
+    const portfolioFilterSlot = useMemo(
+        () => (
+            <View style={styles.filterRow}>
+                <Checkbox
+                    value="contract-portfolio-current-symbol"
+                    size="sm"
+                    isChecked={filterByCurrentSymbol}
+                    onChange={(checked) => {
+                        dispatch(setContractPortfolioFilterByCurrentSymbol(checked))
+                    }}
+                >
+                    <CheckboxIndicator className="border border-[--color-icon-subtle] bg-[--bg-color] rounded-none">
+                        <CheckboxIcon as={CheckIcon} className="text-[--color-text]" />
+                    </CheckboxIndicator>
+                </Checkbox>
+                <Pressable
+                    onPress={() => {
+                        dispatch(setContractPortfolioFilterByCurrentSymbol(!filterByCurrentSymbol))
+                    }}
+                    hitSlop={8}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.filterLabel}
+                        fontFamily="medium"
+                    >
+                        {t('contract_portfolio_filter_current_symbol')}
+                    </AppText>
+                </Pressable>
+            </View>
+        ),
+        [dispatch, filterByCurrentSymbol, t],
     )
 
     const handleOpenStopProfit = useCallback(
@@ -120,6 +179,7 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                 tabs={tabs}
                 activeKey={portfolio.activeTab}
                 onChange={portfolio.setActiveTab}
+                belowTabs={portfolioFilterSlot}
                 rightAction={
                     <Pressable onPress={goOrderHistory} hitSlop={8}>
                         <HistoryIcon size={scaleUp(22)} />
@@ -128,12 +188,12 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                 renderContent={(key) =>
                     key === 'orders' ? (
                         <ListWrap>
-                            {portfolio.orders.length ? (
-                                portfolio.orders.map((item, index) => (
+                            {visibleOrders.length ? (
+                                visibleOrders.map((item, index) => (
                                     <OrderCard
                                         key={item.id || item.orderId || index}
                                         item={item}
-                                        isLastItem={index === portfolio.orders.length - 1}
+                                        isLastItem={index === visibleOrders.length - 1}
                                         onCancel={handleCancelOrder}
                                     />
                                 ))
@@ -143,14 +203,12 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                         </ListWrap>
                     ) : (
                         <ListWrap>
-                            {portfolio.displayPositions.length ? (
-                                portfolio.displayPositions.map((item, index) => (
+                            {visiblePositions.length ? (
+                                visiblePositions.map((item, index) => (
                                     <PositionCard
                                         key={item.posNo || item.id || index}
                                         item={item}
-                                        isLastChildern={
-                                            index === portfolio.displayPositions.length - 1
-                                        }
+                                        isLastChildern={index === visiblePositions.length - 1}
                                         quantityUnit={quantityUnit}
                                         displaySymbol={displaySymbol}
                                         onOpenStopProfit={handleOpenStopProfit}
@@ -422,6 +480,14 @@ function EmptyText({ text }) {
 const styles = StyleSheet.create({
     listWrap: {
         paddingHorizontal: scaleUp(16),
+    },
+    filterRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: scaleUp(6),
+    },
+    filterLabel: {
+        fontSize: scaleUpFont(12),
     },
     card: {
         borderRadius: scaleUp(16),

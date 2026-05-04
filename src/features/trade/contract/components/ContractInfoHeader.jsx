@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     tag: {
         borderRadius: scaleUp(4),
         paddingHorizontal: scaleUp(4),
-        paddingVertical: scaleUp(1),
+        paddingVertical: scaleUp(2),
     },
     tagText: {
         fontSize: scaleUpFont(12),

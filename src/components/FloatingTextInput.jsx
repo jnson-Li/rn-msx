@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { Platform, View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { useAppFontStyle } from '@/components/AppText'
 
 import { HStack, VStack, Input, InputField } from '@/components/ui'
@@ -62,6 +62,19 @@ function FloatingTextInput(
         fontFamily: 'regular',
         useFontForAllLanguages: true,
     })
+    // 仅 Android：矮输入框内文字易相对光标偏上
+    const androidInputAlignStyle =
+        Platform.OS === 'android'
+            ? [
+                  {
+                      textAlignVertical: 'center',
+                      lineHeight: proportionalVerticalScale(
+                          Math.max(inputHeight, proportionalFontScale(14) + 2),
+                      ),
+                      paddingVertical: 0,
+                  },
+              ]
+            : []
 
     return (
         <HStack
@@ -111,7 +124,7 @@ function FloatingTextInput(
                                 style={[
                                     styles.inputField,
                                     inputFontStyle,
-                                    { textAlignVertical: 'center' },
+                                    ...androidInputAlignStyle,
                                 ]}
                                 placeholderTextColor="#afafaf"
                                 placeholder="0.0"

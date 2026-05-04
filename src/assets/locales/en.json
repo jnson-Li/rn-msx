@@ -1,4 +1,4 @@
-﻿{
+{
     "about_version": "Version: v{{version}}",
     "about_update": "Update {{label}}",
     "about_channel": "Channel {{channel}}",
@@ -254,6 +254,7 @@
     "stonks_open_short": "Short",
     "contract_position_open_long": "Open Long",
     "contract_position_open_short": "Open Short",
+    "contract_portfolio_filter_current_symbol": "Current trading pair",
     "contract_est_liq_price": "Est. Liquidation Price",
     "stonks_margin": "Margin",
     "stonks_trigger_condition": "Trigger Condition",

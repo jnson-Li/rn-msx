@@ -61,6 +61,8 @@ const rootReducer = (state: RootReducerState | undefined, action: { type: string
                 isFirstOpenApp: state.user.isFirstOpenApp,
                 period: state.user.period,
                 contractHeaderActiveTab: state.user.contractHeaderActiveTab,
+                contractPortfolioFilterByCurrentSymbol:
+                    state.user.contractPortfolioFilterByCurrentSymbol,
                 appType: state.user.appType,
             },
             appFlags: state.appFlags,
