@@ -18,6 +18,7 @@ export default function TradeBalanceRow({
         <TradeInfoRow
             label={label}
             value={value}
+            style={styles.container}
             rightElement={
                 showDeposit ? (
                     <Pressable
@@ -35,6 +36,9 @@ export default function TradeBalanceRow({
 }
 
 const styles = StyleSheet.create({
+    container: {
+        marginBottom: scaleUp(0),
+    },
     plusBtn: {
         width: scaleUp(16),
         height: scaleUp(16),

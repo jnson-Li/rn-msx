@@ -17,6 +17,15 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function CryptoContractView({ symbol, market, orderBook, markPricesMap }) {
     const { t } = useTranslation()
@@ -131,7 +140,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     configBarWrap: {
-        paddingHorizontal: 16,
-        paddingTop: 8,
+        paddingHorizontal: scaleUp(16),
+        paddingTop: scaleUp(8),
     },
 })

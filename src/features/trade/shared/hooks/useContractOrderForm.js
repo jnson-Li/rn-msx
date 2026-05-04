@@ -15,6 +15,9 @@ export function useContractOrderForm({
     const [marginMode, setMarginMode] = useState(initialMarginMode)
     const [leverage, setLeverage] = useState(Number(initialLeverage || 1))
     const [quantityInputSource, setQuantityInputSource] = useState('manual')
+    const [tpSlEnabled, setTpSlEnabled] = useState(false)
+    const [takeProfitPrice, setTakeProfitPrice] = useState('')
+    const [stopLossPrice, setStopLossPrice] = useState('')
 
     const orderTypeOptions = useMemo(
         () => [
@@ -94,6 +97,22 @@ export function useContractOrderForm({
         [quantityUnit, resetAmountSelection],
     )
 
+    const handleTpSlEnabledChange = useCallback((checked) => {
+        setTpSlEnabled(!!checked)
+        if (!checked) {
+            setTakeProfitPrice('')
+            setStopLossPrice('')
+        }
+    }, [])
+
+    const handleTakeProfitPriceChange = useCallback((next) => {
+        setTakeProfitPrice(next)
+    }, [])
+
+    const handleStopLossPriceChange = useCallback((next) => {
+        setStopLossPrice(next)
+    }, [])
+
     useEffect(() => {
         if (initialMarginMode != null) {
             setMarginMode(initialMarginMode)
@@ -131,5 +150,13 @@ export function useContractOrderForm({
         handlePriceChange,
         handleQuantityChange,
         handleQuantityUnitChange,
+        tpSlEnabled,
+        takeProfitPrice,
+        stopLossPrice,
+        setTakeProfitPrice,
+        setStopLossPrice,
+        handleTpSlEnabledChange,
+        handleTakeProfitPriceChange,
+        handleStopLossPriceChange,
     }
 }

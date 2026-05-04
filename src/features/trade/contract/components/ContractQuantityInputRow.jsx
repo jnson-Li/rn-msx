@@ -147,6 +147,7 @@ const styles = StyleSheet.create({
         height: scaleUpVertical(40),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(12),
+        marginTop: scaleUp(12),
     },
     labelStyle: {
         fontSize: scaleUpFont(14),

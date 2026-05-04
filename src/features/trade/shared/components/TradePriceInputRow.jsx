@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     },
     bestPriceButton: {
         flexShrink: 0,
-        marginTop: scaleUpVertical(16),
+        marginTop: scaleUpVertical(12),
     },
     bestPriceButtonInner: {
         height: scaleUpVertical(40),
@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
         height: scaleUpVertical(40),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(12),
+        marginTop: scaleUp(12),
     },
     labelStyle: {
         fontSize: scaleUpFont(14),

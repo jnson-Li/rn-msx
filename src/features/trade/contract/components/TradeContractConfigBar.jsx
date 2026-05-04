@@ -47,7 +47,7 @@ export default function TradeContractConfigBar({
 
     return (
         <>
-            <HStack className="items-center justify-between w-full" style={proportStyles.gap12}>
+            <HStack className="items-center justify-between w-full" style={[proportStyles.gap12]}>
                 <View
                     className="flex-row items-center justify-between"
                     style={[proportStyles.gap12, proportStyles.h40, { width: '60%' }]}
@@ -55,10 +55,9 @@ export default function TradeContractConfigBar({
                     <Pressable
                         onPress={() => requireLogin(() => switchMarginRef?.current?.open())}
                         style={[
-                            proportStyles.h38,
+                            proportStyles.h40,
                             proportStyles.br8,
-                            proportStyles.ph12,
-                            { width: '60%' },
+                            { width: '60%', paddingHorizontal: scaleUp(12) },
                         ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
@@ -77,10 +76,9 @@ export default function TradeContractConfigBar({
                     <Pressable
                         onPress={() => requireLogin(() => leverageRef?.current?.open())}
                         style={[
-                            proportStyles.h38,
+                            proportStyles.h40,
                             proportStyles.br8,
-                            proportStyles.ph12,
-                            { width: '40%', flexShrink: 1 },
+                            { width: '40%', paddingHorizontal: scaleUp(12), flexShrink: 1 },
                         ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >

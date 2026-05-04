@@ -16,6 +16,7 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
 import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
+import ContractTakeProfitStopLossSection from '@/features/trade/contract/components/ContractTakeProfitStopLossSection'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
@@ -102,6 +103,15 @@ export default function ContractOrderPanel({
             quantityText:
                 form.quantity && form.quantityUnit ? `${form.quantity} ${form.quantityUnit}` : '--',
             marginText: calculations.marginDisplayText,
+            tpSlEnabled: form.tpSlEnabled,
+            stopProfitSummary:
+                form.takeProfitPrice?.trim() && form.tpSlEnabled
+                    ? `${form.takeProfitPrice.trim()} USDT`
+                    : null,
+            stopLossSummary:
+                form.stopLossPrice?.trim() && form.tpSlEnabled
+                    ? `${form.stopLossPrice.trim()} USDT`
+                    : null,
         }),
         [calculations.marginDisplayText, currentPrice, displaySymbol, form, marginModeLabel, t],
     )
@@ -153,6 +163,17 @@ export default function ContractOrderPanel({
                 params.amt = calculations.totalAmount
             } else {
                 params.vol = Number(form.quantity)
+            }
+
+            if (form.tpSlEnabled) {
+                const tp = Number(form.takeProfitPrice)
+                if (form.takeProfitPrice?.trim() && !Number.isNaN(tp) && tp > 0) {
+                    params.stopProfitPrice = tp
+                }
+                const sl = Number(form.stopLossPrice)
+                if (form.stopLossPrice?.trim() && !Number.isNaN(sl) && sl > 0) {
+                    params.stopLossPrice = sl
+                }
             }
 
             try {
@@ -254,6 +275,15 @@ export default function ContractOrderPanel({
                             showDeposit
                         />
                     </View>
+
+                    <ContractTakeProfitStopLossSection
+                        enabled={form.tpSlEnabled}
+                        onEnabledChange={form.handleTpSlEnabledChange}
+                        takeProfitPrice={form.takeProfitPrice}
+                        stopLossPrice={form.stopLossPrice}
+                        onTakeProfitChange={form.handleTakeProfitPriceChange}
+                        onStopLossChange={form.handleStopLossPriceChange}
+                    />
 
                     <TradeSubmitButton
                         title={
@@ -381,9 +411,15 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     infoWrap: {
-        marginTop: scaleUp(10),
+        marginTop: scaleUp(4),
     },
     tradeInfoRow: {
         marginTop: scaleUp(12),
+    },
+    InputStyle: {
+        height: scaleUp(40),
+        borderRadius: scaleUp(8),
+        paddingHorizontal: scaleUp(12),
+        marginTop: scaleUp(29),
     },
 })
