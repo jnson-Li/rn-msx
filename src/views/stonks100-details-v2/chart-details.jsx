@@ -247,8 +247,6 @@ const Stonks100ChartDetails = ({ route }) => {
     const tickerRef = useRef({})
     const tabTranslateX = useSharedValue(0)
     const hasTabPositionInitializedRef = useRef(false)
-    // 存储k线最新价
-    const [klineLastClose, setKlineLastClose] = useState(null)
 
     const dispatch = useDispatch()
 
@@ -301,7 +299,7 @@ const Stonks100ChartDetails = ({ route }) => {
     useEffect(() => {
         const onKline = (message) => {
             if (!message || !isKlineMessageForSymbol(message, currentUS?.symbol)) return
-
+            console.log('[ message ] >', message)
             const next = { ...tickerRef.current }
             if (message.close !== undefined) next.close = message.close
             if (message.high !== undefined) next.high = message.high
@@ -331,10 +329,10 @@ const Stonks100ChartDetails = ({ route }) => {
     useEffect(() => {
         tickerRef.current = {}
         setTickerData({})
-        setKlineLastClose(null)
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.close ?? klineLastClose
+    const displayPrice = tickerData.close
+    console.log('[ displayPrice ] >', displayPrice)
     const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
     const searchListModelOpen = useCallback(() => {
@@ -611,13 +609,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             </VStack>
                         </View>
                         <View style={styles.chartContainer}>
-                            <KLinePage
-                                symbol={currentUS?.symbol}
-                                type={1}
-                                onLastPriceChange={(price) => {
-                                    setKlineLastClose(price)
-                                }}
-                            />
+                            <KLinePage symbol={currentUS?.symbol} type={1} />
                         </View>
                         <AppButton
                             style={styles.authButton}
