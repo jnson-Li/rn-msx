@@ -944,5 +944,10 @@
     "stonks_set_failed": "Error al configurar",
     "stonks_setting_loading": "Configurando...",
     "contract_valid_price": "Por favor ingrese un precio de contrato válido",
-    "contract_valid_amount": "Por favor ingrese una cantidad de contrato válida"
+    "contract_valid_amount": "Por favor ingrese una cantidad de contrato válida",
+    "trade_contract_position_quantity": "Cantidad de posición",
+    "trade_contract_margin_ratio": "Ratio de margen",
+    "trade_contract_tp_sl": "Take Profit/Stop Loss",
+    "trade_contract_close_failed": "Error al cerrar la posición",
+    "trade_contract_trade_failed": "Operación de contrato fallida"
 }

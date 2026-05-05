@@ -3,10 +3,12 @@
  */
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { TRADE_MODES } from '../constants/tradeModes'
 import { ps } from '@/utils/size-matters'
 export default function TradeModeTabs({ activeMode, onChange }) {
+    const { t } = useTranslation()
     return (
         <View style={styles.container} className="border-b border-[--color-border-line]">
             {TRADE_MODES.map((item) => {
@@ -25,7 +27,7 @@ export default function TradeModeTabs({ activeMode, onChange }) {
                             }
                             style={styles.tabText}
                         >
-                            {item.label}
+                            {t(item.labelKey)}
                         </AppText>
                     </Pressable>
                 )

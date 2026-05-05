@@ -20,16 +20,27 @@ export function ContractInfoTag({ text, className, textClassName = 'text-[#fff]'
     )
 }
 
-export function ContractInfoHeader({ position = {}, style, label, directionTagClassName, rightContent }) {
-    const { t } = useTranslation()
+export function ContractInfoHeader({
+    position = {},
+    style,
+    label,
+    directionTagClassName,
+    rightContent,
+}) {
+    const { t, i18n } = useTranslation()
     const isLong = position.longFlag === 1
     const defaultDirectionClass = isLong ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'
-
+    const space = i18n.language === 'en' ? ' ' : ''
     return (
         <View style={[styles.cardHeader, style]}>
             <View style={styles.headerLeft}>
                 <ContractInfoTag
-                    text={label ?? (isLong ? t('contract_position_open_long') : t('contract_position_open_short'))}
+                    text={
+                        label ??
+                        (isLong
+                            ? t('contract_position_open_long')
+                            : t('contract_position_open_short'))
+                    }
                     className={directionTagClassName ?? defaultDirectionClass}
                 />
                 <AppText
@@ -37,18 +48,16 @@ export function ContractInfoHeader({ position = {}, style, label, directionTagCl
                     style={proportStyles.fs16}
                     fontFamily="medium"
                 >
-                    {position.coType === 1
-                        ? `${position.symbol || ''}USDT`
-                        : position.symbol}
+                    {position.coType === 1 ? `${position.symbol || ''}USDT` : position.symbol}
                 </AppText>
                 <TradePerpetualBadge />
                 <ContractInfoTag
-                    text={`${position.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}${position.leverage || 1}X`}
+                    text={`${position.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}${space}${position.leverage || 1}X`}
                     className={isLong ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}
                     textClassName={isLong ? 'text-[--color-text-up]' : 'text-[--color-text-down]'}
                 />
             </View>
-            {rightContent}
+            <View style={styles.headerRight}>{rightContent}</View>
         </View>
     )
 }
@@ -58,11 +67,20 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginBottom: scaleUp(22),
+        // gap: scaleUp(8),
     },
     headerLeft: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: scaleUp(8),
+        flex: 1,
+        flexWrap: 'wrap',
+    },
+    headerRight: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        // paddingHorizontal: scaleUp(4),
     },
     tag: {
         borderRadius: scaleUp(4),

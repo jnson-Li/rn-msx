@@ -56,7 +56,7 @@ const OrderCard = React.memo(function OrderCard({ item, cancellingId, onCancel }
                 rightContent={
                     <Pressable
                         style={styles.cancelButton}
-                        className="bg-[--color-background-primary100]"
+                        className="bg-[--color-background-primary100] flex-row"
                         disabled={cancellingId === item?.id}
                         onPress={() => onCancel?.(item)}
                         hitSlop={8}
@@ -173,10 +173,12 @@ const styles = StyleSheet.create({
     cancelButton: {
         borderRadius: scaleUp(4),
         paddingHorizontal: scaleUp(12),
-        paddingVertical: scaleUp(4),
+        paddingVertical: scaleUp(2),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     cancelText: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(14),
     },
     orderInfoRow: {
         flexDirection: 'row',

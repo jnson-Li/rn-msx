@@ -957,5 +957,10 @@
     "stonks_set_failed": "設定に失敗しました",
     "stonks_setting_loading": "設定中...",
     "contract_valid_price": "有効な契約価格を入力してください",
-    "contract_valid_amount": "有効な契約数量を入力してください"
+    "contract_valid_amount": "有効な契約数量を入力してください",
+    "trade_contract_position_quantity": "ポジション数量",
+    "trade_contract_margin_ratio": "証拠金率",
+    "trade_contract_tp_sl": "利確損切り",
+    "trade_contract_close_failed": "決済に失敗しました",
+    "trade_contract_trade_failed": "契約取引に失敗しました"
 }

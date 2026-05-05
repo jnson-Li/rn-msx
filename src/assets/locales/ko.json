@@ -947,5 +947,10 @@
     "stonks_set_failed": "설정 실패",
     "stonks_setting_loading": "설정 중...",
     "contract_valid_price": "유효한 계약 가격을 입력해 주세요",
-    "contract_valid_amount": "유효한 계약 수량을 입력해 주세요"
+    "contract_valid_amount": "유효한 계약 수량을 입력해 주세요",
+    "trade_contract_position_quantity": "포지션 수량",
+    "trade_contract_margin_ratio": "증거금 비율",
+    "trade_contract_tp_sl": "익절손절",
+    "trade_contract_close_failed": "포지션 청산에 실패했습니다",
+    "trade_contract_trade_failed": "계약 거래에 실패했습니다"
 }

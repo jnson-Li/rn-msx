@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 const DEFAULT_PAGE_SIZE = 10
 
@@ -8,12 +8,14 @@ const useContractHistoryPagination = (fetchPage) => {
     const [loadingMore, setLoadingMore] = useState(false)
     const [page, setPage] = useState(1)
     const [hasMore, setHasMore] = useState(true)
+    const refreshingRef = useRef(false)
 
     const requestPage = useCallback(
         async (nextPage, mode = 'refresh') => {
             const isRefresh = mode === 'refresh'
             const setLoading = isRefresh ? setRefreshing : setLoadingMore
 
+            if (isRefresh) refreshingRef.current = true
             setLoading(true)
             try {
                 const list = await fetchPage({
@@ -32,6 +34,7 @@ const useContractHistoryPagination = (fetchPage) => {
                     setHasMore(true)
                 }
             } finally {
+                if (isRefresh) refreshingRef.current = false
                 setLoading(false)
             }
         },
@@ -43,7 +46,7 @@ const useContractHistoryPagination = (fetchPage) => {
     }, [requestPage])
 
     const onEndReached = useCallback(async () => {
-        if (refreshing || loadingMore || !hasMore) return
+        if (refreshingRef.current || refreshing || loadingMore || !hasMore) return
         await requestPage(page + 1, 'append')
     }, [hasMore, loadingMore, page, refreshing, requestPage])
 

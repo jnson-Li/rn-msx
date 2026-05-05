@@ -289,6 +289,7 @@ const PositionCard = React.memo(
         onOneClickClosePosition,
         onOpenAdjustMargin,
     }) {
+        const { t } = useTranslation()
         return (
             <View>
                 <ContractInfoHeader position={item} style={styles.cardHeader} />
@@ -296,10 +297,10 @@ const PositionCard = React.memo(
                 <View className="flex-col" style={styles.cardGap}>
                     <View>
                         <TwoColRow
-                            leftLabel="未实现盈亏"
+                            leftLabel={t('stonks_unrealized_pnl')}
                             leftValue={formatPnl(item.pnl)}
                             leftValueClass={getPnlColorClass(item.pnl)}
-                            rightLabel="收益率"
+                            rightLabel={t('stonks_share_modal_rate')}
                             rightValue={formatRate(item.rateReturn)}
                             rightValueClass={getPnlColorClass(item.rateReturn)}
                             highlight
@@ -307,9 +308,9 @@ const PositionCard = React.memo(
                     </View>
                     <View>
                         <TwoColRow
-                            leftLabel={`持仓数量(${quantityUnit || '--'})`}
+                            leftLabel={`${t('trade_contract_position_quantity')}(${quantityUnit || '--'})`}
                             leftValue={item.nowVolTotal || '--'}
-                            rightLabel="保证金"
+                            rightLabel={t('stonks_margin')}
                             rightValueNode={
                                 <View style={styles.marginValueWrap}>
                                     <AppText
@@ -335,26 +336,35 @@ const PositionCard = React.memo(
                     </View>
                     <View>
                         <TwoColRow
-                            leftLabel="开仓价格"
+                            leftLabel={t('stonks_opening_prices')}
                             leftValue={item.avgPrice || '--'}
-                            rightLabel="标记价格"
+                            rightLabel={t('stonks_mark_price')}
                             rightValue={item.markPrice || '--'}
                         />
                     </View>
                     <View>
                         <TwoColRow
-                            leftLabel="保证金比率"
+                            leftLabel={t('trade_contract_margin_ratio')}
                             leftValue={item.holdMarginRate || '--'}
-                            rightLabel="强平价格"
+                            rightLabel={t('stonks_liquidation_price')}
                             rightValue={item.liqPrice || '--'}
                         />
                     </View>
                 </View>
 
                 <View style={styles.buttonRow}>
-                    <GhostButton text="止盈止损" onPress={() => onOpenStopProfit?.(item)} />
-                    <GhostButton text="平仓" onPress={() => onOpenClosePosition?.(item)} />
-                    <GhostButton text="一键平仓" onPress={() => onOneClickClosePosition?.(item)} />
+                    <GhostButton
+                        text={t('trade_contract_tp_sl')}
+                        onPress={() => onOpenStopProfit?.(item)}
+                    />
+                    <GhostButton
+                        text={t('trade_stop_order_chart_tp_sl_hover_close')}
+                        onPress={() => onOpenClosePosition?.(item)}
+                    />
+                    <GhostButton
+                        text={t('stonks_oneClick_close')}
+                        onPress={() => onOneClickClosePosition?.(item)}
+                    />
                 </View>
                 {!isLastChildern && (
                     <View
@@ -396,8 +406,9 @@ function OrderInfoRow({ label, value }) {
 }
 
 const OrderCard = React.memo(function OrderCard({ item, isLastItem, onCancel }) {
-    const { t } = useTranslation()
-    const positionLabel = `${item.openFlag === 1 ? t('stonks_open') : t('stonks_close')}${item.longFlag === 1 ? t('stonks_open_long') : t('stonks_open_short')}`
+    const { t, i18n } = useTranslation()
+    const positionSep = i18n.language?.startsWith('en') ? ' ' : ''
+    const positionLabel = `${item.openFlag === 1 ? t('stonks_open') : t('stonks_close')}${positionSep}${item.longFlag === 1 ? t('stonks_open_long') : t('stonks_open_short')}`
     const directionTagClassName =
         item.openFlag === 1
             ? item.longFlag === 1
@@ -425,16 +436,25 @@ const OrderCard = React.memo(function OrderCard({ item, isLastItem, onCancel }) 
                             style={styles.valueText}
                             fontFamily="medium"
                         >
-                            撤单
+                            {t('stonks_cancelled_order')}
                         </AppText>
                     </Pressable>
                 }
             />
             <View style={styles.orderInfoGap}>
-                <OrderInfoRow label="价格" value={item.price} />
-                <OrderInfoRow label={`成交数量 (USDT)`} value={item.dealVol} />
-                <OrderInfoRow label={`委托数量 (USDT)`} value={item.vol} />
-                <OrderInfoRow label="时间" value={formatTimestamp(item.ctime)} />
+                <OrderInfoRow label={t('swaptrade_home_txs_price')} value={item.price} />
+                <OrderInfoRow
+                    label={`${t('stonks_filled_quantity')} (USDT)`}
+                    value={item.dealVol}
+                />
+                <OrderInfoRow
+                    label={`${t('ok_component_okline_onchart_tooltip_order_quantity')} (USDT)`}
+                    value={item.vol}
+                />
+                <OrderInfoRow
+                    label={t('swaptrade_home_txs_time')}
+                    value={formatTimestamp(item.ctime)}
+                />
             </View>
             {!isLastItem && (
                 <View className="h-[1px] bg-[--color-border-line]" style={styles.cardUnderline} />
@@ -641,6 +661,7 @@ const styles = StyleSheet.create({
     cancelButton: {
         borderRadius: scaleUp(4),
         paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUp(2),
         alignItems: 'center',
         justifyContent: 'center',
     },

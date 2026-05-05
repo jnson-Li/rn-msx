@@ -29,7 +29,7 @@ export default function ContractTakeProfitStopLossSection({
 
     const tpLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_tp')}${t('rwa_price_label')}`
     const slLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_sl')}${t('rwa_price_label')}`
-    const toggleLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_tp')}${t('trade_stop_order_chart_tp_sl_quick_add_sl')}`
+    const toggleLabel = `${t('trade_contract_tp_sl')}`
 
     return (
         <View style={style}>

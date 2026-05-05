@@ -292,7 +292,7 @@ function ContractClosePositionDialog(_, ref) {
         } catch (error) {
             console.error('[ContractClosePositionDialog] submit failed:', error)
             toast.show({
-                message: '平仓失败',
+                message: t('trade_contract_close_failed'),
             })
         } finally {
             setClosePositionData((prev) => ({
@@ -545,7 +545,7 @@ function ContractClosePositionDialog(_, ref) {
                                 className="text-[--color-text-subtle] font-[400]"
                                 style={proportStyles.fs14}
                             >
-                                仓位数量
+                                {t('trade_contract_position_quantity')}
                             </AppText>
                             <AppText
                                 fontFamily="medium"

@@ -939,5 +939,10 @@
     "stonks_set_failed": "Ошибка настройки",
     "stonks_setting_loading": "Настройка...",
     "contract_valid_price": "Пожалуйста, введите действительную цену контракта",
-    "contract_valid_amount": "Пожалуйста, введите действительное количество контракта"
+    "contract_valid_amount": "Пожалуйста, введите действительное количество контракта",
+    "trade_contract_position_quantity": "Количество позиции",
+    "trade_contract_margin_ratio": "Маржинальное соотношение",
+    "trade_contract_tp_sl": "Тейк-профит/стоп-лосс",
+    "trade_contract_close_failed": "Не удалось закрыть позицию",
+    "trade_contract_trade_failed": "Ошибка контрактной сделки"
 }

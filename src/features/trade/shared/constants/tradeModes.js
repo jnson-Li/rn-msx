@@ -1,17 +1,17 @@
 export const TRADE_MODES = [
     {
         key: 'spot',
-        label: 'RWA',
+        labelKey: 'market_category_rwa',
         defaultSymbol: 'TSLA',
     },
     {
         key: 'rwaContract',
-        label: 'RWA合约',
+        labelKey: 'market_category_rwa_futures',
         defaultSymbol: 'TSLA',
     },
     {
         key: 'cryptoContract',
-        label: '币币合约',
+        labelKey: 'market_category_crypto_futures',
         defaultSymbol: 'BTCUSDT',
     },
 ]

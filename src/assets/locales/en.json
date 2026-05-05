@@ -953,5 +953,10 @@
     "stonks_set_tp_sl_success": "Take profit/stop loss set successfully",
     "stonks_set_failed_retry": "Setting failed, please try again",
     "stonks_set_failed": "Setting failed",
-    "stonks_setting_loading": "Setting..."
+    "stonks_setting_loading": "Setting...",
+    "trade_contract_position_quantity": "Position Quantity",
+    "trade_contract_margin_ratio": "Margin Ratio",
+    "trade_contract_tp_sl": "TP/SL",
+    "trade_contract_close_failed": "Failed to close position",
+    "trade_contract_trade_failed": "Contract trade failed"
 }

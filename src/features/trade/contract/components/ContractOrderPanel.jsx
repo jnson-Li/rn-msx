@@ -196,13 +196,13 @@ export default function ContractOrderPanel({
                 }
 
                 toast.show({
-                    message: res?.extra?.msg || '合约交易失败',
+                    message: res?.extra?.msg || t('trade_contract_trade_failed'),
                 })
                 return false
             } catch (error) {
                 console.warn('[ContractOrderPanel] submit failed:', error)
                 toast.show({
-                    message: '合约交易失败',
+                    message: t('trade_contract_trade_failed'),
                 })
                 return false
             }
