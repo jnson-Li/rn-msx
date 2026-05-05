@@ -22,6 +22,7 @@ import ContractAdjustMarginDialog from '@/features/trade/contract/components/Con
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
 import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
+import Icon from '@/components/Icon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -290,6 +291,7 @@ const PositionCard = React.memo(
         onOpenAdjustMargin,
     }) {
         const { t } = useTranslation()
+
         return (
             <View>
                 <ContractInfoHeader position={item} style={styles.cardHeader} />
@@ -345,9 +347,38 @@ const PositionCard = React.memo(
                     <View>
                         <TwoColRow
                             leftLabel={t('trade_contract_margin_ratio')}
-                            leftValue={item.holdMarginRate || '--'}
+                            leftValue={`${item.marginRate}%` || '--'}
                             rightLabel={t('stonks_liquidation_price')}
                             rightValue={item.liqPrice || '--'}
+                        />
+                    </View>
+                    <View>
+                        <TwoColRow
+                            leftLabel={t('trade_contract_position_tp_sl')}
+                            leftValueNode={
+                                <View style={styles.tpslValueWrap}>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {Number(item.profitPrice) || '--'}/
+                                        {Number(item.lossPrice) || '--'}
+                                    </AppText>
+                                    <Pressable
+                                        style={styles.tpslButton}
+                                        onPress={() => onOpenStopProfit?.(item)}
+                                        hitSlop={6}
+                                    >
+                                        <Icon
+                                            size={scaleUp(16)}
+                                            color="--color-text"
+                                            icon="&#xe630;"
+                                        />
+                                    </Pressable>
+                                </View>
+                            }
                         />
                     </View>
                 </View>
@@ -630,6 +661,15 @@ const styles = StyleSheet.create({
         gap: scaleUp(8),
     },
     marginAddButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    tpslValueWrap: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: scaleUp(6),
+    },
+    tpslButton: {
         alignItems: 'center',
         justifyContent: 'center',
     },

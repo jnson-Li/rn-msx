@@ -7,8 +7,8 @@ import tradingSocketService from '@/features/trade/shared/services/socketservice
 import tradeSocketGateway from '@/features/trade/shared/services/tradeSocketGateway'
 import { pubSub } from '@/views/contract/utils/pubsub'
 
-const ORDER_BOOK_FLUSH_MS = 120
-const ORDER_BOOK_MAX_LEVELS = 24
+const ORDER_BOOK_FLUSH_MS = 300
+const ORDER_BOOK_MAX_LEVELS = 30
 
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
 

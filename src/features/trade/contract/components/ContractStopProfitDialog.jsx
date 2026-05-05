@@ -278,8 +278,7 @@ function ContractStopProfitDialog(_, ref) {
                             className="text-[--color-text] font-[500]"
                             style={proportStyles.fs18}
                         >
-                            {t('trade_stop_order_chart_tp_sl_quick_add_tp') +
-                                t('trade_stop_order_chart_tp_sl_quick_add_sl')}
+                            {t('trade_contract_tp_sl')}
                         </AppText>
                     </View>
 
@@ -533,6 +532,5 @@ function InputPairRow({
         </View>
     )
 }
-
 
 export default forwardRef(ContractStopProfitDialog)

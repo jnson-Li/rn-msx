@@ -943,6 +943,7 @@
     "trade_contract_position_quantity": "Количество позиции",
     "trade_contract_margin_ratio": "Маржинальное соотношение",
     "trade_contract_tp_sl": "Тейк-профит/стоп-лосс",
+    "trade_contract_position_tp_sl": "Позиция TP/SL",
     "trade_contract_close_failed": "Не удалось закрыть позицию",
     "trade_contract_trade_failed": "Ошибка контрактной сделки"
 }

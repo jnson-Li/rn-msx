@@ -951,6 +951,7 @@
     "trade_contract_position_quantity": "포지션 수량",
     "trade_contract_margin_ratio": "증거금 비율",
     "trade_contract_tp_sl": "익절손절",
+    "trade_contract_position_tp_sl": "포지션 익절/손절",
     "trade_contract_close_failed": "포지션 청산에 실패했습니다",
     "trade_contract_trade_failed": "계약 거래에 실패했습니다"
 }

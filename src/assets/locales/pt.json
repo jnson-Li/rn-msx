@@ -940,6 +940,7 @@
     "trade_contract_position_quantity": "Quantidade da posição",
     "trade_contract_margin_ratio": "Taxa de margem",
     "trade_contract_tp_sl": "Take Profit/Stop Loss",
+    "trade_contract_position_tp_sl": "Posição TP/SL",
     "trade_contract_close_failed": "Falha ao fechar posição",
     "trade_contract_trade_failed": "Falha na negociação de contrato"
 }

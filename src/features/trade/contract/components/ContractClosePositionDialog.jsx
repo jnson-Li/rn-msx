@@ -280,15 +280,22 @@ function ContractClosePositionDialog(_, ref) {
 
         try {
             setSubmitting(true)
-            await createStockContractOrder(params)
-            toast.show({
-                message:
-                    entrustType.key === 'limitPrice'
-                        ? t('stonks_order_placed')
-                        : t('stonks_closing_successful'),
-                type: 'success',
-            })
-            onSuccess?.()
+            const res = await createStockContractOrder(params)
+            if (res.extra.code == 0) {
+                toast.show({
+                    message:
+                        entrustType.key === 'limitPrice'
+                            ? t('stonks_order_placed')
+                            : t('stonks_closing_successful'),
+                    type: 'success',
+                })
+                onSuccess?.()
+            } else {
+                toast.show({
+                    message: res.extra.msg,
+                    type: 'error',
+                })
+            }
         } catch (error) {
             console.error('[ContractClosePositionDialog] submit failed:', error)
             toast.show({
@@ -345,9 +352,8 @@ function ContractClosePositionDialog(_, ref) {
 
     const isButtonEnabled =
         entrustType.key === 'limitPrice'
-            ? closePositionData.price && closePositionData.quantity
-            : closePositionData.quantity
-
+            ? parseFloat(closePositionData.price) > 0 && parseFloat(closePositionData.quantity) > 0
+            : parseFloat(closePositionData.quantity) > 0
     return (
         <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>

@@ -957,6 +957,7 @@
     "trade_contract_position_quantity": "持仓数量",
     "trade_contract_margin_ratio": "保证金比率",
     "trade_contract_tp_sl": "止盈止损",
+    "trade_contract_position_tp_sl": "仓位止盈/止损",
     "trade_contract_close_failed": "平仓失败",
     "trade_contract_trade_failed": "合约交易失败"
 }
