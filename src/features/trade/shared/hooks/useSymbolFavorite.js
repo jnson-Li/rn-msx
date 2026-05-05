@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useFocusEffect } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 
 import { favoriteAdd, favoriteDelete } from '@/api/contract'
@@ -24,9 +25,11 @@ export function useSymbolFavorite({ symbol, type }) {
         }
     }, [symbol, type])
 
-    useEffect(() => {
-        fetchFavoriteStatus()
-    }, [fetchFavoriteStatus])
+    useFocusEffect(
+        useCallback(() => {
+            fetchFavoriteStatus()
+        }, [fetchFavoriteStatus])
+    )
 
     const handleFavoritePress = useCallback(() => {
         requireLogin(async () => {

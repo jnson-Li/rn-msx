@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -17,12 +17,23 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
-export default function RwaContractView({ symbol, market, orderBook, markPricesMap }) {
+import navigation from '@/navigation/navigation'
+import ContractDialog, {
+    CONTRACT_DIALOG_INITIAL_TAB,
+} from '@/views/contract/components/ContractDialog'
+export default function RwaContractView({
+    symbol,
+    market,
+    orderBook,
+    markPricesMap,
+    onSymbolSelect,
+}) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
     const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 1 })
+    const contractDialogRef = useRef(null)
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     // const mockMarket = useContractMarketMock(displaySymbol)
     const { config, patchConfig } = useContractSymbolConfig({
@@ -80,6 +91,12 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
                 badge={<TradePerpetualBadge />}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
+                onChartPress={() => {
+                    navigation.navigate('ContractDetails', { symbol })
+                }}
+                onSymbolPress={() => {
+                    contractDialogRef.current?.present()
+                }}
             />
 
             <View style={styles.configBarWrap}>
@@ -122,6 +139,15 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
                 quantityUnit={quantityUnit}
                 displaySymbol={displaySymbol}
                 availableBalance={accountState.availableBalance}
+            />
+
+            <ContractDialog
+                ref={contractDialogRef}
+                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES}
+                onSelect={(nextSymbol) => {
+                    if (!nextSymbol || nextSymbol === symbol) return
+                    onSymbolSelect?.(nextSymbol)
+                }}
             />
         </View>
     )

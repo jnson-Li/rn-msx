@@ -24,13 +24,17 @@ import CurrentEntrustment from '@/views/stonks100-details-v2/components/CurrentE
 import CurrentHoldings from '@/views/stonks100-details-v2/components/CurrentHoldings'
 import ShareModal from '@/views/stonks100-details-v2/components/ShareModal'
 import Transaction from '@/views/stonks100-details-v2/components/Transaction'
+import ContractDialog, {
+    CONTRACT_DIALOG_INITIAL_TAB,
+} from '@/views/contract/components/ContractDialog'
 
-export default function SpotTradeView({ symbol, market }) {
+export default function SpotTradeView({ symbol, market, onSymbolSelect }) {
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const shareModalRef = useRef(null)
+    const contractDialogRef = useRef(null)
 
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
@@ -154,7 +158,7 @@ export default function SpotTradeView({ symbol, market }) {
     }, [currentUS, navigation])
 
     const handleSymbolPress = useCallback(() => {
-        emitter.emit('OPEN_RWA_SEARCH')
+        contractDialogRef.current?.present()
     }, [])
 
     useEffect(() => {
@@ -242,6 +246,14 @@ export default function SpotTradeView({ symbol, market }) {
             />
 
             <ShareModal ref={shareModalRef} />
+            <ContractDialog
+                ref={contractDialogRef}
+                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
+                onSelect={(nextSymbol) => {
+                    if (!nextSymbol || nextSymbol === symbol) return
+                    onSymbolSelect?.(nextSymbol)
+                }}
+            />
         </View>
     )
 }

@@ -124,7 +124,6 @@ export default function TradeSymbolHeader({
                             style={styles.favoriteButton}
                         >
                             <FavoriteIcon
-                                size={22}
                                 borderColor={isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon}
                                 fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
                             />

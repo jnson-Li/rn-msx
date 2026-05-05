@@ -419,6 +419,7 @@ export default function PersonalCenter({ navigation }) {
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: {
+                        mode: 'rwaContract',
                         symbol: 'AAPL',
                     },
                 })
@@ -427,7 +428,8 @@ export default function PersonalCenter({ navigation }) {
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: {
-                        symbol: 'BTCUSDT',
+                        mode: 'cryptoContract',
+                        symbol: 'SOLUSDT',
                     },
                 })
                 break

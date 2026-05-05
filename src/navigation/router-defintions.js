@@ -1,6 +1,7 @@
 import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
 import ContractDetails from '@/views/contract/contract-details'
+import TradeContractDetails from '@/views/trade/contract-details'
 import SelectAssetScreen from '@/views/accont/selectasset'
 import selectNetworkScreen from '@/views/accont/selectnetwork'
 import rechargeScreen from '@/views/accont/recharge'
@@ -270,7 +271,7 @@ export const publicRoutes = [
 
     {
         routeName: 'ContractDetails',
-        component: withSafeArea(ContractDetails, { TopSafeArea: false }),
+        component: withSafeArea(TradeContractDetails, { TopSafeArea: false }),
         headerShown: false,
         presentation: 'card',
     },
