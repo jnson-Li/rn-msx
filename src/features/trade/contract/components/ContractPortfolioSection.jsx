@@ -11,12 +11,14 @@ import { cancelStockContractOrder, createStockContractOrder } from '@/api/contra
 import { useToast } from '@/hooks/useToast.jsx'
 import { formatTimestamp } from '@/utils/utils.js'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
+import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import ContractStopProfitDialog from '@/features/trade/contract/components/ContractStopProfitDialog'
 import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
+import ContractAdjustMarginDialog from '@/features/trade/contract/components/ContractAdjustMarginDialog'
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
 import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
@@ -24,13 +26,19 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-export default function ContractPortfolioSection({ portfolio, quantityUnit, displaySymbol }) {
+export default function ContractPortfolioSection({
+    portfolio,
+    quantityUnit,
+    displaySymbol,
+    availableBalance,
+}) {
     const { t } = useTranslation()
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const toast = useToast()
     const stopProfitDialogRef = useRef(null)
     const closePositionDialogRef = useRef(null)
+    const adjustMarginDialogRef = useRef(null)
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
     )
@@ -116,6 +124,15 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
     const handleOpenClosePosition = useCallback(
         (item) => {
             closePositionDialogRef.current?.open(item, () => {
+                portfolio.onPositionRefresh?.()
+            })
+        },
+        [portfolio],
+    )
+
+    const handleOpenAdjustMargin = useCallback(
+        (item) => {
+            adjustMarginDialogRef.current?.open(item, () => {
                 portfolio.onPositionRefresh?.()
             })
         },
@@ -214,6 +231,7 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
                                         onOpenStopProfit={handleOpenStopProfit}
                                         onOpenClosePosition={handleOpenClosePosition}
                                         onOneClickClosePosition={handleOneClickClosePosition}
+                                        onOpenAdjustMargin={handleOpenAdjustMargin}
                                     />
                                 ))
                             ) : (
@@ -225,6 +243,10 @@ export default function ContractPortfolioSection({ portfolio, quantityUnit, disp
             />
             <ContractStopProfitDialog ref={stopProfitDialogRef} />
             <ContractClosePositionDialog ref={closePositionDialogRef} />
+            <ContractAdjustMarginDialog
+                ref={adjustMarginDialogRef}
+                availableBalance={availableBalance}
+            />
         </>
     )
 }
@@ -265,6 +287,7 @@ const PositionCard = React.memo(
         onOpenStopProfit,
         onOpenClosePosition,
         onOneClickClosePosition,
+        onOpenAdjustMargin,
     }) {
         return (
             <View>
@@ -287,7 +310,27 @@ const PositionCard = React.memo(
                             leftLabel={`持仓数量(${quantityUnit || '--'})`}
                             leftValue={item.nowVolTotal || '--'}
                             rightLabel="保证金"
-                            rightValue={item.posMargin || '--'}
+                            rightValueNode={
+                                <View style={styles.marginValueWrap}>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {`$${item.posMargin}` || '--'}
+                                    </AppText>
+                                    {item.marginMode === 2 && (
+                                        <Pressable
+                                            style={styles.marginAddButton}
+                                            onPress={() => onOpenAdjustMargin?.(item)}
+                                            hitSlop={6}
+                                        >
+                                            <DepositIcon size={scaleUp(16)} />
+                                        </Pressable>
+                                    )}
+                                </View>
+                            }
                         />
                     </View>
                     <View>
@@ -405,6 +448,8 @@ function TwoColRow({
     leftValue,
     rightLabel,
     rightValue,
+    leftValueNode,
+    rightValueNode,
     highlight = false,
     leftValueClass,
     rightValueClass,
@@ -423,22 +468,29 @@ function TwoColRow({
                 </AppText>
             </View>
             <View style={styles.valueRow}>
-                <AppText
-                    className={leftClass}
-                    style={highlight ? styles.valueStrong : styles.valueText}
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                >
-                    {leftValue}
-                </AppText>
-                <AppText
-                    className={rightClass}
-                    style={[highlight ? styles.valueStrong : styles.valueText, styles.valueRight]}
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                >
-                    {rightValue}
-                </AppText>
+                {leftValueNode || (
+                    <AppText
+                        className={leftClass}
+                        style={highlight ? styles.valueStrong : styles.valueText}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
+                        {leftValue}
+                    </AppText>
+                )}
+                {rightValueNode || (
+                    <AppText
+                        className={rightClass}
+                        style={[
+                            highlight ? styles.valueStrong : styles.valueText,
+                            styles.valueRight,
+                        ]}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
+                        {rightValue}
+                    </AppText>
+                )}
             </View>
         </>
     )
@@ -551,6 +603,15 @@ const styles = StyleSheet.create({
     },
     valueRight: {
         textAlign: 'right',
+    },
+    marginValueWrap: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: scaleUp(8),
+    },
+    marginAddButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     buttonRow: {
         flexDirection: 'row',

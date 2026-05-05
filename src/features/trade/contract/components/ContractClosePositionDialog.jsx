@@ -519,7 +519,7 @@ function ContractClosePositionDialog(_, ref) {
                             <Pressable onPress={handleMaxAmount}>
                                 <AppText
                                     fontFamily="medium"
-                                    className="text-[--color-text-up] font-[500]"
+                                    className="text-[--color-text-green-deep] font-[500]"
                                     style={proportStyles.fs14}
                                 >
                                     {t('commonall_column_tab_all')}

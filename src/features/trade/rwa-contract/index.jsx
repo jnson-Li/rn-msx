@@ -121,6 +121,7 @@ export default function RwaContractView({ symbol, market, orderBook, markPricesM
                 portfolio={portfolioProps}
                 quantityUnit={quantityUnit}
                 displaySymbol={displaySymbol}
+                availableBalance={accountState.availableBalance}
             />
         </View>
     )

@@ -130,6 +130,7 @@ export default function CryptoContractView({ symbol, market, orderBook, markPric
                 portfolio={portfolioProps}
                 quantityUnit={quantityUnit}
                 displaySymbol={symbol}
+                availableBalance={accountState.availableBalance}
             />
         </View>
     )
