@@ -161,17 +161,6 @@ function ContractClosePositionDialog(_, ref) {
         return currentAmount
     }, [closePositionData.quantity, currentPosition.nowAmtTotal, inputSource])
 
-    const handleQuantityFocus = useCallback(() => {
-        if (inputSource !== 'slider') return
-        setInputSource('manual')
-        isManualInputRef.current = true
-        setClosePositionData((prev) => ({
-            ...prev,
-            quantity: String(truncateDecimals(currentPosition.nowAmtTotal, 4)),
-        }))
-        setPositionNumber(100)
-    }, [currentPosition.nowAmtTotal, inputSource])
-
     const clearQuantityInput = useCallback(() => {
         setInputSource('manual')
         isManualInputRef.current = true
@@ -199,10 +188,24 @@ function ContractClosePositionDialog(_, ref) {
                 return
             }
 
+            let processedText = text
+
+            // slider 模式下首次输入：剥离百分比显示前缀，只保留新输入的字符
+            if (inputSource === 'slider') {
+                const amount = parseFloat(closePositionData.quantity)
+                const total = parseFloat(currentPosition.nowAmtTotal)
+                if (!Number.isNaN(amount) && !Number.isNaN(total) && total > 0) {
+                    const displayPrefix = `${((amount / total) * 100).toFixed(2)}% (≈${amount})`
+                    if (text.startsWith(displayPrefix)) {
+                        processedText = text.slice(displayPrefix.length)
+                    }
+                }
+            }
+
             setInputSource('manual')
             isManualInputRef.current = true
 
-            let formattedText = formatDecimalInput(text, 4)
+            let formattedText = formatDecimalInput(processedText, 4)
             const inputAmount = parseFloat(formattedText)
             const maxAmount = parseFloat(currentPosition.nowAmtTotal)
             if (!Number.isNaN(inputAmount) && !Number.isNaN(maxAmount) && inputAmount > maxAmount) {
@@ -224,7 +227,7 @@ function ContractClosePositionDialog(_, ref) {
                 setPositionNumber(0)
             }
         },
-        [clearQuantityInput, currentPosition.nowAmtTotal],
+        [clearQuantityInput, currentPosition.nowAmtTotal, inputSource, closePositionData.quantity],
     )
 
     const handleMaxAmount = useCallback(() => {
@@ -508,7 +511,6 @@ function ContractClosePositionDialog(_, ref) {
                                     style={[inputFontStyle]}
                                     value={getDisplayText()}
                                     placeholderTextColor="#afafaf"
-                                    onFocus={handleQuantityFocus}
                                     onKeyPress={handleQuantityKeyPress}
                                     onChangeText={handleQuantityChange}
                                     className="text-[--color-text]"
