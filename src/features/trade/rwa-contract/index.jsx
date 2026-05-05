@@ -1,0 +1,138 @@
+import React, { useMemo } from 'react'
+import { StyleSheet, View } from 'react-native'
+import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+
+import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
+import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
+import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
+import ContractPortfolioSection from '@/features/trade/contract/components/ContractPortfolioSection'
+import { useContractPortfolioRealtime } from '@/features/trade/contract/hooks/useContractPortfolioRealtime'
+import { useContractPortfolioState } from '@/features/trade/contract/hooks/useContractPortfolioState'
+import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
+import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
+import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
+import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
+import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
+import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
+import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
+export default function RwaContractView({ symbol, market, orderBook, markPricesMap }) {
+    const { t } = useTranslation()
+    const theme = useSelector((state) => state.user.theme)
+    const currentContract = useSelector((state) => state.tradeContract.currentDetail)
+    const displaySymbol = symbol ? `${symbol}USDT` : undefined
+    const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 1 })
+    const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
+    // const mockMarket = useContractMarketMock(displaySymbol)
+    const { config, patchConfig } = useContractSymbolConfig({
+        symbol,
+        contractType: 1,
+    })
+    const accountState = useContractAccountState({
+        symbol,
+        contractType: 1,
+    })
+    const portfolio = useContractPortfolioState()
+    const portfolioRealtime = useContractPortfolioRealtime({
+        positions: accountState.positions,
+        markPricesMap,
+    })
+
+    useContractPageBootstrap(symbol)
+
+    const displayMarket = {
+        // ...mockMarket,
+        latestPrice: market?.latestPrice || null, //?? mockMarket.latestPrice,
+        change: market?.change || null, //?? mockMarket.change,
+        changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
+        orderBook: orderBook, // || mockMarket.orderBook,
+    }
+    const form = useContractOrderForm({
+        bestPrice: displayMarket.latestPrice || '26.15',
+        initialMarginMode: config?.marginMode ?? 1,
+        initialLeverage: config?.leverage ?? 1,
+    })
+
+    const portfolioProps = useMemo(
+        () => ({
+            ...portfolio,
+            positions: accountState.positions,
+            displayPositions: portfolioRealtime.displayPositions,
+            onPositionRefresh: accountState.refresh,
+        }),
+        [
+            portfolio,
+            accountState.positions,
+            accountState.refresh,
+            portfolioRealtime.displayPositions,
+        ],
+    )
+
+    return (
+        <View style={styles.container}>
+            <TradeSymbolHeader
+                displaySymbol={displaySymbol}
+                price={displayMarket.latestPrice}
+                change={displayMarket.change}
+                changePercent={displayMarket.changePercent}
+                theme={theme}
+                badge={<TradePerpetualBadge />}
+                isFavorite={isFavorite}
+                onFavoritePress={onFavoritePress}
+            />
+
+            <View style={styles.configBarWrap}>
+                <TradeContractConfigBar
+                    symbol={symbol}
+                    contractType={1}
+                    leverTypes={config?.leverTypes}
+                    marginMode={form.marginMode}
+                    leverage={form.leverage}
+                    onMarginModeConfirm={(nextMode) => {
+                        form.setMarginMode(nextMode)
+                        patchConfig({ marginMode: nextMode })
+                    }}
+                    onLeverageConfirm={(nextLeverage) => {
+                        form.setLeverage(nextLeverage)
+                        patchConfig({ leverage: String(nextLeverage) })
+                    }}
+                />
+            </View>
+
+            <ContractOrderPanel
+                orderBook={displayMarket.orderBook}
+                quantityUnit={quantityUnit}
+                form={form}
+                accountState={accountState}
+                currentPrice={displayMarket.latestPrice}
+                holdMarginRate={currentContract?.holdMarginRate}
+                displaySymbol={displaySymbol}
+                marginModeLabel={
+                    form.marginMode === 1
+                        ? t('trade_charts_subtitle_riskreward_crossposition')
+                        : t('trade_charts_subtitle_riskreward_isoposition')
+                }
+                symbol={symbol}
+                contractType={1}
+            />
+
+            <ContractPortfolioSection
+                portfolio={portfolioProps}
+                quantityUnit={quantityUnit}
+                displaySymbol={displaySymbol}
+                availableBalance={accountState.availableBalance}
+            />
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    configBarWrap: {
+        paddingHorizontal: 16,
+        paddingTop: 8,
+    },
+})

@@ -53,7 +53,7 @@ export const jsTheme = {
         colorIconTertiary2: '#8a91ff',
         colorIconRankingListIcon: '#5b5b5b',
         colorBorderInverse: '#ffffff',
-        colorBorderHeader: '#fbfbfb',
+        colorBorderHeader: '#f2f2f2',
         colorBorderHeader2: '#f2f2f2',
         colorBorderHeader3: '#d9d9d9',
         colorBorderHeader4: '#000000',

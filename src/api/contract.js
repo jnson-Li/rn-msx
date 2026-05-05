@@ -36,6 +36,14 @@ export const getStockContractHistoryOrders = (data) => {
         data,
     })
 }
+// 合约-股票-历史委托
+export const getStockContractHistoryEntrust = (data) => {
+    return service({
+        url: '/api/v1/co/stock/order/entrustHis',
+        method: 'post',
+        data,
+    })
+}
 
 // 合约-股票-限价订单列表
 export const getStockContractLimitOrders = (data) => {
@@ -167,5 +175,31 @@ export const getStockContractDetailBySymbol = (symbol) => {
     return service({
         url: `/api/v1/co/spot/product/detail/${symbol}`,
         method: 'get',
+    })
+}
+
+export const contractTradeHistoryExport = (data = {}) => {
+    return service({
+        url: `/api/v1/co/stock/order/record`,
+        method: 'post',
+        data: { lang: data?.lang ?? 'zh' },
+        responseType: 'arraybuffer',
+    })
+}
+
+// 获取订单簿价格精度
+export const getStockContractOrderPriceScale = (params) => {
+    return service({
+        url: '/api/v1/co/orderbook/steps',
+        method: 'get',
+        params,
+    })
+}
+// 获取订单簿价格精度快照
+export const getStockContractOrderPriceScaleSnapshot = (params) => {
+    return service({
+        url: '/api/v1/co/orderbook/snapshot',
+        method: 'get',
+        params,
     })
 }
