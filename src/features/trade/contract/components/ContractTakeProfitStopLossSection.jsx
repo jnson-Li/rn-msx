@@ -40,7 +40,9 @@ export default function ContractTakeProfitStopLossSection({
                     isChecked={enabled}
                     onChange={onEnabledChange}
                 >
-                    <CheckboxIndicator className="border border-[--color-icon-subtle] bg-[--color-text] ">
+                    <CheckboxIndicator
+                        className={`border border-[--color-icon-subtle] ${enabled ? 'bg-[--color-text]' : 'bg-[--bg-colort]'} `}
+                    >
                         <CheckboxIcon as={CheckIcon} className="text-[--bg-color]" />
                     </CheckboxIndicator>
                 </Checkbox>

@@ -12,6 +12,7 @@ import TradeBalanceRow from '@/features/trade/shared/components/TradeBalanceRow'
 import TradeInfoRow from '@/features/trade/shared/components/TradeInfoRow'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
+import { useDepositAction } from '@/features/trade/shared/hooks/useDepositAction'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
@@ -21,6 +22,7 @@ import { useContractOrderCalculations } from '@/features/trade/contract/hooks/us
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
+import CardBindingPop from '@/views/accont/components/CardBindingPop'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -41,6 +43,7 @@ export default function ContractOrderPanel({
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const { requireLogin, isLoggedIn } = useRequireLogin()
+    const { handleDepositPress, bindCardPopProps } = useDepositAction()
     const toast = useToast()
     const [tradeColumnHeight, setTradeColumnHeight] = useState(0)
     const longDialogRef = useRef(null)
@@ -273,6 +276,7 @@ export default function ContractOrderPanel({
                             label={t('account_asset_available')}
                             value={accountState?.availableBalanceText || '0.00 USDT'}
                             showDeposit
+                            onDepositPress={handleDepositPress}
                         />
                     </View>
 
@@ -375,6 +379,13 @@ export default function ContractOrderPanel({
                 steps={orderBookSteps}
                 selectedStep={orderBookPriceStep}
                 onSelect={setOrderBookPriceStep}
+            />
+            <CardBindingPop
+                open={bindCardPopProps.open}
+                presentKey={bindCardPopProps.presentKey}
+                onClose={bindCardPopProps.onClose}
+                onConfirm={bindCardPopProps.onConfirm}
+                content={t(bindCardPopProps.contentKey)}
             />
         </View>
     )
