@@ -201,11 +201,21 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
-        const chartLineColor = isNegative
-            ? palette.colorTextDown
-            : isZero
-              ? palette.colorTextWeak
-              : palette.colorTextUp
+        let chartLineColor
+        if (isNegative) {
+            chartLineColor = palette.colorTextDown
+        } else if (!isZero) {
+            chartLineColor = palette.colorTextUp
+        } else {
+            const firstAmount = chartData[0]?.amount
+            const lastAmount = chartData[chartData.length - 1]?.amount
+            if (firstAmount != null && lastAmount != null && lastAmount !== firstAmount) {
+                chartLineColor =
+                    lastAmount > firstAmount ? palette.colorTextUp : palette.colorTextDown
+            } else {
+                chartLineColor = palette.colorTextWeak
+            }
+        }
 
         const sign = isNegative ? '-' : isZero ? '' : '+'
         const formattedEarnings = `${sign}$${truncateDecimalTrimZero(Math.abs(changeAmount))}`
@@ -217,7 +227,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             colorClass,
             chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent, theme])
+    }, [todayEarnings, todayEarningsPercent, theme, chartData])
 
     const formatBalance = (value, maxLen = 13) => {
         const s = String(value ?? '')
