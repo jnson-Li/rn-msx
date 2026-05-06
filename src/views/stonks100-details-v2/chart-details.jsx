@@ -309,7 +309,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
     useEffect(() => {
         const onKline = (message) => {
-            console.log('[ message ] >', message)
+            // console.log('[ message ] >', message)
             if (
                 !isFocused ||
                 !message ||
@@ -320,16 +320,22 @@ const Stonks100ChartDetails = ({ route }) => {
             const next = { ...tickerRef.current }
             if (message.close !== undefined) next.close = message.close
             if (message.high !== undefined) next.high = message.high
+            if (message.high24 !== undefined) next.high24 = message.high24
             if (message.low !== undefined) next.low = message.low
+            if (message.low24 !== undefined) next.low24 = message.low24
             if (message.volume !== undefined) next.volume = message.volume
+            if (message.volume24 !== undefined) next.volume24 = message.volume24
             if (message.change_prec !== undefined) next.change_prec = message.change_prec
             if (message.change !== undefined) next.change = message.change
 
             const hasChanged =
                 next.close !== tickerRef.current.close ||
                 next.high !== tickerRef.current.high ||
+                next.high24 !== tickerRef.current.high24 ||
                 next.low !== tickerRef.current.low ||
+                next.low24 !== tickerRef.current.low24 ||
                 next.volume !== tickerRef.current.volume ||
+                next.volume24 !== tickerRef.current.volume24 ||
                 next.change_prec !== tickerRef.current.change_prec ||
                 next.change !== tickerRef.current.change
 
@@ -585,8 +591,8 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {tickerData.volume
-                                            ? `$${formatNumber(tickerData.volume)}`
+                                        {tickerData.volume24
+                                            ? `$${formatNumber(tickerData.volume24)}`
                                             : '--'}
                                     </AppText>
                                 </HStack>
@@ -609,9 +615,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {currentUS?.volume24
-                                            ? formatNumber(currentUS.volume)
-                                            : '--'}
+                                        {tickerData.volume ? formatNumber(tickerData.volume) : '--'}
                                     </AppText>
                                 </HStack>
                             </VStack>

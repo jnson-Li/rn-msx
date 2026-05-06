@@ -210,7 +210,8 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             const firstAmount = chartData[0]?.amount
             const lastAmount = chartData[chartData.length - 1]?.amount
             if (firstAmount != null && lastAmount != null && lastAmount !== firstAmount) {
-                chartLineColor = lastAmount > firstAmount ? palette.colorTextUp : palette.colorTextDown
+                chartLineColor =
+                    lastAmount > firstAmount ? palette.colorTextUp : palette.colorTextDown
             } else {
                 chartLineColor = palette.colorTextWeak
             }
