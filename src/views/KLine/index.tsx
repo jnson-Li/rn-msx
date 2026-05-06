@@ -63,6 +63,8 @@ const FIXED_DARK_COLORS = {
     downText: '#FF5000',
 }
 
+const IOS_CANDLE_WIDTH = 6
+
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
     const [loading, setLoading] = useState(true)
@@ -397,6 +399,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     mainValueFormatter={getPriceFormatter()}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
+                    candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
                     backgroundFillBottomColor={FIXED_DARK_COLORS.background}
                     backgroundFillTopColor={FIXED_DARK_COLORS.background}
                     gridLineColor={FIXED_DARK_COLORS.gridLine}
