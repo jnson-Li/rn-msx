@@ -13,6 +13,8 @@ import { formatTimestamp } from '@/utils/utils.js'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import ShareIcon from '@/assets/icon/trade/ShareIcon'
+import ShareModal from '@/components/ShareModal'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
@@ -40,6 +42,7 @@ export default function ContractPortfolioSection({
     const stopProfitDialogRef = useRef(null)
     const closePositionDialogRef = useRef(null)
     const adjustMarginDialogRef = useRef(null)
+    const shareDialogRef = useRef(null)
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
     )
@@ -130,6 +133,10 @@ export default function ContractPortfolioSection({
         },
         [portfolio],
     )
+
+    const handleOpenShare = useCallback((item) => {
+        shareDialogRef.current?.open({ ...item, type: 'futures' })
+    }, [])
 
     const handleOpenAdjustMargin = useCallback(
         (item) => {
@@ -233,6 +240,7 @@ export default function ContractPortfolioSection({
                                         onOpenClosePosition={handleOpenClosePosition}
                                         onOneClickClosePosition={handleOneClickClosePosition}
                                         onOpenAdjustMargin={handleOpenAdjustMargin}
+                                        onShare={handleOpenShare}
                                     />
                                 ))
                             ) : (
@@ -248,6 +256,7 @@ export default function ContractPortfolioSection({
                 ref={adjustMarginDialogRef}
                 availableBalance={availableBalance}
             />
+            <ShareModal ref={shareDialogRef} />
         </>
     )
 }
@@ -289,12 +298,21 @@ const PositionCard = React.memo(
         onOpenClosePosition,
         onOneClickClosePosition,
         onOpenAdjustMargin,
+        onShare,
     }) {
         const { t } = useTranslation()
 
         return (
             <View>
-                <ContractInfoHeader position={item} style={styles.cardHeader} />
+                <ContractInfoHeader
+                    position={item}
+                    style={styles.cardHeader}
+                    rightContent={
+                        <Pressable hitSlop={8} onPress={() => onShare?.(item)}>
+                            <ShareIcon size={scaleUp(16)} />
+                        </Pressable>
+                    }
+                />
 
                 <View className="flex-col" style={styles.cardGap}>
                     <View>

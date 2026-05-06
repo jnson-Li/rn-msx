@@ -21,7 +21,7 @@ const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
 
-export default function TradeSymbolHeader({
+const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     displaySymbol,
     price,
     change,
@@ -142,7 +142,9 @@ export default function TradeSymbolHeader({
             </HStack>
         </HStack>
     )
-}
+})
+
+export default TradeSymbolHeader
 
 const styles = StyleSheet.create({
     container: {

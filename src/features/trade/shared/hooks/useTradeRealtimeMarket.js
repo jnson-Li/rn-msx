@@ -10,7 +10,7 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 const ORDER_BOOK_FLUSH_MS = 300
 const ORDER_BOOK_MAX_LEVELS = 30
 
-const hasValue = (value) => value !== undefined && value !== null && value !== ''
+const hasValue = (value) => value !== undefined && value !== null && value !== '' && value != 0
 
 function normalizeResolution(value) {
     return value === 'time' ? '1m' : value || '15m'
@@ -134,7 +134,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             const hasQuoteFields =
                 hasValue(data.close) || hasValue(data.change) || hasValue(data.change_prec)
             if (!hasQuoteFields) return
-
+            // 防止0的情况
+            if (Number(data.close) === 0) return
             const nextMarket = normalizeQuoteData(data, quoteSubscription, mode)
             setMarket(nextMarket)
             if (data?.mark_prices && typeof data.mark_prices === 'object') {
@@ -210,14 +211,26 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         }
     }, [isFocused])
 
+    // 记录上一次的订阅目标，用于区分「切换交易对」和「持仓 marklist 变化」
+    const prevQuoteSubscriptionRef = useRef(null)
+
     useEffect(() => {
         if (!isFocused || !quoteSubscription) {
             setMarket(null)
             setMarkPricesMap({})
+            prevQuoteSubscriptionRef.current = null
             return
         }
 
-        setMarket(null)
+        // 只有交易对或合约类型真正变化时才清空行情，避免新开仓 marklist 更新导致头部闪烁
+        const symbolChanged =
+            prevQuoteSubscriptionRef.current?.socketSymbol !== quoteSubscription.socketSymbol ||
+            prevQuoteSubscriptionRef.current?.socketType !== quoteSubscription.socketType
+
+        if (symbolChanged) {
+            setMarket(null)
+        }
+        prevQuoteSubscriptionRef.current = quoteSubscription
 
         const unsubscribe = tradeSocketGateway.subscribeQuote(
             {

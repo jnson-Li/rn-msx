@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -65,6 +65,16 @@ export default function RwaContractView({
         initialLeverage: config?.leverage ?? 1,
     })
 
+    const badge = useMemo(() => <TradePerpetualBadge />, [])
+
+    const handleChartPress = useCallback(() => {
+        navigation.navigate('ContractDetails', { symbol })
+    }, [symbol])
+
+    const handleSymbolPress = useCallback(() => {
+        contractDialogRef.current?.present()
+    }, [])
+
     const portfolioProps = useMemo(
         () => ({
             ...portfolio,
@@ -88,15 +98,11 @@ export default function RwaContractView({
                 change={displayMarket.change}
                 changePercent={displayMarket.changePercent}
                 theme={theme}
-                badge={<TradePerpetualBadge />}
+                badge={badge}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
-                onChartPress={() => {
-                    navigation.navigate('ContractDetails', { symbol })
-                }}
-                onSymbolPress={() => {
-                    contractDialogRef.current?.present()
-                }}
+                onChartPress={handleChartPress}
+                onSymbolPress={handleSymbolPress}
             />
 
             <View style={styles.configBarWrap}>

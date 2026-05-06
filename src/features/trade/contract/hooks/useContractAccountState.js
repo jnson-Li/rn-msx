@@ -12,6 +12,7 @@ function toSafeNumber(value) {
 
 function formatUsdtAmount(value) {
     const nextValue = toSafeNumber(value)
+    if (nextValue === 0) return '0'
     return nextValue.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -35,8 +36,7 @@ export function useContractAccountState({ symbol, contractType }) {
             const balance = toSafeNumber(data.balance)
             const pnlTotal = toSafeNumber(data.pnlTotal)
             const positions = Array.isArray(data.posList) ? data.posList : []
-            const availableBalance = balance + Math.min(pnlTotal, 0)
-
+            const availableBalance = balance
             dispatch(
                 setTradeContractAccountState({
                     loading: false,
@@ -80,6 +80,7 @@ export function useContractAccountState({ symbol, contractType }) {
         }
     }, [contractType, dispatch, isFocused, refresh, symbol])
 
+    // console.log('[ useContractAccountState ] >', accountState)
     return {
         loading,
         balance: accountState.balance,
