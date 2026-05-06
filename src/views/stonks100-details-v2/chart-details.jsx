@@ -240,7 +240,7 @@ const isKlineMessageForSymbolAndPeriod = (message, symbol, period) => {
 
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
-    console.log('[ Stonks100ChartDetails ] >', detailInfo)
+    // console.log('[ Stonks100ChartDetails ] >', detailInfo)
     const { i18n, t } = useTranslation()
     const { period } = useSelector((state) => state.user)
     const [currentUS, setCurrentUS] = useState(() =>
@@ -309,7 +309,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
     useEffect(() => {
         const onKline = (message) => {
-            // console.log('[ message ] >', message)
+            console.log('[ message ] >', message)
             if (
                 !isFocused ||
                 !message ||
@@ -318,7 +318,7 @@ const Stonks100ChartDetails = ({ route }) => {
                 return
 
             const next = { ...tickerRef.current }
-            if (message.close !== undefined) next.close = message.close
+            if (message.tickerPrice !== undefined) next.tickerPrice = message.tickerPrice
             if (message.high !== undefined) next.high = message.high
             if (message.high24 !== undefined) next.high24 = message.high24
             if (message.low !== undefined) next.low = message.low
@@ -329,7 +329,7 @@ const Stonks100ChartDetails = ({ route }) => {
             if (message.change !== undefined) next.change = message.change
 
             const hasChanged =
-                next.close !== tickerRef.current.close ||
+                next.tickerPrice !== tickerRef.current.tickerPrice ||
                 next.high !== tickerRef.current.high ||
                 next.high24 !== tickerRef.current.high24 ||
                 next.low !== tickerRef.current.low ||
@@ -359,7 +359,8 @@ const Stonks100ChartDetails = ({ route }) => {
         displayPrice !== undefined && displayPrice !== null
             ? truncateDecimals5(displayPrice, 2)
             : '--'
-    const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
+    const displayChangePrec =
+        tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
     const searchListModelOpen = useCallback(() => {
         setSearchListModel(true)

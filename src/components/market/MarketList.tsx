@@ -98,6 +98,50 @@ const getFavoriteProduct = (item: MarketRowItem) => {
 
 const getFavoriteType = (item: MarketRowItem) => getFavoriteProduct(item) ?? 1
 
+const CHINESE_NAME_MAX_WIDTH = 7
+
+const getCharacterDisplayWidth = (character: string) => {
+    const codePoint = character.codePointAt(0) ?? 0
+
+    if (
+        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
+        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
+        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
+        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
+        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
+        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
+    ) {
+        return 1
+    }
+
+    return 0.5
+}
+
+const truncateByChineseCharacterWidth = (
+    value: string | null | undefined,
+    maxWidth = CHINESE_NAME_MAX_WIDTH,
+) => {
+    if (!value) return value
+
+    let width = 0
+    let result = ''
+
+    for (const character of Array.from(value)) {
+        const nextWidth = width + getCharacterDisplayWidth(character)
+
+        if (nextWidth > maxWidth) {
+            return `${result}...`
+        }
+
+        width = nextWidth
+        result += character
+    }
+
+    return value
+}
+
 type OpenFavoritePopover = {
     key: string
     item: MarketRowItem
@@ -162,6 +206,11 @@ const styles = StyleSheet.create({
     symbolRow: {
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    symbolNameRow: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        justifyContent: 'center',
     },
     symbolText: {
         fontSize: scaleUpFont(14),
@@ -332,8 +381,7 @@ const MarketRow = memo(function MarketRow({
     const isFlat = todaysChangePerc === 0
     const hideContractTag =
         activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
-    const nameZhDisplay =
-        item.nameZh && item.nameZh.length > 7 ? `${item.nameZh.slice(0, 7)}...` : item.nameZh
+    const nameZhDisplay = truncateByChineseCharacterWidth(item.nameZh)
     // const displaySymbol =
     //     item.product === 1 && i18next.language === 'zh' && nameZhDisplay
     //         ?
@@ -416,7 +464,7 @@ const MarketRow = memo(function MarketRow({
                         )}
                         {item.product === 1 && i18next.language === 'zh' && (
                             <View className="flex flex-col justify-start gap-1">
-                                <View className="flex flex-row items-end justify-center">
+                                <View style={styles.symbolNameRow}>
                                     <AppText
                                         style={styles.symbolText}
                                         className="font-medium text-[--color-text]"
