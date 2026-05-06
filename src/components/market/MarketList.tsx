@@ -416,7 +416,7 @@ const MarketRow = memo(function MarketRow({
                         )}
                         {item.product === 1 && i18next.language === 'zh' && (
                             <View className="flex flex-col justify-start gap-1">
-                                <View className="flex flex-row items-center justify-center">
+                                <View className="flex flex-row items-end justify-center">
                                     <AppText
                                         style={styles.symbolText}
                                         className="font-medium text-[--color-text]"
