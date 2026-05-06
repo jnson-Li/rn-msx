@@ -29,6 +29,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { RWAStock, RWAContract } from './components/PortfolioScreen'
+import ShareModal from '@/components/ShareModal'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
 import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
@@ -178,6 +179,10 @@ export default function AccountPage({ route, navigation }) {
     const dispatch = useDispatch()
 
     const isUserRechageRef = useRef(null)
+    const shareModalRef = useRef(null)
+    const handleShare = useCallback((data) => {
+        shareModalRef.current?.open(data)
+    }, [])
     const [userType, setUserType] = useState(null)
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
@@ -320,12 +325,30 @@ export default function AccountPage({ route, navigation }) {
 
                     // ── 现货持仓卡片
                     case 'spot':
-                        return <RWAStock item={item.data} isLast={item.isLast} />
+                        return (
+                            <RWAStock
+                                item={item.data}
+                                isLast={item.isLast}
+                                onSharePress={() =>
+                                    handleShare({
+                                        ...item.data,
+                                        tokenKey:
+                                            item.data.tokenKey == 'USD'
+                                                ? 'USDT'
+                                                : item.data.tokenKey,
+                                    })
+                                }
+                            />
+                        )
 
                     // ── 合约持仓卡片
                     case 'contract':
                         return (
-                            <RWAContract item={item.data} handleShare={noop} isLast={item.isLast} />
+                            <RWAContract
+                                item={item.data}
+                                onSharePress={() => handleShare({ ...item.data, type: 'futures' })}
+                                isLast={item.isLast}
+                            />
                         )
 
                     // ── 空状态（持仓列表为空时）
@@ -349,7 +372,16 @@ export default function AccountPage({ route, navigation }) {
             })()
             return <View style={proportStyles.ph20}>{content}</View>
         },
-        [activeTab, activeSubTab, topTab, subTabLabels, t, setActiveTab, setActiveSubTab],
+        [
+            activeTab,
+            activeSubTab,
+            topTab,
+            subTabLabels,
+            t,
+            setActiveTab,
+            setActiveSubTab,
+            handleShare,
+        ],
     )
 
     /**
@@ -506,6 +538,7 @@ export default function AccountPage({ route, navigation }) {
 
     return (
         <View className="flex-1">
+            <ShareModal ref={shareModalRef} />
             <FlatList
                 data={flatListData}
                 keyExtractor={keyExtractor}
