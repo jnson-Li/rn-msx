@@ -32,7 +32,7 @@ export default function RwaContractView({
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
-    const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 1 })
+    const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 2 })
     const contractDialogRef = useRef(null)
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     // const mockMarket = useContractMarketMock(displaySymbol)

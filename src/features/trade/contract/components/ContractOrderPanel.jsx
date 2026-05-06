@@ -20,6 +20,7 @@ import ContractQuantityInputRow from '@/features/trade/contract/components/Contr
 import ContractTakeProfitStopLossSection from '@/features/trade/contract/components/ContractTakeProfitStopLossSection'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
+import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/useContractOrderBookSnapshot'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
@@ -66,6 +67,14 @@ export default function ContractOrderPanel({
 
     const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
     const orderBookPriceScaleEnabled = orderBookSteps.length > 0
+
+    const snapshotOrderBook = useContractOrderBookSnapshot({
+        symbol,
+        contractType,
+        step: orderBookPriceStep,
+    })
+    const hasRealtimeData = orderBook?.asks?.length > 0 || orderBook?.bids?.length > 0
+    const effectiveOrderBook = hasRealtimeData ? orderBook : snapshotOrderBook
     const calculations = useContractOrderCalculations({
         form,
         accountState,
@@ -351,7 +360,7 @@ export default function ContractOrderPanel({
                 <View style={styles.orderBookColumn}>
                     <ContractOrderBook
                         height={tradeColumnHeight}
-                        {...orderBook}
+                        {...effectiveOrderBook}
                         priceScaleLabel={orderBookPriceScaleLabel}
                         priceScaleEnabled={orderBookPriceScaleEnabled}
                         onPriceScalePress={

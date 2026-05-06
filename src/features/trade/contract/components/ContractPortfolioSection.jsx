@@ -570,7 +570,7 @@ function EmptyText({ text }) {
         <View style={styles.emptyWrap}>
             <NoDataIcon size={108} fill={''} />
             <AppText
-                className="text-[--color-text] text-center"
+                className="text-[--color-text-subtle] text-center"
                 style={styles.emptyText}
                 fontFamily="regular"
             >
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
         fontWeight: 500,
     },
     emptyWrap: {
-        paddingVertical: scaleUp(24),
+        paddingVertical: scaleUp(45),
         alignItems: 'center',
         justifyContent: 'center',
     },

@@ -5,6 +5,7 @@ import AppText from '@/components/AppText'
 import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/useContractOrderBookDisplay'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
+import { useTranslation } from 'react-i18next'
 import { OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon } from '@/assets/icon'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -22,6 +23,7 @@ function ContractOrderBook({
     priceScaleEnabled = false,
     onPriceScalePress,
 }) {
+    const { t } = useTranslation()
     const [midHeight, setMidHeight] = useState(0)
     const [rowsAreaHeight, setRowsAreaHeight] = useState(0)
     const [viewIconIndex, setViewIconIndex] = useState(0)
@@ -47,7 +49,7 @@ function ContractOrderBook({
             <View style={styles.header}>
                 <View className="flex-col">
                     <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
-                        价格
+                        {t('commonall_enterfield_title_price')}
                     </AppText>
                     <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
                         (USDT)
@@ -58,7 +60,7 @@ function ContractOrderBook({
                         className="text-[--color-text-subtle] self-end"
                         style={styles.headerText}
                     >
-                        数量
+                        {t('commonall_enterfield_text_quantity')}
                     </AppText>
                     <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
                         (USDT)

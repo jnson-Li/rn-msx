@@ -28,7 +28,7 @@ export function useSymbolFavorite({ symbol, type }) {
     useFocusEffect(
         useCallback(() => {
             fetchFavoriteStatus()
-        }, [fetchFavoriteStatus])
+        }, [fetchFavoriteStatus]),
     )
 
     const handleFavoritePress = useCallback(() => {

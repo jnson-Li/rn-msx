@@ -119,12 +119,11 @@ function TradeContractLeverageDialog(
             </AppText>
 
             <View
-                className="flex-row items-center justify-between"
+                className="flex-row items-center justify-between bg-[--color-border-header]"
                 style={[
                     proportStyles.mt22,
                     proportStyles.br7,
                     // proportStyles.ph12,
-                    { backgroundColor: '#F2F2F2' },
                 ]}
             >
                 <Pressable
