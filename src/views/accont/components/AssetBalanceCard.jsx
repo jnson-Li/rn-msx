@@ -82,7 +82,10 @@ const styles = StyleSheet.create({
 })
 
 function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () => {} }) {
+    // 滑动图标右侧资产跟随变化
     const [displayValue, setDisplayValue] = useState('0.00')
+    //专门用于显示总资产是否为 0
+    const [apiTotalAsset, setApiTotalAsset] = useState('0.00')
     const [todayEarnings, setTodayEarnings] = useState('$0.00')
     const [todayEarningsPercent, setTodayEarningsPercent] = useState('0.00%')
     const theme = useSelector((state) => state.user.theme)
@@ -169,6 +172,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 }
 
                 // 正在滑动看曲线时只更新 ref，避免与 scrub 抢显示；松手后 isActive 变 false 会 effect 恢复
+                setApiTotalAsset(totalStr)
                 if (!isChartPressActiveRef.current) {
                     setDisplayValue(totalStr)
                     setTodayEarnings(amountStr)
@@ -306,7 +310,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                 </View>
             </View>
             <View style={styles.chartWrap}>
-                {!showBalance && Number(displayValue) > 0 && chartData.length > 0 && (
+                {!showBalance && Number(apiTotalAsset) > 0 && chartData.length > 0 && (
                     <View style={styles.chartInner}>
                         <CartesianChart
                             data={chartData}

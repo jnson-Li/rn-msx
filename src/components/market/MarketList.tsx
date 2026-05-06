@@ -17,7 +17,8 @@ import {
 } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
-import i18next, { t } from 'i18next'
+import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
@@ -365,12 +366,14 @@ const MarketRow = memo(function MarketRow({
     item,
     index,
     activeCategoryKey,
+    language,
     shouldDisableItemPress,
     onOpenPopover,
 }: {
     item: MarketRowItem
     index: number
     activeCategoryKey?: string
+    language: string
     shouldDisableItemPress?: () => boolean
     onOpenPopover: (item: MarketRowItem, isFavorite: boolean, index: number) => void
 }) {
@@ -383,7 +386,7 @@ const MarketRow = memo(function MarketRow({
         activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
     const nameZhDisplay = truncateByChineseCharacterWidth(item.nameZh)
     // const displaySymbol =
-    //     item.product === 1 && i18next.language === 'zh' && nameZhDisplay
+    //     item.product === 1 && language === 'zh' && nameZhDisplay
     //         ?
     //         nameZhDisplay
     //         : activeCategoryKey === 'crypto'
@@ -442,7 +445,7 @@ const MarketRow = memo(function MarketRow({
                                 {displaySymbol}
                             </AppText>
                         )}
-                        {item.product === 1 && i18next.language !== 'zh' && (
+                        {item.product === 1 && language !== 'zh' && (
                             <View className="flex flex-row items-center justify-center">
                                 <AppText
                                     style={styles.symbolText}
@@ -462,7 +465,7 @@ const MarketRow = memo(function MarketRow({
                                 </AppText>
                             </View>
                         )}
-                        {item.product === 1 && i18next.language === 'zh' && (
+                        {item.product === 1 && language === 'zh' && (
                             <View className="flex flex-col justify-start gap-1">
                                 <View style={styles.symbolNameRow}>
                                     <AppText
@@ -668,6 +671,7 @@ export default function MarketList({
     shouldDisableItemPress,
     isFavoritesList = false,
 }: Props) {
+    const { i18n } = useTranslation()
     const dispatch = useDispatch<AppDispatch>()
     const { requireLogin } = useRequireLogin()
     const toast = useToast() as ToastInstance | null
@@ -680,6 +684,7 @@ export default function MarketList({
     const headerHeightRef = useRef(0)
     const [openFavoritePopover, setOpenFavoritePopover] = useState<OpenFavoritePopover>(null)
     const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
+    const currentLanguage = i18n.resolvedLanguage ?? i18n.language
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
     }, [])
@@ -858,6 +863,7 @@ export default function MarketList({
                 item={item}
                 index={index}
                 activeCategoryKey={activeCategoryKey}
+                language={currentLanguage}
                 shouldDisableItemPress={shouldDisableItemPress}
                 onOpenPopover={openFavoritePopoverAtItem}
             />
@@ -962,6 +968,7 @@ export default function MarketList({
                         data={displayItems}
                         keyExtractor={(item) => item.symbol + item.product}
                         renderItem={renderItem}
+                        extraData={currentLanguage}
                         onScrollBeginDrag={closeFavoritePopover}
                         onScroll={handleListScroll}
                         scrollEventThrottle={16}
@@ -988,6 +995,7 @@ export default function MarketList({
                             item={item}
                             index={index}
                             activeCategoryKey={activeCategoryKey}
+                            language={currentLanguage}
                             shouldDisableItemPress={shouldDisableItemPress}
                             onOpenPopover={openFavoritePopoverAtItem}
                         />

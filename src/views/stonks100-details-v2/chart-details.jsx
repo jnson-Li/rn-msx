@@ -309,7 +309,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
     useEffect(() => {
         const onKline = (message) => {
-            console.log('[ message ] >', message)
+            // console.log('[ message ] >', message)
             if (
                 !isFocused ||
                 !message ||
