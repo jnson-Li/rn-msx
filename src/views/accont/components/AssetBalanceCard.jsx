@@ -227,7 +227,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             colorClass,
             chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent, theme, chartData])
+    }, [todayEarnings, todayEarningsPercent, theme])
 
     const formatBalance = (value, maxLen = 13) => {
         const s = String(value ?? '')
