@@ -52,11 +52,7 @@ export const useTradingData = (posList) => {
             errorRef.current = null
 
             // 这里确保只处理“当前选中的合约”
-            if (
-                newData?.close &&
-                newData?.symbol &&
-                newData.symbol === `kline_his_sp:${symbol}:${resolution}`
-            ) {
+            if (newData?.close && newData?.symbol) {
                 pubSub.publish('RealTimeData', newData)
             }
         },

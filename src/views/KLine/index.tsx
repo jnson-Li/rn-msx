@@ -14,6 +14,7 @@ import dayjs from 'dayjs'
 import { useSelector, useDispatch } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { vars } from 'nativewind'
+import { useIsFocused } from '@react-navigation/native'
 
 export interface KLineItem {
     /** 秒时间戳 */
@@ -67,6 +68,7 @@ const IOS_CANDLE_WIDTH = 6
 
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
+    const isFocused = useIsFocused()
     const [loading, setLoading] = useState(true)
     // const [period, setPeriod] = useState<IPeriod>('15m')
     const { period } = useSelector((state) => state.user)
@@ -77,6 +79,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const lastId = useRef<number>(null)
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
+    const requestSeqRef = useRef(0)
+    const shouldSkipFirstCloseRef = useRef(true)
     const chartKey = `${normalizeSymbol(symbol)}-${String(type)}-${period}`
 
     const klineDataFormatter = (res: any) => {
@@ -115,7 +119,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         if (p === '4h') return 14400
 
         if (p === '1d') return 86400
-        if (p === '1W') return 604800
+        if (p === '1w') return 604800
 
         // 月、年用「近似值」
         if (p === '1mo') return 2592000 // 30 天
@@ -131,6 +135,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     }
 
     const initKLineList = async () => {
+        const requestSeq = ++requestSeqRef.current
+
         if (!symbol) {
             setLoading(true)
             return
@@ -145,17 +151,20 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 pageIndex: 1,
                 pageSize: 600,
             })
+            if (requestSeq !== requestSeqRef.current) return
             // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
                 return
             }
             const newData = klineDataFormatter(res)
-            // console.log('[ newData[0] ] >', newData[0], period)
             kLineRef.current?.resetData(newData, true, true)
         } catch (err) {
+            if (requestSeq !== requestSeqRef.current) return
             console.error('[ K线数据加载失败 ] >', err)
         } finally {
-            setLoading(false)
+            if (requestSeq === requestSeqRef.current) {
+                setLoading(false)
+            }
         }
     }
 
@@ -206,6 +215,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     // }
 
     const goodsWebSocket = () => {
+        if (!isFocused) return
         if (Object.keys(goodsRWA)?.length < 1 || !goodsRWA.close || loading) return
         const list = kLineRef.current?.getData()
         if (!list || list.length < 1) return
@@ -290,23 +300,40 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         t('kline_label_volume'),
     ]
     useEffect(() => {
+        if (!isFocused) {
+            requestSeqRef.current += 1
+            return
+        }
+
         if (period !== 'time') {
             setKLineState(KLineState.K_LINE)
         } else {
             setKLineState(KLineState.TIME_LINE)
         }
         setGoodsRWA({})
+        shouldSkipFirstCloseRef.current = true
         initKLineList()
 
         // const interval = setInterval(simulationUpdate, 25000)
         // return () => {
         //     clearInterval(interval)
         // }
-    }, [period, symbol, type])
+        return () => {
+            requestSeqRef.current += 1
+        }
+    }, [period, symbol, type, isFocused])
     useEffect(() => {
+        if (!isFocused) return
+
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
 
+            if (e?.close !== undefined && shouldSkipFirstCloseRef.current) {
+                shouldSkipFirstCloseRef.current = false
+                return
+            }
+
+            // console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
                 const hasChanged =
                     prev?.close !== e?.close ||
@@ -320,11 +347,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         }
         emitter.on('kline', handler)
         return () => emitter.off('kline', handler)
-    }, [symbol])
+    }, [symbol, isFocused])
 
     useEffect(() => {
+        if (!isFocused) return
         goodsWebSocket()
-    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp])
+    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, isFocused])
+
+    if (!isFocused) {
+        return <View style={[FIXED_DARK_THEME as any, styles.page]} />
+    }
 
     return (
         <View style={[FIXED_DARK_THEME as any, styles.page]}>

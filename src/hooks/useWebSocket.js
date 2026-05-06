@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { AppState } from 'react-native'
+import { getActiveKlineWebSocketURL } from '@/api/api-domain-selector'
 
 export const useWebSocket = (options = {}) => {
     const [isConnected, setIsConnected] = useState(false)
@@ -26,7 +27,7 @@ export const useWebSocket = (options = {}) => {
     }, [options])
 
     // 稳定的connect函数
-    const connect = useCallback(() => {
+    const connect = useCallback(async () => {
         // 检查是否已经连接或正在连接
         if (ws.current) {
             const state = ws.current.readyState
@@ -43,9 +44,7 @@ export const useWebSocket = (options = {}) => {
         }
 
         try {
-            const socketUrl = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=${
-                reconnectAttempts.current
-            }`
+            const socketUrl = await getActiveKlineWebSocketURL(reconnectAttempts.current)
             console.log('Connecting WebSocket, attempt:', reconnectAttempts.current)
             ws.current = new WebSocket(socketUrl)
 
