@@ -12,6 +12,7 @@ import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 import { emitter } from '@/utils/bus'
+import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
 
 export const webviewControl = {
     show: () => {},
@@ -28,6 +29,7 @@ export default function WebViewProvider({ children }) {
     const ref = useRef(null)
     const [token, setToken] = useState(null)
     const [webKey, setWebKey] = useState('xcard') // 'xcard' | 'globalTransfer'
+    const [webApi, setWebApi] = useState('')
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const [webLoading, setWebLoading] = useState(false)
@@ -43,7 +45,7 @@ export default function WebViewProvider({ children }) {
     const [insetsTop, setInsetsTop] = useState(0)
     const [insetsBottom, setInsetsBottom] = useState(0)
 
-    const shouldLoadWebView = Boolean(token)
+    const shouldLoadWebView = Boolean(token && webApi)
 
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
@@ -55,6 +57,24 @@ export default function WebViewProvider({ children }) {
             }),
         [token, theme, language, webKey],
     )
+
+    useEffect(() => {
+        let cancelled = false
+
+        getActiveWebViewBaseURL()
+            .then((baseURL) => {
+                if (!cancelled && baseURL) {
+                    setWebApi(baseURL)
+                }
+            })
+            .catch((error) => {
+                console.warn('[WebViewProvider] resolve webview api failed:', error)
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
     useEffect(() => {
         const syncTokenFromStorage = async () => {
@@ -73,7 +93,7 @@ export default function WebViewProvider({ children }) {
         setLoadError(false)
         setRetrying(false)
         if (token) setWebLoading(true)
-    }, [token])
+    }, [token, webApi])
 
     const handleWebViewError = useCallback(() => {
         setLoadError(true)
@@ -111,14 +131,14 @@ export default function WebViewProvider({ children }) {
         ref.current?.reload?.()
     }, [])
 
-    const API = process.env.EXPO_PUBLIC_XCARD_API
-    const webSources = useMemo(
-        () => ({
-            xcard: { uri: `${API}#xcard` },
-            globalTransfer: { uri: `${API}#global-transfer` },
-        }),
-        [API],
-    )
+    const webSources = useMemo(() => {
+        const normalizedWebApi = webApi ? `${webApi.replace(/\/+$/, '')}/` : ''
+
+        return {
+            xcard: { uri: `${normalizedWebApi}#xcard` },
+            globalTransfer: { uri: `${normalizedWebApi}#global-transfer` },
+        }
+    }, [webApi])
     const webSource = webSources[webKey] ?? webSources.xcard
 
     useEffect(() => {
@@ -184,7 +204,7 @@ export default function WebViewProvider({ children }) {
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
-                            key={`webview-${webKey}`}
+                            key={`webview-${webKey}-${webApi}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {

@@ -6,6 +6,7 @@ import {
     ActivityIndicator,
     Modal,
     StatusBar,
+    InteractionManager,
 } from 'react-native'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -196,6 +197,14 @@ const NewsTab = memo(({ currentUS }) => {
         navigation.navigate('Stonks100DetailsV2', currentUS)
     }, [navigation, currentUS])
 
+    // 详情 Modal 内的"交易"：先关掉 Modal，再跳转，避免新页面被 Modal 遮挡
+    const handleTradeFromDetail = useCallback(() => {
+        closeDetail()
+        InteractionManager.runAfterInteractions(() => {
+            goTrade()
+        })
+    }, [closeDetail, goTrade])
+
     const renderListSkeletonItem = (key) => (
         <VStack key={`sk-${key}`} style={styles.skeletonItem}>
             <SkBlock width="70%" height={pv(20)} />
@@ -304,8 +313,8 @@ const NewsTab = memo(({ currentUS }) => {
         const time = detail?.timestamp ? formatNewsTimestamp(detail.timestamp, i18n.language) : ''
         const title = detail?.title || ''
         const body = cleanBodyText(detail?.body)
-        const headerTitle = `${currentUS?.name || currentUS?.name_zh || symbol || ''}${
-            isZhLang(i18n.language) ? '-新闻' : ''
+        const headerTitle = `${ symbol || ''}${
+            isZhLang(i18n.language) ? ' - 新闻' : ' - News'
         }`.trim()
 
         return (
@@ -405,7 +414,7 @@ const NewsTab = memo(({ currentUS }) => {
                                 style={styles.tradeButton}
                                 textStyle={styles.tradeButtonText}
                                 textClassName=""
-                                onPress={goTrade}
+                                onPress={handleTradeFromDetail}
                                 type="darkdeal"
                             >
                                 {t('commonall_enterfield_btn_trade')}

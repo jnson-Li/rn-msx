@@ -4,14 +4,13 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 
 import { queryUsStocksDetail, queryUsStocksList, stockLimitOrders } from '@/api/us-trade.js'
 import Transaction from './components/Transaction'
 import CurrentEntrustment from './components/CurrentEntrustment'
 import CurrentHoldings from './components/CurrentHoldings'
 import DetailHeader from './components/DetailHeader'
-import { setStonk100ListStore } from '@/store/slices/dealslices'
 import Icon from '@/components/Icon'
 import { emitter } from '@/utils/bus.js'
 import {
@@ -33,22 +32,12 @@ const Stonks100Details = ({ route }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const isFocused = useIsFocused()
-    const dispatch = useDispatch()
     const [currentUS, setCurrentUS] = useState({})
     const [bottomTab, setBottomTab] = useState(0)
     const [orderCount, setOrderCount] = useState(0)
     const shareModalRef = useRef(null)
     const { myAcctPosList } = useSelector((state) => state.deal)
     const { isLoggedIn, theme } = useSelector((state) => state.user)
-
-    const warmStonksListCache = useCallback(async () => {
-        try {
-            const res = await queryUsStocksList({ page: 1, pageSize: 260 })
-            dispatch(setStonk100ListStore(res?.data?.data ?? []))
-        } catch (error) {
-            console.error('Error warming stonks list cache:', error)
-        }
-    }, [dispatch])
 
     const fetchOrderCount = useCallback(async () => {
         if (!isLoggedIn) {
@@ -119,11 +108,6 @@ const Stonks100Details = ({ route }) => {
             cancelled = true
         }
     }, [detailInfo?.symbol])
-    useEffect(() => {
-        if (!isFocused) return
-        warmStonksListCache()
-    }, [isFocused, warmStonksListCache])
-
     useEffect(() => {
         fetchOrderCount()
         emitter.on('DEALS_DONE', fetchOrderCount)

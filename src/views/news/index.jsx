@@ -17,6 +17,9 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
+const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -140,6 +143,16 @@ const News = () => {
         navigation.navigate('NewsDetails', { id: id })
     }
 
+    const normalizeCoverImageUrl = (url) => {
+        if (typeof url !== 'string') return url
+
+        const matchedDomain = STOCK_ICON_REPLACE_DOMAINS.find((domain) => url.startsWith(domain))
+
+        return matchedDomain
+            ? `${STOCK_ICON_REPLACE_DOMAIN_TO}${url.slice(matchedDomain.length)}`
+            : url
+    }
+
     return (
         <View
             style={[
@@ -203,7 +216,9 @@ const News = () => {
                                             onPress={() => handleDetails(items?.article_id)}
                                         >
                                             <Image
-                                                source={items?.h5_cover_img_url}
+                                                source={normalizeCoverImageUrl(
+                                                    items?.h5_cover_img_url,
+                                                )}
                                                 style={styles.articleImage}
                                                 contentFit="cover"
                                             />

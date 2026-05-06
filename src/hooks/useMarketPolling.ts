@@ -19,6 +19,8 @@ interface UseMarketPollingParams {
     enabled: boolean
     refreshInterval?: number
     refreshKey?: number
+    silentRefreshKey?: number
+    initialFetchSilent?: boolean
 }
 
 export default function useMarketPolling({
@@ -30,10 +32,14 @@ export default function useMarketPolling({
     enabled,
     refreshInterval = 5000,
     refreshKey,
+    silentRefreshKey,
+    initialFetchSilent = false,
 }: UseMarketPollingParams) {
     const dispatch = useDispatch<AppDispatch>()
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const appStateRef = useRef(AppState.currentState)
+    const prevSilentRefreshKeyRef = useRef(silentRefreshKey)
+    const pollingGenerationRef = useRef(0)
 
     const clearTimer = useCallback(() => {
         if (timerRef.current) {
@@ -43,7 +49,7 @@ export default function useMarketPolling({
     }, [])
 
     const fetchList = useCallback(
-        async (silent = false) => {
+        async (silent = false, generation = pollingGenerationRef.current) => {
             try {
                 if (!silent) {
                     dispatch(
@@ -65,7 +71,8 @@ export default function useMarketPolling({
                     sortField: sort.field ?? undefined,
                     sortOrder: sort.order ?? undefined,
                 })
-                // console.log('[ Market List Response ] >', res.data.list.length)
+                const list = res.data.list ?? []
+                // console.log('[ Market List Response ] >', list[0])
                 dispatch(
                     fetchMarketListSuccess({
                         scene,
@@ -73,7 +80,7 @@ export default function useMarketPolling({
                         category,
                         tags,
                         sort,
-                        list: res.data.list ?? [],
+                        list,
                         total: res.data.total ?? 0,
                         preserveListOnEmpty: silent,
                     }),
@@ -90,10 +97,14 @@ export default function useMarketPolling({
                     }),
                 )
             } finally {
-                if (enabled && appStateRef.current === 'active') {
+                if (
+                    generation === pollingGenerationRef.current &&
+                    enabled &&
+                    appStateRef.current === 'active'
+                ) {
                     clearTimer()
                     timerRef.current = setTimeout(() => {
-                        fetchList(true)
+                        fetchList(true, generation)
                     }, refreshInterval)
                 }
             }
@@ -103,13 +114,20 @@ export default function useMarketPolling({
 
     useEffect(() => {
         if (!enabled) {
+            pollingGenerationRef.current += 1
             clearTimer()
             return
         }
 
-        fetchList(false)
+        pollingGenerationRef.current += 1
+        const generation = pollingGenerationRef.current
 
-        return clearTimer
+        fetchList(initialFetchSilent, generation)
+
+        return () => {
+            pollingGenerationRef.current += 1
+            clearTimer()
+        }
     }, [
         enabled,
         scene,
@@ -122,6 +140,22 @@ export default function useMarketPolling({
         clearTimer,
         refreshKey,
     ])
+
+    useEffect(() => {
+        const prevSilentRefreshKey = prevSilentRefreshKeyRef.current
+        prevSilentRefreshKeyRef.current = silentRefreshKey
+
+        if (
+            !enabled ||
+            typeof silentRefreshKey !== 'number' ||
+            silentRefreshKey <= 0 ||
+            prevSilentRefreshKey === silentRefreshKey
+        ) {
+            return
+        }
+
+        fetchList(true)
+    }, [enabled, fetchList, silentRefreshKey])
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (nextState) => {

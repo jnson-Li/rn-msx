@@ -11,7 +11,6 @@ import {
     stopPollingContractInfo,
 } from '@/store/slices/contractslices.js'
 import { getStockContractDetailBySymbol, getStockContractUserConfig } from '@/api/contract'
-import { useTradingData } from '@/hooks/useTradingData'
 import { useIsFocused } from '@react-navigation/native'
 
 export default function ContractPage({ route, navigation }) {
@@ -79,6 +78,8 @@ export default function ContractPage({ route, navigation }) {
     // 重点：只依赖路由参数变化，不依赖 currentContract?.symbol
     // 否则 fetchContractDetail 更新 Redux 后 currentContract.symbol 变化会再次触发本 effect
     useEffect(() => {
+        if (!isFocused) return
+
         const symbol = targetSymbol || currentContract?.symbol || 'BTCUSDT'
 
         if (routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(symbol)) {
@@ -90,7 +91,7 @@ export default function ContractPage({ route, navigation }) {
         if (symbol) {
             fetchContractDetail(symbol)
         }
-    }, [dispatch, fetchContractDetail, routeContractInfo, targetSymbol])
+    }, [dispatch, fetchContractDetail, routeContractInfo, targetSymbol, isFocused])
 
     // 实时获取合约持仓信息
     // useEffect(() => {

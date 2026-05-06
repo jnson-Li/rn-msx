@@ -12,12 +12,14 @@ export interface FavoriteRecommendItem extends FavoriteBatchItem {
 
 export interface FavoriteState {
     favoriteSymbols: string[]
+    favoriteSilentRefreshVersion: number
     recommendList: FavoriteRecommendItem[]
     favoritesVersion: number
 }
 
 const initialState: FavoriteState = {
     favoriteSymbols: [],
+    favoriteSilentRefreshVersion: 0,
     recommendList: [],
     favoritesVersion: 0,
 }
@@ -63,6 +65,10 @@ const favoriteSlice = createSlice({
         bumpFavoritesVersion: (state) => {
             state.favoritesVersion += 1
         },
+
+        bumpFavoriteSilentRefreshVersion: (state) => {
+            state.favoriteSilentRefreshVersion = (state.favoriteSilentRefreshVersion ?? 0) + 1
+        },
     },
 })
 
@@ -74,6 +80,7 @@ export const {
     removeFavoriteSymbol,
     replaceFavoriteSymbols,
     bumpFavoritesVersion,
+    bumpFavoriteSilentRefreshVersion,
 } = favoriteSlice.actions
 
 export default favoriteSlice.reducer

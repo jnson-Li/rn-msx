@@ -76,6 +76,12 @@ export default function MarketSwipeFollowTabs({
     }, [ensureRouteRendered, index])
 
     useEffect(() => {
+        return () => {
+            onSwipeStateChange?.(false)
+        }
+    }, [onSwipeStateChange])
+
+    useEffect(() => {
         if (!routes[index]) return
 
         if (pendingIndexRef.current === index) {
@@ -112,6 +118,7 @@ export default function MarketSwipeFollowTabs({
         (event: PagerViewOnPageSelectedEvent) => {
             const nextIndex = event.nativeEvent.position
             ensureRouteRendered(nextIndex)
+            onSwipeStateChange?.(false)
 
             if (pendingIndexRef.current === nextIndex) {
                 pendingIndexRef.current = null
@@ -121,7 +128,7 @@ export default function MarketSwipeFollowTabs({
                 onIndexChange(nextIndex)
             }
         },
-        [ensureRouteRendered, index, onIndexChange],
+        [ensureRouteRendered, index, onIndexChange, onSwipeStateChange],
     )
 
     const handlePageScrollStateChanged = useCallback(

@@ -45,6 +45,8 @@ const ContractHeader = ({
 
     const RealTimeDataRef = useRef(null)
     const lastHeaderCloseRef = useRef(null)
+    const fallbackTimerRef = useRef(null)
+    const [useFallback, setUseFallback] = useState(false)
     const backgroundColor = theme === 'light' ? '#d9d9d9' : '#555555'
     const highlightColor = theme === 'light' ? '#ffffff' : '#666666'
     const favoriteIconProps = forceFavoriteDark
@@ -57,6 +59,8 @@ const ContractHeader = ({
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
             (data) => {
+                const publishedSymbol = data.symbol?.split(':')?.[1]
+                if (publishedSymbol !== currentContract?.symbol) return
                 RealTimeDataRef.current = data
                 // RealTimeDataRef 是 ref，不会触发渲染。
                 // 通过 close 变化来触发一次渲染，让 price/change 展示保持跟 Order 同步。
@@ -78,14 +82,25 @@ const ContractHeader = ({
         // 切币种时先清空旧tick，避免短时间展示上一币种价格
         RealTimeDataRef.current = null
         lastHeaderCloseRef.current = null
+        setUseFallback(false)
         setRealtimeVersion((v) => v + 1)
+
+        clearTimeout(fallbackTimerRef.current)
+        fallbackTimerRef.current = setTimeout(() => {
+            if (RealTimeDataRef.current == null) {
+                setUseFallback(true)
+            }
+        }, 3000)
+
+        return () => clearTimeout(fallbackTimerRef.current)
     }, [currentContract?.symbol, currentContract?.type])
 
     const RealTimeData = RealTimeDataRef.current
 
-    const currentPrice = RealTimeData?.close ?? currentContract?.price
-    const currentChange = RealTimeData?.change ?? currentContract?.diffValue
-    const currentChangePercent = RealTimeData?.change_prec ?? currentContract?.upDownsScope
+    // 直接使用k先推送数据，3秒内无实时数据则兜底用 currentContract
+    const currentPrice = RealTimeData?.close ?? (useFallback ? currentContract?.price : undefined)
+    const currentChange = RealTimeData?.change ?? (useFallback ? currentContract?.diffValue : undefined)
+    const currentChangePercent = RealTimeData?.change_prec ?? (useFallback ? currentContract?.upDownsScope : undefined)
 
     // 处理收藏/取消收藏
     const handleToggleFavorite = useCallback(() => {
