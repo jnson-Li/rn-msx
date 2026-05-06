@@ -1,6 +1,7 @@
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useNavigation } from '@react-navigation/native'
 
 import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
@@ -28,11 +29,15 @@ export function ContractInfoHeader({
     rightContent,
 }) {
     const { t, i18n } = useTranslation()
+    const navigation = useNavigation()
     const isLong = position.longFlag === 1
     const defaultDirectionClass = isLong ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'
     const space = i18n.language === 'en' ? ' ' : ''
     return (
-        <View style={[styles.cardHeader, style]}>
+        <Pressable
+            style={[styles.cardHeader, style]}
+            onPress={() => navigation.navigate('ContractDetails', { symbol: position.symbol })}
+        >
             <View style={styles.headerLeft}>
                 <ContractInfoTag
                     text={
@@ -58,7 +63,7 @@ export function ContractInfoHeader({
                 />
             </View>
             <View style={styles.headerRight}>{rightContent}</View>
-        </View>
+        </Pressable>
     )
 }
 

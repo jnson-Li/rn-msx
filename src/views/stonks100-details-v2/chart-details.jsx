@@ -645,7 +645,14 @@ const Stonks100ChartDetails = ({ route }) => {
                                         return
                                     }
                                 }
-                                navigation.navigate('Stonks100DetailsV2', currentUS)
+                                // navigation.navigate('Stonks100DetailsV2', currentUS)
+                                navigation.navigate('BottomTabs', {
+                                    screen: 'ContractPage',
+                                    params: {
+                                        mode: 'spot',
+                                        symbol: currentUS.symbol,
+                                    },
+                                })
                             }}
                             type="darkdeal"
                         >

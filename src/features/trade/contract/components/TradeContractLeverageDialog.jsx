@@ -93,12 +93,19 @@ function TradeContractLeverageDialog(
             marginMode,
             coType: contractType,
         })
-            .then(() => {
-                toast.show({
-                    message: t('stonks_adjust_leverage_success'),
-                    type: 'success',
-                })
-                onConfirm?.(leverage)
+            .then((res) => {
+                if (res?.extra?.code === 0) {
+                    toast.show({
+                        message: t('stonks_adjust_leverage_success'),
+                        type: 'success',
+                    })
+                    onConfirm?.(leverage)
+                } else {
+                    toast.show({
+                        message: res.extra.msg,
+                    })
+                }
+
                 bottomSheetRef.current?.close()
             })
             .catch(() => {

@@ -11,7 +11,7 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 const SIDE_META = {
     long: {
         badgeClassName: 'bg-[--color-text-up]',
-        badgeTextKey: 'stonks_open_long',
+        badgeTextKey: 'contract_position_open_long',
         titleLimitKey: 'stonks_limit_order_buy',
         titleMarketKey: 'stonks_market_order_buy',
         buttonTitleKey: 'swaptrade_token_detail_text_buy',
@@ -19,7 +19,7 @@ const SIDE_META = {
     },
     short: {
         badgeClassName: 'bg-[--color-text-down]',
-        badgeTextKey: 'stonks_open_short',
+        badgeTextKey: 'contract_position_open_short',
         titleLimitKey: 'stonks_limit_order_sell',
         titleMarketKey: 'stonks_market_order_sell',
         buttonTitleKey: 'commonall_enterfield_title_sell',
@@ -41,14 +41,17 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
 
     return (
         <BottomCard ref={bottomSheetRef}>
-            <View className="flex-col" style={[proportStyles.gap20, proportStyles.mb20]}>
-                <AppText
+            <View
+                className="flex-col"
+                style={[proportStyles.gap20, proportStyles.mb20, proportStyles.pt12]}
+            >
+                {/* <AppText
                     fontFamily="medium"
                     className="text-[--color-text] font-[600]"
                     style={proportStyles.fs16}
                 >
                     {orderType === 'limit' ? t(meta.titleLimitKey) : t(meta.titleMarketKey)}
-                </AppText>
+                </AppText> */}
 
                 <View className="flex-row items-center" style={proportStyles.gap8}>
                     <View
@@ -72,7 +75,7 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
                     <AppText
                         fontFamily="medium"
                         className="text-[--color-text] font-[500]"
-                        style={[proportStyles.fs14, proportStyles.lh20]}
+                        style={[proportStyles.fs16, proportStyles.lh20]}
                         useFontForAllLanguages
                     >
                         {summary?.displaySymbol}
