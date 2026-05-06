@@ -64,6 +64,8 @@ const FIXED_DARK_COLORS = {
     downText: '#FF5000',
 }
 
+const IOS_CANDLE_WIDTH = 6
+
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
@@ -78,7 +80,6 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
     const requestSeqRef = useRef(0)
-    const shouldSkipFirstCloseRef = useRef(true)
     const chartKey = `${normalizeSymbol(symbol)}-${String(type)}-${period}`
 
     const klineDataFormatter = (res: any) => {
@@ -309,7 +310,6 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             setKLineState(KLineState.TIME_LINE)
         }
         setGoodsRWA({})
-        shouldSkipFirstCloseRef.current = true
         initKLineList()
 
         // const interval = setInterval(simulationUpdate, 25000)
@@ -325,11 +325,6 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
-
-            if (e?.close !== undefined && shouldSkipFirstCloseRef.current) {
-                shouldSkipFirstCloseRef.current = false
-                return
-            }
 
             // console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
@@ -429,6 +424,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     mainValueFormatter={getPriceFormatter()}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
+                    candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
                     backgroundFillBottomColor={FIXED_DARK_COLORS.background}
                     backgroundFillTopColor={FIXED_DARK_COLORS.background}
                     gridLineColor={FIXED_DARK_COLORS.gridLine}
