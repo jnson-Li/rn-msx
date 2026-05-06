@@ -32,6 +32,7 @@ export default function rechargeScreen({ route, navigation }) {
     const BottomSendSpeedCardRef = useRef(null)
     const rechargeFeeCardRef = useRef(null)
     const countdownRef = useRef(null)
+    const copyTimerRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
     const [countdown, setCountdown] = useState('10:00')
     const { t } = useTranslation()
@@ -128,6 +129,8 @@ export default function rechargeScreen({ route, navigation }) {
                 message: t('commonall_toast_text_copied'),
             })
             setCopySuccess(true)
+            clearTimeout(copyTimerRef.current)
+            copyTimerRef.current = setTimeout(() => setCopySuccess(false), 3000)
         })
     }
 
