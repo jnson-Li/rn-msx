@@ -21,6 +21,14 @@ export function ContractInfoTag({ text, className, textClassName = 'text-[#fff]'
     )
 }
 
+function useNavigationSafe() {
+    try {
+        return useNavigation()
+    } catch {
+        return null
+    }
+}
+
 export function ContractInfoHeader({
     position = {},
     style,
@@ -29,14 +37,14 @@ export function ContractInfoHeader({
     rightContent,
 }) {
     const { t, i18n } = useTranslation()
-    const navigation = useNavigation()
+    const navigation = useNavigationSafe()
     const isLong = position.longFlag === 1
     const defaultDirectionClass = isLong ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'
     const space = i18n.language === 'en' ? ' ' : ''
     return (
         <Pressable
             style={[styles.cardHeader, style]}
-            onPress={() => navigation.navigate('ContractDetails', { symbol: position.symbol })}
+            onPress={() => navigation?.navigate('ContractDetails', { symbol: position.symbol })}
         >
             <View style={styles.headerLeft}>
                 <ContractInfoTag
