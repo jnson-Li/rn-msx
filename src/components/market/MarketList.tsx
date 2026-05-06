@@ -167,6 +167,10 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
     },
+    symbolText12: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
+    },
     contractTag: {
         marginLeft: scaleUp(5),
         paddingHorizontal: scaleUp(5),
@@ -380,15 +384,17 @@ const MarketRow = memo(function MarketRow({
 
                 <View style={styles.symbolContainer}>
                     <View style={styles.symbolRow}>
-                        <AppText
-                            style={styles.symbolText}
-                            className="font-medium text-[--color-text]"
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            {displaySymbol}
-                        </AppText>
-                        {item.product === 1 && (
+                        {item.product !== 1 && (
+                            <AppText
+                                style={styles.symbolText}
+                                className="font-medium text-[--color-text]"
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {displaySymbol}
+                            </AppText>
+                        )}
+                        {item.product === 1 && i18next.language !== 'zh' && (
                             <View className="flex flex-row items-center justify-center">
                                 <AppText
                                     style={styles.symbolText}
@@ -396,7 +402,7 @@ const MarketRow = memo(function MarketRow({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    .M
+                                    {displaySymbol}.M
                                 </AppText>
                                 <AppText
                                     style={styles.contractTagText}
@@ -406,6 +412,38 @@ const MarketRow = memo(function MarketRow({
                                 >
                                     / USDT
                                 </AppText>
+                            </View>
+                        )}
+                        {item.product === 1 && i18next.language === 'zh' && (
+                            <View className="flex flex-col justify-start gap-1">
+                                <View className="flex flex-row items-center justify-center">
+                                    <AppText
+                                        style={styles.symbolText}
+                                        className="font-medium text-[--color-text]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {nameZhDisplay}
+                                    </AppText>
+                                    <AppText
+                                        style={styles.contractTagText}
+                                        className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        / USDT
+                                    </AppText>
+                                </View>
+                                <View className="flex flex-row items-start justify-start">
+                                    <AppText
+                                        style={styles.symbolText12}
+                                        className="font-medium text-[--color-text-subtle]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {displaySymbol}.M
+                                    </AppText>
+                                </View>
                             </View>
                         )}
                         {item.product === 3 && activeCategoryKey === 'crypto' && (
