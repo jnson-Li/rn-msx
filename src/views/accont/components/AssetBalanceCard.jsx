@@ -82,7 +82,9 @@ const styles = StyleSheet.create({
 })
 
 function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () => {} }) {
+    // 滑动图标右侧资产跟随变化
     const [displayValue, setDisplayValue] = useState('0.00')
+    //专门用于显示总资产是否为 0
     const [apiTotalAsset, setApiTotalAsset] = useState('0.00')
     const [todayEarnings, setTodayEarnings] = useState('$0.00')
     const [todayEarningsPercent, setTodayEarningsPercent] = useState('0.00%')
