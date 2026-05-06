@@ -399,6 +399,7 @@ const styles = StyleSheet.create({
     },
     columns: {
         flexDirection: 'row',
+        alignItems: 'flex-start',
         gap: scaleUp(14),
     },
     tradeColumn: {

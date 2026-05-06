@@ -22,8 +22,8 @@ function ContractOrderBook({
     priceScaleEnabled = false,
     onPriceScalePress,
 }) {
-    const [headerHeight, setHeaderHeight] = useState(0)
     const [midHeight, setMidHeight] = useState(0)
+    const [rowsAreaHeight, setRowsAreaHeight] = useState(0)
     const [viewIconIndex, setViewIconIndex] = useState(0)
     const viewModes = ['both', 'buy', 'sell']
     const currentViewMode = viewModes[viewIconIndex]
@@ -31,12 +31,11 @@ function ContractOrderBook({
     const showBids = currentViewMode !== 'sell'
     const showMidPrice = currentViewMode === 'both'
 
-    const bookHeight = height ? height - BOTTOM_BAR_HEIGHT : undefined
     const { visibleAsks, visibleBids } = useContractOrderBookDisplay({
         asks,
         bids,
-        height: bookHeight,
-        headerHeight,
+        height: rowsAreaHeight,
+        headerHeight: 0,
         midHeight,
         viewMode: currentViewMode,
     })
@@ -45,10 +44,7 @@ function ContractOrderBook({
 
     return (
         <View style={[styles.container, height ? { height } : null]}>
-            <View
-                style={styles.header}
-                onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
-            >
+            <View style={styles.header}>
                 <View className="flex-col">
                     <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
                         价格
@@ -70,50 +66,55 @@ function ContractOrderBook({
                 </View>
             </View>
 
-            {showAsks &&
-                visibleAsks.map(([price, amount, depth], index) => (
-                    <MemoOrderBookRow
-                        key={`ask-${index}-${price}`}
-                        price={price}
-                        amount={amount}
-                        side="ask"
-                        depth={depth}
-                    />
-                ))}
+            <View
+                style={styles.rowsArea}
+                onLayout={(e) => setRowsAreaHeight(Math.floor(e.nativeEvent.layout.height))}
+            >
+                {showAsks &&
+                    visibleAsks.map(([price, amount, depth], index) => (
+                        <MemoOrderBookRow
+                            key={`ask-${index}-${price}`}
+                            price={price}
+                            amount={amount}
+                            side="ask"
+                            depth={depth}
+                        />
+                    ))}
 
-            {showMidPrice && (
-                <View
-                    style={styles.midPriceWrap}
-                    onLayout={(e) => setMidHeight(e.nativeEvent.layout.height)}
-                >
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.midPrice}
-                        fontFamily="medium"
-                        useFontForAllLanguages
+                {showMidPrice && (
+                    <View
+                        style={styles.midPriceWrap}
+                        onLayout={(e) => setMidHeight(e.nativeEvent.layout.height)}
                     >
-                        {midPrice}
-                    </AppText>
-                    <AppText
-                        className="text-[--color-text-subtle]"
-                        style={styles.midPriceSub}
-                        useFontForAllLanguages
-                    >
-                        {midPriceSub || midPrice}
-                    </AppText>
-                </View>
-            )}
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.midPrice}
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                        >
+                            {midPrice}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.midPriceSub}
+                            useFontForAllLanguages
+                        >
+                            {midPriceSub || midPrice}
+                        </AppText>
+                    </View>
+                )}
 
-            {showBids &&
-                visibleBids.map(([price, amount, depth], index) => (
-                    <MemoOrderBookRow
-                        key={`bid-${index}-${price}`}
-                        price={price}
-                        amount={amount}
-                        side="bid"
-                        depth={depth}
-                    />
-                ))}
+                {showBids &&
+                    visibleBids.map(([price, amount, depth], index) => (
+                        <MemoOrderBookRow
+                            key={`bid-${index}-${price}`}
+                            price={price}
+                            amount={amount}
+                            side="bid"
+                            depth={depth}
+                        />
+                    ))}
+            </View>
             {/* 底部操作 视图切换 */}
             <View style={[styles.bottomArea]}>
                 <View className="flex-row  justify-between" style={[styles.bottomBar]}>
@@ -193,6 +194,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginBottom: scaleUp(4),
+    },
+    rowsArea: {
+        flex: 1,
+        overflow: 'hidden',
     },
     headerText: {
         fontSize: scaleUpFont(10),
