@@ -1,11 +1,21 @@
 import React, { useMemo, useCallback } from 'react'
-import { View, Pressable } from 'react-native'
-import { Image } from 'expo-image'
+import { View, Pressable, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 import { truncateDecimalTrimZero } from '@/utils/utils'
-import { ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
+
+const getScaledSize = (size) => proportStyles.w1.width * size
+
+const spotIconStyles = StyleSheet.create({
+    iconWrapper: {
+        width: getScaledSize(38),
+        height: getScaledSize(38),
+        borderRadius: getScaledSize(50),
+        overflow: 'visible',
+    },
+})
 
 export default function DividendEventCard({
     item,
@@ -16,10 +26,10 @@ export default function DividendEventCard({
 }) {
     const { t } = useTranslation()
     const stock = item || {}
-    const fallbackText = useMemo(() => {
-        const source = String(stock?.ticker || stock?.name || '?').trim()
-        return source ? source.charAt(0).toUpperCase() : '?'
-    }, [stock?.ticker, stock?.name])
+    const badgeSymbol = useMemo(() => {
+        const s = String(stock?.ticker || stock?.symbol || stock?.name || '?').trim()
+        return s || '?'
+    }, [stock?.ticker, stock?.symbol, stock?.name])
 
     const splitRateText = useMemo(() => {
         const splitRate = Number(stock?.split_rate || 0)
@@ -43,20 +53,19 @@ export default function DividendEventCard({
     return (
         <Pressable className={containerClassName} style={containerStyle} onPress={handlePress}>
             <View className="flex-row items-center" style={proportStyles.gap8}>
-                {stock?.logo ? (
-                    <Image
-                        source={stock.logo}
-                        style={{ width: ps(28), height: ps(28), borderRadius: ps(14) }}
-                        contentFit="contain"
-                        cachePolicy="disk"
+                <View
+                    className="items-center justify-center bg-[--color-background-primary100]"
+                    style={spotIconStyles.iconWrapper}
+                >
+                    <Blurred3DBadge
+                        src={stock?.logo || null}
+                        symbol={badgeSymbol}
+                        product={stock?.product}
+                        containerSize={getScaledSize(30)}
+                        size={getScaledSize(22)}
+                        bgRadius={8}
                     />
-                ) : (
-                    <View className="w-[28px] h-[28px] rounded-[14px] bg-[--background-color-avatar] items-center justify-center">
-                        <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                            {fallbackText}
-                        </AppText>
-                    </View>
-                )}
+                </View>
                 <View className="flex-1 min-w-0">
                     <AppText
                         fontFamily="medium"
