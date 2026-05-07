@@ -16,6 +16,7 @@ type Blurred3DBadgeProps = {
     rotateX?: number
     rotateY?: number
     bgRadius?: number
+    forceDark?: boolean
 }
 
 const styles = StyleSheet.create({
@@ -80,6 +81,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     rotateX = 20,
     rotateY = -20,
     bgRadius = 8,
+    forceDark = false,
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
     const normalizedSrc = useMemo(() => normalizeStockIconSrc(src), [src])
@@ -94,8 +96,12 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
         Image.prefetch(normalizedSrc, 'memory-disk').catch(() => {})
     }, [normalizedSrc])
     const { theme } = useSelector((state: any) => state.user)
+    const effectiveTheme = forceDark ? 'dark' : theme
     const isIos = Platform.OS === 'ios'
-    const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
+    const palette = useMemo(
+        () => jsTheme[effectiveTheme === 'dark' ? 'dark' : 'light'],
+        [effectiveTheme],
+    )
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
     const imageSrc = imageError ? null : (normalizedSrc ?? null)
@@ -163,15 +169,19 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 height: size,
                 borderRadius: 8,
                 backgroundColor:
-                    theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(18, 18, 18, 0.08)',
+                    effectiveTheme === 'dark'
+                        ? 'rgba(255, 255, 255, 0.1)'
+                        : 'rgba(18, 18, 18, 0.08)',
                 borderWidth: 1,
                 borderColor:
-                    theme === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(18, 18, 18, 0.04)',
+                    effectiveTheme === 'dark'
+                        ? 'rgba(255, 255, 255, 0.04)'
+                        : 'rgba(18, 18, 18, 0.04)',
                 zIndex: 1,
                 transform: [{ translateX: depth * 0.6 }, { translateY: depth }],
             },
         ],
-        [depth, size, theme],
+        [depth, effectiveTheme, size],
     )
 
     const frontLayerStyle = useMemo(
@@ -193,7 +203,7 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 // elevation: 10,
             },
         ],
-        [palette.colorBackgroundPrimary50, size, theme, bgRadius],
+        [palette.colorBackgroundPrimary50, size, bgRadius],
     )
 
     const bottomShadowStyle = useMemo(
@@ -204,16 +214,17 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 width: Math.max(size * 0.9, size + depth * 1.6),
                 height: Math.max(8, Math.round(size * 0.28)),
                 borderRadius: 999,
-                backgroundColor: theme === 'dark' ? 'rgba(0, 0, 0, 0.42)' : 'rgba(0, 0, 0, 0.16)',
+                backgroundColor:
+                    effectiveTheme === 'dark' ? 'rgba(0, 0, 0, 0.42)' : 'rgba(0, 0, 0, 0.16)',
                 transform: [{ scaleX: 0.82 }, { translateY: depth + 2 }],
                 shadowColor: '#000000',
                 shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: theme === 'dark' ? 0.22 : 0.1,
+                shadowOpacity: effectiveTheme === 'dark' ? 0.22 : 0.1,
                 shadowRadius: 12,
                 elevation: 6,
             },
         ],
-        [containerSize, depth, size, theme],
+        [containerSize, depth, effectiveTheme, size],
     )
 
     const glossOverlayStyle = useMemo(
@@ -222,13 +233,17 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             {
                 borderRadius: 8,
                 backgroundColor:
-                    theme === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.08)',
+                    effectiveTheme === 'dark'
+                        ? 'rgba(255, 255, 255, 0.04)'
+                        : 'rgba(255, 255, 255, 0.08)',
                 borderTopWidth: 1,
                 borderTopColor:
-                    theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.55)',
+                    effectiveTheme === 'dark'
+                        ? 'rgba(255, 255, 255, 0.12)'
+                        : 'rgba(255, 255, 255, 0.55)',
             },
         ],
-        [theme],
+        [effectiveTheme],
     )
 
     if (shouldRenderFallbackText) {

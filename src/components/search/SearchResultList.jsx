@@ -44,6 +44,46 @@ const SECTION_TITLE_KEY = {
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
+const CHINESE_NAME_MAX_WIDTH = 7
+
+const getCharacterDisplayWidth = (character) => {
+    const codePoint = character.codePointAt(0) ?? 0
+
+    if (
+        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
+        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
+        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
+        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
+        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
+        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
+    ) {
+        return 1
+    }
+
+    return 0.5
+}
+
+const truncateByChineseCharacterWidth = (value, maxWidth = CHINESE_NAME_MAX_WIDTH) => {
+    if (!value) return value
+
+    let width = 0
+    let result = ''
+
+    for (const character of Array.from(value)) {
+        const nextWidth = width + getCharacterDisplayWidth(character)
+
+        if (nextWidth > maxWidth) {
+            return `${result}...`
+        }
+
+        width = nextWidth
+        result += character
+    }
+
+    return value
+}
 
 const HighlightText = ({ text, keyword, style, highlightColor }) => {
     if (!keyword || !text) {
@@ -157,6 +197,8 @@ const ContractTag = () => {
 const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
+    const { i18n } = useTranslation()
+    const language = i18n.resolvedLanguage ?? i18n.language
     const change = item.chg_pct ?? 0
     const changeColor =
         change > 0 ? colors.colorTextUp : change < 0 ? colors.colorTextDown : colors.colorTextSubtle
@@ -166,6 +208,10 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
     const showFavorite = category !== 'crypto'
     const isContract = category === 'contract'
     const product = item.product ?? (category === 'crypto' ? 3 : category === 'contract' ? 2 : 1)
+    const nameZhDisplay = truncateByChineseCharacterWidth(item.nameZh)
+    const hasNameZh = Boolean(item.nameZh)
+    const shouldShowNameZh =
+        hasNameZh && language === 'zh' && category !== 'contract' && category !== 'crypto'
 
     return (
         <Pressable
@@ -206,31 +252,73 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                     </>
                 ) : (
                     <>
-                        <HighlightText
-                            text={item.symbol}
-                            keyword={keyword}
-                            style={{
-                                fontSize: 14,
-                                fontWeight: '600',
-                                color: colors.colorText,
-                                display: 'flex',
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                            }}
-                            highlightColor={colors.colorTextGreenDeep}
-                        />
-                        <AppText
-                            style={{
-                                fontSize: scaleUpFont(13),
-                                fontWeight: '400',
-                                color: colors.colorTextSubtle,
-                            }}
-                            fontFamily="regular"
-                            useFontForAllLanguages
-                        >
-                            {' '}
-                            / {quote}
-                        </AppText>
+                        {shouldShowNameZh ? (
+                            <View>
+                                <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+                                    <AppText
+                                        style={{
+                                            fontSize: 14,
+                                            fontWeight: '600',
+                                            color: colors.colorText,
+                                        }}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {nameZhDisplay}
+                                    </AppText>
+                                    <AppText
+                                        style={{
+                                            fontSize: scaleUpFont(13),
+                                            fontWeight: '400',
+                                            color: colors.colorTextSubtle,
+                                        }}
+                                        fontFamily="regular"
+                                        useFontForAllLanguages
+                                    >
+                                        {' '}
+                                        / {quote}
+                                    </AppText>
+                                </View>
+                                <HighlightText
+                                    text={item.symbol}
+                                    keyword={keyword}
+                                    style={{
+                                        fontSize: scaleUpFont(12),
+                                        fontWeight: '500',
+                                        color: colors.colorTextSubtle,
+                                    }}
+                                    highlightColor={colors.colorTextGreenDeep}
+                                />
+                            </View>
+                        ) : (
+                            <>
+                                <HighlightText
+                                    text={item.symbol}
+                                    keyword={keyword}
+                                    style={{
+                                        fontSize: 14,
+                                        fontWeight: '600',
+                                        color: colors.colorText,
+                                        display: 'flex',
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                    }}
+                                    highlightColor={colors.colorTextGreenDeep}
+                                />
+                                <AppText
+                                    style={{
+                                        fontSize: scaleUpFont(13),
+                                        fontWeight: '400',
+                                        color: colors.colorTextSubtle,
+                                    }}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
+                                    {' '}
+                                    / {quote}
+                                </AppText>
+                            </>
+                        )}
                     </>
                 )}
             </View>
@@ -485,7 +573,7 @@ const SearchResultList = ({
     if (!searchResults) return null
 
     const isEmpty = sections.length === 0
-
+    // console.log('[search] sections >', sections[0].items)
     return (
         <View style={{ flex: 1 }}>
             <CategoryTab activeKey={activeTab} onTabChange={setActiveTab} />
