@@ -310,7 +310,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
     useEffect(() => {
         const onKline = (message) => {
-            // console.log('[ message ] >', message)
+            console.log('[ message ] >', message)
             if (
                 !isFocused ||
                 !message ||
@@ -365,6 +365,11 @@ const Stonks100ChartDetails = ({ route }) => {
             ? detailInfo.price
             : currentUS?.price
     const displayPriceText = hasValue(displayPrice) ? truncateDecimals5(displayPrice, 2) : '--'
+    const displayTurnover = Number(currentUS?.volume) * Number(displayPrice)
+    const displayTurnoverText =
+        Number.isFinite(displayTurnover) && displayTurnover > 0
+            ? formatNumber(displayTurnover)
+            : '--'
     const displayChangePrec =
         tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
@@ -599,7 +604,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         useFontForAllLanguages
                                     >
                                         {tickerData.volume24
-                                            ? `${formatNumber(tickerData.volume24)}`
+                                            ? `${formatNumber(currentUS.volume)}`
                                             : '--'}
                                     </AppText>
                                 </HStack>
@@ -622,7 +627,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {tickerData.volume ? formatNumber(tickerData.volume) : '--'}
+                                        {displayTurnoverText}
                                     </AppText>
                                 </HStack>
                             </VStack>

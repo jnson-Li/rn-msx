@@ -155,7 +155,7 @@ const SearchPanel = ({
         try {
             if (!isSpecialHotUser) {
                 const res = await getSearchHotList()
-                console.log('[search] hot list >', res?.data?.list[0])
+                // console.log('[search] hot list >', res?.data?.list[0])
                 const list = res?.data?.list ?? (Array.isArray(res?.data) ? res.data : null)
                 setHotList(Array.isArray(list) ? list : [])
                 setHideHotFavorite(false)

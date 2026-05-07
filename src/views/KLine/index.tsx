@@ -346,7 +346,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
 
-            console.log('[ e ] >', e)
+            // console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
                 const hasChanged =
                     prev?.close !== e?.close ||
