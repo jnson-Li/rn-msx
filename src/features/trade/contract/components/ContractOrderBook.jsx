@@ -38,7 +38,7 @@ function ContractOrderBook({
         bids,
         height: rowsAreaHeight,
         headerHeight: 0,
-        midHeight,
+        // midHeight,
         viewMode: currentViewMode,
     })
     const viewIcons = [OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon]

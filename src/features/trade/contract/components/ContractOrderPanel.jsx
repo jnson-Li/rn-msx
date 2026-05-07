@@ -102,6 +102,7 @@ export default function ContractOrderPanel({
         dialogRef.current?.open()
     }
 
+    // 交易概要
     const submitSummary = useMemo(
         () => ({
             orderType: form.orderType,
