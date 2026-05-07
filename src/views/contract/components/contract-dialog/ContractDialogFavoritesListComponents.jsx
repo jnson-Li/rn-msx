@@ -54,7 +54,12 @@ const FavoritesListComponents = React.memo(
         }
 
         const mapRwaFavoriteRows = (rawList) => {
-            return rawList.map((item) => {
+            const favoriteRows = rawList.filter((item) => {
+                const favoriteValue = item?.isFavorite ?? item?.is_favorite
+                return favoriteValue === true || favoriteValue === 1
+            })
+
+            return favoriteRows.map((item) => {
                 const baseSymbol = String(item?.symbol ?? '')
                 const displaySymbol = baseSymbol.includes('.M')
                     ? baseSymbol
@@ -101,7 +106,7 @@ const FavoritesListComponents = React.memo(
 
             try {
                 if (coType === 2) {
-                    const rwaRes = await getRwaData({ tab: 'favorite' })
+                    const rwaRes = await getRwaData({})
                     const rawList = Array.isArray(rwaRes?.data?.list) ? rwaRes.data.list : []
                     let list = mapRwaFavoriteRows(rawList)
                     const kw = String(searchText ?? '')

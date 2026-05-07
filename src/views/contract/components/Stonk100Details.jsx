@@ -3,16 +3,25 @@ import { View, StyleSheet } from 'react-native'
 import { emitter } from '@/utils/bus'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
-import Button from '@/components/Button'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import { scale, verticalScale } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import {
-    proportionalScale,
-    proportionalVerticalScale,
-    proportionalFontScale,
-} from '@/utils/size-matters'
+import { proportionalVerticalScale, proportionalFontScale } from '@/utils/size-matters'
+
+const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+
+const getMessageSymbol = (data) => {
+    const messageSymbol = String(data?.symbol || '')
+    const colonSymbol = messageSymbol.split(':')?.[1]
+
+    if (colonSymbol) return normalizeSymbol(colonSymbol)
+
+    const parts = messageSymbol.split('_')
+    if (parts.length >= 3) return normalizeSymbol(parts[1])
+
+    return normalizeSymbol(messageSymbol)
+}
+
 export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
     const { t } = useTranslation()
     const currentContract = contractInfo
@@ -21,7 +30,13 @@ export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
             (data) => {
-                // console.log('RealTimeData', data);
+                if (
+                    currentContract?.symbol &&
+                    getMessageSymbol(data) !== normalizeSymbol(currentContract.symbol)
+                ) {
+                    return
+                }
+
                 emitter.emit('kline', data)
                 // dispatch(setGoodsRWA(data))
                 // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
@@ -31,7 +46,7 @@ export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
         return () => {
             unsubscribe()
         }
-    }, [])
+    }, [currentContract?.symbol])
     return (
         <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             {currentContract?.symbol && currentContract?.type ? (

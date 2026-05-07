@@ -3,7 +3,7 @@ import { View, Pressable } from 'react-native'
 import ContractStopProfitDialog from '@/views/contract/components/ContractStopProfitDialog'
 import ContractPositionDialog from '@/views/contract/components/ContractPositionDialog'
 import ContractAdjustMarginDialog from '@/views/contract/components/ContractAdjustMarginDialog'
-import ContractShareDialog from '@/views/contract/components/ContractShareDialog'
+import ShareModal from '@/components/ShareModal'
 import { HStack } from '@/components/ui'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { useSelector } from 'react-redux'
@@ -18,7 +18,10 @@ import { useIsFocused } from '@react-navigation/native'
 import { proportStyles } from '@/styles/proportStyles'
 import navigation from '@/navigation/navigation'
 import AppText from '@/components/AppText'
+import ShareIcon from '@/assets/icon/trade/ShareIcon'
+import { proportionalScale } from '@/utils/size-matters'
 
+const scaleUp = (size) => proportionalScale(size)
 // PositionListItem 不再订阅实时数据，只负责展示
 // 实时数据由父组件统一订阅后通过 props 传入
 const PositionListItem = React.memo(
@@ -65,11 +68,14 @@ const PositionListItem = React.memo(
                 className="bg-[--color-background-primary50]"
                 style={[proportStyles.p12, proportStyles.mb10, proportStyles.br16]}
             >
-                <View className="flex-row items-center justify-between">
+                <View
+                    className="flex-row items-center justify-between"
+                    style={[proportStyles.mb10]} // style={{ backgroundColor: 'red' }}
+                >
                     <Pressable
                         onPress={() => handleClickSymbol(item.symbol, item.coType)}
                         className="flex-row items-center"
-                        style={[proportStyles.gap8, proportStyles.mb10]}
+                        style={[proportStyles.gap8]}
                     >
                         <View
                             className={`bg-[${item.longFlag === 1 ? '--color-text-up' : '--color-text-down'}]`}
@@ -122,6 +128,13 @@ const PositionListItem = React.memo(
                                 {item.leverage + 'X'}
                             </AppText>
                         </View>
+                    </Pressable>
+                    <Pressable
+                        className="flex self-center"
+                        hitSlop={8}
+                        onPress={() => handleShare(item)}
+                    >
+                        <ShareIcon size={scaleUp(16)} />
                     </Pressable>
                 </View>
 
@@ -499,9 +512,11 @@ export default function MyPosition({
     )
 
     const handleShare = useCallback((item) => {
+        // console.log('item', item)
         shareDialogRef.current?.open({
             ...item,
-            entrance: 'myPosition',
+            // entrance: 'myPosition',
+            type: 'futures',
         })
     }, [])
 
@@ -530,7 +545,7 @@ export default function MyPosition({
             <ContractStopProfitDialog ref={stopProfitRef} />
             <ContractPositionDialog ref={closeThePositionRef} />
             <ContractAdjustMarginDialog ref={adjustMarginRef} />
-            <ContractShareDialog ref={shareDialogRef} />
+            <ShareModal ref={shareDialogRef} />
         </>
     )
 }

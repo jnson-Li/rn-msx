@@ -127,6 +127,7 @@ export default function HomePage() {
                     Keyboard.dismiss()
                     if (category === 'rwa') {
                         navigation.navigate('Stonks100ChartDetailsV2', {
+                            ...item,
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {

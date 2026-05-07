@@ -17,7 +17,8 @@ import {
 } from 'react-native'
 import type { MarketRowItem, SortState } from '@/types/market'
 import MarketSkeletonList from './MarketSkeletonList'
-import i18next, { t } from 'i18next'
+import { t } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { truncateDecimals2 } from '@/utils/utils'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
@@ -98,6 +99,50 @@ const getFavoriteProduct = (item: MarketRowItem) => {
 
 const getFavoriteType = (item: MarketRowItem) => getFavoriteProduct(item) ?? 1
 
+const CHINESE_NAME_MAX_WIDTH = 7
+
+const getCharacterDisplayWidth = (character: string) => {
+    const codePoint = character.codePointAt(0) ?? 0
+
+    if (
+        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
+        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
+        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
+        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
+        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
+        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
+    ) {
+        return 1
+    }
+
+    return 0.5
+}
+
+const truncateByChineseCharacterWidth = (
+    value: string | null | undefined,
+    maxWidth = CHINESE_NAME_MAX_WIDTH,
+) => {
+    if (!value) return value
+
+    let width = 0
+    let result = ''
+
+    for (const character of Array.from(value)) {
+        const nextWidth = width + getCharacterDisplayWidth(character)
+
+        if (nextWidth > maxWidth) {
+            return `${result}...`
+        }
+
+        width = nextWidth
+        result += character
+    }
+
+    return value
+}
+
 type OpenFavoritePopover = {
     key: string
     item: MarketRowItem
@@ -163,9 +208,18 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
+    symbolNameRow: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        justifyContent: 'center',
+    },
     symbolText: {
         fontSize: scaleUpFont(14),
         lineHeight: scaleUpFont(20),
+    },
+    symbolText12: {
+        fontSize: scaleUpFont(12),
+        lineHeight: scaleUpFont(16),
     },
     contractTag: {
         marginLeft: scaleUp(5),
@@ -312,12 +366,14 @@ const MarketRow = memo(function MarketRow({
     item,
     index,
     activeCategoryKey,
+    language,
     shouldDisableItemPress,
     onOpenPopover,
 }: {
     item: MarketRowItem
     index: number
     activeCategoryKey?: string
+    language: string
     shouldDisableItemPress?: () => boolean
     onOpenPopover: (item: MarketRowItem, isFavorite: boolean, index: number) => void
 }) {
@@ -328,10 +384,9 @@ const MarketRow = memo(function MarketRow({
     const isFlat = todaysChangePerc === 0
     const hideContractTag =
         activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
-    const nameZhDisplay =
-        item.nameZh && item.nameZh.length > 7 ? `${item.nameZh.slice(0, 7)}...` : item.nameZh
+    const nameZhDisplay = truncateByChineseCharacterWidth(item.nameZh)
     // const displaySymbol =
-    //     item.product === 1 && i18next.language === 'zh' && nameZhDisplay
+    //     item.product === 1 && language === 'zh' && nameZhDisplay
     //         ?
     //         nameZhDisplay
     //         : activeCategoryKey === 'crypto'
@@ -359,9 +414,7 @@ const MarketRow = memo(function MarketRow({
                     if (shouldDisableItemPress?.()) return
                     if (activeCategoryKey === 'crypto') return
                     if (item.product === 1) {
-                        navigation.navigate('Stonks100ChartDetailsV2', {
-                            symbol: item.symbol,
-                        })
+                        navigation.navigate('Stonks100ChartDetailsV2', item)
                     } else {
                         navigation.navigate('ContractDetails', { symbol: item.symbol })
                     }
@@ -382,15 +435,17 @@ const MarketRow = memo(function MarketRow({
 
                 <View style={styles.symbolContainer}>
                     <View style={styles.symbolRow}>
-                        <AppText
-                            style={styles.symbolText}
-                            className="font-medium text-[--color-text]"
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            {displaySymbol}
-                        </AppText>
-                        {item.product === 1 && (
+                        {item.product !== 1 && (
+                            <AppText
+                                style={styles.symbolText}
+                                className="font-medium text-[--color-text]"
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {displaySymbol}
+                            </AppText>
+                        )}
+                        {item.product === 1 && language !== 'zh' && (
                             <View className="flex flex-row items-center justify-center">
                                 <AppText
                                     style={styles.symbolText}
@@ -398,7 +453,7 @@ const MarketRow = memo(function MarketRow({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    .M
+                                    {displaySymbol}.M
                                 </AppText>
                                 <AppText
                                     style={styles.contractTagText}
@@ -408,6 +463,38 @@ const MarketRow = memo(function MarketRow({
                                 >
                                     / USDT
                                 </AppText>
+                            </View>
+                        )}
+                        {item.product === 1 && language === 'zh' && (
+                            <View className="flex flex-col justify-start gap-1">
+                                <View style={styles.symbolNameRow}>
+                                    <AppText
+                                        style={styles.symbolText}
+                                        className="font-medium text-[--color-text]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {nameZhDisplay}
+                                    </AppText>
+                                    <AppText
+                                        style={styles.contractTagText}
+                                        className="text-center font-[500] ml-1 text-[--color-text-subtle]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        / USDT
+                                    </AppText>
+                                </View>
+                                <View className="flex flex-row items-start justify-start">
+                                    <AppText
+                                        style={styles.symbolText12}
+                                        className="font-medium text-[--color-text-subtle]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {displaySymbol}.M
+                                    </AppText>
+                                </View>
                             </View>
                         )}
                         {item.product === 3 && activeCategoryKey === 'crypto' && (
@@ -584,6 +671,7 @@ export default function MarketList({
     shouldDisableItemPress,
     isFavoritesList = false,
 }: Props) {
+    const { i18n } = useTranslation()
     const dispatch = useDispatch<AppDispatch>()
     const { requireLogin } = useRequireLogin()
     const toast = useToast() as ToastInstance | null
@@ -596,6 +684,7 @@ export default function MarketList({
     const headerHeightRef = useRef(0)
     const [openFavoritePopover, setOpenFavoritePopover] = useState<OpenFavoritePopover>(null)
     const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
+    const currentLanguage = i18n.resolvedLanguage ?? i18n.language
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
     }, [])
@@ -774,6 +863,7 @@ export default function MarketList({
                 item={item}
                 index={index}
                 activeCategoryKey={activeCategoryKey}
+                language={currentLanguage}
                 shouldDisableItemPress={shouldDisableItemPress}
                 onOpenPopover={openFavoritePopoverAtItem}
             />
@@ -878,6 +968,7 @@ export default function MarketList({
                         data={displayItems}
                         keyExtractor={(item) => item.symbol + item.product}
                         renderItem={renderItem}
+                        extraData={currentLanguage}
                         onScrollBeginDrag={closeFavoritePopover}
                         onScroll={handleListScroll}
                         scrollEventThrottle={16}
@@ -904,6 +995,7 @@ export default function MarketList({
                             item={item}
                             index={index}
                             activeCategoryKey={activeCategoryKey}
+                            language={currentLanguage}
                             shouldDisableItemPress={shouldDisableItemPress}
                             onOpenPopover={openFavoritePopoverAtItem}
                         />

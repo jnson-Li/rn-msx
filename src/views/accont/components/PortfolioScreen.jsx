@@ -2,7 +2,6 @@ import React from 'react'
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
-import { scheduleOnRN } from 'react-native-worklets'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
@@ -10,7 +9,11 @@ import navigation from '@/navigation/navigation'
 import { truncateDecimals } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import { proportStyles } from '@/styles/proportStyles'
+import BigNumber from 'bignumber.js'
+import ShareIcon from '@/assets/icon/trade/ShareIcon'
+import { proportionalScale } from '@/utils/size-matters'
 const screenHeight = Dimensions.get('window').height
+const scaleUp = (size) => proportionalScale(size)
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
 const styles = StyleSheet.create({
@@ -40,14 +43,160 @@ const styles = StyleSheet.create({
     },
 })
 
-export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
+export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onSharePress }) {
     const { t } = useTranslation()
     const showBalance = useSelector((state) => state.user.showBalance)
+
+    const formatStableUnavailable = (item) => {
+        try {
+            const total = new BigNumber(
+                String(item?.balance ?? 0)
+                    .replace(/,/g, '')
+                    .trim() || '0',
+            )
+            const avail = new BigNumber(
+                String(item?.useBalance ?? 0)
+                    .replace(/,/g, '')
+                    .trim() || '0',
+            )
+            const v = BigNumber.max(total.minus(avail), 0)
+            return v.decimalPlaces(2, BigNumber.ROUND_DOWN).toFixed(2)
+        } catch {
+            return '0.00'
+        }
+    }
     const handleClickSymbol = (symbol, type) => {
         navigation.navigate('Stonks100ChartDetailsV2', {
             symbol: symbol,
         })
     }
+
+    if (item.symbol === 'USDT') {
+        return (
+            <View className="flex-col">
+                <View className="flex-row" style={proportStyles.pb12}>
+                    <View className="flex-row items-center flex-1" style={proportStyles.gap2}>
+                        <View
+                            className="items-center justify-center bg-[--color-background-primary100]"
+                            style={styles.iconWrapper}
+                        >
+                            <Blurred3DBadge
+                                src={USDTICON}
+                                symbol={item.symbol}
+                                product={item.product}
+                                containerSize={getScaledSize(30)}
+                                size={getScaledSize(22)}
+                                bgRadius={22}
+                            />
+                        </View>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize15}
+                            className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
+                        >
+                            {item.symbol}
+                        </AppText>
+                    </View>
+                    <Pressable className="flex self-center mt-1" hitSlop={8} onPress={onSharePress}>
+                        <ShareIcon size={scaleUp(16)} />
+                    </Pressable>
+                </View>
+                <View className="flex-row justify-between" style={proportStyles.mt8}>
+                    <View className="flex-col items-start" style={proportStyles.gap4}>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize13}
+                            className="font-[400] text-[--color-text-subtle]"
+                        >
+                            {t('commonall_enterfield_title_balance')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize15}
+                            className="font-[500] text-[--color-text]"
+                            useFontForAllLanguages
+                        >
+                            {showBalance ? (
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
+                            ) : (
+                                (item.balance ?? '0.00')
+                            )}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize13}
+                            className="font-[500] text-[--color-text-subtle]"
+                            useFontForAllLanguages
+                        >
+                            {showBalance ? (
+                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
+                                    ***
+                                </AppText>
+                            ) : (
+                                `$${item.balance ?? '0.00'}`
+                            )}
+                        </AppText>
+                    </View>
+                    <View className="flex-col items-center" style={proportStyles.gap4}>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize13}
+                            className="font-[400] text-[--color-text-subtle]"
+                        >
+                            {t('stonks_unavailable_label')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize15}
+                            className="font-[500] text-[--color-text]"
+                            useFontForAllLanguages
+                        >
+                            {showBalance ? (
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
+                            ) : (
+                                formatStableUnavailable(item)
+                            )}
+                        </AppText>
+                    </View>
+                    <View className="flex-col items-end" style={proportStyles.gap4}>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize13}
+                            className="font-[400] text-[--color-text-subtle]"
+                        >
+                            {t('account_asset_available')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize15}
+                            className="font-[500] text-[--color-text]"
+                            useFontForAllLanguages
+                        >
+                            {showBalance ? (
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
+                            ) : (
+                                (item.useBalance ?? '0.00')
+                            )}
+                        </AppText>
+                    </View>
+                </View>
+                {!isLast && (
+                    <View
+                        className="bg-[--color-border-line]"
+                        style={[proportStyles.h1, proportStyles.mv20]}
+                    />
+                )}
+            </View>
+        )
+    }
+
     return (
         <View
             className={`flex-col`}
@@ -80,12 +229,12 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                         style={styles.iconWrapper}
                     >
                         <Blurred3DBadge
-                            src={item.symbol == 'USDT' ? USDTICON : item.icon}
+                            src={item.icon}
                             symbol={item.symbol}
                             product={item.product}
                             containerSize={getScaledSize(30)}
                             size={getScaledSize(22)}
-                            bgRadius={item.symbol == 'USDT' ? 22 : 8}
+                            bgRadius={8}
                         />
                     </View>
 
@@ -97,7 +246,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                                 className="font-[600] text-[--color-text]"
                                 useFontForAllLanguages
                             >
-                                {item.symbol == 'USDT' ? item.symbol : item.symbol + '.M'}
+                                {item.symbol + '.M'}
                             </AppText>
                             <AppText
                                 fontFamily="medium"
@@ -105,22 +254,30 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
                                 className="font-[500] text-[--color-text-subtle]"
                                 useFontForAllLanguages
                             >
-                                {' '}
-                                {item.symbol == 'USDT' ? '' : '/ USDT'}
+                                {' / USDT'}
                             </AppText>
                         </View>
                         {/* <View className="flex-row gap-1">
-                            <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[12px] font-[500] text-[--color-text-subtle]"
+                            >
                                 买入/做多{' '}
                             </AppText>
-                            <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text]" useFontForAllLanguages>10X</AppText>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[12px] font-[500] text-[--color-text]"
+                                useFontForAllLanguages
+                            >
+                                10X
+                            </AppText>
                         </View> */}
                     </View>
                 </View>
                 {/* right */}
-                {/* <TouchableOpacity className="flex justify-end mt-1" hitSlop={10}>
-                    <Share size={20} />
-                </TouchableOpacity> */}
+                <Pressable className="flex self-center mt-1" hitSlop={8} onPress={onSharePress}>
+                    <ShareIcon size={scaleUp(16)} />
+                </Pressable>
             </Pressable>
             <View className="flex-col" style={[proportStyles.gap12, proportStyles.mt8]}>
                 <View className="flex-row justify-between">
@@ -283,7 +440,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false }) {
     )
 })
 
-export const RWAContract = React.memo(function RWAContract({ item, handleShare, isLast = false }) {
+export const RWAContract = React.memo(function RWAContract({ item, onSharePress, isLast = false }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
@@ -295,17 +452,6 @@ export const RWAContract = React.memo(function RWAContract({ item, handleShare, 
     const upColor = jsTheme[theme].colorTextUp
     const downColor = jsTheme[theme].colorTextDown
     const neutralColor = jsTheme[theme].colorText
-
-    const handleSharePress = () => {
-        'worklet'
-        const shareData = {
-            ...item,
-            // avgPrice: formatPrice(markPriceValue.value, 2),
-            // pnl: formatPrice(pnlValue.value, 2),
-            // rateReturn: formatPrice(rateValue.value, 2),
-        }
-        scheduleOnRN(handleShare, shareData)
-    }
 
     const handleClickSymbol = (symbol, coType) => {
         const filterSymbol = coType === 1 ? String(symbol).replace('USDT', '') : symbol
@@ -323,7 +469,7 @@ export const RWAContract = React.memo(function RWAContract({ item, handleShare, 
             <View className="flex-row items-center justify-between">
                 <Pressable
                     onPress={() => handleClickSymbol(item.symbol, item.coType)}
-                    className="flex-row items-center"
+                    className="flex-row items-center flex-1"
                     style={[proportStyles.gap8, proportStyles.mb10]}
                 >
                     <View
@@ -368,6 +514,9 @@ export const RWAContract = React.memo(function RWAContract({ item, handleShare, 
                             {item.leverage + 'X'}
                         </AppText>
                     </View>
+                </Pressable>
+                <Pressable hitSlop={8} style={proportStyles.mb10} onPress={onSharePress}>
+                    <ShareIcon size={scaleUp(16)} />
                 </Pressable>
             </View>
             <View className="flex-col" style={[proportStyles.gap12, proportStyles.mt8]}>

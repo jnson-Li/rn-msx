@@ -109,7 +109,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
     const [isShow, setIsShow] = useState(-1)
     const [isPollingEnabled, setIsPollingEnabled] = useState(false)
     const [tabSortStates, setTabSortStates] = useState({
-        0: { coType: 1, activeIndex: 0 },
+        0: { coType: 2, activeIndex: 0 },
         1: { sortParams: {}, activeIndex: 0 },
         3: { sortParams: {}, activeIndex: 0 },
         4: { sortParams: {}, activeIndex: 0 },

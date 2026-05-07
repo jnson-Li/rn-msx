@@ -134,6 +134,11 @@ export default function ContractTabsContent({
         })
     }, [isLoggedIn])
 
+    const onCancelOrder = useCallback(() => {
+        currentPositionList()
+        myPositionList()
+    }, [currentPositionList, myPositionList])
+
     useEffect(() => {
         // 离开合约页（底部切走或栈里 push 别的屏）后不再轮询，避免后台一直打接口
         if (!isFocused) {
@@ -261,7 +266,7 @@ export default function ContractTabsContent({
                     <CurrentCommission
                         loadingMoreState={setLoadingMore}
                         currentCommissionList={currentCommissionList}
-                        cancleOrderOnChange={currentPositionList}
+                        cancleOrderOnChange={onCancelOrder}
                     />
                     <ContractHoldingHistory
                         ref={ContractHoldingHistoryLoadmore}

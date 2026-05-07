@@ -15,7 +15,7 @@ import AppButton from '@/components/AppButton'
 import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
-import { formatNumber, truncateDecimals } from '@/utils/utils.js'
+import { formatNumber, truncateDecimals5 } from '@/utils/utils.js'
 import Separator from '@/components/Separator'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import {
@@ -28,9 +28,8 @@ import {
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
 import FinanceTab from './components/FinanceTab'
-import { useDispatch } from 'react-redux'
-import { setStonk100ListStore } from '@/store/slices/dealslices'
 import AppText from '@/components/AppText'
+import { useSelector } from 'react-redux'
 import { vars } from 'nativewind'
 import Animated, {
     Easing,
@@ -190,7 +189,7 @@ const CHART_TABS = {
     OVERVIEW: 'overview',
     // NEWS: 'news',
     FINANCE: 'finance',
-    // REPORT: 'report',
+    REPORT: 'report',
 }
 
 const TAB_LIST = [
@@ -198,25 +197,55 @@ const TAB_LIST = [
     { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
     // { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
     { key: CHART_TABS.FINANCE, labelKey: 'stonks_chart_tab_finance' },
-    // { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
+    { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+const normalizePeriod = (value) => (value === 'time' ? '1m' : String(value || ''))
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
+// const isKlineMessageForSymbol = (message, symbol) => {
+//     const targetSymbol = normalizeSymbol(symbol)
+//     const messageSymbol = String(message?.symbol || '')
+
+//     if (!targetSymbol || !messageSymbol) return false
+//     console.log('[ messageSymbol ] >', messageSymbol, targetSymbol)
+//     return (
+//         messageSymbol.includes(`_${targetSymbol}_`) ||
+//         normalizeSymbol(messageSymbol) === targetSymbol ||
+//         messageSymbol.includes(targetSymbol)
+//     )
+// }
+
 const isKlineMessageForSymbol = (message, symbol) => {
     const targetSymbol = normalizeSymbol(symbol)
     const messageSymbol = String(message?.symbol || '')
 
     if (!targetSymbol || !messageSymbol) return false
 
+    // 直接等于（兼容 messageSymbol 就是纯 ticker 的情况）
+    if (normalizeSymbol(messageSymbol) === targetSymbol) return true
+
+    // 格式 "kline his_sp:NVDA:15m" — symbol 夹在两个冒号之间
     return (
-        messageSymbol.includes(`_${targetSymbol}_`) ||
-        normalizeSymbol(messageSymbol) === targetSymbol ||
-        messageSymbol.includes(targetSymbol)
+        messageSymbol.includes(`:${targetSymbol}:`) || messageSymbol.includes(`_${targetSymbol}_`)
     )
+}
+
+const isKlineMessageForSymbolAndPeriod = (message, symbol, period) => {
+    if (!isKlineMessageForSymbol(message, symbol)) return false
+
+    const targetPeriod = normalizePeriod(period)
+    const messageSymbol = String(message?.symbol || '')
+
+    if (!targetPeriod) return true
+
+    return messageSymbol.includes(`_${targetPeriod}`) || messageSymbol.includes(`:${targetPeriod}`)
 }
 
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
+    // console.log('[ Stonks100ChartDetails ] >', detailInfo)
     const { i18n, t } = useTranslation()
+    const { period } = useSelector((state) => state.user)
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
     )
@@ -234,7 +263,6 @@ const Stonks100ChartDetails = ({ route }) => {
     const tickerRef = useRef({})
     const tabTranslateX = useSharedValue(0)
     const hasTabPositionInitializedRef = useRef(false)
-    const dispatch = useDispatch()
 
     const animateActiveTabIntoView = useCallback(
         (tabKey, animated = true) => {
@@ -284,40 +312,75 @@ const Stonks100ChartDetails = ({ route }) => {
 
     useEffect(() => {
         const onKline = (message) => {
-            if (!message || !isKlineMessageForSymbol(message, currentUS?.symbol)) return
+            console.log('[ message ] >', message)
+            if (!isFocused || !message || !isKlineMessageForSymbol(message, currentUS?.symbol))
+                return
 
             const next = { ...tickerRef.current }
-            if (message.close !== undefined) next.close = message.close
+            if (message.tickerPrice !== undefined) next.tickerPrice = message.tickerPrice
             if (message.high !== undefined) next.high = message.high
+            if (message.high24 !== undefined) next.high24 = message.high24
             if (message.low !== undefined) next.low = message.low
+            if (message.low24 !== undefined) next.low24 = message.low24
             if (message.volume !== undefined) next.volume = message.volume
+            if (message.volume24 !== undefined) next.volume24 = message.volume24
             if (message.change_prec !== undefined) next.change_prec = message.change_prec
             if (message.change !== undefined) next.change = message.change
 
             const hasChanged =
-                next.close !== tickerRef.current.close ||
+                next.tickerPrice !== tickerRef.current.tickerPrice ||
                 next.high !== tickerRef.current.high ||
+                next.high24 !== tickerRef.current.high24 ||
                 next.low !== tickerRef.current.low ||
+                next.low24 !== tickerRef.current.low24 ||
                 next.volume !== tickerRef.current.volume ||
+                next.volume24 !== tickerRef.current.volume24 ||
                 next.change_prec !== tickerRef.current.change_prec ||
                 next.change !== tickerRef.current.change
 
             if (!hasChanged) return
 
             tickerRef.current = next
+
             setTickerData(next)
         }
         emitter.on('kline', onKline)
         return () => emitter.off('kline', onKline)
-    }, [currentUS?.symbol])
+    }, [currentUS?.symbol, isFocused])
 
     useEffect(() => {
         tickerRef.current = {}
         setTickerData({})
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.close
-    const displayChangePrec = tickerData.change_prec ?? currentUS?.todaysChangePerc
+    const displayPrice = hasValue(tickerData.tickerPrice)
+        ? tickerData.tickerPrice
+        : hasValue(detailInfo?.price)
+          ? detailInfo.price
+          : currentUS?.price
+    const displayPriceText = hasValue(displayPrice) ? truncateDecimals5(displayPrice, 2) : '--'
+    const displayTurnover = Number(currentUS?.volume) * Number(displayPrice)
+    const displayTurnoverText =
+        Number.isFinite(displayTurnover) && displayTurnover > 0
+            ? formatNumber(displayTurnover)
+            : '--'
+    const displayHigh24 = hasValue(tickerData.high24)
+        ? tickerData.high24
+        : hasValue(currentUS?.high)
+          ? currentUS.high
+          : detailInfo?.high
+    const displayLow24 = hasValue(tickerData.low24)
+        ? tickerData.low24
+        : hasValue(currentUS?.low)
+          ? currentUS.low
+          : detailInfo?.low
+    const displayVolume24 = hasValue(tickerData.volume24)
+        ? tickerData.volume24
+        : hasValue(currentUS?.volume)
+          ? currentUS.volume
+          : detailInfo?.volume
+    const displayChangePrec =
+        tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
     const searchListModelOpen = useCallback(() => {
         setSearchListModel(true)
@@ -334,18 +397,6 @@ const Stonks100ChartDetails = ({ route }) => {
             emitter.off('OPEN_RWA_SEARCH', openSearch)
         }
     }, [searchListModelOpen, isFocused])
-
-    const warmStonksListCache = useCallback(async () => {
-        try {
-            const res = await queryUsStocksList({
-                page: 1,
-                pageSize: 500,
-            })
-            dispatch(setStonk100ListStore(res?.data?.data ?? []))
-        } catch (error) {
-            console.error('Error warming stonks list cache:', error)
-        }
-    }, [dispatch])
 
     useEffect(() => {
         let cancelled = false
@@ -389,6 +440,7 @@ const Stonks100ChartDetails = ({ route }) => {
                 if (!symbol) return
 
                 const detailRes = await queryUsStocksDetail(symbol, { lang: i18n.language })
+                console.log('[ detailRes?.extra?.code ] >', detailRes?.data)
                 if (!cancelled && detailRes?.extra?.code == 0) {
                     setCurrentUS((prev) => ({
                         ...(prev?.symbol === symbol ? prev : {}),
@@ -406,12 +458,10 @@ const Stonks100ChartDetails = ({ route }) => {
         }
 
         fetchCurrentStock()
-        warmStonksListCache()
-
         return () => {
             cancelled = true
         }
-    }, [detailInfo?.symbol, i18n.language, warmStonksListCache])
+    }, [detailInfo?.symbol, i18n.language])
 
     useEffect(() => {
         let cancelled = false
@@ -466,7 +516,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {displayPrice ?? '--'}
+                                    {displayPriceText}
                                 </AppText>
                                 <HStack style={styles.tickerSubRow}>
                                     <AppText
@@ -477,7 +527,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ≈${displayPrice ? truncateDecimals(displayPrice, 2) : '--'}
+                                        ≈${displayPriceText}
                                     </AppText>
                                     {displayChangePrec !== undefined && (
                                         <AppText
@@ -493,7 +543,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                             useFontForAllLanguages
                                         >
                                             {Number(displayChangePrec) > 0 ? '+' : ''}
-                                            {truncateDecimals(displayChangePrec, 2)}%
+                                            {truncateDecimals5(displayChangePrec, 2)}%
                                         </AppText>
                                     )}
                                 </HStack>
@@ -518,7 +568,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${tickerData.high ?? '--'}
+                                        ${displayHigh24 ?? '--'}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -540,7 +590,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${tickerData.low ?? '--'}
+                                        ${displayLow24 ?? '--'}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -563,8 +613,8 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {tickerData.volume
-                                            ? `$${formatNumber(tickerData.volume)}`
+                                        {hasValue(displayVolume24)
+                                            ? `${formatNumber(displayVolume24)}`
                                             : '--'}
                                     </AppText>
                                 </HStack>
@@ -587,7 +637,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {currentUS?.volume ? formatNumber(currentUS.volume) : '--'}
+                                        {displayTurnoverText}
                                     </AppText>
                                 </HStack>
                             </VStack>

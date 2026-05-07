@@ -64,6 +64,8 @@ const FIXED_DARK_COLORS = {
     downText: '#FF5000',
 }
 
+const IOS_CANDLE_WIDTH = 6
+
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
@@ -116,7 +118,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         if (p === '4h') return 14400
 
         if (p === '1d') return 86400
-        if (p === '1W') return 604800
+        if (p === '1w') return 604800
 
         // 月、年用「近似值」
         if (p === '1mo') return 2592000 // 30 天
@@ -230,18 +232,38 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             time: bucketId,
         }
 
-        const last = list[list.length - 1]
+        const currentIndex = list.findIndex((item) => {
+            const itemId = Number(item?.id)
 
-        if (newgoodsRWA.id === last.id) {
+            return (
+                Number.isFinite(itemId) &&
+                toBucketId(itemId, period === 'time' ? '1m' : period) === newgoodsRWA.id
+            )
+        })
+
+        if (currentIndex >= 0) {
+            kLineRef.current?.changeItem(currentIndex, newgoodsRWA)
+            return
+        }
+
+        const last = list[list.length - 1]
+        const lastId = Number(last?.id)
+
+        if (newgoodsRWA.id === lastId) {
             kLineRef.current?.changeLast(newgoodsRWA)
             return
         }
 
         // ✅ 新桶：严格只允许 +1 桶（防止乱序/跳桶）
         const step = periodToSec(period === 'time' ? '1m' : period)
-        const expectedNext = last.id + step
+        const expectedNext = lastId + step
 
         if (newgoodsRWA.id === expectedNext) {
+            kLineRef.current?.addNewData(newgoodsRWA)
+            return
+        }
+
+        if ((period === '1d' || period === '1w') && newgoodsRWA.id > lastId) {
             kLineRef.current?.addNewData(newgoodsRWA)
             return
         }
@@ -323,6 +345,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
+
+            // console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
                 const hasChanged =
                     prev?.close !== e?.close ||
@@ -336,12 +360,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         }
         emitter.on('kline', handler)
         return () => emitter.off('kline', handler)
-    }, [symbol, isFocused])
+    }, [symbol, period, isFocused])
 
     useEffect(() => {
         if (!isFocused) return
         goodsWebSocket()
-    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, isFocused])
+    }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, period, loading, isFocused])
 
     if (!isFocused) {
         return <View style={[FIXED_DARK_THEME as any, styles.page]} />
@@ -420,6 +444,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     mainValueFormatter={getPriceFormatter()}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
+                    candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
                     backgroundFillBottomColor={FIXED_DARK_COLORS.background}
                     backgroundFillTopColor={FIXED_DARK_COLORS.background}
                     gridLineColor={FIXED_DARK_COLORS.gridLine}

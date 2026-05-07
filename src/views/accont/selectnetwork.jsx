@@ -13,39 +13,45 @@ export default function selectNetworkScreen({ route, navigation }) {
     const { t, i18n } = useTranslation()
 
     const slectNetWorkList = useMemo(
-        () => [
-            {
-                netWork: 'SOL',
-                subtitle: 'Solana',
-                img: require('@/assets/images/chain-logo/SOL.png'),
-                time: '≈3 ' + t('account_asset_minutes'),
-            },
-            {
-                netWork: 'ETH',
-                subtitle: 'Ethereum',
-                img: require('@/assets/images/chain-logo/ETH.png'),
-                time: '≈5 ' + t('account_asset_minutes'),
-            },
-            {
-                netWork: 'BSC',
-                subtitle: 'BNB Chain',
-                img: require('@/assets/images/chain-logo/BSC.png'),
-                time: '≈5 ' + t('account_asset_minutes'),
-            },
-            {
-                netWork: 'Base',
-                subtitle: 'Base Chain',
-                img: require('@/assets/images/chain-logo/Base.png'),
-                time: '≈5 ' + t('account_asset_minutes'),
-            },
-            {
-                netWork: 'TRON',
-                subtitle: 'TRONIX',
-                img: require('@/assets/images/chain-logo/TRON.png'),
-                time: '≈5 ' + t('account_asset_minutes'),
-            },
-        ],
-        [],
+        () => {
+            const allNetworks = [
+                {
+                    netWork: 'SOL',
+                    subtitle: 'Solana',
+                    img: require('@/assets/images/chain-logo/SOL.png'),
+                    time: '≈3 ' + t('account_asset_minutes'),
+                },
+                {
+                    netWork: 'ETH',
+                    subtitle: 'Ethereum',
+                    img: require('@/assets/images/chain-logo/ETH.png'),
+                    time: '≈5 ' + t('account_asset_minutes'),
+                },
+                {
+                    netWork: 'BSC',
+                    subtitle: 'BNB Chain',
+                    img: require('@/assets/images/chain-logo/BSC.png'),
+                    time: '≈5 ' + t('account_asset_minutes'),
+                },
+                {
+                    netWork: 'Base',
+                    subtitle: 'Base Chain',
+                    img: require('@/assets/images/chain-logo/Base.png'),
+                    time: '≈5 ' + t('account_asset_minutes'),
+                },
+                {
+                    netWork: 'TRON',
+                    subtitle: 'TRONIX',
+                    img: require('@/assets/images/chain-logo/TRON.png'),
+                    time: '≈5 ' + t('account_asset_minutes'),
+                },
+            ]
+            if (name === 'USDC') {
+                return allNetworks.filter((item) => item.netWork !== 'TRON')
+            }
+            return allNetworks
+        },
+        [name],
     )
 
     // 设置导航栏
