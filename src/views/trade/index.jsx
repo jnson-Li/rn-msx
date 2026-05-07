@@ -5,7 +5,7 @@ import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
-import { useTradeRealtimeMarket } from '@/features/trade/shared/hooks/useTradeRealtimeMarket'
+import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
 import navigation from '@/navigation/navigation'
 
 import SpotTradeView from '@/features/trade/spot'
@@ -35,20 +35,13 @@ export default function TradePage({ route }) {
                   new Set(contractPositions.map((item) => item?.symbol).filter(Boolean)),
               ).join(',')
     const marklist = useMemo(() => (marklistKey ? marklistKey.split(',') : []), [marklistKey])
-    const { market, orderBook, markPricesMap } = useTradeRealtimeMarket({
-        mode: activeMode,
-        symbol,
-        marklist,
-    })
 
+    // content 只在模式或品种切换时重建，不再依赖高频的 market / orderBook
     const content = useMemo(() => {
         if (activeMode === 'rwaContract') {
             return (
                 <RwaContractView
                     symbol={symbol}
-                    market={market}
-                    orderBook={orderBook}
-                    markPricesMap={markPricesMap}
                     onSymbolSelect={handleContractSymbolSelect}
                 />
             )
@@ -58,9 +51,6 @@ export default function TradePage({ route }) {
             return (
                 <CryptoContractView
                     symbol={symbol}
-                    market={market}
-                    orderBook={orderBook}
-                    markPricesMap={markPricesMap}
                     onSymbolSelect={handleContractSymbolSelect}
                 />
             )
@@ -69,16 +59,17 @@ export default function TradePage({ route }) {
         return (
             <SpotTradeView
                 symbol={symbol}
-                market={market}
                 onSymbolSelect={handleContractSymbolSelect}
             />
         )
-    }, [activeMode, handleContractSymbolSelect, market, markPricesMap, orderBook, symbol])
+    }, [activeMode, handleContractSymbolSelect, symbol])
 
     return (
-        <TradePageShell
-            modeTabs={<TradeModeTabs activeMode={activeMode} onChange={setActiveMode} />}
-            content={content}
-        />
+        <TradeRealtimeProvider mode={activeMode} symbol={symbol} marklist={marklist}>
+            <TradePageShell
+                modeTabs={<TradeModeTabs activeMode={activeMode} onChange={setActiveMode} />}
+                content={content}
+            />
+        </TradeRealtimeProvider>
     )
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +18,7 @@ import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHea
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
+import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { emitter } from '@/utils/bus'
 import { proportionalScale } from '@/utils/size-matters'
 import CurrentEntrustment from '@/views/stonks100-details-v2/components/CurrentEntrustment'
@@ -28,7 +29,8 @@ import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
 
-export default function SpotTradeView({ symbol, market, onSymbolSelect }) {
+function SpotTradeView({ symbol, onSymbolSelect }) {
+    const { market } = useTradeRealtime()
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const isFocused = useIsFocused()
@@ -263,3 +265,5 @@ const styles = StyleSheet.create({
         flex: 1,
     },
 })
+
+export default memo(SpotTradeView)
