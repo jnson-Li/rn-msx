@@ -8,17 +8,18 @@ import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matte
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 
-export default function TradeAmountSlider({
+const TradeAmountSlider = React.forwardRef(function TradeAmountSlider({
     stages = 5,
     initialStage = 0,
     onStageChange,
     onPercentChange,
     style,
-}) {
+}, ref) {
     const theme = useSelector((state) => state.user.theme)
 
     return (
         <StageSliderReanimated
+            ref={ref}
             stages={stages}
             initialStage={initialStage}
             activeColor={jsTheme[theme].colorText}
@@ -38,4 +39,6 @@ export default function TradeAmountSlider({
             ]}
         />
     )
-}
+})
+
+export default TradeAmountSlider

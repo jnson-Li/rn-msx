@@ -51,6 +51,7 @@ export default function ContractOrderPanel({
     const shortDialogRef = useRef(null)
     const quantityInputRef = useRef(null)
     const orderBookStepSheetRef = useRef(null)
+    const sliderRef = useRef(null)
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     // 设置当前订单簿价格精度步长
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
@@ -201,6 +202,7 @@ export default function ContractOrderPanel({
                     await Promise.all([accountState?.refresh?.(), limitOrdersState?.refresh?.()])
                     form.resetAmountSelection?.()
                     form.setQuantity?.('')
+                    sliderRef.current?.reset()
                     return true
                 }
 
@@ -276,6 +278,7 @@ export default function ContractOrderPanel({
                     />
 
                     <TradeAmountSlider
+                        ref={sliderRef}
                         onStageChange={form.handleSliderStageChange}
                         onPercentChange={form.handleSliderPercentChange}
                     />
