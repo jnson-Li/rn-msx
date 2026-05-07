@@ -125,6 +125,7 @@ const HomeHead = ({ navigation }) => {
     const t_local = translations[currentLang] || translations.en
     useEffect(() => {
         isMountedRef.current = true
+        if (!isFocused) return
         xcardRechargeRate()
             .then((res) => {
                 xcardHasBindCardRef.current = res?.data?.hasBindCard
@@ -135,7 +136,7 @@ const HomeHead = ({ navigation }) => {
         return () => {
             isMountedRef.current = false
         }
-    }, [])
+    }, [isFocused])
 
     useEffect(() => {
         if (!isLoggedIn) {
