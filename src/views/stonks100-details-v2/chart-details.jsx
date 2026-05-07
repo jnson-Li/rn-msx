@@ -364,21 +364,9 @@ const Stonks100ChartDetails = ({ route }) => {
         Number.isFinite(displayTurnover) && displayTurnover > 0
             ? formatNumber(displayTurnover)
             : '--'
-    const displayHigh24 = hasValue(tickerData.high24)
-        ? tickerData.high24
-        : hasValue(currentUS?.high)
-          ? currentUS.high
-          : detailInfo?.high
-    const displayLow24 = hasValue(tickerData.low24)
-        ? tickerData.low24
-        : hasValue(currentUS?.low)
-          ? currentUS.low
-          : detailInfo?.low
-    const displayVolume24 = hasValue(tickerData.volume24)
-        ? tickerData.volume24
-        : hasValue(currentUS?.volume)
-          ? currentUS.volume
-          : detailInfo?.volume
+    const displayHigh24 = hasValue(currentUS?.high) ? currentUS.high : detailInfo?.high
+    const displayLow24 = hasValue(currentUS?.low) ? currentUS.low : detailInfo?.low
+    const displayVolume24 = hasValue(currentUS?.volume) ? currentUS.volume : detailInfo?.volume
     const displayChangePrec =
         tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
