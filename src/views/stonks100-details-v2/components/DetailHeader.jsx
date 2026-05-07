@@ -329,6 +329,7 @@ const DetailHeader = ({
                             containerSize={scaleUp(28)}
                             size={scaleUp(22)}
                             symbol={currentUS?.symbol}
+                            forceDark
                         />
                     </View>
                 )}
