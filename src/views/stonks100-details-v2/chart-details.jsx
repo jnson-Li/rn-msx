@@ -201,6 +201,7 @@ const TAB_LIST = [
 ]
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
 const normalizePeriod = (value) => (value === 'time' ? '1m' : String(value || ''))
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
 // const isKlineMessageForSymbol = (message, symbol) => {
 //     const targetSymbol = normalizeSymbol(symbol)
 //     const messageSymbol = String(message?.symbol || '')
@@ -319,6 +320,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
             const next = { ...tickerRef.current }
             if (message.tickerPrice !== undefined) next.tickerPrice = message.tickerPrice
+            if (message.close !== undefined) next.close = message.close
             if (message.high !== undefined) next.high = message.high
             if (message.high24 !== undefined) next.high24 = message.high24
             if (message.low !== undefined) next.low = message.low
@@ -330,6 +332,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
             const hasChanged =
                 next.tickerPrice !== tickerRef.current.tickerPrice ||
+                next.close !== tickerRef.current.close ||
                 next.high !== tickerRef.current.high ||
                 next.high24 !== tickerRef.current.high24 ||
                 next.low !== tickerRef.current.low ||
@@ -354,11 +357,14 @@ const Stonks100ChartDetails = ({ route }) => {
         setTickerData({})
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.tickerPrice ?? detailInfo?.price ?? currentUS?.price
-    const displayPriceText =
-        displayPrice !== undefined && displayPrice !== null
-            ? truncateDecimals5(displayPrice, 2)
-            : '--'
+    const displayPrice = hasValue(tickerData.tickerPrice)
+        ? tickerData.tickerPrice
+        : hasValue(tickerData.close)
+          ? tickerData.close
+          : hasValue(detailInfo?.price)
+            ? detailInfo.price
+            : currentUS?.price
+    const displayPriceText = hasValue(displayPrice) ? truncateDecimals5(displayPrice, 2) : '--'
     const displayChangePrec =
         tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
@@ -593,7 +599,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         useFontForAllLanguages
                                     >
                                         {tickerData.volume24
-                                            ? `$${formatNumber(tickerData.volume24)}`
+                                            ? `${formatNumber(tickerData.volume24)}`
                                             : '--'}
                                     </AppText>
                                 </HStack>

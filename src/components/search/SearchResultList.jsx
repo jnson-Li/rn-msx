@@ -485,7 +485,7 @@ const SearchResultList = ({
     if (!searchResults) return null
 
     const isEmpty = sections.length === 0
-    // console.log('[search] sections >', sections[0].items)
+    console.log('[search] sections >', sections[0].items)
     return (
         <View style={{ flex: 1 }}>
             <CategoryTab activeKey={activeTab} onTabChange={setActiveTab} />
