@@ -21,6 +21,8 @@ const userSlice = createSlice({
         isFirstOpenApp: false,
         period: '15m',
         contractHeaderActiveTab: 0,
+        /** 合约底部「持仓 / 当前委托」是否仅展示当前交易对；随 user slice 持久化 */
+        contractPortfolioFilterByCurrentSymbol: false,
         showBalance: false,
         appType: '',
         userType: null,
@@ -74,6 +76,9 @@ const userSlice = createSlice({
         setContractHeaderActiveTab: (state, action) => {
             state.contractHeaderActiveTab = action.payload
         },
+        setContractPortfolioFilterByCurrentSymbol: (state, action) => {
+            state.contractPortfolioFilterByCurrentSymbol = action.payload
+        },
         setFirstLaunch: (state, action) => {
             state.isFirstLaunch = action.payload
         },
@@ -104,6 +109,7 @@ export const {
     setIsFirstOpenApp,
     setPeriod,
     setContractHeaderActiveTab,
+    setContractPortfolioFilterByCurrentSymbol,
     setShowBalance,
     setFirstLaunch,
     setLoginOrRegister,

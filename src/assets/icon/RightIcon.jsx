@@ -1,6 +1,6 @@
 import React from 'react'
 import { Path, Svg } from 'react-native-svg'
-
+import { useSelector } from 'react-redux'
 const RightIcon = () => {
     return (
         <Svg
@@ -18,3 +18,22 @@ const RightIcon = () => {
     )
 }
 export default RightIcon
+
+export function RightIcon2({ size = 16, color }) {
+    const theme = useSelector((state) => state.user.theme)
+    const fillColor = color ? color : theme === 'light' ? '#AFAFAF' : 'rgba(255, 255, 255, 0.40)'
+    return (
+        <Svg
+            width={size}
+            height={size}
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <Path
+                d="M4.2827 3.05008L9.56332 7.99965L4.2827 12.9499L5.26671 14L5.79245 13.508L11.667 7.99965L5.26671 2L4.2827 3.05008Z"
+                fill={fillColor}
+            />
+        </Svg>
+    )
+}

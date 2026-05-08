@@ -205,6 +205,10 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
+        //目前分三种情况
+        // 1.先看今日盈亏  有数据的话盈利就是绿涨红跌
+        // 2.今日盈亏没有数据  第一根线和最后一根线做对比   看整体  整体下跌就是红色  上涨就是绿色
+        // 3.今日盈亏没有数据  切是一根直线的话  代表资金没有变化  那么就是灰色
         let chartLineColor
         if (isNegative) {
             chartLineColor = palette.colorTextDown
@@ -231,7 +235,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             colorClass,
             chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent, theme, chartData])
+    }, [todayEarnings, todayEarningsPercent, theme])
 
     const formatBalance = (value, maxLen = 13) => {
         const s = String(value ?? '')

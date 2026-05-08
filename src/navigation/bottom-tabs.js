@@ -2,6 +2,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
+import TradePage from '@/views/trade'
 import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Wallet from '@/views/wallet'
@@ -79,7 +80,7 @@ export default function BottomTabs() {
         // },
         {
             routename: 'ContractPage',
-            component: ContractPage,
+            component: TradePage, // TradePage ContractPage
             title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
             activeIcon: DealActiveIcon,

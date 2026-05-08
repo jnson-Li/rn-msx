@@ -93,7 +93,7 @@ function HoldingsRowSkeleton() {
                     className="rounded-full bg-[--color-background-primary100]"
                     style={{ width: scale(38), height: scale(38) }}
                 />
-                <View className="flex-1 flex-col" style={proportStyles.gap8}>
+                <View className="flex-col flex-1" style={proportStyles.gap8}>
                     <View
                         className="rounded bg-[--color-background-primary100]"
                         style={{ height: verticalScale(14), width: '55%' }}
@@ -143,12 +143,18 @@ function DividendRowSkeleton() {
                 {/* 标签行 fs12 + mt12 */}
                 <View
                     className="rounded bg-[--color-background-primary100]"
-                    style={[proportStyles.mt12, { height: bar12, width: '78%', borderRadius: barRadius }]}
+                    style={[
+                        proportStyles.mt12,
+                        { height: bar12, width: '78%', borderRadius: barRadius },
+                    ]}
                 />
                 {/* 数值行 fs14 + mt4 */}
                 <View
                     className="rounded bg-[--color-background-primary100]"
-                    style={[proportStyles.mt4, { height: bar14, width: '52%', borderRadius: barRadius }]}
+                    style={[
+                        proportStyles.mt4,
+                        { height: bar14, width: '52%', borderRadius: barRadius },
+                    ]}
                 />
 
                 {/* 持仓 / 盈亏 标签 mt16 */}
@@ -335,13 +341,21 @@ export default function AccountPage({ route, navigation }) {
 
     // 持仓数据及子 Tab 状态（现货 / 合约），逻辑已抽离至 usePortfolioData
     // 仅在持仓子 Tab（现货/合约）轮询；切到分红子 Tab 自动暂停
-    const { spotPositions, contractPositions, setActiveSubTab, spotHasFetched, contractHasFetched } =
-        usePortfolioData(activeTab === 0 && activeInvestTab <= 1)
+    const {
+        spotPositions,
+        contractPositions,
+        setActiveSubTab,
+        spotHasFetched,
+        contractHasFetched,
+    } = usePortfolioData(activeTab === 0 && activeInvestTab <= 1)
 
     // Tab 标题
     const topTab = useMemo(() => [t('account_investment')], [t])
     // 子 Tab 标题：现货 / 合约
-    const investTabLabels = useMemo(() => [t('dela_spot'), t('tab_bar_text_contract'), t('stonks_dividend')], [t])
+    const investTabLabels = useMemo(
+        () => [t('dela_spot'), t('tab_bar_text_contract'), t('stonks_dividend')],
+        [t],
+    )
 
     const filteredDividendEvents = useMemo(() => dividendEvents, [dividendEvents])
 

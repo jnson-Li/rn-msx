@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useImperativeHandle, useMemo, useState } from 'react'
 import { LayoutChangeEvent, StyleSheet, View, ViewStyle, PixelRatio } from 'react-native'
 import Animated, {
     Extrapolate,
@@ -16,6 +16,10 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import * as Haptics from 'expo-haptics'
 import AppText from './AppText'
+
+export type StageSliderRef = {
+    reset: () => void
+}
 
 type Props = {
     stages?: number
@@ -127,7 +131,7 @@ const triggerHaptic = () => {
     // 或者更明显一些：
     // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
 }
-const StageSliderReanimated: React.FC<Props> = ({
+const StageSliderReanimated = React.forwardRef<StageSliderRef, Props>(({
     stages = 5,
     initialStage = 0,
     dotSize = 12,
@@ -141,7 +145,7 @@ const StageSliderReanimated: React.FC<Props> = ({
     style,
     onStageChange,
     onPercentChange,
-}) => {
+}, ref) => {
     const [trackWidth, setTrackWidth] = useState(0)
     const [percentState, setPercentState] = useState(
         Math.round(clampJS(initialStage / Math.max(1, stages - 1), 0, 1) * 100),
@@ -151,6 +155,15 @@ const StageSliderReanimated: React.FC<Props> = ({
 
     // 共享值
     const progress = useSharedValue(clampJS(initialStage / Math.max(1, stages - 1), 0, 1)) // 0..1
+
+    useImperativeHandle(ref, () => ({
+        reset: () => {
+            const target = clampJS(initialStage / Math.max(1, stages - 1), 0, 1)
+            progress.value = withTiming(target, { duration: 160 })
+            setPercentState(Math.round(target * 100))
+        },
+    }))
+
     const isDragging = useSharedValue(false)
     const dragStartPx = useSharedValue(0)
     const tooltipOpacity = useSharedValue(0)
@@ -337,7 +350,7 @@ const StageSliderReanimated: React.FC<Props> = ({
             </Animated.View>
         </GestureDetector>
     )
-}
+})
 
 const styles = StyleSheet.create({
     container: { width: '100%' },

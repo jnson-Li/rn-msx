@@ -1,6 +1,7 @@
 import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
 import ContractDetails from '@/views/contract/contract-details'
+import TradeContractDetails from '@/views/trade/contract-details'
 import SelectAssetScreen from '@/views/accont/selectasset'
 import selectNetworkScreen from '@/views/accont/selectnetwork'
 import rechargeScreen from '@/views/accont/recharge'
@@ -44,6 +45,8 @@ import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
 import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
 import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
 import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
+import TradeOrdersPage from '@/views/trade/trade-orders'
+import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 
 function withSafeArea(Component, safeAreaProps) {
     return function Wrapped(props) {
@@ -142,6 +145,20 @@ export const publicRoutes = [
         routeName: 'Stonks100HistoryOrdersV2',
         component: Stonks100HistoryOrdersV2,
         headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'TradeOrders',
+        component: TradeOrdersPage,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'ContractOrderDetail',
+        component: ContractOrderDetail,
+        headerShown: true,
         presentation: 'card',
         title: '',
     },
@@ -254,7 +271,7 @@ export const publicRoutes = [
 
     {
         routeName: 'ContractDetails',
-        component: withSafeArea(ContractDetails, { TopSafeArea: false }),
+        component: withSafeArea(TradeContractDetails, { TopSafeArea: false }),
         headerShown: false,
         presentation: 'card',
     },

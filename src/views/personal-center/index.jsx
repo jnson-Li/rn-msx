@@ -411,14 +411,22 @@ export default function PersonalCenter({ navigation }) {
         switch (item.key) {
             case 'rwa':
                 // TODO: 你要去的 RWA 页面
-                navigation.navigate('Stonks100ChartDetailsV2', {
-                    symbol: 'NVDA',
+                // navigation.navigate('Stonks100ChartDetailsV2', {
+                //     symbol: 'NVDA',
+                // })
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: {
+                        mode: 'spot',
+                        symbol: 'NVDA',
+                    },
                 })
                 break
             case 'rwacontract':
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: {
+                        mode: 'rwaContract',
                         symbol: 'AAPL',
                     },
                 })
@@ -427,7 +435,8 @@ export default function PersonalCenter({ navigation }) {
                 navigation.navigate('BottomTabs', {
                     screen: 'ContractPage',
                     params: {
-                        symbol: 'BTCUSDT',
+                        mode: 'cryptoContract',
+                        symbol: 'SOLUSDT',
                     },
                 })
                 break

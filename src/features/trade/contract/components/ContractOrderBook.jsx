@@ -1,0 +1,290 @@
+import React, { memo, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+
+import AppText from '@/components/AppText'
+import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/useContractOrderBookDisplay'
+import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
+import Icon from '@/components/Icon'
+import { useTranslation } from 'react-i18next'
+import { OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon } from '@/assets/icon'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+const ROW_HEIGHT = scaleUp(18)
+const BOTTOM_BAR_HEIGHT = scaleUp(48)
+
+function ContractOrderBook({
+    height,
+    asks,
+    bids,
+    midPrice,
+    midPriceSub,
+    priceScaleLabel = '1',
+    priceScaleEnabled = false,
+    onPriceScalePress,
+}) {
+    const { t } = useTranslation()
+    const [midHeight, setMidHeight] = useState(0)
+    const [rowsAreaHeight, setRowsAreaHeight] = useState(0)
+    const [viewIconIndex, setViewIconIndex] = useState(0)
+    const viewModes = ['both', 'buy', 'sell']
+    const currentViewMode = viewModes[viewIconIndex]
+    const showAsks = currentViewMode !== 'buy'
+    const showBids = currentViewMode !== 'sell'
+    const showMidPrice = currentViewMode === 'both'
+
+    const { visibleAsks, visibleBids } = useContractOrderBookDisplay({
+        asks,
+        bids,
+        height: rowsAreaHeight,
+        headerHeight: 0,
+        // midHeight,
+        viewMode: currentViewMode,
+    })
+    const viewIcons = [OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon]
+    const CurrentViewIcon = viewIcons[viewIconIndex]
+
+    return (
+        <View style={[styles.container, height ? { height } : null]}>
+            <View style={styles.header}>
+                <View className="flex-col">
+                    <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
+                        {t('commonall_enterfield_title_price')}
+                    </AppText>
+                    <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
+                        (USDT)
+                    </AppText>
+                </View>
+                <View className="flex-col">
+                    <AppText
+                        className="text-[--color-text-subtle] self-end"
+                        style={styles.headerText}
+                    >
+                        {t('commonall_enterfield_text_quantity')}
+                    </AppText>
+                    <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
+                        (USDT)
+                    </AppText>
+                </View>
+            </View>
+
+            <View
+                style={styles.rowsArea}
+                onLayout={(e) => setRowsAreaHeight(Math.floor(e.nativeEvent.layout.height))}
+            >
+                {showAsks &&
+                    visibleAsks.map(([price, amount, depth], index) => (
+                        <MemoOrderBookRow
+                            key={`ask-${index}-${price}`}
+                            price={price}
+                            amount={amount}
+                            side="ask"
+                            depth={depth}
+                        />
+                    ))}
+
+                {showMidPrice && (
+                    <View
+                        style={styles.midPriceWrap}
+                        onLayout={(e) => setMidHeight(e.nativeEvent.layout.height)}
+                    >
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.midPrice}
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                        >
+                            {midPrice}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.midPriceSub}
+                            useFontForAllLanguages
+                        >
+                            {midPriceSub || midPrice}
+                        </AppText>
+                    </View>
+                )}
+
+                {showBids &&
+                    visibleBids.map(([price, amount, depth], index) => (
+                        <MemoOrderBookRow
+                            key={`bid-${index}-${price}`}
+                            price={price}
+                            amount={amount}
+                            side="bid"
+                            depth={depth}
+                        />
+                    ))}
+            </View>
+            {/* 底部操作 视图切换 */}
+            <View style={[styles.bottomArea]}>
+                <View className="flex-row  justify-between" style={[styles.bottomBar]}>
+                    <Pressable
+                        className="bg-[--color-border-header]"
+                        style={[styles.depthSelect, styles.blockBr]}
+                        disabled={!priceScaleEnabled}
+                        onPress={priceScaleEnabled ? onPriceScalePress : undefined}
+                    >
+                        <AppText className="text-[--color-text]" style={styles.depthSelectText}>
+                            {priceScaleLabel}
+                        </AppText>
+                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                    </Pressable>
+
+                    <Pressable
+                        className="bg-[--color-border-header]"
+                        style={[styles.displaySwitch, styles.blockBr]}
+                        onPress={() => setViewIconIndex((prev) => (prev + 1) % viewIcons.length)}
+                    >
+                        <CurrentViewIcon />
+                    </Pressable>
+                </View>
+            </View>
+        </View>
+    )
+}
+
+function OrderBookRow({ price, amount, side, depth }) {
+    const isAsk = side === 'ask'
+
+    return (
+        <View style={styles.row}>
+            <View
+                pointerEvents="none"
+                style={[
+                    styles.depthBar,
+                    {
+                        width: `${Math.min(depth, 1) * 100}%`,
+                    },
+                ]}
+                className={isAsk ? 'bg-[--color-text-down]' : 'bg-[--color-text-up]'}
+            />
+            <AppText
+                className={isAsk ? 'text-[--color-text-down]' : 'text-[--color-text-up]'}
+                style={styles.priceText}
+                useFontForAllLanguages
+            >
+                {price}
+            </AppText>
+            <AppText
+                className="text-[--color-text-primary]"
+                style={styles.amountText}
+                useFontForAllLanguages
+            >
+                {amount}
+            </AppText>
+        </View>
+    )
+}
+
+const MemoOrderBookRow = memo(
+    OrderBookRow,
+    (prev, next) =>
+        prev.price === next.price &&
+        prev.amount === next.amount &&
+        prev.side === next.side &&
+        prev.depth === next.depth,
+)
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        overflow: 'hidden',
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: scaleUp(4),
+    },
+    rowsArea: {
+        flex: 1,
+        overflow: 'hidden',
+    },
+    headerText: {
+        fontSize: scaleUpFont(10),
+        lineHeight: scaleUpFont(14),
+    },
+    row: {
+        position: 'relative',
+        minHeight: ROW_HEIGHT,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        overflow: 'hidden',
+        marginBottom: scaleUp(2),
+    },
+    depthBar: {
+        position: 'absolute',
+        right: 0,
+        top: 0,
+        bottom: 0,
+        opacity: 0.14,
+    },
+    priceText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: 'normal',
+        zIndex: 1,
+    },
+    amountText: {
+        fontSize: scaleUpFont(12),
+        lineHeight: 'normal',
+        zIndex: 1,
+    },
+    midPriceWrap: {
+        paddingVertical: scaleUp(8),
+    },
+    midPrice: {
+        fontSize: scaleUpFont(16),
+        lineHeight: scaleUpFont(24),
+    },
+    midPriceSub: {
+        fontSize: scaleUpFont(12),
+    },
+    bottomArea: {
+        height: BOTTOM_BAR_HEIGHT,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    bottomBar: {
+        minHeight: scaleUp(BOTTOM_BAR_HEIGHT / 2),
+        gap: scaleUp(12),
+    },
+    blockBr: {
+        borderRadius: scaleUp(4),
+    },
+    depthSelect: {
+        flex: 1,
+        paddingHorizontal: scaleUp(8),
+        paddingVertical: scaleUp(2),
+        minHeight: scaleUp(24),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    depthSelectText: {
+        fontSize: scaleUpFont(12),
+        fontWeight: '400',
+    },
+    displaySwitch: {
+        width: scaleUp(26),
+        // padding: scaleUp(4),
+        alignItems: 'center',
+        flexShrink: 1,
+        justifyContent: 'center',
+    },
+})
+
+export default memo(
+    ContractOrderBook,
+    (prev, next) =>
+        prev.height === next.height &&
+        prev.midPrice === next.midPrice &&
+        prev.midPriceSub === next.midPriceSub &&
+        prev.asks === next.asks &&
+        prev.bids === next.bids &&
+        prev.priceScaleLabel === next.priceScaleLabel &&
+        prev.priceScaleEnabled === next.priceScaleEnabled &&
+        prev.onPriceScalePress === next.onPriceScalePress,
+)
