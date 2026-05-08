@@ -19,12 +19,20 @@ function computeSingleSideRowCount(bookHeight, fixedHeight) {
 
 const PLACEHOLDER = ['--', '--', 0]
 
+function formatAmount(amount) {
+    const num = parseFloat(amount)
+    if (isNaN(num)) return String(amount)
+    if (num >= 10000) return (num / 1000).toFixed(2) + 'k'
+    return String(amount)
+}
+
 function enrichRows(rows, count, fromEnd) {
-    const sliced = fromEnd ? rows.slice(Math.max(0, rows.length - count)) : rows.slice(0, count)
+    // asks(fromEnd=true): 取升序排列中价格最低的 count 档（最近中间价），倒序显示使最低价在底部
+    const sliced = fromEnd ? rows.slice(0, count).reverse() : rows.slice(0, count)
     const maxAmount = sliced.reduce((max, [, amt]) => Math.max(max, parseFloat(amt) || 0), 0) || 1
     const enriched = sliced.map(([price, amount]) => [
         price,
-        amount,
+        formatAmount(amount),
         (parseFloat(amount) || 0) / maxAmount,
     ])
 
@@ -66,10 +74,20 @@ export function useContractOrderBookDisplay({
         [height, fixedHeight],
     )
 
+    // console.log('asks', asks, 'asks', bids)
+
     const askRowCount =
-        viewMode === 'both' ? visibleBothSideRowCount : viewMode === 'sell' ? visibleSingleSideRowCount : 0
+        viewMode === 'both'
+            ? visibleBothSideRowCount
+            : viewMode === 'sell'
+              ? visibleSingleSideRowCount
+              : 0
     const bidRowCount =
-        viewMode === 'both' ? visibleBothSideRowCount : viewMode === 'buy' ? visibleSingleSideRowCount : 0
+        viewMode === 'both'
+            ? visibleBothSideRowCount
+            : viewMode === 'buy'
+              ? visibleSingleSideRowCount
+              : 0
 
     const visibleAsks = useMemo(
         () => enrichRows(asks || [], askRowCount, true),
