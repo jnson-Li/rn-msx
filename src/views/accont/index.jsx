@@ -506,10 +506,6 @@ export default function AccountPage({ route, navigation }) {
         },
         [
             activeTab,
-            topTab,
-            subTabLabels,
-            t,
-            setActiveTab,
             setActiveSubTab,
             handleShare,
             activeInvestTab,
