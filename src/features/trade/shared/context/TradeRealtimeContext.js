@@ -4,10 +4,10 @@ import { useTradeRealtimeMarket } from '@/features/trade/shared/hooks/useTradeRe
 const TradeRealtimeContext = createContext(null)
 
 export function TradeRealtimeProvider({ mode, symbol, marklist, children }) {
-    const { market, orderBook, markPricesMap } = useTradeRealtimeMarket({ mode, symbol, marklist })
+    const { market, orderBook, markPricesMap, setOrderBookStepFilter } = useTradeRealtimeMarket({ mode, symbol, marklist })
 
     return (
-        <TradeRealtimeContext.Provider value={{ market, orderBook, markPricesMap }}>
+        <TradeRealtimeContext.Provider value={{ market, orderBook, markPricesMap, setOrderBookStepFilter }}>
             {children}
         </TradeRealtimeContext.Provider>
     )

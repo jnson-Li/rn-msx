@@ -13,6 +13,7 @@ import TradeInfoRow from '@/features/trade/shared/components/TradeInfoRow'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
 import { useDepositAction } from '@/features/trade/shared/hooks/useDepositAction'
+import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
@@ -52,6 +53,7 @@ export default function ContractOrderPanel({
     const quantityInputRef = useRef(null)
     const orderBookStepSheetRef = useRef(null)
     const sliderRef = useRef(null)
+    const { setOrderBookStepFilter } = useTradeRealtime()
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     // 设置当前订单簿价格精度步长
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
@@ -66,6 +68,11 @@ export default function ContractOrderPanel({
         )
     }, [orderBookSteps])
 
+    // step 变化时同步到 hook，让 WS 层只处理匹配的消息
+    useEffect(() => {
+        setOrderBookStepFilter(orderBookPriceStep)
+    }, [orderBookPriceStep, setOrderBookStepFilter])
+
     const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
     const orderBookPriceScaleEnabled = orderBookSteps.length > 0
 
@@ -76,6 +83,33 @@ export default function ContractOrderPanel({
     })
     const hasRealtimeData = orderBook?.asks?.length > 0 || orderBook?.bids?.length > 0
     const effectiveOrderBook = hasRealtimeData ? orderBook : snapshotOrderBook
+
+    // 根据 step 算出应保留的小数位数，例如 "0.01" → 2 位，"0.001" → 3 位
+    const stepDecimals = useMemo(() => {
+        if (!orderBookPriceStep) return null
+        const str = String(orderBookPriceStep)
+        const dot = str.indexOf('.')
+        return dot === -1 ? 0 : str.length - dot - 1
+    }, [orderBookPriceStep])
+
+    // 按 step 精度格式化价格，去除多余尾零，如 "0.2500" → "0.25"
+    const displayOrderBook = useMemo(() => {
+        if (!effectiveOrderBook || stepDecimals == null) return effectiveOrderBook
+        const fmt = (price) => Number(price).toFixed(stepDecimals)
+        return {
+            ...effectiveOrderBook,
+            asks: effectiveOrderBook.asks?.map(([price, amount, ...rest]) => [
+                fmt(price),
+                amount,
+                ...rest,
+            ]),
+            bids: effectiveOrderBook.bids?.map(([price, amount, ...rest]) => [
+                fmt(price),
+                amount,
+                ...rest,
+            ]),
+        }
+    }, [effectiveOrderBook, stepDecimals])
     const calculations = useContractOrderCalculations({
         form,
         accountState,
@@ -301,7 +335,23 @@ export default function ContractOrderPanel({
                         onTakeProfitChange={form.handleTakeProfitPriceChange}
                         onStopLossChange={form.handleStopLossPriceChange}
                     />
-
+                    {/* 强平价格  最大  保证金 */}
+                    <View style={styles.tradeInfoRow}>
+                        <TradeInfoRow
+                            label={t('stonks_liquidation_price')}
+                            value={calculations.liquidationPrices.longPrice}
+                        />
+                        <TradeInfoRow
+                            label={t('commonall_enterfield_btn_max')}
+                            value={calculations.maxDisplayText}
+                        />
+                        <TradeInfoRow
+                            label={t('stonks_margin')}
+                            value={calculations.marginDisplayText}
+                            style={{ marginBottom: 0 }}
+                        />
+                    </View>
+                    {/* 下单按钮 */}
                     <TradeSubmitButton
                         title={
                             !isLoggedIn
@@ -315,10 +365,11 @@ export default function ContractOrderPanel({
                         disabled={isInsufficientBalance}
                         onPress={() => handleButtonPress(longDialogRef)}
                     />
+
                     <View style={styles.tradeInfoRow}>
                         <TradeInfoRow
                             label={t('stonks_liquidation_price')}
-                            value={calculations.liquidationPrices.longPrice}
+                            value={calculations.liquidationPrices.shortPrice}
                         />
                         <TradeInfoRow
                             label={t('commonall_enterfield_btn_max')}
@@ -344,27 +395,12 @@ export default function ContractOrderPanel({
                         disabled={isInsufficientBalance}
                         onPress={() => handleButtonPress(shortDialogRef)}
                     />
-                    <View style={styles.tradeInfoRow}>
-                        <TradeInfoRow
-                            label={t('stonks_liquidation_price')}
-                            value={calculations.liquidationPrices.shortPrice}
-                        />
-                        <TradeInfoRow
-                            label={t('commonall_enterfield_btn_max')}
-                            value={calculations.maxDisplayText}
-                        />
-                        <TradeInfoRow
-                            label={t('stonks_margin')}
-                            value={calculations.marginDisplayText}
-                            style={{ marginBottom: 0 }}
-                        />
-                    </View>
                 </View>
 
                 <View style={styles.orderBookColumn}>
                     <ContractOrderBook
                         height={tradeColumnHeight}
-                        {...effectiveOrderBook}
+                        {...displayOrderBook}
                         priceScaleLabel={orderBookPriceScaleLabel}
                         priceScaleEnabled={orderBookPriceScaleEnabled}
                         onPriceScalePress={

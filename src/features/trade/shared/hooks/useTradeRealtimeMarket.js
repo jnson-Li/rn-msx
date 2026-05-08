@@ -66,7 +66,7 @@ function mergeOrderLevels(previousLevels, updates, side) {
     const levelMap = new Map(
         (previousLevels || []).map(([price, amount]) => [String(price), String(amount)]),
     )
-
+    // 增量合并
     ;(updates || []).forEach(([price, amount]) => {
         const priceKey = String(price)
         const amountValue = String(amount)
@@ -96,6 +96,8 @@ function normalizeQuoteData(data, subscription, mode) {
 }
 
 export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
+    // 当前订单簿 step 过滤值，由外部调用 setOrderBookStepFilter 设置
+    const orderBookStepFilterRef = useRef(null)
     const isFocused = useIsFocused()
     const period = useSelector((state) => state.user.period)
     const resolution = normalizeResolution(period)
@@ -167,9 +169,26 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         setOrderBookEntry({ data: nextOrderBook, forMode: mode })
     }, [mode])
 
+    // 暴露给外部，用于设置只接收哪个 step 的订单簿消息；step 变化时清空旧数据避免脏数据残留
+    const setOrderBookStepFilter = useCallback(
+        (step) => {
+            const next = step != null ? String(step) : null
+            if (orderBookStepFilterRef.current === next) return
+            orderBookStepFilterRef.current = next
+            resetOrderBook()
+        },
+        [resetOrderBook],
+    )
+
     const handleDepthData = useCallback(
         (data) => {
             if (!data || data.action !== 'order_book_update') return
+            // WS 会同时推多个 step 的消息，只处理与当前选中 step 匹配的那条
+            if (
+                orderBookStepFilterRef.current != null &&
+                String(data.step) !== orderBookStepFilterRef.current
+            )
+                return
 
             const previous = pendingOrderBookRef.current || orderBookRef.current
             const nextOrderBook = {
@@ -285,5 +304,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         isConnected,
         quoteSubscription,
         depthStream,
+        setOrderBookStepFilter,
     }
 }
