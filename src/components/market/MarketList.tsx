@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useRef, useState } from 'react'
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react'
 import {
     Dimensions,
     FlatList,
@@ -45,6 +45,9 @@ import {
     removeFavoriteSymbol,
 } from '@/store/slices/favorite-slice'
 import { updateMarketFavoriteStatus } from '@/store/slices/market-data-slice'
+import DraggableFlatList, {
+    type RenderItemParams as DraggableRenderItemParams,
+} from 'react-native-draggable-flatlist'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -63,6 +66,8 @@ interface Props {
     showEmptyActionButton?: boolean
     shouldDisableItemPress?: () => boolean
     isFavoritesList?: boolean
+    dragSortEnabled?: boolean
+    onDragSortEnd?: (items: MarketRowItem[]) => void | Promise<void>
 }
 
 type ToastInstance = {
@@ -86,6 +91,7 @@ const FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET = scaleUpVertical(20)
 const FAVORITE_POPOVER_BACKGROUND = '#3A3A3A'
 const FAVORITE_ICON_ACTIVE_COLOR = '#FEAE2B'
 const MARKET_ROW_HEIGHT = scaleUpVertical(56)
+const DRAG_SORT_LONG_PRESS_DELAY_MS = 1000
 
 const isFavoriteValue = (value: MarketRowItem['isFavorite'] | MarketRowItem['is_favorite']) =>
     value === true || value === 1
@@ -340,6 +346,14 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(18),
     },
+    activeDragRow: {
+        opacity: 0.9,
+        elevation: 8,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: scaleUpVertical(4) },
+        shadowOpacity: 0.16,
+        shadowRadius: scaleUp(8),
+    },
 })
 
 const MarketRow = memo(function MarketRow({
@@ -349,6 +363,8 @@ const MarketRow = memo(function MarketRow({
     language,
     shouldDisableItemPress,
     onOpenPopover,
+    isDragging,
+    onDrag,
 }: {
     item: MarketRowItem
     index: number
@@ -356,7 +372,10 @@ const MarketRow = memo(function MarketRow({
     language: string
     shouldDisableItemPress?: () => boolean
     onOpenPopover: (item: MarketRowItem, isFavorite: boolean, index: number) => void
+    isDragging?: boolean
+    onDrag?: () => void
 }) {
+    const suppressPressRef = useRef(false)
     const isFavorite = getItemFavoriteValue(item)
     const price = Number(item.price ?? item.lastPrice ?? 0)
     const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
@@ -379,18 +398,27 @@ const MarketRow = memo(function MarketRow({
     const priceText = `$${price}`
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
     const handleLongPress = useCallback(() => {
+        if (onDrag) {
+            suppressPressRef.current = true
+            onDrag()
+            return
+        }
         if (shouldDisableItemPress?.()) return
 
         onOpenPopover(item, isFavorite, index)
-    }, [index, isFavorite, item, onOpenPopover, shouldDisableItemPress])
+    }, [index, isFavorite, item, onDrag, onOpenPopover, shouldDisableItemPress])
 
     return (
-        <View>
+        <View style={isDragging ? styles.activeDragRow : undefined}>
             <Pressable
                 style={styles.row}
-                delayLongPress={260}
+                delayLongPress={onDrag ? DRAG_SORT_LONG_PRESS_DELAY_MS : 260}
                 onLongPress={handleLongPress}
                 onPress={() => {
+                    if (suppressPressRef.current) {
+                        suppressPressRef.current = false
+                        return
+                    }
                     if (shouldDisableItemPress?.()) return
                     if (activeCategoryKey === 'crypto') return
                     if (item.product === 1) {
@@ -585,8 +613,8 @@ function MarketListHeader({
 }) {
     if (!showHeader) return null
 
-    const priceSortValue = sortState.field === 'lastPrice' ? sortState.order ?? 'none' : 'none'
-    const changeSortValue = sortState.field === 'changePct' ? sortState.order ?? 'none' : 'none'
+    const priceSortValue = sortState.field === 'lastPrice' ? (sortState.order ?? 'none') : 'none'
+    const changeSortValue = sortState.field === 'changePct' ? (sortState.order ?? 'none') : 'none'
 
     return (
         <View style={styles.headerContainer}>
@@ -639,6 +667,8 @@ export default function MarketList({
     showEmptyActionButton = false,
     shouldDisableItemPress,
     isFavoritesList = false,
+    dragSortEnabled = false,
+    onDragSortEnd,
 }: Props) {
     const { i18n } = useTranslation()
     const dispatch = useDispatch<AppDispatch>()
@@ -822,9 +852,12 @@ export default function MarketList({
     //     return items
     // }, [items, limit])
 
-    const displayItems = isFavoritesList
-        ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)])
-        : items
+    const displayItems = useMemo(
+        () =>
+            isFavoritesList ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)]) : items,
+        [getItemKey, hiddenFavoriteKeys, isFavoritesList, items],
+    )
+    const renderedItems = displayItems
 
     const renderItem: ListRenderItem<MarketRowItem> = ({ item, index }) => {
         return (
@@ -839,7 +872,34 @@ export default function MarketList({
         )
     }
 
-    const shouldShowInitialLoading = !hasRequested && !error && displayItems.length === 0
+    const renderDraggableItem = useCallback(
+        ({ item, getIndex, drag, isActive }: DraggableRenderItemParams<MarketRowItem>) => {
+            return (
+                <MarketRow
+                    item={item}
+                    index={getIndex() ?? 0}
+                    activeCategoryKey={activeCategoryKey}
+                    language={currentLanguage}
+                    shouldDisableItemPress={shouldDisableItemPress}
+                    onOpenPopover={openFavoritePopoverAtItem}
+                    isDragging={isActive}
+                    onDrag={() => {
+                        closeFavoritePopover()
+                        drag()
+                    }}
+                />
+            )
+        },
+        [
+            activeCategoryKey,
+            closeFavoritePopover,
+            currentLanguage,
+            openFavoritePopoverAtItem,
+            shouldDisableItemPress,
+        ],
+    )
+
+    const shouldShowInitialLoading = !hasRequested && !error && renderedItems.length === 0
     const header = (
         <View
             onLayout={(event) => {
@@ -855,7 +915,7 @@ export default function MarketList({
         </View>
     )
 
-    if ((loading && displayItems.length === 0) || shouldShowInitialLoading) {
+    if ((loading && renderedItems.length === 0) || shouldShowInitialLoading) {
         return (
             <View className="flex-1">
                 {header}
@@ -864,7 +924,7 @@ export default function MarketList({
         )
     }
 
-    if (error && displayItems.length === 0) {
+    if (error && renderedItems.length === 0) {
         return (
             <View className="flex-1">
                 {header}
@@ -889,7 +949,7 @@ export default function MarketList({
         )
     }
 
-    if (!displayItems.length) {
+    if (!renderedItems.length) {
         return (
             <View className="flex-col items-center justify-center flex-1 py-6">
                 <NoDataIcon size={96} fill={''} />
@@ -932,24 +992,57 @@ export default function MarketList({
                     className="flex-1"
                     onLayout={updateListTop}
                 >
-                    <FlatList
-                        ref={flatListRef}
-                        data={displayItems}
-                        keyExtractor={(item) => item.symbol + item.product}
-                        renderItem={renderItem}
-                        extraData={currentLanguage}
-                        onScrollBeginDrag={closeFavoritePopover}
-                        onScroll={handleListScroll}
-                        scrollEventThrottle={16}
-                        showsVerticalScrollIndicator={false}
-                        contentContainerStyle={contentContainerStyle}
-                        removeClippedSubviews={false}
-                        initialNumToRender={12}
-                        maxToRenderPerBatch={10}
-                        windowSize={10}
-                        updateCellsBatchingPeriod={50}
-                        // scrollEnabled={scrollEnabled}
-                    />
+                    {dragSortEnabled ? (
+                        <DraggableFlatList
+                            ref={flatListRef as any}
+                            data={renderedItems}
+                            keyExtractor={(item) =>
+                                String(item.fav_id ?? `${item.symbol}${item.product}`)
+                            }
+                            renderItem={renderDraggableItem}
+                            extraData={currentLanguage}
+                            onScrollBeginDrag={closeFavoritePopover}
+                            onScroll={handleListScroll}
+                            onScrollOffsetChange={(offset) => {
+                                scrollYRef.current = offset
+                            }}
+                            scrollEventThrottle={16}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={contentContainerStyle}
+                            removeClippedSubviews={false}
+                            initialNumToRender={12}
+                            maxToRenderPerBatch={10}
+                            windowSize={10}
+                            updateCellsBatchingPeriod={50}
+                            activationDistance={0}
+                            autoscrollThreshold={MARKET_ROW_HEIGHT * 2}
+                            autoscrollSpeed={180}
+                            onDragBegin={closeFavoritePopover}
+                            onDragEnd={({ data }) => {
+                                onDragSortEnd?.(data)
+                            }}
+                        />
+                    ) : (
+                        <FlatList
+                            ref={flatListRef}
+                            data={renderedItems}
+                            keyExtractor={(item) =>
+                                String(item.fav_id ?? `${item.symbol}${item.product}`)
+                            }
+                            renderItem={renderItem}
+                            extraData={currentLanguage}
+                            onScrollBeginDrag={closeFavoritePopover}
+                            onScroll={handleListScroll}
+                            scrollEventThrottle={16}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={contentContainerStyle}
+                            removeClippedSubviews={false}
+                            initialNumToRender={12}
+                            maxToRenderPerBatch={10}
+                            windowSize={10}
+                            updateCellsBatchingPeriod={50}
+                        />
+                    )}
                 </View>
             ) : (
                 <View
@@ -958,9 +1051,9 @@ export default function MarketList({
                     onLayout={updateListTop}
                     style={contentContainerStyle}
                 >
-                    {displayItems.map((item, index) => (
+                    {renderedItems.map((item, index) => (
                         <MarketRow
-                            key={item.symbol + item.product}
+                            key={String(item.fav_id ?? `${item.symbol}${item.product}`)}
                             item={item}
                             index={index}
                             activeCategoryKey={activeCategoryKey}

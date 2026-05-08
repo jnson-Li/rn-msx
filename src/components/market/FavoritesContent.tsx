@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@/store'
-import { getFavoriteRecommendList } from '@/api/favorite'
-import { setRecommendList } from '@/store/slices/favorite-slice'
+import { dragSortFavorites, getFavoriteRecommendList } from '@/api/favorite'
+import { bumpFavoriteSilentRefreshVersion, setRecommendList } from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -62,6 +62,19 @@ const mapFavoriteRecommendItems = (list: any[] = []) =>
         selected: index < 8,
     }))
 
+const getFavoriteItemId = (item: any) => item?.fav_id
+
+const getFavoriteOrderKey = (items: any[] = []) =>
+    items
+        .map((item) => getFavoriteItemId(item) ?? `${item?.symbol ?? ''}:${item?.product ?? ''}`)
+        .join('|')
+
+const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
+    if (!sortState) return true
+    if (typeof sortState === 'string') return sortState === ''
+    return !sortState.field && !sortState.order
+}
+
 export default function FavoritesContent({
     scrollEnabled = true,
     scene,
@@ -87,6 +100,8 @@ export default function FavoritesContent({
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
     const [recommendLoading, setRecommendLoading] = useState(false)
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
+    const [orderedList, setOrderedList] = useState(list)
+    const lastSyncedOrderKeyRef = useRef('')
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -108,6 +123,43 @@ export default function FavoritesContent({
         hasResolvedFavoritesRequest &&
         !hasFavoritesData &&
         !hasRecommendData
+    const canDragSortFavorites =
+        isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1 && !loading
+    const displayList = canDragSortFavorites ? orderedList : list
+
+    useEffect(() => {
+        const nextOrderKey = getFavoriteOrderKey(list)
+        if (nextOrderKey === lastSyncedOrderKeyRef.current) return
+
+        lastSyncedOrderKeyRef.current = nextOrderKey
+        setOrderedList(list)
+    }, [list])
+
+    const handleDragSortEnd = useCallback(
+        async (nextList: any[]) => {
+            setOrderedList(nextList)
+            lastSyncedOrderKeyRef.current = getFavoriteOrderKey(nextList)
+
+            const ids = nextList
+                .map((item) => getFavoriteItemId(item))
+                .filter((id) => id !== undefined && id !== null && id !== '')
+
+            if (ids.length !== nextList.length) {
+                console.warn('[favorite dragSort] missing fav_id in list item')
+                return
+            }
+
+            try {
+                await dragSortFavorites({ ids })
+                dispatch(bumpFavoriteSilentRefreshVersion())
+            } catch (dragSortError) {
+                console.error('Failed to save favorite drag sort:', dragSortError)
+                setOrderedList(list)
+                lastSyncedOrderKeyRef.current = getFavoriteOrderKey(list)
+            }
+        },
+        [dispatch, list],
+    )
 
     useEffect(() => {
         if (!shouldLoadRecommendFallback || recommendLoading || hasTriedLoadRecommend) {
@@ -191,7 +243,7 @@ export default function FavoritesContent({
 
             <MarketList
                 scrollEnabled={scrollEnabled}
-                items={list}
+                items={displayList}
                 loading={loading}
                 error={error}
                 hasRequested={hasRequested}
@@ -206,6 +258,8 @@ export default function FavoritesContent({
                 showEmptyActionButton
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
+                dragSortEnabled={canDragSortFavorites}
+                onDragSortEnd={handleDragSortEnd}
             />
         </View>
     )
