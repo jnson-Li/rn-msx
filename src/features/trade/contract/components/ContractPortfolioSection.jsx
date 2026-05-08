@@ -328,7 +328,7 @@ const PositionCard = React.memo(
                     </View>
                     <View>
                         <TwoColRow
-                            leftLabel={`${t('trade_contract_position_quantity')}(${quantityUnit || '--'})`}
+                            leftLabel={`${t('trade_contract_position_quantity')}(${item.symbol?.replace(/USDT$/, '') || '--'})`}
                             leftValue={item.nowVolTotal || '--'}
                             rightLabel={t('stonks_margin')}
                             rightValueNode={
