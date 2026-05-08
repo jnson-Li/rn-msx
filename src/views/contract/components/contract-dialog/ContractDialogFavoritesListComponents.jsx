@@ -26,6 +26,47 @@ import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 import { CONTRACT_DIALOG_DARK_THEME } from './contractDialogDarkTheme'
 
+const CHINESE_NAME_MAX_WIDTH = 7
+
+const getCharacterDisplayWidth = (character) => {
+    const codePoint = character.codePointAt(0) ?? 0
+
+    if (
+        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
+        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
+        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
+        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
+        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
+        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
+    ) {
+        return 1
+    }
+
+    return 0.5
+}
+
+const truncateByChineseCharacterWidth = (value, maxWidth = CHINESE_NAME_MAX_WIDTH) => {
+    if (!value) return value
+
+    let width = 0
+    let result = ''
+
+    for (const character of Array.from(value)) {
+        const nextWidth = width + getCharacterDisplayWidth(character)
+
+        if (nextWidth > maxWidth) {
+            return `${result}...`
+        }
+
+        width = nextWidth
+        result += character
+    }
+
+    return value
+}
+
 const FavoritesListComponents = React.memo(
     ({
         searchText,
@@ -42,7 +83,8 @@ const FavoritesListComponents = React.memo(
         const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
-        const { t } = useTranslation()
+        const { t, i18n } = useTranslation()
+        const language = i18n.resolvedLanguage ?? i18n.language
         const dispatch = useDispatch()
         const currentContract = useSelector((state) => state.contract.currentContract)
         const toast = useToast()
@@ -427,21 +469,50 @@ const FavoritesListComponents = React.memo(
                 } else if (coType === 2) {
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
-                            <View className="flex flex-row items-center">
-                                <AppText
-                                    fontFamily="medium"
-                                    className="text-[14px] font-[600] text-[--color-text]"
-                                >
-                                    {item.symbol}
-                                </AppText>
-                                <AppText
-                                    fontFamily="medium"
-                                    className="text-[12px] font-[500] text-[--color-text-subtle]"
-                                >
-                                    {' '}
-                                    /USDT
-                                </AppText>
-                            </View>
+                            {item.nameZh && language === 'zh' ? (
+                                <View className="flex flex-col justify-start gap-1">
+                                    <View className="flex flex-row items-baseline">
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[14px] font-[600] text-[--color-text]"
+                                        >
+                                            {truncateByChineseCharacterWidth(item.nameZh)}
+                                        </AppText>
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[12px] font-[500] ml-1 text-[--color-text-subtle]"
+                                        >
+                                            /USDT
+                                        </AppText>
+                                    </View>
+                                    <View className="flex flex-row items-start justify-start">
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[12px] font-[500] text-[--color-text-subtle]"
+                                            useFontForAllLanguages
+                                        >
+                                            {item.symbol}
+                                        </AppText>
+                                    </View>
+                                </View>
+                            ) : (
+                                <View className="flex flex-row items-center">
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[14px] font-[600] text-[--color-text]"
+                                        useFontForAllLanguages
+                                    >
+                                        {item.symbol}
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[12px] font-[500] text-[--color-text-subtle]"
+                                    >
+                                        {' '}
+                                        /USDT
+                                    </AppText>
+                                </View>
+                            )}
                             <View className="flex flex-col items-end">
                                 <AppText
                                     fontFamily="medium"

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, forwardRef, useCallback, useMemo } from 'react'
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet'
-import { View, Keyboard } from 'react-native'
-import { Input, InputField } from '@/components/ui'
+import { View, Keyboard, TextInput } from 'react-native'
+import { Input } from '@/components/ui'
 import Icon from '@/components/Icon'
 import TabView from '@/components/TabView'
 import { useDispatch, useSelector } from 'react-redux'
@@ -116,14 +116,35 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
     })
 
     const prevIsShowRef = useRef(isShow)
+    const searchInputRef = useRef(null)
+    const searchTimerRef = useRef(null)
 
     const handleSearchChange = useCallback((text) => {
-        setSearchContract(text)
+        if (searchTimerRef.current) {
+            clearTimeout(searchTimerRef.current)
+        }
+
+        searchTimerRef.current = setTimeout(() => {
+            setSearchContract(text)
+        }, 500)
     }, [])
 
     const handleDismiss = useCallback(() => {
         Keyboard.dismiss()
+        if (searchTimerRef.current) {
+            clearTimeout(searchTimerRef.current)
+            searchTimerRef.current = null
+        }
         setSearchContract('')
+        searchInputRef.current?.clear()
+    }, [])
+
+    useEffect(() => {
+        return () => {
+            if (searchTimerRef.current) {
+                clearTimeout(searchTimerRef.current)
+            }
+        }
     }, [])
 
     useEffect(() => {
@@ -335,12 +356,23 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
                                 className="ml-4 text-[--color-text]"
                                 icon="&#xe620;"
                             />
-                            <InputField
-                                value={searchContract}
+                            <TextInput
+                                ref={searchInputRef}
                                 onChangeText={handleSearchChange}
                                 placeholder={t('stonks_search_name_or_code')}
                                 placeholderTextColor={themeColors.colorTextSubtleWeak}
-                                className="text-[--color-text-subtle-weak]"
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                                keyboardType="default"
+                                returnKeyType="search"
+                                style={{
+                                    flex: 1,
+                                    height: '100%',
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 0,
+                                    fontSize: 16,
+                                    color: themeColors.colorText,
+                                }}
                             />
                         </Input>
                     </View>
