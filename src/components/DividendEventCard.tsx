@@ -6,7 +6,34 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 
-const getScaledSize = (size) => proportStyles.w1.width * size
+export type DividendStockItem = {
+    ticker?: string
+    symbol?: string
+    name?: string
+    logo?: string | null
+    product?: number | string | null
+    split_rate?: number | string
+    cash_amount?: string
+    balance?: string
+    total_amount?: string
+    ex_dividend_date?: string
+    pay_date?: string
+}
+
+export type DividendEventCardProps = {
+    item?: DividendStockItem | null
+    onPress?: (stock: DividendStockItem) => void
+    variant?: 'card' | 'list'
+    showPnl?: boolean
+    showTopMargin?: boolean
+}
+
+const getScaledUnitWidth = (): number => {
+    const w = proportStyles.w1.width
+    return typeof w === 'number' ? w : 0
+}
+
+const getScaledSize = (size: number): number => getScaledUnitWidth() * size
 
 const spotIconStyles = StyleSheet.create({
     iconWrapper: {
@@ -20,21 +47,21 @@ const spotIconStyles = StyleSheet.create({
 export default function DividendEventCard({
     item,
     onPress,
-    variant = 'card', // card | list
+    variant = 'card',
     showPnl = false,
     showTopMargin = true,
-}) {
+}: DividendEventCardProps) {
     const { t } = useTranslation()
-    const stock = item || {}
+    const stock: DividendStockItem = item ?? {}
     const badgeSymbol = useMemo(() => {
-        const s = String(stock?.ticker || stock?.symbol || stock?.name || '?').trim()
+        const s = String(stock.ticker || stock.symbol || stock.name || '?').trim()
         return s || '?'
-    }, [stock?.ticker, stock?.symbol, stock?.name])
+    }, [stock.ticker, stock.symbol, stock.name])
 
     const splitRateText = useMemo(() => {
-        const splitRate = Number(stock?.split_rate || 0)
+        const splitRate = Number(stock.split_rate || 0)
         return splitRate === 0 ? '--%' : `${truncateDecimalTrimZero(splitRate * 100, 2)}%`
-    }, [stock?.split_rate])
+    }, [stock.split_rate])
 
     const containerClassName =
         variant === 'list'
@@ -58,9 +85,9 @@ export default function DividendEventCard({
                     style={spotIconStyles.iconWrapper}
                 >
                     <Blurred3DBadge
-                        src={stock?.logo || null}
+                        src={stock.logo || null}
                         symbol={badgeSymbol}
-                        product={stock?.product}
+                        product={stock.product}
                         containerSize={getScaledSize(30)}
                         size={getScaledSize(22)}
                         bgRadius={8}
@@ -74,16 +101,23 @@ export default function DividendEventCard({
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
-                        {stock?.name || '--'}
+                        {stock.name || '--'}
                     </AppText>
                 </View>
             </View>
 
-            <AppText  className="text-[--color-text-subtle]" style={[proportStyles.fs12, proportStyles.mt12]}>
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={[proportStyles.fs12, proportStyles.mt12]}
+            >
                 {t('stonks_dividend_per_share')} / {t('stonks_split_ratio')}
             </AppText>
-            <AppText fontFamily="medium" className="text-[--color-text-up]" style={[proportStyles.fs14, proportStyles.mt4]}>
-                {stock?.cash_amount || '--'} / {splitRateText}
+            <AppText
+                fontFamily="medium"
+                className="text-[--color-text-up]"
+                style={[proportStyles.fs14, proportStyles.mt4]}
+            >
+                {stock.cash_amount || '--'} / {splitRateText}
             </AppText>
 
             <View className="flex-row items-center justify-between" style={proportStyles.mt16}>
@@ -96,10 +130,10 @@ export default function DividendEventCard({
             </View>
             <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
                 <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                    {stock?.balance || '0'}
+                    {stock.balance || '0'}
                 </AppText>
                 <AppText className="text-[--color-text-up]" style={proportStyles.fs14}>
-                    {showPnl ? '+' : ''}${stock?.total_amount || '0'}
+                    {showPnl ? '+' : ''}${stock.total_amount || '0'}
                 </AppText>
             </View>
 
@@ -113,10 +147,10 @@ export default function DividendEventCard({
             </View>
             <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
                 <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                    {stock?.ex_dividend_date || '--'}
+                    {stock.ex_dividend_date || '--'}
                 </AppText>
                 <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                    {stock?.pay_date || '--'}
+                    {stock.pay_date || '--'}
                 </AppText>
             </View>
         </Pressable>
