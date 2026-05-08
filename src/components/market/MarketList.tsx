@@ -31,6 +31,7 @@ import {
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
+import SortToggle from '@/components/SortToggle'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -341,27 +342,6 @@ const styles = StyleSheet.create({
     },
 })
 
-function SortArrow({ active, order }: { active: boolean; order: 'asc' | 'desc' | null }) {
-    return (
-        <View style={styles.sortArrowContainer}>
-            <AppText
-                style={styles.sortArrowText}
-                className={active && order === 'desc' ? 'text-white' : 'text-[#555]'}
-                fontFamily="regular"
-            >
-                ▲
-            </AppText>
-            <AppText
-                style={styles.sortArrowText}
-                className={active && order === 'asc' ? 'text-white' : 'text-[#555]'}
-                fontFamily="regular"
-            >
-                ▼
-            </AppText>
-        </View>
-    )
-}
-
 const MarketRow = memo(function MarketRow({
     item,
     index,
@@ -605,6 +585,9 @@ function MarketListHeader({
 }) {
     if (!showHeader) return null
 
+    const priceSortValue = sortState.field === 'lastPrice' ? sortState.order ?? 'none' : 'none'
+    const changeSortValue = sortState.field === 'changePct' ? sortState.order ?? 'none' : 'none'
+
     return (
         <View style={styles.headerContainer}>
             <AppText
@@ -615,39 +598,25 @@ function MarketListHeader({
                 {t('swaptrade_market_item_name')}
             </AppText>
 
-            <Pressable
-                // onPress={onPressSortPrice}
-                style={styles.headerPrice}
-            >
-                <AppText
-                    style={styles.headerText}
-                    className="text-[--color-text-subtle]"
-                    fontFamily="regular"
-                >
-                    {t('stonks_latest_price')}
-                </AppText>
-                {/* <SortArrow
-                    active={sortState.field === 'lastPrice'}
-                    order={sortState.field === 'lastPrice' ? sortState.order : null}
-                /> */}
-            </Pressable>
+            <View style={styles.headerPrice}>
+                <SortToggle
+                    label={t('stonks_latest_price')}
+                    value={priceSortValue}
+                    onChange={() => onPressSortPrice?.()}
+                    textStyle={styles.headerText}
+                    containerStyle={undefined}
+                />
+            </View>
 
-            <Pressable
-                // onPress={onPressSortChange}
-                style={styles.headerChange}
-            >
-                <AppText
-                    style={styles.headerText}
-                    className="text-[--color-text-subtle] text-end"
-                    fontFamily="regular"
-                >
-                    {t('market_today_change')}
-                </AppText>
-                {/* <SortArrow
-                    active={sortState.field === 'changePct'}
-                    order={sortState.field === 'changePct' ? sortState.order : null}
-                /> */}
-            </Pressable>
+            <View style={styles.headerChange}>
+                <SortToggle
+                    label={t('market_today_change')}
+                    value={changeSortValue}
+                    onChange={() => onPressSortChange?.()}
+                    textStyle={styles.headerText}
+                    containerStyle={undefined}
+                />
+            </View>
         </View>
     )
 }

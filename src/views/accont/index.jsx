@@ -16,6 +16,7 @@
  */
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { View, FlatList, Pressable, StyleSheet, Dimensions, ActivityIndicator } from 'react-native'
+import SkeletonLoading from 'expo-skeleton-loading'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import ModalAlert from '@/components/ModalAlert'
@@ -67,6 +68,142 @@ const flatListContentStyle = { paddingBottom: 20, minHeight: SCREEN_HEIGHT }
 
 // 空操作占位 — 供尚未实现的回调使用，避免每次 render 创建内联箭头函数
 const noop = () => {}
+
+const PORTFOLIO_SKELETON_ROWS = 5
+const DIVIDEND_SKELETON_ROWS = 5
+
+/** 与 DividendEventCard 中 `getScaledSize(38)` 一致 */
+const dividendCardIconSize = () => {
+    const w = proportStyles.w1.width
+    return (typeof w === 'number' ? w : 0) * 38
+}
+
+/** 现货 / 合约持仓行骨架（与 RWA 卡片行高大致一致） */
+function HoldingsRowSkeleton() {
+    const theme = useSelector((state) => state.user.theme)
+    const background = theme === 'light' ? '#d9d9d9' : '#555555'
+    const highlight = theme === 'light' ? '#ffffff' : '#666666'
+    return (
+        <SkeletonLoading background={background} highlight={highlight}>
+            <View
+                className="flex-row items-center border-b border-[--color-border-header]"
+                style={[proportStyles.pb16, proportStyles.mb16, proportStyles.gap8]}
+            >
+                <View
+                    className="rounded-full bg-[--color-background-primary100]"
+                    style={{ width: scale(38), height: scale(38) }}
+                />
+                <View className="flex-col flex-1" style={proportStyles.gap8}>
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: verticalScale(14), width: '55%' }}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: verticalScale(12), width: '38%' }}
+                    />
+                </View>
+            </View>
+        </SkeletonLoading>
+    )
+}
+
+/** 分红日历列表项骨架（对齐 DividendEventCard variant=list 的间距与字号行高） */
+function DividendRowSkeleton() {
+    const theme = useSelector((state) => state.user.theme)
+    const background = theme === 'light' ? '#d9d9d9' : '#555555'
+    const highlight = theme === 'light' ? '#ffffff' : '#666666'
+    const iconS = dividendCardIconSize()
+    const bar12 = Math.max(12, Math.round(Number(proportStyles.fs12.fontSize) || 12))
+    const bar14 = Math.max(14, Math.round(Number(proportStyles.fs14.fontSize) || 14))
+    const barRadius = Math.max(4, Math.round(bar12 * 0.25))
+
+    return (
+        <SkeletonLoading background={background} highlight={highlight}>
+            <View
+                className="border-b border-[--color-border-header]"
+                style={[proportStyles.pb16, proportStyles.mb16]}
+            >
+                {/* 首行：图标 + 名称（同 flex-row items-center + gap8） */}
+                <View className="flex-row items-center" style={proportStyles.gap8}>
+                    <View
+                        className="items-center justify-center overflow-hidden bg-[--color-background-primary100]"
+                        style={{
+                            width: iconS,
+                            height: iconS,
+                            borderRadius: iconS / 2,
+                        }}
+                    />
+                    <View
+                        className="flex-1 min-w-0 rounded bg-[--color-background-primary100]"
+                        style={{ height: bar14, width: '62%', borderRadius: barRadius }}
+                    />
+                </View>
+
+                {/* 标签行 fs12 + mt12 */}
+                <View
+                    className="rounded bg-[--color-background-primary100]"
+                    style={[
+                        proportStyles.mt12,
+                        { height: bar12, width: '78%', borderRadius: barRadius },
+                    ]}
+                />
+                {/* 数值行 fs14 + mt4 */}
+                <View
+                    className="rounded bg-[--color-background-primary100]"
+                    style={[
+                        proportStyles.mt4,
+                        { height: bar14, width: '52%', borderRadius: barRadius },
+                    ]}
+                />
+
+                {/* 持仓 / 盈亏 标签 mt16 */}
+                <View className="flex-row items-center justify-between" style={proportStyles.mt16}>
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar12, width: '40%', borderRadius: barRadius }}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar12, width: '36%', borderRadius: barRadius }}
+                    />
+                </View>
+                <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar14, width: '32%', borderRadius: barRadius }}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar14, width: '36%', borderRadius: barRadius }}
+                    />
+                </View>
+
+                {/* 除权日 / 派息日 标签 mt16 */}
+                <View className="flex-row items-center justify-between" style={proportStyles.mt16}>
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar12, width: '38%', borderRadius: barRadius }}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar12, width: '38%', borderRadius: barRadius }}
+                    />
+                </View>
+                <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar14, width: '34%', borderRadius: barRadius }}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: bar14, width: '34%', borderRadius: barRadius }}
+                    />
+                </View>
+            </View>
+        </SkeletonLoading>
+    )
+}
 
 // ─────────────────────────────────────────────────────────────
 // 账户分布卡片（资金账户 + 交易账户余额）
@@ -204,9 +341,13 @@ export default function AccountPage({ route, navigation }) {
 
     // 持仓数据及子 Tab 状态（现货 / 合约），逻辑已抽离至 usePortfolioData
     // 仅在持仓子 Tab（现货/合约）轮询；切到分红子 Tab 自动暂停
-    const { spotPositions, contractPositions, setActiveSubTab } = usePortfolioData(
-        activeTab === 0 && activeInvestTab <= 1,
-    )
+    const {
+        spotPositions,
+        contractPositions,
+        setActiveSubTab,
+        spotHasFetched,
+        contractHasFetched,
+    } = usePortfolioData(activeTab === 0 && activeInvestTab <= 1)
 
     // Tab 标题
     const topTab = useMemo(() => [t('account_investment')], [t])
@@ -347,8 +488,13 @@ export default function AccountPage({ route, navigation }) {
             if (activeInvestTab === 0 || activeInvestTab === 1) {
                 const list = activeInvestTab === 0 ? spotPositions : contractPositions
                 const itemType = activeInvestTab === 0 ? 'spot' : 'contract'
+                const hasFetched = activeInvestTab === 0 ? spotHasFetched : contractHasFetched
 
-                if (list.length === 0) {
+                if (!hasFetched && list.length === 0) {
+                    for (let i = 0; i < PORTFOLIO_SKELETON_ROWS; i += 1) {
+                        items.push({ type: 'skeletonPortfolio', key: `sk-${itemType}-${i}` })
+                    }
+                } else if (list.length === 0) {
                     // ③a 持仓为空时显示空状态
                     items.push({ type: 'empty', key: 'empty' })
                 } else {
@@ -363,7 +509,11 @@ export default function AccountPage({ route, navigation }) {
                     )
                 }
             } else if (activeInvestTab === 2) {
-                if (dividendInited && !dividendLoading && filteredDividendEvents.length === 0) {
+                if (!dividendInited) {
+                    for (let i = 0; i < DIVIDEND_SKELETON_ROWS; i += 1) {
+                        items.push({ type: 'skeletonDividend', key: `sk-div-${i}` })
+                    }
+                } else if (!dividendLoading && filteredDividendEvents.length === 0) {
                     items.push({ type: 'empty', key: 'empty' })
                 } else {
                     filteredDividendEvents.forEach((item, i) =>
@@ -386,6 +536,8 @@ export default function AccountPage({ route, navigation }) {
         activeInvestTab,
         spotPositions,
         contractPositions,
+        spotHasFetched,
+        contractHasFetched,
         filteredDividendEvents,
         dividendLoading,
         dividendInited,
@@ -483,6 +635,12 @@ export default function AccountPage({ route, navigation }) {
                             </View>
                         )
 
+                    case 'skeletonPortfolio':
+                        return <HoldingsRowSkeleton />
+
+                    case 'skeletonDividend':
+                        return <DividendRowSkeleton />
+
                     case 'dividendItem': {
                         const stock = item.data || {}
                         return (
@@ -506,8 +664,6 @@ export default function AccountPage({ route, navigation }) {
         },
         [
             activeTab,
-            setActiveSubTab,
-            handleShare,
             activeInvestTab,
             topTab,
             investTabLabels,
@@ -515,6 +671,7 @@ export default function AccountPage({ route, navigation }) {
             setActiveTab,
             handleInvestmentTabChange,
             handleDividendItemPress,
+            handleShare,
         ],
     )
 
