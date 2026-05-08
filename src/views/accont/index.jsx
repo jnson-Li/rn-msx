@@ -15,7 +15,7 @@
  *  3. minHeight 保证内容不足一屏时依然可以滚动触发吸顶
  */
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { View, FlatList, Pressable, StyleSheet, Dimensions } from 'react-native'
+import { View, FlatList, Pressable, StyleSheet, Dimensions, ActivityIndicator } from 'react-native'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import ModalAlert from '@/components/ModalAlert'
@@ -37,12 +37,14 @@ import { TopTabsBar } from '@/components/Toptabs'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
 import { assetSnapshot } from '@/api/accont'
+import { stockhomeStockEvent } from '@/api/us-trade'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { proportStyles } from '@/styles/proportStyles'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import DividendEventCard from '@/components/DividendEventCard'
 import { usePortfolioData } from './hooks/usePortfolioData'
-import { scale, verticalScale, ps } from '@/utils/size-matters'
+import { scale, verticalScale } from '@/utils/size-matters'
 
 // 屏幕高度：用于 contentContainerStyle minHeight，保证内容不足时可滚动
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
@@ -173,6 +175,7 @@ const MarginBalanceCard = ({}) => {
 // ─────────────────────────────────────────────────────────────
 export default function AccountPage({ route, navigation }) {
     const [activeTab, setActiveTab] = useState(0)
+    const [activeInvestTab, setActiveInvestTab] = useState(0) // 0现货 1合约 2分红日历
     const [visible, setVisible] = useState(false)
     const userInfo = useSelector((state) => state.user.userInfo)
     const showBalance = useSelector((state) => state.user.showBalance)
@@ -188,20 +191,109 @@ export default function AccountPage({ route, navigation }) {
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
+    const [dividendEvents, setDividendEvents] = useState([])
+    const [dividendPageIndex, setDividendPageIndex] = useState(1)
+    const [dividendHasMore, setDividendHasMore] = useState(true)
+    const [dividendLoading, setDividendLoading] = useState(false)
+    const [dividendLoadingMore, setDividendLoadingMore] = useState(false)
+    const [dividendInited, setDividendInited] = useState(false)
+    const DIVIDEND_PAGE_SIZE = 20
 
     const { t } = useTranslation()
     const isFocused = useIsFocused()
 
     // 持仓数据及子 Tab 状态（现货 / 合约），逻辑已抽离至 usePortfolioData
-    // 只有在持仓 Tab（activeTab === 0）时才轮询，切换到其他 Tab 时自动暂停
-    const { spotPositions, contractPositions, activeSubTab, setActiveSubTab } = usePortfolioData(
-        activeTab === 0,
+    // 仅在持仓子 Tab（现货/合约）轮询；切到分红子 Tab 自动暂停
+    const { spotPositions, contractPositions, setActiveSubTab } = usePortfolioData(
+        activeTab === 0 && activeInvestTab <= 1,
     )
 
     // Tab 标题
     const topTab = useMemo(() => [t('account_investment')], [t])
     // 子 Tab 标题：现货 / 合约
-    const subTabLabels = useMemo(() => [t('dela_spot'), t('tab_bar_text_contract')], [t])
+    const investTabLabels = useMemo(
+        () => [t('dela_spot'), t('tab_bar_text_contract'), t('stonks_dividend')],
+        [t],
+    )
+
+    const filteredDividendEvents = useMemo(() => dividendEvents, [dividendEvents])
+
+    const handleInvestmentTabChange = useCallback(
+        (index) => {
+            setActiveInvestTab(index)
+            if (index <= 1) {
+                setActiveSubTab(index)
+            }
+        },
+        [setActiveSubTab],
+    )
+
+    const fetchDividendEvents = useCallback(
+        async ({ pageIndex = 1, append = false } = {}) => {
+            if (append) {
+                setDividendLoadingMore(true)
+            } else {
+                setDividendLoading(true)
+            }
+
+            try {
+                const res = await stockhomeStockEvent({
+                    pageIndex,
+                    pageSize: DIVIDEND_PAGE_SIZE,
+                })
+                console.log('[ fetchDividendEvents ] >', res)
+                const successCode = res?.code ?? res?.extra?.code
+                if (successCode === 0) {
+                    const payload = res?.data || {}
+                    const list = Array.isArray(payload?.list) ? payload.list : []
+                    const total = Number(payload?.count || 0)
+                    setDividendEvents((prev) => (append ? [...prev, ...list] : list))
+                    setDividendPageIndex(pageIndex)
+                    setDividendHasMore(pageIndex * DIVIDEND_PAGE_SIZE < total)
+                    setDividendInited(true)
+                } else if (!append) {
+                    setDividendEvents([])
+                    setDividendHasMore(false)
+                    setDividendInited(true)
+                }
+            } catch (err) {
+                console.log('获取分红日历失败', err)
+                if (!append) {
+                    setDividendInited(true)
+                }
+            } finally {
+                if (append) {
+                    setDividendLoadingMore(false)
+                } else {
+                    setDividendLoading(false)
+                }
+            }
+        },
+        [DIVIDEND_PAGE_SIZE],
+    )
+
+    const handleDividendLoadMore = useCallback(() => {
+        if (activeTab !== 0 || activeInvestTab !== 2) return
+        if (dividendLoading || dividendLoadingMore || !dividendHasMore) return
+        fetchDividendEvents({ pageIndex: dividendPageIndex + 1, append: true })
+    }, [
+        activeTab,
+        activeInvestTab,
+        dividendLoading,
+        dividendLoadingMore,
+        dividendHasMore,
+        dividendPageIndex,
+        fetchDividendEvents,
+    ])
+
+    const handleDividendItemPress = useCallback(
+        (stock) => {
+            navigation.navigate('Stonks100ChartDetailsV2', {
+                symbol: stock?.ticker,
+            })
+        },
+        [navigation],
+    )
 
     // 获取用户来源（老用户 / xcard 用户），用于控制充值入口逻辑
     useEffect(() => {
@@ -218,6 +310,13 @@ export default function AccountPage({ route, navigation }) {
             isUserRechageRef.current = res.data?.hasBindCard
         })
     }, [isFocused, userInfo?.email])
+
+    // 分红日历数据（与行情页复用同一接口）
+    useEffect(() => {
+        if (!isFocused || activeTab !== 0 || activeInvestTab !== 2) return
+        setDividendInited(false)
+        fetchDividendEvents({ pageIndex: 1, append: false })
+    }, [isFocused, activeTab, activeInvestTab, fetchDividendEvents])
 
     // 不y要在这里dispatch  会刷新子组件
     // const handleBalanceTips = useCallback(() => {
@@ -245,22 +344,36 @@ export default function AccountPage({ route, navigation }) {
             // ② 子 Tab 条（现货 / 合约切换）
             items.push({ type: 'subTabs', key: 'subTabs' })
 
-            const list = activeSubTab === 0 ? spotPositions : contractPositions
-            const itemType = activeSubTab === 0 ? 'spot' : 'contract'
+            if (activeInvestTab === 0 || activeInvestTab === 1) {
+                const list = activeInvestTab === 0 ? spotPositions : contractPositions
+                const itemType = activeInvestTab === 0 ? 'spot' : 'contract'
 
-            if (list.length === 0) {
-                // ③a 持仓为空时显示空状态
-                items.push({ type: 'empty', key: 'empty' })
-            } else {
-                // ③b/c 现货或合约持仓卡片（结构相同，type 区分渲染组件）
-                list.forEach((item, i) =>
-                    items.push({
-                        type: itemType,
-                        key: `${itemType}-${item.symbol}-${i}`,
-                        data: item,
-                        isLast: i === list.length - 1,
-                    }),
-                )
+                if (list.length === 0) {
+                    // ③a 持仓为空时显示空状态
+                    items.push({ type: 'empty', key: 'empty' })
+                } else {
+                    // ③b/c 现货或合约持仓卡片（结构相同，type 区分渲染组件）
+                    list.forEach((item, i) =>
+                        items.push({
+                            type: itemType,
+                            key: `${itemType}-${item.symbol}-${i}`,
+                            data: item,
+                            isLast: i === list.length - 1,
+                        }),
+                    )
+                }
+            } else if (activeInvestTab === 2) {
+                if (dividendInited && !dividendLoading && filteredDividendEvents.length === 0) {
+                    items.push({ type: 'empty', key: 'empty' })
+                } else {
+                    filteredDividendEvents.forEach((item, i) =>
+                        items.push({
+                            type: 'dividendItem',
+                            key: `dividend-${item?.ticker || item?.symbol || 'unknown'}-${i}`,
+                            data: item,
+                        }),
+                    )
+                }
             }
         } else if (activeTab === 1) {
             // ② 交易历史（整块组件，单条数据）
@@ -268,7 +381,15 @@ export default function AccountPage({ route, navigation }) {
         }
 
         return items
-    }, [activeTab, activeSubTab, spotPositions, contractPositions])
+    }, [
+        activeTab,
+        activeInvestTab,
+        spotPositions,
+        contractPositions,
+        filteredDividendEvents,
+        dividendLoading,
+        dividendInited,
+    ])
 
     /**
      * 渲染各类型行
@@ -300,13 +421,13 @@ export default function AccountPage({ route, navigation }) {
                                 className="flex-row gap-[10px]"
                                 style={[proportStyles.mt16, proportStyles.mb20]}
                             >
-                                {subTabLabels.map((label, index) => (
+                                {investTabLabels.map((label, index) => (
                                     <Pressable
                                         key={index}
-                                        onPress={() => setActiveSubTab(index)}
+                                        onPress={() => handleInvestmentTabChange(index)}
                                         style={styles.tabChip}
                                         className={`${
-                                            activeSubTab === index
+                                            activeInvestTab === index
                                                 ? 'bg-[--color-background-primary100]'
                                                 : ''
                                         } items-center justify-center`}
@@ -362,6 +483,17 @@ export default function AccountPage({ route, navigation }) {
                             </View>
                         )
 
+                    case 'dividendItem': {
+                        const stock = item.data || {}
+                        return (
+                            <DividendEventCard
+                                item={stock}
+                                variant="list"
+                                onPress={handleDividendItemPress}
+                            />
+                        )
+                    }
+
                     // ── 交易历史（整块独立组件）
                     case 'tradeHistory':
                         return <TradeHistoryScreen />
@@ -374,13 +506,19 @@ export default function AccountPage({ route, navigation }) {
         },
         [
             activeTab,
-            activeSubTab,
             topTab,
             subTabLabels,
             t,
             setActiveTab,
             setActiveSubTab,
             handleShare,
+            activeInvestTab,
+            topTab,
+            investTabLabels,
+            t,
+            setActiveTab,
+            handleInvestmentTabChange,
+            handleDividendItemPress,
         ],
     )
 
@@ -551,6 +689,15 @@ export default function AccountPage({ route, navigation }) {
                 contentContainerStyle={flatListContentStyle}
                 // Android 上关闭裁剪优化，避免干扰 stickyHeaderIndices 渲染
                 removeClippedSubviews={false}
+                onEndReachedThreshold={0.2}
+                onEndReached={handleDividendLoadMore}
+                ListFooterComponent={
+                    activeTab === 0 && activeInvestTab === 2 && dividendLoadingMore ? (
+                        <View style={[proportStyles.pv12]}>
+                            <ActivityIndicator />
+                        </View>
+                    ) : null
+                }
             />
 
             {/* ── 余额说明弹窗 ── */}
