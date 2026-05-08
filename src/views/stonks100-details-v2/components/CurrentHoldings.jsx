@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, FlatList, RefreshControl, StyleSheet, Pressable } from 'react-native'
+import { View, FlatList, RefreshControl, StyleSheet, Pressable, Image } from 'react-native'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigation } from '@react-navigation/native'
 import { HStack, VStack } from '@/components/ui'
@@ -19,6 +19,7 @@ import ShareIcon from '@/assets/icon/trade/ShareIcon'
 import AppText from '@/components/AppText'
 import BigNumber from 'bignumber.js'
 import { canNavigateRwaSpotChart, navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
+import USDTICON from '@/assets/images/chain-logo/USDT.png'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -149,13 +150,21 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                     style={styles.iconWrapper}
                                     className="bg-[--color-background-primary100]"
                                 >
-                                    <Blurred3DBadge
-                                        src={item?.icon}
-                                        symbol={item?.symbol}
-                                        product={item?.product ?? item?.type}
-                                        containerSize={scaleUp(30)}
-                                        size={scaleUp(22)}
-                                    />
+                                    {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
+                                        <Image
+                                            source={USDTICON}
+                                            style={{ width: '100%', height: '100%' }}
+                                            className="rounded-full"
+                                        />
+                                    ) : (
+                                        <Blurred3DBadge
+                                            src={item?.icon}
+                                            symbol={item?.symbol}
+                                            product={item?.product ?? item?.type}
+                                            containerSize={scaleUp(30)}
+                                            size={scaleUp(22)}
+                                        />
+                                    )}
                                 </View>
                                 {canNavigateRwaSpotChart(item?.symbol) ? (
                                     <Pressable

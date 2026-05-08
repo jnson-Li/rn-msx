@@ -346,7 +346,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
 
-            console.log('[ e ] >', e)
+            // console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
                 const hasChanged =
                     prev?.close !== e?.close ||
@@ -386,13 +386,13 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             paddingHorizontal: 8,
                             display: 'flex',
                             flexDirection: 'row',
-                            alignItems: 'center',
+                            alignItems: 'baseline',
                             justifyContent: 'center',
                             gap: 6,
                         }}
                     >
                         <AppText
-                            style={{ fontSize: 13, color: FIXED_DARK_COLORS.downText }}
+                            style={{ fontSize: 12, color: FIXED_DARK_COLORS.downText }}
                             useFontForAllLanguages
                         >
                             {goodsRWA?.ask ?? '--'}
@@ -411,12 +411,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             paddingHorizontal: 8,
                             display: 'flex',
                             flexDirection: 'row',
-                            alignItems: 'center',
+                            alignItems: 'baseline',
                             gap: 6,
                         }}
                     >
                         <AppText
-                            style={{ fontSize: 13, color: FIXED_DARK_COLORS.upText }}
+                            style={{ fontSize: 12, color: FIXED_DARK_COLORS.upText }}
                             useFontForAllLanguages
                         >
                             {goodsRWA?.bid ?? '--'}

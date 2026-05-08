@@ -257,7 +257,7 @@ export default function Transfer({ route, navigation }) {
                             fromAcctType: fromAccount.value,
                             status: 1,
                             toAcctType: toAccount.value,
-                            toAmt: truncateDecimalTrimZero(feeData.actualToAmt, 2),
+                            toAmt: truncateDecimalTrimZero(res.data.toAmt, 2),
                             // transferAmount &&
                             // truncateDecimalTrimZero(
                             //     Number(transferAmount) - calcTransferFree(transferAmount),

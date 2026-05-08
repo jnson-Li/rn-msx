@@ -201,6 +201,7 @@ const TAB_LIST = [
 ]
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
 const normalizePeriod = (value) => (value === 'time' ? '1m' : String(value || ''))
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
 // const isKlineMessageForSymbol = (message, symbol) => {
 //     const targetSymbol = normalizeSymbol(symbol)
 //     const messageSymbol = String(message?.symbol || '')
@@ -224,7 +225,9 @@ const isKlineMessageForSymbol = (message, symbol) => {
     if (normalizeSymbol(messageSymbol) === targetSymbol) return true
 
     // 格式 "kline his_sp:NVDA:15m" — symbol 夹在两个冒号之间
-    return messageSymbol.includes(`:${targetSymbol}:`)
+    return (
+        messageSymbol.includes(`:${targetSymbol}:`) || messageSymbol.includes(`_${targetSymbol}_`)
+    )
 }
 
 const isKlineMessageForSymbolAndPeriod = (message, symbol, period) => {
@@ -309,12 +312,8 @@ const Stonks100ChartDetails = ({ route }) => {
 
     useEffect(() => {
         const onKline = (message) => {
-            // console.log('[ message ] >', message)
-            if (
-                !isFocused ||
-                !message ||
-                !isKlineMessageForSymbolAndPeriod(message, currentUS?.symbol, period)
-            )
+            console.log('[ message ] >', message)
+            if (!isFocused || !message || !isKlineMessageForSymbol(message, currentUS?.symbol))
                 return
 
             const next = { ...tickerRef.current }
@@ -347,18 +346,27 @@ const Stonks100ChartDetails = ({ route }) => {
         }
         emitter.on('kline', onKline)
         return () => emitter.off('kline', onKline)
-    }, [currentUS?.symbol, period, isFocused])
+    }, [currentUS?.symbol, isFocused])
 
     useEffect(() => {
         tickerRef.current = {}
         setTickerData({})
     }, [currentUS?.symbol])
 
-    const displayPrice = tickerData.tickerPrice ?? detailInfo?.price ?? currentUS?.price
-    const displayPriceText =
-        displayPrice !== undefined && displayPrice !== null
-            ? truncateDecimals5(displayPrice, 2)
+    const displayPrice = hasValue(tickerData.tickerPrice)
+        ? tickerData.tickerPrice
+        : hasValue(detailInfo?.price)
+          ? detailInfo.price
+          : currentUS?.price
+    const displayPriceText = hasValue(displayPrice) ? truncateDecimals5(displayPrice, 2) : '--'
+    const displayTurnover = Number(currentUS?.volume) * Number(displayPrice)
+    const displayTurnoverText =
+        Number.isFinite(displayTurnover) && displayTurnover > 0
+            ? formatNumber(displayTurnover)
             : '--'
+    const displayHigh24 = hasValue(currentUS?.high) ? currentUS.high : detailInfo?.high
+    const displayLow24 = hasValue(currentUS?.low) ? currentUS.low : detailInfo?.low
+    const displayVolume24 = hasValue(currentUS?.volume) ? currentUS.volume : detailInfo?.volume
     const displayChangePrec =
         tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
@@ -420,6 +428,7 @@ const Stonks100ChartDetails = ({ route }) => {
                 if (!symbol) return
 
                 const detailRes = await queryUsStocksDetail(symbol, { lang: i18n.language })
+                console.log('[ detailRes?.extra?.code ] >', detailRes?.data)
                 if (!cancelled && detailRes?.extra?.code == 0) {
                     setCurrentUS((prev) => ({
                         ...(prev?.symbol === symbol ? prev : {}),
@@ -547,7 +556,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${tickerData.high24 ?? '--'}
+                                        ${displayHigh24 ?? '--'}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -569,7 +578,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${tickerData.low24 ?? '--'}
+                                        ${displayLow24 ?? '--'}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -592,8 +601,8 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {tickerData.volume24
-                                            ? `$${formatNumber(tickerData.volume24)}`
+                                        {hasValue(displayVolume24)
+                                            ? `${formatNumber(displayVolume24)}`
                                             : '--'}
                                     </AppText>
                                 </HStack>
@@ -616,7 +625,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {tickerData.volume ? formatNumber(tickerData.volume) : '--'}
+                                        {displayTurnoverText}
                                     </AppText>
                                 </HStack>
                             </VStack>

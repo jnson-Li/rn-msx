@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, StyleSheet, Dimensions, Pressable } from 'react-native'
+import { View, StyleSheet, Dimensions, Pressable, Image } from 'react-native'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import Blurred3DBadge from '@/components/Blurred3DImage'
@@ -76,17 +76,11 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
             <View className="flex-col">
                 <View className="flex-row" style={proportStyles.pb12}>
                     <View className="flex-row items-center flex-1" style={proportStyles.gap2}>
-                        <View
-                            className="items-center justify-center bg-[--color-background-primary100]"
-                            style={styles.iconWrapper}
-                        >
-                            <Blurred3DBadge
-                                src={USDTICON}
-                                symbol={item.symbol}
-                                product={item.product}
-                                containerSize={getScaledSize(30)}
-                                size={getScaledSize(22)}
-                                bgRadius={22}
+                        <View className="items-center justify-center" style={styles.iconWrapper}>
+                            <Image
+                                source={USDTICON}
+                                style={{ width: '100%', height: '100%' }}
+                                className="rounded-full"
                             />
                         </View>
                         <AppText
