@@ -40,6 +40,7 @@ function RouteContent({ router, props }) {
 function CustomHeader({ back, navigation, options, themeVars }) {
     const insets = useSafeAreaInsets()
     const title = typeof options.title === 'string' ? options.title : ''
+    const headerTitle = options.headerTitle
     const headerLeft = options.headerLeft
     const headerRight = options.headerRight
     const backgroundColor = options.headerStyle?.backgroundColor ?? themeVars.bgColor
@@ -96,17 +97,19 @@ function CustomHeader({ back, navigation, options, themeVars }) {
                         paddingHorizontal: 12,
                     }}
                 >
-                    <Text
-                        numberOfLines={1}
-                        style={{
-                            color: themeVars.colorText,
-                            fontSize: 20,
-                            fontWeight: '500',
-                            textAlign: 'center',
-                        }}
-                    >
-                        {title}
-                    </Text>
+                    {headerTitle ? headerTitle() : (
+                        <Text
+                            numberOfLines={1}
+                            style={{
+                                color: themeVars.colorText,
+                                fontSize: 20,
+                                fontWeight: '500',
+                                textAlign: 'center',
+                            }}
+                        >
+                            {title}
+                        </Text>
+                    )}
                 </View>
                 <View
                     style={{
