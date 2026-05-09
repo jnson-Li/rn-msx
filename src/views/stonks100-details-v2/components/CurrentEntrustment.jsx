@@ -209,7 +209,7 @@ const CurrentEntrustment = ({
                 style={listStyle}
                 scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
-                    !loading && currentOrderList.length === 0 ? styles.emptyListContent : undefined
+                    currentOrderList.length === 0 ? styles.emptyListContent : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View
