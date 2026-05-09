@@ -402,10 +402,7 @@ const MarketRow = memo(function MarketRow({
                     }
                 }}
             >
-                <View
-                    className="items-center justify-center bg-[--color-background-primary100]"
-                    style={styles.iconWrapper}
-                >
+                <View className="items-center justify-center" style={styles.iconWrapper}>
                     <Blurred3DBadge
                         src={item.icon}
                         symbol={item.symbol}
@@ -587,8 +584,8 @@ function MarketListHeader({
 }) {
     if (!showHeader) return null
 
-    const priceSortValue = sortState.field === 'lastPrice' ? sortState.order ?? 'none' : 'none'
-    const changeSortValue = sortState.field === 'changePct' ? sortState.order ?? 'none' : 'none'
+    const priceSortValue = sortState.field === 'lastPrice' ? (sortState.order ?? 'none') : 'none'
+    const changeSortValue = sortState.field === 'changePct' ? (sortState.order ?? 'none') : 'none'
 
     return (
         <View style={styles.headerContainer}>
