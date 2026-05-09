@@ -67,13 +67,52 @@ const getFavoriteItemId = (item: any) => item?.fav_id
 const getFavoriteItemKey = (item: any) =>
     getFavoriteItemId(item) ?? `${item?.symbol ?? ''}:${item?.product ?? ''}`
 
+const getFavoriteProduct = (item: any) => {
+    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    return Number.isFinite(product) ? product : ''
+}
+
+const getMarketQuoteKey = (item: any) => {
+    const favId = getFavoriteItemId(item)
+    const normalizedFavId = favId === undefined || favId === null || favId === '' ? 'no-fav' : favId
+
+    return `${normalizedFavId}:${item?.symbol ?? ''}:${getFavoriteProduct(item)}`
+}
+
 const getFavoriteOrderKey = (items: any[] = []) =>
     items.map((item) => getFavoriteItemKey(item)).join('|')
 
-const mergeFavoriteItemsByCurrentOrder = (currentItems: any[] = [], latestItems: any[] = []) => {
-    const latestByKey = new Map(latestItems.map((item) => [getFavoriteItemKey(item), item]))
+const getFavoriteFavIdOrderKey = (items: any[] = []) =>
+    items.map((item) => String(getFavoriteItemId(item) ?? '')).join('|')
 
-    return currentItems.map((item) => latestByKey.get(getFavoriteItemKey(item)) ?? item)
+const getQuoteSnapshot = (item: any) => ({
+    price: item?.price,
+    lastPrice: item?.lastPrice,
+    todaysChangePerc: item?.todaysChangePerc,
+    changePct: item?.changePct,
+})
+
+const isSameQuoteSnapshot = (prev: any, next: any) =>
+    prev?.price === next?.price &&
+    prev?.lastPrice === next?.lastPrice &&
+    prev?.todaysChangePerc === next?.todaysChangePerc &&
+    prev?.changePct === next?.changePct
+
+const mergeQuoteMap = (prevMap: Record<string, any>, latestItems: any[] = []) => {
+    let changed = false
+    const nextMap = { ...prevMap }
+
+    latestItems.forEach((item) => {
+        const key = getMarketQuoteKey(item)
+        const nextQuote = getQuoteSnapshot(item)
+
+        if (!isSameQuoteSnapshot(prevMap[key], nextQuote)) {
+            nextMap[key] = nextQuote
+            changed = true
+        }
+    })
+
+    return changed ? nextMap : prevMap
 }
 
 const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
@@ -109,8 +148,9 @@ export default function FavoritesContent({
     const [recommendLoading, setRecommendLoading] = useState(false)
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
     const [orderedList, setOrderedList] = useState(list)
+    const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
     const lastSyncedOrderKeyRef = useRef('')
-    const pendingDragOrderKeyRef = useRef('')
+    const pendingDragFavIdOrderKeyRef = useRef('')
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -134,19 +174,24 @@ export default function FavoritesContent({
         !hasRecommendData
     const canDragSortFavorites =
         isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1 && !loading
-    const displayList = canDragSortFavorites ? orderedList : list
+    const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
 
     useEffect(() => {
+        setQuoteMap((prev) => mergeQuoteMap(prev, list))
+
         const nextOrderKey = getFavoriteOrderKey(list)
-        if (nextOrderKey === lastSyncedOrderKeyRef.current) {
-            setOrderedList((prev) => mergeFavoriteItemsByCurrentOrder(prev, list))
+        const nextFavIdOrderKey = getFavoriteFavIdOrderKey(list)
+        if (pendingDragFavIdOrderKeyRef.current) {
+            if (nextFavIdOrderKey === pendingDragFavIdOrderKeyRef.current) {
+                pendingDragFavIdOrderKeyRef.current = ''
+                lastSyncedOrderKeyRef.current = nextOrderKey
+                return
+            }
+
             return
         }
 
-        if (nextOrderKey === pendingDragOrderKeyRef.current) {
-            pendingDragOrderKeyRef.current = ''
-            lastSyncedOrderKeyRef.current = nextOrderKey
-            setOrderedList((prev) => mergeFavoriteItemsByCurrentOrder(prev, list))
+        if (nextOrderKey === lastSyncedOrderKeyRef.current) {
             return
         }
 
@@ -156,7 +201,7 @@ export default function FavoritesContent({
 
     const handleDragSortEnd = useCallback(
         async (nextList: any[]) => {
-            pendingDragOrderKeyRef.current = getFavoriteOrderKey(nextList)
+            pendingDragFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(nextList)
 
             const ids = nextList
                 .map((item) => getFavoriteItemId(item))
@@ -173,7 +218,7 @@ export default function FavoritesContent({
                 dispatch(bumpFavoriteSilentRefreshVersion())
             } catch (dragSortError) {
                 console.error('Failed to save favorite drag sort:', dragSortError)
-                pendingDragOrderKeyRef.current = ''
+                pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedOrderKeyRef.current = getFavoriteOrderKey(list)
             }
         },
@@ -263,6 +308,7 @@ export default function FavoritesContent({
             <MarketList
                 scrollEnabled={scrollEnabled}
                 items={displayList}
+                quoteMap={quoteMap}
                 loading={loading}
                 error={error}
                 hasRequested={hasRequested}

@@ -67,7 +67,7 @@ service.interceptors.request.use(
                     `url: ${buildFullUrl(config)}`,
                     `params: ${safeStringify(config.params ?? null)}`,
                     `data: ${safeStringify(config.data ?? null)}`,
-                    `headers: ${safeStringify(config.headers ?? null)}`,
+                    // `headers: ${safeStringify(config.headers ?? null)}`,
                 ].join('\n'),
             )
             PendingQueen.addPending(config)

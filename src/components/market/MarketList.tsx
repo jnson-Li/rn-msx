@@ -59,6 +59,7 @@ import { jsTheme } from '@/theme/jstheme'
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
+    quoteMap?: Record<string, Partial<MarketRowItem>>
     loading: boolean
     error: string | null
     hasRequested?: boolean
@@ -160,6 +161,11 @@ const getItemsByPositionMap = (items: MarketRowItem[], positions: PositionMap) =
 
         return leftPosition - rightPosition
     })
+
+const getMarketListVisualOrderKey = (items: MarketRowItem[], positions: PositionMap) =>
+    getItemsByPositionMap(items, positions)
+        .map((item, index) => getMarketListItemKey(item, index))
+        .join('|')
 
 const CHINESE_NAME_MAX_WIDTH = 7
 
@@ -418,6 +424,7 @@ const styles = StyleSheet.create({
 
 const MarketRow = memo(function MarketRow({
     item,
+    quote,
     index,
     activeCategoryKey,
     language,
@@ -429,6 +436,7 @@ const MarketRow = memo(function MarketRow({
     favoriteLongPressDelay = 260,
 }: {
     item: MarketRowItem
+    quote?: Partial<MarketRowItem>
     index: number
     activeCategoryKey?: string
     language: string
@@ -441,8 +449,10 @@ const MarketRow = memo(function MarketRow({
 }) {
     const suppressPressRef = useRef(false)
     const isFavorite = getItemFavoriteValue(item)
-    const price = Number(item.price ?? item.lastPrice ?? 0)
-    const todaysChangePerc = Number(item.todaysChangePerc ?? item.changePct ?? 0)
+    const price = Number(quote?.price ?? quote?.lastPrice ?? item.price ?? item.lastPrice ?? 0)
+    const todaysChangePerc = Number(
+        quote?.todaysChangePerc ?? quote?.changePct ?? item.todaysChangePerc ?? item.changePct ?? 0,
+    )
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
     const hideContractTag =
@@ -664,6 +674,7 @@ const MarketRow = memo(function MarketRow({
 const SortableMarketRow = memo(function SortableMarketRow({
     item,
     itemKey,
+    quote,
     index,
     itemCount,
     activeCategoryKey,
@@ -687,6 +698,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
 }: {
     item: MarketRowItem
     itemKey: string
+    quote?: Partial<MarketRowItem>
     index: number
     itemCount: number
     activeCategoryKey?: string
@@ -902,6 +914,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
             <Animated.View style={[styles.sortableRowShell, animatedStyle]}>
                 <MarketRow
                     item={item}
+                    quote={quote}
                     index={index}
                     activeCategoryKey={activeCategoryKey}
                     language={language}
@@ -969,6 +982,7 @@ function MarketListHeader({
 export default function MarketList({
     scrollEnabled = true,
     items,
+    quoteMap,
     loading,
     error,
     hasRequested = true,
@@ -1115,6 +1129,10 @@ export default function MarketList({
         [getItemKey, hiddenFavoriteKeys, isFavoritesList, items],
     )
     const renderedItems = displayItems
+    const listExtraData = useMemo(
+        () => ({ currentLanguage, dragSortEnabled, quoteMap }),
+        [currentLanguage, dragSortEnabled, quoteMap],
+    )
 
     useEffect(() => {
         console.log(
@@ -1139,6 +1157,23 @@ export default function MarketList({
         if (isDragSorting) return
 
         const renderedOrderKey = getMarketListOrderKey(renderedItems)
+        const visualOrderKey = getMarketListVisualOrderKey(renderedItems, dragPositions.value)
+
+        if (
+            preserveVisualOrderOnDragEnd &&
+            shouldPreserveVisualOrderRef.current &&
+            renderedOrderKey === visualOrderKey
+        ) {
+            shouldPreserveVisualOrderRef.current = false
+            dragStartOrderKeyRef.current = renderedOrderKey
+            activeDragKey.value = ''
+            isDropCommitting.value = false
+            activeDragIndex.value = -1
+            targetDragIndex.value = -1
+            dragTranslateY.value = 0
+            return
+        }
+
         if (
             preserveVisualOrderOnDragEnd &&
             shouldPreserveVisualOrderRef.current &&
@@ -1375,12 +1410,14 @@ export default function MarketList({
     )
     const renderItem: ListRenderItem<MarketRowItem> = ({ item, index }) => {
         const itemKey = getMarketListItemKey(item, index)
+        const quote = quoteMap?.[itemKey]
 
         if (dragSortEnabled) {
             return (
                 <SortableMarketRow
                     item={item}
                     itemKey={itemKey}
+                    quote={quote}
                     index={index}
                     itemCount={renderedItems.length}
                     activeCategoryKey={activeCategoryKey}
@@ -1408,6 +1445,7 @@ export default function MarketList({
         return (
             <MarketRow
                 item={item}
+                quote={quote}
                 index={index}
                 activeCategoryKey={activeCategoryKey}
                 language={currentLanguage}
@@ -1516,7 +1554,7 @@ export default function MarketList({
                         data={renderedItems}
                         keyExtractor={getMarketListItemKey}
                         renderItem={renderItem}
-                        extraData={`${currentLanguage}:${dragSortEnabled}`}
+                        extraData={listExtraData}
                         onScrollBeginDrag={closeFavoritePopover}
                         onScroll={handleListScroll}
                         scrollEnabled={!isDragSorting}
@@ -1543,6 +1581,7 @@ export default function MarketList({
                                 key={getMarketListItemKey(item, index)}
                                 item={item}
                                 itemKey={getMarketListItemKey(item, index)}
+                                quote={quoteMap?.[getMarketListItemKey(item, index)]}
                                 index={index}
                                 itemCount={renderedItems.length}
                                 activeCategoryKey={activeCategoryKey}
@@ -1568,6 +1607,7 @@ export default function MarketList({
                             <MarketRow
                                 key={getMarketListItemKey(item, index)}
                                 item={item}
+                                quote={quoteMap?.[getMarketListItemKey(item, index)]}
                                 index={index}
                                 activeCategoryKey={activeCategoryKey}
                                 language={currentLanguage}
