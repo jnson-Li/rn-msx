@@ -6,9 +6,6 @@ import { useTranslation } from 'react-i18next'
 import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
 import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
-import ContractPortfolioSection from '@/features/trade/contract/components/ContractPortfolioSection'
-import { useContractPortfolioRealtime } from '@/features/trade/contract/hooks/useContractPortfolioRealtime'
-import { useContractPortfolioState } from '@/features/trade/contract/hooks/useContractPortfolioState'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
@@ -33,7 +30,7 @@ const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 function CryptoContractView({ symbol, onSymbolSelect }) {
-    const { market, orderBook, markPricesMap } = useTradeRealtime()
+    const { market, orderBook } = useTradeRealtime()
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
@@ -49,12 +46,6 @@ function CryptoContractView({ symbol, onSymbolSelect }) {
         symbol,
         contractType: 3,
     })
-    const portfolio = useContractPortfolioState()
-    const portfolioRealtime = useContractPortfolioRealtime({
-        positions: accountState.positions,
-        markPricesMap,
-    })
-
     useContractPageBootstrap(symbol)
 
     const displayMarket = {
@@ -79,21 +70,6 @@ function CryptoContractView({ symbol, onSymbolSelect }) {
     const handleSymbolPress = useCallback(() => {
         contractDialogRef.current?.present()
     }, [])
-
-    const portfolioProps = useMemo(
-        () => ({
-            ...portfolio,
-            positions: accountState.positions,
-            displayPositions: portfolioRealtime.displayPositions,
-            onPositionRefresh: accountState.refresh,
-        }),
-        [
-            portfolio,
-            accountState.positions,
-            accountState.refresh,
-            portfolioRealtime.displayPositions,
-        ],
-    )
 
     return (
         <View style={styles.container}>
@@ -143,13 +119,6 @@ function CryptoContractView({ symbol, onSymbolSelect }) {
                 }
                 symbol={symbol}
                 contractType={3}
-            />
-
-            <ContractPortfolioSection
-                portfolio={portfolioProps}
-                quantityUnit={quantityUnit}
-                displaySymbol={symbol}
-                availableBalance={accountState.availableBalance}
             />
 
             <ContractDialog

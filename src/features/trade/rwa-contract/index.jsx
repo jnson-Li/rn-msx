@@ -6,9 +6,6 @@ import { useTranslation } from 'react-i18next'
 import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
 import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
-import ContractPortfolioSection from '@/features/trade/contract/components/ContractPortfolioSection'
-import { useContractPortfolioRealtime } from '@/features/trade/contract/hooks/useContractPortfolioRealtime'
-import { useContractPortfolioState } from '@/features/trade/contract/hooks/useContractPortfolioState'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
@@ -24,7 +21,7 @@ import ContractDialog, {
 } from '@/views/contract/components/ContractDialog'
 
 function RwaContractView({ symbol, onSymbolSelect }) {
-    const { market, orderBook, markPricesMap } = useTradeRealtime()
+    const { market, orderBook } = useTradeRealtime()
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
@@ -41,12 +38,6 @@ function RwaContractView({ symbol, onSymbolSelect }) {
         symbol,
         contractType: 1,
     })
-    const portfolio = useContractPortfolioState()
-    const portfolioRealtime = useContractPortfolioRealtime({
-        positions: accountState.positions,
-        markPricesMap,
-    })
-
     useContractPageBootstrap(symbol)
 
     const displayMarket = {
@@ -71,21 +62,6 @@ function RwaContractView({ symbol, onSymbolSelect }) {
     const handleSymbolPress = useCallback(() => {
         contractDialogRef.current?.present()
     }, [])
-
-    const portfolioProps = useMemo(
-        () => ({
-            ...portfolio,
-            positions: accountState.positions,
-            displayPositions: portfolioRealtime.displayPositions,
-            onPositionRefresh: accountState.refresh,
-        }),
-        [
-            portfolio,
-            accountState.positions,
-            accountState.refresh,
-            portfolioRealtime.displayPositions,
-        ],
-    )
 
     return (
         <View style={styles.container}>
@@ -135,13 +111,6 @@ function RwaContractView({ symbol, onSymbolSelect }) {
                 }
                 symbol={symbol}
                 contractType={1}
-            />
-
-            <ContractPortfolioSection
-                portfolio={portfolioProps}
-                quantityUnit={quantityUnit}
-                displaySymbol={displaySymbol}
-                availableBalance={accountState.availableBalance}
             />
 
             <ContractDialog

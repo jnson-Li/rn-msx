@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -19,14 +19,16 @@ function formatUsdtAmount(value) {
     })
 }
 
+// 拉取合约账户持仓/余额，写入 Redux。仅缺 symbol 或 contractType 时清零；页面失焦不刷空也不立刻重拉，回焦跳过首次请求后继续 4s 轮询。
 export function useContractAccountState({ symbol, contractType }) {
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
     const accountState = useSelector((state) => state.tradeContract.accountState)
     const [loading, setLoading] = useState(false)
+    const prevFocusedRef = useRef(false)
+    const skipImmediateRefreshAfterBlurRef = useRef(false)
 
     const refresh = useCallback(async () => {
-        if (!isFocused) return
         if (!symbol || !contractType) return
 
         setLoading(true)
@@ -52,10 +54,22 @@ export function useContractAccountState({ symbol, contractType }) {
         } finally {
             setLoading(false)
         }
-    }, [contractType, dispatch, isFocused, symbol])
+    }, [contractType, dispatch, symbol])
 
+    // 聚焦时首轮 + 定时轮询；失焦停表，不把 Redux 置空（手动 refresh() 可随时拉取）。
     useEffect(() => {
-        if (!isFocused || !symbol || !contractType) {
+        let timerId = null
+        let cancelled = false
+
+        const cleanup = () => {
+            cancelled = true
+            if (timerId != null) {
+                clearInterval(timerId)
+                timerId = null
+            }
+        }
+
+        if (!symbol || !contractType) {
             dispatch(
                 setTradeContractAccountState({
                     loading: false,
@@ -66,21 +80,38 @@ export function useContractAccountState({ symbol, contractType }) {
                     availableBalanceText: '0.00 USDT',
                 }),
             )
-            return
+            prevFocusedRef.current = false
+            return cleanup
         }
 
-        refresh()
-
-        const timer = setInterval(() => {
-            refresh()
-        }, 4000)
-
-        return () => {
-            clearInterval(timer)
+        if (!isFocused) {
+            if (prevFocusedRef.current) {
+                skipImmediateRefreshAfterBlurRef.current = true
+            }
+            prevFocusedRef.current = false
+            return cleanup
         }
+
+        prevFocusedRef.current = true
+
+        const skipImmediate = skipImmediateRefreshAfterBlurRef.current
+        skipImmediateRefreshAfterBlurRef.current = false
+
+        async function setup() {
+            if (!skipImmediate && !cancelled) {
+                await refresh()
+            }
+            if (cancelled) return
+            timerId = setInterval(() => {
+                void refresh()
+            }, 4000)
+        }
+
+        void setup()
+
+        return cleanup
     }, [contractType, dispatch, isFocused, refresh, symbol])
 
-    // console.log('[ useContractAccountState ] >', accountState)
     return {
         loading,
         balance: accountState.balance,

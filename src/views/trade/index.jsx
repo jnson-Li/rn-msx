@@ -8,6 +8,7 @@ import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSy
 import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
 import navigation from '@/navigation/navigation'
 
+import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
@@ -64,11 +65,17 @@ export default function TradePage({ route }) {
         )
     }, [activeMode, handleContractSymbolSelect, symbol])
 
+    const contractBottom =
+        activeMode === 'rwaContract' || activeMode === 'cryptoContract' ? (
+            <SharedContractPortfolioBottom mode={activeMode} symbol={symbol} />
+        ) : null
+
     return (
         <TradeRealtimeProvider mode={activeMode} symbol={symbol} marklist={marklist}>
             <TradePageShell
                 modeTabs={<TradeModeTabs activeMode={activeMode} onChange={setActiveMode} />}
                 content={content}
+                bottomArea={contractBottom}
             />
         </TradeRealtimeProvider>
     )
