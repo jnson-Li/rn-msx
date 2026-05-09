@@ -30,6 +30,7 @@ interface Props {
     contentContainerStyle?: any
     onPressMore?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
+    onDragSortingChange?: (sorting: boolean) => void
     showCategoryTabs?: boolean
     shouldDisableItemPress?: () => boolean
 }
@@ -98,6 +99,7 @@ export default function FavoritesContent({
     contentContainerStyle,
     onPressMore,
     onCategoryTabsInteractionChange,
+    onDragSortingChange,
     showCategoryTabs = true,
     shouldDisableItemPress,
 }: Props) {
@@ -277,6 +279,7 @@ export default function FavoritesContent({
                 isFavoritesList
                 dragSortEnabled={canDragSortFavorites}
                 preserveVisualOrderOnDragEnd
+                onDragSortingChange={onDragSortingChange}
                 onDragSortEnd={handleDragSortEnd}
             />
         </View>

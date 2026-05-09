@@ -172,6 +172,7 @@ export default function MarketScreen({ route }: Props) {
     const hasConsumedInitialTabRef = useRef(false)
     const isInteractingWithCategoryTabsRef = useRef(false)
     const isPagerSwipingRef = useRef(false)
+    const resumeFavoritePollingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const {
         activeTab,
         activeCategory,
@@ -189,6 +190,7 @@ export default function MarketScreen({ route }: Props) {
         (state: any) => state.favorite.favoriteSilentRefreshVersion ?? 0,
     )
     const [searchVisible, setSearchVisible] = useState(false)
+    const [favoriteDragPollingPaused, setFavoriteDragPollingPaused] = useState(false)
     const [hintText, setHintText] = useState('')
     const [thirdLevelTagsByCategory, setThirdLevelTagsByCategory] = useState<
         Record<string, string>
@@ -341,13 +343,40 @@ export default function MarketScreen({ route }: Props) {
         !activeTabState.cache.error &&
         activeTabState.cache.list.length === 0
 
+    const handleFavoriteDragSortingChange = useCallback((sorting: boolean) => {
+        if (resumeFavoritePollingTimerRef.current) {
+            clearTimeout(resumeFavoritePollingTimerRef.current)
+            resumeFavoritePollingTimerRef.current = null
+        }
+
+        if (sorting) {
+            setFavoriteDragPollingPaused(true)
+            return
+        }
+
+        resumeFavoritePollingTimerRef.current = setTimeout(() => {
+            setFavoriteDragPollingPaused(false)
+            resumeFavoritePollingTimerRef.current = null
+        }, 5000)
+    }, [])
+
+    useEffect(
+        () => () => {
+            if (resumeFavoritePollingTimerRef.current) {
+                clearTimeout(resumeFavoritePollingTimerRef.current)
+                resumeFavoritePollingTimerRef.current = null
+            }
+        },
+        [],
+    )
+
     useMarketPolling({
         scene: 'market',
         tab: activeTab,
         category: activeCategory,
         tags: activeTags,
         sort: activeSort,
-        enabled: isFocused && !shouldPausePollingForRecommendGrid,
+        enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
         silentRefreshKey: activeTab !== 'favorites' ? favoriteSilentRefreshVersion : undefined,
@@ -399,6 +428,7 @@ export default function MarketScreen({ route }: Props) {
                     contentContainerStyle={styles.favoritesContentContainer}
                     onPressMore={() => setSearchVisible(true)}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
+                    onDragSortingChange={handleFavoriteDragSortingChange}
                     shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             )

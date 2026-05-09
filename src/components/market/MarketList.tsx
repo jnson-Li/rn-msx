@@ -76,6 +76,7 @@ interface Props {
     isFavoritesList?: boolean
     dragSortEnabled?: boolean
     preserveVisualOrderOnDragEnd?: boolean
+    onDragSortingChange?: (sorting: boolean) => void
     onDragSortEnd?: (items: MarketRowItem[]) => void | Promise<void>
 }
 
@@ -985,6 +986,7 @@ export default function MarketList({
     isFavoritesList = false,
     dragSortEnabled = false,
     preserveVisualOrderOnDragEnd = false,
+    onDragSortingChange,
     onDragSortEnd,
 }: Props) {
     const { i18n } = useTranslation()
@@ -1094,11 +1096,17 @@ export default function MarketList({
             clearFavoriteLongPressTimer()
             suppressNextPressRef.current = true
             setIsDragSorting(false)
+            onDragSortingChange?.(false)
 
             if (shouldDisableItemPress?.()) return
             openFavoritePopoverAtItem(item, getItemFavoriteValue(item), index)
         },
-        [clearFavoriteLongPressTimer, openFavoritePopoverAtItem, shouldDisableItemPress],
+        [
+            clearFavoriteLongPressTimer,
+            onDragSortingChange,
+            openFavoritePopoverAtItem,
+            shouldDisableItemPress,
+        ],
     )
 
     const displayItems = useMemo(
@@ -1167,6 +1175,7 @@ export default function MarketList({
             dragStartOrderKeyRef.current = getMarketListOrderKey(renderedItems)
             shouldPreserveVisualOrderRef.current = false
             setIsDragSorting(true)
+            onDragSortingChange?.(true)
 
             favoriteLongPressTimerRef.current = setTimeout(() => {
                 openFavoritePopoverFromDragIdle(item, index)
@@ -1175,6 +1184,7 @@ export default function MarketList({
         [
             clearFavoriteLongPressTimer,
             closeFavoritePopover,
+            onDragSortingChange,
             openFavoritePopoverFromDragIdle,
             renderedItems,
         ],
@@ -1187,6 +1197,7 @@ export default function MarketList({
     const handleDragSortCancel = useCallback(() => {
         clearFavoriteLongPressTimer()
         setIsDragSorting(false)
+        onDragSortingChange?.(false)
         shouldPreserveVisualOrderRef.current = false
         dragPositions.value = getMarketListPositions(renderedItems)
         activeDragKey.value = ''
@@ -1201,6 +1212,7 @@ export default function MarketList({
         dragPositions,
         dragTranslateY,
         isDropCommitting,
+        onDragSortingChange,
         renderedItems,
         targetDragIndex,
     ])
@@ -1226,6 +1238,7 @@ export default function MarketList({
                 targetDragIndex.value = -1
                 dragTranslateY.value = 0
                 setIsDragSorting(false)
+                onDragSortingChange?.(false)
             })
         },
         [
@@ -1236,6 +1249,7 @@ export default function MarketList({
             dragTranslateY,
             handleDragSortCancel,
             isDropCommitting,
+            onDragSortingChange,
             onDragSortEnd,
             preserveVisualOrderOnDragEnd,
             renderedItems,
