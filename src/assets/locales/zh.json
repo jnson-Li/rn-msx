@@ -534,7 +534,7 @@
     "account_asset_network_selection_note": "当您充币时，请选择与发送资产平台一致的网络。例如，如果您通过 SOL 网络发送和接收资产，充币时请选择 SOL 网络。否则，您将可能面临资产损失",
     "account_asset_small_test_tip": "不确定充币网络?小额转账测试一下吧。转账成功后，再继续充币，这样操作更安全",
     "account_asset_address": "地址",
-    "account_asset_estimated_arrival_time": "预估到账时间",
+    "account_asset_estimated_arrival_time": "到账时间",
     "account_asset_arrival_duration": "约 2～5 分钟",
     "account_asset_minimum_deposit": "最小充值额",
     "account_asset_minimum_deposit_note": "若您的充币数量小于最小充值额，该笔充币将无法到账或退回",

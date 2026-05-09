@@ -511,7 +511,7 @@
     "account_asset_network_selection_note": "입금 시 자산을 전송하는 플랫폼과 일치하는 네트워크를 선택하세요. 예를 들어, SOL 네트워크를 통해 자산을 전송하고 수신하는 경우 입금 시 SOL 네트워크를 선택하세요. 그렇지 않으면 자산 손실이 발생할 수 있습니다",
     "account_asset_small_test_tip": "입금 네트워크가 확실하지 않으신가요? 소액 전송 테스트를 해보세요. 전송이 성공하면 입금을 계속하세요. 이렇게 하면 더 안전합니다",
     "account_asset_address": "주소",
-    "account_asset_estimated_arrival_time": "예상 입금 시간",
+    "account_asset_estimated_arrival_time": "입금 시간",
     "account_asset_arrival_duration": "약 2~5 분",
     "account_asset_minimum_deposit": "최소 입금액",
     "account_asset_minimum_deposit_note": "입금 금액이 최소 입금액보다 적으면 해당 입금이 도착하지 않거나 반환될 수 있습니다",
