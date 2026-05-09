@@ -1,4 +1,4 @@
-import { View, StyleSheet, ScrollView, ActivityIndicator } from 'react-native'
+import { View, StyleSheet, ScrollView } from 'react-native'
 import { useState, useEffect, useRef, useCallback, memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
@@ -16,6 +16,13 @@ const scaleUpVertical = (n) => proportionalVerticalScale(n)
 const scaleUpFont = (n) => proportionalFontScale(n)
 
 const MAX_TRADES = 100
+const PLACEHOLDER_ROW_COUNT = 20
+const PLACEHOLDER_ROWS = Array.from({ length: PLACEHOLDER_ROW_COUNT }, (_, i) => ({
+    time: '--',
+    price: '--',
+    volume: '--',
+    ts: `__ph__${i}`,
+}))
 
 const formatTime = (ts) => {
     if (!ts) return '--'
@@ -67,12 +74,10 @@ const RecentTrades = memo(({ symbol, height }) => {
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const [trades, setTrades] = useState([])
-    const [loading, setLoading] = useState(true)
     const tradesRef = useRef([])
 
     const fetchLatest = useCallback(async () => {
         if (!symbol) return
-        setLoading(true)
         try {
             const res = await stockhomeTradesLatest(symbol)
             console.log('res trades latest', res)
@@ -102,8 +107,6 @@ const RecentTrades = memo(({ symbol, height }) => {
             }
         } catch (e) {
             console.error('fetchLatestTrades error:', e)
-        } finally {
-            setLoading(false)
         }
     }, [symbol])
 
@@ -139,7 +142,6 @@ const RecentTrades = memo(({ symbol, height }) => {
             const next = [entry, ...tradesRef.current].slice(0, MAX_TRADES)
             tradesRef.current = next
             setTrades(next)
-            setLoading(false)
         }
 
         emitter.on('kline', handler)
@@ -147,6 +149,8 @@ const RecentTrades = memo(({ symbol, height }) => {
     }, [symbol, isFocused])
 
     const hasLargeTradePrice = trades.some((item) => Math.abs(Number(item.price) || 0) >= 1000)
+
+    const rowsToRender = trades.length > 0 ? trades : PLACEHOLDER_ROWS
 
     return (
         <View style={[styles.container, height > 0 && { height }]}>
@@ -166,27 +170,21 @@ const RecentTrades = memo(({ symbol, height }) => {
                     {t('rwa_price_label')}/{t('rwa_currency_unit_qty')}
                 </AppText>
             </View>
-            {loading ? (
-                <View style={styles.loadingWrap}>
-                    <ActivityIndicator size="small" />
-                </View>
-            ) : (
-                <ScrollView
-                    style={styles.scrollView}
-                    showsVerticalScrollIndicator={false}
-                    nestedScrollEnabled
-                >
-                    {trades.map((item, idx) => (
-                        <TradeRow
-                            key={`${idx}-${item.time}-${item.price}`}
-                            time={item.time}
-                            price={item.price.toFixed(2)}
-                            volume={item.volume}
-                            hasLargePrice={hasLargeTradePrice}
-                        />
-                    ))}
-                </ScrollView>
-            )}
+            <ScrollView
+                style={styles.scrollView}
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+            >
+                {rowsToRender.map((item, idx) => (
+                    <TradeRow
+                        key={`${idx}-${item.ts}-${item.price}`}
+                        time={item.time}
+                        price={typeof item.price === 'number' ? item.price.toFixed(2) : item.price}
+                        volume={item.volume}
+                        hasLargePrice={hasLargeTradePrice}
+                    />
+                ))}
+            </ScrollView>
         </View>
     )
 })
@@ -210,11 +208,6 @@ const styles = StyleSheet.create({
     },
     headerRight: {
         textAlign: 'right',
-    },
-    loadingWrap: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     scrollView: {
         flex: 1,
