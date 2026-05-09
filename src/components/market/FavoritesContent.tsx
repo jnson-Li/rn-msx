@@ -188,8 +188,7 @@ export default function FavoritesContent({
         hasResolvedFavoritesRequest &&
         !hasFavoritesData &&
         !hasRecommendData
-    const canDragSortFavorites =
-        isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1 && !loading
+    const canDragSortFavorites = isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
     const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
 
     useEffect(() => {

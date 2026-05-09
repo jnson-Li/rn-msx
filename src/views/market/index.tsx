@@ -191,6 +191,7 @@ export default function MarketScreen({ route }: Props) {
     )
     const [searchVisible, setSearchVisible] = useState(false)
     const [favoriteDragPollingPaused, setFavoriteDragPollingPaused] = useState(false)
+    const [favoritePollingResumeVersion, setFavoritePollingResumeVersion] = useState(0)
     const [hintText, setHintText] = useState('')
     const [thirdLevelTagsByCategory, setThirdLevelTagsByCategory] = useState<
         Record<string, string>
@@ -355,6 +356,7 @@ export default function MarketScreen({ route }: Props) {
         }
 
         resumeFavoritePollingTimerRef.current = setTimeout(() => {
+            setFavoritePollingResumeVersion((prev) => prev + 1)
             setFavoriteDragPollingPaused(false)
             resumeFavoritePollingTimerRef.current = null
         }, 5000)
@@ -381,9 +383,10 @@ export default function MarketScreen({ route }: Props) {
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
         silentRefreshKey: activeTab !== 'favorites' ? favoriteSilentRefreshVersion : undefined,
         initialFetchSilent:
-            activeTab !== 'favorites' &&
-            favoriteSilentRefreshVersion > 0 &&
-            activeTabState.hasRequested,
+            (activeTab === 'favorites' && favoritePollingResumeVersion > 0) ||
+            (activeTab !== 'favorites' &&
+                favoriteSilentRefreshVersion > 0 &&
+                activeTabState.hasRequested),
     })
 
     const handleCategoryTabsInteractionChange = (interacting: boolean) => {

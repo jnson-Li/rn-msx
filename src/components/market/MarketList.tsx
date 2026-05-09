@@ -149,6 +149,12 @@ const getMarketListPositions = (items: MarketRowItem[]) =>
 const getMarketListOrderKey = (items: MarketRowItem[]) =>
     items.map((item, index) => getMarketListItemKey(item, index)).join('|')
 
+const getMarketListMembershipKey = (items: MarketRowItem[]) =>
+    items
+        .map((item, index) => getMarketListItemKey(item, index))
+        .sort()
+        .join('|')
+
 const clamp = (value: number, min: number, max: number) => {
     'worklet'
     return Math.min(Math.max(value, min), max)
@@ -1015,6 +1021,9 @@ export default function MarketList({
     const scrollYRef = useRef(0)
     const headerHeightRef = useRef(0)
     const dragStartOrderKeyRef = useRef('')
+    const visualOrderLockedRef = useRef(false)
+    const lastMembershipKeyRef = useRef('')
+    const lastCategoryKeyRef = useRef<string | undefined>(activeCategoryKey)
     const shouldPreserveVisualOrderRef = useRef(false)
     const suppressNextPressRef = useRef(false)
     const favoriteLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1156,7 +1165,24 @@ export default function MarketList({
         if (isDragSorting) return
 
         const renderedOrderKey = getMarketListOrderKey(renderedItems)
+        const membershipKey = getMarketListMembershipKey(renderedItems)
         const visualOrderKey = getMarketListVisualOrderKey(renderedItems, dragPositions.value)
+        const categoryChanged = lastCategoryKeyRef.current !== activeCategoryKey
+        const membershipChanged = lastMembershipKeyRef.current !== membershipKey
+
+        if (categoryChanged || membershipChanged) {
+            visualOrderLockedRef.current = false
+            shouldPreserveVisualOrderRef.current = false
+            lastCategoryKeyRef.current = activeCategoryKey
+            lastMembershipKeyRef.current = membershipKey
+        } else if (preserveVisualOrderOnDragEnd && visualOrderLockedRef.current) {
+            activeDragKey.value = ''
+            isDropCommitting.value = false
+            activeDragIndex.value = -1
+            targetDragIndex.value = -1
+            dragTranslateY.value = 0
+            return
+        }
 
         if (
             preserveVisualOrderOnDragEnd &&
@@ -1164,6 +1190,7 @@ export default function MarketList({
             renderedOrderKey === visualOrderKey
         ) {
             shouldPreserveVisualOrderRef.current = false
+            visualOrderLockedRef.current = true
             dragStartOrderKeyRef.current = renderedOrderKey
             activeDragKey.value = ''
             isDropCommitting.value = false
@@ -1178,11 +1205,15 @@ export default function MarketList({
             shouldPreserveVisualOrderRef.current &&
             renderedOrderKey === dragStartOrderKeyRef.current
         ) {
+            visualOrderLockedRef.current = true
             return
         }
 
+        visualOrderLockedRef.current = false
         shouldPreserveVisualOrderRef.current = false
         dragStartOrderKeyRef.current = renderedOrderKey
+        lastMembershipKeyRef.current = membershipKey
+        lastCategoryKeyRef.current = activeCategoryKey
         dragPositions.value = getMarketListPositions(renderedItems)
         activeDragKey.value = ''
         isDropCommitting.value = false
@@ -1196,6 +1227,7 @@ export default function MarketList({
         dragTranslateY,
         isDropCommitting,
         isDragSorting,
+        activeCategoryKey,
         preserveVisualOrderOnDragEnd,
         renderedItems,
         targetDragIndex,
@@ -1233,7 +1265,10 @@ export default function MarketList({
         setIsDragSorting(false)
         onDragSortingChange?.(false)
         shouldPreserveVisualOrderRef.current = false
-        dragPositions.value = getMarketListPositions(renderedItems)
+        if (!(preserveVisualOrderOnDragEnd && visualOrderLockedRef.current)) {
+            visualOrderLockedRef.current = false
+            dragPositions.value = getMarketListPositions(renderedItems)
+        }
         activeDragKey.value = ''
         isDropCommitting.value = false
         activeDragIndex.value = -1
@@ -1247,6 +1282,7 @@ export default function MarketList({
         dragTranslateY,
         isDropCommitting,
         onDragSortingChange,
+        preserveVisualOrderOnDragEnd,
         renderedItems,
         targetDragIndex,
     ])
@@ -1262,10 +1298,13 @@ export default function MarketList({
 
             const nextItems = getItemsByPositionMap(renderedItems, dragPositions.value)
             shouldPreserveVisualOrderRef.current = preserveVisualOrderOnDragEnd
+            visualOrderLockedRef.current = preserveVisualOrderOnDragEnd
             onDragSortEnd?.(nextItems)
 
             requestAnimationFrame(() => {
                 dragPositions.value = getMarketListPositions(nextItems)
+                lastMembershipKeyRef.current = getMarketListMembershipKey(renderedItems)
+                lastCategoryKeyRef.current = activeCategoryKey
                 activeDragKey.value = ''
                 isDropCommitting.value = false
                 activeDragIndex.value = -1
@@ -1286,6 +1325,7 @@ export default function MarketList({
             onDragSortingChange,
             onDragSortEnd,
             preserveVisualOrderOnDragEnd,
+            activeCategoryKey,
             renderedItems,
             targetDragIndex,
         ],

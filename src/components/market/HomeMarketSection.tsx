@@ -53,6 +53,7 @@ export default function HomeMarketSection({
     const isPagerSwipingRef = useRef(false)
     const resumeFavoritePollingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const [favoriteDragPollingPaused, setFavoriteDragPollingPaused] = useState(false)
+    const [favoritePollingResumeVersion, setFavoritePollingResumeVersion] = useState(0)
     const {
         activeTab,
         activeCategory,
@@ -120,6 +121,7 @@ export default function HomeMarketSection({
         }
 
         resumeFavoritePollingTimerRef.current = setTimeout(() => {
+            setFavoritePollingResumeVersion((prev) => prev + 1)
             setFavoriteDragPollingPaused(false)
             resumeFavoritePollingTimerRef.current = null
         }, 5000)
@@ -143,6 +145,7 @@ export default function HomeMarketSection({
         enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
+        initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 
     // useEffect(() => {
