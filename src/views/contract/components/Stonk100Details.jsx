@@ -22,7 +22,11 @@ const getMessageSymbol = (data) => {
     return normalizeSymbol(messageSymbol)
 }
 
-export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
+export default function Stonk100Details({
+    onChangeTradePress,
+    contractInfo,
+    hideTradeButton = false,
+}) {
     const { t } = useTranslation()
     const currentContract = contractInfo
     const insets = useSafeAreaInsets()
@@ -61,17 +65,19 @@ export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
                 <View style={{ flex: 1 }} />
             )}
 
-            <AppButton
-                style={styles.authButton}
-                textStyle={styles.authButtonText}
-                textClassName=""
-                onPress={() => {
-                    onChangeTradePress()
-                }}
-                type="darkdeal"
-            >
-                {t('commonall_modal_btn_trade')}
-            </AppButton>
+            {!hideTradeButton ? (
+                <AppButton
+                    style={styles.authButton}
+                    textStyle={styles.authButtonText}
+                    textClassName=""
+                    onPress={() => {
+                        onChangeTradePress()
+                    }}
+                    type="darkdeal"
+                >
+                    {t('commonall_modal_btn_trade')}
+                </AppButton>
+            ) : null}
         </View>
     )
 }
