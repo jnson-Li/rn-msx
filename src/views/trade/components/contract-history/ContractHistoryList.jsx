@@ -14,6 +14,9 @@ const ContractHistoryList = ({
     renderItem,
     emptyText,
     keyExtractor,
+    listHeaderComponent,
+    contentContainerStyle: contentContainerStyleProp,
+    ItemSeparatorComponent: ItemSeparatorComponentProp,
 }) => {
     const listData = Array.isArray(data) ? data : []
 
@@ -22,10 +25,11 @@ const ContractHistoryList = ({
             data={listData}
             keyExtractor={keyExtractor}
             renderItem={renderItem}
-            ItemSeparatorComponent={ItemSeparator}
+            ItemSeparatorComponent={ItemSeparatorComponentProp !== undefined ? ItemSeparatorComponentProp : ItemSeparator}
             contentContainerStyle={
-                listData.length === 0 ? styles.emptyContent : styles.contentContainer
+                contentContainerStyleProp ?? (listData.length === 0 ? styles.emptyContent : styles.contentContainer)
             }
+            ListHeaderComponent={listHeaderComponent}
             showsVerticalScrollIndicator={false}
             refreshControl={
                 <RefreshControl tintColor="#d9d9d9" refreshing={loading} onRefresh={onRefresh} />

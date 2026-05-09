@@ -33,9 +33,12 @@ import ContractHistoryOrdersTab from '@/views/trade/components/contract-history/
 import ContractPositionHistoryTab from '@/views/trade/components/contract-history/ContractPositionHistoryTab'
 import ContractTradeHistoryTab from '@/views/trade/components/contract-history/ContractTradeHistoryTab'
 import ContractFundingRateTab from '@/views/trade/components/contract-history/ContractFundingRateTab'
+import AssetBillDepositTab from '@/views/trade/components/asset-bill/AssetBillDepositTab'
+import AssetBillWithdrawTab from '@/views/trade/components/asset-bill/AssetBillWithdrawTab'
+import AssetBillTransferTab from '@/views/trade/components/asset-bill/AssetBillTransferTab'
 
 const scaleUp = (size) => proportionalScale(size)
-const MARKET_TYPE = { SPOT: 'spot', CONTRACT: 'contract' }
+const MARKET_TYPE = { SPOT: 'spot', CONTRACT: 'contract', ASSET_BILL: 'asset_bill' }
 
 const SPOT_TABS = {
     CURRENT: 'current',
@@ -49,6 +52,18 @@ const CONTRACT_TABS = {
     HISTORY_POSITIONS: 'history_positions',
     TRADE_HISTORY: 'trade_history',
     FUNDING_RATE: 'funding_rate',
+}
+
+const ASSET_BILL_TABS = {
+    DEPOSIT: 'deposit',
+    WITHDRAW: 'withdraw',
+    TRANSFER: 'transfer',
+}
+
+const ASSET_BILL_TAB_MAP = {
+    [ASSET_BILL_TABS.DEPOSIT]: <AssetBillDepositTab />,
+    [ASSET_BILL_TABS.WITHDRAW]: <AssetBillWithdrawTab />,
+    [ASSET_BILL_TABS.TRANSFER]: <AssetBillTransferTab />,
 }
 
 const SPOT_TAB_MAP = {
@@ -65,11 +80,11 @@ export default function TradeOrdersPage() {
     const route = useRoute()
     const initialMarketType = route.params?.marketType ?? MARKET_TYPE.SPOT
     const [marketType, setMarketType] = useState(initialMarketType)
-    const [activeTab, setActiveTab] = useState(
-        initialMarketType === MARKET_TYPE.CONTRACT
-            ? CONTRACT_TABS.CURRENT_ORDERS
-            : SPOT_TABS.CURRENT,
-    )
+    const [activeTab, setActiveTab] = useState(() => {
+        if (initialMarketType === MARKET_TYPE.CONTRACT) return CONTRACT_TABS.CURRENT_ORDERS
+        if (initialMarketType === MARKET_TYPE.ASSET_BILL) return ASSET_BILL_TABS.DEPOSIT
+        return SPOT_TABS.CURRENT
+    })
     const [orderCount, setOrderCount] = useState(0)
     const [contractOrderCount, setContractOrderCount] = useState(0)
     const { i18n, t } = useTranslation()
@@ -87,9 +102,13 @@ export default function TradeOrdersPage() {
 
     const handleSelectMarketType = useCallback((type) => {
         setMarketType(type)
-        setActiveTab(
-            type === MARKET_TYPE.CONTRACT ? CONTRACT_TABS.CURRENT_ORDERS : SPOT_TABS.CURRENT,
-        )
+        if (type === MARKET_TYPE.CONTRACT) {
+            setActiveTab(CONTRACT_TABS.CURRENT_ORDERS)
+        } else if (type === MARKET_TYPE.ASSET_BILL) {
+            setActiveTab(ASSET_BILL_TABS.DEPOSIT)
+        } else {
+            setActiveTab(SPOT_TABS.CURRENT)
+        }
         setShowMarketTypeSheet(false)
     }, [])
 
@@ -129,13 +148,17 @@ export default function TradeOrdersPage() {
     )
 
     const isSpot = marketType === MARKET_TYPE.SPOT
+    const isContract = marketType === MARKET_TYPE.CONTRACT
+    const isAssetBill = marketType === MARKET_TYPE.ASSET_BILL
     const activeLang = isSpot ? downloadLang : contractDownloadLang
     const setActiveLang = isSpot ? setDownloadLang : setContractDownloadLang
     const isDownloading = isSpot ? downloading : contractDownloading
     const onDownload = isSpot ? handleDownload : handleContractDownload
     const titleLabel = isSpot
-        ? `${t('commonall_enterfield_btn_trade')}(${t('dela_spot')})`
-        : `${t('commonall_enterfield_btn_trade')}(${t('tab_bar_text_contract')})`
+        ? `${t('dela_spot')}${t('account_asset_records')}`
+        : isContract
+          ? `${t('tab_bar_text_contract')}${t('account_asset_records')}`
+          : t('account_asset_bill')
 
     const tabs = isSpot
         ? [
@@ -146,20 +169,26 @@ export default function TradeOrdersPage() {
               { key: SPOT_TABS.HISTORY_ORDER, label: t('stonks_new_trade_history_orders') },
               { key: SPOT_TABS.TRADE_HISTORY, label: t('stonks_new_trade_history') },
           ]
-        : [
-              {
-                  key: CONTRACT_TABS.CURRENT_ORDERS,
-                  label: `${t('ok_component_okline_trade_settings_show_order_line')} (${contractOrderCount})`,
-              },
-              { key: CONTRACT_TABS.HISTORY_ORDERS, label: t('stonks_new_trade_history_orders') },
-              { key: CONTRACT_TABS.HISTORY_POSITIONS, label: t('stonks_position_history') },
-              { key: CONTRACT_TABS.TRADE_HISTORY, label: t('stonks_trade_history') },
-              { key: CONTRACT_TABS.FUNDING_RATE, label: t('stonks_funding_rate') },
-          ]
+        : isContract
+          ? [
+                {
+                    key: CONTRACT_TABS.CURRENT_ORDERS,
+                    label: `${t('ok_component_okline_trade_settings_show_order_line')} (${contractOrderCount})`,
+                },
+                { key: CONTRACT_TABS.HISTORY_ORDERS, label: t('stonks_new_trade_history_orders') },
+                { key: CONTRACT_TABS.HISTORY_POSITIONS, label: t('stonks_position_history') },
+                { key: CONTRACT_TABS.TRADE_HISTORY, label: t('stonks_trade_history') },
+                { key: CONTRACT_TABS.FUNDING_RATE, label: t('stonks_funding_rate') },
+            ]
+          : [
+                { key: ASSET_BILL_TABS.DEPOSIT, label: t('ipo_subscribe_deposit') },
+                { key: ASSET_BILL_TABS.WITHDRAW, label: t('account_asset_withdraw') },
+                { key: ASSET_BILL_TABS.TRANSFER, label: t('account_asset_transfer') },
+            ]
 
     const showDownloadBtn =
         (isSpot && activeTab === SPOT_TABS.TRADE_HISTORY) ||
-        (!isSpot && activeTab === CONTRACT_TABS.TRADE_HISTORY)
+        (isContract && activeTab === CONTRACT_TABS.TRADE_HISTORY)
 
     return (
         <SafeAreaView
@@ -224,7 +253,11 @@ export default function TradeOrdersPage() {
             </ScrollView>
 
             <View style={styles.listContainer}>
-                {isSpot ? SPOT_TAB_MAP[activeTab] : contractTabMap[activeTab]}
+                {isSpot
+                    ? SPOT_TAB_MAP[activeTab]
+                    : isAssetBill
+                      ? ASSET_BILL_TAB_MAP[activeTab]
+                      : contractTabMap[activeTab]}
             </View>
 
             {/* 市场类型切换 */}
@@ -260,7 +293,7 @@ export default function TradeOrdersPage() {
                             style={styles.sheetOptionText}
                             fontFamily="medium"
                         >
-                            {`${t('commonall_enterfield_btn_trade')}(${t('dela_spot')})`}
+                            {`${t('dela_spot')}${t('account_asset_records')}`}
                         </AppText>
                         {marketType === MARKET_TYPE.SPOT && (
                             <ChooseIcon size={proportionalScale(16)} />
@@ -275,9 +308,24 @@ export default function TradeOrdersPage() {
                             style={styles.sheetOptionText}
                             fontFamily="medium"
                         >
-                            {`${t('commonall_enterfield_btn_trade')}(${t('tab_bar_text_contract')})`}
+                            {`${t('tab_bar_text_contract')}${t('account_asset_records')}`}
                         </AppText>
                         {marketType === MARKET_TYPE.CONTRACT && (
+                            <ChooseIcon size={proportionalScale(16)} />
+                        )}
+                    </Pressable>
+                    <Pressable
+                        style={[styles.sheetOptionRow, { borderBottomColor: 'transparent' }]}
+                        onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
+                    >
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.sheetOptionText}
+                            fontFamily="medium"
+                        >
+                            {t('account_asset_bill')}
+                        </AppText>
+                        {marketType === MARKET_TYPE.ASSET_BILL && (
                             <ChooseIcon size={proportionalScale(16)} />
                         )}
                     </Pressable>
