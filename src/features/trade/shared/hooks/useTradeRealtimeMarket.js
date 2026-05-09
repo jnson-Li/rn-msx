@@ -95,6 +95,22 @@ function normalizeQuoteData(data, subscription, mode) {
     }
 }
 
+function normalizeSymbol(value) {
+    return String(value || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+}
+
+function createSymbolMatcher(symbols = []) {
+    const normalized = (symbols || []).map((item) => normalizeSymbol(item)).filter(Boolean)
+
+    return (target) => {
+        const key = normalizeSymbol(target)
+        if (!key) return false
+        return normalized.some((item) => key === item || key.includes(item) || item.includes(key))
+    }
+}
+
 export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     // 当前订单簿 step 过滤值，由外部调用 setOrderBookStepFilter 设置
     const orderBookStepFilterRef = useRef(null)
@@ -119,6 +135,16 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     )
     const depthStream = useMemo(() => resolveDepthStream(mode, symbol), [mode, symbol])
 
+    // 只追踪当前交易对与持仓相关 symbol，限制 mark price 状态规模。
+    const activeSymbols = useMemo(() => {
+        const next = new Set()
+        if (symbol) next.add(symbol)
+        ;(marklist || []).forEach((item) => {
+            if (item) next.add(item)
+        })
+        return Array.from(next)
+    }, [marklist, symbol])
+
     useEffect(() => {
         orderBookRef.current = orderBook
     }, [orderBook])
@@ -141,21 +167,34 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             const nextMarket = normalizeQuoteData(data, quoteSubscription, mode)
             setMarket(nextMarket)
             if (data?.mark_prices && typeof data.mark_prices === 'object') {
-                setMarkPricesMap((prev) => ({
-                    ...prev,
-                    ...data.mark_prices,
-                }))
+                const isActiveSymbol = createSymbolMatcher(activeSymbols)
+                setMarkPricesMap((prev) => {
+                    const next = { ...prev }
+                    let changed = false
+
+                    Object.keys(data.mark_prices).forEach((key) => {
+                        if (!isActiveSymbol(key)) return
+                        const value = data.mark_prices[key]
+                        if (next[key] !== value) {
+                            next[key] = value
+                            changed = true
+                        }
+                    })
+
+                    return changed ? next : prev
+                })
             }
             // 供弹窗实时价格使用
             markPriceStore.setPrices(data.mark_prices)
-            emitter.emit('kline', data)
-            if (mode === 'spot') {
-                pubSub.publish('RwaRealTime', data)
-            } else {
-                pubSub.publish('RealTimeData', data)
-            }
+
+            // emitter.emit('kline', data)
+            // if (mode === 'spot') {
+            //     pubSub.publish('RwaRealTime', data)
+            // } else {
+            //     pubSub.publish('RealTimeData', data)
+            // }
         },
-        [mode, quoteSubscription],
+        [activeSymbols, mode, quoteSubscription],
     )
 
     const flushPendingOrderBook = useCallback(() => {
@@ -201,7 +240,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                 symbol: data.s ?? previous?.symbol,
                 lastUpdateIdStart: data.U ?? previous?.lastUpdateIdStart,
                 lastUpdateIdEnd: data.u ?? previous?.lastUpdateIdEnd,
-                raw: data,
+                // raw: data,
             }
 
             pendingOrderBookRef.current = nextOrderBook
@@ -234,9 +273,19 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     const prevQuoteSubscriptionRef = useRef(null)
 
     useEffect(() => {
+        if (!isFocused) {
+            markPriceStore.reset()
+            return
+        }
+
+        markPriceStore.setAllowedSymbols(activeSymbols)
+    }, [activeSymbols, isFocused])
+
+    useEffect(() => {
         if (!isFocused || !quoteSubscription) {
             setMarket(null)
             setMarkPricesMap({})
+            markPriceStore.reset()
             prevQuoteSubscriptionRef.current = null
             return
         }
