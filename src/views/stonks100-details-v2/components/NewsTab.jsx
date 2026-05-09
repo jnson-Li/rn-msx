@@ -7,6 +7,7 @@ import {
     Modal,
     StatusBar,
     InteractionManager,
+    Platform,
 } from 'react-native'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -197,12 +198,15 @@ const NewsTab = memo(({ currentUS }) => {
         navigation.navigate('Stonks100DetailsV2', currentUS)
     }, [navigation, currentUS])
 
-    // 详情 Modal 内的"交易"：先关掉 Modal，再跳转，避免新页面被 Modal 遮挡
+    // 详情 Modal 内「交易」：先关 Modal 再跳转。Android 上与 Modal 收起叠帧仍可能闪一下，短延迟再 navigate。
     const handleTradeFromDetail = useCallback(() => {
         closeDetail()
-        InteractionManager.runAfterInteractions(() => {
-            goTrade()
-        })
+        const runNav = () => goTrade()
+        if (Platform.OS === 'android') {
+            setTimeout(runNav, 280)
+            return
+        }
+        InteractionManager.runAfterInteractions(runNav)
     }, [closeDetail, goTrade])
 
     const renderListSkeletonItem = (key) => (
@@ -281,20 +285,25 @@ const NewsTab = memo(({ currentUS }) => {
     const renderListBody = () => {
         if (loading && list.length === 0) {
             return (
-                <View style={styles.skeletonWrap}>
+                <View style={[styles.skeletonWrap, styles.listFlex]}>
                     {[0, 1, 2, 3].map((i) => renderListSkeletonItem(i))}
                 </View>
             )
         }
         return (
             <FlatList
+                style={styles.listFlex}
                 data={list}
                 keyExtractor={(item) => String(item.item_id)}
                 renderItem={renderListItem}
                 ItemSeparatorComponent={renderItemSeparator}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.4}
-                contentContainerStyle={[styles.listContent, list.length === 0 && styles.listEmpty]}
+                contentContainerStyle={[
+                    styles.listContent,
+                    styles.listContentGrow,
+                    list.length === 0 && styles.listEmpty,
+                ]}
                 ListEmptyComponent={listEmptyState}
                 ListFooterComponent={
                     loadingMore ? (
@@ -313,9 +322,10 @@ const NewsTab = memo(({ currentUS }) => {
         const time = detail?.timestamp ? formatNewsTimestamp(detail.timestamp, i18n.language) : ''
         const title = detail?.title || ''
         const body = cleanBodyText(detail?.body)
-        const headerTitle = `${ symbol || ''}${
-            isZhLang(i18n.language) ? ' - 新闻' : ' - News'
-        }`.trim()
+        const namePrefix = isZhLang(i18n.language)
+            ? String(detail?.name || symbol || '').trim()
+            : String(symbol || '').trim()
+        const headerSuffix = isZhLang(i18n.language) ? ' - 新闻' : ' - News'
 
         return (
             <Modal
@@ -330,6 +340,7 @@ const NewsTab = memo(({ currentUS }) => {
                     <View style={styles.detailRoot}>
                         <StatusBar barStyle="light-content" />
                         <SafeAreaView edges={['top', 'bottom']} style={styles.detailSafeArea}>
+                            <View style={styles.detailColumn}>
                             <HStack style={styles.detailHeader}>
                                 <Pressable
                                     onPress={closeDetail}
@@ -343,21 +354,54 @@ const NewsTab = memo(({ currentUS }) => {
                                     />
                                 </Pressable>
                                 <View style={styles.detailHeaderTitleWrap}>
-                                    <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.detailHeaderTitle}
-                                        fontFamily="medium"
-                                        useFontForAllLanguages
-                                        numberOfLines={1}
-                                    >
-                                        {headerTitle}
-                                    </AppText>
+                                    <View style={styles.detailHeaderTitleOuter}>
+                                        {detailLoading ? (
+                                            <View style={styles.detailHeaderTitleRow}>
+                                                <View
+                                                    style={{
+                                                        flex: 1,
+                                                        minWidth: 0,
+                                                        marginRight: ps(6),
+                                                    }}
+                                                >
+                                                    <SkBlock width="100%" height={pv(20)} />
+                                                </View>
+                                                <SkBlock
+                                                    width={isZhLang(i18n.language) ? ps(52) : ps(56)}
+                                                    height={pv(20)}
+                                                />
+                                            </View>
+                                        ) : (
+                                            <View style={styles.detailHeaderTitleRow}>
+                                                <AppText
+                                                    className="text-[--color-text]"
+                                                    style={[styles.detailHeaderTitle, styles.detailHeaderTitleName]}
+                                                    fontFamily="medium"
+                                                    useFontForAllLanguages
+                                                    numberOfLines={1}
+                                                    ellipsizeMode="tail"
+                                                >
+                                                    {namePrefix}
+                                                </AppText>
+                                                <AppText
+                                                    className="text-[--color-text]"
+                                                    style={[styles.detailHeaderTitle, styles.detailHeaderTitleSuffix]}
+                                                    fontFamily="medium"
+                                                    useFontForAllLanguages
+                                                    numberOfLines={1}
+                                                >
+                                                    {headerSuffix}
+                                                </AppText>
+                                            </View>
+                                        )}
+                                    </View>
                                 </View>
                                 <View style={styles.detailHeaderIcon} />
                             </HStack>
 
+                            <View style={styles.detailScrollSlot}>
                             {detailLoading || !detail ? (
-                                <VStack style={styles.detailSkeleton}>
+                                <VStack style={[styles.detailSkeleton, styles.detailScrollFill]}>
                                     <SkBlock width="80%" height={pv(28)} />
                                     <View style={{ height: pv(16) }} />
                                     <SkBlock width={ps(120)} height={pv(16)} />
@@ -366,10 +410,38 @@ const NewsTab = memo(({ currentUS }) => {
                                     <View style={{ height: pv(8) }} />
                                     <SkBlock width="100%" height={pv(16)} />
                                     <View style={{ height: pv(8) }} />
-                                    <SkBlock width="80%" height={pv(16)} />
+                                    <SkBlock width="88%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="72%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="94%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="86%" height={pv(16)} />
+                                    <View style={{ height: pv(12) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="68%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="90%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="100%" height={pv(16)} />
+                                    <View style={{ height: pv(8) }} />
+                                    <SkBlock width="82%" height={pv(16)} />
+                                   
                                 </VStack>
                             ) : (
                                 <FlatList
+                                    style={styles.detailScrollFill}
                                     data={[0]}
                                     keyExtractor={() => 'detail'}
                                     renderItem={() => (
@@ -409,6 +481,7 @@ const NewsTab = memo(({ currentUS }) => {
                                     showsVerticalScrollIndicator={false}
                                 />
                             )}
+                            </View>
 
                             <AppButton
                                 style={styles.tradeButton}
@@ -419,6 +492,7 @@ const NewsTab = memo(({ currentUS }) => {
                             >
                                 {t('commonall_enterfield_btn_trade')}
                             </AppButton>
+                            </View>
                         </SafeAreaView>
                     </View>
                 </SafeAreaProvider>
@@ -428,7 +502,7 @@ const NewsTab = memo(({ currentUS }) => {
 
     return (
         <View style={styles.wrapper}>
-            {renderListBody()}
+            <View style={styles.listOuterFlex}>{renderListBody()}</View>
 
             <AppButton
                 style={styles.tradeButton}
@@ -449,9 +523,20 @@ const styles = StyleSheet.create({
     wrapper: {
         flex: 1,
     },
+    /** 列表/骨架占满标题与底部「交易」之间的空间，避免条数少时按钮随内容高度上下跳 */
+    listOuterFlex: {
+        flex: 1,
+        minHeight: 0,
+    },
+    listFlex: {
+        flex: 1,
+    },
     listContent: {
         paddingHorizontal: ps(16),
         paddingBottom: pv(16),
+    },
+    listContentGrow: {
+        flexGrow: 1,
     },
     listEmpty: {
         flexGrow: 1,
@@ -520,6 +605,17 @@ const styles = StyleSheet.create({
     detailSafeArea: {
         flex: 1,
     },
+    detailColumn: {
+        flex: 1,
+    },
+    /** 详情正文/骨架区域：撑满头部与底部按钮之间，骨架→正文切换时按钮位置不变 */
+    detailScrollSlot: {
+        flex: 1,
+        minHeight: 0,
+    },
+    detailScrollFill: {
+        flex: 1,
+    },
     detailHeader: {
         height: pv(48),
         paddingHorizontal: ps(12),
@@ -534,11 +630,32 @@ const styles = StyleSheet.create({
     },
     detailHeaderTitleWrap: {
         flex: 1,
+        minWidth: 0,
         alignItems: 'center',
+        justifyContent: 'center',
+    },
+    detailHeaderTitleOuter: {
+        maxWidth: '100%',
+        minWidth: 0,
+        alignSelf: 'center',
+    },
+    /** 短标题整体居中；过长时仅省略 namePrefix，后缀始终完整 */
+    detailHeaderTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        maxWidth: '100%',
+        minWidth: 0,
     },
     detailHeaderTitle: {
         fontSize: pf(16),
         lineHeight: pf(22),
+    },
+    detailHeaderTitleName: {
+        flexShrink: 1,
+        minWidth: 0,
+    },
+    detailHeaderTitleSuffix: {
+        flexShrink: 0,
     },
     detailContent: {
         paddingHorizontal: ps(16),
@@ -563,6 +680,20 @@ const styles = StyleSheet.create({
     detailSkeleton: {
         paddingHorizontal: ps(16),
         paddingTop: pv(16),
+    },
+    /** 骨架底部：占满中间剩余高度，大块 shimmer 铺满正文区 */
+    detailSkeletonTail: {
+        flex: 1,
+        minHeight: 0,
+        width: '100%',
+        marginTop: pv(10),
+    },
+    detailSkeletonBulk: {
+        flex: 1,
+        width: '100%',
+        marginTop: pv(10),
+        borderRadius: pv(8),
+        minHeight: pv(140),
     },
 })
 

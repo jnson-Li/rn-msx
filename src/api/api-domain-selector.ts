@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import axios from 'axios'
 
 const API_ENV_FLAG_URL = process.env.EXPO_PUBLIC_VITE_API_PATH || ''
+const WEBVIEW_ENV_FLAG_URL = process.env.EXPO_PUBLIC_XCARD_API || ''
 const PROD_API_URL = 'https://x.msx.com/'
 const INSPECT_PATH = '/api/v1/base/inspect'
 const CACHE_KEY = 'api_domain_selector_cache'
@@ -154,7 +155,7 @@ export const getWebViewBaseURLForApiBaseURL = (baseURL: string) => {
 
 export const getActiveWebViewBaseURL = async () => {
     if (!isProductionApi()) {
-        return ''
+        return normalizeBaseURL(WEBVIEW_ENV_FLAG_URL || API_ENV_FLAG_URL)
     }
 
     const activeApiBaseURL = await getActiveApiBaseURL()

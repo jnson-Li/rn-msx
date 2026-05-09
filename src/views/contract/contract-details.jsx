@@ -42,6 +42,7 @@ export default function ContractDetails({ route }) {
     const fetchSeqRef = useRef(0)
     const routeContractInfo = route.params?.contractInfo
     const detailSymbol = route.params?.symbol
+    const marketCategoryKey = route.params?.marketCategoryKey
     const [detailContract, setDetailContract] = useState(
         routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(detailSymbol)
             ? routeContractInfo
@@ -81,14 +82,14 @@ export default function ContractDetails({ route }) {
         })
     }, [detailSymbol])
 
-    // const handleBackPress = useCallback(() => {
-    //     if (navigationRef.isReady() && navigationRef.canGoBack()) {
-    //         navigation.goBack()
-    //         return
-    //     }
-
-    //     handleTradePress()
-    // }, [handleTradePress])
+    /** 现货数字货币详情：返回上一页；其它入口仍回合约 Tab */
+    const handleBackPress = useCallback(() => {
+        if (marketCategoryKey === 'crypto') {
+            navigation.goBack()
+            return
+        }
+        handleTradePress()
+    }, [marketCategoryKey, handleTradePress])
 
     useEffect(() => {
         if (!detailSymbol) return
@@ -128,7 +129,12 @@ export default function ContractDetails({ route }) {
         }
     }, [dispatch, detailSymbol, routeContractInfo])
 
-    console.log('headerContract.coType', headerContract)
+    /** 仅行情「现货数字货币」进详情：无下拉、无底部交易；合约 Tab 进详情保持原样 */
+    const isSpotCryptoDetailLayout = useMemo(
+        () => marketCategoryKey === 'crypto',
+        [marketCategoryKey],
+    )
+
     return (
         <View style={[FIXED_DARK_COLORS, { flex: 1, backgroundColor: FIXED_DARK_BACKGROUND }]}>
             <StatusBar style="light" translucent={true} backgroundColor={FIXED_DARK_BACKGROUND} />
@@ -137,17 +143,22 @@ export default function ContractDetails({ route }) {
                     className="items-center w-full gap-1 px-4"
                     style={{ paddingTop: insets.top }}
                 >
-                    <Pressable className="font-bold" onPress={handleTradePress}>
+                    <Pressable className="font-bold" onPress={handleBackPress}>
                         <BackIcon fill={FIXED_DARK_TEXT} />
                     </Pressable>
                     <View style={{ flex: 1 }}>
                         <ContractHeader
                             contractInfo={headerContract}
+                            spotCryptoDetailLayout={isSpotCryptoDetailLayout}
                             onFavoriteChange={setIsFavorite}
                             forceFavoriteDark
-                            onPressOpen={() => {
+                            onPressOpen={
+                                isSpotCryptoDetailLayout
+                                    ? undefined
+                                    : () => {
                                 bottomCardRef.current?.present()
-                            }}
+                                      }
+                            }
                             previewContractAssetsRef={bottomCardRef}
                             isFocused={isFocused}
                             isShow={false}
@@ -175,9 +186,11 @@ export default function ContractDetails({ route }) {
                     <Stonk100Details
                         contractInfo={detailContract}
                         onChangeTradePress={handleTradePress}
+                        hideTradeButton={isSpotCryptoDetailLayout}
                     />
                 </View>
             </ScrollView>
+            {!isSpotCryptoDetailLayout ? (
             <ContractDialog
                 ref={bottomCardRef}
                 forceDark
@@ -190,6 +203,7 @@ export default function ContractDetails({ route }) {
                     navigation.navigate('ContractDetails', { symbol })
                 }}
             />
+            ) : null}
         </View>
     )
 }

@@ -71,7 +71,8 @@ const styles = StyleSheet.create({
         // backgroundColor: '#F5F5F5',
     },
     balanceValue: {
-        fontSize: proportionalFontScale(30),
+        fontSize: proportionalFontScale(28),
+        letterSpacing: 0.5,
         // lineHeight: proportionalFontScale(36),
     },
     balanceValue2: {

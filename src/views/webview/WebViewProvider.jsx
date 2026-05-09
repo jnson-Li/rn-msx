@@ -47,6 +47,10 @@ export default function WebViewProvider({ children }) {
 
     const shouldLoadWebView = Boolean(token && webApi)
 
+    const logWebViewState = useCallback((label, extra = {}) => {
+        console.log(`[WebViewProvider] ${label}`, extra)
+    }, [])
+
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
             getInjectScript({
@@ -63,6 +67,7 @@ export default function WebViewProvider({ children }) {
 
         getActiveWebViewBaseURL()
             .then((baseURL) => {
+                logWebViewState('resolved baseURL', { baseURL })
                 if (!cancelled && baseURL) {
                     setWebApi(baseURL)
                 }
@@ -74,7 +79,7 @@ export default function WebViewProvider({ children }) {
         return () => {
             cancelled = true
         }
-    }, [])
+    }, [logWebViewState])
 
     useEffect(() => {
         const syncTokenFromStorage = async () => {
@@ -95,42 +100,6 @@ export default function WebViewProvider({ children }) {
         if (token) setWebLoading(true)
     }, [token, webApi])
 
-    const handleWebViewError = useCallback(() => {
-        setLoadError(true)
-        setRetrying(false)
-        setWebLoading(false)
-    }, [])
-
-    const handleHttpError = useCallback((event) => {
-        const code = event?.nativeEvent?.statusCode
-        if (code != null && code >= 400) {
-            setLoadError(true)
-            setRetrying(false)
-            setWebLoading(false)
-        }
-    }, [])
-
-    const handleLoadStart = useCallback(() => {
-        setWebLoading(true)
-    }, [])
-
-    const handleLoadEnd = useCallback(() => {
-        setRetrying(false)
-        setWebLoading(false)
-    }, [])
-
-    const handleLoad = useCallback(() => {
-        setLoadError(false)
-        setRetrying(false)
-        setWebLoading(false)
-    }, [])
-
-    const handleRetry = useCallback(() => {
-        setLoadError(false)
-        setRetrying(true)
-        ref.current?.reload?.()
-    }, [])
-
     const webSources = useMemo(() => {
         const normalizedWebApi = webApi ? `${webApi.replace(/\/+$/, '')}/` : ''
 
@@ -141,6 +110,90 @@ export default function WebViewProvider({ children }) {
     }, [webApi])
     const webSource = webSources[webKey] ?? webSources.xcard
 
+    const handleWebViewError = useCallback(
+        (event) => {
+            const nativeEvent = event?.nativeEvent ?? {}
+            logWebViewState('onError', {
+                uri: nativeEvent.url ?? webSource?.uri,
+                code: nativeEvent.code,
+                description: nativeEvent.description,
+                domain: nativeEvent.domain,
+            })
+            setLoadError(true)
+            setRetrying(false)
+            setWebLoading(false)
+        },
+        [logWebViewState, webSource?.uri],
+    )
+
+    const handleHttpError = useCallback(
+        (event) => {
+            const nativeEvent = event?.nativeEvent ?? {}
+            const code = nativeEvent.statusCode
+            logWebViewState('onHttpError', {
+                uri: nativeEvent.url ?? webSource?.uri,
+                statusCode: code,
+                description: nativeEvent.description,
+            })
+            if (code != null && code >= 400) {
+                setLoadError(true)
+                setRetrying(false)
+                setWebLoading(false)
+            }
+        },
+        [logWebViewState, webSource?.uri],
+    )
+
+    const handleLoadStart = useCallback(
+        (event) => {
+            logWebViewState('onLoadStart', {
+                uri: event?.nativeEvent?.url ?? webSource?.uri,
+            })
+            setWebLoading(true)
+        },
+        [logWebViewState, webSource?.uri],
+    )
+
+    const handleLoadEnd = useCallback(
+        (event) => {
+            logWebViewState('onLoadEnd', {
+                uri: event?.nativeEvent?.url ?? webSource?.uri,
+            })
+            setRetrying(false)
+            setWebLoading(false)
+        },
+        [logWebViewState, webSource?.uri],
+    )
+
+    const handleLoad = useCallback(
+        (event) => {
+            logWebViewState('onLoad', {
+                uri: event?.nativeEvent?.url ?? webSource?.uri,
+            })
+            setLoadError(false)
+            setRetrying(false)
+            setWebLoading(false)
+        },
+        [logWebViewState, webSource?.uri],
+    )
+
+    const handleRetry = useCallback(() => {
+        logWebViewState('retry', { uri: webSource?.uri })
+        setLoadError(false)
+        setRetrying(true)
+        ref.current?.reload?.()
+    }, [logWebViewState, webSource?.uri])
+
+    useEffect(() => {
+        logWebViewState('source changed', {
+            webKey,
+            webApi,
+            uri: webSource?.uri,
+            hasToken: Boolean(token),
+            shouldLoadWebView,
+        })
+    }, [logWebViewState, shouldLoadWebView, token, webApi, webKey, webSource?.uri])
+
     useEffect(() => {
         if (ref.current) {
             WebViewManager.setRef(ref.current)
@@ -149,12 +202,14 @@ export default function WebViewProvider({ children }) {
         webviewControl.show = () => setVisible(true)
         webviewControl.hide = () => setVisible(false)
         webviewControl.reload = () => {
+            logWebViewState('control.reload', { uri: webSource?.uri })
             setLoadError(false)
             setRetrying(false)
             setWebLoading(true)
             ref.current?.reload?.()
         }
         webviewControl.setWebPath = (key) => {
+            logWebViewState('control.setWebPath', { key })
             setLoadError(false)
             setRetrying(false)
             // setWebLoading(true)
@@ -163,7 +218,7 @@ export default function WebViewProvider({ children }) {
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
-    }, [])
+    }, [logWebViewState, webSource?.uri])
 
     const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
     /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
@@ -181,6 +236,27 @@ export default function WebViewProvider({ children }) {
     }, [insetsTop, insetsBottom, webviewLayoutBottom])
 
     const obscuringWebView = loadError || retrying || webLoading
+
+    useEffect(() => {
+        logWebViewState('visibility/loading state', {
+            visible,
+            webKey,
+            uri: webSource?.uri,
+            shouldLoadWebView,
+            loadError,
+            retrying,
+            webLoading,
+        })
+    }, [
+        loadError,
+        logWebViewState,
+        retrying,
+        shouldLoadWebView,
+        visible,
+        webKey,
+        webLoading,
+        webSource?.uri,
+    ])
 
     return (
         <View style={{ flex: 1 }}>
@@ -227,11 +303,23 @@ export default function WebViewProvider({ children }) {
                             onLoadStart={handleLoadStart}
                             onLoad={handleLoad}
                             onLoadEnd={handleLoadEnd}
+                            onNavigationStateChange={(navState) => {
+                                logWebViewState('onNavigationStateChange', {
+                                    url: navState?.url,
+                                    title: navState?.title,
+                                    loading: navState?.loading,
+                                    canGoBack: navState?.canGoBack,
+                                })
+                            }}
                             onRenderProcessGone={
                                 Platform.OS === 'android'
                                     ? (e) => {
+                                          logWebViewState('onRenderProcessGone', {
+                                              uri: webSource?.uri,
+                                              didCrash: e.nativeEvent?.didCrash,
+                                          })
                                           if (e.nativeEvent?.didCrash) {
-                                              handleWebViewError()
+                                              handleWebViewError(e)
                                           }
                                           return true
                                       }
