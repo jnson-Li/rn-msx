@@ -44,7 +44,7 @@ import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import {
     addFavoriteSymbols,
@@ -54,6 +54,8 @@ import {
 } from '@/store/slices/favorite-slice'
 import { updateMarketFavoriteStatus } from '@/store/slices/market-data-slice'
 import * as Haptics from 'expo-haptics'
+import { jsTheme } from '@/theme/jstheme'
+
 interface Props {
     scrollEnabled?: boolean
     items: MarketRowItem[]
@@ -100,7 +102,6 @@ const MARKET_ROW_HEIGHT = scaleUpVertical(56)
 const DRAG_SORT_LONG_PRESS_DELAY_MS = 1000
 const FAVORITE_LONG_PRESS_DELAY_MS = 2000
 const DRAG_MOVE_THRESHOLD = 4
-const DRAG_ACTIVE_BACKGROUND = '#FFFFFF'
 const DRAG_ACTIVE_BORDER_COLOR = 'rgba(188, 255, 47, 0.72)'
 const DRAG_ACTIVE_SHADOW_OFFSET_Y = scaleUpVertical(6)
 const DRAG_ACTIVE_SHADOW_RADIUS = scaleUp(10)
@@ -125,6 +126,14 @@ const getFavoriteProduct = (item: MarketRowItem) => {
 }
 
 const getFavoriteType = (item: MarketRowItem) => getFavoriteProduct(item) ?? 1
+
+const getMarketListItemKey = (item: MarketRowItem, index: number) => {
+    const product = getFavoriteProduct(item) ?? ''
+    const favId = item.fav_id
+    const normalizedFavId = favId === undefined || favId === null || favId === '' ? 'no-fav' : favId
+
+    return `${normalizedFavId}:${item.symbol}:${product}:${index}`
+}
 
 const clamp = (value: number, min: number, max: number) => {
     'worklet'
@@ -381,10 +390,10 @@ const styles = StyleSheet.create({
     activeDragRow: {
         opacity: 1,
         elevation: 8,
-        shadowColor: '#000000',
+        shadowColor: '#F8F8F8',
         shadowOffset: { width: 0, height: scaleUpVertical(4) },
         shadowOpacity: 0.16,
-        shadowRadius: scaleUp(8),
+        // shadowRadius: scaleUp(8),
     },
     sortableRowShell: {
         borderRadius: scaleUp(8),
@@ -652,6 +661,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
     activeIndex,
     targetIndex,
     dragTranslateY,
+    activeBackgroundColor,
 }: {
     item: MarketRowItem
     index: number
@@ -668,10 +678,10 @@ const SortableMarketRow = memo(function SortableMarketRow({
     activeIndex: SharedValue<number>
     targetIndex: SharedValue<number>
     dragTranslateY: SharedValue<number>
+    activeBackgroundColor: string
 }) {
     const hasMoved = useSharedValue(false)
     const lastHapticTargetIndex = useSharedValue(-1)
-
     const panGesture = useMemo(
         () =>
             Gesture.Pan()
@@ -770,10 +780,10 @@ const SortableMarketRow = memo(function SortableMarketRow({
             return {
                 zIndex: 20,
                 elevation: 10,
-                backgroundColor: DRAG_ACTIVE_BACKGROUND,
-                borderWidth: 1,
-                borderColor: DRAG_ACTIVE_BORDER_COLOR,
-                shadowColor: '#000000',
+                backgroundColor: activeBackgroundColor,
+                // borderWidth: 1,
+                // borderColor: 'rgba(255, 255, 255, 0.08)',
+                shadowColor: 'rgba(255, 255, 255, 0.1)',
                 shadowOffset: { width: 0, height: DRAG_ACTIVE_SHADOW_OFFSET_Y },
                 shadowOpacity: 0.2,
                 shadowRadius: DRAG_ACTIVE_SHADOW_RADIUS,
@@ -796,7 +806,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
             shadowOpacity: 0,
             transform: [{ translateY: withTiming(offset, { duration: 120 }) }],
         }
-    }, [index])
+    }, [activeBackgroundColor, index])
 
     return (
         <GestureDetector gesture={panGesture}>
@@ -890,6 +900,7 @@ export default function MarketList({
 }: Props) {
     const { i18n } = useTranslation()
     const dispatch = useDispatch<AppDispatch>()
+    const { theme } = useSelector((state: any) => state.user)
     const { requireLogin } = useRequireLogin()
     const toast = useToast() as ToastInstance | null
     const rootRef = useRef<View>(null)
@@ -908,6 +919,8 @@ export default function MarketList({
     const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
     const [isDragSorting, setIsDragSorting] = useState(false)
     const currentLanguage = i18n.resolvedLanguage ?? i18n.language
+    const dragActiveBackgroundColor =
+        jsTheme[theme === 'dark' ? 'dark' : 'light']?.colorBgRh ?? jsTheme.light.colorBgRh
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
     }, [])
@@ -1161,6 +1174,7 @@ export default function MarketList({
                     activeIndex={activeDragIndex}
                     targetIndex={targetDragIndex}
                     dragTranslateY={dragTranslateY}
+                    activeBackgroundColor={dragActiveBackgroundColor}
                 />
             )
         }
@@ -1274,9 +1288,7 @@ export default function MarketList({
                     <FlatList
                         ref={flatListRef}
                         data={renderedItems}
-                        keyExtractor={(item) =>
-                            String(item.fav_id ?? `${item.symbol}${item.product}`)
-                        }
+                        keyExtractor={getMarketListItemKey}
                         renderItem={renderItem}
                         extraData={`${currentLanguage}:${dragSortEnabled}:${isDragSorting}`}
                         onScrollBeginDrag={closeFavoritePopover}
@@ -1302,7 +1314,7 @@ export default function MarketList({
                     {renderedItems.map((item, index) =>
                         dragSortEnabled ? (
                             <SortableMarketRow
-                                key={String(item.fav_id ?? `${item.symbol}${item.product}`)}
+                                key={getMarketListItemKey(item, index)}
                                 item={item}
                                 index={index}
                                 itemCount={renderedItems.length}
@@ -1318,10 +1330,11 @@ export default function MarketList({
                                 activeIndex={activeDragIndex}
                                 targetIndex={targetDragIndex}
                                 dragTranslateY={dragTranslateY}
+                                activeBackgroundColor={dragActiveBackgroundColor}
                             />
                         ) : (
                             <MarketRow
-                                key={String(item.fav_id ?? `${item.symbol}${item.product}`)}
+                                key={getMarketListItemKey(item, index)}
                                 item={item}
                                 index={index}
                                 activeCategoryKey={activeCategoryKey}
