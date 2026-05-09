@@ -8,7 +8,7 @@ const useContractHistoryPagination = (fetchPage) => {
     const [loadingMore, setLoadingMore] = useState(false)
     const [page, setPage] = useState(1)
     const [hasMore, setHasMore] = useState(true)
-    const refreshingRef = useRef(false)
+    const refreshingRef = useRef(true)
 
     const requestPage = useCallback(
         async (nextPage, mode = 'refresh') => {

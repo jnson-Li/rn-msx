@@ -50,11 +50,11 @@ export default function AssetBillDepositTab() {
     }, [fetchData])
 
     const onEndReached = useCallback(() => {
-        if (loadingMore || !hasMore) return
+        if (refreshing || loadingMore || !hasMore) return
         const next = page + 1
         setPage(next)
         fetchData(next, false)
-    }, [loadingMore, hasMore, page, fetchData])
+    }, [refreshing, loadingMore, hasMore, page, fetchData])
 
     const renderItem = useCallback(
         ({ item }) => {
