@@ -1,12 +1,15 @@
 import { View, Pressable } from 'react-native'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
-import { useSelector } from 'react-redux'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import translations from '@/views/login/components/code-info'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
+import { useEffect } from 'react'
+import { getUserProfile } from '@/api/auth'
+import { setUserInfo } from '@/store/slices/userslices'
+import { useDispatch, useSelector } from 'react-redux'
 
 const SafetyCenter = () => {
     const { t, i18n } = useTranslation()
@@ -14,6 +17,7 @@ const SafetyCenter = () => {
     const { userInfo } = useSelector((state) => state.user)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+    const dispatch = useDispatch()
 
     const googleverificationHandler = () => {
         if (userInfo?.two_fa_enabled) {
@@ -22,6 +26,15 @@ const SafetyCenter = () => {
             navigation.push('GoogleVerification')
         }
     }
+
+    const handleLogout = async () => {
+        const res = await getUserProfile()
+        dispatch(setUserInfo(res.data))
+    }
+
+    useEffect(() => {
+        handleLogout()
+    }, [])
 
     return (
         <View className="flex-1 bg-[--bg-color] pt-4">
