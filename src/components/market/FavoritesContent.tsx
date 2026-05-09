@@ -166,6 +166,8 @@ export default function FavoritesContent({
     const [orderedList, setOrderedList] = useState(list)
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
     const lastSyncedMembershipKeyRef = useRef('')
+    const lastSortUnlockKeyRef = useRef('')
+    const shouldUseNextInterfaceOrderRef = useRef(false)
     const pendingDragFavIdOrderKeyRef = useRef('')
 
     const hasFavoritesData = list.length > 0
@@ -190,12 +192,27 @@ export default function FavoritesContent({
         !hasRecommendData
     const canDragSortFavorites = isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
     const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
+    const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
 
     useEffect(() => {
         setQuoteMap((prev) => mergeQuoteMap(prev, list))
 
         const nextMembershipKey = getFavoriteMembershipKey(list)
         const nextFavIdOrderKey = getFavoriteFavIdOrderKey(list)
+        const sortUnlockKeyChanged = lastSortUnlockKeyRef.current !== sortUnlockKey
+
+        if (sortUnlockKeyChanged) {
+            lastSortUnlockKeyRef.current = sortUnlockKey
+            shouldUseNextInterfaceOrderRef.current = true
+            pendingDragFavIdOrderKeyRef.current = ''
+        }
+
+        if (shouldUseNextInterfaceOrderRef.current) {
+            shouldUseNextInterfaceOrderRef.current = false
+            lastSyncedMembershipKeyRef.current = nextMembershipKey
+            setOrderedList(list)
+            return
+        }
 
         if (pendingDragFavIdOrderKeyRef.current) {
             if (nextFavIdOrderKey === pendingDragFavIdOrderKeyRef.current) {
@@ -213,7 +230,7 @@ export default function FavoritesContent({
 
         lastSyncedMembershipKeyRef.current = nextMembershipKey
         setOrderedList((prev) => reconcileFavoriteItemsByStableOrder(prev, list))
-    }, [list])
+    }, [list, sortUnlockKey])
 
     const handleDragSortEnd = useCallback(
         async (nextList: any[]) => {
@@ -330,6 +347,7 @@ export default function FavoritesContent({
                 hasRequested={hasRequested}
                 limit={limit}
                 activeCategoryKey={activeCategory}
+                sortUnlockKey={sortUnlockKey}
                 emptyText={emptyText}
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}

@@ -71,6 +71,7 @@ interface Props {
     emptyText?: string
     contentContainerStyle?: object
     activeCategoryKey?: string
+    sortUnlockKey?: string
     onPressMore?: () => void
     showEmptyActionButton?: boolean
     shouldDisableItemPress?: () => boolean
@@ -999,6 +1000,7 @@ export default function MarketList({
     emptyText = 'No data',
     contentContainerStyle,
     activeCategoryKey,
+    sortUnlockKey,
     onPressMore,
     showEmptyActionButton = false,
     shouldDisableItemPress,
@@ -1024,6 +1026,7 @@ export default function MarketList({
     const visualOrderLockedRef = useRef(false)
     const lastMembershipKeyRef = useRef('')
     const lastCategoryKeyRef = useRef<string | undefined>(activeCategoryKey)
+    const lastSortUnlockKeyRef = useRef<string | undefined>(sortUnlockKey)
     const shouldPreserveVisualOrderRef = useRef(false)
     const suppressNextPressRef = useRef(false)
     const favoriteLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1168,12 +1171,14 @@ export default function MarketList({
         const membershipKey = getMarketListMembershipKey(renderedItems)
         const visualOrderKey = getMarketListVisualOrderKey(renderedItems, dragPositions.value)
         const categoryChanged = lastCategoryKeyRef.current !== activeCategoryKey
+        const sortUnlockKeyChanged = lastSortUnlockKeyRef.current !== sortUnlockKey
         const membershipChanged = lastMembershipKeyRef.current !== membershipKey
 
-        if (categoryChanged || membershipChanged) {
+        if (categoryChanged || sortUnlockKeyChanged || membershipChanged) {
             visualOrderLockedRef.current = false
             shouldPreserveVisualOrderRef.current = false
             lastCategoryKeyRef.current = activeCategoryKey
+            lastSortUnlockKeyRef.current = sortUnlockKey
             lastMembershipKeyRef.current = membershipKey
         } else if (preserveVisualOrderOnDragEnd && visualOrderLockedRef.current) {
             activeDragKey.value = ''
@@ -1214,6 +1219,7 @@ export default function MarketList({
         dragStartOrderKeyRef.current = renderedOrderKey
         lastMembershipKeyRef.current = membershipKey
         lastCategoryKeyRef.current = activeCategoryKey
+        lastSortUnlockKeyRef.current = sortUnlockKey
         dragPositions.value = getMarketListPositions(renderedItems)
         activeDragKey.value = ''
         isDropCommitting.value = false
@@ -1228,6 +1234,7 @@ export default function MarketList({
         isDropCommitting,
         isDragSorting,
         activeCategoryKey,
+        sortUnlockKey,
         preserveVisualOrderOnDragEnd,
         renderedItems,
         targetDragIndex,
