@@ -82,7 +82,13 @@ export default function ContractOrderPanel({
         step: orderBookPriceStep,
     })
     const hasRealtimeData = orderBook?.asks?.length > 0 || orderBook?.bids?.length > 0
-    const effectiveOrderBook = hasRealtimeData ? orderBook : snapshotOrderBook
+
+    // step 未就绪时不展示任何数据，避免显示混合精度的 WS 数据
+    const effectiveOrderBook = orderBookPriceStep
+        ? hasRealtimeData
+            ? orderBook
+            : snapshotOrderBook
+        : null
 
     // 根据 step 算出应保留的小数位数，例如 "0.01" → 2 位，"0.001" → 3 位
     const stepDecimals = useMemo(() => {

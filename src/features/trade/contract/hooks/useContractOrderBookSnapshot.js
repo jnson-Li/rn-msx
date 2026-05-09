@@ -9,6 +9,8 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
 
     const fetchSnapshot = useCallback(async () => {
         if (!isFocused || !symbol || !step) return
+        // step 变化时先清空，避免旧 step 数据被新精度格式化产生多余小数位
+        setOrderBook({ asks: [], bids: [], midPrice: null })
         try {
             const res = await getStockContractOrderPriceScaleSnapshot({
                 symbol: String(symbol),

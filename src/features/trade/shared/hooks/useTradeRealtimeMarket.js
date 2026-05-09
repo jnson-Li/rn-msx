@@ -150,6 +150,11 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     }, [orderBook])
 
     const resetOrderBook = useCallback(() => {
+        if (orderBookFlushTimerRef.current) {
+            clearTimeout(orderBookFlushTimerRef.current)
+            orderBookFlushTimerRef.current = null
+        }
+
         setOrderBookEntry({ data: null, forMode: mode })
         orderBookRef.current = null
         pendingOrderBookRef.current = null
