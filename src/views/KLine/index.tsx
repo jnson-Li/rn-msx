@@ -241,8 +241,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             )
         })
 
+        if (currentIndex === list.length - 1) {
+            kLineRef.current?.changeLast(newgoodsRWA)
+            return
+        }
+
         if (currentIndex >= 0) {
-            kLineRef.current?.changeItem(currentIndex, newgoodsRWA)
             return
         }
 
