@@ -502,24 +502,27 @@ export default function AccountPage({ route, navigation }) {
                         </Pressable>
 
                         {/* 历史记录 */}
-                        {/* <Pressable
-                        onPress={() => {}}
-                        className="flex-col items-center"
-                        style={proportStyles.gap4}
-                    >
-                        <View
-                            className="flex justify-center items-center bg-[--color-text-green]"
-                            style={[proportStyles.wh44, proportStyles.br16]}
+                        <Pressable
+                            onPress={() => {
+                                navigation.navigate('TradeOrders', { marketType: 'asset_bill' })
+                            }}
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
                         >
-                            <HistoryIcon2 width={24} height={24} fill="#000000" />
-                        </View>
-                        <AppText fontFamily="medium"
-                            className="text-[--color-text] font-[400] leading-normal text-center"
-                            style={proportStyles.fs12}
-                        >
-                            {t('search_history')}
-                        </AppText>
-                    </Pressable> */}
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
+                                <HistoryIcon2 width={24} height={24} fill="#000000" />
+                            </View>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
+                                {t('search_history')}
+                            </AppText>
+                        </Pressable>
 
                         {/* 全球速汇暂时不加 */}
                     </View>

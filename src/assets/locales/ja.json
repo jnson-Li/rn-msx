@@ -522,6 +522,7 @@
     "account_asset_small_test_tip": "入金ネットワークが不明ですか?少額送金でテストしましょう。送金が成功したら、入金を続けてください。この方がより安全です",
     "account_asset_address": "アドレス",
     "account_asset_estimated_arrival_time": "予想着金時間",
+    "account_asset_arrival_duration": "約 2〜5 分",
     "account_asset_minimum_deposit": "最小入金額",
     "account_asset_minimum_deposit_note": "入金額が最小入金額未満の場合、その入金は着金しないか返金されます",
     "account_asset_when_will_deposit_arrive": "入金はいつ着金しますか?",
