@@ -16,28 +16,31 @@ const success = require('@/assets/images/assetselector/success.png')
 const other = require('@/assets/images/assetselector/other.png')
 
 export default function TransferState({ route, navigation }) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
 
     const record = route.params || {}
 
     const theme = useSelector((state) => state.user.theme)
+    const isEnglish = (i18n.resolvedLanguage || i18n.language) === 'en'
+    const joinAccountLabel = (labelKey) =>
+        `${t(labelKey)}${isEnglish ? ' ' : ''}${t('stonks_account')}`
     const handleDirect = (from, to) => {
         // 3  资金账户
         // 1  交易账户
         // 5  X Card账户
         if (from == '3' && to == '1')
-            return `${t('xcard_funds') + t('stonks_account')} > ${t('tradechart_header_nav_btn_trade') + t('stonks_account')}`
+            return `${joinAccountLabel('xcard_funds')} > ${joinAccountLabel('tradechart_header_nav_btn_trade')}`
         if (from == '3' && to == '5')
-            return `${t('xcard_funds') + t('stonks_account')} > ${t('account_asset_xcard') + t('stonks_account')}`
+            return `${joinAccountLabel('xcard_funds')} > ${joinAccountLabel('account_asset_xcard')}`
         if (from == '1' && to == '3')
-            return `${t('tradechart_header_nav_btn_trade') + t('stonks_account')} > ${t('xcard_funds') + t('stonks_account')}`
+            return `${joinAccountLabel('tradechart_header_nav_btn_trade')} > ${joinAccountLabel('xcard_funds')}`
         if (from == '5' && to == '3')
-            return `${t('account_asset_xcard') + t('stonks_account')} > ${t('xcard_funds') + t('stonks_account')}`
+            return `${joinAccountLabel('account_asset_xcard')} > ${joinAccountLabel('xcard_funds')}`
         if (from == '1' && to == '5')
-            return `${t('tradechart_header_nav_btn_trade') + t('stonks_account')} > ${t('account_asset_xcard') + t('stonks_account')}`
+            return `${joinAccountLabel('tradechart_header_nav_btn_trade')} > ${joinAccountLabel('account_asset_xcard')}`
         if (from == '5' && to == '1')
-            return `${t('account_asset_xcard') + t('stonks_account')} > ${t('tradechart_header_nav_btn_trade')}`
+            return `${joinAccountLabel('account_asset_xcard')} > ${t('tradechart_header_nav_btn_trade')}`
     }
 
     const renderState = (state) => {

@@ -25,9 +25,11 @@ function CurrentCommission(
     ref,
 ) {
     const contract = useSelector((state) => state.contract)
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const toast = useToast()
     const symbol = contract.currentContract?.symbol
+    const isEnglish = (i18n.resolvedLanguage || i18n.language) === 'en'
+    const textJoiner = isEnglish ? ' ' : ''
     const normalizedCurrentCommissionList = Array.isArray(currentCommissionList)
         ? currentCommissionList
         : []
@@ -264,7 +266,7 @@ function CurrentCommission(
                             fontFamily="medium"
                             className="text-[--color-text-weak] font-[400]"
                         >
-                            {`${t('ok_component_okline_trade_record_filled')}${t('commonall_colheader_title_amount')}(${getFilledAmountText()})`}
+                            {`${t('ok_component_okline_trade_record_filled')}${textJoiner}${t('commonall_colheader_title_amount')}${textJoiner}(${getFilledAmountText()})`}
                         </AppText>
                         <AppText
                             fontFamily="medium"
