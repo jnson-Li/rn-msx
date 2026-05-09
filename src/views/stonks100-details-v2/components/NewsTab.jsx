@@ -322,9 +322,10 @@ const NewsTab = memo(({ currentUS }) => {
         const time = detail?.timestamp ? formatNewsTimestamp(detail.timestamp, i18n.language) : ''
         const title = detail?.title || ''
         const body = cleanBodyText(detail?.body)
-        const headerTitle = `${ symbol || ''}${
-            isZhLang(i18n.language) ? ' - 新闻' : ' - News'
-        }`.trim()
+        const namePrefix = isZhLang(i18n.language)
+            ? String(detail?.name || symbol || '').trim()
+            : String(symbol || '').trim()
+        const headerSuffix = isZhLang(i18n.language) ? ' - 新闻' : ' - News'
 
         return (
             <Modal
@@ -353,15 +354,47 @@ const NewsTab = memo(({ currentUS }) => {
                                     />
                                 </Pressable>
                                 <View style={styles.detailHeaderTitleWrap}>
-                                    <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.detailHeaderTitle}
-                                        fontFamily="medium"
-                                        useFontForAllLanguages
-                                        numberOfLines={1}
-                                    >
-                                        {headerTitle}
-                                    </AppText>
+                                    <View style={styles.detailHeaderTitleOuter}>
+                                        {detailLoading ? (
+                                            <View style={styles.detailHeaderTitleRow}>
+                                                <View
+                                                    style={{
+                                                        flex: 1,
+                                                        minWidth: 0,
+                                                        marginRight: ps(6),
+                                                    }}
+                                                >
+                                                    <SkBlock width="100%" height={pv(20)} />
+                                                </View>
+                                                <SkBlock
+                                                    width={isZhLang(i18n.language) ? ps(52) : ps(56)}
+                                                    height={pv(20)}
+                                                />
+                                            </View>
+                                        ) : (
+                                            <View style={styles.detailHeaderTitleRow}>
+                                                <AppText
+                                                    className="text-[--color-text]"
+                                                    style={[styles.detailHeaderTitle, styles.detailHeaderTitleName]}
+                                                    fontFamily="medium"
+                                                    useFontForAllLanguages
+                                                    numberOfLines={1}
+                                                    ellipsizeMode="tail"
+                                                >
+                                                    {namePrefix}
+                                                </AppText>
+                                                <AppText
+                                                    className="text-[--color-text]"
+                                                    style={[styles.detailHeaderTitle, styles.detailHeaderTitleSuffix]}
+                                                    fontFamily="medium"
+                                                    useFontForAllLanguages
+                                                    numberOfLines={1}
+                                                >
+                                                    {headerSuffix}
+                                                </AppText>
+                                            </View>
+                                        )}
+                                    </View>
                                 </View>
                                 <View style={styles.detailHeaderIcon} />
                             </HStack>
@@ -597,11 +630,32 @@ const styles = StyleSheet.create({
     },
     detailHeaderTitleWrap: {
         flex: 1,
+        minWidth: 0,
         alignItems: 'center',
+        justifyContent: 'center',
+    },
+    detailHeaderTitleOuter: {
+        maxWidth: '100%',
+        minWidth: 0,
+        alignSelf: 'center',
+    },
+    /** 短标题整体居中；过长时仅省略 namePrefix，后缀始终完整 */
+    detailHeaderTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        maxWidth: '100%',
+        minWidth: 0,
     },
     detailHeaderTitle: {
         fontSize: pf(16),
         lineHeight: pf(22),
+    },
+    detailHeaderTitleName: {
+        flexShrink: 1,
+        minWidth: 0,
+    },
+    detailHeaderTitleSuffix: {
+        flexShrink: 0,
     },
     detailContent: {
         paddingHorizontal: ps(16),
