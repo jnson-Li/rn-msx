@@ -50,7 +50,6 @@ const styles = StyleSheet.create({
     },
     sceneContainer: {
         height: '100%',
-        paddingHorizontal: proportionalScale(16),
     },
     secondaryTabsContainer: {
         flexGrow: 0,

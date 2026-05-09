@@ -11,7 +11,7 @@ import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import { t } from 'i18next'
-import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     },
     marketContent: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
     },
     homeRecommendContainer: {
         height: proportionalVerticalScale(440),
@@ -64,10 +63,17 @@ const mapFavoriteRecommendItems = (list: any[] = []) =>
 
 const getFavoriteItemId = (item: any) => item?.fav_id
 
+const getFavoriteItemKey = (item: any) =>
+    getFavoriteItemId(item) ?? `${item?.symbol ?? ''}:${item?.product ?? ''}`
+
 const getFavoriteOrderKey = (items: any[] = []) =>
-    items
-        .map((item) => getFavoriteItemId(item) ?? `${item?.symbol ?? ''}:${item?.product ?? ''}`)
-        .join('|')
+    items.map((item) => getFavoriteItemKey(item)).join('|')
+
+const mergeFavoriteItemsByCurrentOrder = (currentItems: any[] = [], latestItems: any[] = []) => {
+    const latestByKey = new Map(latestItems.map((item) => [getFavoriteItemKey(item), item]))
+
+    return currentItems.map((item) => latestByKey.get(getFavoriteItemKey(item)) ?? item)
+}
 
 const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
     if (!sortState) return true
@@ -102,6 +108,7 @@ export default function FavoritesContent({
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
     const [orderedList, setOrderedList] = useState(list)
     const lastSyncedOrderKeyRef = useRef('')
+    const pendingDragOrderKeyRef = useRef('')
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -129,7 +136,17 @@ export default function FavoritesContent({
 
     useEffect(() => {
         const nextOrderKey = getFavoriteOrderKey(list)
-        if (nextOrderKey === lastSyncedOrderKeyRef.current) return
+        if (nextOrderKey === lastSyncedOrderKeyRef.current) {
+            setOrderedList((prev) => mergeFavoriteItemsByCurrentOrder(prev, list))
+            return
+        }
+
+        if (nextOrderKey === pendingDragOrderKeyRef.current) {
+            pendingDragOrderKeyRef.current = ''
+            lastSyncedOrderKeyRef.current = nextOrderKey
+            setOrderedList((prev) => mergeFavoriteItemsByCurrentOrder(prev, list))
+            return
+        }
 
         lastSyncedOrderKeyRef.current = nextOrderKey
         setOrderedList(list)
@@ -137,8 +154,7 @@ export default function FavoritesContent({
 
     const handleDragSortEnd = useCallback(
         async (nextList: any[]) => {
-            setOrderedList(nextList)
-            lastSyncedOrderKeyRef.current = getFavoriteOrderKey(nextList)
+            pendingDragOrderKeyRef.current = getFavoriteOrderKey(nextList)
 
             const ids = nextList
                 .map((item) => getFavoriteItemId(item))
@@ -150,11 +166,12 @@ export default function FavoritesContent({
             }
 
             try {
-                await dragSortFavorites({ ids })
+                const res = await dragSortFavorites({ ids })
+                console.log('[ res拖动返回 ] >', res)
                 dispatch(bumpFavoriteSilentRefreshVersion())
             } catch (dragSortError) {
                 console.error('Failed to save favorite drag sort:', dragSortError)
-                setOrderedList(list)
+                pendingDragOrderKeyRef.current = ''
                 lastSyncedOrderKeyRef.current = getFavoriteOrderKey(list)
             }
         },
@@ -259,6 +276,7 @@ export default function FavoritesContent({
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
                 dragSortEnabled={canDragSortFavorites}
+                preserveVisualOrderOnDragEnd
                 onDragSortEnd={handleDragSortEnd}
             />
         </View>
