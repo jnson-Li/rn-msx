@@ -420,10 +420,7 @@ const MarketRow = memo(function MarketRow({
                     }
                 }}
             >
-                <View
-                    className="items-center justify-center bg-[--color-background-primary100]"
-                    style={styles.iconWrapper}
-                >
+                <View className="items-center justify-center" style={styles.iconWrapper}>
                     <Blurred3DBadge
                         src={item.icon}
                         symbol={item.symbol}

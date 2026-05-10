@@ -113,7 +113,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
             </AppText>
 
             <View
-                className="items-center justify-center bg-[--color-background-primary100]"
+                className="items-center justify-center"
                 style={{
                     width: 32,
                     height: 32,
