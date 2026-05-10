@@ -83,7 +83,7 @@ function TradeContractMoneyRateDialog(props, ref) {
                             style={proportStyles.fs14}
                             useFontForAllLanguages
                         >
-                            {moneyRate ? moneyRate?.fundingRate + '%' : '--%'}
+                            {(moneyRate?.fundingRate ? moneyRate?.fundingRate : '--') + '%'}
                         </AppText>
                     </View>
                 </View>

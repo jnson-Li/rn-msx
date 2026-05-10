@@ -26,9 +26,11 @@ function formatPnl(value) {
     if (value === undefined || value === null || value === '') return '--'
     const num = parseFloat(value)
     if (isNaN(num)) return '--'
-    return num > 0
-        ? `+${truncateDecimalTrimZero(value, 2, true)}`
-        : String(truncateDecimalTrimZero(value, 2, true))
+    // 直接展示
+    return num > 0 ? `+${value}` : String(value)
+    // return num > 0
+    //     ? `+${truncateDecimalTrimZero(value, 2, true)}`
+    //     : String(truncateDecimalTrimZero(value, 2, true))
 }
 
 function OrderInfoRow({ label, value, valueClassName }) {

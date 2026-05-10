@@ -11,6 +11,11 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
+function formatFundingRateSymbol(symbol) {
+    if (!symbol) return undefined
+    return String(symbol).includes('USDT') ? symbol : `${symbol}USDT`
+}
+
 function OrderInfoRow({ label, value, valueClassName }) {
     return (
         <View style={styles.orderInfoRow}>
@@ -36,7 +41,6 @@ function OrderInfoRow({ label, value, valueClassName }) {
 const FundingRateCard = React.memo(({ item }) => {
     const { t } = useTranslation()
     const amount = Number(item?.fundAmt || 0)
-
     return (
         <View style={styles.card}>
             <AppText
@@ -50,7 +54,10 @@ const FundingRateCard = React.memo(({ item }) => {
             <View style={styles.cardGap}>
                 <OrderInfoRow
                     label={t('trade_chart_function_filter_options_futures')}
-                    value={item?.symbol ?? '--'}
+                    value={
+                        formatFundingRateSymbol(item?.symbol) +
+                        t('commonall_filter_dropdown_perpetual')
+                    }
                 />
                 <OrderInfoRow
                     label={t('stonks_total_amount')}

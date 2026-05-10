@@ -78,7 +78,7 @@ function FloatingTextInput(
 
     return (
         <HStack
-            className={`items-center bg-[--color-background-primary100] shrink-0 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
+            className={`items-center bg-[--color-background-primary100] shrink-0 border border-transparent ${isFocused ? 'border-[--color-text]' : ''} ${className}`}
             style={[styles.container, containerStyle]}
         >
             <View className="self-stretch flex-1">
