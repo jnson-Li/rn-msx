@@ -205,6 +205,14 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
+        const isPercentNegative = changePercent < 0
+        const isPercentZero = !changePercent
+        const percentColorClass = isPercentNegative
+            ? 'text-[--color-text-down]'
+            : isPercentZero
+              ? 'text-[--color-text-weak]'
+              : 'text-[--color-text-up]'
+
         let chartLineColor
         if (isNegative) {
             chartLineColor = palette.colorTextDown
@@ -229,6 +237,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
             earnings: formattedEarnings,
             percent: formattedPercent,
             colorClass,
+            percentColorClass,
             chartLineColor,
         }
     }, [todayEarnings, todayEarningsPercent, theme, chartData])
@@ -303,7 +312,20 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                     ******
                                 </AppText>
                             ) : (
-                                ` ${displayConfig.earnings} (${displayConfig.percent})`
+                                <>
+                                    <AppText
+                                        className={`${displayConfig.colorClass} font-[500] text-[14px]`}
+                                        useFontForAllLanguages
+                                    >
+                                        {` ${displayConfig.earnings} `}
+                                    </AppText>
+                                    <AppText
+                                        className={`${displayConfig.percentColorClass} font-[500] text-[14px]`}
+                                        useFontForAllLanguages
+                                    >
+                                        {`(${displayConfig.percent})`}
+                                    </AppText>
+                                </>
                             )}
                         </AppText>
                     </View>
