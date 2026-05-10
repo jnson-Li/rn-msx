@@ -9,7 +9,7 @@ import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeC
 
 // 合约交易底部「持仓 / 当前委托」，RWA 与币本位共用一处，由交易页 bottomArea 渲染。
 function SharedContractPortfolioBottom({ mode, symbol }) {
-    const { markPricesMap } = useTradeRealtime()
+    const { markPricesMap, contractOrderQuantityUnit = 'USDT' } = useTradeRealtime()
     const contractType = mode === 'rwaContract' ? 1 : 3
     const quantityUnit = getContractQuantityUnit(
         mode === 'rwaContract' ? 'rwaContract' : 'cryptoContract',
@@ -46,6 +46,7 @@ function SharedContractPortfolioBottom({ mode, symbol }) {
         <ContractPortfolioSection
             portfolio={portfolioProps}
             quantityUnit={quantityUnit}
+            orderFormQuantityUnit={contractOrderQuantityUnit}
             displaySymbol={displaySymbol}
             availableBalance={accountState.availableBalance}
         />

@@ -22,6 +22,7 @@ import ContractStopProfitDialog from '@/features/trade/contract/components/Contr
 import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
 import ContractAdjustMarginDialog from '@/features/trade/contract/components/ContractAdjustMarginDialog'
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
+import { getContractOrderRowQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
@@ -32,6 +33,7 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 export default function ContractPortfolioSection({
     portfolio,
     quantityUnit,
+    orderFormQuantityUnit = 'USDT',
     displaySymbol,
     availableBalance,
 }) {
@@ -219,6 +221,7 @@ export default function ContractPortfolioSection({
                                         key={item.id || item.orderId || index}
                                         item={item}
                                         isLastItem={index === visibleOrders.length - 1}
+                                        orderFormQuantityUnit={orderFormQuantityUnit}
                                         onCancel={handleCancelOrder}
                                     />
                                 ))
@@ -454,8 +457,14 @@ function OrderInfoRow({ label, value }) {
     )
 }
 
-const OrderCard = React.memo(function OrderCard({ item, isLastItem, onCancel }) {
+const OrderCard = React.memo(function OrderCard({
+    item,
+    isLastItem,
+    orderFormQuantityUnit,
+    onCancel,
+}) {
     const { t, i18n } = useTranslation()
+    const qtyDisplayUnit = getContractOrderRowQuantityUnit(orderFormQuantityUnit, item)
     const positionSep = i18n.language?.startsWith('en') ? ' ' : ''
     const positionLabel = `${item.openFlag === 1 ? t('stonks_open') : t('stonks_close')}${positionSep}${item.longFlag === 1 ? t('stonks_open_long') : t('stonks_open_short')}`
     const directionTagClassName =
@@ -466,6 +475,7 @@ const OrderCard = React.memo(function OrderCard({ item, isLastItem, onCancel }) 
             : item.longFlag === 1
               ? 'bg-[--color-text-down]'
               : 'bg-[--color-text-up]'
+
     return (
         <View>
             <ContractInfoHeader
@@ -493,12 +503,12 @@ const OrderCard = React.memo(function OrderCard({ item, isLastItem, onCancel }) 
             <View style={styles.orderInfoGap}>
                 <OrderInfoRow label={t('swaptrade_home_txs_price')} value={item.price} />
                 <OrderInfoRow
-                    label={`${t('stonks_filled_quantity')} (USDT)`}
-                    value={item.dealVol}
+                    label={`${t('stonks_filled_quantity')} (${qtyDisplayUnit})`}
+                    value={item.triggerType == 1 ? '--' : t('stonks_close_all_positions')}
                 />
                 <OrderInfoRow
-                    label={`${t('ok_component_okline_onchart_tooltip_order_quantity')} (USDT)`}
-                    value={item.vol}
+                    label={`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${qtyDisplayUnit})`}
+                    value={orderFormQuantityUnit === 'USDT' ? item.amtTotal : item.vol}
                 />
                 <OrderInfoRow
                     label={t('swaptrade_home_txs_time')}

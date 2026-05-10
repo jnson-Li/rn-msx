@@ -53,7 +53,7 @@ export default function ContractOrderPanel({
     const quantityInputRef = useRef(null)
     const orderBookStepSheetRef = useRef(null)
     const sliderRef = useRef(null)
-    const { setOrderBookStepFilter } = useTradeRealtime()
+    const { setOrderBookStepFilter, setContractOrderQuantityUnit } = useTradeRealtime()
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     // 设置当前订单簿价格精度步长
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
@@ -72,6 +72,10 @@ export default function ContractOrderPanel({
     useEffect(() => {
         setOrderBookStepFilter(orderBookPriceStep)
     }, [orderBookPriceStep, setOrderBookStepFilter])
+
+    useEffect(() => {
+        setContractOrderQuantityUnit?.(form.quantityUnit)
+    }, [form.quantityUnit, setContractOrderQuantityUnit])
 
     const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
     const orderBookPriceScaleEnabled = orderBookSteps.length > 0
