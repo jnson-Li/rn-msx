@@ -4,7 +4,7 @@ import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { formatNumber, truncateDecimals } from '@/utils/utils.js'
+import { formatNumber, truncateDecimals, truncateDecimals2 } from '@/utils/utils.js'
 import { emitter } from '@/utils/bus'
 import { useSelector } from 'react-redux'
 import { useWebSocket } from '@/hooks/useWebSocket'
@@ -254,7 +254,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
                                 className="text-[--color-text] font-[500]"
                                 style={styles.changeText}
                             >
-                                {'$' + displayPrice}
+                                {'$' + truncateDecimals2(displayPrice, 2)}
                             </Text>
                         ) : (
                             renderSkeleton(styles.priceSkeleton)

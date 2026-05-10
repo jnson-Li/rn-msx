@@ -60,6 +60,7 @@ const FIXED_DARK_COLORS = {
 }
 
 const scaleUpFont = (size) => proportionalFontScale(size)
+const EDGE_BACK_GESTURE_WIDTH = 28
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -68,6 +69,16 @@ const styles = StyleSheet.create({
     },
     chartContainer: {
         flex: 1,
+    },
+    edgeBackGestureArea: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        width: EDGE_BACK_GESTURE_WIDTH,
+        zIndex: 10,
+        elevation: 10,
+        backgroundColor: 'transparent',
     },
     tabPanel: {
         flex: 1,
@@ -633,6 +644,12 @@ const Stonks100ChartDetails = ({ route }) => {
                         </View>
                         <View style={styles.chartContainer}>
                             <KLinePage symbol={currentUS?.symbol} type={1} />
+                            <View
+                                pointerEvents="auto"
+                                accessibilityElementsHidden
+                                importantForAccessibility="no-hide-descendants"
+                                style={styles.edgeBackGestureArea}
+                            />
                         </View>
                         <AppButton
                             style={styles.authButton}

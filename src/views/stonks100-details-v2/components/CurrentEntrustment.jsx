@@ -26,6 +26,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import { truncateDecimals2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -296,7 +297,7 @@ const CurrentEntrustment = ({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {item.price}
+                                    {truncateDecimals2(item.price, 2)}
                                 </AppText>
                                 {/* <Pressable
                                     activeOpacity={0.8}

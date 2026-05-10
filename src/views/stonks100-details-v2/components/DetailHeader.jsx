@@ -26,6 +26,7 @@ import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
 import Blurred3DBadge from '@/components/Blurred3DImage'
+import { truncateDecimals2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -371,7 +372,7 @@ const DetailHeader = ({
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {'$' + displayPrice}
+                                        {'$' + truncateDecimals2(displayPrice, 2)}
                                     </AppText>
                                 ) : (
                                     renderSkeleton(styles.priceSkeleton)

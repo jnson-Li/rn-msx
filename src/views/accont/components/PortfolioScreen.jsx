@@ -6,7 +6,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 import navigation from '@/navigation/navigation'
-import { truncateDecimals } from '@/utils/utils.js'
+import { truncateDecimals, truncateDecimals2 } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
@@ -116,7 +116,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                (item.balance ?? '0.00')
+                                truncateDecimals2(item.balance, 2)
                             )}
                         </AppText>
                         <AppText
@@ -130,7 +130,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                `$${item.balance ?? '0.00'}`
+                                `$${truncateDecimals2(item.balance, 2)}`
                             )}
                         </AppText>
                     </View>
@@ -176,7 +176,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                (item.useBalance ?? '0.00')
+                                truncateDecimals2(item.useBalance, 2)
                             )}
                         </AppText>
                     </View>
