@@ -391,7 +391,8 @@ export const truncateDecimals2 = (value, decimals) => {
 }
 
 export const formatNumberWithCommasFixed2 = (value, fallback = '--') => {
-    if (value === null || value === undefined || value === '') return fallback
+    if (value === null || value === undefined || value === '' || Number(value) === 0)
+        return fallback
 
     const numericValue = Number(value)
     if (!Number.isFinite(numericValue)) return fallback

@@ -378,7 +378,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                '$' + item.price
+                                '$' + formatNumberWithCommasFixed2(item.price, '0.00')
                             )}
                             {/* <AppText fontFamily="medium"
                                 className={`${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
@@ -416,7 +416,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : item?.costPrice == 0 || item?.costPrice ? (
-                                `$${item?.costPrice}`
+                                `$${formatNumberWithCommasFixed2(item?.costPrice, '--')}`
                             ) : (
                                 '--'
                             )}
@@ -544,11 +544,9 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : parseFloat(item.pnl || 0) >= 0 ? (
-                                `$${parseFloat(item.pnl || 0).toFixed(2)}`
+                                `$${formatNumberWithCommasFixed2(item.pnl, '0.00')}`
                             ) : (
-                                `-$${parseFloat(item.pnl || 0)
-                                    .toFixed(2)
-                                    .slice(1)}`
+                                `-$${formatNumberWithCommasFixed2(item.pnl, '0.00')}`
                             )}
                         </AppText>
                     </View>
@@ -607,7 +605,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : (
-                                truncateDecimals(item.nowAmtTotal, 2) + ' USDT'
+                                formatNumberWithCommasFixed2(item.nowAmtTotal, '0.00') + ' USDT'
                             )}
                         </AppText>
                     </View>
@@ -630,7 +628,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : (
-                                item.posMargin
+                                formatNumberWithCommasFixed2(item.posMargin, '--')
                             )}
                         </AppText>
                     </View>
@@ -656,7 +654,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : (
-                                item.avgPrice
+                                formatNumberWithCommasFixed2(item.avgPrice, '--')
                             )}
                         </AppText>
                     </View>
@@ -683,7 +681,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                 style={proportStyles.fontSize15}
                                 className="text-[--color-text] font-[600] text-right"
                             >
-                                {formatPrice(parseFloat(item.markPrice || 0))}
+                                {formatNumberWithCommasFixed2(item.markPrice, '--')}
                             </AppText>
                         )}
                     </View>
@@ -708,7 +706,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : (
-                                item.liqPrice
+                                formatNumberWithCommasFixed2(item.liqPrice, '--')
                             )}
                         </AppText>
                     </View>
@@ -732,7 +730,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : (
-                                `${item.profitPrice == 0 ? '--' : item.profitPrice} / ${item.lossPrice == 0 ? '--' : item.lossPrice}`
+                                `${formatNumberWithCommasFixed2(item.profitPrice, '--')} / ${formatNumberWithCommasFixed2(item.lossPrice, '--')}`
                             )}
                         </AppText>
                     </View>

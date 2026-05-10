@@ -28,7 +28,7 @@ import {
 } from '@/assets/icon'
 import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { RWAStock, RWAContract } from './components/PortfolioScreen'
 import ShareModal from '@/components/ShareModal'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
@@ -271,7 +271,7 @@ const MarginBalanceCard = ({ navigation }) => {
                         {showBalance
                             ? '***'
                             : Number.isFinite(Number(transferInfo?.fundAcctBal))
-                              ? '$' + truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
+                              ? '$' + formatNumberWithCommasFixed2(transferInfo.fundAcctBal, '0.00')
                               : '0'}
                     </AppText>
                 </Pressable>
@@ -300,7 +300,8 @@ const MarginBalanceCard = ({ navigation }) => {
                         {showBalance
                             ? '***'
                             : Number.isFinite(Number(transferInfo?.tradeAcctBal))
-                              ? '$' + truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
+                              ? '$' +
+                                formatNumberWithCommasFixed2(transferInfo.tradeAcctBal, '0.00')
                               : '0'}
                     </AppText>
                 </Pressable>

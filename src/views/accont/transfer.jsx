@@ -21,7 +21,6 @@ import dayjs from 'dayjs'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import BigNumber from 'bignumber.js'
-import { truncateDecimalTrimZero } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { useFocusEffect } from '@react-navigation/core'
@@ -29,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
 import AppButton from '@/components/AppButton'
 import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
@@ -124,11 +124,7 @@ export default function Transfer({ route, navigation }) {
         useCallback(() => {
             const fromType = route.params?.fromType
             const toType = route.params?.toType
-            if (
-                typeof fromType === 'number' &&
-                typeof toType === 'number' &&
-                fromType !== toType
-            ) {
+            if (typeof fromType === 'number' && typeof toType === 'number' && fromType !== toType) {
                 const fromOpt = accountOptions.find((o) => o.value === fromType)
                 const toOpt = accountOptions.find((o) => o.value === toType)
                 if (fromOpt && toOpt) {
@@ -235,13 +231,13 @@ export default function Transfer({ route, navigation }) {
         if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
             setValue(
                 'transferAmount',
-                truncateDecimalTrimZero(Number(transferInfo?.tradeAcctBal), 2),
+                formatNumberWithCommasFixed2(Number(transferInfo?.tradeAcctBal), '0.00'),
             )
         }
         if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
             setValue(
                 'transferAmount',
-                truncateDecimalTrimZero(Number(transferInfo?.fundAcctBal), 2),
+                formatNumberWithCommasFixed2(Number(transferInfo?.fundAcctBal), '0.00'),
             )
         }
     }, [fromAccount, transferInfo, setValue])
@@ -249,10 +245,10 @@ export default function Transfer({ route, navigation }) {
     // 显示余额
     const showBanlance = useMemo(() => {
         if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
-            return truncateDecimalTrimZero(Number(transferInfo?.tradeAcctBal), 2)
+            return formatNumberWithCommasFixed2(Number(transferInfo?.tradeAcctBal), '0.00')
         }
         if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
-            return truncateDecimalTrimZero(Number(transferInfo?.fundAcctBal), 2)
+            return formatNumberWithCommasFixed2(Number(transferInfo?.fundAcctBal), '0.00')
         }
     }, [fromAccount, transferInfo])
 
@@ -405,12 +401,12 @@ export default function Transfer({ route, navigation }) {
                                             /^\d{0,12}(\.\d{0,2})?$/.test(value) ||
                                             t('account_asset_enter_transfer_amount').replace(
                                                 '{num}',
-                                                5,
+                                                '5.00',
                                             ),
                                     }}
                                     placeholder={t('account_asset_enter_transfer_amount').replace(
                                         '{num}',
-                                        5,
+                                        '5.00',
                                     )}
                                     keyboardType="numeric"
                                     errors={errors}
@@ -481,9 +477,9 @@ export default function Transfer({ route, navigation }) {
                                     style={proportStyles.fs12}
                                     useFontForAllLanguages
                                 >
-                                    {truncateDecimalTrimZero(
-                                        transferInfo?.freeTransferQuota || 0,
-                                        2,
+                                    {formatNumberWithCommasFixed2(
+                                        transferInfo?.freeTransferQuota,
+                                        '0.00',
                                     )}{' '}
                                     USDT
                                 </AppText>
@@ -504,7 +500,8 @@ export default function Transfer({ route, navigation }) {
                                     style={proportStyles.fs12}
                                     useFontForAllLanguages
                                 >
-                                    {truncateDecimalTrimZero(feeData.estimatedFee, 2)} USDT
+                                    {formatNumberWithCommasFixed2(feeData.estimatedFee, '0.00')}{' '}
+                                    USDT
                                 </AppText>
                             </View>
 
@@ -523,7 +520,7 @@ export default function Transfer({ route, navigation }) {
                                     style={proportStyles.fs14}
                                     useFontForAllLanguages
                                 >
-                                    {truncateDecimalTrimZero(feeData.actualToAmt, 2)} USDT
+                                    {formatNumberWithCommasFixed2(feeData.actualToAmt, '0.00')} USDT
                                 </AppText>
                             </View>
                         </View>

@@ -3,7 +3,7 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { truncateDecimalTrimZero, formatNumberMany } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
 import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
@@ -226,7 +226,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         }
 
         const sign = isNegative ? '-' : isZero ? '' : '+'
-        const formattedEarnings = `${sign}$${truncateDecimalTrimZero(Math.abs(changeAmount))}`
+        const formattedEarnings = `${sign}$${formatNumberWithCommasFixed2(changeAmount, '0.00')}`
         const formattedPercent = `${sign}${truncateDecimalTrimZero(Math.abs(changePercent))}%`
 
         return {
@@ -279,7 +279,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                 ******
                             </AppText>
                         ) : (
-                            '$' + formatBalance(formatNumberMany(displayValue))
+                            '$' + formatNumberWithCommasFixed2(displayValue, '0.00')
                         )}
                     </AppText>
                 </View>

@@ -3,7 +3,7 @@ import { View, Image } from 'react-native'
 import AppText from '@/components/AppText'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { truncateDecimals2 } from '@/utils/utils'
+import { truncateDecimals2, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
 import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
@@ -80,7 +80,7 @@ export default function TransferState({ route, navigation }) {
                     >
                         {t('account_asset_transferred') +
                             ' ' +
-                            truncateDecimals2(record?.toAmt, 2) +
+                            formatNumberWithCommasFixed2(record?.toAmt, '0.00') +
                             ' USDT'}
                     </AppText>
 

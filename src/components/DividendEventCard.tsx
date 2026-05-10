@@ -3,7 +3,7 @@ import { View, Pressable, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 
 export type DividendStockItem = {
@@ -80,10 +80,7 @@ export default function DividendEventCard({
     return (
         <Pressable className={containerClassName} style={containerStyle} onPress={handlePress}>
             <View className="flex-row items-center" style={proportStyles.gap8}>
-                <View
-                    className="items-center justify-center bg-[--color-background-primary100]"
-                    style={spotIconStyles.iconWrapper}
-                >
+                <View className="items-center justify-center" style={spotIconStyles.iconWrapper}>
                     <Blurred3DBadge
                         src={stock.logo || null}
                         symbol={badgeSymbol}
@@ -133,7 +130,7 @@ export default function DividendEventCard({
                     {stock.balance || '0'}
                 </AppText>
                 <AppText className="text-[--color-text-up]" style={proportStyles.fs14}>
-                    {showPnl ? '+' : ''}${stock.total_amount || '0'}
+                    {showPnl ? '+' : ''}${formatNumberWithCommasFixed2(stock.total_amount, '0.00')}
                 </AppText>
             </View>
 
