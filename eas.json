@@ -37,9 +37,9 @@
                 "EXPO_PUBLIC_APP_VARIANT": "preview-dev",
                 "EXPO_ATLAS": "true",
                 "EXPO_PUBLIC_URL": "https://msx.com",
-                "EXPO_PUBLIC_VITE_API_PATH": "https://x.msx.com/",
-                "EXPO_PUBLIC_XCARD_API": "https://x.msx.com/",
-                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://x.msx.com/"
+                "EXPO_PUBLIC_VITE_API_PATH": "https://test.test9529.xyz/",
+                "EXPO_PUBLIC_XCARD_API": "https://xcard-test-frontend.pages.dev/",
+                "EXPO_PUBLIC_WEBSOKET_PATH": "wss://test.test9529.xyz/"
             },
             "channel": "preview-dev"
         },
