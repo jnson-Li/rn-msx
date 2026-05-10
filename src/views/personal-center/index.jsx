@@ -416,19 +416,25 @@ export default function PersonalCenter({ navigation }) {
                 })
                 break
             case 'rwacontract':
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: {
-                        symbol: 'AAPL',
-                    },
+                // navigation.navigate('BottomTabs', {
+                //     screen: 'ContractPage',
+                //     params: {
+                //         symbol: 'AAPL',
+                //     },
+                // })
+                navigation.navigate('ContractDetails', {
+                    symbol: 'NVDA',
                 })
                 break
             case 'bbcontract':
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: {
-                        symbol: 'BTCUSDT',
-                    },
+                // navigation.navigate('BottomTabs', {
+                //     screen: 'ContractPage',
+                //     params: {
+                //         symbol: 'BTCUSDT',
+                //     },
+                // })
+                navigation.navigate('ContractDetails', {
+                    symbol: 'BTCUSDT',
                 })
                 break
             default:

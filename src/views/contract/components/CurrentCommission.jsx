@@ -238,6 +238,7 @@ function CurrentCommission(
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text] font-[500]"
+                            useFontForAllLanguages
                             style={proportStyles.fs12}
                         >
                             {item.price}
@@ -271,6 +272,7 @@ function CurrentCommission(
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text] font-[600]"
+                            useFontForAllLanguages
                             style={proportStyles.fs12}
                         >
                             {0 + ' ' + getFilledAmountText()}
