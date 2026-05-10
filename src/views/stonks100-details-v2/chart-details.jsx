@@ -15,7 +15,7 @@ import AppButton from '@/components/AppButton'
 import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
-import { formatNumber, truncateDecimals5 } from '@/utils/utils.js'
+import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils.js'
 import Separator from '@/components/Separator'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import {
@@ -370,7 +370,7 @@ const Stonks100ChartDetails = ({ route }) => {
         : hasValue(detailInfo?.price)
           ? detailInfo.price
           : currentUS?.price
-    const displayPriceText = hasValue(displayPrice) ? truncateDecimals5(displayPrice, 2) : '--'
+    const displayPriceText = formatNumberWithCommasFixed2(displayPrice, '--')
     const displayTurnover = Number(currentUS?.volume) * Number(displayPrice)
     const displayTurnoverText =
         Number.isFinite(displayTurnover) && displayTurnover > 0
@@ -568,7 +568,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${displayHigh24 ?? '--'}
+                                        ${formatNumberWithCommasFixed2(displayHigh24, '--')}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -590,7 +590,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${displayLow24 ?? '--'}
+                                        ${formatNumberWithCommasFixed2(displayLow24, '--')}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>

@@ -20,7 +20,7 @@ import AppText from '@/components/AppText'
 import BigNumber from 'bignumber.js'
 import { canNavigateRwaSpotChart, navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
-import { truncateDecimals2 } from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -219,7 +219,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals2(item?.balance, 2)}
+                                        {formatNumberWithCommasFixed2(item?.balance, '0.00')}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text-subtle]"
@@ -227,7 +227,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        ${truncateDecimals2(item?.balance, 2)}
+                                        ${formatNumberWithCommasFixed2(item?.balance, '0.00')}
                                     </AppText>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
@@ -261,7 +261,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals2(item?.useBalance, 2)}
+                                        {formatNumberWithCommasFixed2(item?.useBalance, '0.00')}
                                     </AppText>
                                 </VStack>
                             </HStack>
@@ -282,7 +282,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item?.balance ?? '0.00'}
+                                            {formatNumberWithCommasFixed2(item?.balance, '0.00')}
                                         </AppText>
                                         <AppText
                                             className="text-[--color-text-subtle]"
@@ -290,7 +290,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="regular"
                                             useFontForAllLanguages
                                         >
-                                            ${truncateDecimals2(item?.amtTotal, 2)}
+                                            ${formatNumberWithCommasFixed2(item?.amtTotal, '0.00')}
                                         </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
@@ -349,7 +349,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            ${truncateDecimals2(item?.price, 2)}
+                                            ${formatNumberWithCommasFixed2(item?.price, '0.00')}
                                         </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
@@ -366,7 +366,10 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            ${truncateDecimals2(item?.costPrice, 2)}
+                                            ${formatNumberWithCommasFixed2(
+                                                item?.costPrice,
+                                                '0.00',
+                                            )}
                                         </AppText>
                                     </VStack>
                                 </HStack>

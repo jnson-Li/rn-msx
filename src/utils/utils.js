@@ -390,7 +390,12 @@ export const truncateDecimals2 = (value, decimals) => {
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
 
-export const formatNumberWithCommasFixed2 = (value) => {
+export const formatNumberWithCommasFixed2 = (value, fallback = '--') => {
+    if (value === null || value === undefined || value === '') return fallback
+
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return fallback
+
     const fixed = truncateDecimals2(value, 2)
     const [intPart, decimalPart = '00'] = fixed.split('.')
     const intWithComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')

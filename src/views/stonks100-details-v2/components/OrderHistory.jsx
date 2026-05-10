@@ -15,7 +15,7 @@ import {
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
-import { truncateDecimals2 } from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -40,7 +40,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
         const avg = item?.avgPrice != null ? item.avgPrice : ''
         const entrustPrice = item?.price != null ? item.price : ''
         if (avg === '' && entrustPrice === '') return ''
-        return `${avg}/${entrustPrice}`
+        return `${formatNumberWithCommasFixed2(avg)}/${formatNumberWithCommasFixed2(entrustPrice)}`
     }
 
     const formatOrderType = (type) => {
@@ -244,7 +244,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals2(item?.price, 2) ?? '--'}
+                                        {formatNumberWithCommasFixed2(item?.price)}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
@@ -279,7 +279,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals2(item?.fee, 2) ?? '--'}
+                                        {formatNumberWithCommasFixed2(item?.fee)}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
@@ -296,7 +296,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals2(item?.filledAmt, 2) ?? '--'}
+                                        {formatNumberWithCommasFixed2(item?.filledAmt)}
                                     </AppText>
                                 </HStack>
                             </>

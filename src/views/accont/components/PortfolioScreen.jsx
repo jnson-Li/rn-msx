@@ -6,7 +6,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 import navigation from '@/navigation/navigation'
-import { truncateDecimals, truncateDecimals2 } from '@/utils/utils.js'
+import { truncateDecimals, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
@@ -116,7 +116,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                truncateDecimals2(item.balance, 2)
+                                formatNumberWithCommasFixed2(item.balance, '0.00')
                             )}
                         </AppText>
                         <AppText
@@ -130,7 +130,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                `$${truncateDecimals2(item.balance, 2)}`
+                                `$${formatNumberWithCommasFixed2(item.balance, '0.00')}`
                             )}
                         </AppText>
                     </View>
@@ -176,7 +176,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                truncateDecimals2(item.useBalance, 2)
+                                formatNumberWithCommasFixed2(item.useBalance, '0.00')
                             )}
                         </AppText>
                     </View>

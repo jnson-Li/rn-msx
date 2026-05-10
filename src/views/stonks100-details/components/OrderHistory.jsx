@@ -16,6 +16,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -136,7 +137,7 @@ const OrderHistory = ({ compact = false }) => {
                                 className="font-[500] text-[--color-text]"
                                 style={styles.valueText}
                             >
-                                {item.price}
+                                {formatNumberWithCommasFixed2(item.price)}
                             </Text>
                         </HStack>
                         <HStack className="items-center justify-between">
@@ -165,7 +166,7 @@ const OrderHistory = ({ compact = false }) => {
                                 className="font-[500] text-[--color-text]"
                                 style={styles.valueText}
                             >
-                                {item.avgPrice || '--'}
+                                {formatNumberWithCommasFixed2(item.avgPrice)}
                             </Text>
                         </HStack>
                         <HStack className="items-center justify-between">
@@ -177,7 +178,7 @@ const OrderHistory = ({ compact = false }) => {
                                 style={styles.valueText}
                             >
                                 {item.avgPrice && item.volume
-                                    ? `$${(item.avgPrice * item.volume).toFixed(2)}`
+                                    ? `$${formatNumberWithCommasFixed2(item.avgPrice * item.volume)}`
                                     : '--'}
                             </Text>
                         </HStack>

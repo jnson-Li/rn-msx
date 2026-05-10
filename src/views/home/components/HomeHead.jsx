@@ -25,7 +25,7 @@ import {
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { truncateDecimals2 } from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const styles = StyleSheet.create({
     guestImage: {
@@ -344,7 +344,9 @@ const HomeHead = ({ navigation }) => {
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
-                                {showBalance ? '******' : '$' + truncateDecimals2(displayValue, 2)}
+                                {showBalance
+                                    ? '******'
+                                    : '$' + formatNumberWithCommasFixed2(displayValue, '0.00')}
                             </AppText>
 
                             <Pressable
@@ -375,10 +377,22 @@ const HomeHead = ({ navigation }) => {
                                     {showBalance
                                         ? '****'
                                         : dailyChangeAmount < 0
-                                          ? '-$' + truncateDecimals2(Math.abs(dailyChangeAmount), 2)
+                                          ? '-$' +
+                                            formatNumberWithCommasFixed2(
+                                                Math.abs(dailyChangeAmount),
+                                                '0.00',
+                                            )
                                           : dailyChangeAmount > 0
-                                            ? '+$' + truncateDecimals2(dailyChangeAmount, 2)
-                                            : '$' + truncateDecimals2(dailyChangeAmount, 2)}
+                                            ? '+$' +
+                                              formatNumberWithCommasFixed2(
+                                                  dailyChangeAmount,
+                                                  '0.00',
+                                              )
+                                            : '$' +
+                                              formatNumberWithCommasFixed2(
+                                                  dailyChangeAmount,
+                                                  '0.00',
+                                              )}
                                 </AppText>
                                 <AppText
                                     className={`${
