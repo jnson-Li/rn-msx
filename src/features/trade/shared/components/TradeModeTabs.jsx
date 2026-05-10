@@ -21,7 +21,7 @@ export default function TradeModeTabs({ activeMode, onChange }) {
                         style={styles.tabItem}
                     >
                         <AppText
-                            fontFamily={isActive ? 'medium' : 'regular'}
+                            fontFamily={'medium'}
                             className={
                                 isActive ? 'text-[--color-text]' : 'text-[--color-text-subtle]'
                             }

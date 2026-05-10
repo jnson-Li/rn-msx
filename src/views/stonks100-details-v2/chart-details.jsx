@@ -120,9 +120,9 @@ const styles = StyleSheet.create({
     tabActiveDash: {
         position: 'absolute',
         bottom: 0,
-        width: proportionalScale(28),
-        height: proportionalVerticalScale(3),
-        borderRadius: proportionalScale(2),
+        width: proportionalScale(16),
+        height: proportionalVerticalScale(2),
+        // borderRadius: proportionalScale(2),
     },
     emptyStateWrap: {
         flex: 1,
@@ -724,13 +724,13 @@ const Stonks100ChartDetails = ({ route }) => {
                     style={styles.emptyStateWrap}
                     className="flex-col items-center justify-center"
                 >
-                    <NoDataIcon size={108} fill={''} />
+                    <NoDataIcon size={108} fill={'rgba(255, 255, 255, 0.40)'} />
                     <AppText
                         className="text-[12px] font-[400] text-center mt-[20px]"
                         style={[styles.noDataText, { color: FIXED_DARK_COLORS.text }]}
                         fontFamily="regular"
                     >
-                        {t('colisting_list_text_nodata')}
+                        {t('common_no_related_data')}
                     </AppText>
                 </View>
             </View>
