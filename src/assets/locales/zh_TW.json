@@ -408,7 +408,7 @@
     "swaptrade_list_colored_canceled": "已取消",
     "swaptrade_list_colored_canceling": "撤銷中",
     "swaptrade_orders_text_details_expired": "已過期",
-    "kline_period_time": "Time",
+    "kline_period_time": "分時",
     "kline_period_1min": "1分鐘",
     "kline_period_5min": "5分鐘",
     "kline_period_15min": "15分鐘",

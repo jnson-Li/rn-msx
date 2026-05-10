@@ -23,6 +23,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const TABS = [
     { key: 'all', labelKey: 'search_tab_all' },
@@ -328,7 +329,7 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                     fontFamily="medium"
                     useFontForAllLanguages
                 >
-                    ${item.price}
+                    ${formatNumberWithCommasFixed2(item.price, '--')}
                 </AppText>
                 <AppText
                     style={{ fontSize: 12, color: changeColor, marginTop: 2 }}

@@ -26,6 +26,7 @@ import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
 import Blurred3DBadge from '@/components/Blurred3DImage'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -376,7 +377,7 @@ const DetailHeader = ({
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {'$' + displayPrice}
+                                        {'$' + formatNumberWithCommasFixed2(displayPrice)}
                                     </AppText>
                                 ) : (
                                     renderSkeleton(styles.priceSkeleton)

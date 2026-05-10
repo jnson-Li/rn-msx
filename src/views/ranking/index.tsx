@@ -18,7 +18,6 @@ const styles = StyleSheet.create({
     },
     sceneContainer: {
         height: '100%',
-        paddingHorizontal: proportionalScale(16),
     },
 })
 

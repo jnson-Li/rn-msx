@@ -62,3 +62,17 @@ export const addUserFavorites = async (data: {
         data,
     })
 }
+
+export const dragSortFavorites = async (data: {
+    ids: Array<number | string>
+}): Promise<{
+    data: {
+        success?: boolean
+    }
+}> => {
+    return service({
+        url: `/api/v1/favorite/dragSort`,
+        method: 'post',
+        data,
+    })
+}

@@ -34,6 +34,8 @@ import BigNumber from 'bignumber.js'
 import { FontWeight } from '@shopify/react-native-skia'
 import AppButton from '@/components/AppButton'
 import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
+import { getUserProfile } from '@/api/auth'
+import { setUserInfo } from '@/store/slices/userslices'
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
@@ -172,7 +174,14 @@ export default function withdrawalScreen({ route, navigation }) {
             trigger('amount')
         }
     }, [localBalance])
+    const handleLogout = async () => {
+        const res = await getUserProfile()
+        dispatch(setUserInfo(res.data))
+    }
 
+    useEffect(() => {
+        handleLogout()
+    }, [])
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
         const raw = localBalance

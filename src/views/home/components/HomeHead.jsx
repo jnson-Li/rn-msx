@@ -15,7 +15,6 @@ import homeLogin_ligth from '@/assets/images/homeImgs/homeLogin_ligth.json'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
-import { formatNumberMany } from '@/utils/utils'
 import translations from '@/views/login/components/code-info'
 import DailyProfitSheet from './DailyProfitSheet'
 import {
@@ -26,6 +25,8 @@ import {
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+
 const styles = StyleSheet.create({
     guestImage: {
         width: '100%',
@@ -71,7 +72,8 @@ const styles = StyleSheet.create({
         // backgroundColor: '#F5F5F5',
     },
     balanceValue: {
-        fontSize: proportionalFontScale(30),
+        fontSize: proportionalFontScale(28),
+        letterSpacing: 0.5,
         // lineHeight: proportionalFontScale(36),
     },
     balanceValue2: {
@@ -225,6 +227,8 @@ const HomeHead = ({ navigation }) => {
         }
     }, [guestAnimationLayoutReady, isFocused, isLoggedIn, playGuestAnimation, theme])
 
+    const dailyChangeAmount = Number(currentAmount?.daily_change_amount) || 0
+
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
@@ -340,7 +344,9 @@ const HomeHead = ({ navigation }) => {
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
-                                {showBalance ? '******' : '$' + formatNumberMany(displayValue)}
+                                {showBalance
+                                    ? '******'
+                                    : '$' + formatNumberWithCommasFixed2(displayValue, '0.00')}
                             </AppText>
 
                             <Pressable
@@ -360,9 +366,9 @@ const HomeHead = ({ navigation }) => {
                                     className={`ml-2 ${
                                         showBalance
                                             ? 'text-[--color-text-weak]'
-                                            : Number(currentAmount?.daily_change_amount) < 0
+                                            : dailyChangeAmount < 0
                                               ? 'text-[#FF5000]'
-                                              : Number(currentAmount?.daily_change_amount) > 0
+                                              : dailyChangeAmount > 0
                                                 ? 'text-[#00C805]'
                                                 : 'text-[--color-text-weak]'
                                     }`}
@@ -370,15 +376,23 @@ const HomeHead = ({ navigation }) => {
                                 >
                                     {showBalance
                                         ? '****'
-                                        : (Number(currentAmount?.daily_change_amount) || 0) < 0
+                                        : dailyChangeAmount < 0
                                           ? '-$' +
-                                            Math.abs(
-                                                Number(currentAmount?.daily_change_amount) || 0,
+                                            formatNumberWithCommasFixed2(
+                                                Math.abs(dailyChangeAmount),
+                                                '0.00',
                                             )
-                                          : Number(currentAmount?.daily_change_amount) > 0
+                                          : dailyChangeAmount > 0
                                             ? '+$' +
-                                              (Number(currentAmount?.daily_change_amount) || 0)
-                                            : '$' + Number(currentAmount?.daily_change_amount)}
+                                              formatNumberWithCommasFixed2(
+                                                  dailyChangeAmount,
+                                                  '0.00',
+                                              )
+                                            : '$' +
+                                              formatNumberWithCommasFixed2(
+                                                  dailyChangeAmount,
+                                                  '0.00',
+                                              )}
                                 </AppText>
                                 <AppText
                                     className={`${
