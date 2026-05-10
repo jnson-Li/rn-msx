@@ -335,14 +335,14 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                 <Animated.View style={[styles.indicator, indicatorStyle]} />
                 {/* )} */}
             </ScrollView>
-
-            <LinearGradient
+            {/* 隐藏渐变遮罩 */}
+            {/* <LinearGradient
                 pointerEvents="none"
                 colors={[`${jsTheme[theme].bgColor}00`, `${jsTheme[theme].bgColor}FF`]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.rightFade}
-            />
+            /> */}
         </View>
     )
 }

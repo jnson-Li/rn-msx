@@ -455,7 +455,7 @@
     "stonks_withdraw_amount": "提现金额",
     "stonks_initialization": "初始化中",
     "stonks_create": "已创建（待成交）",
-    "stonks_filled": "已成交",
+    "stonks_filled": "成交",
     "stonks_filled_full": "完全成交",
     "stonks_partially_filled": "部分成交",
     "stonks_platform_trading_volume24": "平台成交量 (24H)",

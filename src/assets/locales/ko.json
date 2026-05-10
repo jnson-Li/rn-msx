@@ -437,7 +437,7 @@
     "stonks_withdraw_amount": "출금 금액",
     "stonks_initialization": "초기화 중",
     "stonks_create": "생성됨 (체결 대기)",
-    "stonks_filled": "체결됨",
+    "stonks_filled": "체결",
     "stonks_filled_full": "완전 체결",
     "stonks_partially_filled": "부분 체결",
     "stonks_platform_trading_volume24": "플랫폼 거래량 (24시간)",

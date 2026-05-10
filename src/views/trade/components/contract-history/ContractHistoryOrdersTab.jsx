@@ -65,7 +65,7 @@ const OrderHistoryCard = React.memo(({ item }) => {
                 style={styles.contractInfoHeader}
                 rightContent={
                     <AppText
-                        className="text-[--color-text-subtle]"
+                        className={`${item.status == 2 ? 'text-[--color-text-up]' : 'text-[--color-text-subtle]'}`}
                         style={styles.statusText}
                         fontFamily="medium"
                     >

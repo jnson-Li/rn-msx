@@ -359,7 +359,8 @@ function ContractStopProfitDialog(_, ref) {
                                 className={`text-[${getProfitLossColor(stopProfitPL)}] font-[500]`}
                                 style={proportStyles.fs12}
                             >
-                                {stopProfitPL} USDT
+                                {' '}
+                                {stopProfitPL}USDT
                             </AppText>
                         </AppText>
                     </View>
@@ -418,7 +419,8 @@ function ContractStopProfitDialog(_, ref) {
                                 className={`text-[${getProfitLossColor(stopLossPL)}] font-[500]`}
                                 style={proportStyles.fs12}
                             >
-                                {stopLossPL} USDT
+                                {' '}
+                                {stopLossPL}USDT
                             </AppText>
                         </AppText>
                     </View>

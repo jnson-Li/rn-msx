@@ -446,7 +446,7 @@
     "stonks_withdraw_amount": "出金金額",
     "stonks_initialization": "初期化中",
     "stonks_create": "作成済み（約定待ち）",
-    "stonks_filled": "やくじょうずみ",
+    "stonks_filled": "約定",
     "stonks_filled_full": "完全約定",
     "stonks_partially_filled": "部分約定",
     "stonks_platform_trading_volume24": "プラットフォーム取引量 (24時間)",
