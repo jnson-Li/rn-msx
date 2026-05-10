@@ -40,6 +40,8 @@ const ACCOUNT_TYPES = {
     XCARD: 5, // X Card账户
 }
 
+/** 路由入参：navigate('Transfer', { fromType, toType })，取值同 ACCOUNT_TYPES；不传则默认 资金→交易 */
+
 export default function Transfer({ route, navigation }) {
     const [transferInfo, setTransferInfo] = useState({}) // 划转信息
     const [amountInputFocused, setAmountInputFocused] = useState(null)
@@ -56,13 +58,16 @@ export default function Transfer({ route, navigation }) {
     const transferAmount = watch('transferAmount')
     const { t } = useTranslation()
     const toast = useToast()
-    const ALL_ACCOUNT_OPTIONS = [
-        { label: t('xcard_funding_account'), value: ACCOUNT_TYPES.FUNDING },
-        { label: t('account_asset_trading_account'), value: ACCOUNT_TYPES.TRADING },
-        // { label: t('account_asset_xcard_account'), value: ACCOUNT_TYPES.XCARD },
-    ]
-    const [fromAccount, setFromAccount] = useState(ALL_ACCOUNT_OPTIONS[0])
-    const [toAccount, setToAccount] = useState(ALL_ACCOUNT_OPTIONS[1])
+    const accountOptions = useMemo(
+        () => [
+            { label: t('xcard_funding_account'), value: ACCOUNT_TYPES.FUNDING },
+            { label: t('account_asset_trading_account'), value: ACCOUNT_TYPES.TRADING },
+            // { label: t('account_asset_xcard_account'), value: ACCOUNT_TYPES.XCARD },
+        ],
+        [t],
+    )
+    const [fromAccount, setFromAccount] = useState(accountOptions[0])
+    const [toAccount, setToAccount] = useState(accountOptions[1])
     const [showFromAccount, setShowFromAccount] = useState(false)
     const [showToAccount, setShowToAccount] = useState(false)
 
@@ -100,23 +105,40 @@ export default function Transfer({ route, navigation }) {
 
     const selectFromAccountType = useMemo(() => {
         if (toAccount.value === ACCOUNT_TYPES.XCARD || toAccount.value === ACCOUNT_TYPES.TRADING) {
-            setFromAccount(ALL_ACCOUNT_OPTIONS.find((item) => item.value === ACCOUNT_TYPES.FUNDING))
+            setFromAccount(accountOptions.find((item) => item.value === ACCOUNT_TYPES.FUNDING))
         }
-        return ALL_ACCOUNT_OPTIONS.filter((item) => item.value !== toAccount.value)
-    }, [toAccount])
+        return accountOptions.filter((item) => item.value !== toAccount.value)
+    }, [toAccount, accountOptions])
 
     const selectToAccountType = useMemo(() => {
         if (
             fromAccount.value === ACCOUNT_TYPES.XCARD ||
             fromAccount.value === ACCOUNT_TYPES.TRADING
         ) {
-            setToAccount(ALL_ACCOUNT_OPTIONS.find((item) => item.value === ACCOUNT_TYPES.FUNDING))
+            setToAccount(accountOptions.find((item) => item.value === ACCOUNT_TYPES.FUNDING))
         }
-        return ALL_ACCOUNT_OPTIONS.filter((item) => item.value !== fromAccount.value)
-    }, [fromAccount])
+        return accountOptions.filter((item) => item.value !== fromAccount.value)
+    }, [fromAccount, accountOptions])
 
     useFocusEffect(
         useCallback(() => {
+            const fromType = route.params?.fromType
+            const toType = route.params?.toType
+            if (
+                typeof fromType === 'number' &&
+                typeof toType === 'number' &&
+                fromType !== toType
+            ) {
+                const fromOpt = accountOptions.find((o) => o.value === fromType)
+                const toOpt = accountOptions.find((o) => o.value === toType)
+                if (fromOpt && toOpt) {
+                    setFromAccount(fromOpt)
+                    setToAccount(toOpt)
+                }
+            } else {
+                setFromAccount(accountOptions[0])
+                setToAccount(accountOptions[1])
+            }
             getTransferInfo()
                 .then((res) => {
                     setTransferInfo(res.data)
@@ -125,7 +147,7 @@ export default function Transfer({ route, navigation }) {
                     console.log('获取划转信息失败', err)
                 })
             setValue('transferAmount', '')
-        }, []),
+        }, [route.params?.fromType, route.params?.toType, setValue, accountOptions]),
     )
 
     useEffect(() => {

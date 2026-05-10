@@ -1,0 +1,408 @@
+import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { View, ScrollView, Pressable, Image, type ViewStyle } from 'react-native'
+import SkeletonLoading from 'expo-skeleton-loading'
+import { useTranslation } from 'react-i18next'
+import { useFocusEffect, useIsFocused } from '@react-navigation/native'
+import type { NavigationProp, ParamListBase } from '@react-navigation/native'
+import { useSelector, useDispatch } from 'react-redux'
+import AppText from '@/components/AppText'
+import Icon from '@/components/Icon'
+import EyeIcon from '@/assets/icon/home/EyeIcon'
+import { RechargeRecordIcon, TransferRecordIcon } from '@/assets/icon'
+import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
+import { xcardRechargeRate } from '@/api/xcard'
+import { assetSnapshot } from '@/api/accont'
+import { getUserType } from '@/api/auth'
+import { truncateDecimalTrimZero } from '@/utils/utils'
+import { proportStyles } from '@/styles/proportStyles'
+import NotYetOpen from '@/components/NotYetOpen'
+import CardBindingPop from './components/CardBindingPop'
+import AccountDisplaySettingsSheet, { isFundingUsdtRowHiddenBySmallFilter } from './components/AccountDisplaySettingsSheet'
+import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { setShowBalance } from '@/store/slices/userslices'
+import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
+import usePersistedShowSmallAssets from '@/hooks/usePersistedShowSmallAssets'
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const USDTICON = require('@/assets/images/chain-logo/USDT.png') as number
+
+/** 根栈未声明 ParamList 时的宽松导航（与项目其余 JS 页面一致） */
+function looseNav(navigation: NavigationProp<ParamListBase>) {
+    return navigation as unknown as { navigate: (name: string, params?: object) => void }
+}
+
+const ACCOUNT_LIST_ICON_WRAP: ViewStyle = {
+    width: proportStyles.wh38.width,
+    height: proportStyles.wh38.height,
+}
+
+/** 资金账户 USDT 单行骨架（左图标 + 名称，右可用 + 法币估值两行） */
+function FundingUsdtRowSkeleton() {
+    const theme = useSelector((s: { user: { theme?: string } }) => s.user.theme)
+    const background = theme === 'light' ? '#d9d9d9' : '#555555'
+    const highlight = theme === 'light' ? '#ffffff' : '#666666'
+
+    return (
+        <SkeletonLoading background={background} highlight={highlight}>
+            <View
+                className="flex-row items-center justify-between border-b border-[--color-border-header]"
+                style={proportStyles.pv14}
+            >
+                <View className="min-w-0 flex-1 flex-row items-center" style={proportStyles.gap8}>
+                    <View
+                        className="rounded-full bg-[--color-background-primary100]"
+                        style={ACCOUNT_LIST_ICON_WRAP}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: verticalScale(15), width: scale(48) }}
+                    />
+                </View>
+                <View className="flex-col items-end" style={proportStyles.gap4}>
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: verticalScale(15), width: scale(80), alignSelf: 'flex-end' }}
+                    />
+                    <View
+                        className="rounded bg-[--color-background-primary100]"
+                        style={{ height: verticalScale(12), width: scale(96), alignSelf: 'flex-end' }}
+                    />
+                </View>
+            </View>
+        </SkeletonLoading>
+    )
+}
+
+function formatAccountValuation(val: unknown, hidden: boolean): string {
+    if (hidden) return '****'
+    const n = Number(val)
+    if (!Number.isFinite(n)) return '0.00'
+    return truncateDecimalTrimZero(n, 2)
+}
+
+/** 资产估值主数字：加载/无有效字段为 --；隐藏为 ****；有数值为两位小数（不加 $） */
+function mainValuationText(loading: boolean, showBalance: boolean, balanceRaw: unknown): string {
+    if (loading) return '--'
+    if (showBalance) return '****'
+    if (balanceRaw === undefined || balanceRaw === null || balanceRaw === '') return '--'
+    const n = Number(balanceRaw)
+    if (!Number.isFinite(n)) return '--'
+    return truncateDecimalTrimZero(n, 2)
+}
+
+function AccountActionPill({
+    icon,
+    label,
+    onPress,
+}: {
+    icon: ReactNode
+    label: string
+    onPress: () => void
+}) {
+    return (
+        <Pressable onPress={onPress} className="flex-1 flex-col items-center" style={proportStyles.gap4}>
+            <View
+                className="flex items-center justify-center bg-[--color-text-green]"
+                style={[proportStyles.wh44, proportStyles.br16]}
+            >
+                {icon}
+            </View>
+            <AppText
+                fontFamily="medium"
+                className="text-[--color-text] font-[400] leading-normal text-center"
+                style={proportStyles.fs12}
+                numberOfLines={1}
+            >
+                {label}
+            </AppText>
+        </Pressable>
+    )
+}
+
+type TransferInfoData = {
+    fundAcctBal?: number | string
+    [key: string]: unknown
+}
+
+type FundingAccountProps = {
+    navigation: NavigationProp<ParamListBase>
+}
+
+export default function FundingAccount({ navigation }: FundingAccountProps) {
+    const nav = looseNav(navigation)
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
+    const isFocused = useIsFocused()
+    const showBalance = useSelector((s: { user: { showBalance: boolean } }) => s.user.showBalance)
+    const userInfo = useSelector((s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo)
+    const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
+    const [userType, setUserType] = useState<number | null>(null)
+    const hasBindCardRef = useRef<boolean | null | undefined>(null)
+    /** 同一次挂载内仅首进全量拉取；再聚焦依赖轮询 */
+    const initialFullLoadDoneRef = useRef(false)
+    const [loading, setLoading] = useState(true)
+    const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
+    const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
+    const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+    const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
+    const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false)
+    /** 与交易账户共用 AsyncStorage；默认开启「显示小额资产」 */
+    const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
+
+    const balanceRaw = transferInfo?.fundAcctBal
+
+    /** 接口未返回有效资金余额（无字段/空串/非数字）时视为无数据，列表区走空态 */
+    const hasValidFundBal =
+        balanceRaw !== undefined &&
+        balanceRaw !== null &&
+        !(typeof balanceRaw === 'string' && balanceRaw.trim() === '') &&
+        Number.isFinite(Number(balanceRaw))
+
+    /** 与资产页 `MarginBalanceCard` 一致：资金账户余额来自 `assetSnapshot`，非 `getTransferInfo` */
+    const fetchTransfer = useCallback(() => {
+        return assetSnapshot()
+            .then((res) => setTransferInfo((res.data || {}) as TransferInfoData))
+            .catch(() => {})
+    }, [])
+
+    useEffect(() => {
+        initialFullLoadDoneRef.current = false
+    }, [userInfo?.email])
+
+    useFocusEffect(
+        useCallback(() => {
+            let cancelled = false
+            if (!initialFullLoadDoneRef.current) {
+                setLoading(true)
+                fetchTransfer().finally(() => {
+                    setLoading(false)
+                    if (!cancelled) initialFullLoadDoneRef.current = true
+                })
+                if (userInfo?.email) {
+                    getUserType({ email: userInfo.email })
+                        .then((res) => setUserType(res.data?.userType))
+                        .catch(() => {})
+                }
+                xcardRechargeRate()
+                    .then((res) => {
+                        hasBindCardRef.current = res.data?.hasBindCard
+                    })
+                    .catch(() => {})
+            }
+            return () => {
+                cancelled = true
+            }
+        }, [userInfo?.email, fetchTransfer]),
+    )
+
+    useEffect(() => {
+        if (!isFocused) return
+        const id = setInterval(fetchTransfer, 8000)
+        return () => clearInterval(id)
+    }, [isFocused, fetchTransfer])
+
+    const toggleBalance = () => {
+        dispatch(setShowBalance(!showBalance))
+    }
+
+    const goTransfer = () => {
+        if (userType === 1) {
+            setNotYetOpenSheet((s) => ({ visible: true, presentKey: s.presentKey + 1 }))
+            return
+        }
+        // fromType/toType 与 `transfer.jsx` ACCOUNT_TYPES 一致：FUNDING=3、TRADING=1
+        nav.navigate('Transfer', { fromType: 3, toType: 1 })
+    }
+
+    const goRecharge = () => {
+        if (userType === 1 || hasBindCardRef.current) {
+            nav.navigate('SelectAssetScreen', { type: 'receive' })
+            return
+        }
+        setBindcardcontent('xcard_bind_card_before_recharge')
+        setBindCardPresentKey((k) => k + 1)
+        setBindCardPopVisible(true)
+    }
+
+    const mainValuation = mainValuationText(loading, showBalance, balanceRaw)
+
+    const fundingRowHiddenByFilter = isFundingUsdtRowHiddenBySmallFilter(
+        showSmallAssets,
+        hasValidFundBal,
+        balanceRaw,
+    )
+
+    const rowPlaceholder = loading || !hasValidFundBal
+    const avail = showBalance ? '***' : rowPlaceholder ? '--' : formatAccountValuation(balanceRaw, false)
+    const fiat = showBalance ? '***' : rowPlaceholder ? '--' : `$${formatAccountValuation(balanceRaw, false)}`
+
+    return (
+        <View className="flex-1 bg-[--bg-color]">
+            <ScrollView
+                className="flex-1"
+                contentContainerStyle={[proportStyles.ph20, proportStyles.pt12, proportStyles.pb32]}
+                showsVerticalScrollIndicator={false}
+            >
+                <View className="flex-row items-center" style={proportStyles.gap4}>
+                    <AppText
+                        className="font-[400] text-[--color-text-weak] leading-normal"
+                        style={proportStyles.fs12}
+                    >
+                        {t('account_wallet_valuation_usdt')}
+                    </AppText>
+                    <Pressable onPress={toggleBalance} hitSlop={10}>
+                        {showBalance ? (
+                            <Icon
+                                style={{}}
+                                size={proportionalScale(16)}
+                                className="text-[--color-icon-subtle]"
+                                icon="&#xe6b6;"
+                            />
+                        ) : (
+                            <EyeIcon size={proportionalScale(16)} />
+                        )}
+                    </Pressable>
+                </View>
+
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text] font-[600] leading-normal"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.45}
+                    style={[proportStyles.fontSize32, proportStyles.mt8]}
+                    useFontForAllLanguages
+                >
+                    {mainValuation}
+                </AppText>
+
+                <View
+                    className="flex-row items-center justify-between"
+                    style={[proportStyles.mt24, proportStyles.mb8]}
+                >
+                    <AccountActionPill
+                        icon={<RechargeRecordIcon width={24} height={24} fill="#000000" />}
+                        label={t('ipo_subscribe_deposit')}
+                        onPress={goRecharge}
+                    />
+                    <AccountActionPill
+                        icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
+                        label={t('account_asset_transfer')}
+                        onPress={goTransfer}
+                    />
+                </View>
+
+                <View className="bg-[--color-border-header]" style={[proportStyles.h1, proportStyles.mv20]} />
+
+                <View className="flex-row items-center justify-between" style={proportStyles.mb10}>
+                    <AppText
+                        fontFamily="medium"
+                        className="font-[500] text-[--color-text]"
+                        style={proportStyles.fs20}
+                    >
+                        {t('stonks_asset')}
+                    </AppText>
+                    <Pressable
+                        hitSlop={12}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('account_wallet_asset_controls_a11y')}
+                        onPress={() => setDisplaySettingsOpen(true)}
+                    >
+                        <AssetSlidersIcon size={proportionalScale(22)} />
+                    </Pressable>
+                </View>
+
+                <View className="flex-row items-end justify-between" style={proportStyles.mb8}>
+                    <AppText
+                       
+                        className="font-[400] text-[--color-text-weak]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('stonks_detail_name')}
+                    </AppText>
+                    <AppText
+                        
+                        className="font-[400] text-[--color-text-weak]"
+                        style={proportStyles.fs12}
+                    >
+                        {t('account_asset_available')}
+                    </AppText>
+                </View>
+
+                {loading ? (
+                    <FundingUsdtRowSkeleton />
+                ) : !hasValidFundBal ? (
+                    <EmptyDataComponent showEmpty={true} customText={t('funding_account_empty') as any} />
+                ) : fundingRowHiddenByFilter ? (
+                    <EmptyDataComponent showEmpty={true} customText={t('account_wallet_small_assets_filtered_empty') as any} />
+                ) : (
+                    <View
+                        className="flex-row items-center justify-between border-b border-[--color-border-header]"
+                        style={proportStyles.pv14}
+                    >
+                        <View className="flex-row flex-1 items-center" style={proportStyles.gap8}>
+                            <View
+                                className="items-center justify-center overflow-hidden rounded-full"
+                                style={ACCOUNT_LIST_ICON_WRAP}
+                            >
+                                <Image source={USDTICON} className="h-full w-full rounded-full" />
+                            </View>
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[600] text-[--color-text]"
+                                style={proportStyles.fs16}
+                                useFontForAllLanguages
+                            >
+                                USDT
+                            </AppText>
+                        </View>
+                        <View className="flex-col items-end" style={proportStyles.gap12}>
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[600] text-[--color-text]"
+                                style={proportStyles.fs16}
+                                useFontForAllLanguages
+                            >
+                                {avail}
+                            </AppText>
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[400] text-[--color-text-weak]"
+                                style={proportStyles.fs12}
+                                useFontForAllLanguages
+                            >
+                                {fiat}
+                            </AppText>
+                        </View>
+                    </View>
+                )}
+            </ScrollView>
+
+            <NotYetOpen
+                open={notYetOpenSheet.visible}
+                presentKey={notYetOpenSheet.presentKey}
+                onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
+                onConfirm={() => {}}
+                content={t('not_yet_open')}
+            />
+
+            <CardBindingPop
+                open={bindCardPopVisible}
+                presentKey={bindCardPresentKey}
+                onClose={() => setBindCardPopVisible(false)}
+                onConfirm={() => {
+                    setBindCardPopVisible(false)
+                    nav.navigate('BottomTabs', { screen: 'Wallet' })
+                }}
+                content={t(bindcardcontent)}
+            />
+
+            <AccountDisplaySettingsSheet
+                open={displaySettingsOpen}
+                onClose={() => setDisplaySettingsOpen(false)}
+                showSmallAssets={showSmallAssets}
+                onShowSmallAssetsChange={setShowSmallAssets}
+            />
+        </View>
+    )
+}
