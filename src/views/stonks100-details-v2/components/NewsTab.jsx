@@ -240,7 +240,7 @@ const NewsTab = memo(({ currentUS }) => {
                     </AppText>
                     {!!item.summary && (
                         <AppText
-                            className="text-[--color-text]"
+                            className="text-[--color-text-weak]"
                             style={styles.itemSummary}
                             fontFamily="regular"
                             useFontForAllLanguages
@@ -556,11 +556,11 @@ const styles = StyleSheet.create({
         gap: pv(8),
     },
     itemTitle: {
-        fontSize: pf(15),
+        fontSize: pf(16),
         lineHeight: pf(22),
     },
     itemSummary: {
-        fontSize: pf(13),
+        fontSize: pf(14),
         lineHeight: pf(20),
     },
     itemTime: {

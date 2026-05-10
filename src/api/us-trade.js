@@ -84,7 +84,10 @@ export const stockMyAcctPos = (data) => {
     })
 }
 
-// 现货持仓
+/**
+ * 现货账户持仓（`/api/v1/stock/myAcctPos`）
+ * @param {Object} data - 分页等；`use`：1 资产；2 详情（交易账户列表等明细场景传 2）
+ */
 export const stockMySpotPos = (data) => {
     return service({
         url: `/api/v1/stock/myAcctPos`,

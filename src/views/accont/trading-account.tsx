@@ -196,7 +196,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
 
     const fetchSpot = useCallback(() => {
         setSpotLoading(true)
-        return stockMySpotPos({ page: 1, pageSize: 100 })
+        return stockMySpotPos({ page: 1, pageSize: 100, use: 2 })
             .then((res) => {
                 const raw = Array.isArray(res?.data?.items) ? res.data.items : []
                 const items = raw as SpotPositionItem[]
