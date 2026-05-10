@@ -68,6 +68,7 @@ const styles = StyleSheet.create({
     htmlParagraph: {
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(24),
+        paddingVertical: proportionalVerticalScale(8),
     },
     htmlHeading: {
         fontSize: proportionalFontScale(16),
@@ -76,15 +77,20 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
     },
     htmlHeadingLarge: {
-        fontSize: proportionalFontScale(18),
-        lineHeight: proportionalVerticalScale(28),
+        fontSize: proportionalFontScale(22),
+        lineHeight: proportionalVerticalScale(32),
         marginTop: proportionalVerticalScale(24),
         marginBottom: proportionalVerticalScale(12),
+        fontWeight: 'bold',
     },
     htmlList: {
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(24),
         marginBottom: proportionalVerticalScale(8),
+    },
+    htmlStrong: {
+        fontSize: proportionalFontScale(16),
+        fontWeight: 'bold',
     },
 })
 
@@ -335,6 +341,10 @@ const AnnouncementDetails = ({ route }) => {
                             h6: {
                                 color: htmlTextColor,
                                 ...styles.htmlHeading,
+                            },
+                            strong: {
+                                color: htmlTextColor,
+                                ...styles.htmlStrong,
                             },
                         }}
                     />

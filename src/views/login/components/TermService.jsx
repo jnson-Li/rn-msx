@@ -756,7 +756,7 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                 <ScrollView
                     style={{ flex: 1 }}
                     contentContainerStyle={styles.scrollContent}
-                    showsVerticalScrollIndicator
+                    showsVerticalScrollIndicator={false}
                 >
                     {data.map((section, index) => (
                         <View key={index}>
