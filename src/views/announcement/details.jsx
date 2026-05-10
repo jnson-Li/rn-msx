@@ -1,21 +1,24 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
 import { getAnnouncementDetail } from '@/api/announcement'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useNavigation } from '@react-navigation/native'
 import AppText from '@/components/AppText'
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com'])
 
 const styles = StyleSheet.create({
     container: {
@@ -93,6 +96,7 @@ const AnnouncementDetails = ({ route }) => {
     const { width } = useWindowDimensions()
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
+    const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
 
     const formatAnnouncementTime = (timestamp) => {
@@ -131,6 +135,63 @@ const AnnouncementDetails = ({ route }) => {
         )
     }
 
+    const extractInternalRoute = (href) => {
+        if (!href) return ''
+
+        try {
+            const url = new URL(href)
+            if (!INTERNAL_STOCK_DETAILS_HOSTS.has(url.hostname)) return ''
+
+            const stockMatch = url.pathname.match(/^\/stock-details\/([^/?#]+)/i)
+            if (stockMatch?.[1]) {
+                return {
+                    type: 'spot',
+                    symbol: decodeURIComponent(stockMatch[1]).trim(),
+                }
+            }
+
+            const contractMatch = url.pathname.match(/^\/contract-trading\/([^/?#]+)/i)
+            if (contractMatch?.[1]) {
+                return {
+                    type: 'contract',
+                    symbol: decodeURIComponent(contractMatch[1]).trim(),
+                }
+            }
+        } catch {
+            return null
+        }
+
+        return null
+    }
+
+    const handleAnnouncementLinkPress = async (_, href) => {
+        const routeInfo = extractInternalRoute(href)
+        if (routeInfo?.symbol) {
+            if (routeInfo.type === 'spot') {
+                navigateToStonks100Chart(navigation, { symbol: routeInfo.symbol })
+                return
+            }
+
+            if (routeInfo.type === 'contract') {
+                navigation.navigate('ContractDetails', { symbol: routeInfo.symbol })
+                return
+            }
+
+            return
+        }
+
+        if (!href) return
+
+        try {
+            const canOpen = await Linking.canOpenURL(href)
+            if (canOpen) {
+                await Linking.openURL(href)
+            }
+        } catch (error) {
+            console.error('Failed to open announcement link:', error)
+        }
+    }
+
     const loadAnnouncementDetails = async () => {
         setLoading(true)
 
@@ -140,7 +201,7 @@ const AnnouncementDetails = ({ route }) => {
                 classKey: 'system_msg',
                 langKey: i18n.language,
             })
-            console.log('[ res公告 ] >', res)
+            console.log('[ res公告 ] >', res.data.actualContent)
             if (res?.extra?.code === 0) {
                 setAnnouncementDetails(res.data ?? {})
             }
@@ -220,7 +281,14 @@ const AnnouncementDetails = ({ route }) => {
                     <RenderHTML
                         contentWidth={width}
                         source={{
-                            html: normalizeAnnouncementHtml(announcementDetails?.actualContent ?? ''),
+                            html: normalizeAnnouncementHtml(
+                                announcementDetails?.actualContent ?? '',
+                            ),
+                        }}
+                        renderersProps={{
+                            a: {
+                                onPress: handleAnnouncementLinkPress,
+                            },
                         }}
                         baseStyle={{ color: htmlTextColor }}
                         tagsStyles={{
@@ -255,6 +323,10 @@ const AnnouncementDetails = ({ route }) => {
                             h4: {
                                 color: htmlTextColor,
                                 ...styles.htmlHeading,
+                            },
+                            a: {
+                                color: '#4a99e9',
+                                textDecorationLine: 'underline',
                             },
                             h5: {
                                 color: htmlTextColor,
