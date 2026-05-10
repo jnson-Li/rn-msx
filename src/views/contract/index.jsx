@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
@@ -18,6 +18,7 @@ export default function ContractPage({ route, navigation }) {
     const routeContractInfo = route.params?.contractInfo
     const targetSymbol = route.params?.symbol || routeContractInfo?.symbol
     const bottomCardRef = useRef(null)
+    const [contractPickerOpen, setContractPickerOpen] = useState(false)
     const isFocused = useIsFocused()
 
     const dispatch = useDispatch()
@@ -111,12 +112,15 @@ export default function ContractPage({ route, navigation }) {
             <ContractTabsContent
                 targetSymbol={targetSymbol}
                 initialContractInfo={routeContractInfo}
+                contractPickerOpen={contractPickerOpen}
                 onPressOpen={() => {
+                    setContractPickerOpen(true)
                     bottomCardRef.current?.present()
                 }}
             />
             <ContractDialog
                 ref={bottomCardRef}
+                onContractPickerOpenChange={setContractPickerOpen}
                 onSelect={(symbol) => {
                     // navigation.navigate('BottomTabs', {
                     //     screen: 'ContractPage',

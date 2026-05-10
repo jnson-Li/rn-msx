@@ -60,15 +60,18 @@ const DetailHeader = ({
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
+    const [contractPickerOpen, setContractPickerOpen] = useState(false)
     const currentSymbolRef = useRef('')
     const contractDialogRef = useRef(null)
 
     const openContractDialog = useCallback(() => {
+        setContractPickerOpen(true)
         contractDialogRef.current?.present()
     }, [])
 
     const handleContractSelect = useCallback(
         (symbol) => {
+            setContractPickerOpen(false)
             contractDialogRef.current?.close()
             if (!symbol) return
             navigation.navigate('ContractDetails', { symbol })
@@ -355,7 +358,9 @@ const DetailHeader = ({
                                 </AppText>
                                 <Icon
                                     size={scaleUp(18)}
-                                    className="text-[--color-text]"
+                                    className={`text-[--color-text]${
+                                        contractPickerOpen ? ' rotate-180' : ''
+                                    }`}
                                     icon="&#xe62a;"
                                 />
                             </Pressable>
@@ -433,6 +438,7 @@ const DetailHeader = ({
                 initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
                 ref={contractDialogRef}
                 forceDark={forceContractDialogDark}
+                onContractPickerOpenChange={setContractPickerOpen}
                 onSelect={handleContractSelect}
             />
         </>
