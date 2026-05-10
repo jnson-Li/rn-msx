@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     },
     balanceValue: {
         fontSize: proportionalFontScale(28),
-        letterSpacing: 0.5,
+        letterSpacing: 0.8,
         // lineHeight: proportionalFontScale(36),
     },
     balanceValue2: {

@@ -46,6 +46,8 @@ const styles = StyleSheet.create({
     },
     balanceTextFill: {
         flex: 1,
+        fontSize: scale(28),
+        letterSpacing: 0.8,
     },
     balanceText: {
         fontSize: scale(30),
@@ -269,7 +271,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     <AppText
                         fontFamily="semibold"
                         className="text-[--color-text] font-[600]"
-                        style={[proportStyles.fontSize30, styles.balanceTextFill]}
+                        style={[styles.balanceTextFill]}
                         numberOfLines={1}
                         minimumFontScale={0.4}
                         useFontForAllLanguages
