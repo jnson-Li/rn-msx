@@ -94,7 +94,8 @@ function contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwa) {
     return index >= 0 ? index : null
 }
 
-const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = false } = {}, ref) => {
+const ContractDialog = forwardRef(
+    ({ onSelect, initialActiveTab, forceDark = false, onContractPickerOpenChange } = {}, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
@@ -137,7 +138,8 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
         }
         setSearchContract('')
         searchInputRef.current?.clear()
-    }, [])
+        onContractPickerOpenChange?.(false)
+    }, [onContractPickerOpenChange])
 
     useEffect(() => {
         return () => {
@@ -307,6 +309,17 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
 
     const snapPoints = useMemo(() => ['90%'], [])
 
+    const handleSheetIndexChange = useCallback((index) => {
+        setIsShow(index)
+    }, [])
+
+    const handleSheetAnimate = useCallback(
+        (_fromIndex, toIndex) => {
+            onContractPickerOpenChange?.(toIndex >= 0)
+        },
+        [onContractPickerOpenChange],
+    )
+
     const renderBackdrop = useCallback(
         (backdropProps) => (
             <BottomSheetBackdrop
@@ -325,7 +338,8 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
         <BottomSheetModal
             ref={ref}
             snapPoints={snapPoints}
-            onChange={setIsShow}
+            onChange={handleSheetIndexChange}
+            onAnimate={handleSheetAnimate}
             onDismiss={handleDismiss}
             handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
             backdropComponent={renderBackdrop}

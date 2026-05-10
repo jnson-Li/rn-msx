@@ -208,7 +208,7 @@ function DividendRowSkeleton() {
 // ─────────────────────────────────────────────────────────────
 // 账户分布卡片（资金账户 + 交易账户余额）
 // ─────────────────────────────────────────────────────────────
-const MarginBalanceCard = ({}) => {
+const MarginBalanceCard = ({ navigation }) => {
     const [transferInfo, setTransferInfo] = useState({})
     const showBalance = useSelector((state) => state.user.showBalance)
     const isFocused = useIsFocused()
@@ -247,7 +247,8 @@ const MarginBalanceCard = ({}) => {
             </View>
             <View className="flex-row bg-[--bg-color] gap-3">
                 {/* 资金账户余额 */}
-                <View
+                <Pressable
+                    onPress={() => navigation.navigate('FundingAccount')}
                     className="flex-1 flex-col bg-[--background-color-bg-rh]"
                     style={[proportStyles.p12, proportStyles.br8]}
                 >
@@ -273,9 +274,10 @@ const MarginBalanceCard = ({}) => {
                               ? '$' + truncateDecimalTrimZero(Number(transferInfo.fundAcctBal), 2)
                               : '0'}
                     </AppText>
-                </View>
+                </Pressable>
                 {/* 交易账户余额 */}
-                <View
+                <Pressable
+                    onPress={() => navigation.navigate('TradingAccount')}
                     className="flex-1 flex-col bg-[--background-color-bg-rh]"
                     style={[proportStyles.p12, proportStyles.br8]}
                 >
@@ -301,7 +303,7 @@ const MarginBalanceCard = ({}) => {
                               ? '$' + truncateDecimalTrimZero(Number(transferInfo.tradeAcctBal), 2)
                               : '0'}
                     </AppText>
-                </View>
+                </Pressable>
             </View>
         </View>
     )
@@ -816,7 +818,7 @@ export default function AccountPage({ route, navigation }) {
                     </View>
 
                     {/* 账户分布：资金账户 + 交易账户余额 showBalance={showBalance} */}
-                    <MarginBalanceCard />
+                    <MarginBalanceCard navigation={navigation} />
 
                     {/* 分割线 */}
                 </View>
@@ -824,7 +826,7 @@ export default function AccountPage({ route, navigation }) {
             </View>
         ),
         // showBalance 变化时头部余额显示需更新；userType 影响按钮逻辑
-        [userType, t], //showBalance, handleBalanceTips,
+        [userType, t, navigation], //showBalance, handleBalanceTips,
     )
 
     return (

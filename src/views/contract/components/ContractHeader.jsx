@@ -31,6 +31,8 @@ const ContractHeader = ({
     spotCryptoDetailLayout = false,
     onFavoriteChange,
     forceFavoriteDark = false,
+    /** 合约选择 BottomSheet 展开时标题旁箭头 `rotate-180` 朝上 */
+    contractPickerOpen = false,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
@@ -251,7 +253,9 @@ const ContractHeader = ({
                                             </View>
                                             <Icon
                                                 size={proportStyles.h16.height}
-                                                color="--color-text"
+                                                className={`text-[--color-text]${
+                                                    contractPickerOpen ? ' rotate-180' : ''
+                                                }`}
                                                 icon="&#xe638;"
                                             />
                                         </>

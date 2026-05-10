@@ -33,6 +33,8 @@ import RechargeRecord from '@/views/accont/rechargerecord'
 import WithdrawalRecord from '@/views/accont/withdrawalrecord'
 import TransactionDetail from '@/views/accont/transaction_detail'
 import TransferRecord from '@/views/accont/transferrecord'
+import FundingAccount from '@/views/accont/funding-account'
+import TradingAccount from '@/views/accont/trading-account'
 import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import SafetyCenter from '@/views/safety-center'
@@ -365,6 +367,20 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'account_asset_transfer',
+    },
+    {
+        routeName: 'FundingAccount',
+        component: FundingAccount,
+        headerShown: true,
+        presentation: 'card',
+        title: 'xcard_funding_account',
+    },
+    {
+        routeName: 'TradingAccount',
+        component: TradingAccount,
+        headerShown: true,
+        presentation: 'card',
+        title: 'account_asset_trading_account',
     },
     {
         routeName: 'PersonalCenter',

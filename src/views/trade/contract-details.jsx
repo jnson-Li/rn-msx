@@ -35,6 +35,7 @@ const FIXED_DARK_TEXT = '#ffffff'
 
 export default function TradeContractDetails({ route }) {
     const bottomCardRef = useRef(null)
+    const [contractPickerOpen, setContractPickerOpen] = useState(false)
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -140,11 +141,13 @@ export default function TradeContractDetails({ route }) {
                             spotCryptoDetailLayout={isSpotCryptoDetailLayout}
                             onFavoriteChange={setIsFavorite}
                             forceFavoriteDark
+                            contractPickerOpen={contractPickerOpen}
                             onPressOpen={
                                 isSpotCryptoDetailLayout
                                     ? undefined
                                     : () => {
-                                bottomCardRef.current?.present()
+                                          setContractPickerOpen(true)
+                                          bottomCardRef.current?.present()
                                       }
                             }
                             previewContractAssetsRef={bottomCardRef}
@@ -181,6 +184,7 @@ export default function TradeContractDetails({ route }) {
             {!isSpotCryptoDetailLayout ? (
             <ContractDialog
                 ref={bottomCardRef}
+                onContractPickerOpenChange={setContractPickerOpen}
                 forceDark
                 initialActiveTab={
                     headerContract && headerContract.type == 1
