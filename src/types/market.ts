@@ -45,6 +45,7 @@ export interface MarketRowItem {
     priceText?: string
     changeText?: string
     quoteSymbol?: string
+    fav_id?: number | string
 }
 
 export interface MarketListResponse {

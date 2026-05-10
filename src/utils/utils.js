@@ -389,6 +389,15 @@ export const truncateDecimals2 = (value, decimals) => {
     // 截断
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
+
+export const formatNumberWithCommasFixed2 = (value) => {
+    const fixed = truncateDecimals2(value, 2)
+    const [intPart, decimalPart = '00'] = fixed.split('.')
+    const intWithComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+    return `${intWithComma}.${decimalPart.padEnd(2, '0')}`
+}
+
 export const formatNumberMany = (num) => {
     if (!num || Number(num) <= 0) {
         return '0.00'
