@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.4.2",
-    "buildNumber": "100425",
+    "buildNumber": "100426",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -19,6 +19,7 @@
         "build-local": "expo build:android --local --no-publish",
         "build-local-android-dev": "eas build --profile development --platform android --local",
         "build-android-pre": "eas build --profile preview-dev --platform android",
+        "build-android-pro": "eas build --profile preview-pro --platform android",
         "build-local-android-pre": "eas build --profile preview-dev --platform android --local",
         "build-local-ios-dev": "eas build --profile development --platform ios --local",
         "build-local-ios-pre": "eas build --profile preview-dev --platform ios --local",
@@ -152,7 +153,7 @@
         "react-native-worklets": "0.7.4",
         "react-redux": "^9.2.0",
         "redux-persist": "^6.0.0",
-        "rn-kline": "git+https://github.com/jnson-Li/rn-kline.git#v3.0.1-msx.4",
+        "rn-kline": "git+https://github.com/jnson-Li/rn-kline.git#v3.0.1-msx.5",
         "uuid": "^13.0.0",
         "victory-native": "^41.19.2"
     },

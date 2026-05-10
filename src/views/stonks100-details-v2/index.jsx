@@ -19,7 +19,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
-import ShareModal from './components/ShareModal'
+import ShareModal from '@/components/ShareModal'
 import AppText from '@/components/AppText'
 import { jsTheme } from '@/theme/jstheme'
 

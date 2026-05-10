@@ -148,7 +148,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                             <HStack className="items-center" style={styles.assetHeaderLeft}>
                                 <View
                                     style={styles.iconWrapper}
-                                    className="bg-[--color-background-primary100]"
+                                    className="items-center justify-center"
                                 >
                                     {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
                                         <Image
