@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 
 import TradePageShell from '@/features/trade/shared/components/TradePageShell'
+import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
@@ -16,6 +17,7 @@ import CryptoContractView from '@/features/trade/crypto-contract'
 export default function TradePage({ route }) {
     const { mode: initialMode, symbol: initialSymbol } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
+    const [spotDetail, setSpotDetail] = useState(null)
     const contractPositions = useSelector(
         (state) => state.tradeContract.accountState.positions || [],
     )
@@ -37,33 +39,28 @@ export default function TradePage({ route }) {
               ).join(',')
     const marklist = useMemo(() => (marklistKey ? marklistKey.split(',') : []), [marklistKey])
 
+    useEffect(() => {
+        if (activeMode !== 'spot') {
+            setSpotDetail(null)
+        }
+    }, [activeMode, symbol])
+
     // content 只在模式或品种切换时重建，不再依赖高频的 market / orderBook
     const content = useMemo(() => {
         if (activeMode === 'rwaContract') {
             return (
-                <RwaContractView
-                    symbol={symbol}
-                    onSymbolSelect={handleContractSymbolSelect}
-                />
+                <RwaContractView symbol={symbol} />
             )
         }
 
         if (activeMode === 'cryptoContract') {
             return (
-                <CryptoContractView
-                    symbol={symbol}
-                    onSymbolSelect={handleContractSymbolSelect}
-                />
+                <CryptoContractView symbol={symbol} />
             )
         }
 
-        return (
-            <SpotTradeView
-                symbol={symbol}
-                onSymbolSelect={handleContractSymbolSelect}
-            />
-        )
-    }, [activeMode, handleContractSymbolSelect, symbol])
+        return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />
+    }, [activeMode, symbol])
 
     const contractBottom =
         activeMode === 'rwaContract' || activeMode === 'cryptoContract' ? (
@@ -74,6 +71,14 @@ export default function TradePage({ route }) {
         <TradeRealtimeProvider mode={activeMode} symbol={symbol} marklist={marklist}>
             <TradePageShell
                 modeTabs={<TradeModeTabs activeMode={activeMode} onChange={setActiveMode} />}
+                symbolHeader={
+                    <TradePageSymbolHeader
+                        activeMode={activeMode}
+                        symbol={symbol}
+                        spotDetail={spotDetail}
+                        onContractSymbolSelect={handleContractSymbolSelect}
+                    />
+                }
                 content={content}
                 bottomArea={contractBottom}
             />

@@ -4,54 +4,30 @@ import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 
-import {
-    favoriteAdd,
-    favoriteCheck,
-    favoriteDelete,
-    queryUsStocksDetail,
-    queryUsStocksList,
-    stockLimitOrders,
-} from '@/api/us-trade'
+import { queryUsStocksDetail, queryUsStocksList, stockLimitOrders } from '@/api/us-trade'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
-import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
-import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { useToast } from '@/hooks/useToast.jsx'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
-import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { emitter } from '@/utils/bus'
 import { proportionalScale } from '@/utils/size-matters'
 import CurrentEntrustment from '@/views/stonks100-details-v2/components/CurrentEntrustment'
 import CurrentHoldings from '@/views/stonks100-details-v2/components/CurrentHoldings'
 import ShareModal from '@/views/stonks100-details-v2/components/ShareModal'
 import Transaction from '@/views/stonks100-details-v2/components/Transaction'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
 
-function SpotTradeView({ symbol, onSymbolSelect }) {
-    const { market } = useTradeRealtime()
+function SpotTradeView({ symbol, onSpotDetailSync }) {
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const shareModalRef = useRef(null)
-    const contractDialogRef = useRef(null)
 
-    const { requireLogin } = useRequireLogin()
-    const toast = useToast()
     const { myAcctPosList } = useSelector((state) => state.deal)
-    const { isLoggedIn, theme } = useSelector((state) => state.user)
+    const { isLoggedIn } = useSelector((state) => state.user)
 
     const [currentUS, setCurrentUS] = useState({})
-    const [isFavorite, setIsFavorite] = useState(false)
     const [activeBottomTab, setActiveBottomTab] = useState('entrust')
     const [orderCount, setOrderCount] = useState(0)
-
-    const hasValue = useCallback(
-        (value) => value !== undefined && value !== null && value !== '',
-        [],
-    )
 
     const fetchStockDetail = useCallback(async () => {
         if (!symbol) return
@@ -92,88 +68,13 @@ function SpotTradeView({ symbol, onSymbolSelect }) {
         } catch (_) {}
     }, [isLoggedIn])
 
-    const fetchFavoriteStatus = useCallback(async () => {
-        if (!currentUS?.symbol) return
-
-        try {
-            const res = await favoriteCheck({
-                symbol: currentUS.symbol,
-                type: 1,
-            })
-            if (res?.extra?.code === 0) {
-                setIsFavorite(res.data.is_favorite)
-            }
-        } catch (error) {
-            console.warn('[SpotTradeView] fetchFavoriteStatus error:', error)
-        }
-    }, [currentUS?.symbol])
-
-    const handleFavoritePress = useCallback(() => {
-        requireLogin(
-            async () => {
-                if (!currentUS?.symbol) return
-
-                if (isFavorite) {
-                    setIsFavorite(false)
-                    await favoriteDelete({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
-                    toast.show({
-                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                        type: 'success',
-                    })
-                } else {
-                    setIsFavorite(true)
-                    await favoriteAdd({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
-                    toast.show({
-                        message: t('stonks_add_to_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                        type: 'success',
-                    })
-                }
-
-                fetchFavoriteStatus()
-            },
-            { stack: 'Stonks100DetailsV2' },
-        )
-    }, [currentUS?.symbol, fetchFavoriteStatus, isFavorite, requireLogin, t, toast])
-
-    const handleChartPress = useCallback(() => {
-        if (!currentUS?.symbol) return
-        navigation.navigate('Stonks100ChartDetailsV2', currentUS)
-        // navigation.navigate('BottomTabs', {
-        //     screen: 'ContractPage',
-        //     params: {
-        //         mode: 'rwaContract',
-        //         symbol: currentUS?.symbol,
-        //     },
-        // })
-    }, [currentUS, navigation])
-
-    const handleSymbolPress = useCallback(() => {
-        contractDialogRef.current?.present()
-    }, [])
-
     useEffect(() => {
         fetchStockDetail()
     }, [fetchStockDetail])
 
     useEffect(() => {
-        setIsFavorite(currentUS?.is_favorite || false)
-    }, [currentUS?.is_favorite, currentUS?.symbol])
-
-    useEffect(() => {
-        fetchFavoriteStatus()
-    }, [fetchFavoriteStatus])
+        onSpotDetailSync?.(currentUS)
+    }, [currentUS, onSpotDetailSync])
 
     useEffect(() => {
         if (!isFocused) return
@@ -188,7 +89,7 @@ function SpotTradeView({ symbol, onSymbolSelect }) {
 
     const goOrderHistory = useCallback(() => {
         navigation.navigate('TradeOrders', { marketType: 'spot' })
-    }, [currentUS, navigation])
+    }, [navigation])
 
     const bottomTabs = useMemo(
         () => [
@@ -205,12 +106,6 @@ function SpotTradeView({ symbol, onSymbolSelect }) {
     )
 
     const transactionPanel = useMemo(() => <Transaction currentUS={currentUS} />, [currentUS])
-    const displaySymbol = currentUS?.symbol ? `${currentUS.symbol}.M/USDT` : undefined
-    const displayPrice = hasValue(market?.latestPrice) ? market.latestPrice : currentUS?.price
-    const displayChange = hasValue(market?.change) ? market.change : currentUS?.todaysChange
-    const displayChangePercent = hasValue(market?.changePercent)
-        ? market.changePercent
-        : currentUS?.todaysChangePerc
 
     const renderBottomContent = useCallback((tabKey) => {
         if (tabKey === 'holding') {
@@ -222,17 +117,6 @@ function SpotTradeView({ symbol, onSymbolSelect }) {
 
     return (
         <View style={styles.container}>
-            <TradeSymbolHeader
-                displaySymbol={displaySymbol}
-                price={displayPrice}
-                change={displayChange}
-                changePercent={displayChangePercent}
-                isFavorite={isFavorite}
-                theme={theme}
-                onSymbolPress={handleSymbolPress}
-                onChartPress={handleChartPress}
-                onFavoritePress={handleFavoritePress}
-            />
             {transactionPanel}
 
             <TradeBottomTabs
@@ -248,14 +132,6 @@ function SpotTradeView({ symbol, onSymbolSelect }) {
             />
 
             <ShareModal ref={shareModalRef} />
-            <ContractDialog
-                ref={contractDialogRef}
-                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
-                onSelect={(nextSymbol) => {
-                    if (!nextSymbol || nextSymbol === symbol) return
-                    onSymbolSelect?.(nextSymbol)
-                }}
-            />
         </View>
     )
 }

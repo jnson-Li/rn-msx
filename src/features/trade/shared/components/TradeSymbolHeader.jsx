@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, StyleSheet, Pressable } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 
@@ -21,6 +21,9 @@ const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
 
+/** 短时等待行情时不立刻闪骨架；超时仍无数据再显示骨架 */
+const QUOTE_SKELETON_DELAY_MS = 50
+
 const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     displaySymbol,
     price,
@@ -41,6 +44,18 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     const hasDisplayPrice = hasValue(price)
     const hasDisplayChange = hasValue(change) && hasValue(changePercent)
     const isNegativeChange = Number(change) < 0
+
+    const quoteIncomplete = showChartButton && (!hasDisplayPrice || !hasDisplayChange)
+    const [showDelayedQuoteSkeleton, setShowDelayedQuoteSkeleton] = useState(false)
+
+    useEffect(() => {
+        if (!quoteIncomplete) {
+            setShowDelayedQuoteSkeleton(false)
+            return undefined
+        }
+        const t = setTimeout(() => setShowDelayedQuoteSkeleton(true), QUOTE_SKELETON_DELAY_MS)
+        return () => clearTimeout(t)
+    }, [quoteIncomplete, displaySymbol])
 
     const renderSkeleton = (style) => (
         <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
@@ -83,8 +98,10 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                 >
                                     {'$' + price}
                                 </AppText>
-                            ) : (
+                            ) : showDelayedQuoteSkeleton ? (
                                 renderSkeleton(styles.priceSkeleton)
+                            ) : (
+                                <View style={styles.quoteSkeletonHold} />
                             )}
                             {hasDisplayChange ? (
                                 <HStack className="flex-row items-center">
@@ -110,8 +127,10 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                         {truncateDecimals(changePercent, 2) + '%'}
                                     </AppText>
                                 </HStack>
-                            ) : (
+                            ) : showDelayedQuoteSkeleton ? (
                                 renderSkeleton(styles.changeSkeleton)
+                            ) : (
+                                <View style={styles.quoteSkeletonHoldWide} />
                             )}
                         </HStack>
                     )}
@@ -187,10 +206,20 @@ const styles = StyleSheet.create({
         height: scaleUpVertical(20),
         borderRadius: scaleUp(4),
     },
+    quoteSkeletonHold: {
+        width: scaleUp(88),
+        height: scaleUpVertical(20),
+        opacity: 0,
+    },
     changeSkeleton: {
         width: scaleUp(108),
         height: scaleUpVertical(20),
         borderRadius: scaleUp(4),
+    },
+    quoteSkeletonHoldWide: {
+        width: scaleUp(108),
+        height: scaleUpVertical(20),
+        opacity: 0,
     },
     favoriteButton: {
         borderRadius: scaleUp(4),

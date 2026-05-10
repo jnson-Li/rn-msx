@@ -2,7 +2,7 @@ import React from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-export default function TradePageShell({ modeTabs, content, bottomArea }) {
+export default function TradePageShell({ modeTabs, symbolHeader, content, bottomArea }) {
     return (
         <View className="flex-1 bg-[--bg-color]">
             {modeTabs}
@@ -13,6 +13,7 @@ export default function TradePageShell({ modeTabs, content, bottomArea }) {
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
+                {symbolHeader}
                 <View style={styles.content}>{content}</View>
 
                 {bottomArea ? <View style={styles.bottomArea}>{bottomArea}</View> : null}

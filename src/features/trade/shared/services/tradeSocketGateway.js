@@ -1,5 +1,37 @@
 import tradingSocketService from './socketservice'
 
+/**
+ * 服务端推送里的 symbol 字段须与当前订阅 key（socketType_symbol_resolution）对应，
+ * 否则切换 tab 后迟到消息会把旧行情贴到新标的上（串币）。
+ * 逻辑对齐 K 线与详情页对 message.symbol 的解析方式。
+ */
+export function isQuoteMessageForSubscriptionKey(messageSymbol, subscriptionKey) {
+    const msg = String(messageSymbol || '')
+    const key = String(subscriptionKey || '')
+
+    if (!msg || !key) return false
+
+    if (msg === key || msg.includes(key)) return true
+
+    const firstUnderscore = key.indexOf('_')
+    const lastUnderscore = key.lastIndexOf('_')
+    if (firstUnderscore === -1 || lastUnderscore <= firstUnderscore) return false
+
+    const symPart = key.slice(firstUnderscore + 1, lastUnderscore)
+    const normalizeSymbol = (value) =>
+        String(value || '')
+            .replace(/\.M$/i, '')
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, '')
+
+    const msgNorm = normalizeSymbol(msg)
+    const symNorm = normalizeSymbol(symPart)
+
+    if (msgNorm && symNorm && msgNorm === symNorm) return true
+
+    return msg.includes(`_${symPart}_`) || msg.includes(`:${symPart}:`)
+}
+
 class TradeSocketGateway {
     constructor() {
         this.quoteSubscription = null // { key, message, callbacks }
@@ -30,7 +62,23 @@ class TradeSocketGateway {
             return
         }
 
-        this.quoteSubscription?.callbacks?.forEach((callback) => callback(data))
+        const quoteSub = this.quoteSubscription
+        if (!quoteSub) return
+
+        const looksLikeQuoteTicker =
+            data?.close != null ||
+            data?.change != null ||
+            data?.change_prec != null ||
+            (data?.mark_prices != null && typeof data.mark_prices === 'object')
+
+        if (looksLikeQuoteTicker && quoteSub.key) {
+            const msgSym = data?.symbol != null ? String(data.symbol) : ''
+            if (msgSym && !isQuoteMessageForSubscriptionKey(msgSym, quoteSub.key)) {
+                return
+            }
+        }
+
+        quoteSub.callbacks.forEach((callback) => callback(data))
     }
 
     subscribeQuote({ symbol, socketType, resolution, marklist = [] }, callback) {

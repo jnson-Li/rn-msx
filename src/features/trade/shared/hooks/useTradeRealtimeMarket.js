@@ -4,7 +4,9 @@ import { useSelector } from 'react-redux'
 import { markPriceStore } from '@/features/trade/contract/utils/markPriceStore'
 import { emitter } from '@/utils/bus'
 import tradingSocketService from '@/features/trade/shared/services/socketservice'
-import tradeSocketGateway from '@/features/trade/shared/services/tradeSocketGateway'
+import tradeSocketGateway, {
+    isQuoteMessageForSubscriptionKey,
+} from '@/features/trade/shared/services/tradeSocketGateway'
 import { pubSub } from '@/views/contract/utils/pubsub'
 
 const ORDER_BOOK_FLUSH_MS = 300
@@ -95,6 +97,14 @@ function normalizeQuoteData(data, subscription, mode) {
     }
 }
 
+/** 与 tradeSocketGateway.subscribeQuote 的 subscriptionKey 一致，用于快照缓存 */
+function quoteSubscriptionStorageKey(subscription) {
+    if (!subscription?.socketSymbol || subscription.socketType == null || !subscription?.resolution) {
+        return null
+    }
+    return `${subscription.socketType}_${subscription.socketSymbol}_${subscription.resolution}`
+}
+
 function normalizeSymbol(value) {
     return String(value || '')
         .toUpperCase()
@@ -128,6 +138,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     const orderBookRef = useRef(null)
     const pendingOrderBookRef = useRef(null)
     const orderBookFlushTimerRef = useRef(null)
+    /** 按完整订阅 key 缓存最近一次合法行情；仅命中同一 key 时恢复，避免串币 */
+    const quoteSnapshotByKeyRef = useRef(new Map())
 
     const quoteSubscription = useMemo(
         () => resolveQuoteSubscription({ mode, symbol, resolution }),
@@ -164,6 +176,15 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         (data) => {
             if (!data || !quoteSubscription) return
 
+            const subscriptionKey = quoteSubscriptionStorageKey(quoteSubscription)
+            if (
+                subscriptionKey &&
+                data.symbol != null &&
+                !isQuoteMessageForSubscriptionKey(String(data.symbol), subscriptionKey)
+            ) {
+                return
+            }
+
             const hasQuoteFields =
                 hasValue(data.close) || hasValue(data.change) || hasValue(data.change_prec)
             if (!hasQuoteFields) return
@@ -171,6 +192,9 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             if (Number(data.close) === 0) return
             const nextMarket = normalizeQuoteData(data, quoteSubscription, mode)
             setMarket(nextMarket)
+            if (subscriptionKey) {
+                quoteSnapshotByKeyRef.current.set(subscriptionKey, nextMarket)
+            }
             if (data?.mark_prices && typeof data.mark_prices === 'object') {
                 const isActiveSymbol = createSymbolMatcher(activeSymbols)
                 setMarkPricesMap((prev) => {
@@ -301,7 +325,9 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             prevQuoteSubscriptionRef.current?.socketType !== quoteSubscription.socketType
 
         if (symbolChanged) {
-            setMarket(null)
+            const key = quoteSubscriptionStorageKey(quoteSubscription)
+            const cached = key ? quoteSnapshotByKeyRef.current.get(key) : null
+            setMarket(cached ?? null)
         }
         prevQuoteSubscriptionRef.current = quoteSubscription
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, memo } from 'react'
+import React, { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -10,24 +10,14 @@ import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantit
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
-import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
-import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
-import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
 import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
-import navigation from '@/navigation/navigation'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
 
-function RwaContractView({ symbol, onSymbolSelect }) {
+function RwaContractView({ symbol }) {
     const { market, orderBook } = useTradeRealtime()
     const { t } = useTranslation()
-    const theme = useSelector((state) => state.user.theme)
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
-    const { isFavorite, onFavoritePress } = useSymbolFavorite({ symbol, type: 2 })
-    const contractDialogRef = useRef(null)
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     // const mockMarket = useContractMarketMock(displaySymbol)
     const { config, patchConfig } = useContractSymbolConfig({
@@ -53,31 +43,8 @@ function RwaContractView({ symbol, onSymbolSelect }) {
         initialLeverage: config?.leverage ?? 1,
     })
 
-    const badge = useMemo(() => <TradePerpetualBadge />, [])
-
-    const handleChartPress = useCallback(() => {
-        navigation.navigate('ContractDetails', { symbol })
-    }, [symbol])
-
-    const handleSymbolPress = useCallback(() => {
-        contractDialogRef.current?.present()
-    }, [])
-
     return (
         <View style={styles.container}>
-            <TradeSymbolHeader
-                displaySymbol={displaySymbol}
-                price={displayMarket.latestPrice}
-                change={displayMarket.change}
-                changePercent={displayMarket.changePercent}
-                theme={theme}
-                badge={badge}
-                isFavorite={isFavorite}
-                onFavoritePress={onFavoritePress}
-                onChartPress={handleChartPress}
-                onSymbolPress={handleSymbolPress}
-            />
-
             <View style={styles.configBarWrap}>
                 <TradeContractConfigBar
                     symbol={symbol}
@@ -113,14 +80,6 @@ function RwaContractView({ symbol, onSymbolSelect }) {
                 contractType={1}
             />
 
-            <ContractDialog
-                ref={contractDialogRef}
-                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES}
-                onSelect={(nextSymbol) => {
-                    if (!nextSymbol || nextSymbol === symbol) return
-                    onSymbolSelect?.(nextSymbol)
-                }}
-            />
         </View>
     )
 }
