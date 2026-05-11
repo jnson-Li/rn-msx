@@ -10,8 +10,9 @@ import { OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon } fr
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
-const ROW_HEIGHT = scaleUp(18)
-const BOTTOM_BAR_HEIGHT = scaleUp(48)
+const ROW_GAP = scaleUp(2)
+const BOTTOM_AREA_HEIGHT = scaleUp(24)
+const BOTTOM_BAR_HEIGHT = scaleUp(22)
 
 function ContractOrderBook({
     height,
@@ -33,12 +34,12 @@ function ContractOrderBook({
     const showBids = currentViewMode !== 'sell'
     const showMidPrice = currentViewMode === 'both'
 
-    const { visibleAsks, visibleBids } = useContractOrderBookDisplay({
+    const { visibleAsks, visibleBids, rowHeight } = useContractOrderBookDisplay({
         asks,
         bids,
         height: rowsAreaHeight,
         headerHeight: 0,
-        // midHeight,
+        midHeight,
         viewMode: currentViewMode,
     })
     const viewIcons = [OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon]
@@ -80,13 +81,14 @@ function ContractOrderBook({
                             amount={amount}
                             side="ask"
                             depth={depth}
+                            rowHeight={rowHeight}
                         />
                     ))}
 
                 {showMidPrice && (
                     <View
                         style={styles.midPriceWrap}
-                        onLayout={(e) => setMidHeight(e.nativeEvent.layout.height)}
+                        onLayout={(e) => setMidHeight(Math.ceil(e.nativeEvent.layout.height))}
                     >
                         <AppText
                             className="text-[--color-text]"
@@ -114,6 +116,7 @@ function ContractOrderBook({
                             amount={amount}
                             side="bid"
                             depth={depth}
+                            rowHeight={rowHeight}
                         />
                     ))}
             </View>
@@ -145,11 +148,12 @@ function ContractOrderBook({
     )
 }
 
-function OrderBookRow({ price, amount, side, depth }) {
+function OrderBookRow({ price, amount, side, depth, rowHeight }) {
     const isAsk = side === 'ask'
+    const contentHeight = Math.max(0, rowHeight - ROW_GAP)
 
     return (
-        <View style={styles.row}>
+        <View style={[styles.row, { height: contentHeight }]}>
             <View
                 pointerEvents="none"
                 style={[
@@ -184,7 +188,8 @@ const MemoOrderBookRow = memo(
         prev.price === next.price &&
         prev.amount === next.amount &&
         prev.side === next.side &&
-        prev.depth === next.depth,
+        prev.depth === next.depth &&
+        prev.rowHeight === next.rowHeight,
 )
 
 const styles = StyleSheet.create({
@@ -207,12 +212,11 @@ const styles = StyleSheet.create({
     },
     row: {
         position: 'relative',
-        minHeight: ROW_HEIGHT,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         overflow: 'hidden',
-        marginBottom: scaleUp(2),
+        marginBottom: ROW_GAP,
     },
     depthBar: {
         position: 'absolute',
@@ -242,13 +246,13 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(12),
     },
     bottomArea: {
-        height: BOTTOM_BAR_HEIGHT,
+        height: BOTTOM_AREA_HEIGHT,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
     },
     bottomBar: {
-        minHeight: scaleUp(BOTTOM_BAR_HEIGHT / 2),
+        minHeight: BOTTOM_BAR_HEIGHT,
         gap: scaleUp(12),
     },
     blockBr: {
@@ -258,7 +262,7 @@ const styles = StyleSheet.create({
         flex: 1,
         paddingHorizontal: scaleUp(8),
         paddingVertical: scaleUp(2),
-        minHeight: scaleUp(24),
+        minHeight: BOTTOM_BAR_HEIGHT,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -269,6 +273,7 @@ const styles = StyleSheet.create({
     },
     displaySwitch: {
         width: scaleUp(26),
+        height: BOTTOM_BAR_HEIGHT,
         // padding: scaleUp(4),
         alignItems: 'center',
         flexShrink: 1,
