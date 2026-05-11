@@ -465,7 +465,7 @@ const StepSelector = React.memo(
                                     underlineColorAndroid="transparent"
                                     style={[
                                         {
-                                            backgroundColor: '#333',
+                                            backgroundColor: '#383838', // tip 背景色
                                             color: 'white',
                                             paddingHorizontal: 6,
                                             paddingVertical: 2,
