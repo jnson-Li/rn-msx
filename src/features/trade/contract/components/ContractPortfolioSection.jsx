@@ -402,7 +402,7 @@ const PositionCard = React.memo(
                                         hitSlop={6}
                                     >
                                         <Icon
-                                            size={scaleUp(16)}
+                                            size={scaleUp(20)}
                                             color="--color-text"
                                             icon="&#xe630;"
                                         />

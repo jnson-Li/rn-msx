@@ -82,8 +82,8 @@ const BUTTON_THEME_MAP = {
         contrast: {
             bg: 'bg-[#000000]',
             text: 'text-[#FFFFFF]',
-            disabledBg: 'bg-[#D9D9D9]',
-            disabledText: 'text-[#999999]',
+            disabledBg: 'bg-[#EAEAEA]',
+            disabledText: 'text-[#AFAFAF]',
         },
     },
     dark: {
@@ -132,8 +132,8 @@ const BUTTON_THEME_MAP = {
         contrast: {
             bg: 'bg-[#FFFFFF]',
             text: 'text-[#000000]',
-            disabledBg: 'bg-[#3A3A3A]',
-            disabledText: 'text-[#888888]',
+            disabledBg: 'bg-[rgba(255,255,255,0.2)]',
+            disabledText: 'text-[rgba(255,255,255,0.4)]',
         },
     },
 } as const

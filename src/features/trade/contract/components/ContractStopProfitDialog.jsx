@@ -10,8 +10,8 @@ import { Keyboard, TouchableWithoutFeedback, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText, { useAppFontStyle } from '@/components/AppText'
+import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import { Input, InputField } from '@/components/ui'
 import { useToast } from '@/hooks/useToast.jsx'
 import { stockContractPositionProfitLoss } from '@/api/contract'
@@ -426,19 +426,17 @@ function ContractStopProfitDialog(_, ref) {
                     </View>
 
                     <View style={proportStyles.pt20}>
-                        <Button
-                            title={
-                                loading
-                                    ? t('stonks_setting_loading')
-                                    : t('commonall_filter_btn_apply')
-                            }
-                            type={canSubmit ? 'black' : 'disable'}
-                            isDisabled={!canSubmit}
-                            isRounded
-                            fontColor="#000000"
-                            style={canSubmit ? { backgroundColor: '#BCFF2F' } : undefined}
+                        <AppButton
+                            type="contrast"
+                            disabled={!canSubmit}
+                            className="rounded-full"
+                            style={proportStyles.h44}
                             onPress={handleConfirm}
-                        />
+                        >
+                            {loading
+                                ? t('stonks_setting_loading')
+                                : t('commonall_filter_btn_apply')}
+                        </AppButton>
                     </View>
                 </View>
             </TouchableWithoutFeedback>

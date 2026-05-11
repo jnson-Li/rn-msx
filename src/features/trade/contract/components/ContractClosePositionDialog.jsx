@@ -11,8 +11,8 @@ import { Keyboard, Pressable, TouchableWithoutFeedback, View, StyleSheet } from 
 import { useTranslation } from 'react-i18next'
 
 import AppText, { useAppFontStyle } from '@/components/AppText'
+import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import DropdownSelector from '@/components/DropdownSelector'
 import Icon from '@/components/Icon'
 import StepSelector from '@/components/StepSelector'
@@ -609,19 +609,17 @@ function ContractClosePositionDialog(_, ref) {
                     </View>
 
                     <View style={proportStyles.mt20}>
-                        <Button
-                            title={
-                                submitting
-                                    ? t('stonks_setting_loading')
-                                    : t('commonall_filter_btn_apply')
-                            }
-                            type={isButtonEnabled ? 'black' : 'disable'}
-                            isRounded
-                            isDisabled={!isButtonEnabled || submitting}
-                            fontColor="#000000"
-                            style={isButtonEnabled ? { backgroundColor: '#BCFF2F' } : undefined}
+                        <AppButton
+                            type="contrast"
+                            disabled={!isButtonEnabled || submitting}
+                            className="rounded-full"
+                            style={proportStyles.h44}
                             onPress={clickPositionButton}
-                        />
+                        >
+                            {submitting
+                                ? t('stonks_setting_loading')
+                                : t('commonall_filter_btn_apply')}
+                        </AppButton>
                     </View>
                 </View>
             </TouchableWithoutFeedback>

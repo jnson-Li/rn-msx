@@ -3,10 +3,10 @@ import { View, Pressable, Keyboard, TouchableWithoutFeedback } from 'react-nativ
 import { useTranslation } from 'react-i18next'
 
 import BottomCard from '@/components/BottomCard'
+import AppButton from '@/components/AppButton'
 import Icon from '@/components/Icon'
 import DropdownSelector from '@/components/DropdownSelector'
 import { Input, InputField } from '@/components/ui'
-import Button from '@/components/Button'
 import AppText, { useAppFontStyle } from '@/components/AppText'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
@@ -169,173 +169,177 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
                 <View>
                     <View>
-                <View className="flex-row items-center justify-between">
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[--color-text] font-[600]"
-                        style={proportStyles.fs16}
-                    >
-                        {t('stonks_adjust_margin')}
-                    </AppText>
-                </View>
-            </View>
-            <View style={proportStyles.mt20}>
-                <AppText
-                    fontFamily="medium"
-                    className="text-[--color-text-subtle] font-[400]"
-                    style={[proportStyles.fs14, proportStyles.mb9]}
-                >
-                    {t('swaptrade_input_placeholder_label_total')}(USDT)
-                </AppText>
-                <View
-                    className="bg-[--color-background-primary50] flex-row items-center justify-between"
-                    style={[proportStyles.p12, proportStyles.br5]}
-                >
-                    <DropdownSelector
-                        renderTrigger={() => (
-                            <View>
-                                <View
-                                    className="flex-row items-center justify-between bg-[--color-background-primary50]"
-                                    style={proportStyles.br5}
-                                >
-                                    <AppText
-                                        fontFamily="medium"
-                                        className="text-[--color-text] font-[500]"
-                                        style={[proportStyles.fs14, proportStyles.lh16]}
-                                    >
-                                        {changeSelected.label}
-                                    </AppText>
-                                    <Icon size={ps(16)} color="--color-text" icon="&#xe638;" />
-                                </View>
-                            </View>
-                        )}
-                        renderItem={(item) => (
-                            <View
-                                className="w-full flex-row justify-center items-center"
-                                style={[proportStyles.ph8, proportStyles.pv8]}
+                        <View className="flex-row items-center justify-between">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[600]"
+                                style={proportStyles.fs16}
                             >
+                                {t('stonks_adjust_margin')}
+                            </AppText>
+                        </View>
+                    </View>
+                    <View style={proportStyles.mt20}>
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text-subtle] font-[400]"
+                            style={[proportStyles.fs14, proportStyles.mb9]}
+                        >
+                            {t('swaptrade_input_placeholder_label_total')}(USDT)
+                        </AppText>
+                        <View
+                            className="bg-[--color-background-primary50] flex-row items-center justify-between"
+                            style={[proportStyles.p12, proportStyles.br5]}
+                        >
+                            <DropdownSelector
+                                renderTrigger={() => (
+                                    <View>
+                                        <View
+                                            className="flex-row items-center justify-between bg-[--color-background-primary50]"
+                                            style={proportStyles.br5}
+                                        >
+                                            <AppText
+                                                fontFamily="medium"
+                                                className="text-[--color-text] font-[500]"
+                                                style={[proportStyles.fs14, proportStyles.lh16]}
+                                            >
+                                                {changeSelected.label}
+                                            </AppText>
+                                            <Icon
+                                                size={ps(16)}
+                                                color="--color-text"
+                                                icon="&#xe638;"
+                                            />
+                                        </View>
+                                    </View>
+                                )}
+                                renderItem={(item) => (
+                                    <View
+                                        className="w-full flex-row justify-center items-center"
+                                        style={[proportStyles.ph8, proportStyles.pv8]}
+                                    >
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[--color-text] font-[400]"
+                                            style={proportStyles.fs14}
+                                        >
+                                            {item.label}
+                                        </AppText>
+                                    </View>
+                                )}
+                                dropdownStyle={styles.dropdown}
+                                options={adjustOpctions}
+                                disabledKeys={[
+                                    subtractAbsInOrder(
+                                        currentPosition.posMargin,
+                                        currentPosition.useMargin,
+                                    ) <= 0 && 'reduceMargin',
+                                ]}
+                                defaultSelectedKey={changeSelected.key}
+                                onSelect={(opction) => {
+                                    setChangeSelected(opction)
+                                }}
+                            />
+
+                            <Input
+                                variant="outline"
+                                isDisabled={false}
+                                isInvalid={false}
+                                isReadOnly={false}
+                                className="w-full border-0 h-[20px] ml-[5px] flex-1"
+                            >
+                                <InputField
+                                    placeholder="0"
+                                    keyboardType="numeric"
+                                    maxLength={11}
+                                    style={[inputFontStyle]}
+                                    value={marginNumber}
+                                    placeholderTextColor="#afafaf"
+                                    onChangeText={(number) => {
+                                        if (Number(number) > getMaxAdjustableMargin()) {
+                                            setMarginNumber(getMaxAdjustableMargin().toString())
+                                            return
+                                        }
+                                        setMarginNumber(formatDecimalInput(number, 2).toString())
+                                    }}
+                                    className="text-[--color-text]"
+                                />
+                            </Input>
+                            <Pressable onPress={handleAllBtn}>
                                 <AppText
                                     fontFamily="medium"
-                                    className="text-[--color-text] font-[400]"
+                                    className="text-[--color-text-green-deep] font-[400]"
                                     style={proportStyles.fs14}
                                 >
-                                    {item.label}
+                                    {t('commonall_column_tab_all')}
+                                </AppText>
+                            </Pressable>
+                        </View>
+                        <View style={proportStyles.mt20}>
+                            <View className="flex-row items-center justify-between py-1">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[400]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('stonks_current_position_margin')}
+                                </AppText>
+                                <AppText
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                    className="text-[--color-text] font-[600]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {currentPosition.posMargin + ' USDT'}
                                 </AppText>
                             </View>
-                        )}
-                        dropdownStyle={styles.dropdown}
-                        options={adjustOpctions}
-                        disabledKeys={[
-                            subtractAbsInOrder(
-                                currentPosition.posMargin,
-                                currentPosition.useMargin,
-                            ) <= 0 && 'reduceMargin',
-                        ]}
-                        defaultSelectedKey={changeSelected.key}
-                        onSelect={(opction) => {
-                            setChangeSelected(opction)
-                        }}
-                    />
-
-                    <Input
-                        variant="outline"
-                        isDisabled={false}
-                        isInvalid={false}
-                        isReadOnly={false}
-                        className="w-full border-0 h-[20px] ml-[5px] flex-1"
-                    >
-                        <InputField
-                            placeholder="0"
-                            keyboardType="numeric"
-                            maxLength={11}
-                            style={[inputFontStyle]}
-                            value={marginNumber}
-                            placeholderTextColor="#afafaf"
-                            onChangeText={(number) => {
-                                if (Number(number) > getMaxAdjustableMargin()) {
-                                    setMarginNumber(getMaxAdjustableMargin().toString())
-                                    return
-                                }
-                                setMarginNumber(formatDecimalInput(number, 2).toString())
-                            }}
-                            className="text-[--color-text]"
-                        />
-                    </Input>
-                    <Pressable onPress={handleAllBtn}>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text-green-deep] font-[400]"
-                            style={proportStyles.fs14}
-                        >
-                            {t('commonall_column_tab_all')}
-                        </AppText>
-                    </Pressable>
-                </View>
-                <View style={proportStyles.mt20}>
-                    <View className="flex-row items-center justify-between py-1">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text-subtle] font-[400]"
-                            style={proportStyles.fs12}
-                        >
-                            {t('stonks_current_position_margin')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs12}
-                        >
-                            {currentPosition.posMargin + ' USDT'}
-                        </AppText>
+                            <View className="flex-row items-center justify-between py-3">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[400]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('commonall_enterfield_btn_max') + changeSelected.label}
+                                </AppText>
+                                <AppText
+                                    fontFamily="medium"
+                                    useFontForAllLanguages
+                                    className="text-[--color-text] font-[600]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {getMaxAdjustableMargin() + ' USDT'}
+                                </AppText>
+                            </View>
+                            <View className="flex-row items-center justify-between py-1">
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[400]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {t('stonks_est_liq_price_after_adjustment')}
+                                </AppText>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text] font-[600]"
+                                    style={proportStyles.fs12}
+                                    useFontForAllLanguages
+                                >
+                                    {calculateLiquidationPrice(marginNumber) + ' USDT'}
+                                </AppText>
+                            </View>
+                        </View>
+                        <View style={proportStyles.pt20}>
+                            <AppButton
+                                type="contrast"
+                                disabled={!marginNumber}
+                                className="rounded-full"
+                                style={proportStyles.h44}
+                                onPress={handleCorfirm}
+                            >
+                                {t('commonall_filter_btn_apply')}
+                            </AppButton>
+                        </View>
                     </View>
-                    <View className="flex-row items-center justify-between py-3">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text-subtle] font-[400]"
-                            style={proportStyles.fs12}
-                        >
-                            {t('commonall_enterfield_btn_max') + changeSelected.label}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs12}
-                        >
-                            {getMaxAdjustableMargin() + ' USDT'}
-                        </AppText>
-                    </View>
-                    <View className="flex-row items-center justify-between py-1">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text-subtle] font-[400]"
-                            style={proportStyles.fs12}
-                        >
-                            {t('stonks_est_liq_price_after_adjustment')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs12}
-                            useFontForAllLanguages
-                        >
-                            {calculateLiquidationPrice(marginNumber) + ' USDT'}
-                        </AppText>
-                    </View>
-                </View>
-                <View style={proportStyles.pt20}>
-                    <Button
-                        title={t('commonall_filter_btn_apply')}
-                        type={marginNumber ? 'black' : 'disable'}
-                        isDisabled={!marginNumber}
-                        isRounded
-                        fontColor="#000000"
-                        style={marginNumber ? { backgroundColor: '#BCFF2F' } : undefined}
-                        onPress={handleCorfirm}
-                    />
-                </View>
-                </View>
                 </View>
             </TouchableWithoutFeedback>
         </BottomCard>
