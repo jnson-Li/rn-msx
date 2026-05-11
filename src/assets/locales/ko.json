@@ -778,6 +778,7 @@
     "account_asset_deposit_security_notice": "사용자 자금 안전을 위해 이 시간 내에 입금을 완료하세요",
     "account_asset_address_validity_period": "주소 유효기간:",
     "not_yet_open": "아직 오픈하지 않음",
+    "funding_account_not_yet_open": "자금 계정은 아직 이용할 수 없습니다",
     "ipo_tab_pending": "대기 중",
     "ipo_tab_open": "오픈",
     "ipo_tab_locked": "락업 중",

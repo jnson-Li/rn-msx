@@ -249,9 +249,13 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
         dispatch(setShowBalance(!showBalance))
     }
 
+    const showFundingNotYetOpen = () => {
+        setNotYetOpenSheet((s) => ({ visible: true, presentKey: s.presentKey + 1 }))
+    }
+
     const goTransfer = () => {
         if (userType === 1) {
-            setNotYetOpenSheet((s) => ({ visible: true, presentKey: s.presentKey + 1 }))
+            showFundingNotYetOpen()
             return
         }
         // fromType/toType 与 `transfer.jsx` ACCOUNT_TYPES 一致：FUNDING=3、TRADING=1
@@ -259,13 +263,25 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goRecharge = () => {
-        if (userType === 1 || hasBindCardRef.current) {
+        if (userType === 1) {
+            showFundingNotYetOpen()
+            return
+        }
+        if (hasBindCardRef.current) {
             nav.navigate('SelectAssetScreen', { type: 'receive' })
             return
         }
         setBindcardcontent('xcard_bind_card_before_recharge')
         setBindCardPresentKey((k) => k + 1)
         setBindCardPopVisible(true)
+    }
+
+    const goFundingHistory = () => {
+        if (userType === 1) {
+            showFundingNotYetOpen()
+            return
+        }
+        nav.navigate('TradeOrders', { marketType: 'asset_bill' })
     }
 
     const mainValuation = mainValuationText(loading, showBalance, balanceRaw)
@@ -345,7 +361,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     <AccountActionPill
                         icon={<HistoryIcon2 size={24} fill="#000000" />}
                         label={t('search_history')}
-                        onPress={() => nav.navigate('TradeOrders', { marketType: 'asset_bill' })}
+                        onPress={goFundingHistory}
                     />
                 </View>
 
@@ -443,7 +459,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                 presentKey={notYetOpenSheet.presentKey}
                 onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
                 onConfirm={() => {}}
-                content={t('not_yet_open')}
+                content={t('funding_account_not_yet_open')}
             />
 
             <CardBindingPop

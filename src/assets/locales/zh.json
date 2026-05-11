@@ -801,6 +801,7 @@
     "account_asset_deposit_security_notice": "为了用户资金安全，请在此时间内完成充值",
     "account_asset_address_validity_period": "地址有效期：",
     "not_yet_open": "暂未开放",
+    "funding_account_not_yet_open": "资金账户暂未开放",
     "ipo_tab_pending": "待开放",
     "ipo_tab_open": "开放中",
     "ipo_tab_locked": "锁仓中",

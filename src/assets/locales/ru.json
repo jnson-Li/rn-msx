@@ -767,6 +767,7 @@
     "account_asset_deposit_security_notice": "Для безопасности средств пользователя, пожалуйста, завершите депозит в течение этого времени",
     "account_asset_address_validity_period": "Срок действия адреса:",
     "not_yet_open": "Еще не открыто",
+    "funding_account_not_yet_open": "Счёт средств пока недоступен",
     "ipo_tab_pending": "Ожидание",
     "ipo_tab_open": "Открыто",
     "ipo_tab_locked": "Заблокировано",

@@ -192,7 +192,7 @@ const ContractHeader = ({
                                     <View className="bg-[#adadad]" style={styles.skeletonArrow} />
                                 </View>
                                 <View className="flex-row items-center" style={proportStyles.gap16}>
-                                    {isLoggedIn ? (
+                                    {isLoggedIn && !spotCryptoDetailLayout ? (
                                         <View
                                             className="rounded-full bg-[#adadad]"
                                             style={styles.skeletonFavoriteIcon}
@@ -272,7 +272,7 @@ const ContractHeader = ({
                                 </View>
                             </Pressable>
                             <View className="flex-row items-center" style={proportStyles.gap16}>
-                                {isLoggedIn && (
+                                {isLoggedIn && !spotCryptoDetailLayout && (
                                     <Pressable hitSlop={8} onPress={handleToggleFavorite}>
                                         <FavoriteIcon
                                             {...favoriteIconProps}
