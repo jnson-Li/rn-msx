@@ -67,12 +67,10 @@ function sortOrderLevels(levels, side) {
     })
 }
 
-function mergeOrderLevels(previousLevels, updates, side) {
-    const levelMap = new Map(
-        (previousLevels || []).map(([price, amount]) => [String(price), String(amount)]),
-    )
-    // 增量合并
-    ;(updates || []).forEach(([price, amount]) => {
+function normalizeOrderLevels(levels, side) {
+    const levelMap = new Map()
+
+    ;(levels || []).forEach(([price, amount]) => {
         const priceKey = String(price)
         const amountValue = String(amount)
 
@@ -265,17 +263,15 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             )
                 return
 
-            const previous = pendingOrderBookRef.current || orderBookRef.current
             const nextOrderBook = {
-                asks: mergeOrderLevels(previous?.asks, data.a || [], 'ask'),
-                bids: mergeOrderLevels(previous?.bids, data.b || [], 'bid'),
-                // midPrice 用于主显示；midPriceSub 暂时保留给次级显示，当前同源。
-                midPrice: data.currentPrice ?? previous?.midPrice ?? null,
-                midPriceSub: data.currentPrice ?? previous?.midPriceSub ?? null,
-                step: data.step ?? previous?.step,
-                symbol: data.s ?? previous?.symbol,
-                lastUpdateIdStart: data.U ?? previous?.lastUpdateIdStart,
-                lastUpdateIdEnd: data.u ?? previous?.lastUpdateIdEnd,
+                asks: normalizeOrderLevels(data.a || [], 'ask'),
+                bids: normalizeOrderLevels(data.b || [], 'bid'),
+                midPrice: data.currentPrice ?? null,
+                midPriceSub: data.currentPrice ?? null,
+                step: data.step ?? null,
+                symbol: data.s ?? null,
+                lastUpdateIdStart: data.U ?? null,
+                lastUpdateIdEnd: data.u ?? null,
                 // raw: data,
             }
 
@@ -379,6 +375,14 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             resetOrderBook()
         }
     }, [depthStream, handleDepthData, isFocused, resetOrderBook])
+
+    useEffect(() => {
+        if (!isFocused || !depthStream) return
+
+        if (!isConnected) {
+            resetOrderBook()
+        }
+    }, [depthStream, isConnected, isFocused, resetOrderBook])
 
     useEffect(() => {
         return () => {
