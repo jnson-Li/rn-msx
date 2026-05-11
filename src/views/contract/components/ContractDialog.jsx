@@ -514,7 +514,7 @@ const ContractDialog = forwardRef(
                 handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
                 backdropComponent={renderBackdrop}
                 enablePanDownToClose={true}
-                enableContentPanningGesture={false}
+                enableContentPanningGesture={true}
                 enableDynamicSizing={false}
                 backgroundStyle={{
                     backgroundColor: themeColors.bgColor,
