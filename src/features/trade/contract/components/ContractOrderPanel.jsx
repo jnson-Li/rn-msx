@@ -13,17 +13,13 @@ import TradeInfoRow from '@/features/trade/shared/components/TradeInfoRow'
 import TradePriceInputRow from '@/features/trade/shared/components/TradePriceInputRow'
 import TradeSubmitButton from '@/features/trade/shared/components/TradeSubmitButton'
 import { useDepositAction } from '@/features/trade/shared/hooks/useDepositAction'
-import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useTradeContractQuantityUnit } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
-import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
+import ContractOrderBookContainer from '@/features/trade/contract/components/ContractOrderBookContainer'
 import ContractOrderTypeSelect from '@/features/trade/contract/components/ContractOrderTypeSelect'
 import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
 import ContractTakeProfitStopLossSection from '@/features/trade/contract/components/ContractTakeProfitStopLossSection'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
-import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
-import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/useContractOrderBookSnapshot'
-import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
-import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 
@@ -31,7 +27,6 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractOrderPanel({
-    orderBook,
     quantityUnit,
     form,
     accountState,
@@ -52,100 +47,13 @@ export default function ContractOrderPanel({
     const longDialogRef = useRef(null)
     const shortDialogRef = useRef(null)
     const quantityInputRef = useRef(null)
-    const orderBookStepSheetRef = useRef(null)
     const sliderRef = useRef(null)
-    const {
-        animatedStyle: orderBookArrowAnimatedStyle,
-        openArrow: openOrderBookArrow,
-        syncArrow: syncOrderBookArrow,
-    } = useBottomSheetArrowAnimation()
-    const { setOrderBookStepFilter, setContractOrderQuantityUnit } = useTradeRealtime()
-    const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
-    // 设置当前订单簿价格精度步长
-    const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
-
-    useEffect(() => {
-        if (!orderBookSteps.length) {
-            setOrderBookPriceStep(null)
-            return
-        }
-        setOrderBookPriceStep((prev) =>
-            prev && orderBookSteps.includes(prev) ? prev : orderBookSteps[0],
-        )
-    }, [orderBookSteps])
-
-    // step 变化时同步到 hook，让 WS 层只处理匹配的消息
-    useEffect(() => {
-        setOrderBookStepFilter(orderBookPriceStep)
-    }, [orderBookPriceStep, setOrderBookStepFilter])
+    const { setContractOrderQuantityUnit } = useTradeContractQuantityUnit()
 
     useEffect(() => {
         setContractOrderQuantityUnit?.(form.quantityUnit)
     }, [form.quantityUnit, setContractOrderQuantityUnit])
 
-    const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
-    const orderBookPriceScaleEnabled = orderBookSteps.length > 0
-
-    const { orderBook: snapshotOrderBook } = useContractOrderBookSnapshot({
-        symbol,
-        contractType,
-        step: orderBookPriceStep,
-    })
-    const effectiveOrderBook = useMemo(() => {
-        if (!orderBookPriceStep) return null
-
-        const realtimeAsks = orderBook?.asks ?? []
-        const realtimeBids = orderBook?.bids ?? []
-        const snapshotAsks = snapshotOrderBook?.asks ?? []
-        const snapshotBids = snapshotOrderBook?.bids ?? []
-        const hasRealtimeAsks = realtimeAsks.length > 0
-        const hasRealtimeBids = realtimeBids.length > 0
-        const hasRealtimeMidPrice = orderBook?.midPrice != null || orderBook?.midPriceSub != null
-
-        return {
-            ...snapshotOrderBook,
-            ...orderBook,
-            asks: hasRealtimeAsks ? realtimeAsks : snapshotAsks,
-            bids: hasRealtimeBids ? realtimeBids : snapshotBids,
-            midPrice: hasRealtimeMidPrice
-                ? (orderBook?.midPrice ?? snapshotOrderBook?.midPrice ?? null)
-                : (snapshotOrderBook?.midPrice ?? null),
-            midPriceSub: hasRealtimeMidPrice
-                ? (orderBook?.midPriceSub ??
-                  orderBook?.midPrice ??
-                  snapshotOrderBook?.midPriceSub ??
-                  snapshotOrderBook?.midPrice ??
-                  null)
-                : (snapshotOrderBook?.midPriceSub ?? snapshotOrderBook?.midPrice ?? null),
-        }
-    }, [orderBook, orderBookPriceStep, snapshotOrderBook])
-
-    // 根据 step 算出应保留的小数位数，例如 "0.01" → 2 位，"0.001" → 3 位
-    const stepDecimals = useMemo(() => {
-        if (!orderBookPriceStep) return null
-        const str = String(orderBookPriceStep)
-        const dot = str.indexOf('.')
-        return dot === -1 ? 0 : str.length - dot - 1
-    }, [orderBookPriceStep])
-
-    // 按 step 精度格式化价格，去除多余尾零，如 "0.2500" → "0.25"
-    const displayOrderBook = useMemo(() => {
-        if (!effectiveOrderBook || stepDecimals == null) return effectiveOrderBook
-        const fmt = (price) => Number(price).toFixed(stepDecimals)
-        return {
-            ...effectiveOrderBook,
-            asks: effectiveOrderBook.asks?.map(([price, amount, ...rest]) => [
-                fmt(price),
-                amount,
-                ...rest,
-            ]),
-            bids: effectiveOrderBook.bids?.map(([price, amount, ...rest]) => [
-                fmt(price),
-                amount,
-                ...rest,
-            ]),
-        }
-    }, [effectiveOrderBook, stepDecimals])
     const calculations = useContractOrderCalculations({
         form,
         accountState,
@@ -162,17 +70,16 @@ export default function ContractOrderPanel({
             requireLogin(() => {})
             return
         }
-        // 如果输入框中没有数量，聚焦到数量输入框
+
         if (!hasQuantity) {
             quantityInputRef.current?.focus()
             return
         }
-        // 余额不足
+
         if (isInsufficientBalance) return
         dialogRef.current?.open()
     }
 
-    // 交易概要
     const submitSummary = useMemo(
         () => ({
             orderType: form.orderType,
@@ -371,7 +278,7 @@ export default function ContractOrderPanel({
                         onTakeProfitChange={form.handleTakeProfitPriceChange}
                         onStopLossChange={form.handleStopLossPriceChange}
                     />
-                    {/* 强平价格  最大  保证金 */}
+
                     <View style={styles.tradeInfoRow}>
                         <TradeInfoRow
                             label={t('stonks_liquidation_price')}
@@ -387,7 +294,6 @@ export default function ContractOrderPanel({
                             style={{ marginBottom: 0 }}
                         />
                     </View>
-                    {/* 下单按钮 */}
                     <TradeSubmitButton
                         title={
                             !isLoggedIn
@@ -434,21 +340,11 @@ export default function ContractOrderPanel({
                 </View>
 
                 <View style={styles.orderBookColumn}>
-                    <ContractOrderBook
+                    <ContractOrderBookContainer
                         height={tradeColumnHeight}
-                        {...displayOrderBook}
+                        symbol={symbol}
+                        contractType={contractType}
                         amountSymbolUnit={quantityUnit ?? 'USDT'}
-                        priceScaleLabel={orderBookPriceScaleLabel}
-                        priceScaleEnabled={orderBookPriceScaleEnabled}
-                        priceScaleArrowAnimatedStyle={orderBookArrowAnimatedStyle}
-                        onPriceScalePress={
-                            orderBookPriceScaleEnabled
-                                ? () => {
-                                      openOrderBookArrow()
-                                      orderBookStepSheetRef.current?.open()
-                                  }
-                                : undefined
-                        }
                     />
                 </View>
             </View>
@@ -464,13 +360,6 @@ export default function ContractOrderPanel({
                 summary={submitSummary}
                 onConfirm={() => handleSubmit('short')}
             />
-            <ContractOrderBookStepSheet
-                ref={orderBookStepSheetRef}
-                steps={orderBookSteps}
-                selectedStep={orderBookPriceStep}
-                onSelect={setOrderBookPriceStep}
-                onOpenChange={syncOrderBookArrow}
-            />
             <CardBindingPop
                 open={bindCardPopProps.open}
                 presentKey={bindCardPopProps.presentKey}
@@ -485,7 +374,6 @@ export default function ContractOrderPanel({
 const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
-        // backgroundColor: 'red',
         paddingTop: scaleUp(12),
     },
     columns: {
@@ -494,11 +382,9 @@ const styles = StyleSheet.create({
         gap: scaleUp(14),
     },
     tradeColumn: {
-        // flex: 1.65,
         width: '60%',
     },
     orderBookColumn: {
-        // flex: 1,
         width: '40%',
         flexShrink: 1,
     },

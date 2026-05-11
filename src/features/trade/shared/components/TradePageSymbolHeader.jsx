@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux'
 import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
-import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -19,8 +19,13 @@ import ContractDialog, {
 /**
  * 交易页顶栏（模式切换时不随子视图卸载）
  */
-export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, onContractSymbolSelect }) {
-    const { market } = useTradeRealtime()
+export default function TradePageSymbolHeader({
+    activeMode,
+    symbol,
+    spotDetail,
+    onContractSymbolSelect,
+}) {
+    const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
     const nav = useNavigation()
     const { t } = useTranslation()

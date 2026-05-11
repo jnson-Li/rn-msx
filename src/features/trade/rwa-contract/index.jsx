@@ -11,10 +11,10 @@ import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useCont
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
-import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
 function RwaContractView({ symbol }) {
-    const { market, orderBook } = useTradeRealtime()
+    const { market } = useTradeMarketRealtime()
     const { t } = useTranslation()
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
@@ -35,7 +35,6 @@ function RwaContractView({ symbol }) {
         latestPrice: market?.latestPrice || null, //?? mockMarket.latestPrice,
         change: market?.change || null, //?? mockMarket.change,
         changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
-        orderBook: orderBook, // || mockMarket.orderBook,
     }
     const form = useContractOrderForm({
         bestPrice: displayMarket.latestPrice || '26.15',
@@ -64,7 +63,6 @@ function RwaContractView({ symbol }) {
             </View>
 
             <ContractOrderPanel
-                orderBook={displayMarket.orderBook}
                 quantityUnit={quantityUnit}
                 form={form}
                 accountState={accountState}
@@ -79,7 +77,6 @@ function RwaContractView({ symbol }) {
                 symbol={symbol}
                 contractType={1}
             />
-
         </View>
     )
 }

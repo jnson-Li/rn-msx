@@ -11,13 +11,13 @@ import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useCont
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
-import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
 
 function CryptoContractView({ symbol }) {
-    const { market, orderBook } = useTradeRealtime()
+    const { market } = useTradeMarketRealtime()
     const { t } = useTranslation()
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const quantityUnit = getContractQuantityUnit('cryptoContract', symbol)
@@ -37,7 +37,6 @@ function CryptoContractView({ symbol }) {
         latestPrice: market?.latestPrice || null, // ?? mockMarket.latestPrice,
         change: market?.change || null, //?? mockMarket.change,
         changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
-        orderBook: orderBook, // || mockMarket.orderBook,
     }
     const form = useContractOrderForm({
         bestPrice: displayMarket.latestPrice || '26.15',
@@ -66,7 +65,6 @@ function CryptoContractView({ symbol }) {
             </View>
 
             <ContractOrderPanel
-                orderBook={displayMarket.orderBook}
                 quantityUnit={quantityUnit}
                 form={form}
                 accountState={accountState}
@@ -81,7 +79,6 @@ function CryptoContractView({ symbol }) {
                 symbol={symbol}
                 contractType={3}
             />
-
         </View>
     )
 }

@@ -5,19 +5,22 @@ import { useContractAccountState } from '@/features/trade/contract/hooks/useCont
 import { useContractPortfolioRealtime } from '@/features/trade/contract/hooks/useContractPortfolioRealtime'
 import { useContractPortfolioState } from '@/features/trade/contract/hooks/useContractPortfolioState'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
-import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import {
+    useTradeContractQuantityUnit,
+    useTradeMarkPricesRealtime,
+} from '@/features/trade/shared/context/TradeRealtimeContext'
 
 // 合约交易底部「持仓 / 当前委托」，RWA 与币本位共用一处，由交易页 bottomArea 渲染。
 function SharedContractPortfolioBottom({ mode, symbol }) {
-    const { markPricesMap, contractOrderQuantityUnit = 'USDT' } = useTradeRealtime()
+    const { markPricesMap } = useTradeMarkPricesRealtime()
+    const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const contractType = mode === 'rwaContract' ? 1 : 3
     const quantityUnit = getContractQuantityUnit(
         mode === 'rwaContract' ? 'rwaContract' : 'cryptoContract',
         symbol,
     )
     // RWA 展示 xxxUSDT；币本位沿用 symbol，与上层下单区一致。
-    const displaySymbol =
-        mode === 'rwaContract' ? (symbol ? `${symbol}USDT` : undefined) : symbol
+    const displaySymbol = mode === 'rwaContract' ? (symbol ? `${symbol}USDT` : undefined) : symbol
 
     const accountState = useContractAccountState({ symbol, contractType })
     const portfolio = useContractPortfolioState()
