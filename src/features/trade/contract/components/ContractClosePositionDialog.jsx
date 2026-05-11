@@ -8,6 +8,7 @@ import React, {
     useState,
 } from 'react'
 import { Keyboard, Pressable, TouchableWithoutFeedback, View, StyleSheet } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 
 import AppText, { useAppFontStyle } from '@/components/AppText'
@@ -26,6 +27,7 @@ import { formatDecimalInput, truncateDecimals } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 
 const numberSteps = [0, 25, 50, 75, 100]
 
@@ -45,6 +47,10 @@ function ContractClosePositionDialog(_, ref) {
     const [inputSource, setInputSource] = useState('manual')
     const [entrustTypeKey, setEntrustTypeKey] = useState('marketPrice')
     const [submitting, setSubmitting] = useState(false)
+    const {
+        animatedStyle: entrustTypeArrowAnimatedStyle,
+        syncArrow: syncEntrustTypeArrow,
+    } = useBottomSheetArrowAnimation()
 
     const liveMarkPrice = useMarkPrice(currentPosition.symbol)
     const realTimeMarkPrice = useMemo(() => {
@@ -475,11 +481,15 @@ function ContractClosePositionDialog(_, ref) {
                                                 >
                                                     {entrustType.label}
                                                 </AppText>
-                                                <Icon
-                                                    size={16}
-                                                    color="--color-text"
-                                                    icon="&#xe638;"
-                                                />
+                                                <Animated.View
+                                                    style={entrustTypeArrowAnimatedStyle}
+                                                >
+                                                    <Icon
+                                                        size={16}
+                                                        color="--color-text"
+                                                        icon="&#xe638;"
+                                                    />
+                                                </Animated.View>
                                             </View>
                                         )}
                                         renderItem={(item) => (
@@ -503,6 +513,7 @@ function ContractClosePositionDialog(_, ref) {
                                         }}
                                         options={options}
                                         defaultSelectedKey={entrustType.key}
+                                        onOpenChange={syncEntrustTypeArrow}
                                         onSelect={(option) => {
                                             setEntrustTypeKey(option.key)
                                         }}
