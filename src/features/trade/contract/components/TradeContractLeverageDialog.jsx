@@ -53,7 +53,15 @@ function buildLeverageMarks(leverTypes) {
 }
 
 function TradeContractLeverageDialog(
-    { symbol, contractType, marginMode, leverage: currentLeverage = 1, leverTypes, onConfirm },
+    {
+        symbol,
+        contractType,
+        marginMode,
+        leverage: currentLeverage = 1,
+        leverTypes,
+        onConfirm,
+        onOpenChange,
+    },
     ref,
 ) {
     const { t } = useTranslation()
@@ -116,7 +124,12 @@ function TradeContractLeverageDialog(
     }
 
     return (
-        <BottomCard ref={bottomSheetRef}>
+        <BottomCard
+            ref={bottomSheetRef}
+            handleChanges={onOpenChange}
+            handleAnimate={onOpenChange}
+            handleDismiss={onOpenChange}
+        >
             <AppText
                 fontFamily="medium"
                 className="text-[--color-text] text-center font-[600]"

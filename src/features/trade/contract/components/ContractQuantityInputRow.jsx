@@ -1,5 +1,6 @@
 import React, { forwardRef, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 
 import BottomCard from '@/components/BottomCard'
@@ -7,6 +8,7 @@ import AppText from '@/components/AppText'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
 import Icon from '@/components/Icon'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -23,6 +25,7 @@ function ContractQuantityInputRow(
 ) {
     const { t } = useTranslation()
     const sheetRef = useRef(null)
+    const { animatedStyle, openArrow, syncArrow } = useBottomSheetArrowAnimation()
     const options = useMemo(() => {
         const mergedOptions = unitOptions.length ? unitOptions : [unit].filter(Boolean)
         return Array.from(new Set(mergedOptions.filter(Boolean)))
@@ -52,7 +55,10 @@ function ContractQuantityInputRow(
                             <Pressable
                                 disabled={!canSelectUnit}
                                 hitSlop={8}
-                                onPress={() => sheetRef.current?.open()}
+                                onPress={() => {
+                                    openArrow()
+                                    sheetRef.current?.open()
+                                }}
                                 style={styles.unitSelector}
                             >
                                 <AppText
@@ -64,11 +70,13 @@ function ContractQuantityInputRow(
                                     {unit}
                                 </AppText>
                                 {canSelectUnit ? (
-                                    <Icon
-                                        size={scaleUp(18)}
-                                        className="text-[--color-text]"
-                                        icon="&#xe62a;"
-                                    />
+                                    <Animated.View style={animatedStyle}>
+                                        <Icon
+                                            size={scaleUp(18)}
+                                            className="text-[--color-text]"
+                                            icon="&#xe62a;"
+                                        />
+                                    </Animated.View>
                                 ) : null}
                             </Pressable>
                         ) : null
@@ -76,7 +84,12 @@ function ContractQuantityInputRow(
                 />
             </View>
 
-            <BottomCard ref={sheetRef}>
+            <BottomCard
+                ref={sheetRef}
+                handleChanges={syncArrow}
+                handleAnimate={syncArrow}
+                handleDismiss={syncArrow}
+            >
                 {title ? (
                     <AppText
                         className="text-[--color-text] font-[600]"

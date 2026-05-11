@@ -1,5 +1,6 @@
-import React, { useRef } from 'react'
+import React, { useCallback, useRef } from 'react'
 import { Pressable, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
@@ -14,6 +15,7 @@ import TradeContractMoneyRateDialog from '@/features/trade/contract/components/T
 import TradeContractMarginModeDialog from '@/features/trade/contract/components/TradeContractMarginModeDialog'
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import { useContractFundingRate } from '@/features/trade/contract/hooks/useContractFundingRate'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -39,11 +41,40 @@ export default function TradeContractConfigBar({
     const moneyRateRef = useRef(null)
     const switchMarginRef = useRef(null)
     const leverageRef = useRef(null)
+    const {
+        animatedStyle: marginArrowAnimatedStyle,
+        openArrow: openMarginArrow,
+        syncArrow: syncMarginArrow,
+    } = useBottomSheetArrowAnimation()
+    const {
+        animatedStyle: leverageArrowAnimatedStyle,
+        openArrow: openLeverageArrow,
+        syncArrow: syncLeverageArrow,
+    } = useBottomSheetArrowAnimation()
     const displayMarginMode = marginMode ?? 1
     const displayLeverage = leverage ?? 1
     const displaySymbol = contractType === 1 ? `${symbol}USDT` : symbol
 
+    const handleOpenMarginModeDialog = useCallback(() => {
+        requireLogin(() => {
+            openMarginArrow()
+            switchMarginRef?.current?.open()
+        })
+    }, [openMarginArrow, requireLogin])
+
+    const handleOpenLeverageDialog = useCallback(() => {
+        requireLogin(() => {
+            openLeverageArrow()
+            leverageRef?.current?.open()
+        })
+    }, [openLeverageArrow, requireLogin])
+
     if (!isShow || !symbol || !contractType) return null
+
+    const openMarginModeText =
+        displayMarginMode === 1
+            ? t('trade_charts_subtitle_riskreward_crossposition')
+            : t('trade_charts_subtitle_riskreward_isoposition')
 
     return (
         <>
@@ -53,7 +84,7 @@ export default function TradeContractConfigBar({
                     style={[proportStyles.gap12, proportStyles.h40, { width: '60%' }]}
                 >
                     <Pressable
-                        onPress={() => requireLogin(() => switchMarginRef?.current?.open())}
+                        onPress={handleOpenMarginModeDialog}
                         style={[
                             proportStyles.h40,
                             proportStyles.br8,
@@ -66,15 +97,19 @@ export default function TradeContractConfigBar({
                             className="text-[--color-text] font-[500]"
                             style={[proportStyles.fs14, { includeFontPadding: false }]}
                         >
-                            {displayMarginMode === 1
-                                ? t('trade_charts_subtitle_riskreward_crossposition')
-                                : t('trade_charts_subtitle_riskreward_isoposition')}
+                            {openMarginModeText}
                         </AppText>
-                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                        <Animated.View style={marginArrowAnimatedStyle}>
+                            <Icon
+                                size={scaleUp(18)}
+                                className="text-[--color-text]"
+                                icon="&#xe62a;"
+                            />
+                        </Animated.View>
                     </Pressable>
 
                     <Pressable
-                        onPress={() => requireLogin(() => leverageRef?.current?.open())}
+                        onPress={handleOpenLeverageDialog}
                         style={[
                             proportStyles.h40,
                             proportStyles.br8,
@@ -90,7 +125,13 @@ export default function TradeContractConfigBar({
                         >
                             {displayLeverage}X
                         </AppText>
-                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                        <Animated.View style={leverageArrowAnimatedStyle}>
+                            <Icon
+                                size={scaleUp(18)}
+                                className="text-[--color-text]"
+                                icon="&#xe62a;"
+                            />
+                        </Animated.View>
                     </Pressable>
                 </View>
 
@@ -128,6 +169,7 @@ export default function TradeContractConfigBar({
                 currentMarginMode={displayMarginMode}
                 displaySymbol={displaySymbol}
                 onConfirm={onMarginModeConfirm}
+                onOpenChange={syncMarginArrow}
             />
             <TradeContractLeverageDialog
                 ref={leverageRef}
@@ -137,6 +179,7 @@ export default function TradeContractConfigBar({
                 leverage={displayLeverage}
                 leverTypes={leverTypes}
                 onConfirm={onLeverageConfirm}
+                onOpenChange={syncLeverageArrow}
             />
         </>
     )

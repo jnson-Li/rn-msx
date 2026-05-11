@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { proportStyles } from '@/styles/proportStyles'
 
 function TradeContractMarginModeDialog(
-    { symbol, contractType, currentMarginMode = 1, displaySymbol, onConfirm },
+    { symbol, contractType, currentMarginMode = 1, displaySymbol, onConfirm, onOpenChange },
     ref,
 ) {
     const toast = useToast()
@@ -71,7 +71,12 @@ function TradeContractMarginModeDialog(
     }
 
     return (
-        <BottomCard ref={bottomSheetRef}>
+        <BottomCard
+            ref={bottomSheetRef}
+            handleChanges={onOpenChange}
+            handleAnimate={onOpenChange}
+            handleDismiss={onOpenChange}
+        >
             <View className="flex-col">
                 <AppText
                     fontFamily="medium"

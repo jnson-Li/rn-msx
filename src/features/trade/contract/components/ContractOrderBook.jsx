@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 
 import AppText from '@/components/AppText'
 import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/useContractOrderBookDisplay'
@@ -24,6 +25,7 @@ function ContractOrderBook({
     priceScaleLabel = '1',
     priceScaleEnabled = false,
     onPriceScalePress,
+    priceScaleArrowAnimatedStyle,
 }) {
     const { t } = useTranslation()
     const [midHeight, setMidHeight] = useState(0)
@@ -133,7 +135,13 @@ function ContractOrderBook({
                         <AppText className="text-[--color-text]" style={styles.depthSelectText}>
                             {priceScaleLabel}
                         </AppText>
-                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                        <Animated.View style={priceScaleArrowAnimatedStyle}>
+                            <Icon
+                                size={scaleUp(18)}
+                                className="text-[--color-text]"
+                                icon="&#xe62a;"
+                            />
+                        </Animated.View>
                     </Pressable>
 
                     <Pressable

@@ -22,6 +22,7 @@ import ContractTakeProfitStopLossSection from '@/features/trade/contract/compone
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/useContractOrderBookSnapshot'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
@@ -53,6 +54,11 @@ export default function ContractOrderPanel({
     const quantityInputRef = useRef(null)
     const orderBookStepSheetRef = useRef(null)
     const sliderRef = useRef(null)
+    const {
+        animatedStyle: orderBookArrowAnimatedStyle,
+        openArrow: openOrderBookArrow,
+        syncArrow: syncOrderBookArrow,
+    } = useBottomSheetArrowAnimation()
     const { setOrderBookStepFilter, setContractOrderQuantityUnit } = useTradeRealtime()
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     // 设置当前订单簿价格精度步长
@@ -434,9 +440,13 @@ export default function ContractOrderPanel({
                         amountSymbolUnit={quantityUnit ?? 'USDT'}
                         priceScaleLabel={orderBookPriceScaleLabel}
                         priceScaleEnabled={orderBookPriceScaleEnabled}
+                        priceScaleArrowAnimatedStyle={orderBookArrowAnimatedStyle}
                         onPriceScalePress={
                             orderBookPriceScaleEnabled
-                                ? () => orderBookStepSheetRef.current?.open()
+                                ? () => {
+                                      openOrderBookArrow()
+                                      orderBookStepSheetRef.current?.open()
+                                  }
                                 : undefined
                         }
                     />
@@ -459,6 +469,7 @@ export default function ContractOrderPanel({
                 steps={orderBookSteps}
                 selectedStep={orderBookPriceStep}
                 onSelect={setOrderBookPriceStep}
+                onOpenChange={syncOrderBookArrow}
             />
             <CardBindingPop
                 open={bindCardPopProps.open}

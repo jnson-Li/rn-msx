@@ -1,10 +1,12 @@
 import React, { useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import Icon from '@/components/Icon'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -17,6 +19,7 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractOrderTypeSelect({ value, options, title, onChange }) {
     const sheetRef = useRef(null)
+    const { animatedStyle, openArrow, syncArrow } = useBottomSheetArrowAnimation()
     const activeOption = useMemo(
         () => options.find((item) => item.value === value) || options[0],
         [options, value],
@@ -30,7 +33,10 @@ export default function ContractOrderTypeSelect({ value, options, title, onChang
     return (
         <>
             <Pressable
-                onPress={() => sheetRef.current?.open()}
+                onPress={() => {
+                    openArrow()
+                    sheetRef.current?.open()
+                }}
                 style={styles.fieldCard}
                 className="bg-[--background-color-bg-rh]"
             >
@@ -41,10 +47,17 @@ export default function ContractOrderTypeSelect({ value, options, title, onChang
                 >
                     {activeOption?.label}
                 </AppText>
-                <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                <Animated.View style={animatedStyle}>
+                    <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                </Animated.View>
             </Pressable>
 
-            <BottomCard ref={sheetRef}>
+            <BottomCard
+                ref={sheetRef}
+                handleChanges={syncArrow}
+                handleAnimate={syncArrow}
+                handleDismiss={syncArrow}
+            >
                 {title ? (
                     <AppText
                         className="text-[--color-text] font-[600]"

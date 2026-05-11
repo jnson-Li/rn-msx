@@ -9,7 +9,7 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 const scaleUpFont = (size) => proportionalFontScale(size)
 const scaleUp = (size) => proportionalScale(size)
 
-function ContractOrderBookStepSheet({ steps, selectedStep, onSelect }, ref) {
+function ContractOrderBookStepSheet({ steps, selectedStep, onSelect, onOpenChange }, ref) {
     const bottomSheetRef = useRef(null)
 
     useImperativeHandle(ref, () => ({
@@ -23,7 +23,12 @@ function ContractOrderBookStepSheet({ steps, selectedStep, onSelect }, ref) {
     }
 
     return (
-        <BottomCard ref={bottomSheetRef}>
+        <BottomCard
+            ref={bottomSheetRef}
+            handleChanges={onOpenChange}
+            handleAnimate={onOpenChange}
+            handleDismiss={onOpenChange}
+        >
             <View style={[proportStyles.pt4]}>
                 {steps.map((step, index) => {
                     const active = selectedStep === step

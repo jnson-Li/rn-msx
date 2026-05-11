@@ -44,6 +44,8 @@ const BottomCard = forwardRef(
             clickisable = true,
             children,
             handleChanges,
+            handleAnimate,
+            handleDismiss,
             scrollEnabled = true,
             enableContentPanningGesture = true,
             enableDynamicSizing = true,
@@ -124,6 +126,22 @@ const BottomCard = forwardRef(
             [handleChanges],
         )
 
+        const handleSheetAnimate = useCallback(
+            (_fromIndex, toIndex) => {
+                if (handleAnimate) {
+                    handleAnimate(toIndex >= 0, toIndex)
+                }
+            },
+            [handleAnimate],
+        )
+
+        const handleSheetDismiss = useCallback(() => {
+            Keyboard.dismiss()
+            if (handleDismiss) {
+                handleDismiss(false, -1)
+            }
+        }, [handleDismiss])
+
         const renderBackdrop = useCallback(
             (props) => (
                 <BottomSheetBackdrop
@@ -147,6 +165,8 @@ const BottomCard = forwardRef(
                 stackBehavior={stackBehavior}
                 enableDismissOnClose={true}
                 onChange={handleSheetChanges}
+                onAnimate={handleSheetAnimate}
+                onDismiss={handleSheetDismiss}
                 {...(finalSnapPoints.length > 0 && { snapPoints: finalSnapPoints })}
                 enablePanDownToClose={true}
                 enableContentPanningGesture={enableContentPanningGesture}
