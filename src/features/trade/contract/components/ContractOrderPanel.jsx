@@ -86,7 +86,7 @@ export default function ContractOrderPanel({
     const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
     const orderBookPriceScaleEnabled = orderBookSteps.length > 0
 
-    const snapshotOrderBook = useContractOrderBookSnapshot({
+    const { orderBook: snapshotOrderBook } = useContractOrderBookSnapshot({
         symbol,
         contractType,
         step: orderBookPriceStep,

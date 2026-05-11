@@ -143,6 +143,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     const orderBookRef = useRef(null)
     const pendingOrderBookRef = useRef(null)
     const orderBookFlushTimerRef = useRef(null)
+    const activeDepthStreamRef = useRef(null)
     /** 按完整订阅 key 缓存最近一次合法行情；仅命中同一 key 时恢复，避免串币 */
     const quoteSnapshotByKeyRef = useRef(new Map())
 
@@ -351,16 +352,23 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
 
     useEffect(() => {
         if (!ENABLE_ORDER_BOOK_DEPTH_PUSH) {
+            activeDepthStreamRef.current = null
             resetOrderBook()
             return
         }
 
-        if (!isFocused || !depthStream) {
+        if (!depthStream) {
+            activeDepthStreamRef.current = null
             resetOrderBook()
             return
         }
 
-        resetOrderBook()
+        if (!isFocused) return
+
+        if (activeDepthStreamRef.current !== depthStream) {
+            activeDepthStreamRef.current = depthStream
+            resetOrderBook()
+        }
 
         const unsubscribe = tradeSocketGateway.subscribeDepth(depthStream, handleDepthData)
 
@@ -371,18 +379,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                 clearTimeout(orderBookFlushTimerRef.current)
                 orderBookFlushTimerRef.current = null
             }
-
-            resetOrderBook()
         }
     }, [depthStream, handleDepthData, isFocused, resetOrderBook])
-
-    useEffect(() => {
-        if (!isFocused || !depthStream) return
-
-        if (!isConnected) {
-            resetOrderBook()
-        }
-    }, [depthStream, isConnected, isFocused, resetOrderBook])
 
     useEffect(() => {
         return () => {

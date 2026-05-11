@@ -13,12 +13,6 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
         async ({ preserveCurrent = false } = {}) => {
             if (!isFocused || !symbol || !step) return
 
-            // Clear only when the request context changes. Foreground refreshes
-            // keep the previous snapshot on screen to avoid visual flashing.
-            if (!preserveCurrent) {
-                setOrderBook({ asks: [], bids: [], midPrice: null })
-            }
-
             try {
                 const res = await getStockContractOrderPriceScaleSnapshot({
                     symbol: String(symbol),
@@ -40,6 +34,11 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
         },
         [isFocused, symbol, contractType, step],
     )
+
+    useEffect(() => {
+        setOrderBook({ asks: [], bids: [], midPrice: null })
+        setLastUpdatedAt(0)
+    }, [symbol, contractType, step])
 
     useEffect(() => {
         fetchSnapshot()
