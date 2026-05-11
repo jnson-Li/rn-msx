@@ -31,6 +31,10 @@ function CheckCircle({ checked }: { checked: boolean }) {
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+    },
     title: {
         marginTop: proportionalVerticalScale(24),
         marginBottom: proportionalVerticalScale(18),
@@ -100,7 +104,7 @@ export default function FavoriteRecommendGrid({
     }
 
     return (
-        <View className="flex-1">
+        <View style={styles.container}>
             {title && (
                 <AppText style={styles.title} className="font-semibold text-[--color-text]" fontFamily="semibold">
                     {title}

@@ -35,6 +35,7 @@ const FIXED_DARK_TEXT = '#ffffff'
 
 export default function TradeContractDetails({ route }) {
     const bottomCardRef = useRef(null)
+    const [contractPickerOpen, setContractPickerOpen] = useState(false)
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -42,6 +43,7 @@ export default function TradeContractDetails({ route }) {
     const fetchSeqRef = useRef(0)
     const routeContractInfo = route.params?.contractInfo
     const detailSymbol = route.params?.symbol
+    const marketCategoryKey = route.params?.marketCategoryKey
     const [detailContract, setDetailContract] = useState(
         routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(detailSymbol)
             ? routeContractInfo
@@ -116,6 +118,12 @@ export default function TradeContractDetails({ route }) {
         }
     }, [dispatch, detailSymbol, routeContractInfo])
 
+    /** 仅行情「现货数字货币」进详情：无下拉、无底部交易；其它进详情保持原样 */
+    const isSpotCryptoDetailLayout = useMemo(
+        () => marketCategoryKey === 'crypto',
+        [marketCategoryKey],
+    )
+
     return (
         <View style={[FIXED_DARK_COLORS, { flex: 1, backgroundColor: FIXED_DARK_BACKGROUND }]}>
             <StatusBar style="light" translucent={true} backgroundColor={FIXED_DARK_BACKGROUND} />
@@ -130,11 +138,18 @@ export default function TradeContractDetails({ route }) {
                     <View style={{ flex: 1 }}>
                         <ContractHeader
                             contractInfo={headerContract}
+                            spotCryptoDetailLayout={isSpotCryptoDetailLayout}
                             onFavoriteChange={setIsFavorite}
                             forceFavoriteDark
-                            onPressOpen={() => {
-                                bottomCardRef.current?.present()
-                            }}
+                            contractPickerOpen={contractPickerOpen}
+                            onPressOpen={
+                                isSpotCryptoDetailLayout
+                                    ? undefined
+                                    : () => {
+                                          setContractPickerOpen(true)
+                                          bottomCardRef.current?.present()
+                                      }
+                            }
                             previewContractAssetsRef={bottomCardRef}
                             isFocused={isFocused}
                             isShow={false}
@@ -162,11 +177,14 @@ export default function TradeContractDetails({ route }) {
                     <Stonk100Details
                         contractInfo={detailContract}
                         onChangeTradePress={handleTradePress}
+                        hideTradeButton={isSpotCryptoDetailLayout}
                     />
                 </View>
             </ScrollView>
+            {!isSpotCryptoDetailLayout ? (
             <ContractDialog
                 ref={bottomCardRef}
+                onContractPickerOpenChange={setContractPickerOpen}
                 forceDark
                 initialActiveTab={
                     headerContract && headerContract.type == 1
@@ -177,6 +195,7 @@ export default function TradeContractDetails({ route }) {
                     navigation.navigate('ContractDetails', { symbol })
                 }}
             />
+            ) : null}
         </View>
     )
 }

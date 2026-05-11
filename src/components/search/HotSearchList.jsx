@@ -8,6 +8,7 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 import { proportionalFontScale } from '@/utils/size-matters'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const RANK_COLORS = ['#FF5000', '#FF8C00', '#FFB800']
 const CHINESE_NAME_MAX_WIDTH = 7
@@ -113,7 +114,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
             </AppText>
 
             <View
-                className="items-center justify-center bg-[--color-background-primary100]"
+                className="items-center justify-center "
                 style={{
                     width: 32,
                     height: 32,
@@ -192,7 +193,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                     fontFamily="medium"
                     useFontForAllLanguages
                 >
-                    ${item.price}
+                    ${formatNumberWithCommasFixed2(item.price, '--')}
                 </AppText>
                 <AppText
                     style={{ fontSize: 12, color: changeColor, marginTop: 2 }}

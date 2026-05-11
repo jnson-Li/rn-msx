@@ -26,6 +26,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -209,7 +210,7 @@ const CurrentEntrustment = ({
                 style={listStyle}
                 scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
-                    !loading && currentOrderList.length === 0 ? styles.emptyListContent : undefined
+                    currentOrderList.length === 0 ? styles.emptyListContent : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View
@@ -296,7 +297,7 @@ const CurrentEntrustment = ({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {item.price}
+                                    {formatNumberWithCommasFixed2(item.price, '0.00')}
                                 </AppText>
                                 {/* <Pressable
                                     activeOpacity={0.8}

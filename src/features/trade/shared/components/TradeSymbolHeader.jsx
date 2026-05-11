@@ -80,13 +80,11 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                             >
                                 {displaySymbol}
                             </AppText>
-
                             {badge && (
-                                <View style={{ marginLeft: ps(6), marginRight: ps(9) }}>
+                                <View style={{ marginLeft: ps(2), marginRight: ps(9) }}>
                                     {badge}
                                 </View>
                             )}
-
                             <Icon
                                 size={scaleUp(18)}
                                 className="text-[--color-text]"
@@ -192,6 +190,7 @@ const styles = StyleSheet.create({
     symbolText: {
         fontSize: scaleUpFont(20),
         lineHeight: scaleUpFont(26),
+        marginRight: ps(4),
     },
     symbolTextWeak: {
         fontSize: scaleUpFont(17),

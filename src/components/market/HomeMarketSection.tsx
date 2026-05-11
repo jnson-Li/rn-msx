@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
@@ -29,7 +29,6 @@ const styles = StyleSheet.create({
     },
     sceneContainer: {
         height: '100%',
-        paddingHorizontal: proportionalScale(16),
     },
     favoritesContentContainer: {
         paddingBottom: proportionalVerticalScale(24),
@@ -52,6 +51,9 @@ export default function HomeMarketSection({
 }: Props) {
     const isInteractingWithCategoryTabsRef = useRef(false)
     const isPagerSwipingRef = useRef(false)
+    const resumeFavoritePollingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const [favoriteDragPollingPaused, setFavoriteDragPollingPaused] = useState(false)
+    const [favoritePollingResumeVersion, setFavoritePollingResumeVersion] = useState(0)
     const {
         activeTab,
         activeCategory,
@@ -107,14 +109,43 @@ export default function HomeMarketSection({
         activeCache.list.length === 0 &&
         favoriteRecommendListLength > 0
 
+    const handleFavoriteDragSortingChange = useCallback((sorting: boolean) => {
+        if (resumeFavoritePollingTimerRef.current) {
+            clearTimeout(resumeFavoritePollingTimerRef.current)
+            resumeFavoritePollingTimerRef.current = null
+        }
+
+        if (sorting) {
+            setFavoriteDragPollingPaused(true)
+            return
+        }
+
+        resumeFavoritePollingTimerRef.current = setTimeout(() => {
+            setFavoritePollingResumeVersion((prev) => prev + 1)
+            setFavoriteDragPollingPaused(false)
+            resumeFavoritePollingTimerRef.current = null
+        }, 5000)
+    }, [])
+
+    useEffect(
+        () => () => {
+            if (resumeFavoritePollingTimerRef.current) {
+                clearTimeout(resumeFavoritePollingTimerRef.current)
+                resumeFavoritePollingTimerRef.current = null
+            }
+        },
+        [],
+    )
+
     useMarketPolling({
         scene: 'home',
         tab: activeTab,
         category: activeCategory,
         sort: activeSort,
-        enabled: isFocused && !shouldPausePollingForRecommendGrid,
+        enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
+        initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 
     // useEffect(() => {
@@ -168,6 +199,7 @@ export default function HomeMarketSection({
                         contentContainerStyle={styles.favoritesContentContainer}
                         onPressMore={onPressOpenSearch}
                         onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
+                        onDragSortingChange={handleFavoriteDragSortingChange}
                         shouldDisableItemPress={shouldDisableMarketItemPress}
                     />
                 </View>

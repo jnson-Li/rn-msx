@@ -15,7 +15,7 @@ import AppButton from '@/components/AppButton'
 import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
-import { formatNumber, truncateDecimals5 } from '@/utils/utils.js'
+import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils.js'
 import Separator from '@/components/Separator'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import {
@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import OverviewTab from './components/OverviewTab'
+import NewsTab from './components/NewsTab'
 import FinanceTab from './components/FinanceTab'
 import AppText from '@/components/AppText'
 import { useSelector } from 'react-redux'
@@ -59,6 +60,7 @@ const FIXED_DARK_COLORS = {
 }
 
 const scaleUpFont = (size) => proportionalFontScale(size)
+const EDGE_BACK_GESTURE_WIDTH = 28
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -67,6 +69,16 @@ const styles = StyleSheet.create({
     },
     chartContainer: {
         flex: 1,
+    },
+    edgeBackGestureArea: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        width: EDGE_BACK_GESTURE_WIDTH,
+        zIndex: 10,
+        elevation: 10,
+        backgroundColor: 'transparent',
     },
     tabPanel: {
         flex: 1,
@@ -108,9 +120,9 @@ const styles = StyleSheet.create({
     tabActiveDash: {
         position: 'absolute',
         bottom: 0,
-        width: proportionalScale(28),
-        height: proportionalVerticalScale(3),
-        borderRadius: proportionalScale(2),
+        width: proportionalScale(16),
+        height: proportionalVerticalScale(2),
+        // borderRadius: proportionalScale(2),
     },
     emptyStateWrap: {
         flex: 1,
@@ -187,7 +199,7 @@ const styles = StyleSheet.create({
 const CHART_TABS = {
     QUOTE: 'quote',
     OVERVIEW: 'overview',
-    // NEWS: 'news',
+    NEWS: 'news',
     FINANCE: 'finance',
     REPORT: 'report',
 }
@@ -195,7 +207,7 @@ const CHART_TABS = {
 const TAB_LIST = [
     { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
     { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
-    // { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
+    { key: CHART_TABS.NEWS, labelKey: 'stonks_chart_tab_news' },
     { key: CHART_TABS.FINANCE, labelKey: 'stonks_chart_tab_finance' },
     { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
@@ -358,7 +370,7 @@ const Stonks100ChartDetails = ({ route }) => {
         : hasValue(detailInfo?.price)
           ? detailInfo.price
           : currentUS?.price
-    const displayPriceText = hasValue(displayPrice) ? truncateDecimals5(displayPrice, 2) : '--'
+    const displayPriceText = formatNumberWithCommasFixed2(displayPrice, '--')
     const displayTurnover = Number(currentUS?.volume) * Number(displayPrice)
     const displayTurnoverText =
         Number.isFinite(displayTurnover) && displayTurnover > 0
@@ -556,7 +568,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${displayHigh24 ?? '--'}
+                                        ${formatNumberWithCommasFixed2(displayHigh24, '--')}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -578,7 +590,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        ${displayLow24 ?? '--'}
+                                        ${formatNumberWithCommasFixed2(displayLow24, '--')}
                                     </AppText>
                                 </HStack>
                                 <HStack style={styles.tickerRow}>
@@ -632,6 +644,12 @@ const Stonks100ChartDetails = ({ route }) => {
                         </View>
                         <View style={styles.chartContainer}>
                             <KLinePage symbol={currentUS?.symbol} type={1} />
+                            <View
+                                pointerEvents="auto"
+                                accessibilityElementsHidden
+                                importantForAccessibility="no-hide-descendants"
+                                style={styles.edgeBackGestureArea}
+                            />
                         </View>
                         <AppButton
                             style={styles.authButton}
@@ -684,13 +702,13 @@ const Stonks100ChartDetails = ({ route }) => {
             )
         }
 
-        // if (activeTab === CHART_TABS.NEWS) {
-        //     return (
-        //         <View style={styles.tabPanel}>
-        //             <NewsTab currentUS={currentUS} />
-        //         </View>
-        //     )
-        // }
+        if (activeTab === CHART_TABS.NEWS) {
+            return (
+                <View style={styles.tabPanel}>
+                    <NewsTab currentUS={currentUS} />
+                </View>
+            )
+        }
 
         if (activeTab === CHART_TABS.FINANCE) {
             return (
@@ -706,13 +724,13 @@ const Stonks100ChartDetails = ({ route }) => {
                     style={styles.emptyStateWrap}
                     className="flex-col items-center justify-center"
                 >
-                    <NoDataIcon size={108} fill={''} />
+                    <NoDataIcon size={108} fill={'rgba(255, 255, 255, 0.40)'} />
                     <AppText
                         className="text-[12px] font-[400] text-center mt-[20px]"
                         style={[styles.noDataText, { color: FIXED_DARK_COLORS.text }]}
                         fontFamily="regular"
                     >
-                        {t('colisting_list_text_nodata')}
+                        {t('common_no_related_data')}
                     </AppText>
                 </View>
             </View>

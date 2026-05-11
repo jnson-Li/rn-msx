@@ -215,301 +215,316 @@ function ContractDialogSceneCryptoFutures({
     )
 }
 
-const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = false } = {}, ref) => {
-    const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
-    const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
-    const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
-    const reduxTheme = useSelector((state) => state.user.theme)
-    const theme = forceDark ? FIXED_DARK_THEME_NAME : reduxTheme
-    const themeColors = jsTheme[theme]
-    const dispatch = useDispatch()
-    const { t } = useTranslation()
-    const insets = useSafeAreaInsets()
+const ContractDialog = forwardRef(
+    ({ onSelect, initialActiveTab, forceDark = false, onContractPickerOpenChange } = {}, ref) => {
+        const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
+        const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
+        const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
+        const reduxTheme = useSelector((state) => state.user.theme)
+        const theme = forceDark ? FIXED_DARK_THEME_NAME : reduxTheme
+        const themeColors = jsTheme[theme]
+        const dispatch = useDispatch()
+        const { t } = useTranslation()
+        const insets = useSafeAreaInsets()
 
-    const [searchContract, setSearchContract] = useState('')
-    const [isShow, setIsShow] = useState(-1)
-    const [isPollingEnabled, setIsPollingEnabled] = useState(false)
-    const [tabSortStates, setTabSortStates] = useState({
-        0: { coType: 2, activeIndex: 0 },
-        1: { sortParams: {}, activeIndex: 0 },
-        3: { sortParams: {}, activeIndex: 0 },
-        4: { sortParams: {}, activeIndex: 0 },
-    })
+        const [searchContract, setSearchContract] = useState('')
+        const [isShow, setIsShow] = useState(-1)
+        const [isPollingEnabled, setIsPollingEnabled] = useState(false)
+        const [tabSortStates, setTabSortStates] = useState({
+            0: { coType: 2, activeIndex: 0 },
+            1: { sortParams: {}, activeIndex: 0 },
+            3: { sortParams: {}, activeIndex: 0 },
+            4: { sortParams: {}, activeIndex: 0 },
+        })
 
-    const prevIsShowRef = useRef(isShow)
-    const searchInputRef = useRef(null)
-    const searchTimerRef = useRef(null)
+        const prevIsShowRef = useRef(isShow)
+        const searchInputRef = useRef(null)
+        const searchTimerRef = useRef(null)
 
-    const handleSearchChange = useCallback((text) => {
-        if (searchTimerRef.current) {
-            clearTimeout(searchTimerRef.current)
-        }
-
-        searchTimerRef.current = setTimeout(() => {
-            setSearchContract(text)
-        }, 500)
-    }, [])
-
-    const handleDismiss = useCallback(() => {
-        Keyboard.dismiss()
-        if (searchTimerRef.current) {
-            clearTimeout(searchTimerRef.current)
-            searchTimerRef.current = null
-        }
-        setSearchContract('')
-        searchInputRef.current?.clear()
-    }, [])
-
-    useEffect(() => {
-        return () => {
+        const handleSearchChange = useCallback((text) => {
             if (searchTimerRef.current) {
                 clearTimeout(searchTimerRef.current)
             }
-        }
-    }, [])
 
-    useEffect(() => {
-        setIsPollingEnabled(isShow === 0)
-        prevIsShowRef.current = isShow
-    }, [isShow])
+            searchTimerRef.current = setTimeout(() => {
+                setSearchContract(text)
+            }, 500)
+        }, [])
 
-    useEffect(() => {
-        if (!hideRwaForRegion || activeTab !== CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES) return
-        dispatch(setContractHeaderActiveTab(CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES))
-    }, [hideRwaForRegion, activeTab, dispatch])
-
-    useEffect(() => {
-        if (!hideRwaForRegion) return
-        setTabSortStates((prev) => {
-            const row = prev[0]
-            if (row.coType === 1 || row.coType === 2) {
-                return { ...prev, 0: { ...row, coType: 3, activeIndex: 0 } }
+        const handleDismiss = useCallback(() => {
+            Keyboard.dismiss()
+            if (searchTimerRef.current) {
+                clearTimeout(searchTimerRef.current)
+                searchTimerRef.current = null
             }
-            if (row.coType === 3 && row.activeIndex > 0) {
-                return { ...prev, 0: { ...row, activeIndex: 0 } }
+            setSearchContract('')
+            searchInputRef.current?.clear()
+            onContractPickerOpenChange?.(false)
+        }, [onContractPickerOpenChange])
+
+        useEffect(() => {
+            return () => {
+                if (searchTimerRef.current) {
+                    clearTimeout(searchTimerRef.current)
+                }
             }
-            return prev
-        })
-    }, [hideRwaForRegion])
+        }, [])
 
-    const createSortChangeHandler = useCallback((tabIndex) => {
-        return (sortParams, activeIndex) => {
-            setTabSortStates((prev) => ({
-                ...prev,
-                [tabIndex]:
-                    tabIndex === 0
-                        ? { coType: sortParams, activeIndex }
-                        : { sortParams, activeIndex },
-            }))
-        }
-    }, [])
+        useEffect(() => {
+            setIsPollingEnabled(isShow === 0)
+            prevIsShowRef.current = isShow
+        }, [isShow])
 
-    const handleCloseDialog = useCallback(() => {
-        ref.current?.close()
-    }, [ref])
+        useEffect(() => {
+            if (!hideRwaForRegion || activeTab !== CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES) return
+            dispatch(setContractHeaderActiveTab(CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES))
+        }, [hideRwaForRegion, activeTab, dispatch])
 
-    const tabs = useMemo(() => {
-        const tabDefinitions = [
-            {
-                key: CONTRACT_DIALOG_TAB_KEY.FAVORITES,
-                title: t('swaptrade_market_item_favorites'),
-                component: ContractDialogSceneFavorites,
-                customProps: {
-                    sheetVisible: isShow === 0,
-                    searchText: searchContract,
-                    isPollingEnabled:
-                        isPollingEnabled && activeTab === CONTRACT_DIALOG_REDUX_TAB.FAVORITES,
-                    coType: tabSortStates[0].coType,
-                    activeIndex: tabSortStates[0].activeIndex,
-                    onSortChange: createSortChangeHandler(0),
-                    onCloseDialog: handleCloseDialog,
-                    theme,
-                    forceDark,
-                    onSelect,
-                    hideRwaForRegion,
+        useEffect(() => {
+            if (!hideRwaForRegion) return
+            setTabSortStates((prev) => {
+                const row = prev[0]
+                if (row.coType === 1 || row.coType === 2) {
+                    return { ...prev, 0: { ...row, coType: 3, activeIndex: 0 } }
+                }
+                if (row.coType === 3 && row.activeIndex > 0) {
+                    return { ...prev, 0: { ...row, activeIndex: 0 } }
+                }
+                return prev
+            })
+        }, [hideRwaForRegion])
+
+        const createSortChangeHandler = useCallback((tabIndex) => {
+            return (sortParams, activeIndex) => {
+                setTabSortStates((prev) => ({
+                    ...prev,
+                    [tabIndex]:
+                        tabIndex === 0
+                            ? { coType: sortParams, activeIndex }
+                            : { sortParams, activeIndex },
+                }))
+            }
+        }, [])
+
+        const handleCloseDialog = useCallback(() => {
+            ref.current?.close()
+        }, [ref])
+
+        const tabs = useMemo(() => {
+            const tabDefinitions = [
+                {
+                    key: CONTRACT_DIALOG_TAB_KEY.FAVORITES,
+                    title: t('swaptrade_market_item_favorites'),
+                    component: ContractDialogSceneFavorites,
+                    customProps: {
+                        sheetVisible: isShow === 0,
+                        searchText: searchContract,
+                        isPollingEnabled:
+                            isPollingEnabled && activeTab === CONTRACT_DIALOG_REDUX_TAB.FAVORITES,
+                        coType: tabSortStates[0].coType,
+                        activeIndex: tabSortStates[0].activeIndex,
+                        onSortChange: createSortChangeHandler(0),
+                        onCloseDialog: handleCloseDialog,
+                        theme,
+                        forceDark,
+                        onSelect,
+                        hideRwaForRegion,
+                    },
                 },
-            },
-            {
-                key: CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
-                title: t('market_category_rwa'),
-                component: ContractDialogSceneRwaMarket,
-                customProps: {
-                    sheetVisible: isShow === 0,
-                    searchText: searchContract,
-                    isPollingEnabled:
-                        isPollingEnabled &&
-                        activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
-                    sortParams: tabSortStates[4].sortParams,
-                    activeIndex: tabSortStates[4].activeIndex,
-                    onCloseDialog: handleCloseDialog,
-                    onSortChange: createSortChangeHandler(4),
-                    theme,
-                    forceDark,
-                    onSelect,
-                    hideRwaForRegion,
+                {
+                    key: CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
+                    title: t('market_category_rwa'),
+                    component: ContractDialogSceneRwaMarket,
+                    customProps: {
+                        sheetVisible: isShow === 0,
+                        searchText: searchContract,
+                        isPollingEnabled:
+                            isPollingEnabled &&
+                            activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
+                        sortParams: tabSortStates[4].sortParams,
+                        activeIndex: tabSortStates[4].activeIndex,
+                        onCloseDialog: handleCloseDialog,
+                        onSortChange: createSortChangeHandler(4),
+                        theme,
+                        forceDark,
+                        onSelect,
+                        hideRwaForRegion,
+                    },
                 },
-            },
-            {
-                key: CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
-                title: 'RWA' + t('trade_chart_function_filter_options_futures'),
-                component: ContractDialogSceneRwaFutures,
-                customProps: {
-                    sheetVisible: isShow === 0,
-                    searchText: searchContract,
-                    isPollingEnabled:
-                        isPollingEnabled && activeTab === CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES,
-                    sortParams: tabSortStates[1].sortParams,
-                    activeIndex: tabSortStates[1].activeIndex,
-                    onCloseDialog: handleCloseDialog,
-                    onSortChange: createSortChangeHandler(1),
-                    theme,
-                    forceDark,
-                    onSelect,
+                {
+                    key: CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
+                    title: 'RWA' + t('trade_chart_function_filter_options_futures'),
+                    component: ContractDialogSceneRwaFutures,
+                    customProps: {
+                        sheetVisible: isShow === 0,
+                        searchText: searchContract,
+                        isPollingEnabled:
+                            isPollingEnabled && activeTab === CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES,
+                        sortParams: tabSortStates[1].sortParams,
+                        activeIndex: tabSortStates[1].activeIndex,
+                        onCloseDialog: handleCloseDialog,
+                        onSortChange: createSortChangeHandler(1),
+                        theme,
+                        forceDark,
+                        onSelect,
+                    },
                 },
-            },
-            {
-                key: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
-                title: t('market_category_crypto_futures'),
-                component: ContractDialogSceneCryptoFutures,
-                customProps: {
-                    sheetVisible: isShow === 0,
-                    searchText: searchContract,
-                    isPollingEnabled:
-                        isPollingEnabled &&
-                        activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
-                    sortParams: tabSortStates[3].sortParams,
-                    activeIndex: tabSortStates[3].activeIndex,
-                    onCloseDialog: handleCloseDialog,
-                    onSortChange: createSortChangeHandler(3),
-                    theme,
-                    forceDark,
-                    onSelect,
+                {
+                    key: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
+                    title: t('market_category_crypto_futures'),
+                    component: ContractDialogSceneCryptoFutures,
+                    customProps: {
+                        sheetVisible: isShow === 0,
+                        searchText: searchContract,
+                        isPollingEnabled:
+                            isPollingEnabled &&
+                            activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
+                        sortParams: tabSortStates[3].sortParams,
+                        activeIndex: tabSortStates[3].activeIndex,
+                        onCloseDialog: handleCloseDialog,
+                        onSortChange: createSortChangeHandler(3),
+                        theme,
+                        forceDark,
+                        onSelect,
+                    },
                 },
+            ]
+
+            return hideRwaForRegion
+                ? tabDefinitions.filter(
+                      (tab) =>
+                          tab.key !== CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES &&
+                          tab.key !== CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
+                  )
+                : tabDefinitions
+        }, [
+            searchContract,
+            isPollingEnabled,
+            activeTab,
+            tabSortStates,
+            createSortChangeHandler,
+            handleCloseDialog,
+            theme,
+            forceDark,
+            isShow,
+            hideRwaForRegion,
+            t,
+            onSelect,
+        ])
+
+        const contractDialogVisibleTabIndex = useMemo(
+            () =>
+                contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwaForRegion) ??
+                contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
+            [activeTab, hideRwaForRegion, initialActiveTab],
+        )
+
+        const snapPoints = useMemo(() => ['90%'], [])
+
+        const handleSheetIndexChange = useCallback((index) => {
+            setIsShow(index)
+        }, [])
+
+        const handleSheetAnimate = useCallback(
+            (_fromIndex, toIndex) => {
+                onContractPickerOpenChange?.(toIndex >= 0)
             },
-        ]
+            [onContractPickerOpenChange],
+        )
 
-        return hideRwaForRegion
-            ? tabDefinitions.filter(
-                  (tab) =>
-                      tab.key !== CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES &&
-                      tab.key !== CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
-              )
-            : tabDefinitions
-    }, [
-        searchContract,
-        isPollingEnabled,
-        activeTab,
-        tabSortStates,
-        createSortChangeHandler,
-        handleCloseDialog,
-        theme,
-        forceDark,
-        isShow,
-        hideRwaForRegion,
-        t,
-        onSelect,
-    ])
+        const renderBackdrop = useCallback(
+            (backdropProps) => (
+                <BottomSheetBackdrop
+                    {...backdropProps}
+                    style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
+                    disappearsOnIndex={-1}
+                    appearsOnIndex={0}
+                    pressBehavior="close"
+                    opacity={0.3}
+                />
+            ),
+            [],
+        )
 
-    const contractDialogVisibleTabIndex = useMemo(
-        () =>
-            contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwaForRegion) ??
-            contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
-        [activeTab, hideRwaForRegion, initialActiveTab],
-    )
-
-    const snapPoints = useMemo(() => ['90%'], [])
-
-    const renderBackdrop = useCallback(
-        (backdropProps) => (
-            <BottomSheetBackdrop
-                {...backdropProps}
-                style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
-                disappearsOnIndex={-1}
-                appearsOnIndex={0}
-                pressBehavior="close"
-                opacity={0.3}
-            />
-        ),
-        [],
-    )
-
-    return (
-        <BottomSheetModal
-            ref={ref}
-            snapPoints={snapPoints}
-            onChange={setIsShow}
-            onDismiss={handleDismiss}
-            handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
-            backdropComponent={renderBackdrop}
-            enablePanDownToClose={true}
-            enableContentPanningGesture={false}
-            enableDynamicSizing={false}
-            backgroundStyle={{
-                backgroundColor: themeColors.bgColor,
-                borderRadius: scale(25),
-            }}
-        >
-            <View className="flex-1" style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
-                <View className="mt-[20px]" style={[proportStyles.ph20]}>
-                    <View
-                        className="py-2 rounded-[8px]"
-                        style={{ backgroundColor: themeColors.colorBackgroundPrimary50 }}
-                    >
-                        <Input
-                            variant="outline"
-                            size="md"
-                            isDisabled={false}
-                            isInvalid={false}
-                            isReadOnly={false}
-                            className="w-full border-0"
+        return (
+            <BottomSheetModal
+                ref={ref}
+                snapPoints={snapPoints}
+                onChange={handleSheetIndexChange}
+                onAnimate={handleSheetAnimate}
+                onDismiss={handleDismiss}
+                handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
+                backdropComponent={renderBackdrop}
+                enablePanDownToClose={true}
+                enableContentPanningGesture={false}
+                enableDynamicSizing={false}
+                backgroundStyle={{
+                    backgroundColor: themeColors.bgColor,
+                    borderRadius: scale(25),
+                }}
+            >
+                <View className="flex-1" style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
+                    <View className="mt-[20px]" style={[proportStyles.ph20]}>
+                        <View
+                            className="py-2 rounded-[8px]"
+                            style={{ backgroundColor: themeColors.colorBackgroundPrimary50 }}
                         >
-                            <Icon
-                                size={scale(20)}
-                                className="ml-4 text-[--color-text]"
-                                icon="&#xe620;"
-                            />
-                            <TextInput
-                                ref={searchInputRef}
-                                onChangeText={handleSearchChange}
-                                placeholder={t('stonks_search_name_or_code')}
-                                placeholderTextColor={themeColors.colorTextSubtleWeak}
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                keyboardType="default"
-                                returnKeyType="search"
-                                style={{
-                                    flex: 1,
-                                    height: '100%',
-                                    paddingHorizontal: 12,
-                                    paddingVertical: 0,
-                                    fontSize: 16,
-                                    color: themeColors.colorText,
-                                }}
-                            />
-                        </Input>
+                            <Input
+                                variant="outline"
+                                size="md"
+                                isDisabled={false}
+                                isInvalid={false}
+                                isReadOnly={false}
+                                className="w-full border-0"
+                            >
+                                <Icon
+                                    size={scale(20)}
+                                    className="ml-4 text-[--color-text]"
+                                    icon="&#xe620;"
+                                />
+                                <TextInput
+                                    ref={searchInputRef}
+                                    onChangeText={handleSearchChange}
+                                    placeholder={t('stonks_search_name_or_code')}
+                                    placeholderTextColor={themeColors.colorTextSubtleWeak}
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                    keyboardType="default"
+                                    returnKeyType="search"
+                                    style={{
+                                        flex: 1,
+                                        height: '100%',
+                                        paddingHorizontal: 12,
+                                        paddingVertical: 0,
+                                        fontSize: 16,
+                                        color: themeColors.colorText,
+                                    }}
+                                />
+                            </Input>
+                        </View>
+                    </View>
+                    <View className="w-full" style={[proportStyles.ph20, { flex: 1 }]}>
+                        <TabView
+                            key={`contract-dialog-tabs-${hideRwaForRegion}`}
+                            tabs={tabs}
+                            border="partial"
+                            independent={true}
+                            themeOverride={forceDark ? FIXED_DARK_THEME_NAME : undefined}
+                            initialTab={contractDialogVisibleTabIndex}
+                            textSize="sm"
+                            onChange={(index) => {
+                                dispatch(
+                                    setContractHeaderActiveTab(
+                                        contractDialogVisibleIndexToRedux(index, hideRwaForRegion),
+                                    ),
+                                )
+                            }}
+                        />
                     </View>
                 </View>
-                <View className="w-full" style={[proportStyles.ph20, { flex: 1 }]}>
-                    <TabView
-                        key={`contract-dialog-tabs-${hideRwaForRegion}`}
-                        tabs={tabs}
-                        border="partial"
-                        independent={true}
-                        themeOverride={forceDark ? FIXED_DARK_THEME_NAME : undefined}
-                        initialTab={contractDialogVisibleTabIndex}
-                        textSize="sm"
-                        onChange={(index) => {
-                            dispatch(
-                                setContractHeaderActiveTab(
-                                    contractDialogVisibleIndexToRedux(index, hideRwaForRegion),
-                                ),
-                            )
-                        }}
-                    />
-                </View>
-            </View>
-        </BottomSheetModal>
-    )
-})
+            </BottomSheetModal>
+        )
+    },
+)
 
 export default ContractDialog

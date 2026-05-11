@@ -17,12 +17,12 @@ interface Props {
 }
 
 const styles = StyleSheet.create({
-    container: {
-    },
+    container: {},
     row: {
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: proportionalVerticalScale(56),
+        paddingHorizontal: proportionalScale(16),
         paddingVertical: proportionalVerticalScale(7),
     },
     avatar: {

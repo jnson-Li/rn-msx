@@ -13,6 +13,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { emitter } from '@/utils/bus.js'
 import Animated from 'react-native-reanimated'
 import useNestedScrolling from '@/hooks/useNestedScrolling'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) => {
     const { t, i18n } = useTranslation()
@@ -111,7 +112,9 @@ const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) =
                                 <Text>{`${t('ok_component_okline_depth_entrust_price')}`}</Text>
                                 <Text>(USD)</Text>
                             </Text>
-                            <Text className="font-[500] text-[--color-text]">{item.price}</Text>
+                            <Text className="font-[500] text-[--color-text]">
+                                {formatNumberWithCommasFixed2(item.price)}
+                            </Text>
                         </HStack>
                         <HStack className=" items-center justify-between text-[12px]">
                             <HStack>
@@ -129,7 +132,7 @@ const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) =
                                 <Text className="text-[--color-text-weak]">(USD)</Text>
                             </HStack>
                             <Text className="font-[500] text-[--color-text]">
-                                {item.avgPrice || '--'}
+                                {formatNumberWithCommasFixed2(item.avgPrice)}
                             </Text>
                         </HStack>
 
@@ -139,7 +142,7 @@ const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) =
                             </Text>
                             <Text className="font-[500] text-[--color-text]">
                                 {item.avgPrice && item.volume
-                                    ? `$${(item.avgPrice * item.volume).toFixed(2)}`
+                                    ? `$${formatNumberWithCommasFixed2(item.avgPrice * item.volume)}`
                                     : '--'}
                             </Text>
                         </HStack>

@@ -27,8 +27,12 @@ const ContractHeader = ({
     useInternalData = true,
     marklist = [],
     contractInfo = null,
+    /** 仅现货数字货币详情：无下拉换合约（标题与其它入口一致展示 symbol） */
+    spotCryptoDetailLayout = false,
     onFavoriteChange,
     forceFavoriteDark = false,
+    /** 合约选择 BottomSheet 展开时标题旁箭头 `rotate-180` 朝上 */
+    contractPickerOpen = false,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
@@ -219,7 +223,7 @@ const ContractHeader = ({
                 >
                     <View>
                         <View className="flex-row items-center justify-between w-full">
-                            <Pressable onPress={onPressOpen}>
+                            <Pressable onPress={onPressOpen} disabled={!onPressOpen}>
                                 <View className="flex-row items-center" style={proportStyles.gap4}>
                                     <AppText
                                         fontFamily="medium"
@@ -229,29 +233,33 @@ const ContractHeader = ({
                                     >
                                         {displaySymbol}
                                     </AppText>
-                                    {/* '--color-text-perpetual': jsTheme.dark.colorTextPerpetual,
-                                            '--color-bg-perpetual-t16': jsTheme.dark.colorBgPerpetualT16, */}
-                                    <View
-                                        style={[
-                                            proportStyles.pv2,
-                                            proportStyles.ph6,
-                                            proportStyles.br4,
-                                        ]}
-                                        className="bg-[--color-bg-perpetual-t16]"
-                                    >
-                                        <AppText
-                                            fontFamily="medium"
-                                            className="text-[--color-text-perpetual] text-center font-[400]"
-                                            style={proportStyles.fs12}
-                                        >
-                                            {t('trade_pricelist_subtab_perpetual')}
-                                        </AppText>
-                                    </View>
-                                    <Icon
-                                        size={proportStyles.h16.height}
-                                        color="--color-text"
-                                        icon="&#xe638;"
-                                    />
+                                    {!spotCryptoDetailLayout ? (
+                                        <>
+                                            <View
+                                                style={[
+                                                    proportStyles.pv2,
+                                                    proportStyles.ph6,
+                                                    proportStyles.br4,
+                                                ]}
+                                                className="bg-[--color-bg-perpetual-t16]"
+                                            >
+                                                <AppText
+                                                    fontFamily="medium"
+                                                    className="text-[--color-text-perpetual] text-center font-[400]"
+                                                    style={proportStyles.fs12}
+                                                >
+                                                    {t('trade_pricelist_subtab_perpetual')}
+                                                </AppText>
+                                            </View>
+                                            <Icon
+                                                size={proportStyles.h16.height}
+                                                className={`text-[--color-text]${
+                                                    contractPickerOpen ? ' rotate-180' : ''
+                                                }`}
+                                                icon="&#xe638;"
+                                            />
+                                        </>
+                                    ) : null}
                                 </View>
                             </Pressable>
                             <View className="flex-row items-center" style={proportStyles.gap16}>

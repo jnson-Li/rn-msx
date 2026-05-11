@@ -24,7 +24,6 @@ import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
-import { truncateDecimalTrimZero } from '@/utils/utils'
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -34,6 +33,10 @@ import BigNumber from 'bignumber.js'
 import { FontWeight } from '@shopify/react-native-skia'
 import AppButton from '@/components/AppButton'
 import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
+import { getUserProfile } from '@/api/auth'
+import { setUserInfo } from '@/store/slices/userslices'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
+
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
@@ -172,7 +175,14 @@ export default function withdrawalScreen({ route, navigation }) {
             trigger('amount')
         }
     }, [localBalance])
+    const handleLogout = async () => {
+        const res = await getUserProfile()
+        dispatch(setUserInfo(res.data))
+    }
 
+    useEffect(() => {
+        handleLogout()
+    }, [])
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
         const raw = localBalance
@@ -669,10 +679,10 @@ export default function withdrawalScreen({ route, navigation }) {
                                 >
                                     {t('account_asset_equivalent')}:{' '}
                                     {'$ ' +
-                                        (truncateDecimalTrimZero(
+                                        formatNumberWithCommasFixed2(
                                             Number(withdrawalInfo?.price) * Number(localBalance),
-                                            2,
-                                        ) ?? '0')}
+                                            '0.00',
+                                        )}
                                 </AppText>
                                 {normalizedUserType === 2 &&
                                     Number.isFinite(parseFloat(watch('amount'))) &&
@@ -696,7 +706,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 useFontForAllLanguages
                             >
                                 {t('account_asset_available')}:{' '}
-                                {truncateDecimalTrimZero(localBalance, 2) ?? '0'}
+                                {formatNumberWithCommasFixed2(localBalance, '0.00')}
                             </AppText>
                         </View>
                     </View>
@@ -723,7 +733,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     style={[proportStyles.fs14, proportStyles.lh20]}
                                     useFontForAllLanguages
                                 >
-                                    {FIX_FEE} USDT
+                                    {formatNumberWithCommasFixed2(FIX_FEE, '0.00')} USDT
                                 </AppText>
                             </View>
                             <View className="flex-row items-center justify-between">

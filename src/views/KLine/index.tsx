@@ -15,6 +15,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { vars } from 'nativewind'
 import { useIsFocused } from '@react-navigation/native'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 export interface KLineItem {
     /** 秒时间戳 */
@@ -241,8 +242,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             )
         })
 
+        if (currentIndex === list.length - 1) {
+            kLineRef.current?.changeLast(newgoodsRWA)
+            return
+        }
+
         if (currentIndex >= 0) {
-            kLineRef.current?.changeItem(currentIndex, newgoodsRWA)
             return
         }
 
@@ -395,7 +400,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             style={{ fontSize: 12, color: FIXED_DARK_COLORS.downText }}
                             useFontForAllLanguages
                         >
-                            {goodsRWA?.ask ?? '--'}
+                            {formatNumberWithCommasFixed2(goodsRWA?.ask, '--')}
                         </AppText>
                         <AppText
                             style={{
@@ -419,7 +424,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             style={{ fontSize: 12, color: FIXED_DARK_COLORS.upText }}
                             useFontForAllLanguages
                         >
-                            {goodsRWA?.bid ?? '--'}
+                            {formatNumberWithCommasFixed2(goodsRWA?.bid, '--')}
                         </AppText>
                         <AppText
                             style={{

@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next'
 import AppButton from '@/components/AppButton'
 import { proportionalVerticalScale, proportionalFontScale } from '@/utils/size-matters'
 
+const EDGE_BACK_GESTURE_WIDTH = 28
+
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
 
 const getMessageSymbol = (data) => {
@@ -22,7 +24,11 @@ const getMessageSymbol = (data) => {
     return normalizeSymbol(messageSymbol)
 }
 
-export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
+export default function Stonk100Details({
+    onChangeTradePress,
+    contractInfo,
+    hideTradeButton = false,
+}) {
     const { t } = useTranslation()
     const currentContract = contractInfo
     const insets = useSafeAreaInsets()
@@ -50,32 +56,55 @@ export default function Stonk100Details({ onChangeTradePress, contractInfo }) {
     return (
         <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             {currentContract?.symbol && currentContract?.type ? (
-                <KLinePage
-                    key={`${currentContract.symbol}-${currentContract.type}`}
-                    symbol={currentContract.symbol}
-                    type={currentContract.type}
-                    isContract={true}
-                    pricePrecision={currentContract?.pricePrecision}
-                />
+                <View style={styles.klineWrap}>
+                    <KLinePage
+                        key={`${currentContract.symbol}-${currentContract.type}`}
+                        symbol={currentContract.symbol}
+                        type={currentContract.type}
+                        isContract={true}
+                        pricePrecision={currentContract?.pricePrecision}
+                    />
+                    <View
+                        pointerEvents="auto"
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                        style={styles.edgeBackGestureArea}
+                    />
+                </View>
             ) : (
                 <View style={{ flex: 1 }} />
             )}
 
-            <AppButton
-                style={styles.authButton}
-                textStyle={styles.authButtonText}
-                textClassName=""
-                onPress={() => {
-                    onChangeTradePress()
-                }}
-                type="darkdeal"
-            >
-                {t('commonall_modal_btn_trade')}
-            </AppButton>
+            {!hideTradeButton ? (
+                <AppButton
+                    style={styles.authButton}
+                    textStyle={styles.authButtonText}
+                    textClassName=""
+                    onPress={() => {
+                        onChangeTradePress()
+                    }}
+                    type="darkdeal"
+                >
+                    {t('commonall_modal_btn_trade')}
+                </AppButton>
+            ) : null}
         </View>
     )
 }
 const styles = StyleSheet.create({
+    klineWrap: {
+        flex: 1,
+    },
+    edgeBackGestureArea: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        width: EDGE_BACK_GESTURE_WIDTH,
+        zIndex: 10,
+        elevation: 10,
+        backgroundColor: 'transparent',
+    },
     authButton: {
         height: proportionalVerticalScale(44),
         marginHorizontal: proportionalVerticalScale(16),

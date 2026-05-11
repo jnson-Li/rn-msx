@@ -84,7 +84,10 @@ export const stockMyAcctPos = (data) => {
     })
 }
 
-// 现货持仓
+/**
+ * 现货账户持仓（`/api/v1/stock/myAcctPos`）
+ * @param {Object} data - 分页等；`use`：1 资产；2 详情（交易账户列表等明细场景传 2）
+ */
 export const stockMySpotPos = (data) => {
     return service({
         url: `/api/v1/stock/myAcctPos`,
@@ -210,11 +213,12 @@ export const stockhomeNewKline = (data) => {
         data,
     })
 }
-// 查看除息日历
-export const stockhomeStockEvent = () => {
+// 查看除息日历（支持分页）
+export const stockhomeStockEvent = (params = {}) => {
     return service({
         url: `/api/v1/stock_wallet/stock_event`,
         method: 'get',
+        params,
     })
 }
 
