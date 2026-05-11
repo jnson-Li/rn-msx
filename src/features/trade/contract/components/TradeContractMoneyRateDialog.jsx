@@ -2,8 +2,8 @@ import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
+import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 
@@ -102,16 +102,16 @@ function TradeContractMoneyRateDialog(props, ref) {
             </View>
 
             <View style={proportStyles.pt20}>
-                <Button
-                    title={t('commonall_filter_btn_apply')}
-                    type="black"
-                    isRounded
-                    fontColor="#000000"
-                    style={{ backgroundColor: '#BCFF2F' }}
+                <AppButton
+                    type="contrast"
+                    className="rounded-full"
+                    style={proportStyles.h44}
                     onPress={() => {
                         bottomSheetRef.current?.close()
                     }}
-                />
+                >
+                    {t('commonall_filter_btn_apply')}
+                </AppButton>
             </View>
         </BottomCard>
     )

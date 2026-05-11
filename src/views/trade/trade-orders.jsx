@@ -74,7 +74,6 @@ const SPOT_TAB_MAP = {
     [SPOT_TABS.TRADE_HISTORY]: <OrderHistory statusFilter={2} fillContainer removeTopPadding />,
 }
 
-
 export default function TradeOrdersPage() {
     const { isLoggedIn } = useSelector((state) => state.user)
     const route = useRoute()
@@ -380,15 +379,13 @@ export default function TradeOrdersPage() {
                         disabled={isDownloading}
                         onPress={() => onDownload(() => setShowDownloadSheet(false))}
                         className={
-                            isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text-up]'
+                            isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text]'
                         }
                         style={styles.sheetDownloadBtn}
                     >
                         <AppText
                             className={
-                                isDownloading
-                                    ? 'text-[--color-text-subtle]'
-                                    : 'text-[--color-text-dark]'
+                                isDownloading ? 'text-[--color-text-subtle]' : 'text-[--bg-color]'
                             }
                             style={styles.sheetDownloadBtnText}
                             fontFamily="semibold"

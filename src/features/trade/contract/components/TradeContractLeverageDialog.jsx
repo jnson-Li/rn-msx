@@ -2,8 +2,8 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, use
 import { Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
+import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import StepSelector from '@/components/StepSelector'
 import AppText from '@/components/AppText'
 import { updateStockContractUserLeverage } from '@/api/contract'
@@ -218,14 +218,14 @@ function TradeContractLeverageDialog(
             </View>
 
             <View style={proportStyles.pt20}>
-                <Button
-                    title={t('commonall_filter_btn_apply')}
-                    type="black"
-                    isRounded
-                    fontColor="#000000"
-                    style={{ backgroundColor: '#BCFF2F' }}
+                <AppButton
+                    type="contrast"
+                    className="rounded-full"
+                    style={proportStyles.h44}
                     onPress={handleConfirm}
-                />
+                >
+                    {t('commonall_filter_btn_apply')}
+                </AppButton>
             </View>
         </BottomCard>
     )

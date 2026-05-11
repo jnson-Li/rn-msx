@@ -10,7 +10,15 @@ import {
 } from 'react-native'
 import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
-type ButtonType = 'primary' | 'green' | 'gray' | 'darkgray' | 'deal' | 'withdraw' | 'darkdeal'
+type ButtonType =
+    | 'primary'
+    | 'green'
+    | 'gray'
+    | 'darkgray'
+    | 'deal'
+    | 'withdraw'
+    | 'darkdeal'
+    | 'contrast'
 
 interface AppButtonProps {
     children: ReactNode
@@ -71,6 +79,12 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#AFAFAF]',
             disabledText: 'text-[#FFFFFF]',
         },
+        contrast: {
+            bg: 'bg-[#000000]',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[#D9D9D9]',
+            disabledText: 'text-[#999999]',
+        },
     },
     dark: {
         primary: {
@@ -114,6 +128,12 @@ const BUTTON_THEME_MAP = {
             text: 'text-[#000000]',
             disabledBg: 'bg-[#AFAFAF]',
             disabledText: 'text-[#FFFFFF]',
+        },
+        contrast: {
+            bg: 'bg-[#FFFFFF]',
+            text: 'text-[#000000]',
+            disabledBg: 'bg-[#3A3A3A]',
+            disabledText: 'text-[#888888]',
         },
     },
 } as const
