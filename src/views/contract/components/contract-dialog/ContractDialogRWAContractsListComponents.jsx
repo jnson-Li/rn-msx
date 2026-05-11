@@ -314,32 +314,30 @@ const RWAContractsListComponents = React.memo(
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
-                                    {isLoading || contractList == null ? (
-                                        <ActivityIndicator size="small" color="#999" />
-                                    ) : (
-                                        <View className="flex-col items-center justify-center flex-1">
-                                            <Image
-                                                source={
-                                                    forceDark || theme == 'dark'
-                                                        ? frameDarkPic
-                                                        : frameLightPic
-                                                }
-                                                style={{
-                                                    width: 200,
-                                                    height: 200,
-                                                }}
-                                                contentFit="contain"
-                                            />
-                                            <AppText
-                                                fontFamily="medium"
-                                                className="text-[16px] font-medium text-center text-[--color-text]"
-                                            >
-                                                {t('colisting_list_text_nodata')}
-                                            </AppText>
-                                        </View>
-                                    )}
-                                </AppText>
+                                {isLoading || contractList == null ? (
+                                    <ActivityIndicator size="small" color="#999" />
+                                ) : (
+                                    <View className="flex-col items-center justify-center flex-1">
+                                        <Image
+                                            source={
+                                                forceDark || theme == 'dark'
+                                                    ? frameDarkPic
+                                                    : frameLightPic
+                                            }
+                                            style={{
+                                                width: 200,
+                                                height: 200,
+                                            }}
+                                            contentFit="contain"
+                                        />
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[16px] font-medium text-center text-[--color-text]"
+                                        >
+                                            {t('colisting_list_text_nodata')}
+                                        </AppText>
+                                    </View>
+                                )}
                             </View>
                         }
                     />
