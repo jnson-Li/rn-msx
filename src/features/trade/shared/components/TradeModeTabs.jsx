@@ -10,7 +10,7 @@ import { ps } from '@/utils/size-matters'
 export default function TradeModeTabs({ activeMode, onChange }) {
     const { t } = useTranslation()
     return (
-        <View style={styles.container} className="border-b border-[--color-border-line]">
+        <View style={styles.container} className="border-b border-[--color-border-header]">
             {TRADE_MODES.map((item) => {
                 const isActive = item.key === activeMode
 

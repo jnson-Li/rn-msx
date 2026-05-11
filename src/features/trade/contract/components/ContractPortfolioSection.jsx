@@ -94,9 +94,18 @@ export default function ContractPortfolioSection({
                         dispatch(setContractPortfolioFilterByCurrentSymbol(checked))
                     }}
                 >
-                    <CheckboxIndicator className="border border-[--color-icon-subtle] bg-[--bg-color] rounded-none">
-                        <CheckboxIcon as={CheckIcon} className="text-[--color-text]" />
+                    <CheckboxIndicator
+                        className={
+                            filterByCurrentSymbol
+                                ? 'border-0 bg-[--color-text]'
+                                : 'border border-[--color-icon-subtle] bg-[--bg-color]'
+                        }
+                    >
+                        <CheckboxIcon as={CheckIcon} className="text-[--bg-color]" />
                     </CheckboxIndicator>
+                    {/* <CheckboxIndicator className="border border-[--color-icon-subtle] bg-[--bg-color] rounded-none">
+                        <CheckboxIcon as={CheckIcon} className="text-[--color-text]" />
+                    </CheckboxIndicator> */}
                 </Checkbox>
                 <Pressable
                     onPress={() => {
