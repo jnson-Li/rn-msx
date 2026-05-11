@@ -12,6 +12,7 @@ import { setCurrentContract } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { proportStyles } from '@/styles/proportStyles'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import ContractPreviewAssetsDialog from '@/views/contract/components/ContractPreviewAssetsDialog'
@@ -151,6 +152,14 @@ const ContractHeader = ({
         return currentContract.type === 1 ? currentContract.symbol + 'USDT' : currentContract.symbol
     }, [currentContract?.symbol, currentContract?.type])
 
+    /** 与行情列表同一套去尾部 USDT；整行主色，不再单独弱化 `/ USDT` */
+    const spotCryptoFullTitle = useMemo(() => {
+        const base =
+            formatMarketCryptoSpotBaseSymbol(currentContract?.symbol) ||
+            String(currentContract?.symbol || '')
+        return `${base} / USDT`
+    }, [currentContract?.symbol])
+
     // 缓存价格
     const priceDisplay = useMemo(() => {
         if (!currentPrice) return '$0.00'
@@ -231,7 +240,7 @@ const ContractHeader = ({
                                         style={proportStyles.fs20}
                                         useFontForAllLanguages
                                     >
-                                        {displaySymbol}
+                                        {spotCryptoDetailLayout ? spotCryptoFullTitle : displaySymbol}
                                     </AppText>
                                     {!spotCryptoDetailLayout ? (
                                         <>
