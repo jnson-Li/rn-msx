@@ -128,8 +128,8 @@ export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, 
               ? symbol
                   ? `${symbol}USDT`
                   : undefined
-              : spotDetail?.symbol
-                ? `${spotDetail.symbol}.M/USDT`
+              : symbol
+                ? `${symbol}.M/USDT`
                 : undefined
 
     const displayPrice =

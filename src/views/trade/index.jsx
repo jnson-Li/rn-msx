@@ -48,15 +48,11 @@ export default function TradePage({ route }) {
     // content 只在模式或品种切换时重建，不再依赖高频的 market / orderBook
     const content = useMemo(() => {
         if (activeMode === 'rwaContract') {
-            return (
-                <RwaContractView symbol={symbol} />
-            )
+            return <RwaContractView symbol={symbol} />
         }
 
         if (activeMode === 'cryptoContract') {
-            return (
-                <CryptoContractView symbol={symbol} />
-            )
+            return <CryptoContractView symbol={symbol} />
         }
 
         return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />

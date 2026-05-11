@@ -12,6 +12,9 @@ import { pubSub } from '@/views/contract/utils/pubsub'
 const ORDER_BOOK_FLUSH_MS = 300
 const ORDER_BOOK_MAX_LEVELS = 30
 
+/** 设为 false 时不再订阅 depth / 不处理 order_book_update，订单簿无实时推送（排查性能或 WS 时可临时关） */
+const ENABLE_ORDER_BOOK_DEPTH_PUSH = true
+
 const hasValue = (value) => value !== undefined && value !== null && value !== '' && value != 0
 
 function normalizeResolution(value) {
@@ -99,7 +102,11 @@ function normalizeQuoteData(data, subscription, mode) {
 
 /** 与 tradeSocketGateway.subscribeQuote 的 subscriptionKey 一致，用于快照缓存 */
 function quoteSubscriptionStorageKey(subscription) {
-    if (!subscription?.socketSymbol || subscription.socketType == null || !subscription?.resolution) {
+    if (
+        !subscription?.socketSymbol ||
+        subscription.socketType == null ||
+        !subscription?.resolution
+    ) {
         return null
     }
     return `${subscription.socketType}_${subscription.socketSymbol}_${subscription.resolution}`
@@ -347,6 +354,11 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     }, [handleQuoteData, isFocused, marklist, quoteSubscription])
 
     useEffect(() => {
+        if (!ENABLE_ORDER_BOOK_DEPTH_PUSH) {
+            resetOrderBook()
+            return
+        }
+
         if (!isFocused || !depthStream) {
             resetOrderBook()
             return

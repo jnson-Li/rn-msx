@@ -94,6 +94,127 @@ function contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwa) {
     return index >= 0 ? index : null
 }
 
+/** 稳定引用，避免 TabView 在切换 tab 时把 scene 当新组件卸载重装 */
+function ContractDialogSceneFavorites({
+    sheetVisible,
+    searchText,
+    isPollingEnabled,
+    coType,
+    activeIndex,
+    onSortChange,
+    onCloseDialog,
+    theme,
+    forceDark,
+    onSelect,
+    hideRwaForRegion,
+}) {
+    if (!sheetVisible) return null
+
+    return (
+        <FavoritesListComponentsNew
+            searchText={searchText}
+            isPollingEnabled={isPollingEnabled}
+            coType={coType}
+            activeIndex={activeIndex}
+            onSortChange={onSortChange}
+            onCloseDialog={onCloseDialog}
+            theme={theme}
+            forceDark={forceDark}
+            onSelect={onSelect}
+            hideRwaForRegion={hideRwaForRegion}
+        />
+    )
+}
+
+function ContractDialogSceneRwaMarket({
+    sheetVisible,
+    searchText,
+    isPollingEnabled,
+    sortParams,
+    activeIndex,
+    onSortChange,
+    onCloseDialog,
+    theme,
+    forceDark,
+    onSelect,
+    hideRwaForRegion,
+}) {
+    if (!sheetVisible) return null
+
+    return (
+        <RwaMarketBoardListComponentsNew
+            searchText={searchText}
+            isPollingEnabled={isPollingEnabled}
+            sortParams={sortParams}
+            activeIndex={activeIndex}
+            onCloseDialog={onCloseDialog}
+            onSortChange={onSortChange}
+            theme={theme}
+            forceDark={forceDark}
+            onSelect={onSelect}
+            hideRwaForRegion={hideRwaForRegion}
+        />
+    )
+}
+
+function ContractDialogSceneRwaFutures({
+    sheetVisible,
+    searchText,
+    isPollingEnabled,
+    sortParams,
+    activeIndex,
+    onSortChange,
+    onCloseDialog,
+    theme,
+    forceDark,
+    onSelect,
+}) {
+    if (!sheetVisible) return null
+
+    return (
+        <RWAContractsListComponentsNew
+            searchText={searchText}
+            isPollingEnabled={isPollingEnabled}
+            sortParams={sortParams}
+            activeIndex={activeIndex}
+            onCloseDialog={onCloseDialog}
+            onSortChange={onSortChange}
+            theme={theme}
+            forceDark={forceDark}
+            onSelect={onSelect}
+        />
+    )
+}
+
+function ContractDialogSceneCryptoFutures({
+    sheetVisible,
+    searchText,
+    isPollingEnabled,
+    sortParams,
+    activeIndex,
+    onSortChange,
+    onCloseDialog,
+    theme,
+    forceDark,
+    onSelect,
+}) {
+    if (!sheetVisible) return null
+
+    return (
+        <CryptoCurrencyListComponentsNew
+            searchText={searchText}
+            isPollingEnabled={isPollingEnabled}
+            sortParams={sortParams}
+            activeIndex={activeIndex}
+            onCloseDialog={onCloseDialog}
+            onSortChange={onSortChange}
+            theme={theme}
+            forceDark={forceDark}
+            onSelect={onSelect}
+        />
+    )
+}
+
 const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = false } = {}, ref) => {
     const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
@@ -192,88 +313,78 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
             {
                 key: CONTRACT_DIALOG_TAB_KEY.FAVORITES,
                 title: t('swaptrade_market_item_favorites'),
-                component: () =>
-                    isShow === 0 ? (
-                        <FavoritesListComponentsNew
-                            searchText={searchContract}
-                            isPollingEnabled={
-                                isPollingEnabled &&
-                                activeTab === CONTRACT_DIALOG_REDUX_TAB.FAVORITES
-                            }
-                            coType={tabSortStates[0].coType}
-                            activeIndex={tabSortStates[0].activeIndex}
-                            onSortChange={createSortChangeHandler(0)}
-                            onCloseDialog={handleCloseDialog}
-                            theme={theme}
-                            forceDark={forceDark}
-                            onSelect={onSelect}
-                            hideRwaForRegion={hideRwaForRegion}
-                        />
-                    ) : null,
+                component: ContractDialogSceneFavorites,
+                customProps: {
+                    sheetVisible: isShow === 0,
+                    searchText: searchContract,
+                    isPollingEnabled:
+                        isPollingEnabled && activeTab === CONTRACT_DIALOG_REDUX_TAB.FAVORITES,
+                    coType: tabSortStates[0].coType,
+                    activeIndex: tabSortStates[0].activeIndex,
+                    onSortChange: createSortChangeHandler(0),
+                    onCloseDialog: handleCloseDialog,
+                    theme,
+                    forceDark,
+                    onSelect,
+                    hideRwaForRegion,
+                },
             },
             {
                 key: CONTRACT_DIALOG_TAB_KEY.RWA_MARKET,
                 title: t('market_category_rwa'),
-                component: () =>
-                    isShow === 0 ? (
-                        <RwaMarketBoardListComponentsNew
-                            searchText={searchContract}
-                            isPollingEnabled={
-                                isPollingEnabled &&
-                                activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES
-                            }
-                            sortParams={tabSortStates[4].sortParams}
-                            activeIndex={tabSortStates[4].activeIndex}
-                            onCloseDialog={handleCloseDialog}
-                            onSortChange={createSortChangeHandler(4)}
-                            theme={theme}
-                            forceDark={forceDark}
-                            onSelect={onSelect}
-                            hideRwaForRegion={hideRwaForRegion}
-                        />
-                    ) : null,
+                component: ContractDialogSceneRwaMarket,
+                customProps: {
+                    sheetVisible: isShow === 0,
+                    searchText: searchContract,
+                    isPollingEnabled:
+                        isPollingEnabled &&
+                        activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
+                    sortParams: tabSortStates[4].sortParams,
+                    activeIndex: tabSortStates[4].activeIndex,
+                    onCloseDialog: handleCloseDialog,
+                    onSortChange: createSortChangeHandler(4),
+                    theme,
+                    forceDark,
+                    onSelect,
+                    hideRwaForRegion,
+                },
             },
             {
                 key: CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES,
                 title: 'RWA' + t('trade_chart_function_filter_options_futures'),
-                component: () =>
-                    isShow === 0 ? (
-                        <RWAContractsListComponentsNew
-                            searchText={searchContract}
-                            isPollingEnabled={
-                                isPollingEnabled &&
-                                activeTab === CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES
-                            }
-                            sortParams={tabSortStates[1].sortParams}
-                            activeIndex={tabSortStates[1].activeIndex}
-                            onCloseDialog={handleCloseDialog}
-                            onSortChange={createSortChangeHandler(1)}
-                            theme={theme}
-                            forceDark={forceDark}
-                            onSelect={onSelect}
-                        />
-                    ) : null,
+                component: ContractDialogSceneRwaFutures,
+                customProps: {
+                    sheetVisible: isShow === 0,
+                    searchText: searchContract,
+                    isPollingEnabled:
+                        isPollingEnabled && activeTab === CONTRACT_DIALOG_REDUX_TAB.RWA_FUTURES,
+                    sortParams: tabSortStates[1].sortParams,
+                    activeIndex: tabSortStates[1].activeIndex,
+                    onCloseDialog: handleCloseDialog,
+                    onSortChange: createSortChangeHandler(1),
+                    theme,
+                    forceDark,
+                    onSelect,
+                },
             },
             {
                 key: CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES,
                 title: t('market_category_crypto_futures'),
-                component: () =>
-                    isShow === 0 ? (
-                        <CryptoCurrencyListComponentsNew
-                            searchText={searchContract}
-                            isPollingEnabled={
-                                isPollingEnabled &&
-                                activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES
-                            }
-                            sortParams={tabSortStates[3].sortParams}
-                            activeIndex={tabSortStates[3].activeIndex}
-                            onCloseDialog={handleCloseDialog}
-                            onSortChange={createSortChangeHandler(3)}
-                            theme={theme}
-                            forceDark={forceDark}
-                            onSelect={onSelect}
-                        />
-                    ) : null,
+                component: ContractDialogSceneCryptoFutures,
+                customProps: {
+                    sheetVisible: isShow === 0,
+                    searchText: searchContract,
+                    isPollingEnabled:
+                        isPollingEnabled &&
+                        activeTab === CONTRACT_DIALOG_REDUX_TAB.CRYPTO_FUTURES,
+                    sortParams: tabSortStates[3].sortParams,
+                    activeIndex: tabSortStates[3].activeIndex,
+                    onCloseDialog: handleCloseDialog,
+                    onSortChange: createSortChangeHandler(3),
+                    theme,
+                    forceDark,
+                    onSelect,
+                },
             },
         ]
 
@@ -296,6 +407,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
         isShow,
         hideRwaForRegion,
         t,
+        onSelect,
     ])
 
     const contractDialogVisibleTabIndex = useMemo(
@@ -379,7 +491,7 @@ const ContractDialog = forwardRef(({ onSelect, initialActiveTab, forceDark = fal
                 </View>
                 <View className="w-full" style={[proportStyles.ph20, { flex: 1 }]}>
                     <TabView
-                        key={`contract-dialog-tabs-${contractDialogVisibleTabIndex}-${hideRwaForRegion}`}
+                        key={`contract-dialog-tabs-${hideRwaForRegion}`}
                         tabs={tabs}
                         border="partial"
                         independent={true}
