@@ -8,12 +8,12 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { RechargeRecordIcon, TransferRecordIcon } from '@/assets/icon'
+import { RechargeRecordIcon, TransferRecordIcon, HistoryIcon2 } from '@/assets/icon'
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { myFundAcctList } from '@/api/accont'
 import { getUserType } from '@/api/auth'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
@@ -73,21 +73,21 @@ function FundingUsdtRowSkeleton() {
     )
 }
 
+/** 与资产页 `AssetBalanceCard` / 账户分布一致：千分位 + 两位小数，`0` → `0.00` */
 function formatAccountValuation(val: unknown, hidden: boolean): string {
     if (hidden) return '****'
-    const n = Number(val)
-    if (!Number.isFinite(n)) return '0.00'
-    return truncateDecimalTrimZero(n, 2)
+    if (val === undefined || val === null || val === '') return '--'
+    if (!Number.isFinite(Number(val))) return '--'
+    return formatNumberWithCommasFixed2(val, '0.00')
 }
 
-/** 资产估值主数字：加载/无有效字段为 --；隐藏为 ****；有数值为两位小数（不加 $） */
+/** 主标题估值：与 `index.jsx` 账户分布卡片一致，`$` + `formatNumberWithCommasFixed2` */
 function mainValuationText(loading: boolean, showBalance: boolean, balanceRaw: unknown): string {
     if (loading) return '--'
     if (showBalance) return '****'
     if (balanceRaw === undefined || balanceRaw === null || balanceRaw === '') return '--'
-    const n = Number(balanceRaw)
-    if (!Number.isFinite(n)) return '--'
-    return truncateDecimalTrimZero(n, 2)
+    if (!Number.isFinite(Number(balanceRaw))) return '0'
+    return '$' + formatNumberWithCommasFixed2(balanceRaw, '0.00')
 }
 
 function AccountActionPill({
@@ -341,6 +341,11 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                         icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
                         label={t('account_asset_transfer')}
                         onPress={goTransfer}
+                    />
+                    <AccountActionPill
+                        icon={<HistoryIcon2 size={24} fill="#000000" />}
+                        label={t('search_history')}
+                        onPress={() => nav.navigate('TradeOrders', { marketType: 'asset_bill' })}
                     />
                 </View>
 

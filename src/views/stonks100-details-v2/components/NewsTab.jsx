@@ -73,7 +73,8 @@ const NewsTab = memo(({ currentUS }) => {
     const [list, setList] = useState([])
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
-    const [loading, setLoading] = useState(false)
+    /** 有标的时首帧即视为加载中，避免进「新闻」Tab 先闪无数据空态 */
+    const [loading, setLoading] = useState(() => Boolean(symbol))
     const [loadingMore, setLoadingMore] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
 
@@ -138,7 +139,10 @@ const NewsTab = memo(({ currentUS }) => {
         setPage(1)
         setTotal(0)
         if (symbol) {
+            setLoading(true)
             fetchList(1, false)
+        } else {
+            setLoading(false)
         }
     }, [symbol, fetchList])
 
