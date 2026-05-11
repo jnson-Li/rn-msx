@@ -12,7 +12,8 @@ function toSafeNumber(value) {
 
 function formatUsdtAmount(value) {
     const nextValue = toSafeNumber(value)
-    if (nextValue === 0) return '0'
+    // 余额保留两位 正常展示为0.00  等有需要时在展示为0
+    // if (nextValue === 0) return '0'
     return nextValue.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
