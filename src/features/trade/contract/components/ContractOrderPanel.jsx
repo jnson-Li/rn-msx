@@ -431,6 +431,7 @@ export default function ContractOrderPanel({
                     <ContractOrderBook
                         height={tradeColumnHeight}
                         {...displayOrderBook}
+                        amountSymbolUnit={quantityUnit ?? 'USDT'}
                         priceScaleLabel={orderBookPriceScaleLabel}
                         priceScaleEnabled={orderBookPriceScaleEnabled}
                         onPriceScalePress={

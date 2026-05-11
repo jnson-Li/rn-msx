@@ -20,6 +20,7 @@ function ContractOrderBook({
     bids,
     midPrice,
     midPriceSub,
+    amountSymbolUnit = 'USDT',
     priceScaleLabel = '1',
     priceScaleEnabled = false,
     onPriceScalePress,
@@ -64,7 +65,7 @@ function ContractOrderBook({
                         {t('commonall_enterfield_text_quantity')}
                     </AppText>
                     <AppText className="text-[--color-text-subtle]" style={styles.headerText}>
-                        (USDT)
+                        ({amountSymbolUnit})
                     </AppText>
                 </View>
             </View>
@@ -289,6 +290,7 @@ export default memo(
         prev.midPriceSub === next.midPriceSub &&
         prev.asks === next.asks &&
         prev.bids === next.bids &&
+        prev.amountSymbolUnit === next.amountSymbolUnit &&
         prev.priceScaleLabel === next.priceScaleLabel &&
         prev.priceScaleEnabled === next.priceScaleEnabled &&
         prev.onPriceScalePress === next.onPriceScalePress,
