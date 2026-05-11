@@ -7,9 +7,9 @@ import { useTranslation } from 'react-i18next'
 import { HStack, VStack } from '@/components/ui'
 import { Image } from 'expo-image'
 import logo from '@/assets/images/share/logo.png'
-import bgPicOne from '@/assets/images/share/newBgOne.png'
 import bgPicTwo from '@/assets/images/share/newBgTwo.png'
-import bgPicThird from '@/assets/images/share/newBgThree.png'
+import bgPicOne from '@/assets/images/share/newBgThree.png'
+import bgPicThird from '@/assets/images/share/newBgOne.png'
 import QRCode from 'react-native-qrcode-svg'
 import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
@@ -180,7 +180,11 @@ const ShareModal = ({}, ref) => {
 
     const handleCopyLink = () => {
         if (!url) return
-        useCopyToClipboard(url).then(() => {
+        const shareText =
+            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
+                ? '市场机会不等人，下一张战绩单属于你 🚀'
+                : 'No waiting in markets - the next trade is yours 🚀'
+        useCopyToClipboard(`${shareText}\n${url}`).then(() => {
             toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
         })
     }
@@ -445,19 +449,24 @@ const ShareModal = ({}, ref) => {
                             </View>
 
                             <View className="flex flex-col gap-[18px]">
-                                <View className="flex-row justify-between items-center border-b border-white/20" />
+                                <View
+                                    style={{
+                                        height: 0.5,
+                                        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                                    }}
+                                />
                                 <View className="flex-row justify-between items-center">
                                     <View className="flex-col gap-[4px] flex-1">
                                         {i18n.language === 'zh' ? (
                                             <>
                                                 <AppText
-                                                    className="text-[12px] text-[--color-text-subtle]"
+                                                    className="text-[12px] leading-normal text-[--color-text-subtle]"
                                                     fontFamily="regular"
                                                 >
                                                     扫码加入MSX
                                                 </AppText>
                                                 <AppText
-                                                    className="font-[500] text-[14px] text-[#fff]"
+                                                    className="font-[500] leading-normal text-[14px] text-[#fff]"
                                                     fontFamily="medium"
                                                 >
                                                     让优质资产自由流通
@@ -465,7 +474,7 @@ const ShareModal = ({}, ref) => {
                                             </>
                                         ) : (
                                             <AppText
-                                                className="text-[12px] text-white font-[400]"
+                                                className="text-[12px] leading-normal text-white font-[400]"
                                                 fontFamily="regular"
                                             >
                                                 Real Value On-Chain from{'\n'}
@@ -549,14 +558,14 @@ const ShareModal = ({}, ref) => {
                         </HStack>
 
                         <View className="mt-3 flex-col gap-[32px]">
-                            <VStack className="gap-[12px]">
+                            <VStack className="flex-col gap-[12px]">
                                 <AppText
-                                    className="text-[--color-text-subtle]"
+                                    className="text-[--color-text-subtle] text-[14px] leading-normal"
                                     fontFamily="regular"
                                 >
                                     {t('share_select_info')}
                                 </AppText>
-                                <HStack className="flex-wrap gap-[16px]">
+                                <HStack className="flex-wrap gap-[20px]">
                                     {items.map((item) => (
                                         <Pressable
                                             key={item.value}
@@ -571,7 +580,7 @@ const ShareModal = ({}, ref) => {
                                                 }`}
                                             />
                                             <AppText
-                                                className="text-[14px] text-[--color-text-subtle]"
+                                                className={`text-[14px] ${selectValue === item.value ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
                                                 fontFamily="regular"
                                             >
                                                 {item.label}

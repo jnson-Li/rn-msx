@@ -12,7 +12,7 @@ import { emitter } from '@/utils/bus'
 import { proportionalScale } from '@/utils/size-matters'
 import CurrentEntrustment from '@/views/stonks100-details-v2/components/CurrentEntrustment'
 import CurrentHoldings from '@/views/stonks100-details-v2/components/CurrentHoldings'
-import ShareModal from '@/views/stonks100-details-v2/components/ShareModal'
+import ShareModal from '@/components/ShareModal'
 import Transaction from '@/views/stonks100-details-v2/components/Transaction'
 
 function SpotTradeView({ symbol, onSpotDetailSync }) {
