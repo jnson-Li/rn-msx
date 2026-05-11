@@ -128,7 +128,8 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                     symbol={item.symbol}
                     product={product}
                     containerSize={30}
-                    size={22}
+                    size={30}
+                    circular
                 />
             </View>
 

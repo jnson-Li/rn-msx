@@ -514,7 +514,8 @@ const MarketRow = memo(function MarketRow({
                         symbol={item.symbol}
                         product={item.product}
                         containerSize={scaleUp(30)}
-                        size={scaleUp(22)}
+                        size={scaleUp(30)}
+                        circular
                     />
                 </View>
 

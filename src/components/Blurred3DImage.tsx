@@ -17,6 +17,8 @@ type Blurred3DBadgeProps = {
     rotateY?: number
     bgRadius?: number
     forceDark?: boolean
+    showFallbackBackground?: boolean
+    circular?: boolean
 }
 
 const styles = StyleSheet.create({
@@ -49,6 +51,8 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     size = 30,
     bgRadius = 8,
     forceDark = false,
+    showFallbackBackground = false,
+    circular = false,
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
     const normalizedSrc = useMemo(() => normalizeStockIconSrc(src), [src])
@@ -85,14 +89,18 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             height: containerSize,
             alignItems: 'center',
             justifyContent: 'center',
+            borderRadius: circular ? containerSize / 2 : bgRadius,
+            backgroundColor: showFallbackBackground
+                ? palette.colorBackgroundPrimary100
+                : 'transparent',
+            overflow: 'hidden',
         }),
-        [containerSize],
+        [bgRadius, circular, containerSize, palette.colorBackgroundPrimary100, showFallbackBackground],
     )
 
     const fallbackContainerStyle = useMemo(
         (): ViewStyle => ({
             ...containerStyle,
-            borderRadius: containerSize,
             backgroundColor: palette.colorBackgroundPrimary100,
         }),
         [containerSize, containerStyle, palette.colorBackgroundPrimary100],
@@ -113,10 +121,10 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             {
                 width: size,
                 height: size,
-                borderRadius: isCryptoProduct ? size / 2 : bgRadius,
+                borderRadius: circular || isCryptoProduct ? size / 2 : bgRadius,
             },
         ],
-        [bgRadius, isCryptoProduct, size],
+        [bgRadius, circular, isCryptoProduct, size],
     )
 
     if (shouldRenderFallbackText) {
