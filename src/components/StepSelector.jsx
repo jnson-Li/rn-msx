@@ -33,6 +33,7 @@ const StepSelector = React.memo(
         textStyle,
         accessibilityLabel = 'Step selector',
         customSymbol,
+        emitOnDrag = false,
     }) => {
         const theme = useSelector((state) => state.user.theme)
         const [trackWidth, setTrackWidth] = useState(0)
@@ -46,6 +47,7 @@ const StepSelector = React.memo(
         const translateX = useSharedValue(0)
         const lastVibratedValue = useSharedValue(null)
         const tooltipOpacity = useSharedValue(0)
+        const lastReportedValue = useSharedValue(value || defaultValue)
 
         const minStepValue = Math.min(...steps)
         const maxStepValue = Math.max(...steps)
@@ -56,7 +58,7 @@ const StepSelector = React.memo(
         const colors = {
             active: activeColor || jsTheme[theme].colorText,
             inactive: inactiveColor || jsTheme[theme].colorTextSubtleWeak,
-            thumbBg: jsTheme[theme].bgColor,
+            thumbBg: jsTheme[theme].colorBackgroundWindow,
         }
 
         // 检查是否是等差数列
@@ -79,7 +81,12 @@ const StepSelector = React.memo(
         const updateValue = useCallback(
             (newValue, triggerCallback = true) => {
                 const clampedValue = Math.max(minStepValue, Math.min(maxStepValue, newValue))
-                if (currentValue !== clampedValue) {
+                if (currentValue.value !== clampedValue) {
+                    currentValue.value = clampedValue
+                }
+
+                if (lastReportedValue.value !== clampedValue) {
+                    lastReportedValue.value = clampedValue
                     // setCurrentValue(clampedValue)
 
                     if (triggerCallback) {
@@ -89,6 +96,14 @@ const StepSelector = React.memo(
                 }
             },
             [currentValue, minStepValue, maxStepValue, onValueChange, onStepChange],
+        )
+
+        const emitValueChange = useCallback(
+            (nextValue) => {
+                onValueChange?.(nextValue)
+                onStepChange?.(nextValue)
+            },
+            [onValueChange, onStepChange],
         )
 
         // 根据值计算位置
@@ -124,6 +139,7 @@ const StepSelector = React.memo(
                         translateX.value = withTiming(targetX, { duration: 150 })
                     }
                     currentValue.value = clampedValue
+                    lastReportedValue.value = clampedValue
                 }
             }
         }, [value, defaultValue, trackWidth, getPositionFromValue, minStepValue, maxStepValue])
@@ -231,6 +247,11 @@ const StepSelector = React.memo(
                 // 更新tooltip显示值
                 // runOnJS(setCurrentValue)(currentVal)
                 currentValue.value = currentVal
+
+                if (emitOnDrag && lastReportedValue.value !== currentVal) {
+                    lastReportedValue.value = currentVal
+                    scheduleOnRN(emitValueChange, currentVal)
+                }
 
                 // 震动反馈 - 只在经过预设步骤值时震动
                 if (steps.includes(currentVal) && lastVibratedValue.value !== currentVal) {

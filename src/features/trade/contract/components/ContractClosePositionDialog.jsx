@@ -136,6 +136,7 @@ function ContractClosePositionDialog(_, ref) {
             isManualInputRef.current = false
             return
         }
+        if (inputSource === 'slider') return
         if (!currentPosition.nowAmtTotal) return
         setInputSource('slider')
         const calculatedAmount = (parseFloat(currentPosition.nowAmtTotal) * positionNumber) / 100
@@ -144,7 +145,7 @@ function ContractClosePositionDialog(_, ref) {
             ...prev,
             quantity: formattedAmount,
         }))
-    }, [currentPosition.nowAmtTotal, positionNumber])
+    }, [currentPosition.nowAmtTotal, inputSource, positionNumber])
 
     const getDisplayText = useCallback(() => {
         const currentAmount = closePositionData.quantity
@@ -239,6 +240,26 @@ function ContractClosePositionDialog(_, ref) {
         }))
         setPositionNumber(100)
     }, [currentPosition.nowAmtTotal])
+
+    const handleSliderValueChange = useCallback(
+        (nextPercent) => {
+            const normalizedPercent = Math.max(0, Math.min(100, Number(nextPercent) || 0))
+            const totalAmount = parseFloat(currentPosition.nowAmtTotal)
+            const calculatedAmount = totalAmount > 0 ? (totalAmount * normalizedPercent) / 100 : 0
+            const formattedAmount = formatDecimalInput(String(calculatedAmount), 4)
+
+            setInputSource('slider')
+            setPositionNumber((prev) => (prev === normalizedPercent ? prev : normalizedPercent))
+            setClosePositionData((prev) => {
+                if (prev.quantity === formattedAmount) return prev
+                return {
+                    ...prev,
+                    quantity: formattedAmount,
+                }
+            })
+        },
+        [currentPosition.nowAmtTotal],
+    )
 
     const clickPositionButton = useCallback(async () => {
         if (submitting) return
@@ -361,7 +382,7 @@ function ContractClosePositionDialog(_, ref) {
                     <View style={proportStyles.pb20}>
                         <AppText
                             fontFamily="medium"
-                            className="text-[--color-text]"
+                            className="text-[--color-text] text-center"
                             style={[proportStyles.fs18, { fontWeight: '500' }]}
                         >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
@@ -538,8 +559,9 @@ function ContractClosePositionDialog(_, ref) {
                         <StepSelector
                             steps={numberSteps}
                             value={positionNumber}
-                            onValueChange={setPositionNumber}
+                            onValueChange={handleSliderValueChange}
                             customSymbol="%"
+                            emitOnDrag
                         />
 
                         <View

@@ -136,9 +136,9 @@ function TradeContractLeverageDialog(
                 <Pressable
                     className="items-center justify-center"
                     style={{ width: ps(56), height: ps(52) }}
-                    onPress={leverageAdd}
+                    onPress={leverageReduce}
                 >
-                    <LeveragePlusIcon />
+                    <LeverageMinusIcon />
                 </Pressable>
 
                 <AppText
@@ -153,9 +153,9 @@ function TradeContractLeverageDialog(
                 <Pressable
                     className="items-center justify-center"
                     style={{ width: ps(56), height: ps(52) }}
-                    onPress={leverageReduce}
+                    onPress={leverageAdd}
                 >
-                    <LeverageMinusIcon />
+                    <LeveragePlusIcon />
                 </Pressable>
             </View>
 
@@ -165,6 +165,7 @@ function TradeContractLeverageDialog(
                     value={leverage}
                     onValueChange={setLeverage}
                     customSymbol="X"
+                    emitOnDrag
                 />
             ) : null}
 
