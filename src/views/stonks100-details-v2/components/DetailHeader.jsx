@@ -327,13 +327,14 @@ const DetailHeader = ({
                     <Icon size={18} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
                 {!showChartButton && (
-                    <View className="flex-row items-center justify-center p-[2px] bg-[--color-background-primary100] rounded-full">
+                    <View className="flex-row items-center justify-center">
                         <Blurred3DBadge
                             src={currentUS?.icon}
                             containerSize={scaleUp(28)}
-                            size={scaleUp(22)}
+                            size={scaleUp(28)}
                             symbol={currentUS?.symbol}
                             forceDark
+                            circular
                         />
                     </View>
                 )}

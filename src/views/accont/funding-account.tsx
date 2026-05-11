@@ -8,12 +8,12 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { RechargeRecordIcon, TransferRecordIcon } from '@/assets/icon'
+import { RechargeRecordIcon, TransferRecordIcon, HistoryIcon2 } from '@/assets/icon'
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
-import { assetSnapshot } from '@/api/accont'
+import { myFundAcctList } from '@/api/accont'
 import { getUserType } from '@/api/auth'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
@@ -73,21 +73,21 @@ function FundingUsdtRowSkeleton() {
     )
 }
 
+/** 与资产页 `AssetBalanceCard` / 账户分布一致：千分位 + 两位小数，`0` → `0.00` */
 function formatAccountValuation(val: unknown, hidden: boolean): string {
     if (hidden) return '****'
-    const n = Number(val)
-    if (!Number.isFinite(n)) return '0.00'
-    return truncateDecimalTrimZero(n, 2)
+    if (val === undefined || val === null || val === '') return '--'
+    if (!Number.isFinite(Number(val))) return '--'
+    return formatNumberWithCommasFixed2(val, '0.00')
 }
 
-/** 资产估值主数字：加载/无有效字段为 --；隐藏为 ****；有数值为两位小数（不加 $） */
+/** 主标题估值：与 `index.jsx` 账户分布卡片一致，`$` + `formatNumberWithCommasFixed2` */
 function mainValuationText(loading: boolean, showBalance: boolean, balanceRaw: unknown): string {
     if (loading) return '--'
     if (showBalance) return '****'
     if (balanceRaw === undefined || balanceRaw === null || balanceRaw === '') return '--'
-    const n = Number(balanceRaw)
-    if (!Number.isFinite(n)) return '--'
-    return truncateDecimalTrimZero(n, 2)
+    if (!Number.isFinite(Number(balanceRaw))) return '0'
+    return '$' + formatNumberWithCommasFixed2(balanceRaw, '0.00')
 }
 
 function AccountActionPill({
@@ -120,7 +120,18 @@ function AccountActionPill({
 }
 
 type TransferInfoData = {
+    /** 资金账户总估值 USDT（对应接口 `nowAmtTotal`） */
     fundAcctBal?: number | string
+    /** USDT 行可用余额 `useBalance` */
+    fundUseBalance?: number | string
+    /** USDT 行估值 USDT `amtTotal` */
+    fundAmtTotal?: number | string
+    /** USDT 行总余额 `balance` */
+    fundBalance?: number | string
+    /** 列表返回的 USDT 图标 URL，可选 */
+    fundUsdtIcon?: string
+    /** `myFundAcctList` 的 `items` 是否有至少一条（无列表则资产区走空态） */
+    fundHasItems?: boolean
     [key: string]: unknown
 }
 
@@ -150,19 +161,52 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
 
     const balanceRaw = transferInfo?.fundAcctBal
+    /** 小额过滤与「可用」列：优先 `useBalance`，否则回退总估值 */
+    const fundingDustBalanceRaw = transferInfo?.fundUseBalance ?? balanceRaw
 
-    /** 接口未返回有效资金余额（无字段/空串/非数字）时视为无数据，列表区走空态 */
+    /** 接口未返回有效资金总估值（无字段/空串/非数字）时视为无数据，列表区走空态 */
     const hasValidFundBal =
         balanceRaw !== undefined &&
         balanceRaw !== null &&
         !(typeof balanceRaw === 'string' && balanceRaw.trim() === '') &&
         Number.isFinite(Number(balanceRaw))
 
-    /** 与资产页 `MarginBalanceCard` 一致：资金账户余额来自 `assetSnapshot`，非 `getTransferInfo` */
+    /** `items` 为空时资产列表不展示行，走空态（与无有效余额共用空态文案 `stonks_no_assets`） */
+    const fundHasListData = transferInfo.fundHasItems === true
+
+    /** 资金账户：`/api/v1/stock/myFundAcctList`，`symbol: ''` 拉全部 */
     const fetchTransfer = useCallback(() => {
-        return assetSnapshot()
-            .then((res) => setTransferInfo((res.data || {}) as TransferInfoData))
-            .catch(() => {})
+        return myFundAcctList({ symbol: '' })
+            .then((res) => {
+                const d = (res?.data || {}) as {
+                    nowAmtTotal?: number | string
+                    items?: Array<{
+                        symbol?: string
+                        useBalance?: number | string
+                        balance?: number | string
+                        amtTotal?: number | string
+                        icon?: string
+                    }>
+                }
+                const items = Array.isArray(d.items) ? d.items : []
+                const usdt =
+                    items.find((it) => String(it?.symbol || '').toUpperCase() === 'USDT') ||
+                    items[0] ||
+                    {}
+                const icon = typeof usdt.icon === 'string' ? usdt.icon : undefined
+                const totalVal = d.nowAmtTotal ?? usdt.amtTotal ?? usdt.balance
+                setTransferInfo({
+                    fundAcctBal: totalVal,
+                    fundUseBalance: usdt.useBalance,
+                    fundAmtTotal: usdt.amtTotal,
+                    fundBalance: usdt.balance,
+                    fundHasItems: items.length > 0,
+                    ...(icon && (icon.startsWith('http://') || icon.startsWith('https://'))
+                        ? { fundUsdtIcon: icon }
+                        : {}),
+                } as TransferInfoData)
+            })
+            .catch(() => setTransferInfo({}))
     }, [])
 
     useEffect(() => {
@@ -229,12 +273,20 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     const fundingRowHiddenByFilter = isFundingUsdtRowHiddenBySmallFilter(
         showSmallAssets,
         hasValidFundBal,
-        balanceRaw,
+        fundingDustBalanceRaw,
     )
 
+    const amtForFiatRow = transferInfo?.fundAmtTotal ?? transferInfo?.fundUseBalance ?? balanceRaw
+    /** 有可见列表行时才展示「名称 / 可用」表头 */
+    const showFundingAssetColumnHeaders =
+        !loading && hasValidFundBal && fundHasListData && !fundingRowHiddenByFilter
     const rowPlaceholder = loading || !hasValidFundBal
-    const avail = showBalance ? '***' : rowPlaceholder ? '--' : formatAccountValuation(balanceRaw, false)
-    const fiat = showBalance ? '***' : rowPlaceholder ? '--' : `$${formatAccountValuation(balanceRaw, false)}`
+    const avail = showBalance
+        ? '***'
+        : rowPlaceholder
+          ? '--'
+          : formatAccountValuation(transferInfo?.fundUseBalance ?? balanceRaw, false)
+    const fiat = showBalance ? '***' : rowPlaceholder ? '--' : `$${formatAccountValuation(amtForFiatRow, false)}`
 
     return (
         <View className="flex-1 bg-[--bg-color]">
@@ -290,6 +342,11 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                         label={t('account_asset_transfer')}
                         onPress={goTransfer}
                     />
+                    <AccountActionPill
+                        icon={<HistoryIcon2 size={24} fill="#000000" />}
+                        label={t('search_history')}
+                        onPress={() => nav.navigate('TradeOrders', { marketType: 'asset_bill' })}
+                    />
                 </View>
 
                 <View className="bg-[--color-border-header]" style={[proportStyles.h1, proportStyles.mv20]} />
@@ -312,27 +369,21 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     </Pressable>
                 </View>
 
-                <View className="flex-row items-end justify-between" style={proportStyles.mb8}>
-                    <AppText
-                       
-                        className="font-[400] text-[--color-text-weak]"
-                        style={proportStyles.fs12}
-                    >
-                        {t('stonks_detail_name')}
-                    </AppText>
-                    <AppText
-                        
-                        className="font-[400] text-[--color-text-weak]"
-                        style={proportStyles.fs12}
-                    >
-                        {t('account_asset_available')}
-                    </AppText>
-                </View>
+                {showFundingAssetColumnHeaders ? (
+                    <View className="flex-row items-end justify-between" style={proportStyles.mb8}>
+                        <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                            {t('stonks_detail_name')}
+                        </AppText>
+                        <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                            {t('account_asset_available')}
+                        </AppText>
+                    </View>
+                ) : null}
 
                 {loading ? (
                     <FundingUsdtRowSkeleton />
-                ) : !hasValidFundBal ? (
-                    <EmptyDataComponent showEmpty={true} customText={t('funding_account_empty') as any} />
+                ) : !hasValidFundBal || !fundHasListData ? (
+                    <EmptyDataComponent showEmpty={true} customText={t('stonks_no_assets') as any} />
                 ) : fundingRowHiddenByFilter ? (
                     <EmptyDataComponent showEmpty={true} customText={t('account_wallet_small_assets_filtered_empty') as any} />
                 ) : (
@@ -345,7 +396,16 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                                 className="items-center justify-center overflow-hidden rounded-full"
                                 style={ACCOUNT_LIST_ICON_WRAP}
                             >
-                                <Image source={USDTICON} className="h-full w-full rounded-full" />
+                                <Image
+                                    source={
+                                        typeof transferInfo?.fundUsdtIcon === 'string' &&
+                                        (transferInfo.fundUsdtIcon.startsWith('http://') ||
+                                            transferInfo.fundUsdtIcon.startsWith('https://'))
+                                            ? { uri: transferInfo.fundUsdtIcon }
+                                            : USDTICON
+                                    }
+                                    className="h-full w-full rounded-full"
+                                />
                             </View>
                             <AppText
                                 fontFamily="medium"

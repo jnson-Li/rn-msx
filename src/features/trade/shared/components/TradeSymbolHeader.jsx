@@ -70,7 +70,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                     {hasDisplaySymbol ? (
                         <Pressable
                             onPress={onSymbolPress}
-                            style={[styles.symbolRow, { gap: badge ? 0 : scaleUp(9) }]}
+                            style={[styles.symbolRow, { gap: badge ? 0 : scaleUp(4) }]}
                         >
                             <AppText
                                 className="font-[500] text-[--color-text]"
@@ -81,7 +81,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                 {displaySymbol}
                             </AppText>
                             {badge && (
-                                <View style={{ marginLeft: ps(2), marginRight: ps(9) }}>
+                                <View style={{ marginLeft: ps(6), marginRight: ps(9) }}>
                                     {badge}
                                 </View>
                             )}
@@ -190,7 +190,6 @@ const styles = StyleSheet.create({
     symbolText: {
         fontSize: scaleUpFont(20),
         lineHeight: scaleUpFont(26),
-        marginRight: ps(4),
     },
     symbolTextWeak: {
         fontSize: scaleUpFont(17),

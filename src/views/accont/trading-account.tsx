@@ -16,13 +16,13 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { RechargeRecordIcon, WithdrawalRecordIcon, TransferRecordIcon } from '@/assets/icon'
+import { RechargeRecordIcon, WithdrawalRecordIcon, TransferRecordIcon, HistoryIcon2 } from '@/assets/icon'
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { assetSnapshot } from '@/api/accont'
 import { getUserType } from '@/api/auth'
 import { stockMySpotPos } from '@/api/us-trade'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { formatNumberWithCommasFixed2, truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
@@ -102,14 +102,13 @@ function TradingAssetListSkeleton() {
     )
 }
 
-/** 资产估值主数字：首屏/无有效余额为 --；隐藏为 ****；有数值为两位小数（不加 $） */
+/** 主标题估值：与资产页账户分布一致，`$` + `formatNumberWithCommasFixed2` */
 function mainValuationText(loading: boolean, showBalance: boolean, balanceRaw: unknown): string {
     if (loading) return '--'
     if (showBalance) return '****'
     if (balanceRaw === undefined || balanceRaw === null || balanceRaw === '') return '--'
-    const n = Number(balanceRaw)
-    if (!Number.isFinite(n)) return '--'
-    return truncateDecimalTrimZero(n, 2)
+    if (!Number.isFinite(Number(balanceRaw))) return '0'
+    return '$' + formatNumberWithCommasFixed2(balanceRaw, '0.00')
 }
 
 function AccountActionPill({
@@ -174,7 +173,8 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     /** 同一次挂载内仅首进做一次全量拉取；离开再回由轮询更新，避免重复骨架刷新 */
     const initialFullLoadDoneRef = useRef(false)
     const [loading, setLoading] = useState(true)
-    const [spotLoading, setSpotLoading] = useState(false)
+    /** 首屏 true：避免尚未请求时 `spotItems=[]` 误判为「无资产」空态，应先展示列表骨架 */
+    const [spotLoading, setSpotLoading] = useState(true)
     const [spotItems, setSpotItems] = useState<SpotPositionItem[]>([])
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
@@ -182,7 +182,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     const [valuePnlExplainOpen, setValuePnlExplainOpen] = useState(false)
     const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false)
-    /** 开关关时隐藏估值在 (0, 1] USDT 的现货行；默认开；与资金账户共用 AsyncStorage */
+    /** 开关关时隐藏估值在 (0, 1) USDT 的现货行；默认开；与资金账户共用 AsyncStorage */
     const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
 
     const balanceRaw = transferInfo?.tradeAcctBal
@@ -198,6 +198,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         setSpotLoading(true)
         return stockMySpotPos({ page: 1, pageSize: 100, use: 2 })
             .then((res) => {
+                console.log('fetchSpot res', res?.data?.items)
                 const raw = Array.isArray(res?.data?.items) ? res.data.items : []
                 const items = raw as SpotPositionItem[]
                 setSpotItems(
@@ -278,6 +279,9 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         [spotItems, showSmallAssets],
     )
 
+    /** 有可见现货行时才展示「名称/数量」「价值/盈亏」表头 */
+    const showTradingAssetColumnHeaders = spotItems.length > 0 && displaySpotItems.length > 0
+
     const renderRow = (item: SpotPositionItem, index: number, listLen: number) => {
         const isUsdt = String(item.symbol || '').toUpperCase() === 'USDT'
         const symLabel = isUsdt ? 'USDT' : `${item.symbol || ''}.M`
@@ -291,15 +295,15 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         const rightPrimary = showBalance
             ? '***'
             : isUsdt
-              ? `$${item.balance ?? item.useBalance ?? '0'}`
-              : `$${item.amtTotal ?? '0'}`
+              ? `$${formatNumberWithCommasFixed2(item.balance ?? item.useBalance ?? 0, '0.00')}`
+              : `$${formatNumberWithCommasFixed2(item.amtTotal ?? 0, '0.00')}`
 
         const pnlNum = Number(item?.pnlAmt)
         const ratioNum = Number(item?.pnlRatio)
         const pnlStr = showBalance
             ? '***'
             : Number.isFinite(pnlNum)
-              ? `${pnlNum >= 0 ? '$' : '-$'}${truncateDecimalTrimZero(Math.abs(pnlNum), 2)}`
+              ? `${pnlNum >= 0 ? '$' : '-$'}${formatNumberWithCommasFixed2(Math.abs(pnlNum), '0.00')}`
               : '$0.00'
         const ratioStr = showBalance
             ? ''
@@ -456,6 +460,11 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                         label={t('account_asset_transfer')}
                         onPress={goTransfer}
                     />
+                    <AccountActionPill
+                        icon={<HistoryIcon2 size={24} fill="#000000" />}
+                        label={t('search_history')}
+                        onPress={() => nav.navigate('TradeOrders', { marketType: 'asset_bill' })}
+                    />
                 </View>
 
                 <View className="bg-[--color-border-header]" style={[proportStyles.h1, proportStyles.mv20]} />
@@ -477,29 +486,25 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     </Pressable>
                 </View>
 
-                <View className="flex-row items-end justify-between" style={proportStyles.mb14}>
-                    <AppText
-                        className="font-[400] text-[--color-text-weak]"
-                        style={proportStyles.fs12}
-                    >
-                        {t('account_wallet_col_name_qty')}
-                    </AppText>
-                    <Pressable
-                        onPress={() => setValuePnlExplainOpen(true)}
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('account_wallet_col_value_pnl')}
-                    >
-                        <View className="border-b border-dashed border-[--color-text-weak]">
-                            <AppText
-                                className="font-[400] text-[--color-text-weak]"
-                                style={proportStyles.fs12}
-                            >
-                                {t('account_wallet_col_value_pnl')}
-                            </AppText>
-                        </View>
-                    </Pressable>
-                </View>
+                {showTradingAssetColumnHeaders ? (
+                    <View className="flex-row items-end justify-between" style={proportStyles.mb14}>
+                        <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                            {t('account_wallet_col_name_qty')}
+                        </AppText>
+                        <Pressable
+                            onPress={() => setValuePnlExplainOpen(true)}
+                            hitSlop={8}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('account_wallet_col_value_pnl')}
+                        >
+                            <View className="border-b border-dashed border-[--color-text-weak]">
+                                <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                                    {t('account_wallet_col_value_pnl')}
+                                </AppText>
+                            </View>
+                        </Pressable>
+                    </View>
+                ) : null}
 
                 {spotLoading && spotItems.length === 0 ? (
                     <TradingAssetListSkeleton />
@@ -557,6 +562,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                         onStartShouldSetResponder={() => true}
                     >
                         <AppText
+                            fontFamily="semibold"
                             className="text-center font-[600] text-[--color-text]"
                             style={valuePnlModalStyles.title}
                             useFontForAllLanguages

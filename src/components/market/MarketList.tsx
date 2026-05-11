@@ -28,6 +28,7 @@ import MarketSkeletonList from './MarketSkeletonList'
 import { t } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
 import NetworkError from '@/assets/icon/NetworkError'
@@ -473,7 +474,9 @@ const MarketRow = memo(function MarketRow({
     //           ? item.symbol.replace(/USDT$/i, '')
     //           : item.symbol
     const displaySymbol =
-        activeCategoryKey === 'crypto' ? item.symbol.replace(/USDT$/i, '') : item.symbol
+        activeCategoryKey === 'crypto'
+            ? formatMarketCryptoSpotBaseSymbol(item.symbol)
+            : item.symbol
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
     const priceText = `$${formatNumberWithCommasFixed2(price)}`
@@ -514,7 +517,8 @@ const MarketRow = memo(function MarketRow({
                         symbol={item.symbol}
                         product={item.product}
                         containerSize={scaleUp(30)}
-                        size={scaleUp(22)}
+                        size={scaleUp(30)}
+                        circular
                     />
                 </View>
 

@@ -86,8 +86,8 @@ export default function DividendEventCard({
                         symbol={badgeSymbol}
                         product={stock.product}
                         containerSize={getScaledSize(30)}
-                        size={getScaledSize(22)}
-                        bgRadius={8}
+                        size={getScaledSize(30)}
+                        circular
                     />
                 </View>
                 <View className="flex-1 min-w-0">

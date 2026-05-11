@@ -3,7 +3,7 @@ import { NativeModules } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
-import { sumsubKycGenToken, sumsubKycStatus } from '@/api/auth.js'
+import { sumsubKycGenToken, sumsubKycStatusV2 } from '@/api/auth.js'
 import { useToast } from '@/hooks/useToast.jsx'
 
 const KYC_STATUS = {
@@ -126,11 +126,11 @@ export function useSumsubKyc(options = {}) {
         let status = null
         let statusRes = null
         try {
-            statusRes = await sumsubKycStatus()
+            statusRes = await sumsubKycStatusV2()
             console.log('[ statusRes ] >', statusRes)
             status = extractKycStatus(statusRes)
         } catch (error) {
-            console.warn('sumsubKycStatus failed, fallback to sdk launch:', error)
+            console.warn('sumsubKycStatusV2 failed, fallback to sdk launch:', error)
         }
 
         if (isSumsubEnableOff(extractSumsubEnable(statusRes))) {
@@ -146,7 +146,7 @@ export function useSumsubKyc(options = {}) {
 
         try {
             await openSumsubKyc()
-            const recheck = await sumsubKycStatus()
+            const recheck = await sumsubKycStatusV2()
             if (isSumsubEnableOff(extractSumsubEnable(recheck))) {
                 return true
             }

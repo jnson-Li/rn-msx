@@ -727,7 +727,7 @@ const Stonks100ChartDetails = ({ route }) => {
                     <NoDataIcon size={108} fill={'rgba(255, 255, 255, 0.40)'} />
                     <AppText
                         className="text-[12px] font-[400] text-center mt-[20px]"
-                        style={[styles.noDataText, { color: FIXED_DARK_COLORS.text }]}
+                        style={[styles.noDataText, { color: FIXED_DARK_COLORS.subtleText }]}
                         fontFamily="regular"
                     >
                         {t('common_no_related_data')}

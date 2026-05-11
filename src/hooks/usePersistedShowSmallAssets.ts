@@ -13,7 +13,7 @@ function parseStored(raw: string | null): boolean {
 
 /**
  * 从 AsyncStorage 恢复「显示小额资产」；写入与交易/资金页共享同一 key。
- * 首次安装无记录时为 `true`（默认展示含 0–1 USDT 的小额）。
+ * 首次安装无记录时为 `true`（默认展示含 (0,1) USDT 小额区间的持仓）。
  */
 export default function usePersistedShowSmallAssets(): [boolean, Dispatch<SetStateAction<boolean>>] {
     const [showSmallAssets, setShowSmallAssetsState] = useState(true)

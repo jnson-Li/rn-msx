@@ -15,6 +15,7 @@ import {
 } from 'react-native'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
+import { proportionalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 import { LinearGradient } from 'expo-linear-gradient'
 const Tab = createMaterialTopTabNavigator()
@@ -26,6 +27,10 @@ import Animated, {
     runOnJS,
 } from 'react-native-reanimated'
 const { width } = Dimensions.get('window')
+
+/** 下划线指示器：设计稿固定宽 16px、高 2px，直角 */
+const TAB_INDICATOR_WIDTH = proportionalScale(16)
+const TAB_INDICATOR_HEIGHT = 2
 export default function TabView({
     tabs,
     children,
@@ -54,8 +59,6 @@ export default function TabView({
             },
         }
     }, [isDark])
-
-    console.log('[ swipeEnabledState ] >', swipeEnabledState)
 
     const lockSwipe = useCallback((duration = 300) => {
         // lock for duration ms
@@ -149,9 +152,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     const tabHorizontalPadding = 16
 
-    // Reanimated shared values
+    // Reanimated：仅横向位移（宽度固定）
     const leftShared = useSharedValue(0)
-    const widthShared = useSharedValue(0)
 
     // 防止快速滑动动画错乱
     const animatingRef = useRef(false)
@@ -181,23 +183,12 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
 
     const allMeasured = state.routes.every((r) => textWidths[r.key])
 
-    // 动画样式
+    // 动画样式（横条固定 16×2，无圆角；位移由 leftShared + withTiming 驱动）
     const indicatorStyle = useAnimatedStyle(() => ({
-        transform: [{ translateX: withTiming(leftShared.value, { duration: 250 }) }],
-        width: withTiming(widthShared.value, { duration: 250 }),
+        transform: [{ translateX: leftShared.value }],
+        width: TAB_INDICATOR_WIDTH,
+        height: TAB_INDICATOR_HEIGHT,
     }))
-
-    // 初始化 & 切换语言后
-    useEffect(() => {
-        if (!allMeasured) return
-
-        const route = state.routes[state.index]
-        const layout = tabLayouts[route.key]
-        if (layout) {
-            leftShared.value = layout.textLeft
-            widthShared.value = layout.width
-        }
-    }, [state.index, allMeasured, tabLayouts])
 
     // 点击 tab
     const onPress = useCallback(
@@ -247,8 +238,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
         const route = state.routes[state.index]
         const layout = tabLayouts[route.key]
         if (layout) {
-            leftShared.value = withTiming(layout.textLeft, { duration: 250 })
-            widthShared.value = withTiming(layout.width, { duration: 250 })
+            const nextLeft = layout.textCenter - TAB_INDICATOR_WIDTH / 2
+            leftShared.value = withTiming(nextLeft, { duration: 250 })
         }
     }, [allMeasured, tabLayouts, state.index])
 
@@ -289,8 +280,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
         indicator: {
             position: 'absolute',
             bottom: 0,
-            height: 2,
             backgroundColor: jsTheme[theme].colorText,
+            borderRadius: 0,
         },
         rightFade: {
             position: 'absolute',

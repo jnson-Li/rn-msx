@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, FlatList, RefreshControl, StyleSheet, Pressable, Image } from 'react-native'
+import { View, FlatList, RefreshControl, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigation } from '@react-navigation/native'
 import { HStack, VStack } from '@/components/ui'
@@ -151,21 +151,18 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                     style={styles.iconWrapper}
                                     className="items-center justify-center "
                                 >
-                                    {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
-                                        <Image
-                                            source={USDTICON}
-                                            style={{ width: '100%', height: '100%' }}
-                                            className="rounded-full"
-                                        />
-                                    ) : (
-                                        <Blurred3DBadge
-                                            src={item?.icon}
-                                            symbol={item?.symbol}
-                                            product={item?.product ?? item?.type}
-                                            containerSize={scaleUp(30)}
-                                            size={scaleUp(22)}
-                                        />
-                                    )}
+                                    <Blurred3DBadge
+                                        src={
+                                            item?.symbol === 'USDT' || item?.symbol === 'USD'
+                                                ? USDTICON
+                                                : item?.icon
+                                        }
+                                        symbol={item?.symbol}
+                                        product={item?.product ?? item?.type}
+                                        containerSize={scaleUp(30)}
+                                        size={scaleUp(30)}
+                                        circular
+                                    />
                                 </View>
                                 {canNavigateRwaSpotChart(item?.symbol) ? (
                                     <Pressable

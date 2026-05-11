@@ -17,6 +17,8 @@ type Blurred3DBadgeProps = {
     rotateY?: number
     bgRadius?: number
     forceDark?: boolean
+    showFallbackBackground?: boolean
+    circular?: boolean
 }
 
 const styles = StyleSheet.create({
@@ -49,12 +51,16 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     size = 30,
     bgRadius = 8,
     forceDark = false,
+    showFallbackBackground = false,
+    circular = false,
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
+    const [imageLoaded, setImageLoaded] = useState(false)
     const normalizedSrc = useMemo(() => normalizeStockIconSrc(src), [src])
 
     useEffect(() => {
         setImageError(false)
+        setImageLoaded(false)
     }, [normalizedSrc])
 
     useEffect(() => {
@@ -72,12 +78,12 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
     const imageSrc = imageError ? null : (normalizedSrc ?? null)
     const isCryptoProduct = Number(product) === 3
-    const shouldRenderFallbackText = imageSrc == null || imageSrc === ''
 
     const expoImageSource = useMemo((): ImageSourcePropType | null => {
         if (imageSrc == null || imageSrc === '') return null
         return typeof imageSrc === 'number' ? imageSrc : { uri: imageSrc }
     }, [imageSrc])
+    const shouldRenderFallbackText = expoImageSource == null || !imageLoaded
 
     const containerStyle = useMemo(
         (): ViewStyle => ({
@@ -85,14 +91,18 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             height: containerSize,
             alignItems: 'center',
             justifyContent: 'center',
+            borderRadius: circular ? containerSize / 2 : bgRadius,
+            backgroundColor: showFallbackBackground
+                ? palette.colorBackgroundPrimary100
+                : 'transparent',
+            overflow: 'hidden',
         }),
-        [containerSize],
+        [bgRadius, circular, containerSize, palette.colorBackgroundPrimary100, showFallbackBackground],
     )
 
     const fallbackContainerStyle = useMemo(
         (): ViewStyle => ({
             ...containerStyle,
-            borderRadius: containerSize,
             backgroundColor: palette.colorBackgroundPrimary100,
         }),
         [containerSize, containerStyle, palette.colorBackgroundPrimary100],
@@ -113,29 +123,28 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
             {
                 width: size,
                 height: size,
-                borderRadius: isCryptoProduct ? size / 2 : bgRadius,
+                borderRadius: circular || isCryptoProduct ? size / 2 : bgRadius,
             },
         ],
-        [bgRadius, isCryptoProduct, size],
+        [bgRadius, circular, isCryptoProduct, size],
     )
 
-    if (shouldRenderFallbackText) {
-        return (
-            <View style={fallbackContainerStyle}>
-                <Text style={fallbackTextStyle}>{fallbackText}</Text>
-            </View>
-        )
-    }
-
     return (
-        <View style={containerStyle}>
-            <Image
-                source={expoImageSource!}
-                style={imageStyle}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                onError={() => setImageError(true)}
-            />
+        <View style={shouldRenderFallbackText ? fallbackContainerStyle : containerStyle}>
+            {shouldRenderFallbackText ? <Text style={fallbackTextStyle}>{fallbackText}</Text> : null}
+            {expoImageSource ? (
+                <Image
+                    source={expoImageSource}
+                    style={[imageStyle, shouldRenderFallbackText ? { position: 'absolute', opacity: 0 } : null]}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => {
+                        setImageLoaded(false)
+                        setImageError(true)
+                    }}
+                />
+            ) : null}
         </View>
     )
 })
