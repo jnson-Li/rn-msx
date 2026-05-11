@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { View, StyleSheet, Pressable } from 'react-native'
+import Animated from 'react-native-reanimated'
 import SkeletonLoading from 'expo-skeleton-loading'
 
 import AppText from '@/components/AppText'
@@ -35,6 +36,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     showFavoriteButton = true,
     badge,
     onSymbolPress,
+    symbolArrowAnimatedStyle,
     onChartPress,
     onFavoritePress,
 }) {
@@ -85,11 +87,13 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     {badge}
                                 </View>
                             )}
-                            <Icon
-                                size={scaleUp(18)}
-                                className="text-[--color-text]"
-                                icon="&#xe62a;"
-                            />
+                            <Animated.View style={symbolArrowAnimatedStyle}>
+                                <Icon
+                                    size={scaleUp(18)}
+                                    className="text-[--color-text]"
+                                    icon="&#xe62a;"
+                                />
+                            </Animated.View>
                         </Pressable>
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)

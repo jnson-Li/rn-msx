@@ -8,6 +8,7 @@ import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetu
 import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
 import { useTradeRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
@@ -26,6 +27,11 @@ export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, 
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const contractDialogRef = useRef(null)
+    const {
+        animatedStyle: symbolArrowAnimatedStyle,
+        openArrow: openSymbolArrow,
+        syncArrow: syncSymbolArrow,
+    } = useBottomSheetArrowAnimation()
 
     const [spotIsFavorite, setSpotIsFavorite] = useState(false)
 
@@ -108,8 +114,9 @@ export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, 
     }, [spotDetail?.symbol, fetchSpotFavoriteStatus, spotIsFavorite, requireLogin, t, toast])
 
     const handleSymbolPress = useCallback(() => {
+        openSymbolArrow()
         contractDialogRef.current?.present()
-    }, [])
+    }, [openSymbolArrow])
 
     const handleChartPress = useCallback(() => {
         if (activeMode === 'spot') {
@@ -187,6 +194,7 @@ export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, 
                 onFavoritePress={onFavoritePress}
                 onChartPress={handleChartPress}
                 onSymbolPress={handleSymbolPress}
+                symbolArrowAnimatedStyle={symbolArrowAnimatedStyle}
             />
 
             <ContractDialog
@@ -194,6 +202,7 @@ export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, 
                 ref={contractDialogRef}
                 initialActiveTab={dialogInitialTab}
                 preferSelectionCallback
+                onContractPickerOpenChange={syncSymbolArrow}
                 onSelect={(nextSymbol, selection) => {
                     const nextMode = selection?.selectionMode
                     if (!nextSymbol) return
