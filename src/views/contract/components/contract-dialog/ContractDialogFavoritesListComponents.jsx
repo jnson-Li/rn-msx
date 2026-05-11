@@ -78,6 +78,7 @@ const FavoritesListComponents = React.memo(
         theme,
         forceDark = false,
         onSelect,
+        preferSelectionCallback = false,
         hideRwaForRegion = false,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -335,19 +336,27 @@ const FavoritesListComponents = React.memo(
 
         const handleSelectContract = useCallback(
             async (symbol) => {
+                const filterSymbol =
+                    coType === 1
+                        ? String(symbol).replace('USDT', '')
+                        : coType === 2
+                          ? String(symbol).replace('.M', '')
+                          : symbol
+
                 if (coType === 2) {
+                    if (preferSelectionCallback && onSelect) {
+                        onSelect(filterSymbol, { coType })
+                        onCloseDialog?.()
+                        return
+                    }
                     onCloseDialog?.()
                     navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: String(symbol).replace('.M', ''),
                     })
                     return
                 }
-                let filterSymbol = symbol
-                if (coType === 1) {
-                    filterSymbol = String(symbol).replace('USDT', '')
-                }
                 if (onSelect) {
-                    onSelect(filterSymbol)
+                    onSelect(filterSymbol, { coType })
                     onCloseDialog?.()
                 } else {
                     dispatch(setContractSelected(filterSymbol))
@@ -362,7 +371,7 @@ const FavoritesListComponents = React.memo(
                     }
                 }
             },
-            [dispatch, coType, onCloseDialog, onSelect],
+            [coType, dispatch, onCloseDialog, onSelect, preferSelectionCallback],
         )
 
         const renderPageHeader = useCallback(

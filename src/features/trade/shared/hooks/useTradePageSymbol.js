@@ -24,23 +24,29 @@ export function useTradePageSymbol({ mode, initialSymbol }) {
 
     const symbol = symbolsByMode[mode] || getTradeModeConfig(mode).defaultSymbol
 
+    const setSymbolForMode = useCallback((targetMode, nextSymbol) => {
+        if (!targetMode || !nextSymbol) return
+        setSymbolsByMode((prev) => ({
+            ...prev,
+            [targetMode]: nextSymbol,
+        }))
+    }, [])
+
     const setSymbol = useCallback(
         (nextSymbol) => {
             if (!nextSymbol) return
-            setSymbolsByMode((prev) => ({
-                ...prev,
-                [mode]: nextSymbol,
-            }))
+            setSymbolForMode(mode, nextSymbol)
         },
-        [mode],
+        [mode, setSymbolForMode],
     )
 
     return useMemo(
         () => ({
             symbol,
             setSymbol,
+            setSymbolForMode,
             symbolsByMode,
         }),
-        [symbol, setSymbol, symbolsByMode],
+        [symbol, setSymbol, setSymbolForMode, symbolsByMode],
     )
 }

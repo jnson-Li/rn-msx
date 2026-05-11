@@ -76,6 +76,7 @@ const RwaMarketBoardListComponents = React.memo(
         onSelect,
         theme,
         forceDark = false,
+        preferSelectionCallback = false,
         hideRwaForRegion = false,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -293,7 +294,11 @@ const RwaMarketBoardListComponents = React.memo(
         const handleSelectContract = useCallback(
             async (symbol) => {
                 const selected = String(symbol ?? '')
-                console.log('symbol', symbol)
+                if (preferSelectionCallback && onSelect) {
+                    onSelect(selected, { sourceTabKey: 'contract_tab_rwa_market_board' })
+                    onCloseDialog?.()
+                    return
+                }
                 // dispatch(setContractSelected(selected))
                 // try {
                 //     const res = await getStockContractDetailBySymbol(selected)
@@ -308,7 +313,7 @@ const RwaMarketBoardListComponents = React.memo(
                     symbol: selected,
                 })
             },
-            [onCloseDialog],
+            [onCloseDialog, onSelect, preferSelectionCallback],
         )
 
         // console.log('contractList', contractList)

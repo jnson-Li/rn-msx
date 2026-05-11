@@ -193,9 +193,12 @@ export default function TradePageSymbolHeader({ activeMode, symbol, spotDetail, 
                 key={activeMode}
                 ref={contractDialogRef}
                 initialActiveTab={dialogInitialTab}
-                onSelect={(nextSymbol) => {
-                    if (!nextSymbol || nextSymbol === symbol) return
-                    onContractSymbolSelect?.(nextSymbol)
+                preferSelectionCallback
+                onSelect={(nextSymbol, selection) => {
+                    const nextMode = selection?.selectionMode
+                    if (!nextSymbol) return
+                    if (nextSymbol === symbol && (!nextMode || nextMode === activeMode)) return
+                    onContractSymbolSelect?.(nextSymbol, selection)
                 }}
             />
         </>

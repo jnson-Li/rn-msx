@@ -94,6 +94,20 @@ function contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwa) {
     return index >= 0 ? index : null
 }
 
+function resolveSelectionMode(sourceTabKey, meta) {
+    if (sourceTabKey === CONTRACT_DIALOG_TAB_KEY.RWA_MARKET) return 'spot'
+    if (sourceTabKey === CONTRACT_DIALOG_TAB_KEY.RWA_FUTURES) return 'rwaContract'
+    if (sourceTabKey === CONTRACT_DIALOG_TAB_KEY.CRYPTO_FUTURES) return 'cryptoContract'
+
+    if (sourceTabKey === CONTRACT_DIALOG_TAB_KEY.FAVORITES) {
+        if (meta?.coType === 1) return 'rwaContract'
+        if (meta?.coType === 2) return 'spot'
+        if (meta?.coType === 3) return 'cryptoContract'
+    }
+
+    return undefined
+}
+
 /** 稳定引用，避免 TabView 在切换 tab 时把 scene 当新组件卸载重装 */
 function ContractDialogSceneFavorites({
     sheetVisible,
@@ -106,6 +120,7 @@ function ContractDialogSceneFavorites({
     theme,
     forceDark,
     onSelect,
+    preferSelectionCallback,
     hideRwaForRegion,
 }) {
     if (!sheetVisible) return null
@@ -121,6 +136,7 @@ function ContractDialogSceneFavorites({
             theme={theme}
             forceDark={forceDark}
             onSelect={onSelect}
+            preferSelectionCallback={preferSelectionCallback}
             hideRwaForRegion={hideRwaForRegion}
         />
     )
@@ -137,6 +153,7 @@ function ContractDialogSceneRwaMarket({
     theme,
     forceDark,
     onSelect,
+    preferSelectionCallback,
     hideRwaForRegion,
 }) {
     if (!sheetVisible) return null
@@ -152,6 +169,7 @@ function ContractDialogSceneRwaMarket({
             theme={theme}
             forceDark={forceDark}
             onSelect={onSelect}
+            preferSelectionCallback={preferSelectionCallback}
             hideRwaForRegion={hideRwaForRegion}
         />
     )
@@ -216,7 +234,16 @@ function ContractDialogSceneCryptoFutures({
 }
 
 const ContractDialog = forwardRef(
-    ({ onSelect, initialActiveTab, forceDark = false, onContractPickerOpenChange } = {}, ref) => {
+    (
+        {
+            onSelect,
+            initialActiveTab,
+            forceDark = false,
+            onContractPickerOpenChange,
+            preferSelectionCallback = false,
+        } = {},
+        ref,
+    ) => {
         const activeTab = useSelector((state) => state.user.contractHeaderActiveTab) || 0
         const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
         const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
@@ -310,6 +337,41 @@ const ContractDialog = forwardRef(
             ref.current?.close()
         }, [ref])
 
+        const contractDialogVisibleTabIndex = useMemo(
+            () =>
+                contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwaForRegion) ??
+                contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
+            [activeTab, hideRwaForRegion, initialActiveTab],
+        )
+        const visibleTabOrder = useMemo(
+            () => (hideRwaForRegion ? HIDE_RWA_VISIBLE_TAB_ORDER : VISIBLE_TAB_ORDER),
+            [hideRwaForRegion],
+        )
+        const [selectedTabKey, setSelectedTabKey] = useState(
+            visibleTabOrder[contractDialogVisibleTabIndex] ?? visibleTabOrder[0],
+        )
+
+        useEffect(() => {
+            setSelectedTabKey(visibleTabOrder[contractDialogVisibleTabIndex] ?? visibleTabOrder[0])
+        }, [contractDialogVisibleTabIndex, visibleTabOrder])
+
+        const handleSelect = useCallback(
+            (symbol, meta = {}) => {
+                const sourceTabKey =
+                    meta?.sourceTabKey ??
+                    selectedTabKey ??
+                    visibleTabOrder[contractDialogVisibleTabIndex] ??
+                    CONTRACT_DIALOG_TAB_KEY.FAVORITES
+
+                onSelect?.(symbol, {
+                    ...meta,
+                    sourceTabKey,
+                    selectionMode: resolveSelectionMode(sourceTabKey, meta),
+                })
+            },
+            [contractDialogVisibleTabIndex, onSelect, selectedTabKey, visibleTabOrder],
+        )
+
         const tabs = useMemo(() => {
             const tabDefinitions = [
                 {
@@ -327,7 +389,8 @@ const ContractDialog = forwardRef(
                         onCloseDialog: handleCloseDialog,
                         theme,
                         forceDark,
-                        onSelect,
+                        onSelect: handleSelect,
+                        preferSelectionCallback,
                         hideRwaForRegion,
                     },
                 },
@@ -347,7 +410,8 @@ const ContractDialog = forwardRef(
                         onSortChange: createSortChangeHandler(4),
                         theme,
                         forceDark,
-                        onSelect,
+                        onSelect: handleSelect,
+                        preferSelectionCallback,
                         hideRwaForRegion,
                     },
                 },
@@ -366,7 +430,7 @@ const ContractDialog = forwardRef(
                         onSortChange: createSortChangeHandler(1),
                         theme,
                         forceDark,
-                        onSelect,
+                        onSelect: handleSelect,
                     },
                 },
                 {
@@ -385,7 +449,7 @@ const ContractDialog = forwardRef(
                         onSortChange: createSortChangeHandler(3),
                         theme,
                         forceDark,
-                        onSelect,
+                        onSelect: handleSelect,
                     },
                 },
             ]
@@ -408,16 +472,10 @@ const ContractDialog = forwardRef(
             forceDark,
             isShow,
             hideRwaForRegion,
+            handleSelect,
+            preferSelectionCallback,
             t,
-            onSelect,
         ])
-
-        const contractDialogVisibleTabIndex = useMemo(
-            () =>
-                contractDialogInitialTabToVisibleIndex(initialActiveTab, hideRwaForRegion) ??
-                contractDialogReduxTabToVisibleIndex(activeTab, hideRwaForRegion),
-            [activeTab, hideRwaForRegion, initialActiveTab],
-        )
 
         const snapPoints = useMemo(() => ['90%'], [])
 
@@ -513,6 +571,9 @@ const ContractDialog = forwardRef(
                             initialTab={contractDialogVisibleTabIndex}
                             textSize="sm"
                             onChange={(index) => {
+                                setSelectedTabKey(
+                                    visibleTabOrder[index] ?? CONTRACT_DIALOG_TAB_KEY.FAVORITES,
+                                )
                                 dispatch(
                                     setContractHeaderActiveTab(
                                         contractDialogVisibleIndexToRedux(index, hideRwaForRegion),

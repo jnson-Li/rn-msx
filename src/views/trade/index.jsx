@@ -7,7 +7,6 @@ import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
 import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
-import navigation from '@/navigation/navigation'
 
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
 import SpotTradeView from '@/features/trade/spot'
@@ -21,14 +20,24 @@ export default function TradePage({ route }) {
     const contractPositions = useSelector(
         (state) => state.tradeContract.accountState.positions || [],
     )
-    const { symbol } = useTradePageSymbol({
+    const { symbol, setSymbolForMode } = useTradePageSymbol({
         mode: activeMode,
         initialSymbol,
     })
-    const handleContractSymbolSelect = useCallback((nextSymbol) => {
-        if (!nextSymbol) return
-        navigation.navigate('ContractDetails', { symbol: nextSymbol })
-    }, [])
+
+    const handleContractSymbolSelect = useCallback(
+        (nextSymbol, selection) => {
+            if (!nextSymbol) return
+            const nextMode = selection?.selectionMode || activeMode
+
+            setSymbolForMode(nextMode, nextSymbol)
+
+            if (nextMode !== activeMode) {
+                setActiveMode(nextMode)
+            }
+        },
+        [activeMode, setSymbolForMode],
+    )
     // 用字符串做内容比较：contractPositions 每次轮询都是新引用，但 symbol 列表不变时
     // marklistKey 是同一个字符串，marklist 引用保持稳定，避免 WebSocket 重新订阅
     const marklistKey =
