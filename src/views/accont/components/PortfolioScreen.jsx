@@ -79,7 +79,10 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                         <View className="items-center justify-center" style={styles.iconWrapper}>
                             <Image
                                 source={USDTICON}
-                                style={{ width: '100%', height: '100%' }}
+                                style={{
+                                    width: getScaledSize(30),
+                                    height: getScaledSize(30),
+                                }}
                                 className="rounded-full"
                             />
                         </View>
@@ -218,17 +221,14 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                             {String(item.symbol).slice(0, 1)}
                         </AppText>                 
                     </View> */}
-                    <View
-                        className="items-center justify-center bg-[--color-background-primary100]"
-                        style={styles.iconWrapper}
-                    >
+                    <View className="items-center justify-center" style={styles.iconWrapper}>
                         <Blurred3DBadge
                             src={item.icon}
                             symbol={item.symbol}
                             product={item.product}
                             containerSize={getScaledSize(30)}
-                            size={getScaledSize(22)}
-                            bgRadius={8}
+                            size={getScaledSize(30)}
+                            circular
                         />
                     </View>
 
