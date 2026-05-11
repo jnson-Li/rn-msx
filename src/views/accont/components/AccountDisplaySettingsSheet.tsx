@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Platform, View, Switch, StyleSheet } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
@@ -10,14 +10,15 @@ import {
     ActionsheetDragIndicator,
     ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet'
+import { Switch } from '@/components/ui/switch'
 import { jsTheme } from '@/theme/jstheme'
 import { proportionalFontScale, proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const scaleUp = (n: number) => proportionalScale(n)
 const scaleUpFont = (n: number) => proportionalFontScale(n)
 
-/** 与文案「0–1 USDT」一致：大于 0 且不超过 1 USDT 的持仓视为小额 */
-export const ACCOUNT_SMALL_ASSET_MAX_USDT = 1
+/** 小额 USDT 开区间上界（不含 1）：估值在 (0, 1) USDT 内视为小额 */
+export const ACCOUNT_SMALL_ASSET_USDT_UPPER_OPEN = 1
 
 export type SpotLikeForSmallFilter = {
     symbol?: string
@@ -37,7 +38,11 @@ export function spotRowUsdValueForSmallFilter(item: SpotLikeForSmallFilter): num
 }
 
 export function isSmallUsdtDustValue(usdValue: number): boolean {
-    return Number.isFinite(usdValue) && usdValue > 0 && usdValue <= ACCOUNT_SMALL_ASSET_MAX_USDT
+    return (
+        Number.isFinite(usdValue) &&
+        usdValue > 0 &&
+        usdValue < ACCOUNT_SMALL_ASSET_USDT_UPPER_OPEN
+    )
 }
 
 export function filterSpotItemsBySmallAssetSetting<T extends SpotLikeForSmallFilter>(
@@ -48,7 +53,7 @@ export function filterSpotItemsBySmallAssetSetting<T extends SpotLikeForSmallFil
     return items.filter((it) => !isSmallUsdtDustValue(spotRowUsdValueForSmallFilter(it)))
 }
 
-/** 资金账户仅 USDT 一行：关闭「显示小额资产」且余额在 (0,1] USDT 时不展示该行 */
+/** 资金账户仅 USDT 一行：关闭「显示小额资产」且余额在 (0,1) USDT 时不展示该行 */
 export function isFundingUsdtRowHiddenBySmallFilter(
     showSmallAssets: boolean,
     hasValidFundBal: boolean,
@@ -68,7 +73,11 @@ type AccountDisplaySettingsSheetProps = {
 /** 固定屏高比例，减轻 Actionsheet 内容高度从 0 变化时的跳动 */
 const SHEET_SNAP_POINTS_PCT = 22
 
-/** RN Switch 近似固有尺寸（pt），用于缩放到设计稿目标宽高 */
+/** 设计稿轨道 px（用于等比缩放到系统 Switch 固有尺寸） */
+const SWITCH_TRACK_W_PX = 36
+const SWITCH_TRACK_H_PX = 20
+
+/** RN Switch 近似固有尺寸（pt），与 scale 目标对齐 */
 const SWITCH_INTRINSIC = Platform.select({
     ios: { width: 51, height: 31 },
     android: { width: 52, height: 32 },
@@ -88,18 +97,21 @@ export default function AccountDisplaySettingsSheet({
     const theme = useSelector((s: { user: { theme?: string } }) => s.user.theme)
     const isDark = theme === 'dark'
     const palette = isDark ? jsTheme.dark : jsTheme.light
-    const switchTargetW = scaleUp(42)
-    const switchTargetH = scaleUp(23)
-    const switchScaleX = switchTargetW / SWITCH_INTRINSIC.width
-    const switchScaleY = switchTargetH / SWITCH_INTRINSIC.height
 
     const switchTrackOff = isDark ? palette.colorBackgroundPrimary100 : palette.colorBackgroundPrimary300
     const switchTrackOn = palette.colorTextGreen
-    const switchThumb = palette.colorIconWhite
     const switchTrackColors = useMemo(
         () => ({ false: switchTrackOff, true: switchTrackOn }),
         [switchTrackOff, switchTrackOn],
     )
+
+    const switchTargetW = scaleUp(SWITCH_TRACK_W_PX)
+    const switchTargetH = scaleUp(SWITCH_TRACK_H_PX)
+    const switchScaleX = switchTargetW / SWITCH_INTRINSIC.width
+    const switchScaleY = switchTargetH / SWITCH_INTRINSIC.height
+
+    /** 与主题一致：浅色白拇指、深色黑拇指（`jsTheme` 中 `colorIconWhite` 在 dark 为 #000） */
+    const switchThumbColor = palette.colorIconWhite
 
     return (
         <Actionsheet isOpen={open} onClose={onClose} snapPoints={[SHEET_SNAP_POINTS_PCT]}>
@@ -168,7 +180,7 @@ export default function AccountDisplaySettingsSheet({
                                 accessibilityLabel={t('account_wallet_show_small_assets')}
                                 accessibilityState={{ checked: showSmallAssets }}
                                 trackColor={switchTrackColors}
-                                thumbColor={switchThumb}
+                                thumbColor={switchThumbColor}
                                 ios_backgroundColor={switchTrackOff}
                                 style={{
                                     transform: [{ scaleX: switchScaleX }, { scaleY: switchScaleY }],
