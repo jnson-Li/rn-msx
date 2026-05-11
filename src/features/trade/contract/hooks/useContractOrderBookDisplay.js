@@ -2,19 +2,26 @@ import { useMemo } from 'react'
 
 import { proportionalScale } from '@/utils/size-matters'
 
-// 只保留行高（间距类，proportionalScale 准确）
-const ROW_HEIGHT = proportionalScale(18) + proportionalScale(2)
+const ROW_HEIGHT = proportionalScale(18)
 
-function computeVisibleRowCount(bookHeight, fixedHeight) {
-    if (!bookHeight) return 5
-    const available = Math.max(bookHeight - fixedHeight, ROW_HEIGHT * 2)
-    return Math.max(1, Math.floor(available / (ROW_HEIGHT * 2)))
+function computeBothSideLayout(bookHeight, fixedHeight) {
+    if (!bookHeight) return { count: 5, rowHeight: ROW_HEIGHT }
+    const available = Math.max(bookHeight - fixedHeight, 0)
+    const count = Math.floor(available / (ROW_HEIGHT * 2))
+    return {
+        count,
+        rowHeight: count > 0 ? available / (count * 2) : ROW_HEIGHT,
+    }
 }
 
-function computeSingleSideRowCount(bookHeight, fixedHeight) {
-    if (!bookHeight) return 10
-    const available = Math.max(bookHeight - fixedHeight, ROW_HEIGHT)
-    return Math.max(1, Math.floor(available / ROW_HEIGHT))
+function computeSingleSideLayout(bookHeight, fixedHeight) {
+    if (!bookHeight) return { count: 10, rowHeight: ROW_HEIGHT }
+    const available = Math.max(bookHeight - fixedHeight, 0)
+    const count = Math.floor(available / ROW_HEIGHT)
+    return {
+        count,
+        rowHeight: count > 0 ? available / count : ROW_HEIGHT,
+    }
 }
 
 const PLACEHOLDER = ['--', '--', 0]
@@ -65,12 +72,12 @@ export function useContractOrderBookDisplay({
     viewMode = 'both',
 }) {
     const fixedHeight = headerHeight + (viewMode === 'both' ? midHeight : 0)
-    const visibleBothSideRowCount = useMemo(
-        () => computeVisibleRowCount(height, fixedHeight),
+    const bothSideLayout = useMemo(
+        () => computeBothSideLayout(height, fixedHeight),
         [height, fixedHeight],
     )
-    const visibleSingleSideRowCount = useMemo(
-        () => computeSingleSideRowCount(height, fixedHeight),
+    const singleSideLayout = useMemo(
+        () => computeSingleSideLayout(height, fixedHeight),
         [height, fixedHeight],
     )
 
@@ -78,16 +85,13 @@ export function useContractOrderBookDisplay({
 
     const askRowCount =
         viewMode === 'both'
-            ? visibleBothSideRowCount
+            ? bothSideLayout.count
             : viewMode === 'sell'
-              ? visibleSingleSideRowCount
+              ? singleSideLayout.count
               : 0
     const bidRowCount =
-        viewMode === 'both'
-            ? visibleBothSideRowCount
-            : viewMode === 'buy'
-              ? visibleSingleSideRowCount
-              : 0
+        viewMode === 'both' ? bothSideLayout.count : viewMode === 'buy' ? singleSideLayout.count : 0
+    const rowHeight = viewMode === 'both' ? bothSideLayout.rowHeight : singleSideLayout.rowHeight
 
     const visibleAsks = useMemo(
         () => enrichRows(asks || [], askRowCount, true),
@@ -99,5 +103,5 @@ export function useContractOrderBookDisplay({
         [bids, bidRowCount],
     )
 
-    return { visibleAsks, visibleBids }
+    return { visibleAsks, visibleBids, rowHeight }
 }
