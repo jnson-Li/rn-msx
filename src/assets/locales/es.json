@@ -361,6 +361,7 @@
     "account_asset_deposit_security_notice": "Para la seguridad de los fondos del usuario, por favor complete el depósito dentro de este tiempo",
     "account_asset_address_validity_period": "Período de Validez de la Dirección:",
     "not_yet_open": "Aún No Disponible",
+    "funding_account_not_yet_open": "La cuenta de fondos aún no está disponible",
     "ipo_tab_pending": "Pendiente",
     "ipo_tab_open": "Abierto",
     "ipo_tab_locked": "Bloqueado",

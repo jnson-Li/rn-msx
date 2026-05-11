@@ -777,6 +777,7 @@
     "account_asset_deposit_security_notice": "為了用戶資金安全，請在此時間內完成充值",
     "account_asset_address_validity_period": "地址有效期：",
     "not_yet_open": "暫未開放",
+    "funding_account_not_yet_open": "資金帳戶暫未開放",
     "ipo_tab_pending": "待開放",
     "ipo_tab_open": "開放中",
     "ipo_tab_locked": "鎖倉中",

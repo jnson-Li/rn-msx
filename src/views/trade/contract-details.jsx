@@ -160,7 +160,7 @@ export default function TradeContractDetails({ route }) {
 
                 <View className="flex-1">
                     <View className="px-4 py-2 ">
-                        <View style={{ alignSelf: 'flex-start' }}>
+                        <View style={{ alignSelf: 'flex-start', alignItems: 'center' }}>
                             <AppText
                                 className="text-[16px]"
                                 style={{ color: FIXED_DARK_TEXT }}
@@ -169,7 +169,7 @@ export default function TradeContractDetails({ route }) {
                                 {t('commonall_resultpage_title_details')}
                             </AppText>
                             <View
-                                className="mt-3 h-[2px]"
+                                className="mt-3 h-[2px] w-[16px]"
                                 style={{ backgroundColor: FIXED_DARK_TEXT }}
                             />
                         </View>

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
@@ -77,12 +77,11 @@ const SHEET_SNAP_POINTS_PCT = 22
 const SWITCH_TRACK_W_PX = 36
 const SWITCH_TRACK_H_PX = 20
 
-/** RN Switch 近似固有尺寸（pt），与 scale 目标对齐 */
-const SWITCH_INTRINSIC = Platform.select({
-    ios: { width: 51, height: 31 },
-    android: { width: 52, height: 32 },
-    default: { width: 51, height: 31 },
-})
+/**
+ * RN 原生 Switch 的「布局尺寸」因系统版本 / 厂商皮肤会略有差异；这里只作缩放基准的保守估计。
+ * 必须用 **同一比例** 缩放 X/Y，否则 scaleX≠scaleY 会在部分机型上把拇指拉成椭圆或错位。
+ */
+const SWITCH_INTRINSIC = { width: 51, height: 31 }
 
 /**
  * 本文件内联 Gluestack Actionsheet（不经过 `AppActionSheet`），样式与交互自控。
@@ -107,8 +106,15 @@ export default function AccountDisplaySettingsSheet({
 
     const switchTargetW = scaleUp(SWITCH_TRACK_W_PX)
     const switchTargetH = scaleUp(SWITCH_TRACK_H_PX)
-    const switchScaleX = switchTargetW / SWITCH_INTRINSIC.width
-    const switchScaleY = switchTargetH / SWITCH_INTRINSIC.height
+    /** 等比缩放：取较小倍率，保证装进设计尺寸且不拉变形 */
+    const switchUniformScale = useMemo(
+        () =>
+            Math.min(
+                switchTargetW / SWITCH_INTRINSIC.width,
+                switchTargetH / SWITCH_INTRINSIC.height,
+            ),
+        [switchTargetW, switchTargetH],
+    )
 
     /** 与主题一致：浅色白拇指、深色黑拇指（`jsTheme` 中 `colorIconWhite` 在 dark 为 #000） */
     const switchThumbColor = palette.colorIconWhite
@@ -165,6 +171,10 @@ export default function AccountDisplaySettingsSheet({
                                 {t('account_wallet_show_small_assets_hint')}
                             </AppText>
                         </View>
+                        {/*
+                         * 缩放必须作用在外层 View 上，不要对 RN Switch 本体 scale + 外层 overflow:hidden：
+                         * 系统 Switch 的布局尺寸仍接近固有宽高，缩小绘制时轨道/拇指会被裁成「缺一块」。
+                         */}
                         <View
                             style={{
                                 width: switchTargetW,
@@ -173,19 +183,18 @@ export default function AccountDisplaySettingsSheet({
                                 justifyContent: 'center',
                             }}
                         >
-                            <Switch
-                                value={showSmallAssets}
-                                onValueChange={onShowSmallAssetsChange}
-                                accessibilityRole="switch"
-                                accessibilityLabel={t('account_wallet_show_small_assets')}
-                                accessibilityState={{ checked: showSmallAssets }}
-                                trackColor={switchTrackColors}
-                                thumbColor={switchThumbColor}
-                                ios_backgroundColor={switchTrackOff}
-                                style={{
-                                    transform: [{ scaleX: switchScaleX }, { scaleY: switchScaleY }],
-                                }}
-                            />
+                            <View style={{ transform: [{ scale: switchUniformScale }] }}>
+                                <Switch
+                                    value={showSmallAssets}
+                                    onValueChange={onShowSmallAssetsChange}
+                                    accessibilityRole="switch"
+                                    accessibilityLabel={t('account_wallet_show_small_assets')}
+                                    accessibilityState={{ checked: showSmallAssets }}
+                                    trackColor={switchTrackColors}
+                                    thumbColor={switchThumbColor}
+                                    ios_backgroundColor={switchTrackOff}
+                                />
+                            </View>
                         </View>
                     </View>
                 </View>

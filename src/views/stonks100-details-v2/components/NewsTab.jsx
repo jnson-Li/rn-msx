@@ -280,7 +280,7 @@ const NewsTab = memo(({ currentUS }) => {
                     style={styles.emptyText}
                     fontFamily="regular"
                 >
-                    {t('colisting_list_text_nodata')}
+                    {t('common_no_related_data')}
                 </AppText>
             </VStack>
         )
@@ -446,8 +446,10 @@ const NewsTab = memo(({ currentUS }) => {
                             ) : (
                                 <FlatList
                                     style={styles.detailScrollFill}
+                                    contentContainerStyle={styles.detailFlatListContent}
                                     data={[0]}
                                     keyExtractor={() => 'detail'}
+                                    removeClippedSubviews={false}
                                     renderItem={() => (
                                         <VStack style={styles.detailContent}>
                                             {!!title && (
@@ -482,6 +484,7 @@ const NewsTab = memo(({ currentUS }) => {
                                             )}
                                         </VStack>
                                     )}
+                                    ListFooterComponent={<View style={styles.detailScrollFooterSpacer} />}
                                     showsVerticalScrollIndicator={false}
                                 />
                             )}
@@ -620,6 +623,16 @@ const styles = StyleSheet.create({
     detailScrollFill: {
         flex: 1,
     },
+    /** 正文可滚区域：底部多留一截，避免最后一行字高/下沉被裁；横屏窄机也撑满宽度以利换行 */
+    detailFlatListContent: {
+        flexGrow: 1,
+        alignItems: 'stretch',
+        paddingBottom: pv(8),
+    },
+    /** 列表尾部留白，保证滚到底时最后一行完全离开 FlatList 裁剪区（部分机型 + removeClippedSubviews 组合会切字） */
+    detailScrollFooterSpacer: {
+        height: pv(36),
+    },
     detailHeader: {
         height: pv(48),
         paddingHorizontal: ps(12),
@@ -662,9 +675,13 @@ const styles = StyleSheet.create({
         flexShrink: 0,
     },
     detailContent: {
+        width: '100%',
+        maxWidth: '100%',
+        alignSelf: 'stretch',
         paddingHorizontal: ps(16),
         paddingTop: pv(16),
-        paddingBottom: pv(24),
+        /** 行高/字体缩放较大时，仅 24 不够抵裁剪；与 ListFooter 叠加仍只影响弹窗内 */
+        paddingBottom: pv(40),
         gap: pv(12),
     },
     detailTitle: {
@@ -677,9 +694,16 @@ const styles = StyleSheet.create({
         marginTop: pv(4),
     },
     detailBody: {
+        width: '100%',
+        maxWidth: '100%',
+        flexShrink: 1,
         fontSize: pf(15),
         lineHeight: pf(24),
         marginTop: pv(8),
+        ...Platform.select({
+            android: { textBreakStrategy: 'highQuality' },
+            default: {},
+        }),
     },
     detailSkeleton: {
         paddingHorizontal: ps(16),

@@ -789,6 +789,7 @@
     "account_asset_deposit_security_notice": "For user fund security, please complete the deposit within this time",
     "account_asset_address_validity_period": "Address Validity Period:",
     "not_yet_open": "Not Yet Open",
+    "funding_account_not_yet_open": "Funding account is not yet available",
     "ipo_tab_pending": "Pending",
     "ipo_tab_open": "Ongoing",
     "ipo_tab_locked": "Locked",
