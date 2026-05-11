@@ -4,7 +4,11 @@ import { useTradeRealtimeMarket } from '@/features/trade/shared/hooks/useTradeRe
 const TradeRealtimeContext = createContext(null)
 
 export function TradeRealtimeProvider({ mode, symbol, marklist, children }) {
-    const { market, orderBook, markPricesMap, setOrderBookStepFilter } = useTradeRealtimeMarket({ mode, symbol, marklist })
+    const { market, orderBook, markPricesMap, setOrderBookStepFilter } = useTradeRealtimeMarket({
+        mode,
+        symbol,
+        marklist,
+    })
     const [contractOrderQuantityUnit, setContractOrderQuantityUnit] = useState('USDT')
 
     const value = useMemo(

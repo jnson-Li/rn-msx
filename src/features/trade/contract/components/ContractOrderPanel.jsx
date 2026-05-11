@@ -85,14 +85,34 @@ export default function ContractOrderPanel({
         contractType,
         step: orderBookPriceStep,
     })
-    const hasRealtimeData = orderBook?.asks?.length > 0 || orderBook?.bids?.length > 0
+    const effectiveOrderBook = useMemo(() => {
+        if (!orderBookPriceStep) return null
 
-    // step 未就绪时不展示任何数据，避免显示混合精度的 WS 数据
-    const effectiveOrderBook = orderBookPriceStep
-        ? hasRealtimeData
-            ? orderBook
-            : snapshotOrderBook
-        : null
+        const realtimeAsks = orderBook?.asks ?? []
+        const realtimeBids = orderBook?.bids ?? []
+        const snapshotAsks = snapshotOrderBook?.asks ?? []
+        const snapshotBids = snapshotOrderBook?.bids ?? []
+        const hasRealtimeAsks = realtimeAsks.length > 0
+        const hasRealtimeBids = realtimeBids.length > 0
+        const hasRealtimeMidPrice = orderBook?.midPrice != null || orderBook?.midPriceSub != null
+
+        return {
+            ...snapshotOrderBook,
+            ...orderBook,
+            asks: hasRealtimeAsks ? realtimeAsks : snapshotAsks,
+            bids: hasRealtimeBids ? realtimeBids : snapshotBids,
+            midPrice: hasRealtimeMidPrice
+                ? (orderBook?.midPrice ?? snapshotOrderBook?.midPrice ?? null)
+                : (snapshotOrderBook?.midPrice ?? null),
+            midPriceSub: hasRealtimeMidPrice
+                ? (orderBook?.midPriceSub ??
+                  orderBook?.midPrice ??
+                  snapshotOrderBook?.midPriceSub ??
+                  snapshotOrderBook?.midPrice ??
+                  null)
+                : (snapshotOrderBook?.midPriceSub ?? snapshotOrderBook?.midPrice ?? null),
+        }
+    }, [orderBook, orderBookPriceStep, snapshotOrderBook])
 
     // 根据 step 算出应保留的小数位数，例如 "0.01" → 2 位，"0.001" → 3 位
     const stepDecimals = useMemo(() => {
