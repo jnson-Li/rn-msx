@@ -228,7 +228,7 @@ const HomeHead = ({ navigation }) => {
     }, [guestAnimationLayoutReady, isFocused, isLoggedIn, playGuestAnimation, theme])
 
     const dailyChangeAmount = Number(currentAmount?.daily_change_amount) || 0
-
+    console.log('[ currentAmount?.daily_change_percent ] >', currentAmount?.daily_change_percent)
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
@@ -409,7 +409,11 @@ const HomeHead = ({ navigation }) => {
                                 >
                                     {showBalance
                                         ? '**'
-                                        : ` (${(Number(currentAmount?.daily_change_percent) || 0) + '%'})`}
+                                        : ` (${formatNumberWithCommasFixed2(
+                                              currentAmount?.daily_change_percent,
+                                              '0.00',
+                                              2,
+                                          )}%)`}
                                 </AppText>
                             </Pressable>
                         </VStack>
