@@ -216,6 +216,7 @@
     "stonks_transaction_estimated_amount": "Расчётное количество к получению",
     "dela_cross_chain_bridge": "Кроссчейн-мост",
     "dela_spot": "Спот",
+    "spot_crypto_not_yet_listed": "Пока не в листинге",
     "dela_stonks100": "RWA",
     "tab_bar_text_home": "Главная",
     "tab_bar_text_market": "Рынок",

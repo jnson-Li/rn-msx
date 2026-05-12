@@ -28,11 +28,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
 import AppButton from '@/components/AppButton'
 import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
-import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
+
+/** 划转输入：去掉千分位逗号，保证接口与 Number/BigNumber 解析一致 */
+function normalizeTransferAmountInput(raw) {
+    return String(raw ?? '')
+        .replace(/,/g, '')
+        .trim()
+}
 
 const ACCOUNT_TYPES = {
     FUNDING: 3, // 资金账户
@@ -81,6 +88,9 @@ export default function Transfer({ route, navigation }) {
     })
 
     const [loading, setLoading] = useState(false)
+    /** 确定划转：防止连点重复请求（ref 同步挡并发，state 用于禁用按钮） */
+    const [submitLocked, setSubmitLocked] = useState(false)
+    const submitInFlightRef = useRef(false)
     const insets = useSafeAreaInsets()
 
     useLayoutEffect(() => {
@@ -147,7 +157,8 @@ export default function Transfer({ route, navigation }) {
     )
 
     useEffect(() => {
-        if (!transferAmount) {
+        const amt = normalizeTransferAmountInput(transferAmount)
+        if (!amt) {
             setFeeData({
                 estimatedFee: 0,
                 actualToAmt: 0,
@@ -162,7 +173,7 @@ export default function Transfer({ route, navigation }) {
                 const res = await xcardTransferFee({
                     fromType: fromAccount.value,
                     toType: toAccount.value,
-                    transferAmt: transferAmount,
+                    transferAmt: amt,
                 })
 
                 if (res.extra.code === 0) {
@@ -179,15 +190,16 @@ export default function Transfer({ route, navigation }) {
     }, [transferAmount, fromAccount, toAccount])
 
     const watchState = useCallback(() => {
+        const amt = normalizeTransferAmountInput(transferAmount)
         // 这里到时候还要在添加一种状态  账户余额:  交易余额 transferInfo.tradeAcctBal x card余额 transferInfo.xcardBal
-        if (transferAmount && new BigNumber(transferAmount).isLessThan(5)) {
+        if (amt && new BigNumber(amt).isLessThan(5)) {
             return {
                 message: t('account_asset_transfer_min_amount').replace('{num}', '5'),
                 show: true,
             }
         } else if (
             fromAccount.value === ACCOUNT_TYPES.FUNDING &&
-            Number(transferAmount) > Number(transferInfo?.fundAcctBal)
+            Number(amt) > Number(transferInfo?.fundAcctBal)
         ) {
             return {
                 message:
@@ -196,7 +208,7 @@ export default function Transfer({ route, navigation }) {
             }
         } else if (
             fromAccount.value === ACCOUNT_TYPES.TRADING &&
-            Number(transferAmount) > Number(transferInfo?.tradeAcctBal)
+            Number(amt) > Number(transferInfo?.tradeAcctBal)
         ) {
             return {
                 message:
@@ -206,7 +218,7 @@ export default function Transfer({ route, navigation }) {
             }
         } else if (
             fromAccount.value === ACCOUNT_TYPES.XCARD &&
-            Number(transferAmount) > Number(transferInfo?.xcardAcctBal)
+            Number(amt) > Number(transferInfo?.xcardAcctBal)
         ) {
             return {
                 message:
@@ -231,13 +243,13 @@ export default function Transfer({ route, navigation }) {
         if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
             setValue(
                 'transferAmount',
-                formatNumberWithCommasFixed2(Number(transferInfo?.tradeAcctBal), '0.00'),
+                truncateDecimals2(Number(transferInfo?.tradeAcctBal), 2),
             )
         }
         if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
             setValue(
                 'transferAmount',
-                formatNumberWithCommasFixed2(Number(transferInfo?.fundAcctBal), '0.00'),
+                truncateDecimals2(Number(transferInfo?.fundAcctBal), 2),
             )
         }
     }, [fromAccount, transferInfo, setValue])
@@ -254,33 +266,27 @@ export default function Transfer({ route, navigation }) {
 
     const onSubmit = useCallback(
         ({ twoFACode, tradePwd }) => {
-            // tips : 点击提交前会先输入交易密码  通过之后再进行划转
-            let params = {
+            if (submitInFlightRef.current) return
+            const amt = normalizeTransferAmountInput(transferAmount)
+            if (!amt) return
+
+            submitInFlightRef.current = true
+            setSubmitLocked(true)
+
+            const params = {
                 fromType: fromAccount.value,
                 toType: toAccount.value,
-                transferAmt: transferAmount,
-                // twoFACode,
-                // tradePwd,
+                transferAmt: amt,
             }
-            console.log('[ params ] >')
-            // setTransferState(true)
             submitTransferInfo(params)
                 .then((res) => {
-                    // console.log('划转》》》》》》》》》》[ res ] >', res)
                     if (res.extra.code == 0) {
-                        // setTransferState(true)
-                        // console.log('222222222222222222222')
                         let param = {
                             applyTime: dayjs().valueOf(),
                             fromAcctType: fromAccount.value,
                             status: 1,
                             toAcctType: toAccount.value,
                             toAmt: truncateDecimalTrimZero(res.data.toAmt, 2),
-                            // transferAmount &&
-                            // truncateDecimalTrimZero(
-                            //     Number(transferAmount) - calcTransferFree(transferAmount),
-                            //     2
-                            // ),
                         }
                         navigation.navigate('TransferState', param)
                     } else {
@@ -290,13 +296,16 @@ export default function Transfer({ route, navigation }) {
                             duration: 2000,
                             position: 'top',
                             offset: -80,
-                            // offset: 80,
                         })
                     }
                 })
-                .catch((err) => {})
+                .catch(() => {})
+                .finally(() => {
+                    submitInFlightRef.current = false
+                    setSubmitLocked(false)
+                })
         },
-        [fromAccount, toAccount, transferAmount, feeData, navigation, toast],
+        [fromAccount, toAccount, transferAmount, navigation, toast],
     )
 
     return (
@@ -396,13 +405,17 @@ export default function Transfer({ route, navigation }) {
                                     name="transferAmount"
                                     control={control}
                                     rules={{
-                                        validate: (value) =>
-                                            !value ||
-                                            /^\d{0,12}(\.\d{0,2})?$/.test(value) ||
-                                            t('account_asset_enter_transfer_amount').replace(
-                                                '{num}',
-                                                '5.00',
-                                            ),
+                                        validate: (value) => {
+                                            const v = normalizeTransferAmountInput(value)
+                                            return (
+                                                !v ||
+                                                /^\d{0,12}(\.\d{0,2})?$/.test(v) ||
+                                                t('account_asset_enter_transfer_amount').replace(
+                                                    '{num}',
+                                                    '5.00',
+                                                )
+                                            )
+                                        },
                                     }}
                                     placeholder={t('account_asset_enter_transfer_amount').replace(
                                         '{num}',
@@ -547,7 +560,7 @@ export default function Transfer({ route, navigation }) {
                         style={styles.authButton}
                         textStyle={styles.authButtonText}
                         textClassName="font-semibold"
-                        disabled={!transferAmount || watchState().show}
+                        disabled={!transferAmount || watchState().show || submitLocked}
                         onPress={onSubmit}
                         type="withdraw"
                     >
