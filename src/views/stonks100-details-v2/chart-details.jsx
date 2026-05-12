@@ -48,6 +48,7 @@ const FIXED_DARK_THEME = vars({
     '--color-text-green-deep': '#bcff2f',
     '--color-background-primary100': '#333333',
     '--color-border-line': 'rgba(255, 255, 255, 0.12)',
+    '--color-text-weak': 'rgba(255, 255, 255, 0.7)',
 })
 
 const FIXED_DARK_COLORS = {

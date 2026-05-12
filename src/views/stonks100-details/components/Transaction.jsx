@@ -374,9 +374,11 @@ const Transaction = memo(({ currentUS }) => {
         )
     }
 
-    const orderButtonLabel = !isSwapped
-        ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
-        : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+    const orderButtonLabel = !isLoggedIn
+        ? `${t('commonall_modal_btn_sign_in')}/${t('commonall_modal_btn_log_in')}`
+        : !isSwapped
+          ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+          : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })

@@ -11,7 +11,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { proportStyles } from '@/styles/proportStyles'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -160,20 +160,30 @@ const ContractHeader = ({
         return `${base} / USDT`
     }, [currentContract?.symbol])
 
-    // 缓存价格
+    // 缓存价格（现货数字货币详情：固定展示两位小数，与稿面一致）
     const priceDisplay = useMemo(() => {
-        if (!currentPrice) return '$0.00'
+        if (currentPrice === undefined || currentPrice === null || currentPrice === '') {
+            return '$0.00'
+        }
+        if (spotCryptoDetailLayout) {
+            return '$' + formatNumberWithCommasFixed2(currentPrice, '0.00')
+        }
         return '$' + truncateDecimalTrimZero(currentPrice, currentContract?.pricePrecision)
-    }, [currentPrice, currentContract?.pricePrecision])
+    }, [currentPrice, currentContract?.pricePrecision, spotCryptoDetailLayout])
 
-    // 缓存涨跌幅
+    // 缓存涨跌幅（现货数字货币详情：金额与百分比均保留两位小数）
     const changeDisplay = useMemo(() => {
         const diffValue = currentChange || 0
-        const upDownsScope = currentChangePercent || '0.00'
+        const pctRaw = currentChangePercent ?? '0.00'
         const prefix = diffValue > 0 ? '+$' : '-$'
         const value = Number(Math.abs(diffValue))
-        return `${prefix}${value} (${upDownsScope}%)`
-    }, [currentChange, currentChangePercent])
+        if (spotCryptoDetailLayout) {
+            const pctNum = Number(pctRaw)
+            const pctStr = Number.isFinite(pctNum) ? pctNum.toFixed(2) : String(pctRaw)
+            return `${prefix}${value.toFixed(2)} (${pctStr}%)`
+        }
+        return `${prefix}${value} (${pctRaw}%)`
+    }, [currentChange, currentChangePercent, spotCryptoDetailLayout])
 
     // 没获取到 当前的实时价格时应该也加载骨架屏
     if (!currentContract?.symbol || !currentContract?.type) {
