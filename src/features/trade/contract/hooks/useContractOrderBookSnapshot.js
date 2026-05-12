@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 
@@ -8,10 +8,13 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
     const isFocused = useIsFocused()
     const [orderBook, setOrderBook] = useState({ asks: [], bids: [], midPrice: null })
     const [lastUpdatedAt, setLastUpdatedAt] = useState(0)
+    const requestIdRef = useRef(0)
 
     const fetchSnapshot = useCallback(
         async ({ preserveCurrent = false } = {}) => {
             if (!isFocused || !symbol || !step) return
+            const requestId = requestIdRef.current + 1
+            requestIdRef.current = requestId
 
             try {
                 const res = await getStockContractOrderPriceScaleSnapshot({
@@ -19,6 +22,8 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
                     coType: contractType,
                     step,
                 })
+
+                if (requestId !== requestIdRef.current) return
 
                 if (res?.extra?.code === 0 && res?.data) {
                     setOrderBook({
@@ -29,6 +34,7 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
                     setLastUpdatedAt(Date.now())
                 }
             } catch (error) {
+                if (requestId !== requestIdRef.current) return
                 console.warn('[useContractOrderBookSnapshot] fetch failed:', error)
             }
         },
@@ -36,6 +42,7 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
     )
 
     useEffect(() => {
+        requestIdRef.current += 1
         setOrderBook({ asks: [], bids: [], midPrice: null })
         setLastUpdatedAt(0)
     }, [symbol, contractType, step])
