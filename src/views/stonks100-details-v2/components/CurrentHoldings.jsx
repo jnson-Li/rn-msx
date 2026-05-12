@@ -306,14 +306,8 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             {t('stonks_unrealized_profit_loss')}
                                         </AppText>
                                         <AppText
-                                            className={`font-[500] ${
-                                                Number(item?.pnlAmt) > 0
-                                                    ? 'text-[#00C805]'
-                                                    : Number(item?.pnlAmt) < 0
-                                                      ? 'text-[#FF5000]'
-                                                      : 'text-[--color-text]'
-                                            }`}
-                                            style={styles.assetSubValueStrong}
+                                            className={`font-[500] text-[--color-text]`}
+                                            style={styles.assetMainValue}
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
@@ -324,8 +318,14 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                                   : `$${Number(item?.pnlAmt || 0).toFixed(2)}`}
                                         </AppText>
                                         <AppText
-                                            className={`font-[500] text-[--color-text]`}
-                                            style={styles.assetMainValue}
+                                            className={`font-[500] ${
+                                                Number(item?.pnlRatio) > 0
+                                                    ? 'text-[#00C805]'
+                                                    : Number(item?.pnlRatio) < 0
+                                                      ? 'text-[#FF5000]'
+                                                      : 'text-[--color-text]'
+                                            }`}
+                                            style={styles.assetSubValueStrong}
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
@@ -370,10 +370,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            ${formatNumberWithCommasFixed2(
-                                                item?.costPrice,
-                                                '0.00',
-                                            )}
+                                            ${formatNumberWithCommasFixed2(item?.costPrice, '0.00')}
                                         </AppText>
                                     </VStack>
                                 </HStack>
