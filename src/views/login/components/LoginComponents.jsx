@@ -922,7 +922,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                             onPress={() => setMACCodeModal(true)}
                         >
                             <Icon
-                                size={proportionalScale(13)}
+                                size={proportionalScale(14)}
                                 className="ml-2 text-[--color-text-green-deep]"
                                 style={[styles.helperIcon, { lineHeight: proportionalScale(15) }]}
                                 icon="&#xe6b9;"

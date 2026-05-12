@@ -76,6 +76,7 @@ const HKStockContractsListComponents = React.memo(
                         setContractList(list)
                     } else {
                         setContractList((prevList) => {
+                            const safePrevList = Array.isArray(prevList) ? prevList : []
                             const updateMap = new Map()
                             list.forEach((item) => {
                                 updateMap.set(item.id, {
@@ -84,7 +85,7 @@ const HKStockContractsListComponents = React.memo(
                                 })
                             })
                             // 只更新存在的项目，保持本地状态
-                            return prevList.map((item) => {
+                            return safePrevList.map((item) => {
                                 const update = updateMap.get(item.id)
                                 if (update) {
                                     return {

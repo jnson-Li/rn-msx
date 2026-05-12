@@ -156,7 +156,6 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                                         bottom: -1,
                                         width: 20,
                                         height: 3,
-                                        borderRadius: 1.5,
                                         backgroundColor: colors.colorText,
                                         zIndex: 1,
                                     }}

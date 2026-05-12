@@ -230,6 +230,7 @@ const FavoritesListComponents = React.memo(
                         } else {
                             // TODO: 轮询时
                             setContractList((prevList) => {
+                                const safePrevList = Array.isArray(prevList) ? prevList : []
                                 const updateMap = new Map()
                                 list.forEach((item) => {
                                     updateMap.set(item.id, {
@@ -238,7 +239,7 @@ const FavoritesListComponents = React.memo(
                                     })
                                 })
 
-                                return prevList.map((item) => {
+                                return safePrevList.map((item) => {
                                     const updateItem = updateMap.get(item.id)
                                     return updateItem ? { ...item, ...updateItem } : item
                                 })

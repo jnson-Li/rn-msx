@@ -39,7 +39,7 @@ const RWAContractsListComponents = React.memo(
         theme,
         forceDark = false,
     }) => {
-        const [contractList, setContractList] = useState(null)
+        const [contractList, setContractList] = useState([])
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
 
@@ -94,6 +94,7 @@ const RWAContractsListComponents = React.memo(
                         setContractList(modifiedData)
                     } else {
                         setContractList((prevList) => {
+                            const safePrevList = Array.isArray(prevList) ? prevList : []
                             const updateMap = new Map()
                             modifiedData.forEach((item) => {
                                 updateMap.set(item.id, {
@@ -102,7 +103,7 @@ const RWAContractsListComponents = React.memo(
                                 })
                             })
                             // 只更新存在的项目，保持本地状态
-                            return prevList.map((item) => {
+                            return safePrevList.map((item) => {
                                 const update = updateMap.get(item.id)
                                 if (update) {
                                     return {

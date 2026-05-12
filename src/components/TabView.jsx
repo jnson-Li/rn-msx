@@ -26,6 +26,8 @@ import Animated, {
     Easing,
     runOnJS,
 } from 'react-native-reanimated'
+import AlignAndroidText from '@/components/AlignAndroidText'
+
 const { width } = Dimensions.get('window')
 
 /** 下划线指示器：设计稿固定宽 16px、高 2px，直角 */
@@ -76,6 +78,8 @@ export default function TabView({
         setSwipeEnabledState(true)
     }, [])
 
+    const safeTabs = Array.isArray(tabs) ? tabs : []
+
     const content = (
         <View
             style={{
@@ -105,11 +109,13 @@ export default function TabView({
                     swipeEnabled: !!swipeEnabledState,
                 }}
                 initialRouteName={
-                    tabs?.[initialTab] ? tabs[initialTab].key || `tab_${initialTab}` : undefined
+                    safeTabs[initialTab]
+                        ? safeTabs[initialTab].key || `tab_${initialTab}`
+                        : undefined
                 }
             >
-                {tabs && tabs.length > 0 ? (
-                    tabs.map((item, index) => (
+                {safeTabs.length > 0 ? (
+                    safeTabs.map((item, index) => (
                         <Tab.Screen
                             name={item.key || `tab_${index}`} // 保证 name/route key 稳定，别用可变 title 作为 name
                             key={item.key || `tab_${index}`}
@@ -151,6 +157,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
     const scrollViewRef = useRef(null)
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     const tabHorizontalPadding = 16
+    const routes = Array.isArray(state?.routes) ? state.routes : []
 
     // Reanimated：仅横向位移（宽度固定）
     const leftShared = useSharedValue(0)
@@ -163,7 +170,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
     const tabLayouts = useMemo(() => {
         let layouts = {}
         let left = 0
-        state.routes.forEach((route) => {
+        routes.forEach((route) => {
             const textWidth = textWidths[route.key] || 0
             const paddingLeft = 0
             const paddingRight = tabHorizontalPadding
@@ -179,9 +186,9 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
             left += textWidth + padding
         })
         return layouts
-    }, [state.routes, textWidths, tabHorizontalPadding])
+    }, [routes, textWidths, tabHorizontalPadding])
 
-    const allMeasured = state.routes.every((r) => textWidths[r.key])
+    const allMeasured = routes.every((r) => textWidths[r.key])
 
     // 动画样式（横条固定 16×2，无圆角；位移由 leftShared + withTiming 驱动）
     const indicatorStyle = useAnimatedStyle(() => ({
@@ -270,7 +277,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
             position: 'relative',
             paddingRight: tabHorizontalPadding,
         },
-        tabItem: { paddingVertical: 12, paddingRight: tabHorizontalPadding },
+        tabItem: {
+            minHeight: 44,
+            paddingVertical: 12,
+            paddingRight: tabHorizontalPadding,
+            justifyContent: 'flex-end',
+            alignItems: 'baseline',
+        },
         tabLabel: {
             fontSize: fontSizeMap[textSize],
             color: jsTheme[theme].colorTextSubtle,
@@ -301,7 +314,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                 contentContainerStyle={styles.tabsWrapper}
                 bounces={false}
             >
-                {state.routes.map((route, index) => {
+                {routes.map((route, index) => {
                     const { options } = descriptors[route.key]
                     const label = options.tabBarLabel ?? options.title ?? route.name
                     const isFocused = state.index === index
@@ -312,12 +325,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                             onPress={() => onPress(route, index, isFocused)}
                             activeOpacity={0.7}
                         >
-                            <Text
+                            <AlignAndroidText
                                 style={[styles.tabLabel, isFocused && styles.activeTabLabel]}
+                                fontWeight="medium"
                                 onLayout={onTextLayout(route.key)}
                             >
                                 {label}
-                            </Text>
+                            </AlignAndroidText>
                         </Pressable>
                     )
                 })}
