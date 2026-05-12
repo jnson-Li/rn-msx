@@ -148,6 +148,8 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     const userInfo = useSelector((s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo)
     const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
     const [userType, setUserType] = useState<number | null>(null)
+    /** 在拿到 userType 之前禁止跳转，避免快速连点时 `userType` 仍为 null 绕过「暂未开放」 */
+    const [userTypeReady, setUserTypeReady] = useState(() => !userInfo?.email)
     const hasBindCardRef = useRef<boolean | null | undefined>(null)
     /** 同一次挂载内仅首进全量拉取；再聚焦依赖轮询 */
     const initialFullLoadDoneRef = useRef(false)
@@ -211,6 +213,8 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
 
     useEffect(() => {
         initialFullLoadDoneRef.current = false
+        setUserType(null)
+        setUserTypeReady(!userInfo?.email)
     }, [userInfo?.email])
 
     useFocusEffect(
@@ -223,9 +227,11 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     if (!cancelled) initialFullLoadDoneRef.current = true
                 })
                 if (userInfo?.email) {
+                    setUserTypeReady(false)
                     getUserType({ email: userInfo.email })
                         .then((res) => setUserType(res.data?.userType))
                         .catch(() => {})
+                        .finally(() => setUserTypeReady(true))
                 }
                 xcardRechargeRate()
                     .then((res) => {
@@ -254,6 +260,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goTransfer = () => {
+        if (userInfo?.email && !userTypeReady) return
         if (userType === 1) {
             showFundingNotYetOpen()
             return
@@ -263,6 +270,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goRecharge = () => {
+        if (userInfo?.email && !userTypeReady) return
         if (userType === 1) {
             showFundingNotYetOpen()
             return
@@ -277,6 +285,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goFundingHistory = () => {
+        if (userInfo?.email && !userTypeReady) return
         if (userType === 1) {
             showFundingNotYetOpen()
             return

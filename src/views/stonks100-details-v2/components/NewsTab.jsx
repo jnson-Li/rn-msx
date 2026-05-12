@@ -3,6 +3,7 @@ import {
     StyleSheet,
     Pressable,
     FlatList,
+    ScrollView,
     ActivityIndicator,
     Modal,
     StatusBar,
@@ -15,6 +16,7 @@ import {
     SafeAreaView,
     SafeAreaProvider,
     initialWindowMetrics,
+    useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import dayjs from 'dayjs'
 import { HStack, VStack } from '@/components/ui'
@@ -67,6 +69,7 @@ const SkBlock = ({ width, height = pv(16) }) => (
 const NewsTab = memo(({ currentUS }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
+    const insets = useSafeAreaInsets()
 
     const symbol = currentUS?.symbol
 
@@ -132,6 +135,12 @@ const NewsTab = memo(({ currentUS }) => {
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [symbol],
+    )
+
+    /** 详情滚到底留白：兼容带 Home 条机型（如 iPhone 13），避免最后一行贴在可视区下沿被裁 */
+    const detailFooterSpacerHeight = useMemo(
+        () => Math.max(pv(48), insets.bottom + pv(32)),
+        [insets.bottom],
     )
 
     useEffect(() => {
@@ -405,7 +414,14 @@ const NewsTab = memo(({ currentUS }) => {
 
                             <View style={styles.detailScrollSlot}>
                             {detailLoading || !detail ? (
-                                <VStack style={[styles.detailSkeleton, styles.detailScrollFill]}>
+                                <ScrollView
+                                    style={styles.detailScrollFill}
+                                    contentContainerStyle={styles.detailFlatListContent}
+                                    showsVerticalScrollIndicator={false}
+                                    keyboardShouldPersistTaps="handled"
+                                    contentInsetAdjustmentBehavior="never"
+                                >
+                                    <VStack style={styles.detailSkeleton}>
                                     <SkBlock width="80%" height={pv(28)} />
                                     <View style={{ height: pv(16) }} />
                                     <SkBlock width={ps(120)} height={pv(16)} />
@@ -441,17 +457,17 @@ const NewsTab = memo(({ currentUS }) => {
                                     <SkBlock width="100%" height={pv(16)} />
                                     <View style={{ height: pv(8) }} />
                                     <SkBlock width="82%" height={pv(16)} />
-                                   
                                 </VStack>
+                                </ScrollView>
                             ) : (
-                                <FlatList
+                                <ScrollView
                                     style={styles.detailScrollFill}
                                     contentContainerStyle={styles.detailFlatListContent}
-                                    data={[0]}
-                                    keyExtractor={() => 'detail'}
-                                    removeClippedSubviews={false}
-                                    renderItem={() => (
-                                        <VStack style={styles.detailContent}>
+                                    showsVerticalScrollIndicator={false}
+                                    keyboardShouldPersistTaps="handled"
+                                    contentInsetAdjustmentBehavior="never"
+                                >
+                                    <View style={styles.detailContent}>
                                             {!!title && (
                                                 <AppText
                                                     className="text-[--color-text]"
@@ -482,11 +498,14 @@ const NewsTab = memo(({ currentUS }) => {
                                                     {body}
                                                 </AppText>
                                             )}
-                                        </VStack>
-                                    )}
-                                    ListFooterComponent={<View style={styles.detailScrollFooterSpacer} />}
-                                    showsVerticalScrollIndicator={false}
-                                />
+                                    </View>
+                                    <View
+                                        style={[
+                                            styles.detailScrollFooterSpacer,
+                                            { height: detailFooterSpacerHeight },
+                                        ]}
+                                    />
+                                </ScrollView>
                             )}
                             </View>
 
@@ -623,15 +642,15 @@ const styles = StyleSheet.create({
     detailScrollFill: {
         flex: 1,
     },
-    /** 正文可滚区域：底部多留一截，避免最后一行字高/下沉被裁；横屏窄机也撑满宽度以利换行 */
+    /** 正文可滚区域 content：横屏窄机撑满宽度；短稿时 flexGrow 仍铺满中间区域 */
     detailFlatListContent: {
         flexGrow: 1,
         alignItems: 'stretch',
         paddingBottom: pv(8),
     },
-    /** 列表尾部留白，保证滚到底时最后一行完全离开 FlatList 裁剪区（部分机型 + removeClippedSubviews 组合会切字） */
+    /** 列表尾部占位（实际高度由 detailFooterSpacerHeight 覆盖，含底部安全区） */
     detailScrollFooterSpacer: {
-        height: pv(36),
+        width: '100%',
     },
     detailHeader: {
         height: pv(48),
@@ -696,7 +715,6 @@ const styles = StyleSheet.create({
     detailBody: {
         width: '100%',
         maxWidth: '100%',
-        flexShrink: 1,
         fontSize: pf(15),
         lineHeight: pf(24),
         marginTop: pv(8),

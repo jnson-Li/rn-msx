@@ -299,16 +299,6 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             {t('stonks_unrealized_profit_loss')}
                                         </AppText>
                                         <AppText
-                                            className={`font-[500] text-[--color-text]`}
-                                            style={styles.assetMainValue}
-                                            fontFamily="medium"
-                                            useFontForAllLanguages
-                                        >
-                                            {Number(item?.pnlRatio) > 0
-                                                ? `+${Number(item?.pnlRatio).toFixed(2)}%`
-                                                : `${Number(item?.pnlRatio || 0).toFixed(2)}%`}
-                                        </AppText>
-                                        <AppText
                                             className={`font-[500] ${
                                                 Number(item?.pnlAmt) > 0
                                                     ? 'text-[#00C805]'
@@ -325,6 +315,16 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                                 : Number(item?.pnlAmt) < 0
                                                   ? `-$${Math.abs(Number(item?.pnlAmt)).toFixed(2)}`
                                                   : `$${Number(item?.pnlAmt || 0).toFixed(2)}`}
+                                        </AppText>
+                                        <AppText
+                                            className={`font-[500] text-[--color-text]`}
+                                            style={styles.assetMainValue}
+                                            fontFamily="medium"
+                                            useFontForAllLanguages
+                                        >
+                                            {Number(item?.pnlRatio) > 0
+                                                ? `+${Number(item?.pnlRatio).toFixed(2)}%`
+                                                : `${Number(item?.pnlRatio || 0).toFixed(2)}%`}
                                         </AppText>
                                     </VStack>
                                 </HStack>

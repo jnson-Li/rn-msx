@@ -559,9 +559,11 @@ const Transaction = memo(({ currentUS }) => {
         ? isDelisted
             ? t('stonks_delisted_short')
             : t('stonks_market_closed_short')
-        : !isSwapped
-          ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
-          : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+        : !isLoggedIn
+          ? `${t('commonall_modal_btn_sign_in')}/${t('commonall_modal_btn_log_in')}`
+          : !isSwapped
+            ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+            : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -989,9 +991,11 @@ const Transaction = memo(({ currentUS }) => {
                         className={
                             isStatusDisabled
                                 ? 'bg-[--color-text-subtle-weak]'
-                                : isSwapped
-                                  ? 'bg-[--color-text-down]'
-                                  : 'bg-[--color-text-up]'
+                                : !isLoggedIn
+                                  ? 'bg-[--color-text]'
+                                  : isSwapped
+                                    ? 'bg-[--color-text-down]'
+                                    : 'bg-[--color-text-up]'
                         }
                         style={[
                             styles.orderButton,
@@ -1006,9 +1010,11 @@ const Transaction = memo(({ currentUS }) => {
                                 isSwapped && styles.orderButtonTextSell,
                             ]}
                             className={
-                                theme === 'light'
-                                    ? 'text-[--color-text-white]'
-                                    : 'text-[--color-text-dark]'
+                                !isLoggedIn && !isStatusDisabled
+                                    ? 'text-[--color-text-high]'
+                                    : theme === 'light'
+                                      ? 'text-[--color-text-white]'
+                                      : 'text-[--color-text-dark]'
                             }
                             fontFamily="medium"
                         >
