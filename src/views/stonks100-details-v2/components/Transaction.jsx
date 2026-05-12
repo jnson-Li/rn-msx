@@ -173,7 +173,6 @@ const Transaction = memo(({ currentUS }) => {
             setNotUsTradeTime(!d.isTrade)
             // 休市倒计时：仅在非交易且有下一段开盘时间时展示；否则清空避免残留
             if (!d.isTrade && d.startTradeTime) {
-                console.log('[ d.startTradeTime ] >', d.startTradeTime)
                 setCountdown(d.startTradeTime)
             } else {
                 setCountdown(undefined)
@@ -552,6 +551,15 @@ const Transaction = memo(({ currentUS }) => {
         if (isDelisted) return false
         return notUsTradeTime && !!countdown
     }, [priceType, isDelisted, notUsTradeTime, countdown])
+    /** 现货休市（与左侧提示条同条件）时右侧最新成交区略低于左侧量高 */
+    const recentTradesHeight =
+        leftPanelHeight > 0
+            ? Math.max(
+                  1,
+                  leftPanelHeight -
+                      (isMarketClosed && !isDelisted ? scaleUpVertical(4) : 0),
+              )
+            : undefined
     const isOrderDisabled = !handleSwap || buyLoading
     const isStatusDisabled = isMarketClosed || isDelisted
 
@@ -1045,7 +1053,7 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack> */}
                 </VStack>
 
-                <RecentTrades symbol={currentUS?.symbol} height={leftPanelHeight} />
+                <RecentTrades symbol={currentUS?.symbol} height={recentTradesHeight} />
             </View>
 
             {/* 订单类型 Actionsheet */}
