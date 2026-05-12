@@ -16,6 +16,7 @@ import { emitter } from '@/utils/bus'
 import { vars } from 'nativewind'
 import { useIsFocused } from '@react-navigation/native'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 export interface KLineItem {
     /** 秒时间戳 */
@@ -384,11 +385,11 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     style={{
                         display: 'flex',
                         flexDirection: 'row',
+                        marginHorizontal: proportionalScale(16),
                     }}
                 >
                     <View
                         style={{
-                            paddingHorizontal: 8,
                             display: 'flex',
                             flexDirection: 'row',
                             alignItems: 'baseline',
