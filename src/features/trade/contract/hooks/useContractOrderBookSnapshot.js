@@ -4,12 +4,21 @@ import { useIsFocused } from '@react-navigation/native'
 
 import { getStockContractOrderPriceScaleSnapshot } from '@/api/contract'
 
+// 拉取订单簿快照，作为完整订单簿的初始基线。
 export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
     const isFocused = useIsFocused()
-    const [orderBook, setOrderBook] = useState({ asks: [], bids: [], midPrice: null })
+    const [orderBook, setOrderBook] = useState({
+        asks: [],
+        bids: [],
+        midPrice: null,
+        midPriceSub: null,
+        lastUpdateIdStart: null,
+        lastUpdateIdEnd: null,
+    })
     const [lastUpdatedAt, setLastUpdatedAt] = useState(0)
     const requestIdRef = useRef(0)
 
+    // 请求最新快照，并忽略已经过期的旧请求结果。
     const fetchSnapshot = useCallback(
         async ({ preserveCurrent = false } = {}) => {
             if (!isFocused || !symbol || !step) return
@@ -21,17 +30,23 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
                     symbol: String(symbol),
                     coType: contractType,
                     step,
+                    with_id: true,
                 })
 
                 if (requestId !== requestIdRef.current) return
 
                 if (res?.extra?.code === 0 && res?.data) {
+                    const snapshotId = res.data.id ?? res.data.lastUpdateId ?? null
                     setOrderBook({
                         asks: res.data.asks ?? [],
                         bids: res.data.bids ?? [],
                         midPrice: res.data.currentPrice ?? null,
+                        midPriceSub: res.data.markPrice ?? res.data.currentPrice ?? null,
+                        lastUpdateIdStart: snapshotId,
+                        lastUpdateIdEnd: snapshotId,
                     })
                     setLastUpdatedAt(Date.now())
+                    return res.data
                 }
             } catch (error) {
                 if (requestId !== requestIdRef.current) return
@@ -43,7 +58,14 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
 
     useEffect(() => {
         requestIdRef.current += 1
-        setOrderBook({ asks: [], bids: [], midPrice: null })
+        setOrderBook({
+            asks: [],
+            bids: [],
+            midPrice: null,
+            midPriceSub: null,
+            lastUpdateIdStart: null,
+            lastUpdateIdEnd: null,
+        })
         setLastUpdatedAt(0)
     }, [symbol, contractType, step])
 
@@ -66,5 +88,6 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
     return {
         orderBook,
         lastUpdatedAt,
+        refetch: fetchSnapshot,
     }
 }
