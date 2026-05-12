@@ -146,6 +146,7 @@ export default function FavoriteRecommendGrid({
                                             product={item.product}
                                             containerSize={proportionalScale(26)}
                                             size={proportionalScale(22)}
+                                            circular
                                         />
                                         <AppText
                                             style={styles.symbolText}
