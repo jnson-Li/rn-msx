@@ -696,7 +696,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? theme === 'light'
                                         ? 'bg-[#DAF2DB]'
                                         : 'bg-[#113112]'
-                                    : 'bg-[--color-background-primary50]'
+                                    : 'bg-transparent'
                             }
                             style={styles.buySellSide}
                         >
@@ -724,7 +724,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? theme === 'light'
                                         ? 'bg-[#F9E4DA]'
                                         : 'bg-[#432010]'
-                                    : 'bg-[--color-background-primary50]'
+                                    : 'bg-transparent'
                             }
                             style={styles.buySellSide}
                         >
@@ -990,7 +990,7 @@ const Transaction = memo(({ currentUS }) => {
                     <AppButton
                         className={
                             isStatusDisabled
-                                ? 'bg-[--color-text-subtle-weak]'
+                                ? 'bg-[--color-text-placeholder]'
                                 : !isLoggedIn
                                   ? 'bg-[--color-text]'
                                   : isSwapped
@@ -1010,11 +1010,13 @@ const Transaction = memo(({ currentUS }) => {
                                 isSwapped && styles.orderButtonTextSell,
                             ]}
                             className={
-                                !isLoggedIn && !isStatusDisabled
-                                    ? 'text-[--color-text-high]'
-                                    : theme === 'light'
-                                      ? 'text-[--color-text-white]'
-                                      : 'text-[--color-text-dark]'
+                                isStatusDisabled
+                                    ? 'text-[--color-text-subtle-weak]'
+                                    : !isLoggedIn && !isStatusDisabled
+                                      ? 'text-[--color-text-high]'
+                                      : theme === 'light'
+                                        ? 'text-[--color-text-white]'
+                                        : 'text-[--color-text-dark]'
                             }
                             fontFamily="medium"
                         >

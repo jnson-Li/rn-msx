@@ -152,26 +152,37 @@ const RecentTrades = memo(({ symbol, height }) => {
 
     const rowsToRender = trades.length > 0 ? trades : PLACEHOLDER_ROWS
 
+    const headerPriceStyle = hasLargeTradePrice ? styles.headerCellPriceWide : styles.headerCellPrice
+    const headerVolStyle = hasLargeTradePrice ? styles.headerCellVolNarrow : styles.headerCellVol
+
     return (
-        <View style={[styles.container, height > 0 && { height }]}>
+        <View style={[styles.container, typeof height === 'number' && height > 0 && { height }]}>
             <View style={styles.header}>
                 <AppText
                     className="text-[--color-text-subtle]"
-                    style={styles.headerText}
+                    style={[styles.headerText, styles.headerCellTime]}
                     fontFamily="medium"
                 >
                     {t('commonall_text_title_time')}
                 </AppText>
                 <AppText
                     className="text-[--color-text-subtle]"
-                    style={[styles.headerText, styles.headerRight]}
+                    style={[styles.headerText, headerPriceStyle]}
                     fontFamily="medium"
                 >
-                    {t('rwa_price_label')}/{t('rwa_currency_unit_qty')}
+                    {t('rwa_price_label')}
+                </AppText>
+                <AppText
+                    className="text-[--color-text-subtle]"
+                    style={[styles.headerText, headerVolStyle]}
+                    fontFamily="medium"
+                >
+                    {t('rwa_currency_unit_qty')}
                 </AppText>
             </View>
             <ScrollView
                 style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
                 nestedScrollEnabled
             >
@@ -192,12 +203,13 @@ const RecentTrades = memo(({ symbol, height }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        minHeight: 0,
         marginLeft: scaleUp(8),
         overflow: 'hidden',
     },
     header: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        alignItems: 'center',
         paddingBottom: scaleUpVertical(6),
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: 'rgba(255,255,255,0.06)',
@@ -206,11 +218,32 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(11),
         fontWeight: '500',
     },
-    headerRight: {
+    headerCellTime: {
+        flex: 3,
+        textAlign: 'left',
+    },
+    headerCellPrice: {
+        flex: 3,
+        textAlign: 'left',
+    },
+    headerCellPriceWide: {
+        flex: 4,
+        textAlign: 'left',
+    },
+    headerCellVol: {
+        flex: 3,
+        textAlign: 'right',
+    },
+    headerCellVolNarrow: {
+        flex: 2,
         textAlign: 'right',
     },
     scrollView: {
         flex: 1,
+    },
+    /** 底部略垫高，避免最后一行贴 ScrollView 下沿被裁；与左侧按钮底对齐依赖父级 stretch */
+    scrollContent: {
+        paddingBottom: scaleUpVertical(6),
     },
     row: {
         flexDirection: 'row',
@@ -220,16 +253,17 @@ const styles = StyleSheet.create({
     cellTime: {
         flex: 3,
         fontSize: scaleUpFont(11),
+        textAlign: 'left',
     },
     cellPrice: {
         flex: 3,
         fontSize: scaleUpFont(11),
-        textAlign: 'center',
+        textAlign: 'left',
     },
     cellPriceWide: {
         flex: 4,
         fontSize: scaleUpFont(11),
-        textAlign: 'center',
+        textAlign: 'left',
     },
     cellVolume: {
         flex: 3,
