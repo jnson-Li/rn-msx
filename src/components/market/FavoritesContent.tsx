@@ -167,6 +167,7 @@ export default function FavoritesContent({
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
     const lastSyncedMembershipKeyRef = useRef('')
     const lastSortUnlockKeyRef = useRef('')
+    const lastCategoryKeyRef = useRef(activeCategory)
     const shouldUseNextInterfaceOrderRef = useRef(false)
     const pendingDragFavIdOrderKeyRef = useRef('')
 
@@ -200,6 +201,13 @@ export default function FavoritesContent({
         const nextMembershipKey = getFavoriteMembershipKey(list)
         const nextFavIdOrderKey = getFavoriteFavIdOrderKey(list)
         const sortUnlockKeyChanged = lastSortUnlockKeyRef.current !== sortUnlockKey
+        const categoryChanged = lastCategoryKeyRef.current !== activeCategory
+
+        if (categoryChanged) {
+            lastCategoryKeyRef.current = activeCategory
+            shouldUseNextInterfaceOrderRef.current = true
+            pendingDragFavIdOrderKeyRef.current = ''
+        }
 
         if (sortUnlockKeyChanged) {
             lastSortUnlockKeyRef.current = sortUnlockKey
