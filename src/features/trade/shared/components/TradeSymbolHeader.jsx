@@ -16,6 +16,7 @@ import {
     ps,
 } from '@/utils/size-matters'
 import { truncateDecimals } from '@/utils/utils.js'
+import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -39,6 +40,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     symbolArrowAnimatedStyle,
     onChartPress,
     onFavoritePress,
+    activeMode,
 }) {
     const skeletonBackground = theme === 'light' ? '#d9d9d9' : '#555555'
     const skeletonHighlight = theme === 'light' ? '#ffffff' : '#666666'
@@ -49,7 +51,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
 
     const quoteIncomplete = showChartButton && (!hasDisplayPrice || !hasDisplayChange)
     const [showDelayedQuoteSkeleton, setShowDelayedQuoteSkeleton] = useState(false)
-
+    console.log('[ activeMode ] >', activeMode)
     useEffect(() => {
         if (!quoteIncomplete) {
             setShowDelayedQuoteSkeleton(false)
@@ -107,7 +109,12 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {'$' + price}
+                                    {'$' +
+                                        formatNumberWithCommasFixed2(
+                                            price,
+                                            '--',
+                                            activeMode == 'spot' ? 2 : undefined,
+                                        )}
                                 </AppText>
                             ) : showDelayedQuoteSkeleton ? (
                                 renderSkeleton(styles.priceSkeleton)

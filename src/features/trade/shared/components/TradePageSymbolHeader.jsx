@@ -200,6 +200,7 @@ export default function TradePageSymbolHeader({
                 onChartPress={handleChartPress}
                 onSymbolPress={handleSymbolPress}
                 symbolArrowAnimatedStyle={symbolArrowAnimatedStyle}
+                activeMode={activeMode}
             />
 
             <ContractDialog
