@@ -3,7 +3,7 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberMany } from '@/utils/utils'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
 import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
@@ -46,8 +46,6 @@ const styles = StyleSheet.create({
     },
     balanceTextFill: {
         flex: 1,
-        fontSize: scale(28),
-        letterSpacing: 0.8,
     },
     balanceText: {
         fontSize: scale(30),
@@ -207,7 +205,15 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
-        //目前分三种情况
+        const isPercentNegative = changePercent < 0
+        const isPercentZero = !changePercent
+        const percentColorClass = isPercentNegative
+            ? 'text-[--color-text-down]'
+            : isPercentZero
+              ? 'text-[--color-text-weak]'
+              : 'text-[--color-text-up]'
+
+        // /目前分三种情况 右侧图表
         // 1.先看今日盈亏  有数据的话盈利就是绿涨红跌
         // 2.今日盈亏没有数据  第一根线和最后一根线做对比   看整体  整体下跌就是红色  上涨就是绿色
         // 3.今日盈亏没有数据  切是一根直线的话  代表资金没有变化  那么就是灰色
@@ -228,16 +234,17 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         }
 
         const sign = isNegative ? '-' : isZero ? '' : '+'
-        const formattedEarnings = `${sign}$${formatNumberWithCommasFixed2(changeAmount, '0.00')}`
+        const formattedEarnings = `${sign}$${truncateDecimalTrimZero(Math.abs(changeAmount))}`
         const formattedPercent = `${sign}${truncateDecimalTrimZero(Math.abs(changePercent))}%`
 
         return {
             earnings: formattedEarnings,
             percent: formattedPercent,
             colorClass,
+            percentColorClass,
             chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent, theme])
+    }, [todayEarnings, todayEarningsPercent, theme, chartData])
 
     const formatBalance = (value, maxLen = 13) => {
         const s = String(value ?? '')
@@ -271,7 +278,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                     <AppText
                         fontFamily="semibold"
                         className="text-[--color-text] font-[600]"
-                        style={[styles.balanceTextFill]}
+                        style={[proportStyles.fontSize30, styles.balanceTextFill]}
                         numberOfLines={1}
                         minimumFontScale={0.4}
                         useFontForAllLanguages
@@ -281,7 +288,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                 ******
                             </AppText>
                         ) : (
-                            '$' + formatNumberWithCommasFixed2(displayValue, '0.00')
+                            '$' + formatBalance(formatNumberMany(displayValue))
                         )}
                     </AppText>
                 </View>
@@ -309,7 +316,20 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                     ******
                                 </AppText>
                             ) : (
-                                ` ${displayConfig.earnings} (${displayConfig.percent})`
+                                <>
+                                    <AppText
+                                        className={`${displayConfig.colorClass} font-[500] text-[14px]`}
+                                        useFontForAllLanguages
+                                    >
+                                        {` ${displayConfig.earnings} `}
+                                    </AppText>
+                                    <AppText
+                                        className={`${displayConfig.percentColorClass} font-[500] text-[14px]`}
+                                        useFontForAllLanguages
+                                    >
+                                        {`(${displayConfig.percent})`}
+                                    </AppText>
+                                </>
                             )}
                         </AppText>
                     </View>
