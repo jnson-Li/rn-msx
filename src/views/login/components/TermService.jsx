@@ -792,12 +792,10 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                                     {section.content.map((text, idx) => (
                                         <AppText
                                             key={idx}
-                                            className={`text-[--color-text-weak] ${
-                                                text.includes('•') ? '' : 'mb-[20px]'
-                                            }`}
+                                            className={`text-[--color-text-weak] ${'mb-[20px]'}`}
                                             style={[
                                                 styles.bodyText,
-                                                !text.includes('•') && styles.bodyParagraph,
+                                                // !text.includes('•') && styles.bodyParagraph,
                                             ]}
                                             fontFamily="regular"
                                             useFontForAllLanguages
