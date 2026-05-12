@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import ContractOrderBook from '@/features/trade/contract/components/ContractOrderBook'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
@@ -9,7 +9,8 @@ import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/Trade
 
 const ORDER_BOOK_MAX_LEVELS = 30
 
-function sortOrderBookLevels(levels, side) {
+// 先按价格倒序排序，后面再根据买卖盘分别裁剪显示档位。
+function sortOrderBookLevels(levels) {
     return [...levels].sort((prev, next) => {
         const prevPrice = Number(prev?.[0] || 0)
         const nextPrice = Number(next?.[0] || 0)
@@ -17,6 +18,7 @@ function sortOrderBookLevels(levels, side) {
     })
 }
 
+// 按买卖盘各自保留可显示的最大档位数。
 function trimOrderBookLevels(levels, side) {
     if (levels.length <= ORDER_BOOK_MAX_LEVELS) return levels
     return side === 'ask'
@@ -24,6 +26,7 @@ function trimOrderBookLevels(levels, side) {
         : levels.slice(0, ORDER_BOOK_MAX_LEVELS)
 }
 
+// 把快照整理成去重后的完整订单簿基础数据。
 function normalizeSnapshotLevels(levels = [], side) {
     const levelMap = new Map()
 
@@ -34,9 +37,10 @@ function normalizeSnapshotLevels(levels = [], side) {
         levelMap.set(priceKey, [price, amount, ...rest])
     })
 
-    return trimOrderBookLevels(sortOrderBookLevels(Array.from(levelMap.values()), side), side)
+    return trimOrderBookLevels(sortOrderBookLevels(Array.from(levelMap.values())), side)
 }
 
+// 把一条 WS 增量更新合并到当前完整订单簿里。
 function applyOrderBookPatch(currentLevels = [], patchLevels = [], side) {
     const levelMap = new Map()
 
@@ -60,12 +64,106 @@ function applyOrderBookPatch(currentLevels = [], patchLevels = [], side) {
         levelMap.set(priceKey, [price, amount, ...rest])
     })
 
-    return trimOrderBookLevels(sortOrderBookLevels(Array.from(levelMap.values()), side), side)
+    return trimOrderBookLevels(sortOrderBookLevels(Array.from(levelMap.values())), side)
 }
 
+// 统一实时推送的数据结构，方便容器层做合并。
+function normalizeRealtimePatch(orderBook) {
+    if (!orderBook) return null
+
+    return {
+        ...orderBook,
+        asks: orderBook.asks ?? [],
+        bids: orderBook.bids ?? [],
+        midPrice: orderBook.midPrice ?? null,
+        midPriceSub: orderBook.midPriceSub ?? orderBook.midPrice ?? null,
+        lastUpdateIdStart: Number(orderBook.lastUpdateIdStart ?? NaN),
+        lastUpdateIdEnd: Number(orderBook.lastUpdateIdEnd ?? NaN),
+    }
+}
+
+// 统一快照数据结构，让它和实时增量走同一套合并逻辑。
+function normalizeSnapshotOrderBook(snapshotOrderBook) {
+    if (!snapshotOrderBook) return null
+
+    return {
+        ...snapshotOrderBook,
+        asks: normalizeSnapshotLevels(snapshotOrderBook.asks ?? [], 'ask'),
+        bids: normalizeSnapshotLevels(snapshotOrderBook.bids ?? [], 'bid'),
+        midPrice: snapshotOrderBook.midPrice ?? null,
+        midPriceSub: snapshotOrderBook.midPriceSub ?? snapshotOrderBook.midPrice ?? null,
+        lastUpdateIdStart: Number(snapshotOrderBook.lastUpdateIdStart ?? NaN),
+        lastUpdateIdEnd: Number(snapshotOrderBook.lastUpdateIdEnd ?? NaN),
+    }
+}
+
+// 先校验 updateId 是否有效，再做连续性判断。
+function hasValidUpdateId(value) {
+    return Number.isFinite(value) && value >= 0
+}
+
+// 把一份标准化后的增量数据合并到当前订单簿对象中。
+function mergeOrderBookPatch(currentOrderBook, patchOrderBook) {
+    return {
+        ...currentOrderBook,
+        ...patchOrderBook,
+        asks: applyOrderBookPatch(currentOrderBook.asks ?? [], patchOrderBook.asks ?? [], 'ask'),
+        bids: applyOrderBookPatch(currentOrderBook.bids ?? [], patchOrderBook.bids ?? [], 'bid'),
+        midPrice: patchOrderBook.midPrice ?? currentOrderBook.midPrice ?? null,
+        midPriceSub:
+            patchOrderBook.midPriceSub ??
+            patchOrderBook.midPrice ??
+            currentOrderBook.midPriceSub ??
+            currentOrderBook.midPrice ??
+            null,
+        lastUpdateIdStart:
+            currentOrderBook.lastUpdateIdStart ?? patchOrderBook.lastUpdateIdStart ?? null,
+        lastUpdateIdEnd: patchOrderBook.lastUpdateIdEnd ?? currentOrderBook.lastUpdateIdEnd ?? null,
+    }
+}
+
+// 把快照前缓存下来的 WS 增量重放到最新快照上。
+function replayBufferedPatches(snapshotOrderBook, bufferedPatches = []) {
+    if (!snapshotOrderBook) return { orderBook: null, shouldResync: false }
+
+    const snapshotEndId = snapshotOrderBook.lastUpdateIdEnd
+    if (!hasValidUpdateId(snapshotEndId)) {
+        return { orderBook: snapshotOrderBook, shouldResync: false }
+    }
+
+    const replayQueue = bufferedPatches.filter((patch) => {
+        const patchEndId = Number(patch?.lastUpdateIdEnd ?? NaN)
+        return hasValidUpdateId(patchEndId) && patchEndId > snapshotEndId
+    })
+
+    if (!replayQueue.length) {
+        return { orderBook: snapshotOrderBook, shouldResync: false }
+    }
+
+    const firstPatch = replayQueue[0]
+    const firstStartId = Number(firstPatch?.lastUpdateIdStart ?? NaN)
+    const firstEndId = Number(firstPatch?.lastUpdateIdEnd ?? NaN)
+    const expectedNextId = snapshotEndId + 1
+
+    // 如果快照和增量消息接不上，就回退到重新同步流程。
+    if (!(firstStartId <= expectedNextId && firstEndId >= expectedNextId)) {
+        return { orderBook: snapshotOrderBook, shouldResync: true }
+    }
+
+    const replayedOrderBook = replayQueue.reduce(
+        (currentOrderBook, patchOrderBook) => mergeOrderBookPatch(currentOrderBook, patchOrderBook),
+        snapshotOrderBook,
+    )
+
+    return { orderBook: replayedOrderBook, shouldResync: false }
+}
+
+// 统一管理订单簿完整生命周期：步距、快照、重放、重同步和展示数据。
 function ContractOrderBookContainer({ height, symbol, contractType, amountSymbolUnit = 'USDT' }) {
     const orderBookStepSheetRef = useRef(null)
     const mergedOrderBookRef = useRef(null)
+    const bufferedRealtimePatchesRef = useRef([])
+    const isResyncingRef = useRef(false)
     const { orderBook, setOrderBookStepFilter } = useTradeOrderBookRealtime()
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
@@ -93,55 +191,97 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
 
     useEffect(() => {
         mergedOrderBookRef.current = null
+        bufferedRealtimePatchesRef.current = []
+        isResyncingRef.current = false
         setMergedOrderBook(null)
     }, [symbol, contractType, orderBookPriceStep])
 
     const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
     const orderBookPriceScaleEnabled = orderBookSteps.length > 0
 
-    const { orderBook: snapshotOrderBook } = useContractOrderBookSnapshot({
-        symbol,
-        contractType,
-        step: orderBookPriceStep,
-    })
+    const { orderBook: snapshotOrderBook, refetch: refetchSnapshot } = useContractOrderBookSnapshot(
+        {
+            symbol,
+            contractType,
+            step: orderBookPriceStep,
+        },
+    )
+
+    // 发现断档或 updateId 异常后，触发一次新的快照同步。
+    const requestSnapshotResync = useCallback(
+        (seedPatch) => {
+            bufferedRealtimePatchesRef.current = seedPatch ? [seedPatch] : []
+            mergedOrderBookRef.current = null
+
+            if (isResyncingRef.current) return
+
+            // 重同步期间先缓存新的增量，等快照回来后再统一重放。
+            isResyncingRef.current = true
+            refetchSnapshot({ preserveCurrent: true })
+        },
+        [refetchSnapshot],
+    )
 
     useEffect(() => {
         if (!orderBookPriceStep || !snapshotOrderBook) return
 
-        const nextSnapshotOrderBook = {
-            ...snapshotOrderBook,
-            asks: normalizeSnapshotLevels(snapshotOrderBook.asks ?? [], 'ask'),
-            bids: normalizeSnapshotLevels(snapshotOrderBook.bids ?? [], 'bid'),
-            midPrice: snapshotOrderBook.midPrice ?? null,
-            midPriceSub: snapshotOrderBook.midPriceSub ?? snapshotOrderBook.midPrice ?? null,
-        }
+        const normalizedSnapshotOrderBook = normalizeSnapshotOrderBook(snapshotOrderBook)
+        const { orderBook: nextOrderBook, shouldResync } = replayBufferedPatches(
+            normalizedSnapshotOrderBook,
+            bufferedRealtimePatchesRef.current,
+        )
 
-        mergedOrderBookRef.current = nextSnapshotOrderBook
-        setMergedOrderBook(nextSnapshotOrderBook)
-    }, [orderBookPriceStep, snapshotOrderBook])
+        bufferedRealtimePatchesRef.current = []
+        mergedOrderBookRef.current = nextOrderBook
+        isResyncingRef.current = false
+        setMergedOrderBook(nextOrderBook)
+
+        if (shouldResync) {
+            requestSnapshotResync()
+        }
+    }, [orderBookPriceStep, requestSnapshotResync, snapshotOrderBook])
 
     useEffect(() => {
-        if (!orderBookPriceStep || !orderBook || !mergedOrderBookRef.current) return
+        if (!orderBookPriceStep || !orderBook) return
 
-        const currentOrderBook = mergedOrderBookRef.current
-        const nextOrderBook = {
-            ...currentOrderBook,
-            ...orderBook,
-            asks: applyOrderBookPatch(currentOrderBook.asks ?? [], orderBook.asks ?? [], 'ask'),
-            bids: applyOrderBookPatch(currentOrderBook.bids ?? [], orderBook.bids ?? [], 'bid'),
-            midPrice: orderBook.midPrice ?? currentOrderBook.midPrice ?? null,
-            midPriceSub:
-                orderBook.midPriceSub ??
-                orderBook.midPrice ??
-                currentOrderBook.midPriceSub ??
-                currentOrderBook.midPrice ??
-                null,
+        const nextPatchOrderBook = normalizeRealtimePatch(orderBook)
+        if (!nextPatchOrderBook) return
+
+        const patchStep = nextPatchOrderBook.step != null ? String(nextPatchOrderBook.step) : null
+        if (patchStep && patchStep !== String(orderBookPriceStep)) return
+
+        // 第一份可用快照回来前，先把增量消息缓存起来。
+        if (!mergedOrderBookRef.current) {
+            bufferedRealtimePatchesRef.current.push(nextPatchOrderBook)
+            return
         }
 
+        const currentOrderBook = mergedOrderBookRef.current
+        const currentEndId = Number(currentOrderBook.lastUpdateIdEnd ?? NaN)
+        const nextStartId = Number(nextPatchOrderBook.lastUpdateIdStart ?? NaN)
+        const nextEndId = Number(nextPatchOrderBook.lastUpdateIdEnd ?? NaN)
+
+        // 如果 updateId 不连续，就回退到“快照 + 重放”流程重建订单簿。
+        if (hasValidUpdateId(currentEndId)) {
+            if (!hasValidUpdateId(nextStartId) || !hasValidUpdateId(nextEndId)) {
+                requestSnapshotResync(nextPatchOrderBook)
+                return
+            }
+
+            if (nextEndId <= currentEndId) return
+
+            if (nextStartId > currentEndId + 1) {
+                requestSnapshotResync(nextPatchOrderBook)
+                return
+            }
+        }
+
+        const nextOrderBook = mergeOrderBookPatch(currentOrderBook, nextPatchOrderBook)
         mergedOrderBookRef.current = nextOrderBook
         setMergedOrderBook(nextOrderBook)
-    }, [orderBook, orderBookPriceStep])
+    }, [orderBook, orderBookPriceStep, requestSnapshotResync])
 
+    // 按当前步距精度格式化价格，供最终渲染使用。
     const stepDecimals = useMemo(() => {
         if (!orderBookPriceStep) return null
         const str = String(orderBookPriceStep)
@@ -149,6 +289,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         return dot === -1 ? 0 : str.length - dot - 1
     }, [orderBookPriceStep])
 
+    // 组装最终传给展示组件的订单簿数据。
     const displayOrderBook = useMemo(() => {
         if (!mergedOrderBook || stepDecimals == null) return mergedOrderBook
         const fmt = (price) => Number(price).toFixed(stepDecimals)
