@@ -283,7 +283,7 @@ const NewsTab = memo(({ currentUS }) => {
         if (loading) return null
         return (
             <VStack style={styles.emptyState}>
-                <NoDataIcon size={ps(96)} fill={''} />
+                <NoDataIcon size={ps(96)} fill={'rgba(255, 255, 255, 0.40)'} />
                 <AppText
                     className="text-[--color-text-subtle]"
                     style={styles.emptyText}
