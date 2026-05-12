@@ -3,7 +3,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import { Keyboard, StyleSheet, Pressable, ScrollView, Text, View } from 'react-native'
 import type { AppDispatch } from '@/store'
-import MarketScreenSwipeTabs from '@/components/market/MarketScreenSwipeTabs'
+import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketList from '@/components/market/MarketList'
 import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
@@ -20,7 +20,6 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import CustomTabBar, { type CustomTabBarRoute } from '@/components/market/CustomTabBar'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
@@ -214,7 +213,7 @@ export default function MarketScreen({ route }: Props) {
             .catch(() => {})
     }, [i18n.language])
 
-    const routes = useMemo<CustomTabBarRoute[]>(
+    const routes = useMemo<{ key: string; title: string }[]>(
         () =>
             [
                 { key: 'favorites', title: t('swaptrade_market_item_favorites') },
@@ -333,7 +332,6 @@ export default function MarketScreen({ route }: Props) {
         () => getTabState(activeTab, activeTags),
         [activeTab, activeTags, getTabState],
     )
-    const activeThirdLevelOptions = getThirdLevelOptions(activeTabState.category)
     const defaultFavoriteCategoryKey =
         activeTab === 'favorites' ? (activeTabState.categoryConfig[0]?.key ?? 'all') : 'all'
     const shouldPausePollingForRecommendGrid =
@@ -393,15 +391,6 @@ export default function MarketScreen({ route }: Props) {
         isInteractingWithCategoryTabsRef.current = interacting
     }
 
-    const jumpToActiveRoute = useCallback(
-        (key: string) => {
-            if (key === activeTab) return
-            isInteractingWithCategoryTabsRef.current = false
-            setActiveTab(key)
-        },
-        [activeTab, setActiveTab],
-    )
-
     const shouldDisableMarketItemPress = useCallback(() => isPagerSwipingRef.current, [])
 
     const handlePagerSwipeStateChange = useCallback((swiping: boolean) => {
@@ -439,6 +428,24 @@ export default function MarketScreen({ route }: Props) {
 
         return (
             <View style={styles.sceneContainer}>
+                <MarketFilterTabs
+                    value={tabState.category}
+                    options={tabState.categoryConfig}
+                    variant="secondary"
+                    onChange={(category) => setActiveCategory(sceneTab, category)}
+                    onInteractionChange={handleCategoryTabsInteractionChange}
+                />
+                {getThirdLevelOptions(tabState.category).length > 0 ? (
+                    <MarketFilterTabs
+                        key={`tertiary-${sceneTab}-${tabState.category}`}
+                        value={getResolvedTagsByCategory(tabState.category) || 'ALL'}
+                        options={getThirdLevelOptions(tabState.category)}
+                        variant="tertiary"
+                        onChange={(value) => setThirdLevelTag(tabState.category, value)}
+                        onInteractionChange={handleCategoryTabsInteractionChange}
+                    />
+                ) : null}
+
                 <MarketList
                     limit={10}
                     items={tabState.cache.list}
@@ -475,46 +482,11 @@ export default function MarketScreen({ route }: Props) {
 
             {routes.length > 0 ? (
                 <>
-                    <CustomTabBar
-                        navigationState={{ index: activeIndex, routes }}
-                        jumpTo={jumpToActiveRoute}
-                        position={undefined as never}
-                        layout={{ width: 0, height: 0 }}
-                        theme={{
-                            showIndicator: false,
-                            contentContainerStyle: {
-                                paddingHorizontal: proportionalScale(16),
-                            },
-                        }}
-                    />
-
-                    {activeTab !== 'favorites' ? (
-                        <>
-                            <MarketFilterTabs
-                                value={activeTabState.category}
-                                options={activeTabState.categoryConfig}
-                                variant="secondary"
-                                onChange={(category) => setActiveCategory(activeTab, category)}
-                                onInteractionChange={handleCategoryTabsInteractionChange}
-                            />
-
-                            {activeThirdLevelOptions.length > 0 ? (
-                                <MarketFilterTabs
-                                    key={`tertiary-${activeTab}-${activeTabState.category}`}
-                                    value={activeTags || 'ALL'}
-                                    options={activeThirdLevelOptions}
-                                    variant="tertiary"
-                                    onChange={(value) =>
-                                        setThirdLevelTag(activeTabState.category, value)
-                                    }
-                                    onInteractionChange={handleCategoryTabsInteractionChange}
-                                />
-                            ) : null}
-                        </>
-                    ) : null}
-
                     <View style={styles.contentPagerContainer}>
-                        <MarketScreenSwipeTabs
+                        <MainSwipeTabsTabView
+                            tabBarContentContainerStyle={{
+                                paddingHorizontal: proportionalScale(16),
+                            }}
                             index={activeIndex}
                             routes={routes}
                             onIndexChange={(index) => {
@@ -526,7 +498,7 @@ export default function MarketScreen({ route }: Props) {
                             renderScene={renderScene}
                             minHeight={proportionalVerticalScale(420)}
                             fillHeight
-                            shouldBlockSwipe={() => isInteractingWithCategoryTabsRef.current}
+                            swipeEnabled={!isInteractingWithCategoryTabsRef.current}
                             onSwipeStateChange={handlePagerSwipeStateChange}
                         />
                     </View>

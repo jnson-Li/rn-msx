@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     },
     homeRecommendContainer: {
         height: proportionalVerticalScale(440),
+        marginTop: proportionalVerticalScale(20),
     },
     recommendLoadingContainer: {
         alignItems: 'center',

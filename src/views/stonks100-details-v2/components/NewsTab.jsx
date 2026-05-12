@@ -335,6 +335,10 @@ const NewsTab = memo(({ currentUS }) => {
         const time = detail?.timestamp ? formatNewsTimestamp(detail.timestamp, i18n.language) : ''
         const title = detail?.title || ''
         const body = cleanBodyText(detail?.body)
+        const bodyParagraphs = body
+            .split(/\n\s*\n+/)
+            .map((paragraph) => paragraph.trim())
+            .filter(Boolean)
         const namePrefix = isZhLang(i18n.language)
             ? String(detail?.name || symbol || '').trim()
             : String(symbol || '').trim()
@@ -354,175 +358,195 @@ const NewsTab = memo(({ currentUS }) => {
                         <StatusBar barStyle="light-content" />
                         <SafeAreaView edges={['top', 'bottom']} style={styles.detailSafeArea}>
                             <View style={styles.detailColumn}>
-                            <HStack style={styles.detailHeader}>
-                                <Pressable
-                                    onPress={closeDetail}
-                                    hitSlop={12}
-                                    style={styles.detailHeaderIcon}
-                                >
-                                    <Icon
-                                        size={20}
-                                        className="text-[--color-text]"
-                                        icon="&#xe6e1;"
-                                    />
-                                </Pressable>
-                                <View style={styles.detailHeaderTitleWrap}>
-                                    <View style={styles.detailHeaderTitleOuter}>
-                                        {detailLoading ? (
-                                            <View style={styles.detailHeaderTitleRow}>
-                                                <View
-                                                    style={{
-                                                        flex: 1,
-                                                        minWidth: 0,
-                                                        marginRight: ps(6),
-                                                    }}
-                                                >
-                                                    <SkBlock width="100%" height={pv(20)} />
+                                <HStack style={styles.detailHeader}>
+                                    <Pressable
+                                        onPress={closeDetail}
+                                        hitSlop={12}
+                                        style={styles.detailHeaderIcon}
+                                    >
+                                        <Icon
+                                            size={20}
+                                            className="text-[--color-text]"
+                                            icon="&#xe6e1;"
+                                        />
+                                    </Pressable>
+                                    <View style={styles.detailHeaderTitleWrap}>
+                                        <View style={styles.detailHeaderTitleOuter}>
+                                            {detailLoading ? (
+                                                <View style={styles.detailHeaderTitleRow}>
+                                                    <View
+                                                        style={{
+                                                            flex: 1,
+                                                            minWidth: 0,
+                                                            marginRight: ps(6),
+                                                        }}
+                                                    >
+                                                        <SkBlock width="100%" height={pv(20)} />
+                                                    </View>
+                                                    <SkBlock
+                                                        width={
+                                                            isZhLang(i18n.language)
+                                                                ? ps(52)
+                                                                : ps(56)
+                                                        }
+                                                        height={pv(20)}
+                                                    />
                                                 </View>
-                                                <SkBlock
-                                                    width={isZhLang(i18n.language) ? ps(52) : ps(56)}
-                                                    height={pv(20)}
-                                                />
-                                            </View>
-                                        ) : (
-                                            <View style={styles.detailHeaderTitleRow}>
-                                                <AppText
-                                                    className="text-[--color-text]"
-                                                    style={[styles.detailHeaderTitle, styles.detailHeaderTitleName]}
-                                                    fontFamily="medium"
-                                                    useFontForAllLanguages
-                                                    numberOfLines={1}
-                                                    ellipsizeMode="tail"
-                                                >
-                                                    {namePrefix}
-                                                </AppText>
-                                                <AppText
-                                                    className="text-[--color-text]"
-                                                    style={[styles.detailHeaderTitle, styles.detailHeaderTitleSuffix]}
-                                                    fontFamily="medium"
-                                                    useFontForAllLanguages
-                                                    numberOfLines={1}
-                                                >
-                                                    {headerSuffix}
-                                                </AppText>
-                                            </View>
-                                        )}
-                                    </View>
-                                </View>
-                                <View style={styles.detailHeaderIcon} />
-                            </HStack>
-
-                            <View style={styles.detailScrollSlot}>
-                            {detailLoading || !detail ? (
-                                <ScrollView
-                                    style={styles.detailScrollFill}
-                                    contentContainerStyle={styles.detailFlatListContent}
-                                    showsVerticalScrollIndicator={false}
-                                    keyboardShouldPersistTaps="handled"
-                                    contentInsetAdjustmentBehavior="never"
-                                >
-                                    <VStack style={styles.detailSkeleton}>
-                                    <SkBlock width="80%" height={pv(28)} />
-                                    <View style={{ height: pv(16) }} />
-                                    <SkBlock width={ps(120)} height={pv(16)} />
-                                    <View style={{ height: pv(20) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="88%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="72%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="94%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="86%" height={pv(16)} />
-                                    <View style={{ height: pv(12) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="68%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="90%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="82%" height={pv(16)} />
-                                </VStack>
-                                </ScrollView>
-                            ) : (
-                                <ScrollView
-                                    style={styles.detailScrollFill}
-                                    contentContainerStyle={styles.detailFlatListContent}
-                                    showsVerticalScrollIndicator={false}
-                                    keyboardShouldPersistTaps="handled"
-                                    contentInsetAdjustmentBehavior="never"
-                                >
-                                    <View style={styles.detailContent}>
-                                            {!!title && (
-                                                <AppText
-                                                    className="text-[--color-text]"
-                                                    style={styles.detailTitle}
-                                                    fontFamily="semibold"
-                                                    useFontForAllLanguages
-                                                >
-                                                    {title}
-                                                </AppText>
-                                            )}
-                                            {!!time && (
-                                                <AppText
-                                                    className="text-[--color-text-subtle]"
-                                                    style={styles.detailTime}
-                                                    fontFamily="regular"
-                                                    useFontForAllLanguages
-                                                >
-                                                    {time}
-                                                </AppText>
-                                            )}
-                                            {!!body && (
-                                                <View style={styles.detailBodyWrap}>
+                                            ) : (
+                                                <View style={styles.detailHeaderTitleRow}>
                                                     <AppText
                                                         className="text-[--color-text]"
-                                                        style={styles.detailBody}
+                                                        style={[
+                                                            styles.detailHeaderTitle,
+                                                            styles.detailHeaderTitleName,
+                                                        ]}
+                                                        fontFamily="medium"
+                                                        useFontForAllLanguages
+                                                        numberOfLines={1}
+                                                        ellipsizeMode="tail"
+                                                    >
+                                                        {namePrefix}
+                                                    </AppText>
+                                                    <AppText
+                                                        className="text-[--color-text]"
+                                                        style={[
+                                                            styles.detailHeaderTitle,
+                                                            styles.detailHeaderTitleSuffix,
+                                                        ]}
+                                                        fontFamily="medium"
+                                                        useFontForAllLanguages
+                                                        numberOfLines={1}
+                                                    >
+                                                        {headerSuffix}
+                                                    </AppText>
+                                                </View>
+                                            )}
+                                        </View>
+                                    </View>
+                                    <View style={styles.detailHeaderIcon} />
+                                </HStack>
+
+                                <View style={styles.detailScrollSlot}>
+                                    {detailLoading || !detail ? (
+                                        <ScrollView
+                                            style={styles.detailScrollFill}
+                                            contentContainerStyle={styles.detailFlatListContent}
+                                            showsVerticalScrollIndicator={false}
+                                            keyboardShouldPersistTaps="handled"
+                                            contentInsetAdjustmentBehavior="never"
+                                        >
+                                            <VStack style={styles.detailSkeleton}>
+                                                <SkBlock width="80%" height={pv(28)} />
+                                                <View style={{ height: pv(16) }} />
+                                                <SkBlock width={ps(120)} height={pv(16)} />
+                                                <View style={{ height: pv(20) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="88%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="72%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="94%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="86%" height={pv(16)} />
+                                                <View style={{ height: pv(12) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="68%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="90%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="82%" height={pv(16)} />
+                                            </VStack>
+                                        </ScrollView>
+                                    ) : (
+                                        <ScrollView
+                                            style={styles.detailScrollFill}
+                                            contentContainerStyle={styles.detailFlatListContent}
+                                            showsVerticalScrollIndicator={false}
+                                            keyboardShouldPersistTaps="handled"
+                                            contentInsetAdjustmentBehavior="never"
+                                        >
+                                            <View style={styles.detailContent}>
+                                                {!!title && (
+                                                    <AppText
+                                                        className="text-[--color-text]"
+                                                        style={styles.detailTitle}
+                                                        fontFamily="semibold"
+                                                        useFontForAllLanguages
+                                                    >
+                                                        {title}
+                                                    </AppText>
+                                                )}
+                                                {!!time && (
+                                                    <AppText
+                                                        className="text-[--color-text-subtle]"
+                                                        style={styles.detailTime}
                                                         fontFamily="regular"
                                                         useFontForAllLanguages
                                                     >
-                                                        {body}
+                                                        {time}
                                                     </AppText>
-                                                    {Platform.OS === 'ios' ? (
-                                                        <View style={styles.detailBodyScrollPad} />
-                                                    ) : null}
-                                                </View>
-                                            )}
-                                    </View>
-                                    <View
-                                        style={[
-                                            styles.detailScrollFooterSpacer,
-                                            { height: detailFooterSpacerHeight },
-                                        ]}
-                                    />
-                                </ScrollView>
-                            )}
-                            </View>
+                                                )}
+                                                {!!body && (
+                                                    <View style={styles.detailBodyWrap}>
+                                                        {bodyParagraphs.map((paragraph, index) => (
+                                                            <AppText
+                                                                key={`detail-body-${index}`}
+                                                                className="text-[--color-text]"
+                                                                style={[
+                                                                    styles.detailBody,
+                                                                    index !==
+                                                                        bodyParagraphs.length - 1 &&
+                                                                        styles.detailBodyParagraph,
+                                                                ]}
+                                                                fontFamily="regular"
+                                                                useFontForAllLanguages
+                                                            >
+                                                                {paragraph}
+                                                            </AppText>
+                                                        ))}
+                                                        {Platform.OS === 'ios' ? (
+                                                            <View
+                                                                style={styles.detailBodyScrollPad}
+                                                            />
+                                                        ) : null}
+                                                    </View>
+                                                )}
+                                            </View>
+                                            <View
+                                                style={[
+                                                    styles.detailScrollFooterSpacer,
+                                                    { height: detailFooterSpacerHeight },
+                                                ]}
+                                            />
+                                        </ScrollView>
+                                    )}
+                                </View>
 
-                            <AppButton
-                                style={styles.tradeButton}
-                                textStyle={styles.tradeButtonText}
-                                textClassName=""
-                                onPress={handleTradeFromDetail}
-                                type="darkdeal"
-                            >
-                                {t('commonall_enterfield_btn_trade')}
-                            </AppButton>
+                                <AppButton
+                                    style={styles.tradeButton}
+                                    textStyle={styles.tradeButtonText}
+                                    textClassName=""
+                                    onPress={handleTradeFromDetail}
+                                    type="darkdeal"
+                                >
+                                    {t('commonall_enterfield_btn_trade')}
+                                </AppButton>
                             </View>
                         </SafeAreaView>
                     </View>
@@ -725,16 +749,11 @@ const styles = StyleSheet.create({
         height: pv(10),
     },
     detailBody: {
-        width: '100%',
-        maxWidth: '100%',
-        fontSize: pf(15),
-        lineHeight: pf(30),
-        marginTop: pv(8),
-        ...Platform.select({
-            ios: { paddingBottom: pv(2) },
-            android: { textBreakStrategy: 'highQuality' },
-            default: {},
-        }),
+        fontSize: pf(14),
+        lineHeight: pf(22),
+    },
+    detailBodyParagraph: {
+        marginBottom: pv(16),
     },
     detailSkeleton: {
         paddingHorizontal: ps(16),

@@ -38,13 +38,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: proportionalScale(16),
     },
     title: {
-        marginTop: proportionalVerticalScale(24),
-        marginBottom: proportionalVerticalScale(18),
-        fontSize: proportionalFontScale(17),
-        lineHeight: proportionalFontScale(24),
+        marginTop: proportionalVerticalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(34),
     },
     grid: {
-        marginTop: proportionalVerticalScale(18),
         flexDirection: 'row',
         flexWrap: 'wrap',
         marginHorizontal: proportionalScale(-6),
