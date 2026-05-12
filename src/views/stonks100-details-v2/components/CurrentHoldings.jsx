@@ -36,6 +36,13 @@ const formatDisplaySymbol = (symbol) => {
     return `${raw}.M`
 }
 
+/** 接口数值原样展示（不补/不截两位小数），空则占位 */
+function formatApiNumericString(value, emptyLabel = '--') {
+    if (value === undefined || value === null || value === '') return emptyLabel
+    const s = String(value).trim()
+    return s === '' ? emptyLabel : s
+}
+
 /** USDT/USD：不可用 = 总余额 − 可用 */
 const formatStableUnavailable = (item) => {
     try {
@@ -50,9 +57,9 @@ const formatStableUnavailable = (item) => {
                 .trim() || '0',
         )
         const v = BigNumber.max(total.minus(avail), 0)
-        return v.decimalPlaces(2, BigNumber.ROUND_DOWN).toFixed(2)
+        return v.isZero() ? '0' : v.toString()
     } catch {
-        return '0.00'
+        return '0'
     }
 }
 
@@ -216,7 +223,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {formatNumberWithCommasFixed2(item?.balance, '0.00')}
+                                        {formatApiNumericString(item?.balance)}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text-subtle]"
@@ -224,7 +231,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        ${formatNumberWithCommasFixed2(item?.balance, '0.00')}
+                                        ${formatApiNumericString(item?.balance)}
                                     </AppText>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
@@ -258,7 +265,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {formatNumberWithCommasFixed2(item?.useBalance, '0.00')}
+                                        {formatApiNumericString(item?.useBalance)}
                                     </AppText>
                                 </VStack>
                             </HStack>
@@ -279,7 +286,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {formatNumberWithCommasFixed2(item?.balance, '0.00')}
+                                            {formatApiNumericString(item?.balance)}
                                         </AppText>
                                         <AppText
                                             className="text-[--color-text-subtle]"
@@ -287,7 +294,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="regular"
                                             useFontForAllLanguages
                                         >
-                                            ${formatNumberWithCommasFixed2(item?.amtTotal, '0.00')}
+                                            ${formatApiNumericString(item?.amtTotal)}
                                         </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>

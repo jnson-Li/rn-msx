@@ -72,13 +72,16 @@ type AccountDisplaySettingsSheetProps = {
 /** 固定屏高比例，减轻 Actionsheet 内容高度从 0 变化时的跳动 */
 const SHEET_SNAP_POINTS_PCT = 22
 
-/** 设计稿开关轨道（与稿面一致，经 scaleUp 适配屏宽） */
-const SWITCH_TRACK_W_PX = 36
-const SWITCH_TRACK_H_PX = 20
-/**
- * iOS 系统 Switch 近似固有布局尺寸（作等比缩放基准）；缩放只包在外层，避免裁切。
- */
-const SWITCH_INTRINSIC = { width: 51, height: 31 }
+/** 设计稿开关占位（固定 dp，flex 不挤占、不拉伸） */
+const SWITCH_SLOT_W = 36
+const SWITCH_SLOT_H = 20
+/** RN Switch 在 iOS 上近似固有尺寸，作等比缩放基准 */
+const SWITCH_INTRINSIC_W = 51
+const SWITCH_INTRINSIC_H = 31
+const SWITCH_UNIFORM_SCALE = Math.min(
+    SWITCH_SLOT_W / SWITCH_INTRINSIC_W,
+    SWITCH_SLOT_H / SWITCH_INTRINSIC_H,
+)
 
 /**
  * 本文件内联 Gluestack Actionsheet（不经过 `AppActionSheet`），样式与交互自控。
@@ -102,17 +105,6 @@ export default function AccountDisplaySettingsSheet({
     )
 
     const switchThumbColor = palette.colorIconWhite
-
-    const switchTargetW = scaleUp(SWITCH_TRACK_W_PX)
-    const switchTargetH = scaleUp(SWITCH_TRACK_H_PX)
-    const switchUniformScale = useMemo(
-        () =>
-            Math.min(
-                switchTargetW / SWITCH_INTRINSIC.width,
-                switchTargetH / SWITCH_INTRINSIC.height,
-            ),
-        [switchTargetW, switchTargetH],
-    )
 
     return (
         <Actionsheet isOpen={open} onClose={onClose} snapPoints={[SHEET_SNAP_POINTS_PCT]}>
@@ -166,15 +158,8 @@ export default function AccountDisplaySettingsSheet({
                                 {t('account_wallet_show_small_assets_hint')}
                             </AppText>
                         </View>
-                        <View
-                            style={{
-                                width: switchTargetW,
-                                height: switchTargetH,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <View style={{ transform: [{ scale: switchUniformScale }] }}>
+                        <View style={styles.switchWrap}>
+                            <View style={styles.switchScaleInner}>
                                 <Switch
                                     value={showSmallAssets}
                                     onValueChange={onShowSmallAssetsChange}
@@ -228,5 +213,20 @@ const styles = StyleSheet.create({
     rowHint: {
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(18),
+    },
+    /**
+     * 固定 36×20 槽位 + 不收缩；内部 Switch 用 transform 缩小，视觉对齐设计稿。
+     * overflow 裁掉缩放后多余绘制，避免撑开行宽。
+     */
+    switchWrap: {
+        width: SWITCH_SLOT_W,
+        height: SWITCH_SLOT_H,
+        flexShrink: 0,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    switchScaleInner: {
+        transform: [{ scale: SWITCH_UNIFORM_SCALE }],
     },
 })

@@ -6,6 +6,7 @@ import { KLinePage } from '../../KLine'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
 import { proportionalVerticalScale, proportionalFontScale } from '@/utils/size-matters'
 
 const EDGE_BACK_GESTURE_WIDTH = 28
@@ -87,7 +88,22 @@ export default function Stonk100Details({
                 >
                     {t('commonall_modal_btn_trade')}
                 </AppButton>
-            ) : null}
+            ) : (
+                <View
+                    style={styles.spotDisabledBar}
+                    pointerEvents="none"
+                    accessibilityRole="text"
+                    accessibilityState={{ disabled: true }}
+                >
+                    <AppText
+                        fontFamily="medium"
+                        style={styles.spotDisabledBarText}
+                        useFontForAllLanguages
+                    >
+                        {t('spot_crypto_not_yet_listed')}
+                    </AppText>
+                </View>
+            )}
         </View>
     )
 }
@@ -114,5 +130,20 @@ const styles = StyleSheet.create({
     authButtonText: {
         fontSize: proportionalFontScale(16),
         fontWeight: '500',
+    },
+    /** 现货数字货币详情：与稿面一致的不可点底部条（非按钮，避免误触） */
+    spotDisabledBar: {
+        height: proportionalVerticalScale(44),
+        marginHorizontal: proportionalVerticalScale(16),
+        marginVertical: proportionalVerticalScale(16),
+        borderRadius: proportionalVerticalScale(22),
+        backgroundColor: '#333333',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    spotDisabledBarText: {
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
+        color: 'rgba(255, 255, 255, 0.5)',
     },
 })
