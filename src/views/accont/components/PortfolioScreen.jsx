@@ -80,8 +80,8 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                             <Image
                                 source={USDTICON}
                                 style={{
-                                    width: getScaledSize(30),
-                                    height: getScaledSize(30),
+                                    width: getScaledSize(28),
+                                    height: getScaledSize(28),
                                 }}
                                 className="rounded-full"
                             />
@@ -137,7 +137,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                             )}
                         </AppText>
                     </View>
-                    <View className="flex-col items-center" style={proportStyles.gap4}>
+                    <View className="flex-col items-start" style={proportStyles.gap4}>
                         <AppText
                             fontFamily="medium"
                             style={proportStyles.fontSize13}
@@ -226,8 +226,8 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                             src={item.icon}
                             symbol={item.symbol}
                             product={item.product}
-                            containerSize={getScaledSize(30)}
-                            size={getScaledSize(30)}
+                            containerSize={getScaledSize(28)}
+                            size={getScaledSize(28)}
                             circular
                         />
                     </View>
@@ -330,12 +330,10 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                 <AppText fontFamily="medium" className="text-[--color-text]">
                                     ***
                                 </AppText>
-                            ) : item?.pnlAmt > 0 ? (
-                                item?.pnlAmt
-                            ) : item?.pnlAmt < 0 ? (
-                                `${item?.pnlAmt}`
+                            ) : parseFloat(item?.pnlAmt || 0) >= 0 ? (
+                                `$${formatNumberWithCommasFixed2(item?.pnlAmt, '0.00')}`
                             ) : (
-                                '0.00'
+                                `-$${formatNumberWithCommasFixed2(Math.abs(Number(item?.pnlAmt)), '0.00')}`
                             )}
                         </AppText>
                         <AppText
@@ -416,9 +414,9 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : item?.costPrice == 0 || item?.costPrice ? (
-                                `$${formatNumberWithCommasFixed2(item?.costPrice, '--')}`
+                                `$${formatNumberWithCommasFixed2(item?.costPrice, '0.00')}`
                             ) : (
-                                '--'
+                                '0.00'
                             )}
                         </AppText>
                     </View>
@@ -544,9 +542,9 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : parseFloat(item.pnl || 0) >= 0 ? (
-                                `$${formatNumberWithCommasFixed2(item.pnl, '0.00')}`
+                                `+$${formatNumberWithCommasFixed2(item.pnl, '0.00')}`
                             ) : (
-                                `-$${formatNumberWithCommasFixed2(item.pnl, '0.00')}`
+                                `-$${formatNumberWithCommasFixed2(Math.abs(item.pnl), '0.00')}`
                             )}
                         </AppText>
                     </View>

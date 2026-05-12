@@ -265,7 +265,7 @@ const MarginBalanceCard = ({ navigation }) => {
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
-                        style={proportStyles.fontSize22}
+                        style={proportStyles.fontSize20}
                         useFontForAllLanguages
                     >
                         {showBalance
@@ -294,7 +294,7 @@ const MarginBalanceCard = ({ navigation }) => {
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}
-                        style={proportStyles.fontSize22}
+                        style={proportStyles.fontSize20}
                         useFontForAllLanguages
                     >
                         {showBalance
@@ -583,7 +583,7 @@ export default function AccountPage({ route, navigation }) {
                                         style={styles.tabChip}
                                         className={`${
                                             activeInvestTab === index
-                                                ? 'bg-[--color-background-primary100]'
+                                                ? 'bg-[--color-border-line]'
                                                 : ''
                                         } items-center justify-center`}
                                     >

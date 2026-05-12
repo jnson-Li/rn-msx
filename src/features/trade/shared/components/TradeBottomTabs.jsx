@@ -15,7 +15,10 @@ export default function TradeBottomTabs({
     const activeTab = tabs.find((item) => item.key === activeKey) || tabs[0]
 
     return (
-        <View style={styles.container} className="border-t border-[--color-border-line]">
+        <View
+            style={styles.container}
+            className="border-t border-b-[0.5px] border-[--color-border-line]"
+        >
             <View style={styles.header}>
                 <View style={styles.tabList}>
                     {tabs.map((item) => {
