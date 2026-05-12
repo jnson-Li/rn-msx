@@ -9,18 +9,20 @@ import tradeSocketGateway, {
 } from '@/features/trade/shared/services/tradeSocketGateway'
 import { pubSub } from '@/views/contract/utils/pubsub'
 
-const ORDER_BOOK_FLUSH_MS = 300
 const ORDER_BOOK_MAX_LEVELS = 30
 
 /** 设为 false 时不再订阅 depth / 不处理 order_book_update，订单簿无实时推送（排查性能或 WS 时可临时关） */
 const ENABLE_ORDER_BOOK_DEPTH_PUSH = true
 
+// 把空值、无效值过滤掉，避免污染行情状态。
 const hasValue = (value) => value !== undefined && value !== null && value !== '' && value != 0
 
+// 把周期值转换成 socket 订阅需要的 resolution 格式。
 function normalizeResolution(value) {
     return value === 'time' ? '1m' : value || '15m'
 }
 
+// 按当前交易模式拼出行情订阅参数。
 function resolveQuoteSubscription({ mode, symbol, resolution }) {
     if (!symbol) return null
 
@@ -47,18 +49,21 @@ function resolveQuoteSubscription({ mode, symbol, resolution }) {
     }
 }
 
+// 生成订单簿深度流对应的订阅名称。
 function resolveDepthStream(mode, symbol) {
     if (!symbol || mode === 'spot') return null
     if (mode === 'rwaContract') return `${symbol}@depth@stock`
     return `${symbol}@depth@spot`
 }
 
+// 根据 symbol 形式推断现货 socketType。
 function resolveSpotSocketType(symbol = '') {
     if (symbol.includes('.HK')) return 2
     if (symbol.includes('USDT')) return 3
     return 1
 }
 
+// 对单边订单簿做价格排序，供展示或合并时使用。
 function sortOrderLevels(levels, side) {
     return [...levels].sort((prev, next) => {
         const prevPrice = Number(prev?.[0] || 0)
@@ -67,38 +72,7 @@ function sortOrderLevels(levels, side) {
     })
 }
 
-function normalizeOrderBookPatch(levels, side) {
-    const patchMap = new Map()
-
-    ;(levels || []).forEach(([price, amount]) => {
-        const priceKey = String(price)
-        const amountValue = String(amount)
-
-        if (!priceKey) return
-
-        patchMap.set(priceKey, amountValue)
-    })
-
-    return Array.from(patchMap.entries())
-}
-
-function mergeNormalizedOrderBookPatch(currentLevels = [], nextLevels = []) {
-    const patchMap = new Map()
-
-    ;(currentLevels || []).forEach(([price, amount]) => {
-        const priceKey = String(price ?? '')
-        if (!priceKey) return
-        patchMap.set(priceKey, String(amount))
-    })
-    ;(nextLevels || []).forEach(([price, amount]) => {
-        const priceKey = String(price ?? '')
-        if (!priceKey) return
-        patchMap.set(priceKey, String(amount))
-    })
-
-    return Array.from(patchMap.entries())
-}
-
+// 把原始行情消息整理成共享状态需要的结构。
 function normalizeQuoteData(data, subscription, mode) {
     return {
         raw: data,
@@ -111,6 +85,7 @@ function normalizeQuoteData(data, subscription, mode) {
 }
 
 /** 与 tradeSocketGateway.subscribeQuote 的 subscriptionKey 一致，用于快照缓存 */
+// 生成稳定的行情缓存 key，方便重连后复用最近一次数据。
 function quoteSubscriptionStorageKey(subscription) {
     if (
         !subscription?.socketSymbol ||
@@ -122,12 +97,14 @@ function quoteSubscriptionStorageKey(subscription) {
     return `${subscription.socketType}_${subscription.socketSymbol}_${subscription.resolution}`
 }
 
+// 标准化 symbol，方便做 mark price 的模糊匹配。
 function normalizeSymbol(value) {
     return String(value || '')
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, '')
 }
 
+// 为当前活跃 symbol 集合生成匹配函数。
 function createSymbolMatcher(symbols = []) {
     const normalized = (symbols || []).map((item) => normalizeSymbol(item)).filter(Boolean)
 
@@ -138,6 +115,7 @@ function createSymbolMatcher(symbols = []) {
     }
 }
 
+// 向交易实时上下文提供行情数据和轻量订单簿增量数据。
 export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     // 当前订单簿 step 过滤值，由外部调用 setOrderBookStepFilter 设置
     const orderBookStepFilterRef = useRef(null)
@@ -151,8 +129,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     const [isConnected, setIsConnected] = useState(false)
 
     const orderBook = orderBookEntry.forMode === mode ? orderBookEntry.data : null
-    const pendingOrderBookRef = useRef(null)
-    const orderBookFlushTimerRef = useRef(null)
     const activeDepthStreamRef = useRef(null)
     /** 按完整订阅 key 缓存最近一次合法行情；仅命中同一 key 时恢复，避免串币 */
     const quoteSnapshotByKeyRef = useRef(new Map())
@@ -173,16 +149,12 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         return Array.from(next)
     }, [marklist, symbol])
 
+    // 当 symbol、模式或步距上下文变化时，清掉旧的深度数据。
     const resetOrderBook = useCallback(() => {
-        if (orderBookFlushTimerRef.current) {
-            clearTimeout(orderBookFlushTimerRef.current)
-            orderBookFlushTimerRef.current = null
-        }
-
         setOrderBookEntry({ data: null, forMode: mode })
-        pendingOrderBookRef.current = null
     }, [mode])
 
+    // 处理行情推送，并同步维护 market 和 mark price 状态。
     const handleQuoteData = useCallback(
         (data) => {
             if (!data || !quoteSubscription) return
@@ -237,16 +209,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         [activeSymbols, mode, quoteSubscription],
     )
 
-    const flushPendingOrderBook = useCallback(() => {
-        orderBookFlushTimerRef.current = null
-
-        if (!pendingOrderBookRef.current) return
-
-        const nextOrderBook = pendingOrderBookRef.current
-        pendingOrderBookRef.current = null
-        setOrderBookEntry({ data: nextOrderBook, forMode: mode })
-    }, [mode])
-
     // 暴露给外部，用于设置只接收哪个 step 的订单簿消息；step 变化时清空旧数据避免脏数据残留
     const setOrderBookStepFilter = useCallback(
         (step) => {
@@ -258,6 +220,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         [resetOrderBook],
     )
 
+    // 把当前选中 step 的最新深度增量透传给容器层。
     const handleDepthData = useCallback(
         (data) => {
             if (!data || data.action !== 'order_book_update') return
@@ -269,8 +232,9 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                 return
 
             const nextOrderBook = {
-                asks: normalizeOrderBookPatch(data.a || [], 'ask'),
-                bids: normalizeOrderBookPatch(data.b || [], 'bid'),
+                // 这里仅透传增量消息，完整订单簿同步放在容器层处理。
+                asks: data.a || [],
+                bids: data.b || [],
                 midPrice: data.currentPrice ?? null,
                 midPriceSub: data.currentPrice ?? null,
                 step: data.step ?? null,
@@ -279,40 +243,9 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                 lastUpdateIdEnd: data.u ?? null,
                 // raw: data,
             }
-
-            const pendingOrderBook = pendingOrderBookRef.current
-            if (
-                pendingOrderBook &&
-                pendingOrderBook.symbol === nextOrderBook.symbol &&
-                String(pendingOrderBook.step ?? '') === String(nextOrderBook.step ?? '')
-            ) {
-                pendingOrderBookRef.current = {
-                    ...pendingOrderBook,
-                    ...nextOrderBook,
-                    asks: mergeNormalizedOrderBookPatch(
-                        pendingOrderBook.asks ?? [],
-                        nextOrderBook.asks ?? [],
-                    ),
-                    bids: mergeNormalizedOrderBookPatch(
-                        pendingOrderBook.bids ?? [],
-                        nextOrderBook.bids ?? [],
-                    ),
-                    midPrice: nextOrderBook.midPrice ?? pendingOrderBook.midPrice ?? null,
-                    midPriceSub: nextOrderBook.midPriceSub ?? pendingOrderBook.midPriceSub ?? null,
-                    lastUpdateIdStart:
-                        pendingOrderBook.lastUpdateIdStart ?? nextOrderBook.lastUpdateIdStart,
-                    lastUpdateIdEnd:
-                        nextOrderBook.lastUpdateIdEnd ?? pendingOrderBook.lastUpdateIdEnd,
-                }
-            } else {
-                pendingOrderBookRef.current = nextOrderBook
-            }
-
-            if (orderBookFlushTimerRef.current) return
-
-            orderBookFlushTimerRef.current = setTimeout(flushPendingOrderBook, ORDER_BOOK_FLUSH_MS)
+            setOrderBookEntry({ data: nextOrderBook, forMode: mode })
         },
-        [flushPendingOrderBook],
+        [mode],
     )
 
     useEffect(() => {
@@ -404,22 +337,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
 
         return () => {
             unsubscribe?.()
-
-            if (orderBookFlushTimerRef.current) {
-                clearTimeout(orderBookFlushTimerRef.current)
-                orderBookFlushTimerRef.current = null
-            }
         }
     }, [depthStream, handleDepthData, isFocused, resetOrderBook])
-
-    useEffect(() => {
-        return () => {
-            if (orderBookFlushTimerRef.current) {
-                clearTimeout(orderBookFlushTimerRef.current)
-                orderBookFlushTimerRef.current = null
-            }
-        }
-    }, [])
 
     return {
         market,
