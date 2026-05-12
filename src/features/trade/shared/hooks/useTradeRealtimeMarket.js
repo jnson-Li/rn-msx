@@ -82,6 +82,23 @@ function normalizeOrderBookPatch(levels, side) {
     return Array.from(patchMap.entries())
 }
 
+function mergeNormalizedOrderBookPatch(currentLevels = [], nextLevels = []) {
+    const patchMap = new Map()
+
+    ;(currentLevels || []).forEach(([price, amount]) => {
+        const priceKey = String(price ?? '')
+        if (!priceKey) return
+        patchMap.set(priceKey, String(amount))
+    })
+    ;(nextLevels || []).forEach(([price, amount]) => {
+        const priceKey = String(price ?? '')
+        if (!priceKey) return
+        patchMap.set(priceKey, String(amount))
+    })
+
+    return Array.from(patchMap.entries())
+}
+
 function normalizeQuoteData(data, subscription, mode) {
     return {
         raw: data,
@@ -134,7 +151,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     const [isConnected, setIsConnected] = useState(false)
 
     const orderBook = orderBookEntry.forMode === mode ? orderBookEntry.data : null
-
     const pendingOrderBookRef = useRef(null)
     const orderBookFlushTimerRef = useRef(null)
     const activeDepthStreamRef = useRef(null)
@@ -264,7 +280,33 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                 // raw: data,
             }
 
-            pendingOrderBookRef.current = nextOrderBook
+            const pendingOrderBook = pendingOrderBookRef.current
+            if (
+                pendingOrderBook &&
+                pendingOrderBook.symbol === nextOrderBook.symbol &&
+                String(pendingOrderBook.step ?? '') === String(nextOrderBook.step ?? '')
+            ) {
+                pendingOrderBookRef.current = {
+                    ...pendingOrderBook,
+                    ...nextOrderBook,
+                    asks: mergeNormalizedOrderBookPatch(
+                        pendingOrderBook.asks ?? [],
+                        nextOrderBook.asks ?? [],
+                    ),
+                    bids: mergeNormalizedOrderBookPatch(
+                        pendingOrderBook.bids ?? [],
+                        nextOrderBook.bids ?? [],
+                    ),
+                    midPrice: nextOrderBook.midPrice ?? pendingOrderBook.midPrice ?? null,
+                    midPriceSub: nextOrderBook.midPriceSub ?? pendingOrderBook.midPriceSub ?? null,
+                    lastUpdateIdStart:
+                        pendingOrderBook.lastUpdateIdStart ?? nextOrderBook.lastUpdateIdStart,
+                    lastUpdateIdEnd:
+                        nextOrderBook.lastUpdateIdEnd ?? pendingOrderBook.lastUpdateIdEnd,
+                }
+            } else {
+                pendingOrderBookRef.current = nextOrderBook
+            }
 
             if (orderBookFlushTimerRef.current) return
 

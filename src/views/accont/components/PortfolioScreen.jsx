@@ -35,8 +35,8 @@ const styles = StyleSheet.create({
         textAlign: 'right',
     },
     iconWrapper: {
-        width: getScaledSize(38),
-        height: getScaledSize(38),
+        width: getScaledSize(28),
+        height: getScaledSize(28),
         marginRight: getScaledSize(8),
         borderRadius: getScaledSize(50),
         overflow: 'visible',
@@ -60,7 +60,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                     .trim() || '0',
             )
             const v = BigNumber.max(total.minus(avail), 0)
-            return v.decimalPlaces(2, BigNumber.ROUND_DOWN).toFixed(2)
+            return formatNumberWithCommasFixed2(v, '0.00', true)
         } catch {
             return '0.00'
         }
@@ -75,7 +75,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
         return (
             <View className="flex-col">
                 <View className="flex-row" style={proportStyles.pb12}>
-                    <View className="flex-row items-center flex-1" style={proportStyles.gap2}>
+                    <View className="flex-row items-center flex-1" style={proportStyles.gap8}>
                         <View className="items-center justify-center" style={styles.iconWrapper}>
                             <Image
                                 source={USDTICON}
@@ -206,7 +206,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                 style={proportStyles.pb12}
             >
                 {/* left */}
-                <View className="flex-row items-center flex-1" style={proportStyles.gap2}>
+                <View className="flex-row items-center flex-1" style={proportStyles.gap8}>
                     {/* <View
                         className="bg-[--color-text]"
                         style={{
