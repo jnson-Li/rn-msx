@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
     },
     // 无图表时也占位，避免图表显隐导致整卡高度突变、下面入口行「整体上移」
     chartWrap: {
-        width: ps(120),
-        minHeight: verticalScale(100),
-        alignSelf: 'stretch',
+        width: ps(90),
+        minHeight: verticalScale(60),
+        alignSelf: 'center',
     },
     chartInner: {
         flex: 1,
