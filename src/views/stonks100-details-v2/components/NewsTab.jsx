@@ -3,10 +3,12 @@ import {
     StyleSheet,
     Pressable,
     FlatList,
+    ScrollView,
     ActivityIndicator,
     Modal,
     StatusBar,
     InteractionManager,
+    Platform,
 } from 'react-native'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +16,7 @@ import {
     SafeAreaView,
     SafeAreaProvider,
     initialWindowMetrics,
+    useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import dayjs from 'dayjs'
 import { HStack, VStack } from '@/components/ui'
@@ -66,13 +69,15 @@ const SkBlock = ({ width, height = pv(16) }) => (
 const NewsTab = memo(({ currentUS }) => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
+    const insets = useSafeAreaInsets()
 
     const symbol = currentUS?.symbol
 
     const [list, setList] = useState([])
     const [page, setPage] = useState(1)
     const [total, setTotal] = useState(0)
-    const [loading, setLoading] = useState(false)
+    /** 有标的时首帧即视为加载中，避免进「新闻」Tab 先闪无数据空态 */
+    const [loading, setLoading] = useState(() => Boolean(symbol))
     const [loadingMore, setLoadingMore] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
 
@@ -132,12 +137,21 @@ const NewsTab = memo(({ currentUS }) => {
         [symbol],
     )
 
+    /** 详情滚到底留白：略大于 Home 条即可，收窄后仍保留少量呼吸边 */
+    const detailFooterSpacerHeight = useMemo(
+        () => Math.max(pv(20), insets.bottom + pv(6)),
+        [insets.bottom],
+    )
+
     useEffect(() => {
         setList([])
         setPage(1)
         setTotal(0)
         if (symbol) {
+            setLoading(true)
             fetchList(1, false)
+        } else {
+            setLoading(false)
         }
     }, [symbol, fetchList])
 
@@ -197,12 +211,15 @@ const NewsTab = memo(({ currentUS }) => {
         navigation.navigate('Stonks100DetailsV2', currentUS)
     }, [navigation, currentUS])
 
-    // 详情 Modal 内的"交易"：先关掉 Modal，再跳转，避免新页面被 Modal 遮挡
+    // 详情 Modal 内「交易」：先关 Modal 再跳转。Android 上与 Modal 收起叠帧仍可能闪一下，短延迟再 navigate。
     const handleTradeFromDetail = useCallback(() => {
         closeDetail()
-        InteractionManager.runAfterInteractions(() => {
-            goTrade()
-        })
+        const runNav = () => goTrade()
+        if (Platform.OS === 'android') {
+            setTimeout(runNav, 280)
+            return
+        }
+        InteractionManager.runAfterInteractions(runNav)
     }, [closeDetail, goTrade])
 
     const renderListSkeletonItem = (key) => (
@@ -236,7 +253,7 @@ const NewsTab = memo(({ currentUS }) => {
                     </AppText>
                     {!!item.summary && (
                         <AppText
-                            className="text-[--color-text]"
+                            className="text-[--color-text-weak]"
                             style={styles.itemSummary}
                             fontFamily="regular"
                             useFontForAllLanguages
@@ -266,13 +283,13 @@ const NewsTab = memo(({ currentUS }) => {
         if (loading) return null
         return (
             <VStack style={styles.emptyState}>
-                <NoDataIcon size={ps(96)} fill={''} />
+                <NoDataIcon size={ps(96)} fill={'rgba(255, 255, 255, 0.40)'} />
                 <AppText
                     className="text-[--color-text-subtle]"
                     style={styles.emptyText}
                     fontFamily="regular"
                 >
-                    {t('colisting_list_text_nodata')}
+                    {t('common_no_related_data')}
                 </AppText>
             </VStack>
         )
@@ -281,20 +298,25 @@ const NewsTab = memo(({ currentUS }) => {
     const renderListBody = () => {
         if (loading && list.length === 0) {
             return (
-                <View style={styles.skeletonWrap}>
+                <View style={[styles.skeletonWrap, styles.listFlex]}>
                     {[0, 1, 2, 3].map((i) => renderListSkeletonItem(i))}
                 </View>
             )
         }
         return (
             <FlatList
+                style={styles.listFlex}
                 data={list}
                 keyExtractor={(item) => String(item.item_id)}
                 renderItem={renderListItem}
                 ItemSeparatorComponent={renderItemSeparator}
                 onEndReached={handleLoadMore}
                 onEndReachedThreshold={0.4}
-                contentContainerStyle={[styles.listContent, list.length === 0 && styles.listEmpty]}
+                contentContainerStyle={[
+                    styles.listContent,
+                    styles.listContentGrow,
+                    list.length === 0 && styles.listEmpty,
+                ]}
                 ListEmptyComponent={listEmptyState}
                 ListFooterComponent={
                     loadingMore ? (
@@ -313,9 +335,14 @@ const NewsTab = memo(({ currentUS }) => {
         const time = detail?.timestamp ? formatNewsTimestamp(detail.timestamp, i18n.language) : ''
         const title = detail?.title || ''
         const body = cleanBodyText(detail?.body)
-        const headerTitle = `${ symbol || ''}${
-            isZhLang(i18n.language) ? ' - 新闻' : ' - News'
-        }`.trim()
+        const bodyParagraphs = body
+            .split(/\n\s*\n+/)
+            .map((paragraph) => paragraph.trim())
+            .filter(Boolean)
+        const namePrefix = isZhLang(i18n.language)
+            ? String(detail?.name || symbol || '').trim()
+            : String(symbol || '').trim()
+        const headerSuffix = isZhLang(i18n.language) ? ' - 新闻' : ' - News'
 
         return (
             <Modal
@@ -330,95 +357,197 @@ const NewsTab = memo(({ currentUS }) => {
                     <View style={styles.detailRoot}>
                         <StatusBar barStyle="light-content" />
                         <SafeAreaView edges={['top', 'bottom']} style={styles.detailSafeArea}>
-                            <HStack style={styles.detailHeader}>
-                                <Pressable
-                                    onPress={closeDetail}
-                                    hitSlop={12}
-                                    style={styles.detailHeaderIcon}
-                                >
-                                    <Icon
-                                        size={20}
-                                        className="text-[--color-text]"
-                                        icon="&#xe6e1;"
-                                    />
-                                </Pressable>
-                                <View style={styles.detailHeaderTitleWrap}>
-                                    <AppText
-                                        className="text-[--color-text]"
-                                        style={styles.detailHeaderTitle}
-                                        fontFamily="medium"
-                                        useFontForAllLanguages
-                                        numberOfLines={1}
+                            <View style={styles.detailColumn}>
+                                <HStack style={styles.detailHeader}>
+                                    <Pressable
+                                        onPress={closeDetail}
+                                        hitSlop={12}
+                                        style={styles.detailHeaderIcon}
                                     >
-                                        {headerTitle}
-                                    </AppText>
-                                </View>
-                                <View style={styles.detailHeaderIcon} />
-                            </HStack>
+                                        <Icon
+                                            size={20}
+                                            className="text-[--color-text]"
+                                            icon="&#xe6e1;"
+                                        />
+                                    </Pressable>
+                                    <View style={styles.detailHeaderTitleWrap}>
+                                        <View style={styles.detailHeaderTitleOuter}>
+                                            {detailLoading ? (
+                                                <View style={styles.detailHeaderTitleRow}>
+                                                    <View
+                                                        style={{
+                                                            flex: 1,
+                                                            minWidth: 0,
+                                                            marginRight: ps(6),
+                                                        }}
+                                                    >
+                                                        <SkBlock width="100%" height={pv(20)} />
+                                                    </View>
+                                                    <SkBlock
+                                                        width={
+                                                            isZhLang(i18n.language)
+                                                                ? ps(52)
+                                                                : ps(56)
+                                                        }
+                                                        height={pv(20)}
+                                                    />
+                                                </View>
+                                            ) : (
+                                                <View style={styles.detailHeaderTitleRow}>
+                                                    <AppText
+                                                        className="text-[--color-text]"
+                                                        style={[
+                                                            styles.detailHeaderTitle,
+                                                            styles.detailHeaderTitleName,
+                                                        ]}
+                                                        fontFamily="medium"
+                                                        useFontForAllLanguages
+                                                        numberOfLines={1}
+                                                        ellipsizeMode="tail"
+                                                    >
+                                                        {namePrefix}
+                                                    </AppText>
+                                                    <AppText
+                                                        className="text-[--color-text]"
+                                                        style={[
+                                                            styles.detailHeaderTitle,
+                                                            styles.detailHeaderTitleSuffix,
+                                                        ]}
+                                                        fontFamily="medium"
+                                                        useFontForAllLanguages
+                                                        numberOfLines={1}
+                                                    >
+                                                        {headerSuffix}
+                                                    </AppText>
+                                                </View>
+                                            )}
+                                        </View>
+                                    </View>
+                                    <View style={styles.detailHeaderIcon} />
+                                </HStack>
 
-                            {detailLoading || !detail ? (
-                                <VStack style={styles.detailSkeleton}>
-                                    <SkBlock width="80%" height={pv(28)} />
-                                    <View style={{ height: pv(16) }} />
-                                    <SkBlock width={ps(120)} height={pv(16)} />
-                                    <View style={{ height: pv(20) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="100%" height={pv(16)} />
-                                    <View style={{ height: pv(8) }} />
-                                    <SkBlock width="80%" height={pv(16)} />
-                                </VStack>
-                            ) : (
-                                <FlatList
-                                    data={[0]}
-                                    keyExtractor={() => 'detail'}
-                                    renderItem={() => (
-                                        <VStack style={styles.detailContent}>
-                                            {!!title && (
-                                                <AppText
-                                                    className="text-[--color-text]"
-                                                    style={styles.detailTitle}
-                                                    fontFamily="semibold"
-                                                    useFontForAllLanguages
-                                                >
-                                                    {title}
-                                                </AppText>
-                                            )}
-                                            {!!time && (
-                                                <AppText
-                                                    className="text-[--color-text-subtle]"
-                                                    style={styles.detailTime}
-                                                    fontFamily="regular"
-                                                    useFontForAllLanguages
-                                                >
-                                                    {time}
-                                                </AppText>
-                                            )}
-                                            {!!body && (
-                                                <AppText
-                                                    className="text-[--color-text]"
-                                                    style={styles.detailBody}
-                                                    fontFamily="regular"
-                                                    useFontForAllLanguages
-                                                >
-                                                    {body}
-                                                </AppText>
-                                            )}
-                                        </VStack>
+                                <View style={styles.detailScrollSlot}>
+                                    {detailLoading || !detail ? (
+                                        <ScrollView
+                                            style={styles.detailScrollFill}
+                                            contentContainerStyle={styles.detailFlatListContent}
+                                            showsVerticalScrollIndicator={false}
+                                            keyboardShouldPersistTaps="handled"
+                                            contentInsetAdjustmentBehavior="never"
+                                        >
+                                            <VStack style={styles.detailSkeleton}>
+                                                <SkBlock width="80%" height={pv(28)} />
+                                                <View style={{ height: pv(16) }} />
+                                                <SkBlock width={ps(120)} height={pv(16)} />
+                                                <View style={{ height: pv(20) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="88%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="72%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="94%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="86%" height={pv(16)} />
+                                                <View style={{ height: pv(12) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="68%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="90%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="100%" height={pv(16)} />
+                                                <View style={{ height: pv(8) }} />
+                                                <SkBlock width="82%" height={pv(16)} />
+                                            </VStack>
+                                        </ScrollView>
+                                    ) : (
+                                        <ScrollView
+                                            style={styles.detailScrollFill}
+                                            contentContainerStyle={styles.detailFlatListContent}
+                                            showsVerticalScrollIndicator={false}
+                                            keyboardShouldPersistTaps="handled"
+                                            contentInsetAdjustmentBehavior="never"
+                                        >
+                                            <View style={styles.detailContent}>
+                                                {!!title && (
+                                                    <AppText
+                                                        className="text-[--color-text]"
+                                                        style={styles.detailTitle}
+                                                        fontFamily="semibold"
+                                                        useFontForAllLanguages
+                                                    >
+                                                        {title}
+                                                    </AppText>
+                                                )}
+                                                {!!time && (
+                                                    <AppText
+                                                        className="text-[--color-text-subtle]"
+                                                        style={styles.detailTime}
+                                                        fontFamily="regular"
+                                                        useFontForAllLanguages
+                                                    >
+                                                        {time}
+                                                    </AppText>
+                                                )}
+                                                {!!body && (
+                                                    <View style={styles.detailBodyWrap}>
+                                                        {bodyParagraphs.map((paragraph, index) => (
+                                                            <AppText
+                                                                key={`detail-body-${index}`}
+                                                                className="text-[--color-text]"
+                                                                style={[
+                                                                    styles.detailBody,
+                                                                    index !==
+                                                                        bodyParagraphs.length - 1 &&
+                                                                        styles.detailBodyParagraph,
+                                                                ]}
+                                                                fontFamily="regular"
+                                                                useFontForAllLanguages
+                                                            >
+                                                                {paragraph}
+                                                            </AppText>
+                                                        ))}
+                                                        {Platform.OS === 'ios' ? (
+                                                            <View
+                                                                style={styles.detailBodyScrollPad}
+                                                            />
+                                                        ) : null}
+                                                    </View>
+                                                )}
+                                            </View>
+                                            <View
+                                                style={[
+                                                    styles.detailScrollFooterSpacer,
+                                                    { height: detailFooterSpacerHeight },
+                                                ]}
+                                            />
+                                        </ScrollView>
                                     )}
-                                    showsVerticalScrollIndicator={false}
-                                />
-                            )}
+                                </View>
 
-                            <AppButton
-                                style={styles.tradeButton}
-                                textStyle={styles.tradeButtonText}
-                                textClassName=""
-                                onPress={handleTradeFromDetail}
-                                type="darkdeal"
-                            >
-                                {t('commonall_enterfield_btn_trade')}
-                            </AppButton>
+                                <AppButton
+                                    style={styles.tradeButton}
+                                    textStyle={styles.tradeButtonText}
+                                    textClassName=""
+                                    onPress={handleTradeFromDetail}
+                                    type="darkdeal"
+                                >
+                                    {t('commonall_enterfield_btn_trade')}
+                                </AppButton>
+                            </View>
                         </SafeAreaView>
                     </View>
                 </SafeAreaProvider>
@@ -428,7 +557,7 @@ const NewsTab = memo(({ currentUS }) => {
 
     return (
         <View style={styles.wrapper}>
-            {renderListBody()}
+            <View style={styles.listOuterFlex}>{renderListBody()}</View>
 
             <AppButton
                 style={styles.tradeButton}
@@ -449,9 +578,20 @@ const styles = StyleSheet.create({
     wrapper: {
         flex: 1,
     },
+    /** 列表/骨架占满标题与底部「交易」之间的空间，避免条数少时按钮随内容高度上下跳 */
+    listOuterFlex: {
+        flex: 1,
+        minHeight: 0,
+    },
+    listFlex: {
+        flex: 1,
+    },
     listContent: {
         paddingHorizontal: ps(16),
         paddingBottom: pv(16),
+    },
+    listContentGrow: {
+        flexGrow: 1,
     },
     listEmpty: {
         flexGrow: 1,
@@ -471,11 +611,11 @@ const styles = StyleSheet.create({
         gap: pv(8),
     },
     itemTitle: {
-        fontSize: pf(15),
+        fontSize: pf(16),
         lineHeight: pf(22),
     },
     itemSummary: {
-        fontSize: pf(13),
+        fontSize: pf(14),
         lineHeight: pf(20),
     },
     itemTime: {
@@ -520,6 +660,27 @@ const styles = StyleSheet.create({
     detailSafeArea: {
         flex: 1,
     },
+    detailColumn: {
+        flex: 1,
+    },
+    /** 详情正文/骨架区域：撑满头部与底部按钮之间，骨架→正文切换时按钮位置不变 */
+    detailScrollSlot: {
+        flex: 1,
+        minHeight: 0,
+    },
+    detailScrollFill: {
+        flex: 1,
+    },
+    /** 正文可滚区域 content：横屏窄机撑满宽度；短稿时 flexGrow 仍铺满中间区域 */
+    detailFlatListContent: {
+        flexGrow: 1,
+        alignItems: 'stretch',
+        paddingBottom: pv(4),
+    },
+    /** 列表尾部占位（实际高度由 detailFooterSpacerHeight 覆盖，含底部安全区） */
+    detailScrollFooterSpacer: {
+        width: '100%',
+    },
     detailHeader: {
         height: pv(48),
         paddingHorizontal: ps(12),
@@ -534,16 +695,40 @@ const styles = StyleSheet.create({
     },
     detailHeaderTitleWrap: {
         flex: 1,
+        minWidth: 0,
         alignItems: 'center',
+        justifyContent: 'center',
+    },
+    detailHeaderTitleOuter: {
+        maxWidth: '100%',
+        minWidth: 0,
+        alignSelf: 'center',
+    },
+    /** 短标题整体居中；过长时仅省略 namePrefix，后缀始终完整 */
+    detailHeaderTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        maxWidth: '100%',
+        minWidth: 0,
     },
     detailHeaderTitle: {
         fontSize: pf(16),
         lineHeight: pf(22),
     },
+    detailHeaderTitleName: {
+        flexShrink: 1,
+        minWidth: 0,
+    },
+    detailHeaderTitleSuffix: {
+        flexShrink: 0,
+    },
     detailContent: {
+        width: '100%',
+        maxWidth: '100%',
+        alignSelf: 'stretch',
         paddingHorizontal: ps(16),
         paddingTop: pv(16),
-        paddingBottom: pv(24),
+        paddingBottom: pv(6),
         gap: pv(12),
     },
     detailTitle: {
@@ -552,17 +737,41 @@ const styles = StyleSheet.create({
     },
     detailTime: {
         fontSize: pf(12),
-        lineHeight: pf(16),
+        lineHeight: pf(18),
         marginTop: pv(4),
     },
+    detailBodyWrap: {
+        width: '100%',
+    },
+    /** 不参与字体量高，只把 ScrollView 可滚高度顶上去（见正文处注释） */
+    detailBodyScrollPad: {
+        width: '100%',
+        height: pv(10),
+    },
     detailBody: {
-        fontSize: pf(15),
-        lineHeight: pf(24),
-        marginTop: pv(8),
+        fontSize: pf(14),
+        lineHeight: pf(22),
+    },
+    detailBodyParagraph: {
+        marginBottom: pv(16),
     },
     detailSkeleton: {
         paddingHorizontal: ps(16),
         paddingTop: pv(16),
+    },
+    /** 骨架底部：占满中间剩余高度，大块 shimmer 铺满正文区 */
+    detailSkeletonTail: {
+        flex: 1,
+        minHeight: 0,
+        width: '100%',
+        marginTop: pv(10),
+    },
+    detailSkeletonBulk: {
+        flex: 1,
+        width: '100%',
+        marginTop: pv(10),
+        borderRadius: pv(8),
+        minHeight: pv(140),
     },
 })
 

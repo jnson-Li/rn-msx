@@ -15,6 +15,7 @@ import {
 } from 'react-native'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
+import { proportionalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 import { LinearGradient } from 'expo-linear-gradient'
 const Tab = createMaterialTopTabNavigator()
@@ -25,7 +26,13 @@ import Animated, {
     Easing,
     runOnJS,
 } from 'react-native-reanimated'
+import AlignAndroidText from '@/components/AlignAndroidText'
+
 const { width } = Dimensions.get('window')
+
+/** 下划线指示器：设计稿固定宽 16px、高 2px，直角 */
+const TAB_INDICATOR_WIDTH = proportionalScale(16)
+const TAB_INDICATOR_HEIGHT = 2
 export default function TabView({
     tabs,
     children,
@@ -55,8 +62,6 @@ export default function TabView({
         }
     }, [isDark])
 
-    console.log('[ swipeEnabledState ] >', swipeEnabledState)
-
     const lockSwipe = useCallback((duration = 300) => {
         // lock for duration ms
         setSwipeEnabledState(false)
@@ -72,6 +77,8 @@ export default function TabView({
         }
         setSwipeEnabledState(true)
     }, [])
+
+    const safeTabs = Array.isArray(tabs) ? tabs : []
 
     const content = (
         <View
@@ -102,11 +109,13 @@ export default function TabView({
                     swipeEnabled: !!swipeEnabledState,
                 }}
                 initialRouteName={
-                    tabs?.[initialTab] ? tabs[initialTab].key || `tab_${initialTab}` : undefined
+                    safeTabs[initialTab]
+                        ? safeTabs[initialTab].key || `tab_${initialTab}`
+                        : undefined
                 }
             >
-                {tabs && tabs.length > 0 ? (
-                    tabs.map((item, index) => (
+                {safeTabs.length > 0 ? (
+                    safeTabs.map((item, index) => (
                         <Tab.Screen
                             name={item.key || `tab_${index}`} // 保证 name/route key 稳定，别用可变 title 作为 name
                             key={item.key || `tab_${index}`}
@@ -148,10 +157,10 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
     const scrollViewRef = useRef(null)
     const fontSizeMap = { sm: 14, md: 16, lg: 18 }
     const tabHorizontalPadding = 16
+    const routes = Array.isArray(state?.routes) ? state.routes : []
 
-    // Reanimated shared values
+    // Reanimated：仅横向位移（宽度固定）
     const leftShared = useSharedValue(0)
-    const widthShared = useSharedValue(0)
 
     // 防止快速滑动动画错乱
     const animatingRef = useRef(false)
@@ -161,7 +170,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
     const tabLayouts = useMemo(() => {
         let layouts = {}
         let left = 0
-        state.routes.forEach((route) => {
+        routes.forEach((route) => {
             const textWidth = textWidths[route.key] || 0
             const paddingLeft = 0
             const paddingRight = tabHorizontalPadding
@@ -177,27 +186,16 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
             left += textWidth + padding
         })
         return layouts
-    }, [state.routes, textWidths, tabHorizontalPadding])
+    }, [routes, textWidths, tabHorizontalPadding])
 
-    const allMeasured = state.routes.every((r) => textWidths[r.key])
+    const allMeasured = routes.every((r) => textWidths[r.key])
 
-    // 动画样式
+    // 动画样式（横条固定 16×2，无圆角；位移由 leftShared + withTiming 驱动）
     const indicatorStyle = useAnimatedStyle(() => ({
-        transform: [{ translateX: withTiming(leftShared.value, { duration: 250 }) }],
-        width: withTiming(widthShared.value, { duration: 250 }),
+        transform: [{ translateX: leftShared.value }],
+        width: TAB_INDICATOR_WIDTH,
+        height: TAB_INDICATOR_HEIGHT,
     }))
-
-    // 初始化 & 切换语言后
-    useEffect(() => {
-        if (!allMeasured) return
-
-        const route = state.routes[state.index]
-        const layout = tabLayouts[route.key]
-        if (layout) {
-            leftShared.value = layout.textLeft
-            widthShared.value = layout.width
-        }
-    }, [state.index, allMeasured, tabLayouts])
 
     // 点击 tab
     const onPress = useCallback(
@@ -247,8 +245,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
         const route = state.routes[state.index]
         const layout = tabLayouts[route.key]
         if (layout) {
-            leftShared.value = withTiming(layout.textLeft, { duration: 250 })
-            widthShared.value = withTiming(layout.width, { duration: 250 })
+            const nextLeft = layout.textCenter - TAB_INDICATOR_WIDTH / 2
+            leftShared.value = withTiming(nextLeft, { duration: 250 })
         }
     }, [allMeasured, tabLayouts, state.index])
 
@@ -279,7 +277,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
             position: 'relative',
             paddingRight: tabHorizontalPadding,
         },
-        tabItem: { paddingVertical: 12, paddingRight: tabHorizontalPadding },
+        tabItem: {
+            minHeight: 44,
+            paddingVertical: 12,
+            paddingRight: tabHorizontalPadding,
+            justifyContent: 'flex-end',
+            alignItems: 'baseline',
+        },
         tabLabel: {
             fontSize: fontSizeMap[textSize],
             color: jsTheme[theme].colorTextSubtle,
@@ -289,8 +293,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
         indicator: {
             position: 'absolute',
             bottom: 0,
-            height: 2,
             backgroundColor: jsTheme[theme].colorText,
+            borderRadius: 0,
         },
         rightFade: {
             position: 'absolute',
@@ -310,7 +314,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                 contentContainerStyle={styles.tabsWrapper}
                 bounces={false}
             >
-                {state.routes.map((route, index) => {
+                {routes.map((route, index) => {
                     const { options } = descriptors[route.key]
                     const label = options.tabBarLabel ?? options.title ?? route.name
                     const isFocused = state.index === index
@@ -321,12 +325,13 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                             onPress={() => onPress(route, index, isFocused)}
                             activeOpacity={0.7}
                         >
-                            <Text
+                            <AlignAndroidText
                                 style={[styles.tabLabel, isFocused && styles.activeTabLabel]}
+                                fontWeight="medium"
                                 onLayout={onTextLayout(route.key)}
                             >
                                 {label}
-                            </Text>
+                            </AlignAndroidText>
                         </Pressable>
                     )
                 })}
@@ -335,14 +340,14 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                 <Animated.View style={[styles.indicator, indicatorStyle]} />
                 {/* )} */}
             </ScrollView>
-
-            <LinearGradient
+            {/* 隐藏渐变遮罩 */}
+            {/* <LinearGradient
                 pointerEvents="none"
                 colors={[`${jsTheme[theme].bgColor}00`, `${jsTheme[theme].bgColor}FF`]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.rightFade}
-            />
+            /> */}
         </View>
     )
 }

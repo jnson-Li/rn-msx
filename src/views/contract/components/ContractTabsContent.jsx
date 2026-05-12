@@ -24,6 +24,7 @@ const MemoizedContractTrading = React.memo(ContractTrading)
 
 export default function ContractTabsContent({
     onPressOpen,
+    contractPickerOpen = false,
     targetSymbol,
     initialContractInfo,
     props,
@@ -235,6 +236,7 @@ export default function ContractTabsContent({
             <View className="px-4">
                 <MemoizedContractHeader
                     onPressOpen={onPressOpen}
+                    contractPickerOpen={contractPickerOpen}
                     isFocused={isFocused}
                     symbol={symbol}
                     contractInfo={headerContract}

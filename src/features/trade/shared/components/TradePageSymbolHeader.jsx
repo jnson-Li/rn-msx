@@ -1,0 +1,221 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigation } from '@react-navigation/native'
+import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
+
+import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade'
+import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import TradeSymbolHeader from '@/features/trade/shared/components/TradeSymbolHeader'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { useToast } from '@/hooks/useToast.jsx'
+import navigation from '@/navigation/navigation'
+import ContractDialog, {
+    CONTRACT_DIALOG_INITIAL_TAB,
+} from '@/views/contract/components/ContractDialog'
+
+/**
+ * 交易页顶栏（模式切换时不随子视图卸载）
+ */
+export default function TradePageSymbolHeader({
+    activeMode,
+    symbol,
+    spotDetail,
+    onContractSymbolSelect,
+}) {
+    const { market } = useTradeMarketRealtime()
+    const theme = useSelector((state) => state.user.theme)
+    const nav = useNavigation()
+    const { t } = useTranslation()
+    const { requireLogin } = useRequireLogin()
+    const toast = useToast()
+    const contractDialogRef = useRef(null)
+    const {
+        animatedStyle: symbolArrowAnimatedStyle,
+        openArrow: openSymbolArrow,
+        syncArrow: syncSymbolArrow,
+    } = useBottomSheetArrowAnimation()
+
+    const [spotIsFavorite, setSpotIsFavorite] = useState(false)
+
+    const rwaFavorite = useSymbolFavorite({
+        symbol: activeMode === 'rwaContract' ? symbol : '',
+        type: 2,
+    })
+    const cryptoFavorite = useSymbolFavorite({
+        symbol: activeMode === 'cryptoContract' ? symbol : '',
+        type: 3,
+    })
+
+    const contractBadge = useMemo(() => <TradePerpetualBadge />, [])
+
+    const hasValue = useCallback(
+        (value) => value !== undefined && value !== null && value !== '',
+        [],
+    )
+
+    const fetchSpotFavoriteStatus = useCallback(async () => {
+        if (!spotDetail?.symbol || activeMode !== 'spot') return
+        try {
+            const res = await favoriteCheck({
+                symbol: spotDetail.symbol,
+                type: 1,
+            })
+            if (res?.extra?.code === 0) {
+                setSpotIsFavorite(res.data.is_favorite)
+            }
+        } catch (error) {
+            console.warn('[TradePageSymbolHeader] fetchSpotFavoriteStatus error:', error)
+        }
+    }, [activeMode, spotDetail?.symbol])
+
+    useEffect(() => {
+        setSpotIsFavorite(spotDetail?.is_favorite || false)
+    }, [spotDetail?.is_favorite, spotDetail?.symbol])
+
+    useEffect(() => {
+        fetchSpotFavoriteStatus()
+    }, [fetchSpotFavoriteStatus])
+
+    const handleSpotFavoritePress = useCallback(() => {
+        requireLogin(
+            async () => {
+                if (!spotDetail?.symbol) return
+
+                if (spotIsFavorite) {
+                    setSpotIsFavorite(false)
+                    await favoriteDelete({
+                        symbol: spotDetail.symbol,
+                        type: 1,
+                    })
+                    toast.show({
+                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                        duration: 2000,
+                        position: 'center',
+                        offset: -20,
+                        type: 'success',
+                    })
+                } else {
+                    setSpotIsFavorite(true)
+                    await favoriteAdd({
+                        symbol: spotDetail.symbol,
+                        type: 1,
+                    })
+                    toast.show({
+                        message: t('stonks_add_to_favorites'),
+                        duration: 2000,
+                        position: 'center',
+                        offset: -20,
+                        type: 'success',
+                    })
+                }
+
+                fetchSpotFavoriteStatus()
+            },
+            { stack: 'Stonks100DetailsV2' },
+        )
+    }, [spotDetail?.symbol, fetchSpotFavoriteStatus, spotIsFavorite, requireLogin, t, toast])
+
+    const handleSymbolPress = useCallback(() => {
+        openSymbolArrow()
+        contractDialogRef.current?.present()
+    }, [openSymbolArrow])
+
+    const handleChartPress = useCallback(() => {
+        if (activeMode === 'spot') {
+            if (!spotDetail?.symbol) return
+            nav.navigate('Stonks100ChartDetailsV2', spotDetail)
+            return
+        }
+        if (!symbol) return
+        navigation.navigate('ContractDetails', { symbol })
+    }, [activeMode, nav, spotDetail, symbol])
+
+    const displaySymbol =
+        activeMode === 'cryptoContract'
+            ? symbol || undefined
+            : activeMode === 'rwaContract'
+              ? symbol
+                  ? `${symbol}USDT`
+                  : undefined
+              : symbol
+                ? `${symbol}.M/USDT`
+                : undefined
+
+    const displayPrice =
+        activeMode === 'spot'
+            ? hasValue(market?.latestPrice)
+                ? market.latestPrice
+                : spotDetail?.price
+            : market?.latestPrice || null
+
+    const displayChange =
+        activeMode === 'spot'
+            ? hasValue(market?.change)
+                ? market.change
+                : spotDetail?.todaysChange
+            : market?.change || null
+
+    const displayChangePercent =
+        activeMode === 'spot'
+            ? hasValue(market?.changePercent)
+                ? market.changePercent
+                : spotDetail?.todaysChangePerc
+            : market?.changePercent || null
+
+    const isFavorite =
+        activeMode === 'spot'
+            ? spotIsFavorite
+            : activeMode === 'rwaContract'
+              ? rwaFavorite.isFavorite
+              : cryptoFavorite.isFavorite
+
+    const onFavoritePress =
+        activeMode === 'spot'
+            ? handleSpotFavoritePress
+            : activeMode === 'rwaContract'
+              ? rwaFavorite.onFavoritePress
+              : cryptoFavorite.onFavoritePress
+
+    const dialogInitialTab =
+        activeMode === 'spot'
+            ? CONTRACT_DIALOG_INITIAL_TAB.RWA
+            : activeMode === 'rwaContract'
+              ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
+              : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+
+    return (
+        <>
+            <TradeSymbolHeader
+                displaySymbol={displaySymbol}
+                price={displayPrice}
+                change={displayChange}
+                changePercent={displayChangePercent}
+                theme={theme}
+                badge={activeMode === 'spot' ? undefined : contractBadge}
+                isFavorite={isFavorite}
+                onFavoritePress={onFavoritePress}
+                onChartPress={handleChartPress}
+                onSymbolPress={handleSymbolPress}
+                symbolArrowAnimatedStyle={symbolArrowAnimatedStyle}
+                activeMode={activeMode}
+            />
+
+            <ContractDialog
+                key={activeMode}
+                ref={contractDialogRef}
+                initialActiveTab={dialogInitialTab}
+                preferSelectionCallback
+                onContractPickerOpenChange={syncSymbolArrow}
+                onSelect={(nextSymbol, selection) => {
+                    const nextMode = selection?.selectionMode
+                    if (!nextSymbol) return
+                    if (nextSymbol === symbol && (!nextMode || nextMode === activeMode)) return
+                    onContractSymbolSelect?.(nextSymbol, selection)
+                }}
+            />
+        </>
+    )
+}

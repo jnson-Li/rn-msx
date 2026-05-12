@@ -1149,7 +1149,7 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                 <ScrollView
                     style={{ flex: 1 }}
                     contentContainerStyle={styles.scrollContent}
-                    showsVerticalScrollIndicator
+                    showsVerticalScrollIndicator={false}
                 >
                     {data.map((section, index) => (
                         <View key={index}>
@@ -1193,12 +1193,10 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                                     {section.content.map((text, idx) => (
                                         <AppText
                                             key={idx}
-                                            className={`text-[--color-text-weak] leading-normal ${
-                                                text.includes('•') ? '' : 'mb-[20px]'
-                                            }`}
+                                            className={`text-[--color-text-weak] leading-normal ${'mb-[20px]'}`}
                                             style={[
                                                 styles.bodyText,
-                                                !text.includes('•') && styles.bodyParagraph,
+                                                // !text.includes('•') && styles.bodyParagraph,
                                             ]}
                                             fontFamily="regular"
                                             useFontForAllLanguages

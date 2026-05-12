@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import React, { forwardRef, useImperativeHandle, useState } from 'react'
+import { Platform, View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { useAppFontStyle } from '@/components/AppText'
 
 import { HStack, VStack, Input, InputField } from '@/components/ui'
@@ -29,35 +29,58 @@ const styles = StyleSheet.create({
     input: {
         width: 'auto',
         borderWidth: 0,
+        borderRadius: 0,
         backgroundColor: 'transparent',
     },
     inputField: {
         fontSize: proportionalFontScale(14),
-        lineHeight: proportionalVerticalScale(20),
         includeFontPadding: false,
     },
 })
 
-function FloatingTextInput({
-    value,
-    onChangeText,
-    label = '价格',
-    inputHeight = 26, // 输入框显示时的高度
-    rightElement,
-    className,
-}) {
+function FloatingTextInput(
+    {
+        value,
+        onChangeText,
+        label = '价格',
+        inputHeight = 26,
+        rightElement,
+        className,
+        containerStyle,
+        labelStyle,
+        inputFieldProps,
+    },
+    ref,
+) {
     const [isFocused, setIsFocused] = useState(false)
+
+    useImperativeHandle(ref, () => ({
+        focus: () => setIsFocused(true),
+    }))
     const hasValue = value != null && value !== ''
     const showExpanded = isFocused || hasValue
     const inputFontStyle = useAppFontStyle({
         fontFamily: 'regular',
         useFontForAllLanguages: true,
     })
+    // 仅 Android：矮输入框内文字易相对光标偏上
+    const androidInputAlignStyle =
+        Platform.OS === 'android'
+            ? [
+                  {
+                      textAlignVertical: 'center',
+                      lineHeight: proportionalVerticalScale(
+                          Math.max(inputHeight, proportionalFontScale(14) + 2),
+                      ),
+                      paddingVertical: 0,
+                  },
+              ]
+            : []
 
     return (
         <HStack
-            className={`items-center bg-[--color-background-primary100] shrink-0 ${isFocused ? 'border border-[--color-text]' : ''} ${className}`}
-            style={styles.container}
+            className={`items-center bg-[--color-background-primary100] shrink-0 border border-transparent ${isFocused ? 'border-[--color-text]' : ''} ${className}`}
+            style={[styles.container, containerStyle]}
         >
             <View className="self-stretch flex-1">
                 {!showExpanded ? (
@@ -67,7 +90,10 @@ function FloatingTextInput({
                         }}
                         className="items-start justify-center flex-1"
                     >
-                        <Text className="text-[--color-text-subtle]" style={styles.collapsedLabel}>
+                        <Text
+                            className="text-[--color-text-subtle]"
+                            style={[styles.collapsedLabel, labelStyle]}
+                        >
                             {label}
                         </Text>
                     </TouchableOpacity>
@@ -89,16 +115,24 @@ function FloatingTextInput({
                             onBlur={() => {
                                 setIsFocused(false)
                             }}
+                            onFocus={() => {
+                                setIsFocused(true)
+                            }}
                         >
                             <InputField
                                 autoFocus={isFocused}
                                 className="text-[--color-text] px-0"
-                                style={[styles.inputField, inputFontStyle]}
+                                style={[
+                                    styles.inputField,
+                                    inputFontStyle,
+                                    ...androidInputAlignStyle,
+                                ]}
                                 placeholderTextColor="#afafaf"
                                 placeholder="0.0"
                                 keyboardType="numeric"
                                 onChangeText={onChangeText}
                                 value={value}
+                                {...inputFieldProps}
                             />
                         </Input>
                     </VStack>
@@ -109,4 +143,4 @@ function FloatingTextInput({
     )
 }
 
-export default FloatingTextInput
+export default forwardRef(FloatingTextInput)

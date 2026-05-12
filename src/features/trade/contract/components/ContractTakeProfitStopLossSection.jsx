@@ -1,0 +1,148 @@
+import React from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
+
+import AppText from '@/components/AppText'
+import FloatingTextInput from '@/components/FloatingTextInput'
+import { Checkbox, CheckboxIndicator, CheckboxIcon } from '@/components/ui/checkbox'
+import { CheckIcon } from '@/components/ui/icon'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
+const scaleUpFont = (size) => proportionalFontScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+
+export default function ContractTakeProfitStopLossSection({
+    enabled,
+    onEnabledChange,
+    takeProfitPrice,
+    stopLossPrice,
+    onTakeProfitChange,
+    onStopLossChange,
+    style,
+}) {
+    const { t } = useTranslation()
+
+    const tpLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_tp')}${t('rwa_price_label')}`
+    const slLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_sl')}${t('rwa_price_label')}`
+    const toggleLabel = `${t('trade_contract_tp_sl')}`
+
+    return (
+        <View style={style}>
+            <View style={styles.checkboxRow}>
+                <Checkbox
+                    value="contract-order-tp-sl"
+                    size="sm"
+                    isChecked={enabled}
+                    onChange={onEnabledChange}
+                >
+                    <CheckboxIndicator
+                        className={
+                            enabled
+                                ? 'border-0 bg-[--color-text]'
+                                : 'border border-[--color-icon-subtle] bg-[--bg-color]'
+                        }
+                    >
+                        <CheckboxIcon as={CheckIcon} className="text-[--bg-color]" />
+                    </CheckboxIndicator>
+                </Checkbox>
+                <Pressable
+                    onPress={() => onEnabledChange?.(!enabled)}
+                    hitSlop={8}
+                    style={styles.toggleLabelPressable}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.toggleLabel}
+                        fontFamily="medium"
+                    >
+                        {toggleLabel}
+                    </AppText>
+                </Pressable>
+            </View>
+
+            {enabled ? (
+                <View style={styles.inputs}>
+                    <FloatingUnitField
+                        label={tpLabel}
+                        value={takeProfitPrice}
+                        onChangeText={onTakeProfitChange}
+                    />
+                    <FloatingUnitField
+                        label={slLabel}
+                        value={stopLossPrice}
+                        onChangeText={onStopLossChange}
+                        style={styles.secondInput}
+                    />
+                </View>
+            ) : null}
+        </View>
+    )
+}
+
+function FloatingUnitField({ label, value, onChangeText, unit = 'USDT', style }) {
+    return (
+        <View style={style}>
+            <FloatingTextInput
+                label={label}
+                value={value}
+                onChangeText={onChangeText}
+                className="!bg-[--background-color-bg-rh]"
+                containerStyle={styles.floatInput}
+                inputHeight={18}
+                labelStyle={styles.floatLabel}
+                rightElement={
+                    unit ? (
+                        <AppText
+                            className="text-[--color-text] font-[500]"
+                            style={styles.unitText}
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                        >
+                            {unit}
+                        </AppText>
+                    ) : null
+                }
+            />
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    checkboxRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: scaleUp(16),
+        gap: scaleUp(4),
+    },
+    toggleLabelPressable: {
+        flexShrink: 1,
+    },
+    toggleLabel: {
+        fontSize: scaleUpFont(14),
+    },
+    inputs: {
+        marginTop: scaleUp(8),
+    },
+    secondInput: {
+        marginTop: scaleUp(12),
+    },
+    unitText: {
+        fontSize: scaleUpFont(14),
+        lineHeight: scaleUpFont(20),
+        includeFontPadding: false,
+    },
+    floatInput: {
+        height: scaleUpVertical(40),
+        borderRadius: scaleUp(8),
+        paddingHorizontal: scaleUp(12),
+        marginTop: scaleUp(0),
+    },
+    floatLabel: {
+        fontSize: scaleUpFont(14),
+    },
+})

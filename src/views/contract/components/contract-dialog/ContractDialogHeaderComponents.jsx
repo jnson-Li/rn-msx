@@ -4,6 +4,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import { t } from 'i18next'
 import { scale, verticalScale } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import AlignAndroidText from '@/components/AlignAndroidText'
 
 const FAVORITE_CO_TYPE = {
     RWA_FUTURES: 1,
@@ -80,12 +81,12 @@ const HeaderComponents = React.memo(
                             hitSlop={styles.tabHitSlop}
                             onPress={() => handleSort(item)}
                         >
-                            <AppText
-                                fontFamily="medium"
+                            <AlignAndroidText
+                                fontWeight="medium"
                                 className={`text-[${activeIndex === item.activeIndex ? '--color-text' : '--color-text-subtle'}] text-[14px]`}
                             >
                                 {item.label}
-                            </AppText>
+                            </AlignAndroidText>
                         </Pressable>
                     ))}
                 </View>

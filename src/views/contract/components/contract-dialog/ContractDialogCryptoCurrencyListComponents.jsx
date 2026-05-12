@@ -32,7 +32,7 @@ const CryptoCurrencyListComponents = React.memo(
         theme,
         forceDark = false,
     }) => {
-        const [contractList, setContractList] = useState(null)
+        const [contractList, setContractList] = useState([])
         const [isLoading, setIsLoading] = useState(false)
         const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
 
@@ -79,6 +79,7 @@ const CryptoCurrencyListComponents = React.memo(
                         setContractList(list)
                     } else {
                         setContractList((prevList) => {
+                            const safePrevList = Array.isArray(prevList) ? prevList : []
                             const updateMap = new Map()
                             list.forEach((item) => {
                                 updateMap.set(item.id, {
@@ -87,7 +88,7 @@ const CryptoCurrencyListComponents = React.memo(
                                 })
                             })
                             // 只更新存在的项目，保持本地状态
-                            return prevList.map((item) => {
+                            return safePrevList.map((item) => {
                                 const update = updateMap.get(item.id)
                                 if (update) {
                                     return {
@@ -302,29 +303,27 @@ const CryptoCurrencyListComponents = React.memo(
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
-                                    {isLoading || contractList == null ? (
-                                        <ActivityIndicator size="small" color="#999" />
-                                    ) : (
-                                        <View className="flex-col items-center justify-center flex-1">
-                                            <Image
-                                                source={
-                                                    forceDark || theme == 'dark'
-                                                        ? frameDarkPic
-                                                        : frameLightPic
-                                                }
-                                                style={styles.emptyImage}
-                                                contentFit="contain"
-                                            />
-                                            <AppText
-                                                fontFamily="medium"
-                                                className="text-[16px] font-medium text-center text-[--color-text]"
-                                            >
-                                                {t('colisting_list_text_nodata')}
-                                            </AppText>
-                                        </View>
-                                    )}
-                                </AppText>
+                                {isLoading || contractList == null ? (
+                                    <ActivityIndicator size="small" color="#999" />
+                                ) : (
+                                    <View className="flex-col items-center justify-center flex-1">
+                                        <Image
+                                            source={
+                                                forceDark || theme == 'dark'
+                                                    ? frameDarkPic
+                                                    : frameLightPic
+                                            }
+                                            style={styles.emptyImage}
+                                            contentFit="contain"
+                                        />
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[16px] font-medium text-center text-[--color-text]"
+                                        >
+                                            {t('colisting_list_text_nodata')}
+                                        </AppText>
+                                    </View>
+                                )}
                             </View>
                         }
                     />

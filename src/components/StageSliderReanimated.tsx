@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useImperativeHandle, useMemo, useState } from 'react'
 import { LayoutChangeEvent, StyleSheet, View, ViewStyle, PixelRatio } from 'react-native'
 import Animated, {
     Extrapolate,
@@ -16,6 +16,10 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import * as Haptics from 'expo-haptics'
 import AppText from './AppText'
+
+export type StageSliderRef = {
+    reset: () => void
+}
 
 type Props = {
     stages?: number
@@ -127,217 +131,231 @@ const triggerHaptic = () => {
     // 或者更明显一些：
     // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
 }
-const StageSliderReanimated: React.FC<Props> = ({
-    stages = 5,
-    initialStage = 0,
-    dotSize = 12,
-    trackHeight = 36,
-    circleRadius = 6,
-    lineThickness = 2,
-    activeColor = '#000000',
-    inactiveColor = '#D0D4DA',
-    tooltipBackground = 'rgba(0,0,0,0.85)',
-    tooltipTextColor = '#fff',
-    style,
-    onStageChange,
-    onPercentChange,
-}) => {
-    const [trackWidth, setTrackWidth] = useState(0)
-    const [percentState, setPercentState] = useState(
-        Math.round(clampJS(initialStage / Math.max(1, stages - 1), 0, 1) * 100),
-    )
-
-    const dotBorderWidth = 2
-
-    // 共享值
-    const progress = useSharedValue(clampJS(initialStage / Math.max(1, stages - 1), 0, 1)) // 0..1
-    const isDragging = useSharedValue(false)
-    const dragStartPx = useSharedValue(0)
-    const tooltipOpacity = useSharedValue(0)
-    const layoutReady = trackWidth > 0
-    const r = circleRadius
-    const paddingH = r
-    const effectiveWidth = Math.max(0, trackWidth - paddingH * 2)
-    const centerY = trackHeight / 2
-
-    // 🔔 记录上次触发过震动的整数百分比
-    const lastHapticPct = useSharedValue(
-        Math.round(clampJS(initialStage / Math.max(1, stages - 1), 0, 1) * 100),
-    )
-
-    // 均匀分布：圆心 X
-    const centers = useMemo(() => {
-        if (!layoutReady || stages < 2) return Array(stages).fill(paddingH)
-        return Array.from(
-            { length: stages },
-            (_, i) => paddingH + (i / (stages - 1)) * effectiveWidth,
-        )
-    }, [layoutReady, stages, paddingH, effectiveWidth])
-
-    // 当前拇指圆心 X（像素）
-    const progressX = useDerivedValue(() =>
-        interpolate(
-            progress.value,
-            [0, 1],
-            [paddingH, paddingH + effectiveWidth],
-            Extrapolate.CLAMP,
-        ),
-    )
-
-    // 实时百分比（JS 回调）
-    const updatePercentJS = useCallback(
-        (pct: number) => {
-            setPercentState(pct)
-            onPercentChange?.(pct)
+const StageSliderReanimated = React.forwardRef<StageSliderRef, Props>(
+    (
+        {
+            stages = 5,
+            initialStage = 0,
+            dotSize = 12,
+            trackHeight = 36,
+            circleRadius = 6,
+            lineThickness = 2,
+            activeColor = '#000000',
+            inactiveColor = '#D0D4DA',
+            tooltipBackground = '#383838',
+            tooltipTextColor = '#fff',
+            style,
+            onStageChange,
+            onPercentChange,
         },
-        [onPercentChange],
-    )
-    useDerivedValue(() => {
-        runOnJS(updatePercentJS)(Math.round(progress.value * 100))
-    }, [updatePercentJS])
+        ref,
+    ) => {
+        const [trackWidth, setTrackWidth] = useState(0)
+        const [percentState, setPercentState] = useState(
+            Math.round(clampJS(initialStage / Math.max(1, stages - 1), 0, 1) * 100),
+        )
 
-    // 🔔 拖动时：每当“整数百分比”变化一次就触发一次震动
-    useDerivedValue(() => {
-        if (!isDragging.value) return
-        const pctInt = Math.round(progress.value * 100)
-        if (pctInt !== lastHapticPct.value) {
-            lastHapticPct.value = pctInt
-            runOnJS(triggerHaptic)() // 回到 JS 线程触发触觉
-        }
-    }, [])
+        const dotBorderWidth = 2
 
-    /** 拖拽（不吸附） */
-    const pan = Gesture.Pan()
-        .minDistance(3) // 轻微抖动不算拖拽，防止触发 tap
-        .onBegin(() => {
-            if (!layoutReady) return
-            isDragging.value = true
-            dragStartPx.value = progress.value * effectiveWidth
-            lastHapticPct.value = Math.round(progress.value * 100)
-            tooltipOpacity.value = withTiming(1, { duration: 120 }) // 只在拖拽时显示
-        })
-        .onUpdate((e) => {
-            if (!layoutReady) return
-            const nextPx = wClamp(dragStartPx.value + e.translationX, 0, effectiveWidth)
-            progress.value = effectiveWidth === 0 ? 0 : nextPx / effectiveWidth
-        })
-        .onFinalize(() => {
-            isDragging.value = false
-            tooltipOpacity.value = withTiming(0, { duration: 120 }) // 拖拽结束立刻隐藏
-        })
+        // 共享值
+        const progress = useSharedValue(clampJS(initialStage / Math.max(1, stages - 1), 0, 1)) // 0..1
 
-    /** 点击吸附（只点击吸附；不显示长提示） */
-    const tap = Gesture.Tap().onEnd((e) => {
-        if (!layoutReady) return
-        // ⚠️ 不能用 JS 数组（centers）做 worklet 内遍历；改为数学公式计算最近阶段
-        const x = wClamp(e.x, paddingH, paddingH + effectiveWidth)
-        const step = stages - 1 > 0 ? effectiveWidth / (stages - 1) : 0
-        const idx = step > 0 ? Math.round((x - paddingH) / step) : 0
-        const clampedIdx = Math.max(0, Math.min(stages - 1, idx))
-        const to = stages - 1 > 0 ? clampedIdx / (stages - 1) : 0
+        useImperativeHandle(ref, () => ({
+            reset: () => {
+                const target = clampJS(initialStage / Math.max(1, stages - 1), 0, 1)
+                progress.value = withTiming(target, { duration: 160 })
+                setPercentState(Math.round(target * 100))
+            },
+        }))
 
-        progress.value = withTiming(to, { duration: 160 }, (finished) => {
-            if (finished) {
-                // 拇指到位后再显示 tooltip：淡入 -> 等待 1s -> 淡出
-                tooltipOpacity.value = withSequence(
-                    withTiming(1, { duration: 120 }),
-                    withDelay(1000, withTiming(0, { duration: 200 })),
-                )
+        const isDragging = useSharedValue(false)
+        const dragStartPx = useSharedValue(0)
+        const tooltipOpacity = useSharedValue(0)
+        const layoutReady = trackWidth > 0
+        const r = circleRadius
+        const paddingH = r
+        const effectiveWidth = Math.max(0, trackWidth - paddingH * 2)
+        const centerY = trackHeight / 2
 
-                // 回到 JS 线程执行回调（如 onStageChange、触觉）
-                if (onStageChange) runOnJS(onStageChange)(clampedIdx)
-                runOnJS(triggerHaptic)()
+        // 🔔 记录上次触发过震动的整数百分比
+        const lastHapticPct = useSharedValue(
+            Math.round(clampJS(initialStage / Math.max(1, stages - 1), 0, 1) * 100),
+        )
+
+        // 均匀分布：圆心 X
+        const centers = useMemo(() => {
+            if (!layoutReady || stages < 2) return Array(stages).fill(paddingH)
+            return Array.from(
+                { length: stages },
+                (_, i) => paddingH + (i / (stages - 1)) * effectiveWidth,
+            )
+        }, [layoutReady, stages, paddingH, effectiveWidth])
+
+        // 当前拇指圆心 X（像素）
+        const progressX = useDerivedValue(() =>
+            interpolate(
+                progress.value,
+                [0, 1],
+                [paddingH, paddingH + effectiveWidth],
+                Extrapolate.CLAMP,
+            ),
+        )
+
+        // 实时百分比（JS 回调）
+        const updatePercentJS = useCallback(
+            (pct: number) => {
+                setPercentState(pct)
+                onPercentChange?.(pct)
+            },
+            [onPercentChange],
+        )
+        useDerivedValue(() => {
+            runOnJS(updatePercentJS)(Math.round(progress.value * 100))
+        }, [updatePercentJS])
+
+        // 🔔 拖动时：每当“整数百分比”变化一次就触发一次震动
+        useDerivedValue(() => {
+            if (!isDragging.value) return
+            const pctInt = Math.round(progress.value * 100)
+            if (pctInt !== lastHapticPct.value) {
+                lastHapticPct.value = pctInt
+                runOnJS(triggerHaptic)() // 回到 JS 线程触发触觉
             }
+        }, [])
+
+        /** 拖拽（不吸附） */
+        const pan = Gesture.Pan()
+            .minDistance(3) // 轻微抖动不算拖拽，防止触发 tap
+            .onBegin(() => {
+                if (!layoutReady) return
+                isDragging.value = true
+                dragStartPx.value = progress.value * effectiveWidth
+                lastHapticPct.value = Math.round(progress.value * 100)
+                tooltipOpacity.value = withTiming(1, { duration: 120 }) // 只在拖拽时显示
+            })
+            .onUpdate((e) => {
+                if (!layoutReady) return
+                const nextPx = wClamp(dragStartPx.value + e.translationX, 0, effectiveWidth)
+                progress.value = effectiveWidth === 0 ? 0 : nextPx / effectiveWidth
+            })
+            .onFinalize(() => {
+                isDragging.value = false
+                tooltipOpacity.value = withTiming(0, { duration: 120 }) // 拖拽结束立刻隐藏
+            })
+
+        /** 点击吸附（只点击吸附；不显示长提示） */
+        const tap = Gesture.Tap().onEnd((e) => {
+            if (!layoutReady) return
+            // ⚠️ 不能用 JS 数组（centers）做 worklet 内遍历；改为数学公式计算最近阶段
+            const x = wClamp(e.x, paddingH, paddingH + effectiveWidth)
+            const step = stages - 1 > 0 ? effectiveWidth / (stages - 1) : 0
+            const idx = step > 0 ? Math.round((x - paddingH) / step) : 0
+            const clampedIdx = Math.max(0, Math.min(stages - 1, idx))
+            const to = stages - 1 > 0 ? clampedIdx / (stages - 1) : 0
+
+            progress.value = withTiming(to, { duration: 160 }, (finished) => {
+                if (finished) {
+                    // 拇指到位后再显示 tooltip：淡入 -> 等待 1s -> 淡出
+                    tooltipOpacity.value = withSequence(
+                        withTiming(1, { duration: 120 }),
+                        withDelay(1000, withTiming(0, { duration: 200 })),
+                    )
+
+                    // 回到 JS 线程执行回调（如 onStageChange、触觉）
+                    if (onStageChange) runOnJS(onStageChange)(clampedIdx)
+                    runOnJS(triggerHaptic)()
+                }
+            })
         })
-    })
 
-    const gesture = Gesture.Exclusive(pan, tap)
+        const gesture = Gesture.Exclusive(pan, tap)
 
-    // 无缝线段端点（使用半像素 + 边框修正）
-    const segments = useMemo(() => {
-        const halfPx = 0.5 / PixelRatio.get()
-        const cap = Math.max(0, r - dotBorderWidth / 2) - halfPx
-        const list: { startX: number; endX: number }[] = []
-        for (let i = 0; i < centers.length - 1; i++) {
-            list.push({ startX: centers[i] + cap, endX: centers[i + 1] - cap })
-        }
-        return list
-    }, [centers, r])
+        // 无缝线段端点（使用半像素 + 边框修正）
+        const segments = useMemo(() => {
+            const halfPx = 0.5 / PixelRatio.get()
+            const cap = Math.max(0, r - dotBorderWidth / 2) - halfPx
+            const list: { startX: number; endX: number }[] = []
+            for (let i = 0; i < centers.length - 1; i++) {
+                list.push({ startX: centers[i] + cap, endX: centers[i + 1] - cap })
+            }
+            return list
+        }, [centers, r])
 
-    // 拇指（中心对齐）
-    const thumbStyle = useAnimatedStyle(() => ({
-        left: progressX.value - r,
-        top: dotSize,
-        width: dotSize,
-        height: dotSize,
-        borderRadius: dotSize / 2,
-    }))
+        // 拇指（中心对齐）
+        const thumbStyle = useAnimatedStyle(() => ({
+            left: progressX.value - r,
+            top: dotSize,
+            width: dotSize,
+            height: dotSize,
+            borderRadius: dotSize / 2,
+        }))
 
-    // 提示显隐
-    const tooltipStyle = useAnimatedStyle(() => ({
-        opacity: tooltipOpacity.value,
-    }))
+        // 提示显隐
+        const tooltipStyle = useAnimatedStyle(() => ({
+            opacity: tooltipOpacity.value,
+        }))
 
-    const onLayout = (e: LayoutChangeEvent) => setTrackWidth(e.nativeEvent.layout.width)
+        const onLayout = (e: LayoutChangeEvent) => setTrackWidth(e.nativeEvent.layout.width)
 
-    return (
-        <GestureDetector gesture={gesture}>
-            <Animated.View style={[styles.container, style]} onLayout={onLayout}>
-                <View style={[styles.track, { height: trackHeight }]}>
-                    {/* 线段（在圆之间） */}
-                    {segments.map((seg, i) => (
-                        <Segment
-                            key={`seg-${i}`}
-                            startX={seg.startX}
-                            endX={seg.endX}
-                            centerY={centerY}
-                            thickness={lineThickness}
-                            inactiveColor={inactiveColor}
-                            activeColor={activeColor}
-                            progressX={progressX}
-                        />
-                    ))}
+        return (
+            <GestureDetector gesture={gesture}>
+                <Animated.View style={[styles.container, style]} onLayout={onLayout}>
+                    <View style={[styles.track, { height: trackHeight }]}>
+                        {/* 线段（在圆之间） */}
+                        {segments.map((seg, i) => (
+                            <Segment
+                                key={`seg-${i}`}
+                                startX={seg.startX}
+                                endX={seg.endX}
+                                centerY={centerY}
+                                thickness={lineThickness}
+                                inactiveColor={inactiveColor}
+                                activeColor={activeColor}
+                                progressX={progressX}
+                            />
+                        ))}
 
-                    {/* 圆点（上层） */}
-                    {centers.map((cx, i) => (
-                        <Dot
-                            key={`dot-${i}`}
-                            index={i}
-                            x={cx}
-                            centerY={centerY}
-                            r={r}
-                            borderWidth={dotBorderWidth}
-                            progress={progress}
-                            stages={stages}
-                            activeColor={activeColor}
-                            inactiveColor={inactiveColor}
-                        />
-                    ))}
+                        {/* 圆点（上层） */}
+                        {centers.map((cx, i) => (
+                            <Dot
+                                key={`dot-${i}`}
+                                index={i}
+                                x={cx}
+                                centerY={centerY}
+                                r={r}
+                                borderWidth={dotBorderWidth}
+                                progress={progress}
+                                stages={stages}
+                                activeColor={activeColor}
+                                inactiveColor={inactiveColor}
+                            />
+                        ))}
 
-                    {/* 拇指 + 提示 */}
-                    <Animated.View
-                        style={[styles.thumbBase, { borderColor: activeColor }, thumbStyle]}
-                    >
+                        {/* 拇指 + 提示 */}
                         <Animated.View
-                            style={[
-                                styles.tooltip,
-                                { backgroundColor: tooltipBackground, bottom: r * 2 + 8 },
-                                tooltipStyle,
-                            ]}
+                            style={[styles.thumbBase, { borderColor: activeColor }, thumbStyle]}
                         >
-                            <AppText
-                                style={{ color: tooltipTextColor, fontSize: 12 }}
-                                useFontForAllLanguages
+                            <Animated.View
+                                style={[
+                                    styles.tooltip,
+                                    { backgroundColor: tooltipBackground, bottom: r * 2 + 8 },
+                                    tooltipStyle,
+                                ]}
                             >
-                                {percentState}%
-                            </AppText>
+                                <AppText
+                                    style={{ color: tooltipTextColor, fontSize: 12 }}
+                                    useFontForAllLanguages
+                                >
+                                    {percentState}%
+                                </AppText>
+                            </Animated.View>
                         </Animated.View>
-                    </Animated.View>
-                </View>
-            </Animated.View>
-        </GestureDetector>
-    )
-}
+                    </View>
+                </Animated.View>
+            </GestureDetector>
+        )
+    },
+)
 
 const styles = StyleSheet.create({
     container: { width: '100%' },

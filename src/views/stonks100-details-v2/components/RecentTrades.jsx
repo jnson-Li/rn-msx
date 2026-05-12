@@ -1,4 +1,4 @@
-import { View, StyleSheet, ScrollView, ActivityIndicator } from 'react-native'
+import { View, StyleSheet, ScrollView } from 'react-native'
 import { useState, useEffect, useRef, useCallback, memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
@@ -16,6 +16,13 @@ const scaleUpVertical = (n) => proportionalVerticalScale(n)
 const scaleUpFont = (n) => proportionalFontScale(n)
 
 const MAX_TRADES = 100
+const PLACEHOLDER_ROW_COUNT = 20
+const PLACEHOLDER_ROWS = Array.from({ length: PLACEHOLDER_ROW_COUNT }, (_, i) => ({
+    time: '--',
+    price: '--',
+    volume: '--',
+    ts: `__ph__${i}`,
+}))
 
 const formatTime = (ts) => {
     if (!ts) return '--'
@@ -67,12 +74,10 @@ const RecentTrades = memo(({ symbol, height }) => {
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const [trades, setTrades] = useState([])
-    const [loading, setLoading] = useState(true)
     const tradesRef = useRef([])
 
     const fetchLatest = useCallback(async () => {
         if (!symbol) return
-        setLoading(true)
         try {
             const res = await stockhomeTradesLatest(symbol)
             console.log('res trades latest', res)
@@ -102,8 +107,6 @@ const RecentTrades = memo(({ symbol, height }) => {
             }
         } catch (e) {
             console.error('fetchLatestTrades error:', e)
-        } finally {
-            setLoading(false)
         }
     }, [symbol])
 
@@ -139,7 +142,6 @@ const RecentTrades = memo(({ symbol, height }) => {
             const next = [entry, ...tradesRef.current].slice(0, MAX_TRADES)
             tradesRef.current = next
             setTrades(next)
-            setLoading(false)
         }
 
         emitter.on('kline', handler)
@@ -148,45 +150,52 @@ const RecentTrades = memo(({ symbol, height }) => {
 
     const hasLargeTradePrice = trades.some((item) => Math.abs(Number(item.price) || 0) >= 1000)
 
+    const rowsToRender = trades.length > 0 ? trades : PLACEHOLDER_ROWS
+
+    const headerPriceStyle = hasLargeTradePrice ? styles.headerCellPriceWide : styles.headerCellPrice
+    const headerVolStyle = hasLargeTradePrice ? styles.headerCellVolNarrow : styles.headerCellVol
+
     return (
-        <View style={[styles.container, height > 0 && { height }]}>
+        <View style={[styles.container, typeof height === 'number' && height > 0 && { height }]}>
             <View style={styles.header}>
                 <AppText
                     className="text-[--color-text-subtle]"
-                    style={styles.headerText}
+                    style={[styles.headerText, styles.headerCellTime]}
                     fontFamily="medium"
                 >
                     {t('commonall_text_title_time')}
                 </AppText>
                 <AppText
                     className="text-[--color-text-subtle]"
-                    style={[styles.headerText, styles.headerRight]}
+                    style={[styles.headerText, headerPriceStyle]}
                     fontFamily="medium"
                 >
-                    {t('rwa_price_label')}/{t('rwa_currency_unit_qty')}
+                    {t('rwa_price_label')}
+                </AppText>
+                <AppText
+                    className="text-[--color-text-subtle]"
+                    style={[styles.headerText, headerVolStyle]}
+                    fontFamily="medium"
+                >
+                    {t('rwa_currency_unit_qty')}
                 </AppText>
             </View>
-            {loading ? (
-                <View style={styles.loadingWrap}>
-                    <ActivityIndicator size="small" />
-                </View>
-            ) : (
-                <ScrollView
-                    style={styles.scrollView}
-                    showsVerticalScrollIndicator={false}
-                    nestedScrollEnabled
-                >
-                    {trades.map((item, idx) => (
-                        <TradeRow
-                            key={`${idx}-${item.time}-${item.price}`}
-                            time={item.time}
-                            price={item.price.toFixed(2)}
-                            volume={item.volume}
-                            hasLargePrice={hasLargeTradePrice}
-                        />
-                    ))}
-                </ScrollView>
-            )}
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+            >
+                {rowsToRender.map((item, idx) => (
+                    <TradeRow
+                        key={`${idx}-${item.ts}-${item.price}`}
+                        time={item.time}
+                        price={typeof item.price === 'number' ? item.price.toFixed(2) : item.price}
+                        volume={item.volume}
+                        hasLargePrice={hasLargeTradePrice}
+                    />
+                ))}
+            </ScrollView>
         </View>
     )
 })
@@ -194,12 +203,13 @@ const RecentTrades = memo(({ symbol, height }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        minHeight: 0,
         marginLeft: scaleUp(8),
         overflow: 'hidden',
     },
     header: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        alignItems: 'center',
         paddingBottom: scaleUpVertical(6),
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: 'rgba(255,255,255,0.06)',
@@ -208,16 +218,32 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(11),
         fontWeight: '500',
     },
-    headerRight: {
+    headerCellTime: {
+        flex: 3,
+        textAlign: 'left',
+    },
+    headerCellPrice: {
+        flex: 3,
+        textAlign: 'left',
+    },
+    headerCellPriceWide: {
+        flex: 4,
+        textAlign: 'left',
+    },
+    headerCellVol: {
+        flex: 3,
         textAlign: 'right',
     },
-    loadingWrap: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
+    headerCellVolNarrow: {
+        flex: 2,
+        textAlign: 'right',
     },
     scrollView: {
         flex: 1,
+    },
+    /** 底部略垫高，避免最后一行贴 ScrollView 下沿被裁；与左侧按钮底对齐依赖父级 stretch */
+    scrollContent: {
+        paddingBottom: scaleUpVertical(6),
     },
     row: {
         flexDirection: 'row',
@@ -227,16 +253,17 @@ const styles = StyleSheet.create({
     cellTime: {
         flex: 3,
         fontSize: scaleUpFont(11),
+        textAlign: 'left',
     },
     cellPrice: {
         flex: 3,
         fontSize: scaleUpFont(11),
-        textAlign: 'center',
+        textAlign: 'left',
     },
     cellPriceWide: {
         flex: 4,
         fontSize: scaleUpFont(11),
-        textAlign: 'center',
+        textAlign: 'left',
     },
     cellVolume: {
         flex: 3,

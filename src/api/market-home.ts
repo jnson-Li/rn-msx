@@ -37,7 +37,19 @@ function resolveBoardProduct(category: string) {
     return BOARD_PRODUCT_BY_CATEGORY[category] ?? 4
 }
 
+/** 接口 query：sortBy=price | changePerc，sortOrder=asc | desc */
+function resolveSortBy(sortField?: FetchMarketListParams['sortField']) {
+    if (!sortField) return undefined
+    if (sortField === 'lastPrice') return 'price'
+    if (sortField === 'changePct') return 'changePerc'
+    return undefined
+}
+
 function buildMarketListRequest(params: FetchMarketListParams) {
+    const sortBy = resolveSortBy(params.sortField)
+    const sortOrder =
+        params.sortOrder === 'asc' || params.sortOrder === 'desc' ? params.sortOrder : undefined
+
     return {
         url: '/api/v1/stockhome/market_board',
         params: {
@@ -45,6 +57,7 @@ function buildMarketListRequest(params: FetchMarketListParams) {
             product: resolveBoardProduct(params.category),
             limit: MARKET_BOARD_LIMIT_BY_SCENE[params.scene],
             ...(params.tags !== undefined ? { tags: params.tags } : {}),
+            ...(sortBy && sortOrder ? { sortBy, sortOrder } : {}),
         },
     }
 }

@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
     contentContainer: {
         flexDirection: 'row',
         alignItems: 'center',
+        paddingLeft: proportionalScale(16),
         gap: proportionalScale(8),
     },
     tab: {

@@ -9,6 +9,7 @@ import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import { proportStyles } from '@/styles/proportStyles'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
@@ -136,7 +137,7 @@ export default function TransferRecord() {
                         style={proportStyles.fs14}
                         useFontForAllLanguages
                     >
-                        {item.toAmt + ' USDT'}
+                        {formatNumberWithCommasFixed2(item.toAmt, '0.00') + ' USDT'}
                     </AppText>
                 </View>
                 <View className="flex-row justify-between">

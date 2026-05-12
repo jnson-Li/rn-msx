@@ -411,30 +411,33 @@ export default function PersonalCenter({ navigation }) {
         switch (item.key) {
             case 'rwa':
                 // TODO: 你要去的 RWA 页面
-                navigation.navigate('Stonks100ChartDetailsV2', {
-                    symbol: 'NVDA',
+                // navigation.navigate('Stonks100ChartDetailsV2', {
+                //     symbol: 'NVDA',
+                // })
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: {
+                        mode: 'spot',
+                        symbol: 'NVDA',
+                    },
                 })
                 break
             case 'rwacontract':
-                // navigation.navigate('BottomTabs', {
-                //     screen: 'ContractPage',
-                //     params: {
-                //         symbol: 'AAPL',
-                //     },
-                // })
-                navigation.navigate('ContractDetails', {
-                    symbol: 'NVDA',
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: {
+                        mode: 'rwaContract',
+                        symbol: 'AAPL',
+                    },
                 })
                 break
             case 'bbcontract':
-                // navigation.navigate('BottomTabs', {
-                //     screen: 'ContractPage',
-                //     params: {
-                //         symbol: 'BTCUSDT',
-                //     },
-                // })
-                navigation.navigate('ContractDetails', {
-                    symbol: 'BTCUSDT',
+                navigation.navigate('BottomTabs', {
+                    screen: 'ContractPage',
+                    params: {
+                        mode: 'cryptoContract',
+                        symbol: 'SOLUSDT',
+                    },
                 })
                 break
             default:

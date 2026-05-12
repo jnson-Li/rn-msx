@@ -198,7 +198,7 @@ const NewsDetails = ({ route }) => {
                     </View>
                 </SkeletonLoading>
             ) : (
-                <ScrollView>
+                <ScrollView showsVerticalScrollIndicator={false}>
                     <AppText
                         className="text-[--color-text] font-medium"
                         fontFamily="medium"

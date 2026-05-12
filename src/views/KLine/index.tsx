@@ -15,6 +15,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { vars } from 'nativewind'
 import { useIsFocused } from '@react-navigation/native'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 export interface KLineItem {
     /** 秒时间戳 */
@@ -383,11 +385,11 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     style={{
                         display: 'flex',
                         flexDirection: 'row',
+                        marginHorizontal: proportionalScale(16),
                     }}
                 >
                     <View
                         style={{
-                            paddingHorizontal: 8,
                             display: 'flex',
                             flexDirection: 'row',
                             alignItems: 'baseline',
@@ -399,7 +401,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             style={{ fontSize: 12, color: FIXED_DARK_COLORS.downText }}
                             useFontForAllLanguages
                         >
-                            {goodsRWA?.ask ?? '--'}
+                            {formatNumberWithCommasFixed2(goodsRWA?.ask, '--')}
                         </AppText>
                         <AppText
                             style={{
@@ -423,7 +425,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             style={{ fontSize: 12, color: FIXED_DARK_COLORS.upText }}
                             useFontForAllLanguages
                         >
-                            {goodsRWA?.bid ?? '--'}
+                            {formatNumberWithCommasFixed2(goodsRWA?.bid, '--')}
                         </AppText>
                         <AppText
                             style={{

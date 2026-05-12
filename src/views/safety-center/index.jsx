@@ -24,6 +24,7 @@ const SafetyCenter = () => {
             navigation.push('GoogleVerification')
         }
     }
+
     const handleLogout = async () => {
         const res = await getUserProfile()
         dispatch(setUserInfo(res.data))
@@ -32,6 +33,7 @@ const SafetyCenter = () => {
     useEffect(() => {
         handleLogout()
     }, [])
+
     return (
         <View className="flex-1 bg-[--bg-color] pt-4">
             <VStack className="rounded-2xl">

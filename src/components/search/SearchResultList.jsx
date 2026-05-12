@@ -23,6 +23,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const TABS = [
     { key: 'all', labelKey: 'search_tab_all' },
@@ -155,7 +156,6 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
                                         bottom: -1,
                                         width: 20,
                                         height: 3,
-                                        borderRadius: 1.5,
                                         backgroundColor: colors.colorText,
                                         zIndex: 1,
                                     }}
@@ -232,7 +232,8 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                     symbol={item.symbol}
                     product={product}
                     containerSize={30}
-                    size={22}
+                    size={30}
+                    circular
                 />
             </View>
             <View style={{ flex: 1, marginLeft: 10, flexDirection: 'row', alignItems: 'center' }}>
@@ -328,7 +329,7 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                     fontFamily="medium"
                     useFontForAllLanguages
                 >
-                    ${item.price}
+                    ${formatNumberWithCommasFixed2(item.price, '--')}
                 </AppText>
                 <AppText
                     style={{ fontSize: 12, color: changeColor, marginTop: 2 }}

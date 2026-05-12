@@ -290,3 +290,10 @@ export const sumsubKycStatus = () => {
         method: 'get',
     })
 }
+/** 查询当前用户 Sumsub KYC 是否已通过 v2 */
+export const sumsubKycStatusV2 = () => {
+    return service({
+        url: `/api/v2/stock_kyc/status`,
+        method: 'get',
+    })
+}

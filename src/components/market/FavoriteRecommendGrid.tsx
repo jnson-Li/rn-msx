@@ -13,6 +13,8 @@ import {
 } from '@/utils/size-matters'
 import Blurred3DBadge from '../Blurred3DImage'
 import AppText from '@/components/AppText'
+import AppButton from '../AppButton'
+import { useTranslation } from 'react-i18next'
 
 interface Props {
     title?: string
@@ -31,14 +33,17 @@ function CheckCircle({ checked }: { checked: boolean }) {
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+    },
     title: {
-        marginTop: proportionalVerticalScale(24),
-        marginBottom: proportionalVerticalScale(18),
-        fontSize: proportionalFontScale(17),
-        lineHeight: proportionalFontScale(24),
+        marginTop: proportionalVerticalScale(20),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(34),
     },
     grid: {
-        marginTop: proportionalVerticalScale(18),
         flexDirection: 'row',
         flexWrap: 'wrap',
         marginHorizontal: proportionalScale(-6),
@@ -77,6 +82,14 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(15),
         lineHeight: proportionalFontScale(20),
     },
+    footerButton: {
+        height: proportionalVerticalScale(44),
+        marginTop: proportionalVerticalScale(8),
+    },
+    footerButtonText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+    },
 })
 
 export default function FavoriteRecommendGrid({
@@ -86,23 +99,32 @@ export default function FavoriteRecommendGrid({
     submitText = 'Add to Favorites',
     submitting = false,
 }: Props) {
+    const { t } = useTranslation()
+
     const dispatch = useDispatch()
     const displayItems = items.slice(0, 8)
+    const selectedItems = displayItems
+        .filter((item) => item.selected)
+        .map((item) => ({
+            symbol: item.symbol,
+            type: item.type,
+        }))
+    const canSubmit = selectedItems.length > 0
+
     const handleSubmit = () => {
-        const selectedItems = displayItems
-            .filter((item) => item.selected)
-            .map((item) => ({
-                symbol: item.symbol,
-                type: item.type,
-            }))
+        if (!canSubmit) return
 
         onSubmit(selectedItems)
     }
 
     return (
-        <View className="flex-1">
+        <View style={styles.container}>
             {title && (
-                <AppText style={styles.title} className="font-semibold text-[--color-text]" fontFamily="semibold">
+                <AppText
+                    style={styles.title}
+                    className="font-semibold text-[--color-text]"
+                    fontFamily="semibold"
+                >
                     {title}
                 </AppText>
             )}
@@ -124,6 +146,7 @@ export default function FavoriteRecommendGrid({
                                             product={item.product}
                                             containerSize={proportionalScale(26)}
                                             size={proportionalScale(22)}
+                                            circular
                                         />
                                         <AppText
                                             style={styles.symbolText}
@@ -142,22 +165,17 @@ export default function FavoriteRecommendGrid({
                 ))}
             </View>
 
-            <Pressable
-                disabled={submitting}
+            <AppButton
+                loading={submitting}
+                disabled={!canSubmit}
+                className="rounded-full"
+                style={styles.footerButton}
+                textStyle={styles.footerButtonText}
                 onPress={handleSubmit}
-                style={styles.submitButton}
-                className={`items-center justify-center rounded-full ${
-                    submitting ? 'bg-[#8BAE2D]' : 'bg-[#BCFF2F]'
-                }`}
+                type="green"
             >
-                {submitting ? (
-                    <ActivityIndicator color="#000" />
-                ) : (
-                    <AppText style={styles.submitText} className="font-medium text-black" fontFamily="medium">
-                        {submitText}
-                    </AppText>
-                )}
-            </Pressable>
+                {submitText}
+            </AppButton>
         </View>
     )
 }

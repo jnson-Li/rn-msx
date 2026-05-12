@@ -3,7 +3,7 @@ import { NativeModules } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
-import { sumsubKycGenToken, sumsubKycStatus } from '@/api/auth.js'
+import { sumsubKycGenToken, sumsubKycStatusV2 } from '@/api/auth.js'
 import { useToast } from '@/hooks/useToast.jsx'
 
 const KYC_STATUS = {
@@ -31,8 +31,22 @@ function extractKycStatus(res) {
     return null
 }
 
+/** 与后端约定：`sumsub_enable === false` 关闭 Sumsub；未返回字段则走原逻辑 */
+function extractSumsubEnable(res) {
+    if (res?.extra?.code !== 0) return undefined
+    const data = res?.data
+    if (typeof data === 'object' && data != null) {
+        if ('sumsub_enable' in data) return data.sumsub_enable
+    }
+    return undefined
+}
+
+function isSumsubEnableOff(value) {
+    return value === false || value === 'false'
+}
+
 function mapLangToSumsubLocale(langId) {
-  const lang = String(langId || 'en').toLowerCase()
+    const lang = String(langId || 'en').toLowerCase()
     if (lang.startsWith('zh_tw')) return 'zh-tw'
     if (lang.startsWith('zh')) return 'zh'
     if (lang.startsWith('ja')) return 'ja'
@@ -110,12 +124,17 @@ export function useSumsubKyc(options = {}) {
 
     const ensureKycPassed = useCallback(async () => {
         let status = null
+        let statusRes = null
         try {
-            const statusRes = await sumsubKycStatus()
+            statusRes = await sumsubKycStatusV2()
             console.log('[ statusRes ] >', statusRes)
             status = extractKycStatus(statusRes)
         } catch (error) {
-            console.warn('sumsubKycStatus failed, fallback to sdk launch:', error)
+            console.warn('sumsubKycStatusV2 failed, fallback to sdk launch:', error)
+        }
+
+        if (isSumsubEnableOff(extractSumsubEnable(statusRes))) {
+            return true
         }
 
         if (status === KYC_STATUS.PASSED) return true
@@ -127,7 +146,10 @@ export function useSumsubKyc(options = {}) {
 
         try {
             await openSumsubKyc()
-            const recheck = await sumsubKycStatus()
+            const recheck = await sumsubKycStatusV2()
+            if (isSumsubEnableOff(extractSumsubEnable(recheck))) {
+                return true
+            }
             const newStatus = extractKycStatus(recheck)
             if (newStatus === KYC_STATUS.PASSED) return true
 

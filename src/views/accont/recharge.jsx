@@ -13,13 +13,13 @@ import ModalAlert from '@/components/ModalAlert'
 import BottomCard from '@/components/BottomCard'
 import { useTranslation } from 'react-i18next'
 import BigNumber from 'bignumber.js'
-import { truncateDecimalTrimZero, countdownTimer } from '@/utils/utils'
+import { truncateDecimalTrimZero /*, countdownTimer*/ } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
-import { LightningIcon } from '@/assets/icon'
+// import { LightningIcon } from '@/assets/icon'
 export default function rechargeScreen({ route, navigation }) {
     const iconSize14 = proportStyles.w14.width
     const iconSize16 = proportStyles.w16.width
@@ -31,10 +31,10 @@ export default function rechargeScreen({ route, navigation }) {
     const [refreshing, setRefreshing] = useState(false)
     const BottomSendSpeedCardRef = useRef(null)
     const rechargeFeeCardRef = useRef(null)
-    const countdownRef = useRef(null)
+    // const countdownRef = useRef(null)
     const copyTimerRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
-    const [countdown, setCountdown] = useState('10:00')
+    // const [countdown, setCountdown] = useState('10:00')
     const { t } = useTranslation()
     const toast = useToast()
     const rechargeInfo = route.params
@@ -85,38 +85,38 @@ export default function rechargeScreen({ route, navigation }) {
         })
     }
 
-    const startCountdown = () => {
-        if (countdownRef.current) {
-            countdownRef.current.stop()
-        }
-        const timer = countdownTimer(
-            () => {
-                setCountdown(timer.getFormattedTime())
-            },
-            () => {
-                console.log('倒计时完成！')
-            },
-        )
-        countdownRef.current = timer
-        timer.start()
-    }
+    // const startCountdown = () => {
+    //     if (countdownRef.current) {
+    //         countdownRef.current.stop()
+    //     }
+    //     const timer = countdownTimer(
+    //         () => {
+    //             setCountdown(timer.getFormattedTime())
+    //         },
+    //         () => {
+    //             console.log('倒计时完成！')
+    //         },
+    //     )
+    //     countdownRef.current = timer
+    //     timer.start()
+    // }
 
     const handleRefresh = () => {
         if (refreshing) return
         setRefreshing(true)
         setAddress('')
-        startCountdown()
+        // startCountdown()
         getAddress().finally(() => {
             setRefreshing(false)
         })
     }
 
-    useEffect(() => {
-        startCountdown()
-        return () => {
-            countdownRef.current?.stop()
-        }
-    }, [])
+    // useEffect(() => {
+    //     startCountdown()
+    //     return () => {
+    //         countdownRef.current?.stop()
+    //     }
+    // }, [])
 
     useEffect(() => {
         getAddress()
@@ -216,7 +216,7 @@ export default function rechargeScreen({ route, navigation }) {
                     </View>
                 </View>
                 {/* 倒计时 */}
-                <View
+                {/* <View
                     className="flex-col items-center bg-[--color-border-header]"
                     style={[
                         proportStyles.gap8,
@@ -242,7 +242,7 @@ export default function rechargeScreen({ route, navigation }) {
                         {t('account_asset_address_validity_period') + ' '}
                         {countdown}
                     </AppText>
-                </View>
+                </View> */}
 
                 <Pressable
                     className="flex-row items-center"
@@ -348,7 +348,7 @@ export default function rechargeScreen({ route, navigation }) {
                         </View>
                     </View>
                     {/* 充值费率 */}
-                    {rechargeInfo.name !== 'RWA' && (
+                    {/* {rechargeInfo.name !== 'RWA' && (
                         <View className="flex-row items-center justify-between">
                             <Pressable
                                 hitSlop={10}
@@ -376,7 +376,7 @@ export default function rechargeScreen({ route, navigation }) {
                                 </AppText>
                             </View>
                         </View>
-                    )}
+                    )} */}
                     {/* 预估道长时速 */}
                     <View className="flex-row items-center justify-between">
                         <Pressable
@@ -394,18 +394,19 @@ export default function rechargeScreen({ route, navigation }) {
                             </AppText>
                             <Tips size={iconSize14} />
                         </Pressable>
+                        {/* 根据选择的链不同  到账时间不同 */}
                         <View className="flex-row items-center" style={proportStyles.gap4}>
-                            {/* 根据选择的链不同  到账时间不同 */}
-                            {rechargeInfo.netWork === 'SOL'
-                                ? Array.from({ length: 4 }).map((_, index) => (
-                                      //   <Image
-                                      //       key={'SOL' + index}
-                                      //       source={Lightning}
-                                      //       style={styles.lightningIcon}
-                                      //   />
-                                      <LightningIcon />
-                                  ))
-                                : Array.from({ length: 2 }).map((_, index) => <LightningIcon />)}
+                            {/* {rechargeInfo.netWork === 'SOL'
+                                ? Array.from({ length: 4 }).map((_, index) => <LightningIcon />)
+                                : Array.from({ length: 2 }).map((_, index) => <LightningIcon />)} */}
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                                useFontForAllLanguages
+                            >
+                                {t('account_asset_arrival_duration')}
+                            </AppText>
                         </View>
                     </View>
                     <AppText

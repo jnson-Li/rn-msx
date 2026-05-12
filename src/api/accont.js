@@ -5,3 +5,18 @@ export const assetSnapshot = (days = 7) => {
     method: 'get',
   })
 }
+
+/**
+ * 资金账户资产列表（`/api/v1/stock/myFundAcctList`）
+ * @param {{ symbol?: string }} [params] - `symbol` 非必填；不传或 `''` 返回全部；`USDT` 时后端按 USD 查并以 USDT 展示
+ */
+export const myFundAcctList = (params = {}) => {
+  return service({
+    url: `/api/v1/stock/myFundAcctList`,
+    method: 'post',
+    data: {
+      symbol: '',
+      ...params,
+    },
+  })
+}

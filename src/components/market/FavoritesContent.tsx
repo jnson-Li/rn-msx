@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@/store'
-import { getFavoriteRecommendList } from '@/api/favorite'
-import { setRecommendList } from '@/store/slices/favorite-slice'
+import { dragSortFavorites, getFavoriteRecommendList } from '@/api/favorite'
+import { bumpFavoriteSilentRefreshVersion, setRecommendList } from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -11,7 +11,7 @@ import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
 import { t } from 'i18next'
-import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
@@ -30,6 +30,7 @@ interface Props {
     contentContainerStyle?: any
     onPressMore?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
+    onDragSortingChange?: (sorting: boolean) => void
     showCategoryTabs?: boolean
     shouldDisableItemPress?: () => boolean
 }
@@ -40,10 +41,10 @@ const styles = StyleSheet.create({
     },
     marketContent: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
     },
     homeRecommendContainer: {
         height: proportionalVerticalScale(440),
+        marginTop: proportionalVerticalScale(20),
     },
     recommendLoadingContainer: {
         alignItems: 'center',
@@ -62,6 +63,81 @@ const mapFavoriteRecommendItems = (list: any[] = []) =>
         selected: index < 8,
     }))
 
+const getFavoriteItemId = (item: any) => item?.fav_id
+
+const getFavoriteItemKey = (item: any) =>
+    getFavoriteItemId(item) ?? `${item?.symbol ?? ''}:${item?.product ?? ''}`
+
+const getFavoriteProduct = (item: any) => {
+    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    return Number.isFinite(product) ? product : ''
+}
+
+const getMarketQuoteKey = (item: any) => {
+    const favId = getFavoriteItemId(item)
+    const normalizedFavId = favId === undefined || favId === null || favId === '' ? 'no-fav' : favId
+
+    return `${normalizedFavId}:${item?.symbol ?? ''}:${getFavoriteProduct(item)}`
+}
+
+const getFavoriteMembershipKey = (items: any[] = []) =>
+    items
+        .map((item) => getFavoriteItemKey(item))
+        .sort()
+        .join('|')
+
+const getFavoriteFavIdOrderKey = (items: any[] = []) =>
+    items.map((item) => String(getFavoriteItemId(item) ?? '')).join('|')
+
+const getQuoteSnapshot = (item: any) => ({
+    price: item?.price,
+    lastPrice: item?.lastPrice,
+    todaysChangePerc: item?.todaysChangePerc,
+    changePct: item?.changePct,
+})
+
+const isSameQuoteSnapshot = (prev: any, next: any) =>
+    prev?.price === next?.price &&
+    prev?.lastPrice === next?.lastPrice &&
+    prev?.todaysChangePerc === next?.todaysChangePerc &&
+    prev?.changePct === next?.changePct
+
+const mergeQuoteMap = (prevMap: Record<string, any>, latestItems: any[] = []) => {
+    let changed = false
+    const nextMap = { ...prevMap }
+
+    latestItems.forEach((item) => {
+        const key = getMarketQuoteKey(item)
+        const nextQuote = getQuoteSnapshot(item)
+
+        if (!isSameQuoteSnapshot(prevMap[key], nextQuote)) {
+            nextMap[key] = nextQuote
+            changed = true
+        }
+    })
+
+    return changed ? nextMap : prevMap
+}
+
+const reconcileFavoriteItemsByStableOrder = (currentItems: any[] = [], latestItems: any[] = []) => {
+    if (currentItems.length === 0) return latestItems
+
+    const latestByKey = new Map(latestItems.map((item) => [getFavoriteItemKey(item), item]))
+    const currentKeys = new Set(currentItems.map((item) => getFavoriteItemKey(item)))
+    const retainedItems = currentItems
+        .map((item) => latestByKey.get(getFavoriteItemKey(item)) ?? item)
+        .filter((item) => latestByKey.has(getFavoriteItemKey(item)))
+    const newItems = latestItems.filter((item) => !currentKeys.has(getFavoriteItemKey(item)))
+
+    return [...retainedItems, ...newItems]
+}
+
+const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
+    if (!sortState) return true
+    if (typeof sortState === 'string') return sortState === ''
+    return !sortState.field && !sortState.order
+}
+
 export default function FavoritesContent({
     scrollEnabled = true,
     scene,
@@ -79,6 +155,7 @@ export default function FavoritesContent({
     contentContainerStyle,
     onPressMore,
     onCategoryTabsInteractionChange,
+    onDragSortingChange,
     showCategoryTabs = true,
     shouldDisableItemPress,
 }: Props) {
@@ -87,6 +164,13 @@ export default function FavoritesContent({
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
     const [recommendLoading, setRecommendLoading] = useState(false)
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
+    const [orderedList, setOrderedList] = useState(list)
+    const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
+    const lastSyncedMembershipKeyRef = useRef('')
+    const lastSortUnlockKeyRef = useRef('')
+    const lastCategoryKeyRef = useRef(activeCategory)
+    const shouldUseNextInterfaceOrderRef = useRef(false)
+    const pendingDragFavIdOrderKeyRef = useRef('')
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -108,6 +192,80 @@ export default function FavoritesContent({
         hasResolvedFavoritesRequest &&
         !hasFavoritesData &&
         !hasRecommendData
+    const canDragSortFavorites = isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
+    const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
+    const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
+
+    useEffect(() => {
+        setQuoteMap((prev) => mergeQuoteMap(prev, list))
+
+        const nextMembershipKey = getFavoriteMembershipKey(list)
+        const nextFavIdOrderKey = getFavoriteFavIdOrderKey(list)
+        const sortUnlockKeyChanged = lastSortUnlockKeyRef.current !== sortUnlockKey
+        const categoryChanged = lastCategoryKeyRef.current !== activeCategory
+
+        if (categoryChanged) {
+            lastCategoryKeyRef.current = activeCategory
+            shouldUseNextInterfaceOrderRef.current = true
+            pendingDragFavIdOrderKeyRef.current = ''
+        }
+
+        if (sortUnlockKeyChanged) {
+            lastSortUnlockKeyRef.current = sortUnlockKey
+            shouldUseNextInterfaceOrderRef.current = true
+            pendingDragFavIdOrderKeyRef.current = ''
+        }
+
+        if (shouldUseNextInterfaceOrderRef.current) {
+            shouldUseNextInterfaceOrderRef.current = false
+            lastSyncedMembershipKeyRef.current = nextMembershipKey
+            setOrderedList(list)
+            return
+        }
+
+        if (pendingDragFavIdOrderKeyRef.current) {
+            if (nextFavIdOrderKey === pendingDragFavIdOrderKeyRef.current) {
+                pendingDragFavIdOrderKeyRef.current = ''
+                lastSyncedMembershipKeyRef.current = nextMembershipKey
+                return
+            }
+
+            return
+        }
+
+        if (nextMembershipKey === lastSyncedMembershipKeyRef.current) {
+            return
+        }
+
+        lastSyncedMembershipKeyRef.current = nextMembershipKey
+        setOrderedList((prev) => reconcileFavoriteItemsByStableOrder(prev, list))
+    }, [list, sortUnlockKey])
+
+    const handleDragSortEnd = useCallback(
+        async (nextList: any[]) => {
+            pendingDragFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(nextList)
+
+            const ids = nextList
+                .map((item) => getFavoriteItemId(item))
+                .filter((id) => id !== undefined && id !== null && id !== '')
+
+            if (ids.length !== nextList.length) {
+                console.warn('[favorite dragSort] missing fav_id in list item')
+                return
+            }
+
+            try {
+                const res = await dragSortFavorites({ ids })
+                console.log('[ res拖动返回 ] >', res)
+                dispatch(bumpFavoriteSilentRefreshVersion())
+            } catch (dragSortError) {
+                console.error('Failed to save favorite drag sort:', dragSortError)
+                pendingDragFavIdOrderKeyRef.current = ''
+                lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
+            }
+        },
+        [dispatch, list],
+    )
 
     useEffect(() => {
         if (!shouldLoadRecommendFallback || recommendLoading || hasTriedLoadRecommend) {
@@ -191,12 +349,14 @@ export default function FavoritesContent({
 
             <MarketList
                 scrollEnabled={scrollEnabled}
-                items={list}
+                items={displayList}
+                quoteMap={quoteMap}
                 loading={loading}
                 error={error}
                 hasRequested={hasRequested}
                 limit={limit}
                 activeCategoryKey={activeCategory}
+                sortUnlockKey={sortUnlockKey}
                 emptyText={emptyText}
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}
@@ -206,6 +366,10 @@ export default function FavoritesContent({
                 showEmptyActionButton
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
+                dragSortEnabled={canDragSortFavorites}
+                preserveVisualOrderOnDragEnd
+                onDragSortingChange={onDragSortingChange}
+                onDragSortEnd={handleDragSortEnd}
             />
         </View>
     )

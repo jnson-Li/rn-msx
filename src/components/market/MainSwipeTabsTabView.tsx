@@ -199,8 +199,8 @@ function ReanimatedIndicatorTabBar({
                             style={[
                                 styles.tab,
                                 {
-                                    paddingHorizontal: tabPaddingHorizontal,
-                                    paddingVertical: tabPaddingVertical,
+                                    // paddingHorizontal: tabPaddingHorizontal,
+                                    // paddingVertical: tabPaddingVertical,
                                     marginRight:
                                         index === navigationState.routes.length - 1 ? 0 : gap,
                                 },
@@ -399,6 +399,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0,
         borderBottomWidth: 0,
         position: 'relative',
+        marginBottom: proportionalVerticalScale(4),
     },
     reanimatedTabBarContent: {
         position: 'relative',
@@ -406,6 +407,9 @@ const styles = StyleSheet.create({
     },
     tab: {
         width: 'auto',
+        height: proportionalVerticalScale(44),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     label: {
         margin: 0,

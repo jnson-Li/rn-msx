@@ -173,7 +173,6 @@ const Transaction = memo(({ currentUS }) => {
             setNotUsTradeTime(!d.isTrade)
             // 休市倒计时：仅在非交易且有下一段开盘时间时展示；否则清空避免残留
             if (!d.isTrade && d.startTradeTime) {
-                console.log('[ d.startTradeTime ] >', d.startTradeTime)
                 setCountdown(d.startTradeTime)
             } else {
                 setCountdown(undefined)
@@ -552,6 +551,15 @@ const Transaction = memo(({ currentUS }) => {
         if (isDelisted) return false
         return notUsTradeTime && !!countdown
     }, [priceType, isDelisted, notUsTradeTime, countdown])
+    /** 现货休市（与左侧提示条同条件）时右侧最新成交区略低于左侧量高 */
+    const recentTradesHeight =
+        leftPanelHeight > 0
+            ? Math.max(
+                  1,
+                  leftPanelHeight -
+                      (isMarketClosed && !isDelisted ? scaleUpVertical(4) : 0),
+              )
+            : undefined
     const isOrderDisabled = !handleSwap || buyLoading
     const isStatusDisabled = isMarketClosed || isDelisted
 
@@ -559,9 +567,11 @@ const Transaction = memo(({ currentUS }) => {
         ? isDelisted
             ? t('stonks_delisted_short')
             : t('stonks_market_closed_short')
-        : !isSwapped
-          ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
-          : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+        : !isLoggedIn
+          ? `${t('commonall_modal_btn_sign_in')}/${t('commonall_modal_btn_log_in')}`
+          : !isSwapped
+            ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+            : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -694,7 +704,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? theme === 'light'
                                         ? 'bg-[#DAF2DB]'
                                         : 'bg-[#113112]'
-                                    : 'bg-[--color-background-primary50]'
+                                    : 'bg-transparent'
                             }
                             style={styles.buySellSide}
                         >
@@ -722,7 +732,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? theme === 'light'
                                         ? 'bg-[#F9E4DA]'
                                         : 'bg-[#432010]'
-                                    : 'bg-[--color-background-primary50]'
+                                    : 'bg-transparent'
                             }
                             style={styles.buySellSide}
                         >
@@ -988,10 +998,12 @@ const Transaction = memo(({ currentUS }) => {
                     <AppButton
                         className={
                             isStatusDisabled
-                                ? 'bg-[--color-text-subtle-weak]'
-                                : isSwapped
-                                  ? 'bg-[--color-text-down]'
-                                  : 'bg-[--color-text-up]'
+                                ? 'bg-[--color-text-placeholder]'
+                                : !isLoggedIn
+                                  ? 'bg-[--color-text]'
+                                  : isSwapped
+                                    ? 'bg-[--color-text-down]'
+                                    : 'bg-[--color-text-up]'
                         }
                         style={[
                             styles.orderButton,
@@ -1006,9 +1018,13 @@ const Transaction = memo(({ currentUS }) => {
                                 isSwapped && styles.orderButtonTextSell,
                             ]}
                             className={
-                                theme === 'light'
-                                    ? 'text-[--color-text-white]'
-                                    : 'text-[--color-text-dark]'
+                                isStatusDisabled
+                                    ? 'text-[--color-text-subtle-weak]'
+                                    : !isLoggedIn && !isStatusDisabled
+                                      ? 'text-[--color-text-high]'
+                                      : theme === 'light'
+                                        ? 'text-[--color-text-white]'
+                                        : 'text-[--color-text-dark]'
                             }
                             fontFamily="medium"
                         >
@@ -1037,7 +1053,7 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack> */}
                 </VStack>
 
-                <RecentTrades symbol={currentUS?.symbol} height={leftPanelHeight} />
+                <RecentTrades symbol={currentUS?.symbol} height={recentTradesHeight} />
             </View>
 
             {/* 订单类型 Actionsheet */}

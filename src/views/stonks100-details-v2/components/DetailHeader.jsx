@@ -26,6 +26,7 @@ import ContractDialog, {
     CONTRACT_DIALOG_INITIAL_TAB,
 } from '@/views/contract/components/ContractDialog'
 import Blurred3DBadge from '@/components/Blurred3DImage'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -60,15 +61,18 @@ const DetailHeader = ({
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
+    const [contractPickerOpen, setContractPickerOpen] = useState(false)
     const currentSymbolRef = useRef('')
     const contractDialogRef = useRef(null)
 
     const openContractDialog = useCallback(() => {
+        setContractPickerOpen(true)
         contractDialogRef.current?.present()
     }, [])
 
     const handleContractSelect = useCallback(
         (symbol) => {
+            setContractPickerOpen(false)
             contractDialogRef.current?.close()
             if (!symbol) return
             navigation.navigate('ContractDetails', { symbol })
@@ -323,13 +327,14 @@ const DetailHeader = ({
                     <Icon size={18} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
                 {!showChartButton && (
-                    <View className="flex-row items-center justify-center p-[2px] bg-[--color-background-primary100] rounded-full">
+                    <View className="flex-row items-center justify-center">
                         <Blurred3DBadge
                             src={currentUS?.icon}
                             containerSize={scaleUp(28)}
-                            size={scaleUp(22)}
+                            size={scaleUp(28)}
                             symbol={currentUS?.symbol}
                             forceDark
+                            circular
                         />
                     </View>
                 )}
@@ -355,7 +360,9 @@ const DetailHeader = ({
                                 </AppText>
                                 <Icon
                                     size={scaleUp(18)}
-                                    className="text-[--color-text]"
+                                    className={`text-[--color-text]${
+                                        contractPickerOpen ? ' rotate-180' : ''
+                                    }`}
                                     icon="&#xe62a;"
                                 />
                             </Pressable>
@@ -371,7 +378,7 @@ const DetailHeader = ({
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {'$' + displayPrice}
+                                        {'$' + formatNumberWithCommasFixed2(displayPrice)}
                                     </AppText>
                                 ) : (
                                     renderSkeleton(styles.priceSkeleton)
@@ -433,6 +440,7 @@ const DetailHeader = ({
                 initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
                 ref={contractDialogRef}
                 forceDark={forceContractDialogDark}
+                onContractPickerOpenChange={setContractPickerOpen}
                 onSelect={handleContractSelect}
             />
         </>

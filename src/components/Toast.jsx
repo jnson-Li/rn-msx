@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     toastText: {
         flexShrink: 1,
         fontSize: 14,
-        lineHeight: 16,
+        // lineHeight: 16,
         color: TEXT_COLOR,
     },
 })

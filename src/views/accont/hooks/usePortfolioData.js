@@ -26,6 +26,10 @@ export function usePortfolioData(isActive = true) {
     const [spotPositions, setSpotPositions] = useState([])
     /** 合约持仓列表 */
     const [contractPositions, setContractPositions] = useState([])
+    /** 是否已完成至少一次现货请求（用于首屏骨架屏） */
+    const [spotHasFetched, setSpotHasFetched] = useState(false)
+    /** 是否已完成至少一次合约请求 */
+    const [contractHasFetched, setContractHasFetched] = useState(false)
     /** 子 Tab 索引：0 = 现货，1 = 合约 */
     const [activeSubTab, setActiveSubTab] = useState(0)
 
@@ -44,6 +48,7 @@ export function usePortfolioData(isActive = true) {
                 )
             })
             .catch((err) => console.log('[usePortfolioData] fetchSpot error:', err))
+            .finally(() => setSpotHasFetched(true))
     }, [])
 
     /** 拉取合约持仓 */
@@ -53,6 +58,7 @@ export function usePortfolioData(isActive = true) {
                 setContractPositions(res?.data?.posList || [])
             })
             .catch((err) => console.log('[usePortfolioData] fetchContract error:', err))
+            .finally(() => setContractHasFetched(true))
     }, [])
 
     /**
@@ -82,5 +88,7 @@ export function usePortfolioData(isActive = true) {
         contractPositions,
         activeSubTab,
         setActiveSubTab,
+        spotHasFetched,
+        contractHasFetched,
     }
 }

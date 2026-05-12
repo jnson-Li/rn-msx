@@ -18,6 +18,7 @@ import {
 
 const DropdownSelector = ({
     onSelect,
+    onOpenChange,
     defaultSelectedKey,
     options = [],
     renderTrigger,
@@ -126,7 +127,8 @@ const DropdownSelector = ({
         } else {
             toggleAnimation(0)
         }
-    }, [isVisibleChainSelector, toggleAnimation])
+        onOpenChange?.(isVisibleChainSelector)
+    }, [isVisibleChainSelector, onOpenChange, toggleAnimation])
 
     // 键盘事件监听
     useEffect(() => {

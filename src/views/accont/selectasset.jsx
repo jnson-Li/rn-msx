@@ -5,9 +5,9 @@ import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
-import { truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 export default function SelectAssetScreen({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
@@ -201,10 +201,10 @@ export default function SelectAssetScreen({ route, navigation }) {
                                     style={[proportStyles.fs14, { textAlign: 'right' }]}
                                     useFontForAllLanguages
                                 >
-                                    {truncateDecimalTrimZero(
+                                    {formatNumberWithCommasFixed2(
                                         Number(item.price) * Number(item.balance),
-                                        2,
-                                    ) ?? '0'}
+                                        '0.00',
+                                    )}
                                 </AppText>
                             )}
 
@@ -215,7 +215,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                                     style={[proportStyles.fs12, { textAlign: 'right' }]}
                                     useFontForAllLanguages
                                 >
-                                    {'$' + item.price}
+                                    {'$' + formatNumberWithCommasFixed2(item.price, '0.00')}
                                 </AppText>
                             )}
                         </View>
@@ -227,7 +227,7 @@ export default function SelectAssetScreen({ route, navigation }) {
 
     if (loading) {
         return (
-            <View className="flex-1 items-center justify-center">
+            <View className="items-center justify-center flex-1">
                 <ActivityIndicator color={jsTheme[theme].colorTextSubtle} />
             </View>
         )

@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, FlatList, RefreshControl, StyleSheet, Pressable, Image } from 'react-native'
+import { View, FlatList, RefreshControl, StyleSheet, Pressable } from 'react-native'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigation } from '@react-navigation/native'
 import { HStack, VStack } from '@/components/ui'
@@ -20,6 +20,7 @@ import AppText from '@/components/AppText'
 import BigNumber from 'bignumber.js'
 import { canNavigateRwaSpotChart, navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -33,6 +34,13 @@ const formatDisplaySymbol = (symbol) => {
     // 数字货币交易对（如 BTCUSDT/ETHUSDT）不追加 .M，RWA 标的追加 .M
     if (/USDT$/i.test(raw) || /USD$/i.test(raw) || raw.includes('/')) return raw
     return `${raw}.M`
+}
+
+/** 接口数值原样展示（不补/不截两位小数），空则占位 */
+function formatApiNumericString(value, emptyLabel = '--') {
+    if (value === undefined || value === null || value === '') return emptyLabel
+    const s = String(value).trim()
+    return s === '' ? emptyLabel : s
 }
 
 /** USDT/USD：不可用 = 总余额 − 可用 */
@@ -49,9 +57,9 @@ const formatStableUnavailable = (item) => {
                 .trim() || '0',
         )
         const v = BigNumber.max(total.minus(avail), 0)
-        return v.decimalPlaces(2, BigNumber.ROUND_DOWN).toFixed(2)
+        return v.isZero() ? '0' : v.toString()
     } catch {
-        return '0.00'
+        return '0'
     }
 }
 
@@ -148,23 +156,20 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                             <HStack className="items-center" style={styles.assetHeaderLeft}>
                                 <View
                                     style={styles.iconWrapper}
-                                    className="items-center justify-center"
+                                    className="items-center justify-center "
                                 >
-                                    {item?.symbol === 'USDT' || item?.symbol === 'USD' ? (
-                                        <Image
-                                            source={USDTICON}
-                                            style={{ width: '100%', height: '100%' }}
-                                            className="rounded-full"
-                                        />
-                                    ) : (
-                                        <Blurred3DBadge
-                                            src={item?.icon}
-                                            symbol={item?.symbol}
-                                            product={item?.product ?? item?.type}
-                                            containerSize={scaleUp(30)}
-                                            size={scaleUp(22)}
-                                        />
-                                    )}
+                                    <Blurred3DBadge
+                                        src={
+                                            item?.symbol === 'USDT' || item?.symbol === 'USD'
+                                                ? USDTICON
+                                                : item?.icon
+                                        }
+                                        symbol={item?.symbol}
+                                        product={item?.product ?? item?.type}
+                                        containerSize={scaleUp(30)}
+                                        size={scaleUp(30)}
+                                        circular
+                                    />
                                 </View>
                                 {canNavigateRwaSpotChart(item?.symbol) ? (
                                     <Pressable
@@ -218,7 +223,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {item?.balance ?? '0.00'}
+                                        {formatApiNumericString(item?.balance)}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text-subtle]"
@@ -226,7 +231,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        ${item?.balance ?? '0.00'}
+                                        ${formatApiNumericString(item?.balance)}
                                     </AppText>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
@@ -260,7 +265,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {item?.useBalance ?? '0.00'}
+                                        {formatApiNumericString(item?.useBalance)}
                                     </AppText>
                                 </VStack>
                             </HStack>
@@ -281,7 +286,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item?.balance ?? '0.00'}
+                                            {formatApiNumericString(item?.balance)}
                                         </AppText>
                                         <AppText
                                             className="text-[--color-text-subtle]"
@@ -289,7 +294,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="regular"
                                             useFontForAllLanguages
                                         >
-                                            ${item?.amtTotal ?? '0.00'}
+                                            ${formatApiNumericString(item?.amtTotal)}
                                         </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
@@ -306,15 +311,17 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {Number(item?.pnlRatio) > 0
-                                                ? `+${Number(item?.pnlRatio).toFixed(2)}%`
-                                                : `${Number(item?.pnlRatio || 0).toFixed(2)}%`}
+                                            {Number(item?.pnlAmt) > 0
+                                                ? `+$${Number(item?.pnlAmt).toFixed(2)}`
+                                                : Number(item?.pnlAmt) < 0
+                                                  ? `-$${Math.abs(Number(item?.pnlAmt)).toFixed(2)}`
+                                                  : `$${Number(item?.pnlAmt || 0).toFixed(2)}`}
                                         </AppText>
                                         <AppText
                                             className={`font-[500] ${
-                                                Number(item?.pnlAmt) > 0
+                                                Number(item?.pnlRatio) > 0
                                                     ? 'text-[#00C805]'
-                                                    : Number(item?.pnlAmt) < 0
+                                                    : Number(item?.pnlRatio) < 0
                                                       ? 'text-[#FF5000]'
                                                       : 'text-[--color-text]'
                                             }`}
@@ -322,11 +329,9 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {Number(item?.pnlAmt) > 0
-                                                ? `+$${Number(item?.pnlAmt).toFixed(2)}`
-                                                : Number(item?.pnlAmt) < 0
-                                                  ? `-$${Math.abs(Number(item?.pnlAmt)).toFixed(2)}`
-                                                  : `$${Number(item?.pnlAmt || 0).toFixed(2)}`}
+                                            {Number(item?.pnlRatio) > 0
+                                                ? `+${Number(item?.pnlRatio).toFixed(2)}%`
+                                                : `${Number(item?.pnlRatio || 0).toFixed(2)}%`}
                                         </AppText>
                                     </VStack>
                                 </HStack>
@@ -348,7 +353,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            ${item?.price ?? '0.00'}
+                                            ${formatNumberWithCommasFixed2(item?.price, '0.00')}
                                         </AppText>
                                     </VStack>
                                     <VStack style={styles.assetInfoColRight}>
@@ -365,7 +370,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            ${item?.costPrice ?? '0.00'}
+                                            ${formatNumberWithCommasFixed2(item?.costPrice, '0.00')}
                                         </AppText>
                                     </VStack>
                                 </HStack>

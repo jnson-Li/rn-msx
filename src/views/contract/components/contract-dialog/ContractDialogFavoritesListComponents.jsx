@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, Image, View, FlatList } from 'react-native'
+import { ActivityIndicator, View, FlatList } from 'react-native'
 import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import SettingRow from '@/components/SettingRow'
@@ -16,8 +16,7 @@ import {
 import { getRwaData } from '@/api/us-trade.js'
 
 import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
-import frameLightPic from '@/assets/images/frame-light.png'
-import frameDarkPic from '@/assets/images/frame-dark.png'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
 import { truncateDecimalTrimZero } from '@/utils/utils.js'
@@ -67,6 +66,21 @@ const truncateByChineseCharacterWidth = (value, maxWidth = CHINESE_NAME_MAX_WIDT
     return value
 }
 
+function EmptyText({ text }) {
+    return (
+        <View style={styles.emptyWrap}>
+            <NoDataIcon size={108} fill={''} />
+            <AppText
+                className="text-[--color-text-subtle] text-center"
+                style={styles.emptyText}
+                fontFamily="regular"
+            >
+                {text}
+            </AppText>
+        </View>
+    )
+}
+
 const FavoritesListComponents = React.memo(
     ({
         searchText,
@@ -78,6 +92,7 @@ const FavoritesListComponents = React.memo(
         theme,
         forceDark = false,
         onSelect,
+        preferSelectionCallback = false,
         hideRwaForRegion = false,
     }) => {
         const [contractList, setContractList] = useState(null)
@@ -215,6 +230,7 @@ const FavoritesListComponents = React.memo(
                         } else {
                             // TODO: 轮询时
                             setContractList((prevList) => {
+                                const safePrevList = Array.isArray(prevList) ? prevList : []
                                 const updateMap = new Map()
                                 list.forEach((item) => {
                                     updateMap.set(item.id, {
@@ -223,7 +239,7 @@ const FavoritesListComponents = React.memo(
                                     })
                                 })
 
-                                return prevList.map((item) => {
+                                return safePrevList.map((item) => {
                                     const updateItem = updateMap.get(item.id)
                                     return updateItem ? { ...item, ...updateItem } : item
                                 })
@@ -335,19 +351,27 @@ const FavoritesListComponents = React.memo(
 
         const handleSelectContract = useCallback(
             async (symbol) => {
+                const filterSymbol =
+                    coType === 1
+                        ? String(symbol).replace('USDT', '')
+                        : coType === 2
+                          ? String(symbol).replace('.M', '')
+                          : symbol
+
                 if (coType === 2) {
+                    if (preferSelectionCallback && onSelect) {
+                        onSelect(filterSymbol, { coType })
+                        onCloseDialog?.()
+                        return
+                    }
                     onCloseDialog?.()
                     navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: String(symbol).replace('.M', ''),
                     })
                     return
                 }
-                let filterSymbol = symbol
-                if (coType === 1) {
-                    filterSymbol = String(symbol).replace('USDT', '')
-                }
                 if (onSelect) {
-                    onSelect(filterSymbol)
+                    onSelect(filterSymbol, { coType })
                     onCloseDialog?.()
                 } else {
                     dispatch(setContractSelected(filterSymbol))
@@ -362,7 +386,7 @@ const FavoritesListComponents = React.memo(
                     }
                 }
             },
-            [dispatch, coType, onCloseDialog, onSelect],
+            [coType, dispatch, onCloseDialog, onSelect, preferSelectionCallback],
         )
 
         const renderPageHeader = useCallback(
@@ -568,29 +592,11 @@ const FavoritesListComponents = React.memo(
                         )}
                         ListEmptyComponent={
                             <View className="items-center justify-center flex-1 py-10">
-                                <AppText fontFamily="medium" className="text-[--color-text-subtle]">
-                                    {isLoading || contractList == null ? (
-                                        <ActivityIndicator size="small" color="#999" />
-                                    ) : (
-                                        <View className="flex-col items-center justify-center flex-1">
-                                            <Image
-                                                source={
-                                                    forceDark || theme == 'dark'
-                                                        ? frameDarkPic
-                                                        : frameLightPic
-                                                }
-                                                style={styles.emptyImage}
-                                                contentFit="contain"
-                                            />
-                                            <AppText
-                                                fontFamily="medium"
-                                                className="text-[16px] font-medium text-center text-[--color-text]"
-                                            >
-                                                {t('colisting_list_text_nodata')}
-                                            </AppText>
-                                        </View>
-                                    )}
-                                </AppText>
+                                {isLoading || contractList == null ? (
+                                    <ActivityIndicator size="small" color="#999" />
+                                ) : (
+                                    <EmptyText text={t('colisting_list_text_nodata')} />
+                                )}
                             </View>
                         }
                         // refreshing={isLoading}
@@ -606,9 +612,14 @@ const styles = {
     listContent: {
         paddingBottom: verticalScale(10),
     },
-    emptyImage: {
-        width: scale(200),
-        height: scale(200),
+    emptyWrap: {
+        paddingVertical: scale(45),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyText: {
+        fontSize: scale(13),
+        marginTop: scale(20),
     },
 }
 

@@ -195,7 +195,7 @@ const News = () => {
                     showsVerticalScrollIndicator={false}
                 />
             ) : (
-                <ScrollView>
+                <ScrollView showsVerticalScrollIndicator={false}>
                     {newsArticles.map((item, index) => {
                         return (
                             <VStack key={index} style={styles.section}>
