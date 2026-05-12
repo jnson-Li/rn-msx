@@ -137,9 +137,9 @@ const NewsTab = memo(({ currentUS }) => {
         [symbol],
     )
 
-    /** 详情滚到底留白：兼容带 Home 条机型（如 iPhone 13），避免最后一行贴在可视区下沿被裁 */
+    /** 详情滚到底留白：略大于 Home 条即可，收窄后仍保留少量呼吸边 */
     const detailFooterSpacerHeight = useMemo(
-        () => Math.max(pv(48), insets.bottom + pv(32)),
+        () => Math.max(pv(20), insets.bottom + pv(6)),
         [insets.bottom],
     )
 
@@ -283,7 +283,7 @@ const NewsTab = memo(({ currentUS }) => {
         if (loading) return null
         return (
             <VStack style={styles.emptyState}>
-                <NoDataIcon size={ps(96)} fill={''} />
+                <NoDataIcon size={ps(96)} fill={'rgba(255, 255, 255, 0.40)'} />
                 <AppText
                     className="text-[--color-text-subtle]"
                     style={styles.emptyText}
@@ -489,14 +489,19 @@ const NewsTab = memo(({ currentUS }) => {
                                                 </AppText>
                                             )}
                                             {!!body && (
-                                                <AppText
-                                                    className="text-[--color-text]"
-                                                    style={styles.detailBody}
-                                                    fontFamily="regular"
-                                                    useFontForAllLanguages
-                                                >
-                                                    {body}
-                                                </AppText>
+                                                <View style={styles.detailBodyWrap}>
+                                                    <AppText
+                                                        className="text-[--color-text]"
+                                                        style={styles.detailBody}
+                                                        fontFamily="regular"
+                                                        useFontForAllLanguages
+                                                    >
+                                                        {body}
+                                                    </AppText>
+                                                    {Platform.OS === 'ios' ? (
+                                                        <View style={styles.detailBodyScrollPad} />
+                                                    ) : null}
+                                                </View>
                                             )}
                                     </View>
                                     <View
@@ -646,7 +651,7 @@ const styles = StyleSheet.create({
     detailFlatListContent: {
         flexGrow: 1,
         alignItems: 'stretch',
-        paddingBottom: pv(8),
+        paddingBottom: pv(4),
     },
     /** 列表尾部占位（实际高度由 detailFooterSpacerHeight 覆盖，含底部安全区） */
     detailScrollFooterSpacer: {
@@ -699,8 +704,7 @@ const styles = StyleSheet.create({
         alignSelf: 'stretch',
         paddingHorizontal: ps(16),
         paddingTop: pv(16),
-        /** 行高/字体缩放较大时，仅 24 不够抵裁剪；与 ListFooter 叠加仍只影响弹窗内 */
-        paddingBottom: pv(40),
+        paddingBottom: pv(6),
         gap: pv(12),
     },
     detailTitle: {
@@ -709,16 +713,25 @@ const styles = StyleSheet.create({
     },
     detailTime: {
         fontSize: pf(12),
-        lineHeight: pf(16),
+        lineHeight: pf(18),
         marginTop: pv(4),
+    },
+    detailBodyWrap: {
+        width: '100%',
+    },
+    /** 不参与字体量高，只把 ScrollView 可滚高度顶上去（见正文处注释） */
+    detailBodyScrollPad: {
+        width: '100%',
+        height: pv(10),
     },
     detailBody: {
         width: '100%',
         maxWidth: '100%',
         fontSize: pf(15),
-        lineHeight: pf(24),
+        lineHeight: pf(30),
         marginTop: pv(8),
         ...Platform.select({
+            ios: { paddingBottom: pv(2) },
             android: { textBreakStrategy: 'highQuality' },
             default: {},
         }),
