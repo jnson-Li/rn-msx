@@ -7,11 +7,69 @@ import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/us
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
+const ORDER_BOOK_MAX_LEVELS = 30
+
+function sortOrderBookLevels(levels, side) {
+    return [...levels].sort((prev, next) => {
+        const prevPrice = Number(prev?.[0] || 0)
+        const nextPrice = Number(next?.[0] || 0)
+        return nextPrice - prevPrice
+    })
+}
+
+function trimOrderBookLevels(levels, side) {
+    if (levels.length <= ORDER_BOOK_MAX_LEVELS) return levels
+    return side === 'ask'
+        ? levels.slice(Math.max(levels.length - ORDER_BOOK_MAX_LEVELS, 0))
+        : levels.slice(0, ORDER_BOOK_MAX_LEVELS)
+}
+
+function normalizeSnapshotLevels(levels = [], side) {
+    const levelMap = new Map()
+
+    levels.forEach((level) => {
+        const [price, amount, ...rest] = level || []
+        const priceKey = String(price ?? '')
+        if (!priceKey || Number(amount) <= 0) return
+        levelMap.set(priceKey, [price, amount, ...rest])
+    })
+
+    return trimOrderBookLevels(sortOrderBookLevels(Array.from(levelMap.values()), side), side)
+}
+
+function applyOrderBookPatch(currentLevels = [], patchLevels = [], side) {
+    const levelMap = new Map()
+
+    currentLevels.forEach((level) => {
+        const [price, amount, ...rest] = level || []
+        const priceKey = String(price ?? '')
+        if (!priceKey || Number(amount) <= 0) return
+        levelMap.set(priceKey, [price, amount, ...rest])
+    })
+
+    patchLevels.forEach((level) => {
+        const [price, amount, ...rest] = level || []
+        const priceKey = String(price ?? '')
+        if (!priceKey) return
+
+        if (Number(amount) <= 0) {
+            levelMap.delete(priceKey)
+            return
+        }
+
+        levelMap.set(priceKey, [price, amount, ...rest])
+    })
+
+    return trimOrderBookLevels(sortOrderBookLevels(Array.from(levelMap.values()), side), side)
+}
+
 function ContractOrderBookContainer({ height, symbol, contractType, amountSymbolUnit = 'USDT' }) {
     const orderBookStepSheetRef = useRef(null)
+    const mergedOrderBookRef = useRef(null)
     const { orderBook, setOrderBookStepFilter } = useTradeOrderBookRealtime()
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
+    const [mergedOrderBook, setMergedOrderBook] = useState(null)
     const {
         animatedStyle: orderBookArrowAnimatedStyle,
         openArrow: openOrderBookArrow,
@@ -33,6 +91,11 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         setOrderBookStepFilter(orderBookPriceStep)
     }, [orderBookPriceStep, setOrderBookStepFilter])
 
+    useEffect(() => {
+        mergedOrderBookRef.current = null
+        setMergedOrderBook(null)
+    }, [symbol, contractType, orderBookPriceStep])
+
     const orderBookPriceScaleLabel = orderBookPriceStep ?? orderBookSteps[0] ?? '--'
     const orderBookPriceScaleEnabled = orderBookSteps.length > 0
 
@@ -42,34 +105,42 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         step: orderBookPriceStep,
     })
 
-    const effectiveOrderBook = useMemo(() => {
-        if (!orderBookPriceStep) return null
+    useEffect(() => {
+        if (!orderBookPriceStep || !snapshotOrderBook) return
 
-        const realtimeAsks = orderBook?.asks ?? []
-        const realtimeBids = orderBook?.bids ?? []
-        const snapshotAsks = snapshotOrderBook?.asks ?? []
-        const snapshotBids = snapshotOrderBook?.bids ?? []
-        const hasRealtimeAsks = realtimeAsks.length > 0
-        const hasRealtimeBids = realtimeBids.length > 0
-        const hasRealtimeMidPrice = orderBook?.midPrice != null || orderBook?.midPriceSub != null
-
-        return {
+        const nextSnapshotOrderBook = {
             ...snapshotOrderBook,
-            ...orderBook,
-            asks: hasRealtimeAsks ? realtimeAsks : snapshotAsks,
-            bids: hasRealtimeBids ? realtimeBids : snapshotBids,
-            midPrice: hasRealtimeMidPrice
-                ? (orderBook?.midPrice ?? snapshotOrderBook?.midPrice ?? null)
-                : (snapshotOrderBook?.midPrice ?? null),
-            midPriceSub: hasRealtimeMidPrice
-                ? (orderBook?.midPriceSub ??
-                  orderBook?.midPrice ??
-                  snapshotOrderBook?.midPriceSub ??
-                  snapshotOrderBook?.midPrice ??
-                  null)
-                : (snapshotOrderBook?.midPriceSub ?? snapshotOrderBook?.midPrice ?? null),
+            asks: normalizeSnapshotLevels(snapshotOrderBook.asks ?? [], 'ask'),
+            bids: normalizeSnapshotLevels(snapshotOrderBook.bids ?? [], 'bid'),
+            midPrice: snapshotOrderBook.midPrice ?? null,
+            midPriceSub: snapshotOrderBook.midPriceSub ?? snapshotOrderBook.midPrice ?? null,
         }
-    }, [orderBook, orderBookPriceStep, snapshotOrderBook])
+
+        mergedOrderBookRef.current = nextSnapshotOrderBook
+        setMergedOrderBook(nextSnapshotOrderBook)
+    }, [orderBookPriceStep, snapshotOrderBook])
+
+    useEffect(() => {
+        if (!orderBookPriceStep || !orderBook || !mergedOrderBookRef.current) return
+
+        const currentOrderBook = mergedOrderBookRef.current
+        const nextOrderBook = {
+            ...currentOrderBook,
+            ...orderBook,
+            asks: applyOrderBookPatch(currentOrderBook.asks ?? [], orderBook.asks ?? [], 'ask'),
+            bids: applyOrderBookPatch(currentOrderBook.bids ?? [], orderBook.bids ?? [], 'bid'),
+            midPrice: orderBook.midPrice ?? currentOrderBook.midPrice ?? null,
+            midPriceSub:
+                orderBook.midPriceSub ??
+                orderBook.midPrice ??
+                currentOrderBook.midPriceSub ??
+                currentOrderBook.midPrice ??
+                null,
+        }
+
+        mergedOrderBookRef.current = nextOrderBook
+        setMergedOrderBook(nextOrderBook)
+    }, [orderBook, orderBookPriceStep])
 
     const stepDecimals = useMemo(() => {
         if (!orderBookPriceStep) return null
@@ -79,22 +150,22 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     }, [orderBookPriceStep])
 
     const displayOrderBook = useMemo(() => {
-        if (!effectiveOrderBook || stepDecimals == null) return effectiveOrderBook
+        if (!mergedOrderBook || stepDecimals == null) return mergedOrderBook
         const fmt = (price) => Number(price).toFixed(stepDecimals)
         return {
-            ...effectiveOrderBook,
-            asks: effectiveOrderBook.asks?.map(([price, amount, ...rest]) => [
+            ...mergedOrderBook,
+            asks: mergedOrderBook.asks?.map(([price, amount, ...rest]) => [
                 fmt(price),
                 amount,
                 ...rest,
             ]),
-            bids: effectiveOrderBook.bids?.map(([price, amount, ...rest]) => [
+            bids: mergedOrderBook.bids?.map(([price, amount, ...rest]) => [
                 fmt(price),
                 amount,
                 ...rest,
             ]),
         }
-    }, [effectiveOrderBook, stepDecimals])
+    }, [mergedOrderBook, stepDecimals])
 
     return (
         <>

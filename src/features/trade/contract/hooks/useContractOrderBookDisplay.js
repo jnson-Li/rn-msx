@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { proportionalScale } from '@/utils/size-matters'
 
 const ROW_HEIGHT = proportionalScale(18)
+const PLACEHOLDER = ['--', '--', 0]
 
 function computeBothSideLayout(bookHeight, fixedHeight) {
     if (!bookHeight) return { count: 5, rowHeight: ROW_HEIGHT }
@@ -24,18 +25,16 @@ function computeSingleSideLayout(bookHeight, fixedHeight) {
     }
 }
 
-const PLACEHOLDER = ['--', '--', 0]
-
 function formatAmount(amount) {
     const num = parseFloat(amount)
     if (isNaN(num)) return String(amount)
-    if (num >= 10000) return (num / 1000).toFixed(2) + 'k'
+    if (num >= 10000) return `${(num / 1000).toFixed(2)}k`
     return String(amount)
 }
 
-function enrichRows(rows, count, fromEnd) {
-    // asks(fromEnd=true): 取升序排列中价格最低的 count 档（最近中间价），倒序显示使最低价在底部
-    const sliced = fromEnd ? rows.slice(0, count).reverse() : rows.slice(0, count)
+function enrichRows(rows, count, fromEnd = false) {
+    const list = rows || []
+    const sliced = fromEnd ? list.slice(Math.max(list.length - count, 0)) : list.slice(0, count)
     const maxAmount = sliced.reduce((max, [, amt]) => Math.max(max, parseFloat(amt) || 0), 0) || 1
     const enriched = sliced.map(([price, amount]) => [
         price,
@@ -51,18 +50,6 @@ function enrichRows(rows, count, fromEnd) {
     return enriched
 }
 
-/**
- * 将原始 asks/bids 数据转换为带 depth 比例的可见行列表。
- *
- * 输入:
- *   asks / bids   — [price, amount][] 原始挂单数组（已排序）
- *   height        — 组件可用高度（已减去底部栏）
- *   headerHeight  — header 实际渲染高度（onLayout 测量）
- *   midHeight     — 中间价区域实际渲染高度（onLayout 测量）
- *
- * 输出:
- *   visibleAsks / visibleBids — [price, amount, depth][]
- */
 export function useContractOrderBookDisplay({
     asks,
     bids,
@@ -81,8 +68,6 @@ export function useContractOrderBookDisplay({
         [height, fixedHeight],
     )
 
-    // console.log('asks', asks, 'asks', bids)
-
     const askRowCount =
         viewMode === 'both'
             ? bothSideLayout.count
@@ -93,15 +78,8 @@ export function useContractOrderBookDisplay({
         viewMode === 'both' ? bothSideLayout.count : viewMode === 'buy' ? singleSideLayout.count : 0
     const rowHeight = viewMode === 'both' ? bothSideLayout.rowHeight : singleSideLayout.rowHeight
 
-    const visibleAsks = useMemo(
-        () => enrichRows(asks || [], askRowCount, true),
-        [asks, askRowCount],
-    )
-
-    const visibleBids = useMemo(
-        () => enrichRows(bids || [], bidRowCount, false),
-        [bids, bidRowCount],
-    )
+    const visibleAsks = useMemo(() => enrichRows(asks, askRowCount, true), [asks, askRowCount])
+    const visibleBids = useMemo(() => enrichRows(bids, bidRowCount), [bids, bidRowCount])
 
     return { visibleAsks, visibleBids, rowHeight }
 }

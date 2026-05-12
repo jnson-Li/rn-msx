@@ -67,8 +67,8 @@ function sortOrderLevels(levels, side) {
     })
 }
 
-function normalizeOrderLevels(levels, side) {
-    const levelMap = new Map()
+function normalizeOrderBookPatch(levels, side) {
+    const patchMap = new Map()
 
     ;(levels || []).forEach(([price, amount]) => {
         const priceKey = String(price)
@@ -76,15 +76,10 @@ function normalizeOrderLevels(levels, side) {
 
         if (!priceKey) return
 
-        if (Number(amountValue) <= 0) {
-            levelMap.delete(priceKey)
-            return
-        }
-
-        levelMap.set(priceKey, amountValue)
+        patchMap.set(priceKey, amountValue)
     })
 
-    return sortOrderLevels(Array.from(levelMap.entries()), side).slice(0, ORDER_BOOK_MAX_LEVELS)
+    return Array.from(patchMap.entries())
 }
 
 function normalizeQuoteData(data, subscription, mode) {
@@ -140,7 +135,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
 
     const orderBook = orderBookEntry.forMode === mode ? orderBookEntry.data : null
 
-    const orderBookRef = useRef(null)
     const pendingOrderBookRef = useRef(null)
     const orderBookFlushTimerRef = useRef(null)
     const activeDepthStreamRef = useRef(null)
@@ -163,10 +157,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         return Array.from(next)
     }, [marklist, symbol])
 
-    useEffect(() => {
-        orderBookRef.current = orderBook
-    }, [orderBook])
-
     const resetOrderBook = useCallback(() => {
         if (orderBookFlushTimerRef.current) {
             clearTimeout(orderBookFlushTimerRef.current)
@@ -174,7 +164,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         }
 
         setOrderBookEntry({ data: null, forMode: mode })
-        orderBookRef.current = null
         pendingOrderBookRef.current = null
     }, [mode])
 
@@ -239,7 +228,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
 
         const nextOrderBook = pendingOrderBookRef.current
         pendingOrderBookRef.current = null
-        orderBookRef.current = nextOrderBook
         setOrderBookEntry({ data: nextOrderBook, forMode: mode })
     }, [mode])
 
@@ -265,8 +253,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
                 return
 
             const nextOrderBook = {
-                asks: normalizeOrderLevels(data.a || [], 'ask'),
-                bids: normalizeOrderLevels(data.b || [], 'bid'),
+                asks: normalizeOrderBookPatch(data.a || [], 'ask'),
+                bids: normalizeOrderBookPatch(data.b || [], 'bid'),
                 midPrice: data.currentPrice ?? null,
                 midPriceSub: data.currentPrice ?? null,
                 step: data.step ?? null,
