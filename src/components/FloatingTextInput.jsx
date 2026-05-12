@@ -48,6 +48,7 @@ function FloatingTextInput(
         className,
         containerStyle,
         labelStyle,
+        inputFieldProps,
     },
     ref,
 ) {
@@ -131,6 +132,7 @@ function FloatingTextInput(
                                 keyboardType="numeric"
                                 onChangeText={onChangeText}
                                 value={value}
+                                {...inputFieldProps}
                             />
                         </Input>
                     </VStack>

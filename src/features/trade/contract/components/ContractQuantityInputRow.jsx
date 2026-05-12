@@ -1,5 +1,5 @@
-import React, { forwardRef, useMemo, useRef } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import React, { forwardRef, useId, useMemo, useRef } from 'react'
+import { InputAccessoryView, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 
@@ -25,6 +25,7 @@ function ContractQuantityInputRow(
 ) {
     const { t } = useTranslation()
     const sheetRef = useRef(null)
+    const quantityInputAccessoryNativeId = `contractQtyDone_${useId().replace(/:/g, '')}`
     const { animatedStyle, openArrow, syncArrow } = useBottomSheetArrowAnimation()
     const options = useMemo(() => {
         const mergedOptions = unitOptions.length ? unitOptions : [unit].filter(Boolean)
@@ -38,8 +39,33 @@ function ContractQuantityInputRow(
         sheetRef.current?.close()
     }
 
+    const dismissKeyboard = () => {
+        Keyboard.dismiss()
+    }
+
     return (
         <>
+            {Platform.OS === 'ios' ? (
+                <InputAccessoryView nativeID={quantityInputAccessoryNativeId}>
+                    <View style={styles.keyboardAccessory}>
+                        <Pressable
+                            accessibilityRole="button"
+                            hitSlop={12}
+                            onPress={dismissKeyboard}
+                            style={styles.keyboardAccessoryDoneHit}
+                        >
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.keyboardAccessoryDone}
+                                fontFamily="medium"
+                            >
+                                Done
+                            </AppText>
+                        </Pressable>
+                    </View>
+                </InputAccessoryView>
+            ) : null}
+
             <View style={style}>
                 <FloatingTextInput
                     ref={ref}
@@ -50,6 +76,13 @@ function ContractQuantityInputRow(
                     containerStyle={styles.priceInput}
                     inputHeight={18}
                     labelStyle={styles.labelStyle}
+                    inputFieldProps={{
+                        inputAccessoryViewID:
+                            Platform.OS === 'ios' ? quantityInputAccessoryNativeId : undefined,
+                        returnKeyType: 'done',
+                        blurOnSubmit: true,
+                        onSubmitEditing: dismissKeyboard,
+                    }}
                     rightElement={
                         unit ? (
                             <Pressable
@@ -164,5 +197,24 @@ const styles = StyleSheet.create({
     },
     labelStyle: {
         fontSize: scaleUpFont(14),
+    },
+    keyboardAccessory: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        width: '100%',
+        paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUpVertical(8),
+        backgroundColor: 'rgba(246, 246, 246, 0.96)',
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: 'rgba(60, 60, 67, 0.29)',
+    },
+    keyboardAccessoryDoneHit: {
+        paddingVertical: scaleUpVertical(4),
+        paddingHorizontal: scaleUp(4),
+    },
+    keyboardAccessoryDone: {
+        fontSize: scaleUpFont(17),
+        lineHeight: scaleUpFont(22),
     },
 })
