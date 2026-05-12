@@ -479,7 +479,11 @@ const MarketRow = memo(function MarketRow({
             : item.symbol
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
-    const priceText = `$${formatNumberWithCommasFixed2(price)}`
+    const priceText = `$${formatNumberWithCommasFixed2(
+        price,
+        '--',
+        item.product === 1 ? 2 : undefined,
+    )}`
     const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
     const handleLongPress = useCallback(() => {
         if (disableFavoriteLongPress) return
@@ -1068,10 +1072,12 @@ export default function MarketList({
         (item: MarketRowItem, isFavorite: boolean, index: number) => {
             const screenWidth = Dimensions.get('window').width
             const left = screenWidth / 2 - FAVORITE_POPOVER_WIDTH / 2
+            const itemKey = getMarketListItemKey(item, index)
+            const visualIndex = dragPositions.value[itemKey] ?? index
 
             const openWithListTop = (listTop: number) => {
                 listTopRef.current = listTop
-                const rowTop = listTop + index * MARKET_ROW_HEIGHT - scrollYRef.current
+                const rowTop = listTop + visualIndex * MARKET_ROW_HEIGHT - scrollYRef.current
                 const anchorTop =
                     rowTop +
                     (Platform.OS === 'android' ? FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET : 0)
@@ -1084,6 +1090,7 @@ export default function MarketList({
                     symbol: item.symbol,
                     product: item.product,
                     index,
+                    visualIndex,
                     listTop,
                     headerHeight: headerHeightRef.current,
                     scrollY: scrollYRef.current,
@@ -1112,12 +1119,13 @@ export default function MarketList({
                     symbol: item.symbol,
                     product: item.product,
                     index,
+                    visualIndex,
                     listTop: listTopRef.current,
                 })
                 openWithListTop(listTopRef.current)
             }
         },
-        [getItemKey],
+        [dragPositions, getItemKey],
     )
 
     const openFavoritePopoverFromDragIdle = useCallback(

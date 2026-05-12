@@ -390,18 +390,24 @@ export const truncateDecimals2 = (value, decimals) => {
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
 
-export const formatNumberWithCommasFixed2 = (value, fallback = '--') => {
+export const formatNumberWithCommasFixed2 = (value, fallback = '--', decimals) => {
     if (value === null || value === undefined || value === '' || Number(value) === 0)
         return fallback
 
     const numericValue = Number(value)
     if (!Number.isFinite(numericValue)) return fallback
 
-    const fixed = truncateDecimals2(value, 2)
-    const [intPart, decimalPart = '00'] = fixed.split('.')
+    const shouldTruncate =
+        typeof decimals === 'number' && Number.isInteger(decimals) && decimals >= 0
+    const formattedValue = shouldTruncate ? truncateDecimals2(value, decimals) : String(value)
+    const [intPart, decimalPart] = formattedValue.split('.')
     const intWithComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
-    return `${intWithComma}.${decimalPart.padEnd(2, '0')}`
+    if (decimalPart === undefined) return `${intWithComma}.00`
+    if (decimalPart.length === 0) return `${intWithComma}.00`
+    if (decimalPart.length === 1) return `${intWithComma}.${decimalPart}0`
+
+    return `${intWithComma}.${decimalPart}`
 }
 
 export const formatNumberMany = (num) => {

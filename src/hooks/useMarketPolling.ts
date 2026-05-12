@@ -72,10 +72,10 @@ export default function useMarketPolling({
                     sortOrder: sort.order ?? undefined,
                 })
                 const list = res.data.list ?? []
-                // console.log(
-                //     '[ Market List Response fav_id order ] >',
-                //     list.map((item: any) => item?.fav_id),
-                // )
+                console.log(
+                    '[ Market List Response fav_id order ] >',
+                    list.map((item: any) => item?.fav_id),
+                )
                 dispatch(
                     fetchMarketListSuccess({
                         scene,
