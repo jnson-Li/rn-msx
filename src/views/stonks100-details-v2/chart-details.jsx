@@ -163,14 +163,17 @@ const styles = StyleSheet.create({
     tickerLeft: {
         justifyContent: 'center',
         flex: 1,
+        alignItems: 'flex-start',
     },
     tickerPrice: {
         fontSize: proportionalFontScale(28),
         lineHeight: proportionalFontScale(36),
+        textAlign: 'left',
     },
     tickerSubRow: {
         gap: proportionalScale(8),
         marginTop: proportionalVerticalScale(2),
+        alignSelf: 'flex-start',
     },
     tickerSubText: {
         fontSize: proportionalFontScale(13),
@@ -180,20 +183,25 @@ const styles = StyleSheet.create({
     tickerRight: {
         flex: 1,
         gap: proportionalVerticalScale(4),
+        alignItems: 'flex-start',
     },
     tickerRow: {
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         alignItems: 'center',
+        gap: proportionalScale(8),
+        flexWrap: 'wrap',
     },
     tickerLabel: {
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(16),
+        flexShrink: 0,
     },
     tickerValue: {
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalFontScale(16),
         fontWeight: '500',
-        textAlign: 'right',
+        textAlign: 'left',
+        flexShrink: 0,
     },
 })
 
