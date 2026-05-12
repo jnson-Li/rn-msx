@@ -379,7 +379,7 @@ const Stonks100ChartDetails = ({ route }) => {
         : hasValue(detailInfo?.price)
           ? detailInfo.price
           : currentUS?.price
-    const displayPriceText = formatNumberWithCommasFixed2(displayPrice, '--')
+    const displayPriceText = formatNumberWithCommasFixed2(displayPrice, '--', 2)
     const displayTurnover = Number(currentUS?.volume) * Number(displayPrice)
     const displayTurnoverText =
         Number.isFinite(displayTurnover) && displayTurnover > 0
