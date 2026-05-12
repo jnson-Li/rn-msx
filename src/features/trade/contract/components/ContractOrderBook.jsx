@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react'
+import React, { memo, useCallback, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 
@@ -14,6 +14,11 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 const ROW_GAP = scaleUp(2)
 const BOTTOM_AREA_HEIGHT = scaleUp(24)
 const BOTTOM_BAR_HEIGHT = scaleUp(22)
+const MID_PRICE_VERTICAL_PADDING = scaleUp(8)
+const MID_PRICE_LINE_HEIGHT = scaleUpFont(24)
+const MID_PRICE_SUB_LINE_HEIGHT = scaleUpFont(16)
+const MID_PRICE_HEIGHT =
+    MID_PRICE_VERTICAL_PADDING * 2 + MID_PRICE_LINE_HEIGHT + MID_PRICE_SUB_LINE_HEIGHT
 
 function ContractOrderBook({
     height,
@@ -28,7 +33,6 @@ function ContractOrderBook({
     priceScaleArrowAnimatedStyle,
 }) {
     const { t } = useTranslation()
-    const [midHeight, setMidHeight] = useState(0)
     const [rowsAreaHeight, setRowsAreaHeight] = useState(0)
     const [viewIconIndex, setViewIconIndex] = useState(0)
     const viewModes = ['both', 'buy', 'sell']
@@ -36,6 +40,16 @@ function ContractOrderBook({
     const showAsks = currentViewMode !== 'buy'
     const showBids = currentViewMode !== 'sell'
     const showMidPrice = currentViewMode === 'both'
+    const midHeight = showMidPrice ? MID_PRICE_HEIGHT : 0
+
+    const handleRowsAreaLayout = useCallback((e) => {
+        const nextHeight = Math.round(e.nativeEvent.layout.height)
+
+        setRowsAreaHeight((prev) => {
+            if (Math.abs(prev - nextHeight) < 2) return prev
+            return nextHeight
+        })
+    }, [])
 
     const { visibleAsks, visibleBids, rowHeight } = useContractOrderBookDisplay({
         asks,
@@ -74,7 +88,7 @@ function ContractOrderBook({
 
             <View
                 style={styles.rowsArea}
-                onLayout={(e) => setRowsAreaHeight(Math.floor(e.nativeEvent.layout.height))}
+                onLayout={handleRowsAreaLayout}
             >
                 {showAsks &&
                     visibleAsks.map(([price, amount, depth], index) => (
@@ -89,10 +103,7 @@ function ContractOrderBook({
                     ))}
 
                 {showMidPrice && (
-                    <View
-                        style={styles.midPriceWrap}
-                        onLayout={(e) => setMidHeight(Math.ceil(e.nativeEvent.layout.height))}
-                    >
+                    <View style={styles.midPriceWrap}>
                         <AppText
                             className="text-[--color-text]"
                             style={styles.midPrice}
@@ -236,23 +247,24 @@ const styles = StyleSheet.create({
     },
     priceText: {
         fontSize: scaleUpFont(12),
-        lineHeight: 'normal',
+        lineHeight: scaleUpFont(16),
         zIndex: 1,
     },
     amountText: {
         fontSize: scaleUpFont(12),
-        lineHeight: 'normal',
+        lineHeight: scaleUpFont(16),
         zIndex: 1,
     },
     midPriceWrap: {
-        paddingVertical: scaleUp(8),
+        paddingVertical: MID_PRICE_VERTICAL_PADDING,
     },
     midPrice: {
         fontSize: scaleUpFont(16),
-        lineHeight: scaleUpFont(24),
+        lineHeight: MID_PRICE_LINE_HEIGHT,
     },
     midPriceSub: {
         fontSize: scaleUpFont(12),
+        lineHeight: MID_PRICE_SUB_LINE_HEIGHT,
     },
     bottomArea: {
         height: BOTTOM_AREA_HEIGHT,

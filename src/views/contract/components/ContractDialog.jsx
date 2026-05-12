@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, forwardRef, useCallback, useMemo } from 'react'
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet'
-import { View, Keyboard, TextInput } from 'react-native'
+import { View, Keyboard, TextInput, Platform } from 'react-native'
 import { Input } from '@/components/ui'
 import Icon from '@/components/Icon'
 import TabView from '@/components/TabView'
@@ -514,7 +514,8 @@ const ContractDialog = forwardRef(
                 handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
                 backdropComponent={renderBackdrop}
                 enablePanDownToClose={true}
-                enableContentPanningGesture={true}
+                // Android：与 RN FlatList 纵向手势冲突，会导致列表无法滚动；iOS 可同时拖 sheet
+                enableContentPanningGesture={Platform.OS === 'ios'}
                 enableDynamicSizing={false}
                 backgroundStyle={{
                     backgroundColor: themeColors.bgColor,
