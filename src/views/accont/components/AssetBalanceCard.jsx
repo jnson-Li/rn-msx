@@ -238,8 +238,8 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         }
 
         const sign = isNegative ? '-' : isZero ? '' : '+'
-        const formattedEarnings = `${sign}$${formatNumberWithCommasFixed2(Math.abs(changeAmount), '0.00')}`
-        const formattedPercent = `${sign}${formatNumberWithCommasFixed2(Math.abs(changePercent), '0.00')}%`
+        const formattedEarnings = `${sign}$${formatNumberWithCommasFixed2(Math.abs(changeAmount), '0.00', 2)}`
+        const formattedPercent = `${formatNumberWithCommasFixed2(changePercent, '0.00', 2)}%`
 
         return {
             earnings: formattedEarnings,
