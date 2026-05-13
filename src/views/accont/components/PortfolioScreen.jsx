@@ -347,11 +347,11 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : item?.pnlRatio > 0 ? (
-                                `+${item?.pnlRatio}%`
+                                `+${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00', 2)}%`
                             ) : item?.pnlRatio < 0 ? (
-                                `${item?.pnlRatio}%`
+                                `${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00', 2)}%`
                             ) : (
-                                '0%'
+                                '0.00%'
                             )}
                         </AppText>
                     </View>

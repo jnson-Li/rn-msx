@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-import { View, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import { View, Pressable, FlatList, ActivityIndicator } from 'react-native'
 import { useNavigation } from '@react-navigation/core'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
@@ -154,11 +154,7 @@ const Announcement = () => {
 
         if (loadMoreError && announcementList.length > 0) {
             return (
-                <TouchableOpacity
-                    className="items-center justify-center py-4"
-                    onPress={handleLoadMore}
-                    activeOpacity={0.8}
-                >
+                <Pressable className="items-center justify-center py-4" onPress={handleLoadMore}>
                     <AppText
                         className="text-[12px]"
                         style={{ color: colors.colorTextWeak }}
@@ -173,7 +169,7 @@ const Announcement = () => {
                     >
                         {t('camera_permission_retry')}
                     </AppText>
-                </TouchableOpacity>
+                </Pressable>
             )
         }
 
@@ -236,10 +232,7 @@ const Announcement = () => {
                 data={announcementList}
                 keyExtractor={(item) => String(item.id)}
                 renderItem={({ item }) => (
-                    <TouchableOpacity
-                        className="py-5 "
-                        onPress={() => handleDetails(Number(item.id))}
-                    >
+                    <Pressable className="py-5 " onPress={() => handleDetails(Number(item.id))}>
                         <AppText
                             className="text-[--color-text] text-[16px] font-medium"
                             fontFamily="medium"
@@ -262,7 +255,7 @@ const Announcement = () => {
                         >
                             {formatAnnouncementTime(item.ctime)}
                         </AppText>
-                    </TouchableOpacity>
+                    </Pressable>
                 )}
                 onRefresh={handleRefresh}
                 refreshing={refreshing}
