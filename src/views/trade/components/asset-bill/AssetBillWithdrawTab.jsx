@@ -4,7 +4,7 @@ import AppText from '@/components/AppText'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
@@ -54,43 +54,65 @@ export default function AssetBillWithdrawTab() {
         fetchData(next, false)
     }, [refreshing, loadingMore, hasMore, page, fetchData])
 
-    const renderItem = useCallback(({ item }) => {
-        const colors = jsTheme[theme]
-        const STATUS_MAP = {
-            '1': { color: colors.colorTextSubtle, text: t('swaptrade_order_status_succeed') },
-            '2': { color: colors.colorTextError, text: t('okd_upload_list_failed') },
-        }
-        const status = STATUS_MAP[item.status] ?? {
-            color: colors.colorTextSubtle,
-            text: t('processing') + `(${t('stonks_estimated_1_15_minutes')})`,
-        }
-        return (
-            <TouchableOpacity
-                className="bg-[--color-background] flex flex-col"
-                style={[proportStyles.br8, proportStyles.gap8, proportStyles.pv10]}
-                activeOpacity={0.8}
-                onPress={() => navigation.navigate('TransactionDetail', { type: 1, ...item })}
-            >
-                <View className="flex-row items-center justify-between">
-                    <AppText fontFamily="medium" className="font-[500] text-[--color-text]" style={proportStyles.fs16} useFontForAllLanguages>
-                        {item.coin}
-                    </AppText>
-                    <AppText fontFamily="medium" className="font-[500]" style={[proportStyles.fs16, { color: '#FF5000' }]} useFontForAllLanguages>
-                        -{truncateDecimalTrimZero(Number(item.amount), 6, true)}
-                    </AppText>
-                </View>
+    const renderItem = useCallback(
+        ({ item }) => {
+            const colors = jsTheme[theme]
+            const STATUS_MAP = {
+                1: { color: colors.colorTextSubtle, text: t('swaptrade_order_status_succeed') },
+                2: { color: colors.colorTextError, text: t('okd_upload_list_failed') },
+            }
+            const status = STATUS_MAP[item.status] ?? {
+                color: colors.colorTextSubtle,
+                text: t('processing') + `(${t('stonks_estimated_1_15_minutes')})`,
+            }
+            return (
+                <TouchableOpacity
+                    className="bg-[--color-background] flex flex-col"
+                    style={[proportStyles.br8, proportStyles.gap8, proportStyles.pv10]}
+                    activeOpacity={0.8}
+                    onPress={() => navigation.navigate('TransactionDetail', { type: 1, ...item })}
+                >
+                    <View className="flex-row items-center justify-between">
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs16}
+                            useFontForAllLanguages
+                        >
+                            {item.coin}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500]"
+                            style={[proportStyles.fs16, { color: '#FF5000' }]}
+                            useFontForAllLanguages
+                        >
+                            -{formatNumberWithCommasFixed2(item.amount, '0.00', 2)}
+                        </AppText>
+                    </View>
 
-                <View className="flex-row items-center justify-between">
-                    <AppText fontFamily="medium" className="font-[400] text-[--color-text-subtle]" style={proportStyles.fs12} useFontForAllLanguages>
-                        {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
-                    </AppText>
-                    <AppText fontFamily="medium" style={[proportStyles.fs12, { color: status.color }]} className="font-[400]">
-                        {status.text}
-                    </AppText>
-                </View>
-            </TouchableOpacity>
-        )
-    }, [theme, t, navigation])
+                    <View className="flex-row items-center justify-between">
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[400] text-[--color-text-subtle]"
+                            style={proportStyles.fs12}
+                            useFontForAllLanguages
+                        >
+                            {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={[proportStyles.fs12, { color: status.color }]}
+                            className="font-[400]"
+                        >
+                            {status.text}
+                        </AppText>
+                    </View>
+                </TouchableOpacity>
+            )
+        },
+        [theme, t, navigation],
+    )
 
     const keyExtractor = useCallback((_, index) => `withdraw-${index}`, [])
 

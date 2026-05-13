@@ -612,6 +612,7 @@
     "account_asset_actual_arrival": "実際の着金額",
     "account_asset_transfer_min_amount": "振替金額は{num} USDT未満にできません",
     "account_asset_enter_transfer_amount": "最小振替金額 {num} USDT",
+    "account_asset_transfer_amount_decimal_limit": "振替金額の小数点以下は最大{num}桁までです",
     "account_asset_from": "から",
     "account_asset_to": "へ",
     "account_asset_go": "移動",

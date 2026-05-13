@@ -591,6 +591,7 @@
     "account_asset_actual_arrival": "Фактическое зачисление",
     "account_asset_transfer_min_amount": "Сумма перевода не может быть меньше {num} USDT",
     "account_asset_enter_transfer_amount": "Минимальная сумма перевода {num} USDT",
+    "account_asset_transfer_amount_decimal_limit": "Сумма перевода может содержать не более {num} знаков после запятой",
     "account_asset_from": "Из",
     "account_asset_to": "В",
     "account_asset_go": "Перейти",

@@ -131,6 +131,7 @@
     "account_asset_actual_arrival": "Chegada Real",
     "account_asset_transfer_min_amount": "O valor da transferência não pode ser menor que {num} USDT",
     "account_asset_enter_transfer_amount": "Valor mínimo de transferência {num} USDT",
+    "account_asset_transfer_amount_decimal_limit": "O valor da transferência pode ter no máximo {num} casas decimais",
     "account_asset_from": "De",
     "account_asset_to": "Para",
     "account_asset_go": "Ir",

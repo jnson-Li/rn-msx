@@ -28,7 +28,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
 import AppButton from '@/components/AppButton'
 import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
-import { truncateDecimalTrimZero, formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
+import {
+    truncateDecimalTrimZero,
+    formatNumberWithCommasFixed2,
+    truncateDecimals2,
+    formatDecimalInput,
+} from '@/utils/utils'
 
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
@@ -410,9 +415,11 @@ export default function Transfer({ route, navigation }) {
                                             return (
                                                 !v ||
                                                 /^\d{0,12}(\.\d{0,2})?$/.test(v) ||
-                                                t('account_asset_enter_transfer_amount').replace(
+                                                t(
+                                                    'account_asset_transfer_amount_decimal_limit',
+                                                ).replace(
                                                     '{num}',
-                                                    '5.00',
+                                                    '2',
                                                 )
                                             )
                                         },
@@ -422,6 +429,7 @@ export default function Transfer({ route, navigation }) {
                                         '5.00',
                                     )}
                                     keyboardType="numeric"
+                                    formatValue={(text) => formatDecimalInput(text, 2)}
                                     errors={errors}
                                     focusedField={amountInputFocused}
                                     onFocus={setAmountInputFocused}

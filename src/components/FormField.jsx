@@ -24,6 +24,7 @@ export default function FormField({
     onBlur,
     required = false,
     rightSlot,
+    formatValue,
 }) {
     const { theme } = useSelector((state) => state.user)
     // 状态：右侧插槽的宽度
@@ -77,7 +78,9 @@ export default function FormField({
                             placeholder={placeholder}
                             placeholderTextColor={jsTheme[theme].colorTextSubtle}
                             value={value}
-                            onChangeText={onChange}
+                            onChangeText={(text) =>
+                                onChange(formatValue ? formatValue(text, value) : text)
+                            }
                             onFocus={() => onFocus?.(name)}
                             onBlur={() => {
                                 hookOnBlur()

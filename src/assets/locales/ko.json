@@ -602,6 +602,7 @@
     "account_asset_actual_arrival": "실제 입금액",
     "account_asset_transfer_min_amount": "이체 금액은 {num} USDT보다 작을 수 없습니다",
     "account_asset_enter_transfer_amount": "최소 이체 금액 {num} USDT",
+    "account_asset_transfer_amount_decimal_limit": "이체 금액은 소수점 이하 최대 {num}자리까지 입력할 수 있습니다",
     "account_asset_from": "에서",
     "account_asset_to": "로",
     "account_asset_go": "이동",

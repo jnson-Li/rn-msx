@@ -1,4 +1,5 @@
 import React, { useState, useLayoutEffect, useCallback, useRef, useMemo, useEffect } from 'react'
+import Animated from 'react-native-reanimated'
 import {
     View,
     TouchableOpacity,
@@ -11,7 +12,7 @@ import {
 } from 'react-native'
 import AppText from '@/components/AppText'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
+import { HistoryIcon, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
@@ -32,10 +33,19 @@ import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import { FontWeight } from '@shopify/react-native-skia'
 import AppButton from '@/components/AppButton'
-import { proportionalFontScale, ps, proportionalVerticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    ps,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 import { getUserProfile } from '@/api/auth'
 import { setUserInfo } from '@/store/slices/userslices'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import Icon from '@/components/Icon'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+
+const scaleUp = (size) => proportionalScale(size)
 
 export default function withdrawalScreen({ route, navigation }) {
     const { theme, userInfo } = useSelector((state) => state.user)
@@ -52,6 +62,11 @@ export default function withdrawalScreen({ route, navigation }) {
 
     const [selectChain, setSelectChain] = useState(null) //设置选择的链; withdrawalInfo.name === 'USDT' ? 0 : 2
     const selectNetworkCardRef = useRef(null)
+    const {
+        animatedStyle: selectNetworkArrowAnimatedStyle,
+        openArrow: openSelectNetworkArrow,
+        syncArrow: syncSelectNetworkArrow,
+    } = useBottomSheetArrowAnimation()
     const bind2FACardRef = useRef(null)
     const [successPage, setSuccessPage] = useState(false)
     const [localBalance, setLocalBalance] = useState(withdrawalInfo?.balance)
@@ -579,6 +594,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             onPress={() => {
                                 Keyboard.dismiss()
                                 setTimeout(() => {
+                                    openSelectNetworkArrow()
                                     selectNetworkCardRef.current?.open()
                                 }, 150)
                             }}
@@ -601,12 +617,21 @@ export default function withdrawalScreen({ route, navigation }) {
                                     readOnly={true}
                                     rightSlot={
                                         <View
-                                            style={[
-                                                proportStyles.pt15,
-                                                { marginRight: -proportStyles.mr3.marginRight },
-                                            ]}
+                                            style={{
+                                                width: scaleUp(24),
+                                                height: scaleUp(24),
+                                                marginRight: -proportStyles.mr3.marginRight,
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            }}
                                         >
-                                            <DownArrow />
+                                            <Animated.View style={selectNetworkArrowAnimatedStyle}>
+                                                <Icon
+                                                    size={scaleUp(18)}
+                                                    className="text-[--color-text]"
+                                                    icon="&#xe62a;"
+                                                />
+                                            </Animated.View>
                                         </View>
                                     }
                                 />
@@ -786,7 +811,13 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </TouchableWithoutFeedback>
-            <BottomCard ref={selectNetworkCardRef} snapPoints={['80%']}>
+            <BottomCard
+                ref={selectNetworkCardRef}
+                snapPoints={['80%']}
+                handleChanges={syncSelectNetworkArrow}
+                handleAnimate={syncSelectNetworkArrow}
+                handleDismiss={syncSelectNetworkArrow}
+            >
                 <View style={[proportStyles.gap24]}>
                     <View className="flex-col" style={[proportStyles.gap24]}>
                         <AppText
