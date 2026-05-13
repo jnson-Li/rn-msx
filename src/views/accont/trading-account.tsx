@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import {
-    View,
-    ScrollView,
-    Pressable,
-    Image,
-    Modal,
-    StyleSheet,
-    type ViewStyle,
-} from 'react-native'
+import { View, ScrollView, Pressable, Modal, StyleSheet, type ViewStyle } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useTranslation } from 'react-i18next'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
@@ -16,7 +8,12 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { RechargeRecordIcon, WithdrawalRecordIcon, TransferRecordIcon, HistoryIcon2 } from '@/assets/icon'
+import {
+    RechargeRecordIcon,
+    WithdrawalRecordIcon,
+    TransferRecordIcon,
+    HistoryIcon2,
+} from '@/assets/icon'
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { assetSnapshot } from '@/api/accont'
@@ -26,7 +23,9 @@ import { formatNumberWithCommasFixed2, truncateDecimalTrimZero } from '@/utils/u
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
-import AccountDisplaySettingsSheet, { filterSpotItemsBySmallAssetSetting } from './components/AccountDisplaySettingsSheet'
+import AccountDisplaySettingsSheet, {
+    filterSpotItemsBySmallAssetSetting,
+} from './components/AccountDisplaySettingsSheet'
 import { setShowBalance } from '@/store/slices/userslices'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
@@ -47,8 +46,8 @@ function getScaledSize(size: number): number {
 }
 
 const SPOT_ICON_WRAPPER: ViewStyle = {
-    width: getScaledSize(38),
-    height: getScaledSize(38),
+    width: getScaledSize(30),
+    height: getScaledSize(30),
     borderRadius: getScaledSize(50),
     overflow: 'visible',
 }
@@ -68,13 +67,21 @@ function TradingAssetListSkeleton() {
                     <View
                         key={index}
                         className={`flex-row items-center justify-between ${
-                            index < TRADING_ASSET_SKELETON_ROWS - 1 ? 'border-b border-[--color-border-header]' : ''
+                            index < TRADING_ASSET_SKELETON_ROWS - 1
+                                ? 'border-b border-[--color-border-header]'
+                                : ''
                         }`}
                         style={proportStyles.pv14}
                     >
-                        <View className="min-w-0 flex-1 flex-row items-center" style={proportStyles.gap2}>
-                            <View className="rounded-full bg-[--color-background-primary100]" style={SPOT_ICON_WRAPPER} />
-                            <View className="min-w-0 flex-1 flex-col" style={proportStyles.gap4}>
+                        <View
+                            className="flex-row items-center flex-1 min-w-0"
+                            style={proportStyles.gap2}
+                        >
+                            <View
+                                className="rounded-full bg-[--color-background-primary100]"
+                                style={SPOT_ICON_WRAPPER}
+                            />
+                            <View className="flex-col flex-1 min-w-0" style={proportStyles.gap4}>
                                 <View
                                     className="rounded bg-[--color-background-primary100]"
                                     style={{ height: verticalScale(15), width: '42%' }}
@@ -88,11 +95,19 @@ function TradingAssetListSkeleton() {
                         <View className="flex-col items-end" style={proportStyles.gap4}>
                             <View
                                 className="rounded bg-[--color-background-primary100]"
-                                style={{ height: verticalScale(15), width: scale(80), alignSelf: 'flex-end' }}
+                                style={{
+                                    height: verticalScale(15),
+                                    width: scale(80),
+                                    alignSelf: 'flex-end',
+                                }}
                             />
                             <View
                                 className="rounded bg-[--color-background-primary100]"
-                                style={{ height: verticalScale(12), width: scale(96), alignSelf: 'flex-end' }}
+                                style={{
+                                    height: verticalScale(12),
+                                    width: scale(96),
+                                    alignSelf: 'flex-end',
+                                }}
                             />
                         </View>
                     </View>
@@ -121,7 +136,11 @@ function AccountActionPill({
     onPress: () => void
 }) {
     return (
-        <Pressable onPress={onPress} className="flex-1 flex-col items-center" style={proportStyles.gap4}>
+        <Pressable
+            onPress={onPress}
+            className="flex-col items-center flex-1"
+            style={proportStyles.gap4}
+        >
             <View
                 className="flex items-center justify-center bg-[--color-text-green]"
                 style={[proportStyles.wh44, proportStyles.br16]}
@@ -166,7 +185,9 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const showBalance = useSelector((s: { user: { showBalance: boolean } }) => s.user.showBalance)
-    const userInfo = useSelector((s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo)
+    const userInfo = useSelector(
+        (s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo,
+    )
     const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
     const [userType, setUserType] = useState<number | null>(null)
     const hasBindCardRef = useRef<boolean | null | undefined>(null)
@@ -202,7 +223,9 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 const raw = Array.isArray(res?.data?.items) ? res.data.items : []
                 const items = raw as SpotPositionItem[]
                 setSpotItems(
-                    [...items].sort((a, b) => (a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0)),
+                    [...items].sort((a, b) =>
+                        a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0,
+                    ),
                 )
             })
             .catch(() => setSpotItems([]))
@@ -310,7 +333,9 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
             : Number.isFinite(ratioNum)
               ? ` (${ratioNum >= 0 ? '+' : ''}${truncateDecimalTrimZero(ratioNum, 2)}%)`
               : ' (0%)'
-        const pnlNeutral = (!Number.isFinite(pnlNum) || pnlNum === 0) && (!Number.isFinite(ratioNum) || ratioNum === 0)
+        const pnlNeutral =
+            (!Number.isFinite(pnlNum) || pnlNum === 0) &&
+            (!Number.isFinite(ratioNum) || ratioNum === 0)
         const pnlPositive = pnlNeutral
             ? true
             : Number.isFinite(pnlNum)
@@ -326,31 +351,18 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 style={proportStyles.pv14}
             >
                 <View className="flex-row items-center justify-between">
-                    <View className="flex-row flex-1 items-center" style={proportStyles.gap12}>
-                        {isUsdt ? (
-                            <View className="items-center justify-center" style={SPOT_ICON_WRAPPER}>
-                                <Image
-                                    source={USDTICON}
-                                    style={{ width: '100%', height: '100%' }}
-                                    className="rounded-full"
-                                />
-                            </View>
-                        ) : (
-                            <View
-                                className="items-center justify-center bg-[--color-background-primary100]"
-                                style={SPOT_ICON_WRAPPER}
-                            >
-                                <Blurred3DBadge
-                                    src={item.icon}
-                                    symbol={item.symbol}
-                                    product={item.product}
-                                    containerSize={getScaledSize(30)}
-                                    size={getScaledSize(22)}
-                                    bgRadius={8}
-                                />
-                            </View>
-                        )}
-                        <View className="min-w-0 flex-1 flex-col" style={proportStyles.gap4}>
+                    <View className="flex-row items-center flex-1" style={proportStyles.gap12}>
+                        <View className="items-center justify-center" style={SPOT_ICON_WRAPPER}>
+                            <Blurred3DBadge
+                                src={isUsdt ? USDTICON : item.icon}
+                                symbol={item.symbol}
+                                product={item.product}
+                                containerSize={getScaledSize(30)}
+                                size={getScaledSize(30)}
+                                circular
+                            />
+                        </View>
+                        <View className="flex-col flex-1 min-w-0" style={proportStyles.gap4}>
                             <AppText
                                 className="font-[500] text-[--color-text]"
                                 style={proportStyles.fs16}
@@ -467,13 +479,13 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     />
                 </View>
 
-                <View className="bg-[--color-border-header]" style={[proportStyles.h1, proportStyles.mv20]} />
+                <View
+                    className="bg-[--color-border-header]"
+                    style={[proportStyles.h1, proportStyles.mv20]}
+                />
 
                 <View className="flex-row items-center justify-between" style={proportStyles.mb12}>
-                    <AppText
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs20}
-                    >
+                    <AppText className="font-[500] text-[--color-text]" style={proportStyles.fs20}>
                         {t('stonks_asset')}
                     </AppText>
                     <Pressable
@@ -488,7 +500,10 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
 
                 {showTradingAssetColumnHeaders ? (
                     <View className="flex-row items-end justify-between" style={proportStyles.mb14}>
-                        <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                        <AppText
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs12}
+                        >
                             {t('account_wallet_col_name_qty')}
                         </AppText>
                         <Pressable
@@ -498,7 +513,10 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                             accessibilityLabel={t('account_wallet_col_value_pnl')}
                         >
                             <View className="border-b border-dashed border-[--color-text-weak]">
-                                <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                                <AppText
+                                    className="font-[400] text-[--color-text-weak]"
+                                    style={proportStyles.fs12}
+                                >
                                     {t('account_wallet_col_value_pnl')}
                                 </AppText>
                             </View>
@@ -509,9 +527,15 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 {spotLoading && spotItems.length === 0 ? (
                     <TradingAssetListSkeleton />
                 ) : spotItems.length === 0 ? (
-                    <EmptyDataComponent showEmpty={true} customText={t('stonks_no_assets') as any} />
+                    <EmptyDataComponent
+                        showEmpty={true}
+                        customText={t('stonks_no_assets') as any}
+                    />
                 ) : displaySpotItems.length === 0 ? (
-                    <EmptyDataComponent showEmpty={true} customText={t('account_wallet_small_assets_filtered_empty') as any} />
+                    <EmptyDataComponent
+                        showEmpty={true}
+                        customText={t('account_wallet_small_assets_filtered_empty') as any}
+                    />
                 ) : (
                     displaySpotItems.map((it, i) => renderRow(it, i, displaySpotItems.length))
                 )}
@@ -604,7 +628,10 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                                 {t('account_wallet_value_pnl_modal_p3')}
                             </AppText>
                         </ScrollView>
-                        <View className="bg-[--color-border-header]" style={valuePnlModalStyles.divider} />
+                        <View
+                            className="bg-[--color-border-header]"
+                            style={valuePnlModalStyles.divider}
+                        />
                         <Pressable
                             onPress={() => setValuePnlExplainOpen(false)}
                             style={valuePnlModalStyles.okBtn}
