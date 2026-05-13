@@ -233,18 +233,10 @@ export default function TransactionDetail({ route, navigation }) {
         >
             <View className="w-full" style={[proportStyles.mt32, proportStyles.gap28]}>
                 <View className="items-center" style={proportStyles.gap12}>
-                    <View
-                        style={[
-                            styles.coinIconWrap,
-                            { backgroundColor: jsTheme[theme].colorBorderHeader },
-                        ]}
-                    >
+                    <View style={[styles.coinIconWrap]}>
                         {record.coin === 'USDT' ? (
                             <Image source={usdtLogo} style={styles.coinIcon} />
                         ) : (
-                            // <AppText fontFamily="medium" className="text-[14px] font-[600] text-[--color-text]" useFontForAllLanguages>
-                            //     {record.coin || '--'}
-                            // </AppText>
                             <Blurred3DBadge symbol={record.coin} src={record.iconUrl} />
                         )}
                     </View>
@@ -296,7 +288,7 @@ export default function TransactionDetail({ route, navigation }) {
             </View>
 
             {isWithdraw ? (
-                <View className="flex-1 justify-end">
+                <View className="justify-end flex-1">
                     <Pressable
                         activeOpacity={0.9}
                         className="items-center justify-center"
@@ -358,14 +350,14 @@ const styles = {
         flexShrink: 1,
     },
     coinIconWrap: {
-        ...proportStyles.w48,
-        ...proportStyles.h48,
-        ...proportStyles.br24,
+        ...proportStyles.w32,
+        ...proportStyles.h32,
+        ...proportStyles.br32,
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
     },
-    coinIcon: { ...proportStyles.w50, ...proportStyles.h50, ...proportStyles.br48 },
+    coinIcon: { ...proportStyles.w32, ...proportStyles.h32, ...proportStyles.br32 },
     amountBlockGap: { ...proportStyles.gap6 },
     bottomCardContent: { ...proportStyles.gap16, ...proportStyles.pt10 },
 }
