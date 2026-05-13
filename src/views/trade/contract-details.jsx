@@ -142,6 +142,7 @@ export default function TradeContractDetails({ route }) {
                             onFavoriteChange={setIsFavorite}
                             forceFavoriteDark
                             contractPickerOpen={contractPickerOpen}
+                            theme={'dark'}
                             onPressOpen={
                                 isSpotCryptoDetailLayout
                                     ? undefined
@@ -182,19 +183,19 @@ export default function TradeContractDetails({ route }) {
                 </View>
             </ScrollView>
             {!isSpotCryptoDetailLayout ? (
-            <ContractDialog
-                ref={bottomCardRef}
-                onContractPickerOpenChange={setContractPickerOpen}
-                forceDark
-                initialActiveTab={
-                    headerContract && headerContract.type == 1
-                        ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
-                        : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
-                }
-                onSelect={(symbol) => {
-                    navigation.navigate('ContractDetails', { symbol })
-                }}
-            />
+                <ContractDialog
+                    ref={bottomCardRef}
+                    onContractPickerOpenChange={setContractPickerOpen}
+                    forceDark
+                    initialActiveTab={
+                        headerContract && headerContract.type == 1
+                            ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
+                            : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+                    }
+                    onSelect={(symbol) => {
+                        navigation.navigate('ContractDetails', { symbol })
+                    }}
+                />
             ) : null}
         </View>
     )

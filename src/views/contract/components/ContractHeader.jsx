@@ -34,10 +34,13 @@ const ContractHeader = ({
     forceFavoriteDark = false,
     /** 合约选择 BottomSheet 展开时标题旁箭头 `rotate-180` 朝上 */
     contractPickerOpen = false,
+    /** 骨架屏等用：`'light' | 'dark'`；不传则用 Redux `user.theme` */
+    theme: themeProp,
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
-    const theme = useSelector((state) => state.user.theme)
+    const themeFromStore = useSelector((state) => state.user.theme)
+    const theme = themeProp ?? themeFromStore
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const favoriteClickAtRef = useRef(0)
 
