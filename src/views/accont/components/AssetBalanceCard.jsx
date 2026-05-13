@@ -292,7 +292,7 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                 ******
                             </AppText>
                         ) : (
-                            '$' + formatBalance(formatNumberMany(displayValue))
+                            '$' + formatBalance(formatNumberWithCommasFixed2(displayValue, '0.00'))
                         )}
                     </AppText>
                 </View>
