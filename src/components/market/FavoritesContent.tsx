@@ -52,6 +52,8 @@ const styles = StyleSheet.create({
     },
 })
 
+const ENABLE_FAVORITE_DRAG_SORT = false
+
 const mapFavoriteRecommendItems = (list: any[] = []) =>
     list.map((item, index) => ({
         icon: item.icon ?? '',
@@ -192,7 +194,8 @@ export default function FavoritesContent({
         hasResolvedFavoritesRequest &&
         !hasFavoritesData &&
         !hasRecommendData
-    const canDragSortFavorites = isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
+    const canDragSortFavorites =
+        ENABLE_FAVORITE_DRAG_SORT && isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
     const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
     const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
 
