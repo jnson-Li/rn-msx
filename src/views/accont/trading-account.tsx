@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { View, ScrollView, Pressable, Modal, StyleSheet, type ViewStyle } from 'react-native'
+import { View, ScrollView, Pressable, Image, Modal, StyleSheet, type ViewStyle } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useTranslation } from 'react-i18next'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
@@ -81,7 +81,7 @@ function TradingAssetListSkeleton() {
                                 className="rounded-full bg-[--color-background-primary100]"
                                 style={SPOT_ICON_WRAPPER}
                             />
-                            <View className="flex-col flex-1 min-w-0" style={proportStyles.gap4}>
+                            <View className="min-w-0 flex-1 flex-col" style={proportStyles.gap4}>
                                 <View
                                     className="rounded bg-[--color-background-primary100]"
                                     style={{ height: verticalScale(15), width: '42%' }}
@@ -138,7 +138,7 @@ function AccountActionPill({
     return (
         <Pressable
             onPress={onPress}
-            className="flex-col items-center flex-1"
+            className="flex-1 flex-col items-center"
             style={proportStyles.gap4}
         >
             <View
@@ -462,11 +462,14 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                         label={t('ipo_subscribe_deposit')}
                         onPress={goRecharge}
                     />
-                    <AccountActionPill
-                        icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
-                        label={t('account_asset_withdraw')}
-                        onPress={() => nav.navigate('SelectAssetScreen', { type: 'send' })}
-                    />
+                    {userType == 1 && (
+                        <AccountActionPill
+                            icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
+                            label={t('account_asset_withdraw')}
+                            onPress={() => nav.navigate('SelectAssetScreen', { type: 'send' })}
+                        />
+                    )}
+
                     <AccountActionPill
                         icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
                         label={t('account_asset_transfer')}

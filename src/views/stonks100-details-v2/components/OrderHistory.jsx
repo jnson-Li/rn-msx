@@ -244,7 +244,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {formatNumberWithCommasFixed2(item?.price)}
+                                        {formatNumberWithCommasFixed2(item?.price, '0.00')}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
@@ -279,7 +279,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {formatNumberWithCommasFixed2(item?.fee)}
+                                        {formatNumberWithCommasFixed2(item?.fee, '0.00')}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
@@ -296,7 +296,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {formatNumberWithCommasFixed2(item?.filledAmt)}
+                                        {formatNumberWithCommasFixed2(item?.filledAmt, '0.00')}
                                     </AppText>
                                 </HStack>
                             </>

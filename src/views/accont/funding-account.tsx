@@ -8,7 +8,12 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { RechargeRecordIcon, TransferRecordIcon, HistoryIcon2 } from '@/assets/icon'
+import {
+    RechargeRecordIcon,
+    TransferRecordIcon,
+    WithdrawalRecordIcon,
+    HistoryIcon2,
+} from '@/assets/icon'
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { myFundAcctList } from '@/api/accont'
@@ -112,7 +117,7 @@ function AccountActionPill({
     return (
         <Pressable
             onPress={onPress}
-            className="flex-col items-center flex-1"
+            className="flex-1 flex-col items-center"
             style={proportStyles.gap4}
         >
             <View
@@ -333,6 +338,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
           ? '--'
           : `$${formatAccountValuation(amtForFiatRow, false)}`
 
+    console.log('userType', userType)
     return (
         <View className="flex-1 bg-[--bg-color]">
             <ScrollView
@@ -382,11 +388,20 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                         label={t('ipo_subscribe_deposit')}
                         onPress={goRecharge}
                     />
+                    {/*资金账户 只有 Xcard用户的 提现 */}
+                    {userType === 2 && (
+                        <AccountActionPill
+                            icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
+                            label={t('account_asset_withdraw')}
+                            onPress={() => nav.navigate('SelectAssetScreen', { type: 'send' })}
+                        />
+                    )}
                     <AccountActionPill
                         icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
                         label={t('account_asset_transfer')}
                         onPress={goTransfer}
                     />
+
                     <AccountActionPill
                         icon={<HistoryIcon2 size={24} fill="#000000" />}
                         label={t('search_history')}

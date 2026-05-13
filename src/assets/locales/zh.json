@@ -625,6 +625,7 @@
     "account_asset_actual_arrival": "实际到账",
     "account_asset_transfer_min_amount": "划转金额不能小于{num} USDT",
     "account_asset_enter_transfer_amount": "最小划转金额 {num} USDT",
+    "account_asset_transfer_amount_decimal_limit": "划转金额最多保留{num}位小数",
     "account_asset_from": "从",
     "account_asset_to": "到",
     "account_asset_go": "去",

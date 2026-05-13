@@ -14,6 +14,14 @@ import ShareIcon from '@/assets/icon/trade/ShareIcon'
 import { proportionalScale } from '@/utils/size-matters'
 const screenHeight = Dimensions.get('window').height
 const scaleUp = (size) => proportionalScale(size)
+
+/** 美元总价值 ≤0 或绝对值小于 epsilon 视为接近 0；此时把 `decimals` 传给 formatNumberWithCommasFixed2 固定保留 2 位小数 */
+function decimalsForNearZeroUsdValue(value, epsilon = 0.01) {
+    const n = Number(value)
+    if (!Number.isFinite(n)) return undefined
+    if (n <= 0 || Math.abs(n) < epsilon) return 2
+    return undefined
+}
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
 const styles = StyleSheet.create({
@@ -72,6 +80,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
     }
 
     if (item.symbol === 'USDT') {
+        console.log(item)
         return (
             <View className="flex-col">
                 <View className="flex-row" style={proportStyles.pb12}>
@@ -294,7 +303,11 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                item.balance
+                                formatNumberWithCommasFixed2(
+                                    item.balance,
+                                    '0.00',
+                                    decimalsForNearZeroUsdValue(item.amtTotal),
+                                )
                             )}
                         </AppText>
                         <AppText
@@ -308,7 +321,12 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                '$' + item.amtTotal
+                                '$' +
+                                formatNumberWithCommasFixed2(
+                                    item.amtTotal,
+                                    '0.00',
+                                    decimalsForNearZeroUsdValue(item.amtTotal),
+                                )
                             )}
                         </AppText>
                     </View>
@@ -347,9 +365,9 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : item?.pnlRatio > 0 ? (
-                                `+${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00', 2)}%`
+                                `+${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : item?.pnlRatio < 0 ? (
-                                `${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00', 2)}%`
+                                `${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : (
                                 '0.00%'
                             )}

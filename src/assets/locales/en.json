@@ -613,6 +613,7 @@
     "account_asset_actual_arrival": "Actual Arrival",
     "account_asset_transfer_min_amount": "Transfer amount cannot be less than {num} USDT",
     "account_asset_enter_transfer_amount": "Minimum transfer amount {num} USDT",
+    "account_asset_transfer_amount_decimal_limit": "Transfer amount can have at most {num} decimal places",
     "account_asset_from": "From",
     "account_asset_to": "To",
     "account_asset_go": "Go",
