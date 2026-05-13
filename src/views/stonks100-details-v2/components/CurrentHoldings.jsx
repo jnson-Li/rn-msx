@@ -57,9 +57,9 @@ const formatStableUnavailable = (item) => {
                 .trim() || '0',
         )
         const v = BigNumber.max(total.minus(avail), 0)
-        return v.isZero() ? '0' : v.toString()
+        return formatNumberWithCommasFixed2(v, '0.00', 2)
     } catch {
-        return '0'
+        return '0.00'
     }
 }
 
@@ -223,7 +223,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {formatApiNumericString(item?.balance)}
+                                        {formatNumberWithCommasFixed2(item?.balance, '0.00', 2)}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text-subtle]"
@@ -231,7 +231,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        ${formatApiNumericString(item?.balance)}
+                                        ${formatNumberWithCommasFixed2(item?.balance, '0.00', 2)}
                                     </AppText>
                                 </VStack>
                                 <VStack style={styles.assetUsdtColMiddle}>
@@ -265,7 +265,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {formatApiNumericString(item?.useBalance)}
+                                        {formatNumberWithCommasFixed2(item?.useBalance, '0.00', 2)}
                                     </AppText>
                                 </VStack>
                             </HStack>
