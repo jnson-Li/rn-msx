@@ -145,6 +145,8 @@ const styles = StyleSheet.create({
     },
     gridText: {
         fontSize: adaptiveFont(12),
+        alignSelf: 'stretch',
+        textAlign: 'center',
     },
     logoutTitle: {
         fontSize: adaptiveFont(18),
@@ -528,7 +530,6 @@ export default function PersonalCenter({ navigation }) {
                     {item.icon}
                 </View>
                 <AppText
-                    numberOfLines={1}
                     className="font-[400] leading-normal text-center text-[--color-text]"
                     style={[styles.gridText, { color: colors.colorText }]}
                     fontFamily="regular"

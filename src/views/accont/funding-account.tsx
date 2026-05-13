@@ -8,7 +8,12 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { RechargeRecordIcon, TransferRecordIcon, HistoryIcon2 } from '@/assets/icon'
+import {
+    RechargeRecordIcon,
+    TransferRecordIcon,
+    WithdrawalRecordIcon,
+    HistoryIcon2,
+} from '@/assets/icon'
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { myFundAcctList } from '@/api/accont'
@@ -17,7 +22,9 @@ import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
-import AccountDisplaySettingsSheet, { isFundingUsdtRowHiddenBySmallFilter } from './components/AccountDisplaySettingsSheet'
+import AccountDisplaySettingsSheet, {
+    isFundingUsdtRowHiddenBySmallFilter,
+} from './components/AccountDisplaySettingsSheet'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { setShowBalance } from '@/store/slices/userslices'
 import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
@@ -61,11 +68,19 @@ function FundingUsdtRowSkeleton() {
                 <View className="flex-col items-end" style={proportStyles.gap4}>
                     <View
                         className="rounded bg-[--color-background-primary100]"
-                        style={{ height: verticalScale(15), width: scale(80), alignSelf: 'flex-end' }}
+                        style={{
+                            height: verticalScale(15),
+                            width: scale(80),
+                            alignSelf: 'flex-end',
+                        }}
                     />
                     <View
                         className="rounded bg-[--color-background-primary100]"
-                        style={{ height: verticalScale(12), width: scale(96), alignSelf: 'flex-end' }}
+                        style={{
+                            height: verticalScale(12),
+                            width: scale(96),
+                            alignSelf: 'flex-end',
+                        }}
                     />
                 </View>
             </View>
@@ -100,7 +115,11 @@ function AccountActionPill({
     onPress: () => void
 }) {
     return (
-        <Pressable onPress={onPress} className="flex-1 flex-col items-center" style={proportStyles.gap4}>
+        <Pressable
+            onPress={onPress}
+            className="flex-1 flex-col items-center"
+            style={proportStyles.gap4}
+        >
             <View
                 className="flex items-center justify-center bg-[--color-text-green]"
                 style={[proportStyles.wh44, proportStyles.br16]}
@@ -145,7 +164,9 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const showBalance = useSelector((s: { user: { showBalance: boolean } }) => s.user.showBalance)
-    const userInfo = useSelector((s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo)
+    const userInfo = useSelector(
+        (s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo,
+    )
     const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
     const [userType, setUserType] = useState<number | null>(null)
     /** 在拿到 userType 之前禁止跳转，避免快速连点时 `userType` 仍为 null 绕过「暂未开放」 */
@@ -311,8 +332,13 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
         : rowPlaceholder
           ? '--'
           : formatAccountValuation(transferInfo?.fundUseBalance ?? balanceRaw, false)
-    const fiat = showBalance ? '***' : rowPlaceholder ? '--' : `$${formatAccountValuation(amtForFiatRow, false)}`
+    const fiat = showBalance
+        ? '***'
+        : rowPlaceholder
+          ? '--'
+          : `$${formatAccountValuation(amtForFiatRow, false)}`
 
+    console.log('userType', userType)
     return (
         <View className="flex-1 bg-[--bg-color]">
             <ScrollView
@@ -362,11 +388,20 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                         label={t('ipo_subscribe_deposit')}
                         onPress={goRecharge}
                     />
+                    {/*资金账户 只有 Xcard用户的 提现 */}
+                    {userType === 2 && (
+                        <AccountActionPill
+                            icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
+                            label={t('account_asset_withdraw')}
+                            onPress={() => nav.navigate('SelectAssetScreen', { type: 'send' })}
+                        />
+                    )}
                     <AccountActionPill
                         icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
                         label={t('account_asset_transfer')}
                         onPress={goTransfer}
                     />
+
                     <AccountActionPill
                         icon={<HistoryIcon2 size={24} fill="#000000" />}
                         label={t('search_history')}
@@ -374,7 +409,10 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     />
                 </View>
 
-                <View className="bg-[--color-border-header]" style={[proportStyles.h1, proportStyles.mv20]} />
+                <View
+                    className="bg-[--color-border-header]"
+                    style={[proportStyles.h1, proportStyles.mv20]}
+                />
 
                 <View className="flex-row items-center justify-between" style={proportStyles.mb10}>
                     <AppText
@@ -396,10 +434,16 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
 
                 {showFundingAssetColumnHeaders ? (
                     <View className="flex-row items-end justify-between" style={proportStyles.mb8}>
-                        <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                        <AppText
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs12}
+                        >
                             {t('stonks_detail_name')}
                         </AppText>
-                        <AppText className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12}>
+                        <AppText
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs12}
+                        >
                             {t('account_asset_available')}
                         </AppText>
                     </View>
@@ -408,9 +452,15 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                 {loading ? (
                     <FundingUsdtRowSkeleton />
                 ) : !hasValidFundBal || !fundHasListData ? (
-                    <EmptyDataComponent showEmpty={true} customText={t('stonks_no_assets') as any} />
+                    <EmptyDataComponent
+                        showEmpty={true}
+                        customText={t('stonks_no_assets') as any}
+                    />
                 ) : fundingRowHiddenByFilter ? (
-                    <EmptyDataComponent showEmpty={true} customText={t('account_wallet_small_assets_filtered_empty') as any} />
+                    <EmptyDataComponent
+                        showEmpty={true}
+                        customText={t('account_wallet_small_assets_filtered_empty') as any}
+                    />
                 ) : (
                     <View
                         className="flex-row items-center justify-between border-b border-[--color-border-header]"

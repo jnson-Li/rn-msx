@@ -465,9 +465,9 @@ const styles = StyleSheet.create({
     tabActiveDash: {
         position: 'absolute',
         bottom: -StyleSheet.hairlineWidth,
-        width: proportionalScale(28),
-        height: proportionalVerticalScale(3),
-        borderRadius: proportionalScale(2),
+        width: proportionalScale(16),
+        height: proportionalVerticalScale(2),
+        // borderRadius: proportionalScale(2),
     },
     listContainer: {
         flex: 1,

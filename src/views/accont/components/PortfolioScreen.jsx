@@ -72,6 +72,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
     }
 
     if (item.symbol === 'USDT') {
+        console.log(item)
         return (
             <View className="flex-col">
                 <View className="flex-row" style={proportStyles.pb12}>
@@ -294,7 +295,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                item.balance
+                                formatNumberWithCommasFixed2(item.balance, '0.00')
                             )}
                         </AppText>
                         <AppText
@@ -308,7 +309,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                '$' + item.amtTotal
+                                '$' + formatNumberWithCommasFixed2(item.amtTotal, '0.00')
                             )}
                         </AppText>
                     </View>
@@ -347,9 +348,9 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : item?.pnlRatio > 0 ? (
-                                `+${item?.pnlRatio}%`
+                                `+${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : item?.pnlRatio < 0 ? (
-                                `${item?.pnlRatio}%`
+                                `${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : (
                                 '0%'
                             )}
