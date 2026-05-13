@@ -49,13 +49,17 @@ function buildMarketListRequest(params: FetchMarketListParams) {
     const sortBy = resolveSortBy(params.sortField)
     const sortOrder =
         params.sortOrder === 'asc' || params.sortOrder === 'desc' ? params.sortOrder : undefined
+    const limit =
+        params.tab === 'favorites'
+            ? MARKET_BOARD_LIMIT_BY_SCENE.market
+            : MARKET_BOARD_LIMIT_BY_SCENE[params.scene]
 
     return {
         url: '/api/v1/stockhome/market_board',
         params: {
             tab: resolveBoardTab(params.tab),
             product: resolveBoardProduct(params.category),
-            limit: MARKET_BOARD_LIMIT_BY_SCENE[params.scene],
+            limit,
             ...(params.tags !== undefined ? { tags: params.tags } : {}),
             ...(sortBy && sortOrder ? { sortBy, sortOrder } : {}),
         },

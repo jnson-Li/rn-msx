@@ -134,6 +134,15 @@ const reconcileFavoriteItemsByStableOrder = (currentItems: any[] = [], latestIte
     return [...retainedItems, ...newItems]
 }
 
+const mergeVisibleFavoriteOrderIntoFullList = (fullList: any[] = [], visibleList: any[] = []) => {
+    if (visibleList.length >= fullList.length) return visibleList
+
+    const visibleKeySet = new Set(visibleList.map((item) => getFavoriteItemKey(item)))
+    const remainingItems = fullList.filter((item) => !visibleKeySet.has(getFavoriteItemKey(item)))
+
+    return [...visibleList, ...remainingItems]
+}
+
 const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
     if (!sortState) return true
     if (typeof sortState === 'string') return sortState === ''
@@ -196,8 +205,13 @@ export default function FavoritesContent({
         !hasFavoritesData &&
         !hasRecommendData
     const canDragSortFavorites =
-        ENABLE_FAVORITE_DRAG_SORT && isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
+        ENABLE_FAVORITE_DRAG_SORT &&
+        isSortStateEmpty(sortState) &&
+        hasFavoritesData &&
+        list.length > 1
     const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
+    const visibleDisplayList =
+        typeof limit === 'number' && limit > 0 ? displayList.slice(0, limit) : displayList
     const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
 
     useEffect(() => {
@@ -256,7 +270,9 @@ export default function FavoritesContent({
     }, [activeCategory, list, sortUnlockKey])
 
     const handleDragSortEnd = useCallback(
-        async (nextList: any[]) => {
+        async (nextVisibleList: any[]) => {
+            const nextList = mergeVisibleFavoriteOrderIntoFullList(displayList, nextVisibleList)
+
             pendingDragFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(nextList)
 
             const ids = nextList
@@ -279,7 +295,7 @@ export default function FavoritesContent({
                 lastIncomingFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(list)
             }
         },
-        [dispatch, list],
+        [dispatch, displayList, list],
     )
 
     useEffect(() => {
@@ -364,7 +380,7 @@ export default function FavoritesContent({
 
             <MarketList
                 scrollEnabled={scrollEnabled}
-                items={displayList}
+                items={visibleDisplayList}
                 quoteMap={quoteMap}
                 loading={loading}
                 error={error}
