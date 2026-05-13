@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 
+import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
 import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
+import { TRADE_MODES } from '@/features/trade/shared/constants/tradeModes'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
 import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
@@ -17,13 +19,30 @@ export default function TradePage({ route }) {
     const { mode: initialMode, symbol: initialSymbol } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
     const [spotDetail, setSpotDetail] = useState(null)
+    const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
     const contractPositions = useSelector(
         (state) => state.tradeContract.accountState.positions || [],
+    )
+    const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
+    const visibleModes = useMemo(
+        () =>
+            hideRwaForRegion
+                ? TRADE_MODES.filter(
+                      (item) => item.key !== 'spot' && item.key !== 'rwaContract',
+                  )
+                : TRADE_MODES,
+        [hideRwaForRegion],
     )
     const { symbol, setSymbolForMode } = useTradePageSymbol({
         mode: activeMode,
         initialSymbol,
     })
+
+    useEffect(() => {
+        if (!hideRwaForRegion) return
+        if (activeMode !== 'spot' && activeMode !== 'rwaContract') return
+        setActiveMode('cryptoContract')
+    }, [activeMode, hideRwaForRegion])
 
     const handleContractSymbolSelect = useCallback(
         (nextSymbol, selection) => {
@@ -75,7 +94,13 @@ export default function TradePage({ route }) {
     return (
         <TradeRealtimeProvider mode={activeMode} symbol={symbol} marklist={marklist}>
             <TradePageShell
-                modeTabs={<TradeModeTabs activeMode={activeMode} onChange={setActiveMode} />}
+                modeTabs={
+                    <TradeModeTabs
+                        activeMode={activeMode}
+                        onChange={setActiveMode}
+                        modes={visibleModes}
+                    />
+                }
                 symbolHeader={
                     <TradePageSymbolHeader
                         activeMode={activeMode}

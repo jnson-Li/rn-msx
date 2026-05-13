@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { TRADE_MODES } from '../constants/tradeModes'
 import { ps } from '@/utils/size-matters'
-export default function TradeModeTabs({ activeMode, onChange }) {
+export default function TradeModeTabs({ activeMode, onChange, modes = TRADE_MODES }) {
     const { t } = useTranslation()
     return (
         <View style={styles.container} className="border-b-[0.5px] border-[--color-border-header]">
-            {TRADE_MODES.map((item) => {
+            {modes.map((item) => {
                 const isActive = item.key === activeMode
 
                 return (
