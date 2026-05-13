@@ -428,6 +428,10 @@ const PositionCard = React.memo(
                     />
                 </View>
                 {/* 需要下划线 */}
+                <View
+                    className="h-[1] bg-[--color-border-line]"
+                    style={styles.cardUnderline}
+                ></View>
                 {/* {!isLastChildern && (
                     <View
                         className="h-[1] bg-[--color-border-line]"
