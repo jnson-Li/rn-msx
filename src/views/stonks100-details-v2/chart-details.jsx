@@ -186,7 +186,8 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
     },
     tickerRow: {
-        justifyContent: 'flex-start',
+        width: '100%',
+        justifyContent: 'space-between',
         alignItems: 'center',
         gap: proportionalScale(8),
         flexWrap: 'wrap',
