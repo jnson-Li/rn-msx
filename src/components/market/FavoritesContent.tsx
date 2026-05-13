@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const ENABLE_FAVORITE_DRAG_SORT = false
+const ENABLE_FAVORITE_DRAG_SORT = true
 
 const mapFavoriteRecommendItems = (list: any[] = []) =>
     list.map((item, index) => ({
@@ -169,6 +169,7 @@ export default function FavoritesContent({
     const [orderedList, setOrderedList] = useState(list)
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
     const lastSyncedMembershipKeyRef = useRef('')
+    const lastIncomingFavIdOrderKeyRef = useRef(getFavoriteFavIdOrderKey(list))
     const lastSortUnlockKeyRef = useRef('')
     const lastCategoryKeyRef = useRef(activeCategory)
     const shouldUseNextInterfaceOrderRef = useRef(false)
@@ -222,6 +223,7 @@ export default function FavoritesContent({
         if (shouldUseNextInterfaceOrderRef.current) {
             shouldUseNextInterfaceOrderRef.current = false
             lastSyncedMembershipKeyRef.current = nextMembershipKey
+            lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
             setOrderedList(list)
             return
         }
@@ -230,9 +232,17 @@ export default function FavoritesContent({
             if (nextFavIdOrderKey === pendingDragFavIdOrderKeyRef.current) {
                 pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedMembershipKeyRef.current = nextMembershipKey
+                lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
                 return
             }
 
+            return
+        }
+
+        if (nextFavIdOrderKey !== lastIncomingFavIdOrderKeyRef.current) {
+            lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
+            lastSyncedMembershipKeyRef.current = nextMembershipKey
+            setOrderedList(list)
             return
         }
 
@@ -241,8 +251,9 @@ export default function FavoritesContent({
         }
 
         lastSyncedMembershipKeyRef.current = nextMembershipKey
+        lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
         setOrderedList((prev) => reconcileFavoriteItemsByStableOrder(prev, list))
-    }, [list, sortUnlockKey])
+    }, [activeCategory, list, sortUnlockKey])
 
     const handleDragSortEnd = useCallback(
         async (nextList: any[]) => {
@@ -265,6 +276,7 @@ export default function FavoritesContent({
                 console.error('Failed to save favorite drag sort:', dragSortError)
                 pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
+                lastIncomingFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(list)
             }
         },
         [dispatch, list],
