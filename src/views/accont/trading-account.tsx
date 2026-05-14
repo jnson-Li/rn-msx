@@ -206,7 +206,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     const [valuePnlExplainOpen, setValuePnlExplainOpen] = useState(false)
     const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false)
-    /** 开关关时隐藏估值在 (0, 1) USDT 的现货行；默认开；与资金账户共用 AsyncStorage */
+    /** 开关关时隐藏估值在 [0, 1) USDT 的现货行（含 0.00）；默认开；与资金账户共用 AsyncStorage */
     const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
 
     const balanceRaw = transferInfo?.tradeAcctBal
@@ -519,7 +519,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                             accessibilityLabel={t('account_wallet_col_value_pnl')}
                         >
                             <DashedUnderlineText
-                                dashColor={jsTheme[theme === 'light' ? 'light' : 'dark'].colorTextWeak}
+                                dashColor={jsTheme[theme as 'light' | 'dark'].colorTextWeak}
                                 style={[proportStyles.fs12, { fontWeight: '400' }]}
                             >
                                 <AppText
