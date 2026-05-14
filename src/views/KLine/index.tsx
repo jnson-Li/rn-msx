@@ -67,6 +67,7 @@ const FIXED_DARK_COLORS = {
 }
 
 const IOS_CANDLE_WIDTH = 6
+const WEEK_START_UTC_MONDAY_SEC = 4 * 86400
 
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
@@ -131,6 +132,14 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
 
     // 把任意秒时间戳对齐到该周期的 K 线桶起点（或桶时间）
     const toBucketId = (tsSec: number, period: string) => {
+        if (period === '1w') {
+            return (
+                Math.floor((tsSec - WEEK_START_UTC_MONDAY_SEC) / periodToSec(period)) *
+                    periodToSec(period) +
+                WEEK_START_UTC_MONDAY_SEC
+            )
+        }
+
         const step = periodToSec(period)
         return Math.floor(tsSec / step) * step
     }

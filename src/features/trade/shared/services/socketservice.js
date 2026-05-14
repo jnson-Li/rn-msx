@@ -1,4 +1,5 @@
 import { AppState } from 'react-native'
+import { getActiveKlineWebSocketURL } from '@/api/api-domain-selector'
 
 const SOCKET_LOG = {
     CONNECT: true,
@@ -27,7 +28,7 @@ class SocketService {
         this.heartbeatTimeoutTimer = null
         this.lastHeartbeatAt = 0
         this.lastMessageAt = 0
-        this.url = `${process.env.EXPO_PUBLIC_WEBSOKET_PATH}/api/v1/ws/kline?t=0`
+        this.url = ''
         this._prevAppState = AppState.currentState
         this._setupAppStateListener()
     }
@@ -102,6 +103,11 @@ class SocketService {
         }
         this.clearHeartbeatTimeout()
         this.lastHeartbeatAt = 0
+    }
+
+    async resolveSocketUrl() {
+        this.url = await getActiveKlineWebSocketURL(this.reconnectAttempts)
+        return this.url
     }
 
     markMessageReceived() {
@@ -220,114 +226,126 @@ class SocketService {
         this.clearReconnectTimer()
         this.isConnecting = true
 
-        this.pendingConnectPromise = new Promise((resolve, reject) => {
-            let settled = false
+        this.pendingConnectPromise = this.resolveSocketUrl()
+            .then(
+                (socketUrl) =>
+                    new Promise((resolve, reject) => {
+                        let settled = false
 
-            try {
-                const ws = new WebSocket(this.url)
-                this.ws = ws
+                        try {
+                            const ws = new WebSocket(socketUrl)
+                            this.ws = ws
 
-                ws.onopen = () => {
-                    settled = true
-                    this.isConnected = true
-                    this.isConnecting = false
-                    this.reconnectAttempts = 0
-                    this.pendingConnectPromise = null
-                    this.lastMessageAt = Date.now()
-                    this.emitStatus()
-                    this.startHeartbeat()
+                            ws.onopen = () => {
+                                settled = true
+                                this.isConnected = true
+                                this.isConnecting = false
+                                this.reconnectAttempts = 0
+                                this.pendingConnectPromise = null
+                                this.lastMessageAt = Date.now()
+                                this.emitStatus()
+                                this.startHeartbeat()
 
-                    if (SOCKET_LOG.CONNECT) {
-                        console.log('[TradingWebSocket] connected', {
-                            url: this.url,
-                            readyState: this.getReadyStateLabel(),
-                        })
-                    }
+                                if (SOCKET_LOG.CONNECT) {
+                                    console.log('[TradingWebSocket] connected', {
+                                        url: socketUrl,
+                                        readyState: this.getReadyStateLabel(),
+                                    })
+                                }
 
-                    resolve()
-                }
+                                resolve()
+                            }
 
-                ws.onmessage = (event) => {
-                    try {
-                        const data = JSON.parse(event.data)
-                        this.markMessageReceived()
+                            ws.onmessage = (event) => {
+                                try {
+                                    const data = JSON.parse(event.data)
+                                    this.markMessageReceived()
 
-                        if (data?.action === 'pong' || data?.type === 'pong') {
-                            return
+                                    if (data?.action === 'pong' || data?.type === 'pong') {
+                                        return
+                                    }
+
+                                    this.emitMessage(data)
+                                } catch (error) {
+                                    if (SOCKET_LOG.ERROR) {
+                                        console.error('[TradingWebSocket] message parse failed', error)
+                                    }
+                                }
+                            }
+
+                            ws.onerror = (event) => {
+                                if (SOCKET_LOG.ERROR) {
+                                    console.error('[TradingWebSocket] error event', {
+                                        url: socketUrl,
+                                        readyState: this.getReadyStateLabel(),
+                                        message: event?.message ?? null,
+                                        isTrusted: event?.isTrusted ?? null,
+                                    })
+                                }
+
+                                this.isConnected = false
+                                this.stopHeartbeat()
+                                this.emitStatus()
+
+                                if (!settled) {
+                                    settled = true
+                                    this.isConnecting = false
+                                    this.pendingConnectPromise = null
+                                    reject(event)
+                                }
+                            }
+
+                            ws.onclose = (event) => {
+                                const wasActiveSocket = this.ws === ws
+
+                                if (wasActiveSocket) {
+                                    this.ws = null
+                                }
+
+                                this.isConnected = false
+                                this.isConnecting = false
+                                this.pendingConnectPromise = null
+                                this.stopHeartbeat()
+                                this.emitStatus()
+
+                                if (SOCKET_LOG.CLOSE) {
+                                    console.warn('[TradingWebSocket] closed', {
+                                        code: event?.code ?? null,
+                                        reason: event?.reason ?? '',
+                                        wasClean: event?.wasClean ?? null,
+                                        manual: this.manuallyClosed,
+                                        reconnectAttempts: this.reconnectAttempts,
+                                    })
+                                }
+
+                                if (!settled) {
+                                    settled = true
+                                    reject(event)
+                                }
+
+                                if (!this.manuallyClosed) {
+                                    this.scheduleReconnect()
+                                }
+                            }
+                        } catch (error) {
+                            settled = true
+                            this.isConnected = false
+                            this.isConnecting = false
+                            this.pendingConnectPromise = null
+                            this.stopHeartbeat()
+                            this.emitStatus()
+                            reject(error)
                         }
-
-                        this.emitMessage(data)
-                    } catch (error) {
-                        if (SOCKET_LOG.ERROR) {
-                            console.error('[TradingWebSocket] message parse failed', error)
-                        }
-                    }
-                }
-
-                ws.onerror = (event) => {
-                    if (SOCKET_LOG.ERROR) {
-                        console.error('[TradingWebSocket] error event', {
-                            url: this.url,
-                            readyState: this.getReadyStateLabel(),
-                            message: event?.message ?? null,
-                            isTrusted: event?.isTrusted ?? null,
-                        })
-                    }
-
-                    this.isConnected = false
-                    this.stopHeartbeat()
-                    this.emitStatus()
-
-                    if (!settled) {
-                        settled = true
-                        this.isConnecting = false
-                        this.pendingConnectPromise = null
-                        reject(event)
-                    }
-                }
-
-                ws.onclose = (event) => {
-                    const wasActiveSocket = this.ws === ws
-
-                    if (wasActiveSocket) {
-                        this.ws = null
-                    }
-
-                    this.isConnected = false
-                    this.isConnecting = false
-                    this.pendingConnectPromise = null
-                    this.stopHeartbeat()
-                    this.emitStatus()
-
-                    if (SOCKET_LOG.CLOSE) {
-                        console.warn('[TradingWebSocket] closed', {
-                            code: event?.code ?? null,
-                            reason: event?.reason ?? '',
-                            wasClean: event?.wasClean ?? null,
-                            manual: this.manuallyClosed,
-                            reconnectAttempts: this.reconnectAttempts,
-                        })
-                    }
-
-                    if (!settled) {
-                        settled = true
-                        reject(event)
-                    }
-
-                    if (!this.manuallyClosed) {
-                        this.scheduleReconnect()
-                    }
-                }
-            } catch (error) {
-                settled = true
+                    }),
+            )
+            .catch((error) => {
                 this.isConnected = false
                 this.isConnecting = false
                 this.pendingConnectPromise = null
                 this.stopHeartbeat()
                 this.emitStatus()
-                reject(error)
-            }
-        })
+                throw error
+            })
 
         return this.pendingConnectPromise
     }

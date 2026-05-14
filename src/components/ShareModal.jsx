@@ -15,10 +15,9 @@ import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
-import { truncateDecimals } from '@/utils/utils.js'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
-import { truncateDecimalTrimZero } from '@/utils/utils'
 import PagerView from 'react-native-pager-view'
 import {
     Actionsheet,
@@ -241,10 +240,10 @@ const ShareModal = ({}, ref) => {
                             useFontForAllLanguages
                         >
                             {Number(currentPosition?.pnlAmt) > 0
-                                ? `+${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)} `
+                                ? `+${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlAmt), '0.00', 2)} `
                                 : Number(currentPosition?.pnlAmt) < 0
-                                  ? `-${truncateDecimals(Math.abs(currentPosition?.pnlAmt), 2)} `
-                                  : '0 '}
+                                  ? `-${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlAmt), '0.00', 2)} `
+                                  : `${formatNumberWithCommasFixed2(0, '0.00', 2)} `}
                             <AppText
                                 className={`text-[14px] ml-[4px] ${getValueClass(currentPosition?.pnlAmt)}`}
                                 fontFamily="regular"
@@ -271,10 +270,10 @@ const ShareModal = ({}, ref) => {
                             useFontForAllLanguages
                         >
                             {Number(currentPosition?.pnlRatio) > 0
-                                ? `+${currentPosition?.pnlRatio}%`
+                                ? `+${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlRatio), '0.00')}%`
                                 : Number(currentPosition?.pnlRatio) < 0
-                                  ? `-${Math.abs(currentPosition?.pnlRatio)}%`
-                                  : `${currentPosition?.pnlRatio || 0}%`}
+                                  ? `-${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlRatio))}%`
+                                  : `${formatNumberWithCommasFixed2(currentPosition?.pnlRatio, '0.00')}%`}
                         </AppText>
                     </View>
                 )}
@@ -298,7 +297,7 @@ const ShareModal = ({}, ref) => {
                         fontFamily="medium"
                         useFontForAllLanguages
                     >
-                        ${currentPosition?.openPrice ?? '--'}
+                        ${formatNumberWithCommasFixed2(currentPosition?.openPrice, '0.00')}
                     </AppText>
                 </View>
                 <View className="flex flex-col gap-[4px]">
@@ -313,11 +312,7 @@ const ShareModal = ({}, ref) => {
                         fontFamily="medium"
                         useFontForAllLanguages
                     >
-                        $
-                        {truncateDecimalTrimZero(
-                            currentPosition?.latestPrice,
-                            currentPosition?.pricePrecision || 2,
-                        )}
+                        ${formatNumberWithCommasFixed2(currentPosition?.latestPrice, '0.00')}
                     </AppText>
                 </View>
             </View>

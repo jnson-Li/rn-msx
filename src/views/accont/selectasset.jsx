@@ -201,6 +201,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                                     style={[proportStyles.fs14, { textAlign: 'right' }]}
                                     useFontForAllLanguages
                                 >
+                                    $
                                     {formatNumberWithCommasFixed2(
                                         Number(item.price) * Number(item.balance),
                                         '0.00',

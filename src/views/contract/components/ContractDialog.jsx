@@ -127,6 +127,7 @@ function ContractDialogSceneFavorites({
 
     return (
         <FavoritesListComponentsNew
+            key={`favorites-${coType}-${hideRwaForRegion ? 'hidden-rwa' : 'full-rwa'}`}
             searchText={searchText}
             isPollingEnabled={isPollingEnabled}
             coType={coType}
@@ -256,7 +257,7 @@ const ContractDialog = forwardRef(
 
         const [searchContract, setSearchContract] = useState('')
         const [isShow, setIsShow] = useState(-1)
-        const [isPollingEnabled, setIsPollingEnabled] = useState(false)
+        const isPollingEnabled = isShow === 0
         const [tabSortStates, setTabSortStates] = useState({
             0: { coType: 2, activeIndex: 0 },
             1: { sortParams: {}, activeIndex: 0 },
@@ -298,7 +299,6 @@ const ContractDialog = forwardRef(
         }, [])
 
         useEffect(() => {
-            setIsPollingEnabled(isShow === 0)
             prevIsShowRef.current = isShow
         }, [isShow])
 
@@ -352,7 +352,8 @@ const ContractDialog = forwardRef(
         )
 
         useEffect(() => {
-            setSelectedTabKey(visibleTabOrder[contractDialogVisibleTabIndex] ?? visibleTabOrder[0])
+            const nextTabKey = visibleTabOrder[contractDialogVisibleTabIndex] ?? visibleTabOrder[0]
+            setSelectedTabKey((prev) => (prev === nextTabKey ? prev : nextTabKey))
         }, [contractDialogVisibleTabIndex, visibleTabOrder])
 
         const handleSelect = useCallback(

@@ -37,6 +37,30 @@ const navigation = {
     },
 
     /**
+     * 回到 BottomTabs 并切换子 Tab。
+     * 栈里已有 BottomTabs 时先 pop 回去，避免 replace 叠出两层 Tab。
+     */
+    navigateToBottomTab(screen, params = {}) {
+        if (!navigationRef.isReady()) return
+
+        const nestedParams = { screen, params }
+        const state = navigationRef.getRootState()
+        const routes = state?.routes || []
+        const bottomTabsIndex = routes.findIndex((r) => r?.name === 'BottomTabs')
+
+        if (bottomTabsIndex !== -1) {
+            const popCount = routes.length - 1 - bottomTabsIndex
+            if (popCount > 0) {
+                navigationRef.dispatch(StackActions.pop(popCount))
+            }
+            navigationRef.navigate('BottomTabs', nestedParams)
+            return
+        }
+
+        navigationRef.dispatch(StackActions.replace('BottomTabs', nestedParams))
+    },
+
+    /**
      * 获取当前 navigation 状态
      */
     getState() {

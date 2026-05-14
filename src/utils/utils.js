@@ -390,22 +390,35 @@ export const truncateDecimals2 = (value, decimals) => {
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
 
-export const formatNumberWithCommasFixed2 = (value, fallback = '--', decimals) => {
-    if (value === null || value === undefined || value === '' || Number(value) === 0)
-        return fallback
+export const formatNumberWithCommasFixed2 = (
+    value,
+    fallback = '--',
+    decimals,
+    trimTrailingZeros = false,
+) => {
+    if (value === null || value === undefined || value === '') return fallback
 
     const numericValue = Number(value)
     if (!Number.isFinite(numericValue)) return fallback
 
     const shouldTruncate =
         typeof decimals === 'number' && Number.isInteger(decimals) && decimals >= 0
+
     const formattedValue = shouldTruncate ? truncateDecimals2(value, decimals) : String(value)
-    const [intPart, decimalPart] = formattedValue.split('.')
+    const [intPart, rawDecimalPart] = formattedValue.split('.')
     const intWithComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
-    if (decimalPart === undefined) return `${intWithComma}.00`
-    if (decimalPart.length === 0) return `${intWithComma}.00`
-    if (decimalPart.length === 1) return `${intWithComma}.${decimalPart}0`
+    if (!trimTrailingZeros) {
+        if (rawDecimalPart === undefined) return `${intWithComma}.00`
+        if (rawDecimalPart.length === 0) return `${intWithComma}.00`
+        if (rawDecimalPart.length === 1) return `${intWithComma}.${rawDecimalPart}0`
+        return `${intWithComma}.${rawDecimalPart}`
+    }
+
+    if (rawDecimalPart === undefined) return intWithComma
+
+    const decimalPart = rawDecimalPart.replace(/0+$/, '')
+    if (!decimalPart) return intWithComma
 
     return `${intWithComma}.${decimalPart}`
 }

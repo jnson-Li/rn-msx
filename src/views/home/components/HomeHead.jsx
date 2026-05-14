@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const HomeHead = ({ navigation }) => {
+const HomeHead = ({ navigation, refreshKey = 0 }) => {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
     const timerAccectRef = useRef(null) // 定时器引用
@@ -125,6 +125,25 @@ const HomeHead = ({ navigation }) => {
     })
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+    const getStockMyAcctPos = useCallback(async () => {
+        const res = await getStockhomeAssets({ days: 7 })
+        // console.log('[ 我的持仓首页 ] >', res.data)
+
+        if (res.extra.code == 0) {
+            // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {
+            //     return
+            // }
+            setCurrentAmount(res.data)
+            const dayData = res.data?.asset_snapshots.map((item) => {
+                return {
+                    day: item.date,
+                    highTmp: Number(item.amount),
+                }
+            })
+            setDisplayValue(res.data?.total_asset)
+        }
+    }, [setCurrentAmount])
+
     useEffect(() => {
         isMountedRef.current = true
         if (!isFocused) return
@@ -138,7 +157,7 @@ const HomeHead = ({ navigation }) => {
         return () => {
             isMountedRef.current = false
         }
-    }, [isFocused])
+    }, [isFocused, refreshKey])
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -167,26 +186,7 @@ const HomeHead = ({ navigation }) => {
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, isLoggedIn])
-
-    const getStockMyAcctPos = useCallback(async () => {
-        const res = await getStockhomeAssets({ days: 7 })
-        // console.log('[ 我的持仓首页 ] >', res.data)
-
-        if (res.extra.code == 0) {
-            // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {
-            //     return
-            // }
-            setCurrentAmount(res.data)
-            const dayData = res.data?.asset_snapshots.map((item) => {
-                return {
-                    day: item.date,
-                    highTmp: Number(item.amount),
-                }
-            })
-            setDisplayValue(res.data?.total_asset)
-        }
-    }, [setCurrentAmount])
+    }, [getStockMyAcctPos, isFocused, isLoggedIn, refreshKey])
 
     const handleDeposit = useCallback(() => {
         if (userType?.userType === 1 || xcardHasBindCardRef.current) {

@@ -612,6 +612,12 @@ export default function AccountPage({ route, navigation }) {
                                             item.data.tokenKey == 'USD'
                                                 ? 'USDT'
                                                 : item.data.tokenKey,
+                                        // ShareModal 现货用 data.costPrice → 展示成本价，传 openPrice 无效
+                                        costPrice:
+                                            item?.data?.symbol === 'USDT' ||
+                                            item?.data?.symbol === 'USD'
+                                                ? '1.00'
+                                                : item.data.costPrice,
                                     })
                                 }
                             />

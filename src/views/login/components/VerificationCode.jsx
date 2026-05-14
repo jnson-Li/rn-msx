@@ -722,7 +722,7 @@ const VerificationCode = () => {
                 onPress={() => setMACCodeModal(true)}
             >
                 <Icon
-                    size={proportionalScale(13)}
+                    size={proportionalScale(14)}
                     className="text-[--color-text-green-deep]"
                     icon="&#xe6b9;"
                 />
@@ -1105,7 +1105,7 @@ const VerificationCode = () => {
                 onPress={() => setMACCodeModal(true)}
             >
                 <Icon
-                    size={proportionalScale(13)}
+                    size={proportionalScale(14)}
                     className="text-[--color-text-green-deep]"
                     icon="&#xe6b9;"
                 />
@@ -1152,7 +1152,7 @@ const VerificationCode = () => {
                                         style={styles.infoCard}
                                     >
                                         <Icon
-                                            size={proportionalScale(13)}
+                                            size={proportionalScale(14)}
                                             className="text-[--color-text]"
                                             style={styles.helperIcon}
                                             icon="&#xe6b9;"

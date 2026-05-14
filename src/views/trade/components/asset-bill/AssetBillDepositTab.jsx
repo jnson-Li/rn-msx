@@ -5,7 +5,7 @@ import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { truncateDecimalTrimZero } from '@/utils/utils'
+import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import BigNumber from 'bignumber.js'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
@@ -72,11 +72,11 @@ export default function AssetBillDepositTab() {
                 const hasFixFee = fixFee != null && !new BigNumber(String(fixFee)).isZero()
                 if (hasFixFee) {
                     const parts = []
-                    if (rate != null) parts.push(`${new BigNumber(String(rate)).times(100)}%`)
-                    parts.push(`${new BigNumber(String(fixFee))} USDT`)
+                    if (rate != null) parts.push(`${formatNumberWithCommasFixed2(rate, '0.00')}%`)
+                    parts.push(`${formatNumberWithCommasFixed2(fixFee, '0.00')} USDT`)
                     return parts.join(' + ')
                 }
-                if (rate != null) return `${new BigNumber(String(rate)).times(100)}%`
+                if (rate != null) return `${formatNumberWithCommasFixed2(rate, '0.00')}%`
                 return ''
             }
 
@@ -105,7 +105,7 @@ export default function AssetBillDepositTab() {
                             style={proportStyles.fs16}
                             useFontForAllLanguages
                         >
-                            +{truncateDecimalTrimZero(Number(item.amount), 6, true)}
+                            +{formatNumberWithCommasFixed2(item.amount, '0.00', 8, true)}
                         </AppText>
                     </View>
 
@@ -141,7 +141,7 @@ export default function AssetBillDepositTab() {
                             style={proportStyles.fs14}
                             useFontForAllLanguages
                         >
-                            {truncateDecimalTrimZero(calcFee(item.fee, item.fixFee), 2)}
+                            {formatNumberWithCommasFixed2(calcFee(item.fee, item.fixFee), '0.00')}
                         </AppText>
                     </View>
 
@@ -198,7 +198,12 @@ export default function AssetBillDepositTab() {
                         </AppText>
                     </View>
 
-                    <View style={[styles.divider, { backgroundColor: jsTheme[theme].colorBorderLine }]} />
+                    <View
+                        style={[
+                            styles.divider,
+                            { backgroundColor: jsTheme[theme].colorBorderLine },
+                        ]}
+                    />
                 </TouchableOpacity>
             )
         },

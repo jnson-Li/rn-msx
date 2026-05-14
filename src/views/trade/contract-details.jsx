@@ -71,12 +71,9 @@ export default function TradeContractDetails({ route }) {
     const handleTradePress = useCallback(() => {
         const contractType = detailContractRef.current?.type
         const mode = contractType === 1 ? 'rwaContract' : 'cryptoContract'
-        navigation.replace('BottomTabs', {
-            screen: 'ContractPage',
-            params: {
-                mode,
-                symbol: detailSymbol,
-            },
+        navigation.navigateToBottomTab('ContractPage', {
+            mode,
+            symbol: detailSymbol,
         })
     }, [detailSymbol])
 
