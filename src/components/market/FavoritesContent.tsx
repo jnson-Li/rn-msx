@@ -3,7 +3,11 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@/store'
 import { dragSortFavorites, getFavoriteRecommendList } from '@/api/favorite'
-import { bumpFavoriteSilentRefreshVersion, setRecommendList } from '@/store/slices/favorite-slice'
+import {
+    bumpFavoriteSilentRefreshVersion,
+    emitFavoriteOrderSync,
+    setRecommendList,
+} from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -15,6 +19,7 @@ import { proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
+    isActive?: boolean
     scene: 'home' | 'market'
     list: any[]
     loading: boolean
@@ -151,6 +156,7 @@ const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
 
 export default function FavoritesContent({
     scrollEnabled = true,
+    isActive = true,
     scene,
     list,
     loading,
@@ -183,6 +189,7 @@ export default function FavoritesContent({
     const lastCategoryKeyRef = useRef(activeCategory)
     const shouldUseNextInterfaceOrderRef = useRef(false)
     const pendingDragFavIdOrderKeyRef = useRef('')
+    const lastHandledOrderSyncVersionRef = useRef(0)
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -213,6 +220,45 @@ export default function FavoritesContent({
     const visibleDisplayList =
         typeof limit === 'number' && limit > 0 ? displayList.slice(0, limit) : displayList
     const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
+    const externalOrderSyncKey =
+        favoriteState.favoriteOrderSyncSourceScene &&
+        favoriteState.favoriteOrderSyncSourceScene !== scene
+            ? `${favoriteState.favoriteOrderSyncSourceScene}:${favoriteState.favoriteOrderSyncVersion}`
+            : ''
+
+    useEffect(() => {
+        const syncVersion = favoriteState.favoriteOrderSyncVersion ?? 0
+        const syncSourceScene = favoriteState.favoriteOrderSyncSourceScene
+
+        if (
+            !isActive ||
+            syncVersion <= 0 ||
+            syncVersion === lastHandledOrderSyncVersionRef.current ||
+            !syncSourceScene ||
+            syncSourceScene === scene
+        ) {
+            return
+        }
+
+        console.log('[favorites sync][external reset]', {
+            scene,
+            syncSourceScene,
+            syncVersion,
+            incomingFavOrder: getFavoriteFavIdOrderKey(list),
+        })
+        lastHandledOrderSyncVersionRef.current = syncVersion
+        pendingDragFavIdOrderKeyRef.current = ''
+        shouldUseNextInterfaceOrderRef.current = false
+        lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
+        lastIncomingFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(list)
+        setOrderedList(list)
+    }, [
+        favoriteState.favoriteOrderSyncSourceScene,
+        favoriteState.favoriteOrderSyncVersion,
+        isActive,
+        list,
+        scene,
+    ])
 
     useEffect(() => {
         setQuoteMap((prev) => mergeQuoteMap(prev, list))
@@ -346,6 +392,7 @@ export default function FavoritesContent({
                     response: res,
                 })
                 dispatch(bumpFavoriteSilentRefreshVersion())
+                dispatch(emitFavoriteOrderSync(scene))
             } catch (dragSortError) {
                 console.error('Failed to save favorite drag sort:', dragSortError)
                 console.log('[favorites drag][submit failure]', {
@@ -450,7 +497,9 @@ export default function FavoritesContent({
                 hasRequested={hasRequested}
                 limit={limit}
                 activeCategoryKey={activeCategory}
-                sortUnlockKey={sortUnlockKey}
+                sortUnlockKey={
+                    externalOrderSyncKey ? `${sortUnlockKey}:${externalOrderSyncKey}` : sortUnlockKey
+                }
                 emptyText={emptyText}
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}

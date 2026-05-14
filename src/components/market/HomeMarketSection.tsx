@@ -70,6 +70,9 @@ export default function HomeMarketSection({
     const { t } = useTranslation()
     const isFocused = useIsFocused()
     const favoritesVersion = useSelector((state: any) => state.favorite.favoritesVersion)
+    const favoriteSilentRefreshVersion = useSelector(
+        (state: any) => state.favorite.favoriteSilentRefreshVersion ?? 0,
+    )
     const favoriteRecommendListLength = useSelector(
         (state: any) => state.favorite.recommendList.length,
     )
@@ -145,6 +148,7 @@ export default function HomeMarketSection({
         enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
+        silentRefreshKey: activeTab === 'favorites' ? favoriteSilentRefreshVersion : undefined,
         initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 
@@ -184,6 +188,7 @@ export default function HomeMarketSection({
                 <View style={styles.sceneContainer}>
                     <FavoritesContent
                         scrollEnabled={false}
+                        isActive={activeTab === 'favorites'}
                         scene="home"
                         list={tabState.cache.list}
                         loading={tabState.cache.loading}
