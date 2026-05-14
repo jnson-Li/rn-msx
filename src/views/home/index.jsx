@@ -110,7 +110,7 @@ export default function HomePage() {
                 showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
             >
-                <HomeHead navigation={navigation} />
+                <HomeHead navigation={navigation} refreshKey={refreshKey} />
                 <HomeSwiper navigation={navigation} />
 
                 <HomeScreenMarketBlock

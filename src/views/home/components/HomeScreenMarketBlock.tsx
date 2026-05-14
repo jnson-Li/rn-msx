@@ -11,7 +11,6 @@ import { getFavoriteRecommendList } from '@/api/favorite'
 import { getAnnouncementPage } from '@/api/announcement'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/market-slice'
-import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
@@ -39,8 +38,6 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
     const { t, i18n } = useTranslation()
     const [announcementList, setAnnouncementList] = useState<AnnouncementItem[]>([])
     const [announcementLoading, setAnnouncementLoading] = useState(true)
-
-    useFavoriteMarketCacheRefresh({ scenes: ['home'], refreshKey, watchAuthChange: false })
 
     const formatAnnouncementTime = (timestamp?: number) => {
         if (!timestamp) return ''
@@ -83,7 +80,7 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
         }
 
         bootstrapFavorites()
-    }, [dispatch])
+    }, [dispatch, refreshKey])
 
     useEffect(() => {
         const loadAnnouncementPreview = async () => {
@@ -116,12 +113,13 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
         }
 
         loadAnnouncementPreview()
-    }, [i18n.language])
+    }, [i18n.language, refreshKey])
 
     return (
         <View className="flex-1" style={styles.container}>
             <View className="flex-1">
                 <HomeMarketSection
+                    refreshKey={refreshKey}
                     onPressViewMoreFavorites={() => {
                         navigation.navigate('MarketPage', { initialTab: 'favorites' })
                     }}
