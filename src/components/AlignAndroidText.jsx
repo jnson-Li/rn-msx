@@ -2,13 +2,13 @@ import React from 'react'
 import { Text, Platform } from 'react-native'
 
 const AlignAndroidText = ({ className, style, children, fontWeight = 'normal', ...props }) => {
-    const [fontFamily, setFontFamily] = React.useState('')
-    React.useEffect(() => {
-        if (Platform.OS == 'android') {
-            const fontFamily = fontWeight == 'medium' ? 'androidFontMedium' : 'androidFont'
-            setFontFamily(fontFamily)
-        }
-    }, [fontWeight])
+    const fontFamily =
+        Platform.OS === 'android'
+            ? fontWeight === 'medium'
+                ? 'androidFontMedium'
+                : 'androidFont'
+            : undefined
+
     return (
         <Text
             {...props}
