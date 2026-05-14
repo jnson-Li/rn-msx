@@ -10,11 +10,11 @@ import React, {
 import { Keyboard, Pressable, TouchableWithoutFeedback, View, StyleSheet } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import AppText, { useAppFontStyle } from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
-import DropdownSelector from '@/components/DropdownSelector'
 import Icon from '@/components/Icon'
 import StepSelector from '@/components/StepSelector'
 import { Input, InputField } from '@/components/ui'
@@ -28,11 +28,13 @@ import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { jsTheme } from '@/theme/jstheme'
 
 const numberSteps = [0, 25, 50, 75, 100]
 
 function ContractClosePositionDialog(_, ref) {
     const { t } = useTranslation()
+    const { theme } = useSelector((state) => state.user)
     const toast = useToast()
     const bottomSheetRef = useRef(null)
     const clearQuantityOnNextChangeRef = useRef(false)
@@ -46,11 +48,10 @@ function ContractClosePositionDialog(_, ref) {
     const [positionNumber, setPositionNumber] = useState(0)
     const [inputSource, setInputSource] = useState('manual')
     const [entrustTypeKey, setEntrustTypeKey] = useState('marketPrice')
+    const [isEntrustTypeMenuOpen, setIsEntrustTypeMenuOpen] = useState(false)
     const [submitting, setSubmitting] = useState(false)
-    const {
-        animatedStyle: entrustTypeArrowAnimatedStyle,
-        syncArrow: syncEntrustTypeArrow,
-    } = useBottomSheetArrowAnimation()
+    const { animatedStyle: entrustTypeArrowAnimatedStyle, syncArrow: syncEntrustTypeArrow } =
+        useBottomSheetArrowAnimation()
 
     const liveMarkPrice = useMarkPrice(currentPosition.symbol)
     const realTimeMarkPrice = useMemo(() => {
@@ -136,6 +137,10 @@ function ContractClosePositionDialog(_, ref) {
             })
         }
     }, [entrustType.key, realTimeMarkPrice])
+
+    useEffect(() => {
+        syncEntrustTypeArrow(isEntrustTypeMenuOpen)
+    }, [isEntrustTypeMenuOpen, syncEntrustTypeArrow])
 
     useEffect(() => {
         if (isManualInputRef.current) {
@@ -358,6 +363,7 @@ function ContractClosePositionDialog(_, ref) {
             setPositionNumber(0)
             setInputSource('manual')
             setEntrustTypeKey('marketPrice')
+            setIsEntrustTypeMenuOpen(false)
         }
     }, [])
 
@@ -372,6 +378,7 @@ function ContractClosePositionDialog(_, ref) {
             setPositionNumber(0)
             setInputSource('manual')
             setEntrustTypeKey('marketPrice')
+            setIsEntrustTypeMenuOpen(false)
             bottomSheetRef.current?.open()
         },
         close: () => bottomSheetRef.current?.close(),
@@ -468,8 +475,12 @@ function ContractClosePositionDialog(_, ref) {
                                     </View>
                                 )}
                                 <View style={styles.orderTypeBlock}>
-                                    <DropdownSelector
-                                        renderTrigger={() => (
+                                    <View style={[styles.orderTypeDropdownWrap]}>
+                                        <Pressable
+                                            onPress={() =>
+                                                setIsEntrustTypeMenuOpen((prev) => !prev)
+                                            }
+                                        >
                                             <View
                                                 className="flex-row items-center justify-between bg-[--color-background-primary50]"
                                                 style={[styles.orderTypeTrigger, styles.inputBlock]}
@@ -491,33 +502,37 @@ function ContractClosePositionDialog(_, ref) {
                                                     />
                                                 </Animated.View>
                                             </View>
-                                        )}
-                                        renderItem={(item) => (
+                                        </Pressable>
+                                        {isEntrustTypeMenuOpen && (
                                             <View
-                                                className="w-[100%] flex-row justify-center items-center"
-                                                style={[proportStyles.ph8, proportStyles.pv8]}
+                                                style={[
+                                                    styles.orderTypeDropdownMenu,
+                                                    { shadowColor: jsTheme[theme].colorText },
+                                                ]}
+                                                className="bg-[--bg-color]"
                                             >
-                                                <AppText
-                                                    fontFamily="medium"
-                                                    className="text-[--color-text] font-[400]"
-                                                    style={proportStyles.fs14}
-                                                >
-                                                    {item.label}
-                                                </AppText>
+                                                {options.map((item) => (
+                                                    <Pressable
+                                                        key={item.key}
+                                                        onPress={() => {
+                                                            setEntrustTypeKey(item.key)
+                                                            setIsEntrustTypeMenuOpen(false)
+                                                        }}
+                                                        style={[styles.orderTypeDropdownItem]}
+                                                        className={`${item.key === entrustType.key ? 'bg-[--color-background-primary100]' : ''}`}
+                                                    >
+                                                        <AppText
+                                                            fontFamily="medium"
+                                                            className="text-[--color-text] font-[400]"
+                                                            style={proportStyles.fs14}
+                                                        >
+                                                            {item.label}
+                                                        </AppText>
+                                                    </Pressable>
+                                                ))}
                                             </View>
                                         )}
-                                        dropdownStyle={{
-                                            top: 40,
-                                            left: 0,
-                                            minWidth: 70,
-                                        }}
-                                        options={options}
-                                        defaultSelectedKey={entrustType.key}
-                                        onOpenChange={syncEntrustTypeArrow}
-                                        onSelect={(option) => {
-                                            setEntrustTypeKey(option.key)
-                                        }}
-                                    />
+                                    </View>
                                 </View>
                             </View>
                         </View>
@@ -676,6 +691,9 @@ const styles = StyleSheet.create({
     orderTypeBlock: {
         width: '31%',
     },
+    orderTypeDropdownWrap: {
+        position: 'relative',
+    },
     quantityInputBlock: {
         height: scaleUp(40),
         borderRadius: scaleUp(8),
@@ -688,6 +706,29 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(12),
     },
+    orderTypeDropdownMenu: {
+        position: 'absolute',
+        top: scaleUp(44),
+        left: 0,
+        right: 0,
+        minWidth: scaleUp(70),
+        padding: scaleUp(8),
+        borderRadius: scaleUp(8),
+        zIndex: 20,
+        elevation: 8,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+    },
+    orderTypeDropdownItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: scaleUp(6),
+        paddingHorizontal: scaleUp(8),
+        paddingVertical: scaleUp(8),
+    },
+
     limitPriceInput: {
         height: scaleUp(40),
         borderRadius: scaleUp(8),

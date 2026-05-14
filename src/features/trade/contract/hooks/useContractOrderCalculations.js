@@ -13,6 +13,10 @@ function formatAmount(value, decimals = 2) {
     })
 }
 
+function toDisplayAmount(value, decimals = 2) {
+    return toSafeNumber(formatAmount(value, decimals).replace(/,/g, ''))
+}
+
 function formatPlain(value, decimals = 6) {
     const nextValue = toSafeNumber(value)
     return nextValue.toFixed(decimals).replace(/\.?0+$/, '')
@@ -104,10 +108,10 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         return inputValue * effectivePrice
     }, [effectivePrice, form?.quantity, form?.quantityUnit])
 
-    // 保证金口径：总金额 / 杠杆。
+    // 保证金口径：总金额 / 杠杆（保留数值，展示时再格式化）。
     const requiredMargin = useMemo(() => {
         if (totalAmount <= 0 || leverage <= 0) return 0
-        return formatAmount(totalAmount / leverage, 2)
+        return totalAmount / leverage
     }, [leverage, totalAmount])
 
     const liquidationPrices = useMemo(() => {
@@ -171,8 +175,14 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         return `${formatPlain(maxOpenQuantity, 6)} ${form?.quantityUnit || ''}`.trim()
     }, [form?.quantityUnit, maxOpenAmount, maxOpenQuantity])
 
+    // 与 UI 展示一致的两位小数保证金，用于强平价等“跟展示走”的判断。
+    const displayRequiredMargin = useMemo(() => toDisplayAmount(requiredMargin, 2), [requiredMargin])
+
     // 保证金展示统一为 USDT。
-    const marginDisplayText = useMemo(() => `${requiredMargin} USDT`, [requiredMargin])
+    const marginDisplayText = useMemo(
+        () => `${formatAmount(requiredMargin, 2)} USDT`,
+        [requiredMargin],
+    )
 
     return {
         effectivePrice,
@@ -180,9 +190,10 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         maxOpenQuantity,
         totalAmount,
         requiredMargin,
+        displayRequiredMargin,
         maxDisplayText,
         marginDisplayText,
         liquidationPrices,
-        shouldShowLiquidation: totalAmount > 0,
+        shouldShowLiquidation: displayRequiredMargin > 0,
     }
 }
