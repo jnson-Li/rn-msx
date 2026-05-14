@@ -104,8 +104,8 @@ const FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET = scaleUpVertical(20)
 const FAVORITE_POPOVER_BACKGROUND = '#3A3A3A'
 const FAVORITE_ICON_ACTIVE_COLOR = '#FEAE2B'
 const MARKET_ROW_HEIGHT = scaleUpVertical(56)
-const DRAG_SORT_LONG_PRESS_DELAY_MS = 800
-const FAVORITE_LONG_PRESS_DELAY_MS = 1600
+const DRAG_SORT_LONG_PRESS_DELAY_MS = 300
+const FAVORITE_LONG_PRESS_DELAY_MS = 1200
 const DRAG_MOVE_THRESHOLD = 4
 const DRAG_ACTIVE_BORDER_COLOR = 'rgba(188, 255, 47, 0.72)'
 const DRAG_ACTIVE_SHADOW_OFFSET_Y = scaleUpVertical(6)
@@ -474,9 +474,7 @@ const MarketRow = memo(function MarketRow({
     //           ? item.symbol.replace(/USDT$/i, '')
     //           : item.symbol
     const displaySymbol =
-        activeCategoryKey === 'crypto'
-            ? formatMarketCryptoSpotBaseSymbol(item.symbol)
-            : item.symbol
+        activeCategoryKey === 'crypto' ? formatMarketCryptoSpotBaseSymbol(item.symbol) : item.symbol
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
     const priceText = `$${formatNumberWithCommasFixed2(
