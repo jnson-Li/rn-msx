@@ -105,7 +105,7 @@ export default function AssetBillDepositTab() {
                             style={proportStyles.fs16}
                             useFontForAllLanguages
                         >
-                            +{formatNumberWithCommasFixed2(item.amount, '0.00')}
+                            +{formatNumberWithCommasFixed2(item.amount, '0.00', 8, true)}
                         </AppText>
                     </View>
 
