@@ -183,6 +183,7 @@ export default function FavoritesContent({
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
     const [orderedList, setOrderedList] = useState(list)
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
+    const [externalResetUnlockKey, setExternalResetUnlockKey] = useState('')
     const lastSyncedMembershipKeyRef = useRef('')
     const lastIncomingFavIdOrderKeyRef = useRef(getFavoriteFavIdOrderKey(list))
     const lastSortUnlockKeyRef = useRef('')
@@ -220,11 +221,6 @@ export default function FavoritesContent({
     const visibleDisplayList =
         typeof limit === 'number' && limit > 0 ? displayList.slice(0, limit) : displayList
     const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
-    const externalOrderSyncKey =
-        favoriteState.favoriteOrderSyncSourceScene &&
-        favoriteState.favoriteOrderSyncSourceScene !== scene
-            ? `${favoriteState.favoriteOrderSyncSourceScene}:${favoriteState.favoriteOrderSyncVersion}`
-            : ''
 
     useEffect(() => {
         const syncVersion = favoriteState.favoriteOrderSyncVersion ?? 0
@@ -247,6 +243,7 @@ export default function FavoritesContent({
             incomingFavOrder: getFavoriteFavIdOrderKey(list),
         })
         lastHandledOrderSyncVersionRef.current = syncVersion
+        setExternalResetUnlockKey(`${syncSourceScene}:${syncVersion}`)
         pendingDragFavIdOrderKeyRef.current = ''
         shouldUseNextInterfaceOrderRef.current = false
         lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
@@ -498,7 +495,9 @@ export default function FavoritesContent({
                 limit={limit}
                 activeCategoryKey={activeCategory}
                 sortUnlockKey={
-                    externalOrderSyncKey ? `${sortUnlockKey}:${externalOrderSyncKey}` : sortUnlockKey
+                    externalResetUnlockKey
+                        ? `${sortUnlockKey}:${externalResetUnlockKey}`
+                        : sortUnlockKey
                 }
                 emptyText={emptyText}
                 sortState={sortState}

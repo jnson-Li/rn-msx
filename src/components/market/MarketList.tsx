@@ -1032,7 +1032,7 @@ export default function MarketList({
     const headerHeightRef = useRef(0)
     const dragStartOrderKeyRef = useRef('')
     const visualOrderLockedRef = useRef(false)
-    const lastMembershipKeyRef = useRef('')
+    const lastMembershipKeyRef = useRef(getMarketListMembershipKey(items))
     const lastCategoryKeyRef = useRef<string | undefined>(activeCategoryKey)
     const lastSortUnlockKeyRef = useRef<string | undefined>(sortUnlockKey)
     const shouldPreserveVisualOrderRef = useRef(false)
@@ -1186,13 +1186,38 @@ export default function MarketList({
         const sortUnlockKeyChanged = lastSortUnlockKeyRef.current !== sortUnlockKey
         const membershipChanged = lastMembershipKeyRef.current !== membershipKey
 
+        console.log('[MarketList drag sync]', {
+            activeCategoryKey,
+            sortUnlockKey,
+            renderedOrderKey,
+            visualOrderKey,
+            dragStartOrderKey: dragStartOrderKeyRef.current,
+            categoryChanged,
+            sortUnlockKeyChanged,
+            membershipChanged,
+            isDragSorting,
+            shouldPreserveVisualOrder: shouldPreserveVisualOrderRef.current,
+            visualOrderLocked: visualOrderLockedRef.current,
+        })
+
         if (categoryChanged || sortUnlockKeyChanged || membershipChanged) {
+            console.log('[MarketList drag sync][unlock by change]', {
+                activeCategoryKey,
+                sortUnlockKey,
+                categoryChanged,
+                sortUnlockKeyChanged,
+                membershipChanged,
+            })
             visualOrderLockedRef.current = false
             shouldPreserveVisualOrderRef.current = false
             lastCategoryKeyRef.current = activeCategoryKey
             lastSortUnlockKeyRef.current = sortUnlockKey
             lastMembershipKeyRef.current = membershipKey
         } else if (preserveVisualOrderOnDragEnd && visualOrderLockedRef.current) {
+            console.log('[MarketList drag sync][keep locked]', {
+                activeCategoryKey,
+                sortUnlockKey,
+            })
             activeDragKey.value = ''
             isDropCommitting.value = false
             activeDragIndex.value = -1
@@ -1206,6 +1231,10 @@ export default function MarketList({
             shouldPreserveVisualOrderRef.current &&
             renderedOrderKey === visualOrderKey
         ) {
+            console.log('[MarketList drag sync][lock by visual order]', {
+                activeCategoryKey,
+                sortUnlockKey,
+            })
             shouldPreserveVisualOrderRef.current = false
             visualOrderLockedRef.current = true
             dragStartOrderKeyRef.current = renderedOrderKey
@@ -1222,10 +1251,18 @@ export default function MarketList({
             shouldPreserveVisualOrderRef.current &&
             renderedOrderKey === dragStartOrderKeyRef.current
         ) {
+            console.log('[MarketList drag sync][lock by drag start order]', {
+                activeCategoryKey,
+                sortUnlockKey,
+            })
             visualOrderLockedRef.current = true
             return
         }
 
+        console.log('[MarketList drag sync][reset positions]', {
+            activeCategoryKey,
+            sortUnlockKey,
+        })
         visualOrderLockedRef.current = false
         shouldPreserveVisualOrderRef.current = false
         dragStartOrderKeyRef.current = renderedOrderKey
@@ -1316,6 +1353,12 @@ export default function MarketList({
             }
 
             const nextItems = getItemsByPositionMap(renderedItems, dragPositions.value)
+            console.log('[MarketList drag end]', {
+                fromIndex,
+                toIndex,
+                currentOrder: getMarketListOrderKey(renderedItems),
+                nextOrder: getMarketListOrderKey(nextItems),
+            })
             shouldPreserveVisualOrderRef.current = preserveVisualOrderOnDragEnd
             visualOrderLockedRef.current = preserveVisualOrderOnDragEnd
             onDragSortEnd?.(nextItems)
