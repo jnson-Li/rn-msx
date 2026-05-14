@@ -27,6 +27,7 @@ export default function TradePageSymbolHeader({
 }) {
     const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
+    const currentContractDetail = useSelector((state) => state.tradeContract.currentDetail)
     const nav = useNavigation()
     const { t } = useTranslation()
     const { requireLogin } = useRequireLogin()
@@ -55,6 +56,7 @@ export default function TradePageSymbolHeader({
         (value) => value !== undefined && value !== null && value !== '',
         [],
     )
+    const contractDetail = activeMode !== 'spot' ? currentContractDetail : null
 
     const fetchSpotFavoriteStatus = useCallback(async () => {
         if (!spotDetail?.symbol || activeMode !== 'spot') return
@@ -149,21 +151,27 @@ export default function TradePageSymbolHeader({
             ? hasValue(market?.latestPrice)
                 ? market.latestPrice
                 : spotDetail?.price
-            : market?.latestPrice || null
+            : hasValue(market?.latestPrice)
+              ? market.latestPrice
+              : contractDetail?.price
 
     const displayChange =
         activeMode === 'spot'
             ? hasValue(market?.change)
                 ? market.change
                 : spotDetail?.todaysChange
-            : market?.change || null
+            : hasValue(market?.change)
+              ? market.change
+              : contractDetail?.diffValue
 
     const displayChangePercent =
         activeMode === 'spot'
             ? hasValue(market?.changePercent)
                 ? market.changePercent
                 : spotDetail?.todaysChangePerc
-            : market?.changePercent || null
+            : hasValue(market?.changePercent)
+              ? market.changePercent
+              : contractDetail?.upDownsScope
 
     const isFavorite =
         activeMode === 'spot'

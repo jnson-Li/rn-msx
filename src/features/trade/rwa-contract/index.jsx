@@ -12,6 +12,9 @@ import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContr
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { proportionalScale } from '@/utils/size-matters'
+
+const scaleUp = (size) => proportionalScale(size)
 
 function RwaContractView({ symbol }) {
     const { market } = useTradeMarketRealtime()
@@ -86,8 +89,8 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     configBarWrap: {
-        paddingHorizontal: 16,
-        paddingTop: 8,
+        paddingHorizontal: scaleUp(16),
+        paddingTop: scaleUp(8),
     },
 })
 

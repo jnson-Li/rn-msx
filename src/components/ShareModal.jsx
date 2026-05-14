@@ -270,10 +270,10 @@ const ShareModal = ({}, ref) => {
                             useFontForAllLanguages
                         >
                             {Number(currentPosition?.pnlRatio) > 0
-                                ? `+${currentPosition?.pnlRatio}%`
+                                ? `+${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlRatio), '0.00')}%`
                                 : Number(currentPosition?.pnlRatio) < 0
-                                  ? `-${Math.abs(currentPosition?.pnlRatio)}%`
-                                  : `${currentPosition?.pnlRatio || 0}%`}
+                                  ? `-${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlRatio))}%`
+                                  : `${formatNumberWithCommasFixed2(currentPosition?.pnlRatio, '0.00')}%`}
                         </AppText>
                     </View>
                 )}
@@ -297,8 +297,7 @@ const ShareModal = ({}, ref) => {
                         fontFamily="medium"
                         useFontForAllLanguages
                     >
-                        $
-                        {formatNumberWithCommasFixed2(currentPosition?.openPrice, '0.00')}
+                        ${formatNumberWithCommasFixed2(currentPosition?.openPrice, '0.00')}
                     </AppText>
                 </View>
                 <View className="flex flex-col gap-[4px]">
@@ -313,8 +312,7 @@ const ShareModal = ({}, ref) => {
                         fontFamily="medium"
                         useFontForAllLanguages
                     >
-                        $
-                        {formatNumberWithCommasFixed2(currentPosition?.latestPrice, '0.00')}
+                        ${formatNumberWithCommasFixed2(currentPosition?.latestPrice, '0.00')}
                     </AppText>
                 </View>
             </View>

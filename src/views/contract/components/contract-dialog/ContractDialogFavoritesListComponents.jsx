@@ -1,9 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, View, FlatList } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, FlatList, View } from 'react-native'
 import AppText from '@/components/AppText'
-// import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
-import SettingRow from '@/components/SettingRow'
-import useDebounce from '@/hooks/useDebounce.js'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -14,7 +11,6 @@ import {
     getStockContractProducts,
 } from '@/api/contract.js'
 import { getRwaData } from '@/api/us-trade.js'
-
 import { setContractSelected, setCurrentContract } from '@/store/slices/contractslices.js'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import HeaderComponents from './ContractDialogHeaderComponents'
@@ -97,20 +93,41 @@ const FavoritesListComponents = React.memo(
     }) => {
         const [contractList, setContractList] = useState(null)
         const [isLoading, setIsLoading] = useState(false)
-        const [isInitialized, setIsInitialized] = useState(false) // 是否已初始化
+        const [isInitialized, setIsInitialized] = useState(false)
         const { t, i18n } = useTranslation()
         const language = i18n.resolvedLanguage ?? i18n.language
         const dispatch = useDispatch()
         const currentContract = useSelector((state) => state.contract.currentContract)
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
+        const requestIdRef = useRef(0)
+        const isMountedRef = useRef(true)
+        const isLoadingRef = useRef(false)
+        const isInitializedRef = useRef(false)
+
+        const updateLoadingState = useCallback((nextValue) => {
+            isLoadingRef.current = nextValue
+            setIsLoading(nextValue)
+        }, [])
+
+        const updateInitializedState = useCallback((nextValue) => {
+            isInitializedRef.current = nextValue
+            setIsInitialized(nextValue)
+        }, [])
+
+        useEffect(() => {
+            return () => {
+                isMountedRef.current = false
+                requestIdRef.current += 1
+            }
+        }, [])
 
         const normalizeNumber = (v, fallback = 0) => {
             const n = Number(v)
             return Number.isFinite(n) ? n : fallback
         }
 
-        const mapRwaFavoriteRows = (rawList) => {
+        const mapRwaFavoriteRows = useCallback((rawList) => {
             const favoriteRows = rawList.filter((item) => {
                 const favoriteValue = item?.isFavorite ?? item?.is_favorite
                 return favoriteValue === true || favoriteValue === 1
@@ -143,42 +160,55 @@ const FavoritesListComponents = React.memo(
                     pricePrecision: normalizeNumber(pricePrecision, 2),
                 }
             })
-        }
+        }, [])
 
-        const fetchData = async ({ searchText = '', coType = 1, isPolling = false } = {}) => {
-            if (coType === 2 && hideRwaForRegion) {
-                if (!isPolling) {
-                    setContractList([])
-                    setIsInitialized(true)
-                    setIsLoading(false)
-                }
-                return
-            }
-
-            if (!isPolling) {
-                setIsLoading(true)
-            }
-            if (isPolling && (!isInitialized || isLoading)) return
-            if (!isPolling && isLoading) return
-
-            try {
-                if (coType === 2) {
-                    const rwaRes = await getRwaData({})
-                    const rawList = Array.isArray(rwaRes?.data?.list) ? rwaRes.data.list : []
-                    let list = mapRwaFavoriteRows(rawList)
-                    const kw = String(searchText ?? '')
-                        .trim()
-                        .toLowerCase()
-                    if (kw) {
-                        list = list.filter((item) => {
-                            const symbol = String(item?.symbol ?? '').toLowerCase()
-                            const name = String(item?.name ?? '').toLowerCase()
-                            const nameZh = String(item?.nameZh ?? '').toLowerCase()
-                            return symbol.includes(kw) || name.includes(kw) || nameZh.includes(kw)
-                        })
+        const fetchData = useCallback(
+            async ({
+                searchText: nextSearchText = '',
+                coType: nextCoType = 1,
+                isPolling = false,
+                requestId,
+            } = {}) => {
+                if (nextCoType === 2 && hideRwaForRegion) {
+                    if (!isPolling && requestId === requestIdRef.current && isMountedRef.current) {
+                        setContractList([])
+                        updateInitializedState(true)
+                        updateLoadingState(false)
                     }
+                    return
+                }
 
-                    if (list.length !== 0) {
+                if (isPolling && (!isInitializedRef.current || isLoadingRef.current)) return
+                if (!isPolling && requestId !== requestIdRef.current) return
+
+                if (!isPolling) {
+                    updateLoadingState(true)
+                }
+
+                try {
+                    if (nextCoType === 2) {
+                        const rwaRes = await getRwaData({})
+                        const rawList = Array.isArray(rwaRes?.data?.list) ? rwaRes.data.list : []
+                        let list = mapRwaFavoriteRows(rawList)
+                        const keyword = String(nextSearchText ?? '')
+                            .trim()
+                            .toLowerCase()
+
+                        if (keyword) {
+                            list = list.filter((item) => {
+                                const symbol = String(item?.symbol ?? '').toLowerCase()
+                                const name = String(item?.name ?? '').toLowerCase()
+                                const nameZh = String(item?.nameZh ?? '').toLowerCase()
+                                return (
+                                    symbol.includes(keyword) ||
+                                    name.includes(keyword) ||
+                                    nameZh.includes(keyword)
+                                )
+                            })
+                        }
+
+                        if (!isMountedRef.current || requestId !== requestIdRef.current) return
+
                         if (!isPolling) {
                             setContractList(list)
                         } else {
@@ -190,49 +220,42 @@ const FavoritesListComponents = React.memo(
                                         upDownsScope: item.upDownsScope,
                                     })
                                 })
+
                                 return (prevList ?? []).map((item) => {
                                     const updateItem = updateMap.get(item.id)
                                     return updateItem ? { ...item, ...updateItem } : item
                                 })
                             })
                         }
-                    } else if (!isPolling) {
-                        setContractList([])
-                    }
-                } else {
-                    let params = {
-                        pageIndex: 1,
-                        pageSize: 200,
-                        favorite: 1, // 收藏列表
-                        coType: coType, // 合约类型
-                    }
-                    if (searchText) params.search = searchText
+                    } else {
+                        let params = {
+                            pageIndex: 1,
+                            pageSize: 200,
+                            favorite: 1,
+                            coType: nextCoType,
+                        }
 
-                    const res = await getStockContractProducts(params)
-                    // 接口可能返回非数组的 list（null/object 等），兜底成数组避免 map/forEach 直接报错
-                    const list = Array.isArray(res?.data?.list) ? res.data.list : []
-                    const count = res?.data?.count ?? 0
-                    if (count !== 0) {
+                        if (nextSearchText) params.search = nextSearchText
+
+                        const res = await getStockContractProducts(params)
+                        const list = Array.isArray(res?.data?.list) ? res.data.list : []
+                        const nextList =
+                            nextCoType === 1
+                                ? list.map((item) => ({
+                                      ...item,
+                                      symbol: item.symbol + 'USDT',
+                                  }))
+                                : list
+
+                        if (!isMountedRef.current || requestId !== requestIdRef.current) return
+
                         if (!isPolling) {
-                            // 处理非轮询情况下的数据
-                            if (coType === 1) {
-                                // 美股合约需要加上后缀
-                                const modifiedData = list.map((item) => {
-                                    return {
-                                        ...item,
-                                        symbol: item.symbol + 'USDT',
-                                    }
-                                })
-                                setContractList(modifiedData)
-                            } else {
-                                setContractList(list)
-                            }
+                            setContractList(nextList)
                         } else {
-                            // TODO: 轮询时
                             setContractList((prevList) => {
                                 const safePrevList = Array.isArray(prevList) ? prevList : []
                                 const updateMap = new Map()
-                                list.forEach((item) => {
+                                nextList.forEach((item) => {
                                     updateMap.set(item.id, {
                                         price: item.price,
                                         upDownsScope: item.upDownsScope,
@@ -245,40 +268,41 @@ const FavoritesListComponents = React.memo(
                                 })
                             })
                         }
-                    } else if (!isPolling) {
-                        setContractList([])
                     }
+                } catch (e) {
+                    console.warn('获取收藏数据失败:', e)
+                } finally {
+                    if (!isMountedRef.current || requestId !== requestIdRef.current) return
+                    updateInitializedState(true)
+                    updateLoadingState(false)
                 }
-            } catch (e) {
-                console.warn('获取收藏数据失败:', e)
-            } finally {
-                setIsInitialized(true)
-                setIsLoading(false)
-            }
-        }
-
-        const debouncedFetchData = useDebounce(fetchData, 300)
+            },
+            [hideRwaForRegion, mapRwaFavoriteRows, updateInitializedState, updateLoadingState],
+        )
 
         useEffect(() => {
-            setIsInitialized(false)
-            if (searchText) {
-                debouncedFetchData({ searchText, coType })
-            } else {
-                fetchData({ coType })
-            }
-        }, [searchText, coType, hideRwaForRegion])
+            const nextRequestId = requestIdRef.current + 1
+            requestIdRef.current = nextRequestId
+            setContractList(null)
+            updateInitializedState(false)
+            fetchData({
+                searchText,
+                coType,
+                requestId: nextRequestId,
+            })
+        }, [searchText, coType, hideRwaForRegion, fetchData, updateInitializedState])
 
         useEffect(() => {
             let intervalId = null
 
             if (isPollingEnabled && isInitialized) {
-                // 设置定时器
                 intervalId = setInterval(() => {
-                    if (searchText) {
-                        debouncedFetchData({ searchText, coType, isPolling: true })
-                    } else {
-                        fetchData({ coType, isPolling: true })
-                    }
+                    fetchData({
+                        searchText,
+                        coType,
+                        isPolling: true,
+                        requestId: requestIdRef.current,
+                    })
                 }, 2000)
             }
 
@@ -287,15 +311,7 @@ const FavoritesListComponents = React.memo(
                     clearInterval(intervalId)
                 }
             }
-        }, [isPollingEnabled, isInitialized, searchText, coType, hideRwaForRegion])
-
-        const handleInitAndReload = useCallback(() => {
-            if (searchText) {
-                debouncedFetchData({ searchText, coType })
-            } else {
-                fetchData({ coType })
-            }
-        }, [searchText, coType])
+        }, [isPollingEnabled, isInitialized, searchText, coType, hideRwaForRegion, fetchData])
 
         const handleCanlcelFavorite = useCallback(
             (item) => {
@@ -308,22 +324,19 @@ const FavoritesListComponents = React.memo(
                                 : coType === 2
                                   ? item.symbol.replace('.M', '')
                                   : item.symbol
+
                         favoriteDelete({
-                            symbol: symbol,
-                            type: coType === 2 ? 1 : coType === 3 ? 3 : 2, // 1: 港股 2: RWA合约 3: 加密货币
+                            symbol,
+                            type: coType === 2 ? 1 : coType === 3 ? 3 : 2,
                         })
-                            .then((res) => {
+                            .then(() => {
                                 toast.show({
                                     message: t('stonks_remove_favorite'),
-                                    // type: 'success',
-                                    // duration: 2000,
-                                    // position: 'top',
-                                    // offset: -80,
                                 })
                                 setContractList((prevList) =>
-                                    prevList.filter((contract) => contract.id !== itemId),
+                                    (prevList ?? []).filter((contract) => contract.id !== itemId),
                                 )
-                                // 同步更新 Redux store 中的收藏状态
+
                                 if (currentContract?.symbol && symbol === currentContract.symbol) {
                                     dispatch(
                                         setCurrentContract((prev) => ({
@@ -344,10 +357,8 @@ const FavoritesListComponents = React.memo(
                     },
                 )
             },
-            [coType, onCloseDialog, requireLogin, currentContract, dispatch],
+            [coType, currentContract, dispatch, onCloseDialog, requireLogin, t, toast],
         )
-
-        // console.log('coType>>>>>>>>>>>>', coType)
 
         const handleSelectContract = useCallback(
             async (symbol) => {
@@ -364,18 +375,21 @@ const FavoritesListComponents = React.memo(
                         onCloseDialog?.()
                         return
                     }
+
                     onCloseDialog?.()
                     navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: String(symbol).replace('.M', ''),
                     })
                     return
                 }
+
                 if (onSelect) {
                     onSelect(filterSymbol, { coType })
                     onCloseDialog?.()
                 } else {
                     dispatch(setContractSelected(filterSymbol))
                     const _fetchedAt = Date.now()
+
                     try {
                         const res = await getStockContractDetailBySymbol(filterSymbol)
                         dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
@@ -440,9 +454,11 @@ const FavoritesListComponents = React.memo(
                             </View>
                         </View>
                     )
-                } else if (coType === 3) {
+                }
+
+                if (coType === 3) {
                     return (
-                        <View className=" flex-1 flex-row items-center justify-between">
+                        <View className="flex-1 flex-row items-center justify-between">
                             <View className="flex-row items-center gap-2">
                                 <AppText
                                     fontFamily="medium"
@@ -490,7 +506,9 @@ const FavoritesListComponents = React.memo(
                             </View>
                         </View>
                     )
-                } else if (coType === 2) {
+                }
+
+                if (coType === 2) {
                     return (
                         <View className="flex-1 flex-row items-center justify-between">
                             {item.nameZh && language === 'zh' ? (
@@ -560,8 +578,10 @@ const FavoritesListComponents = React.memo(
                         </View>
                     )
                 }
+
+                return null
             },
-            [coType, t],
+            [coType, language, t],
         )
 
         return (
@@ -599,8 +619,6 @@ const FavoritesListComponents = React.memo(
                                 )}
                             </View>
                         }
-                        // refreshing={isLoading}
-                        // onRefresh={handleInitAndReload} // 下拉刷新
                     />
                 </View>
             </View>

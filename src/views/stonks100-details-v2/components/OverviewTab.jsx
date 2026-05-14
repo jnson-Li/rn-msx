@@ -6,7 +6,7 @@ import { HStack, VStack } from '@/components/ui'
 import { Skeleton } from '@/components/ui/skeleton'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
-import { useNavigation, StackActions } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -291,20 +291,13 @@ const OverviewTab = memo(
                     textClassName=""
                     onPress={() => {
                         if (!currentUS?.symbol) return
-                        const navState = navigation.getState?.()
-                        const routes = navState?.routes || []
-                        for (let i = routes.length - 2; i >= 0; i--) {
-                            const r = routes[i]
-                            if (
-                                r?.name === 'Stonks100DetailsV2' &&
-                                (r?.params?.symbol === currentUS.symbol ||
-                                    r?.params?.detailInfo?.symbol === currentUS.symbol)
-                            ) {
-                                navigation.dispatch(StackActions.pop(routes.length - 1 - i))
-                                return
-                            }
-                        }
-                        navigation.navigate('Stonks100DetailsV2', currentUS)
+                        navigation.replace('BottomTabs', {
+                            screen: 'ContractPage',
+                            params: {
+                                mode: 'spot',
+                                symbol: currentUS.symbol,
+                            },
+                        })
                     }}
                     type="darkdeal"
                 >
