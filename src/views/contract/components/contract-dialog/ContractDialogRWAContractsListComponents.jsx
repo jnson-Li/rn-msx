@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, View, FlatList } from 'react-native'
+import { ActivityIndicator, View, FlatList } from 'react-native'
 import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import { useDispatch, useSelector } from 'react-redux'
@@ -18,8 +18,7 @@ import {
     setContractSelected,
     setCurrentContract,
 } from '@/store/slices/contractslices.js'
-import frameLightPic from '@/assets/images/frame-light.png'
-import frameDarkPic from '@/assets/images/frame-dark.png'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
@@ -318,26 +317,7 @@ const RWAContractsListComponents = React.memo(
                                 {isLoading || contractList == null ? (
                                     <ActivityIndicator size="small" color="#999" />
                                 ) : (
-                                    <View className="flex-col items-center justify-center flex-1">
-                                        <Image
-                                            source={
-                                                forceDark || theme == 'dark'
-                                                    ? frameDarkPic
-                                                    : frameLightPic
-                                            }
-                                            style={{
-                                                width: 200,
-                                                height: 200,
-                                            }}
-                                            contentFit="contain"
-                                        />
-                                        <AppText
-                                            fontFamily="medium"
-                                            className="text-[16px] font-medium text-center text-[--color-text]"
-                                        >
-                                            {t('colisting_list_text_nodata')}
-                                        </AppText>
-                                    </View>
+                                    <EmptyText text={t('colisting_list_text_nodata')} />
                                 )}
                             </View>
                         }
@@ -347,5 +327,32 @@ const RWAContractsListComponents = React.memo(
         )
     },
 )
+
+function EmptyText({ text }) {
+    return (
+        <View style={styles.emptyWrap}>
+            <NoDataIcon size={108} fill={''} />
+            <AppText
+                className="text-[--color-text-subtle] text-center"
+                style={styles.emptyText}
+                fontFamily="regular"
+            >
+                {text}
+            </AppText>
+        </View>
+    )
+}
+
+const styles = {
+    emptyWrap: {
+        paddingVertical: 45,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyText: {
+        fontSize: 13,
+        marginTop: 20,
+    },
+}
 
 export default RWAContractsListComponents
