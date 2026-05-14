@@ -130,6 +130,7 @@
     "account_asset_fee_rate": "Taxa de Comissão",
     "account_asset_xcard": "X Card",
     "account_asset_transferred": "Transferido",
+    "account_asset_return_to_wallet": "Voltar à carteira",
     "account_asset_estimated_fee": "Taxa Estimada",
     "account_asset_actual_arrival": "Chegada Real",
     "account_asset_transfer_min_amount": "O valor da transferência não pode ser menor que {num} USDT",

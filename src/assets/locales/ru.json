@@ -590,6 +590,7 @@
     "account_asset_fee_rate": "Ставка комиссии",
     "account_asset_xcard": "X Card",
     "account_asset_transferred": "Переведено",
+    "account_asset_return_to_wallet": "Вернуться в кошелёк",
     "account_asset_estimated_fee": "Ожидаемая комиссия",
     "account_asset_actual_arrival": "Фактическое зачисление",
     "account_asset_transfer_min_amount": "Сумма перевода не может быть меньше {num} USDT",

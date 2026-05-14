@@ -751,6 +751,33 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                         </AppText>
                     </View>
                 </View>
+                <View className="flex-row justify-between">
+                    <View className="flex-col" style={proportStyles.gap4}>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize13}
+                            className="font-[400] text-[--color-text-subtle]"
+                        >
+                            {t('trade_contract_margin_ratio')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize15}
+                            className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
+                        >
+                            {showBalance ? (
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
+                            ) : item.marginRate != null && item.marginRate !== '' ? (
+                                `${item.marginRate}%`
+                            ) : (
+                                '--'
+                            )}
+                        </AppText>
+                    </View>
+                </View>
             </View>
             {/* 分隔线 */}
             {!isLast && (

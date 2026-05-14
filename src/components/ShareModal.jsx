@@ -240,10 +240,10 @@ const ShareModal = ({}, ref) => {
                             useFontForAllLanguages
                         >
                             {Number(currentPosition?.pnlAmt) > 0
-                                ? `+${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlAmt), '0.00')} `
+                                ? `+${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlAmt), '0.00', 2)} `
                                 : Number(currentPosition?.pnlAmt) < 0
-                                  ? `-${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlAmt), '0.00')} `
-                                  : `${formatNumberWithCommasFixed2(0, '0.00')} `}
+                                  ? `-${formatNumberWithCommasFixed2(Math.abs(currentPosition?.pnlAmt), '0.00', 2)} `
+                                  : `${formatNumberWithCommasFixed2(0, '0.00', 2)} `}
                             <AppText
                                 className={`text-[14px] ml-[4px] ${getValueClass(currentPosition?.pnlAmt)}`}
                                 fontFamily="regular"

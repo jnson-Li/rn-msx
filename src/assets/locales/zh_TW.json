@@ -600,6 +600,7 @@
     "account_asset_fee_rate": "費率",
     "account_asset_xcard": "X Card",
     "account_asset_transferred": "已劃轉",
+    "account_asset_return_to_wallet": "返回錢包",
     "account_asset_estimated_fee": "預計手續費",
     "account_asset_actual_arrival": "實際到賬",
     "account_asset_transfer_min_amount": "劃轉金額不能小於{num} USDT",

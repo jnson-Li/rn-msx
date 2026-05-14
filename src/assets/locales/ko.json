@@ -601,6 +601,7 @@
     "account_asset_fee_rate": "수수료율",
     "account_asset_xcard": "X Card",
     "account_asset_transferred": "이체 완료",
+    "account_asset_return_to_wallet": "지갑으로 돌아가기",
     "account_asset_estimated_fee": "예상 수수료",
     "account_asset_actual_arrival": "실제 입금액",
     "account_asset_transfer_min_amount": "이체 금액은 {num} USDT보다 작을 수 없습니다",

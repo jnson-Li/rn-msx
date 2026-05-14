@@ -184,6 +184,7 @@
     "account_asset_fee_rate": "Tasa de Comisión",
     "account_asset_xcard": "X Card",
     "account_asset_transferred": "Transferido",
+    "account_asset_return_to_wallet": "Volver a la billetera",
     "account_asset_estimated_fee": "Tarifa Estimada",
     "account_asset_actual_arrival": "Llegada Real",
     "account_asset_transfer_min_amount": "El monto de transferencia no puede ser menor que {num} USDT",

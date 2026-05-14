@@ -624,6 +624,7 @@
     "account_asset_fee_rate": "费率",
     "account_asset_xcard": "X Card",
     "account_asset_transferred": "已划转",
+    "account_asset_return_to_wallet": "返回钱包",
     "account_asset_estimated_fee": "预计手续费",
     "account_asset_actual_arrival": "实际到账",
     "account_asset_transfer_min_amount": "划转金额不能小于{num} USDT",
