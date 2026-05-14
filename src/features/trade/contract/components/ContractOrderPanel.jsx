@@ -64,7 +64,7 @@ export default function ContractOrderPanel({
     const hasQuantity = !!form.quantity && Number(form.quantity) > 0
     const isInsufficientBalance =
         hasQuantity && calculations.requiredMargin > (accountState?.availableBalance || 0)
-    const shouldShowLiquidationPrice = calculations.requiredMargin > 0
+    const shouldShowLiquidationPrice = calculations.shouldShowLiquidation
 
     const handleButtonPress = (dialogRef) => {
         if (!isLoggedIn) {
