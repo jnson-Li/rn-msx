@@ -579,8 +579,7 @@ const Transaction = memo(({ currentUS }) => {
         leftPanelHeight > 0
             ? Math.max(
                   1,
-                  leftPanelHeight -
-                      (isMarketClosed && !isDelisted ? scaleUpVertical(4) : 0),
+                  leftPanelHeight - (isMarketClosed && !isDelisted ? scaleUpVertical(4) : 0),
               )
             : undefined
     const isOrderDisabled = !handleSwap || buyLoading
@@ -1253,7 +1252,16 @@ const Transaction = memo(({ currentUS }) => {
                         <SearchStonksList
                             navigation={navigation}
                             close={searchListModelClose}
-                            detailsRouteName="Stonks100DetailsV2"
+                            onItemPress={(item) => {
+                                if (!item?.symbol) return
+                                navigation.replace('BottomTabs', {
+                                    screen: 'ContractPage',
+                                    params: {
+                                        mode: 'spot',
+                                        symbol: item.symbol,
+                                    },
+                                })
+                            }}
                         />
                     </View>
                 </ActionsheetContent>

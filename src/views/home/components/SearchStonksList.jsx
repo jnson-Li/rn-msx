@@ -56,6 +56,7 @@ const SearchStonksList = ({
     close,
     detailsRouteName = 'Stonks100DetailsV2',
     useReplace = false,
+    onItemPress,
 }) => {
     const { t, i18n } = useTranslation()
     const dispatch = useDispatch()
@@ -167,6 +168,10 @@ const SearchStonksList = ({
                         style={{ height: ITEM_HEIGHT }}
                         onPress={() => {
                             close()
+                            if (onItemPress) {
+                                onItemPress(item)
+                                return
+                            }
                             if (useReplace) {
                                 navigation.dispatch(
                                     StackActions.replace(detailsRouteName, item),

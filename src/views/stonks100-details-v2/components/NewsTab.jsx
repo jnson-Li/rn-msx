@@ -7,7 +7,6 @@ import {
     ActivityIndicator,
     Modal,
     StatusBar,
-    InteractionManager,
     Platform,
 } from 'react-native'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -25,7 +24,7 @@ import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import Icon from '@/components/Icon'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
-import { useNavigation, StackActions } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -195,31 +194,18 @@ const NewsTab = memo(({ currentUS }) => {
 
     const goTrade = useCallback(() => {
         if (!currentUS?.symbol) return
-        const navState = navigation.getState?.()
-        const routes = navState?.routes || []
-        for (let i = routes.length - 2; i >= 0; i--) {
-            const r = routes[i]
-            if (
-                r?.name === 'Stonks100DetailsV2' &&
-                (r?.params?.symbol === currentUS.symbol ||
-                    r?.params?.detailInfo?.symbol === currentUS.symbol)
-            ) {
-                navigation.dispatch(StackActions.pop(routes.length - 1 - i))
-                return
-            }
-        }
-        navigation.navigate('Stonks100DetailsV2', currentUS)
+        navigation.navigate('BottomTabs', {
+            screen: 'ContractPage',
+            params: {
+                mode: 'spot',
+                symbol: currentUS.symbol,
+            },
+        })
     }, [navigation, currentUS])
 
-    // 详情 Modal 内「交易」：先关 Modal 再跳转。Android 上与 Modal 收起叠帧仍可能闪一下，短延迟再 navigate。
     const handleTradeFromDetail = useCallback(() => {
         closeDetail()
-        const runNav = () => goTrade()
-        if (Platform.OS === 'android') {
-            setTimeout(runNav, 280)
-            return
-        }
-        InteractionManager.runAfterInteractions(runNav)
+        goTrade()
     }, [closeDetail, goTrade])
 
     const renderListSkeletonItem = (key) => (

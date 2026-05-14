@@ -15,13 +15,6 @@ import { useSpotExport } from './hooks/useSpotExport'
 import { useContractExport } from './hooks/useContractExport'
 
 import {
-    Actionsheet,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-    ActionsheetBackdrop,
-} from '@/components/ui/actionsheet'
-import {
     proportionalVerticalScale,
     proportionalFontScale,
     proportionalScale,
@@ -92,8 +85,8 @@ export default function TradeOrdersPage() {
     const navigation = useNavigation()
     const { requireLogin } = useRequireLogin()
     const [showMarketTypeSheet, setShowMarketTypeSheet] = useState(false)
-    const [showDownloadSheet, setShowDownloadSheet] = useState(false)
     const marketTypeSheetRef = useRef(null)
+    const downloadSheetRef = useRef(null)
     const marketTypeArrowRotate = useSharedValue(0)
     const { downloadLang, setDownloadLang, downloading, handleDownload } = useSpotExport()
     const {
@@ -231,17 +224,13 @@ export default function TradeOrdersPage() {
                         {titleLabel}
                     </AppText>
                     <Animated.View style={marketTypeArrowAnimatedStyle}>
-                        <Icon
-                            size={scaleUp(18)}
-                            className="text-[--color-text]"
-                            icon="&#xe62a;"
-                        />
+                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
                     </Animated.View>
                 </Pressable>
                 {showDownloadBtn && (
                     <Pressable
                         style={styles.downloadBtn}
-                        onPress={() => requireLogin(() => setShowDownloadSheet(true))}
+                        onPress={() => requireLogin(() => downloadSheetRef.current?.open())}
                     >
                         <HistoryDownload size={22} />
                     </Pressable>
@@ -343,71 +332,55 @@ export default function TradeOrdersPage() {
             </BottomCard>
 
             {/* 导出 */}
-            <Actionsheet
-                isOpen={showDownloadSheet}
-                // snapPoints={[36]}
-                onClose={() => setShowDownloadSheet(false)}
-            >
-                <ActionsheetBackdrop className="bg-[rgba(0,0,0,0.6)]" />
-                <ActionsheetContent
-                    style={styles.sheetContent}
-                    className="bg-[--color-background-window] border-0"
+            <BottomCard ref={downloadSheetRef}>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.sheetTitle}
+                    fontFamily="medium"
                 >
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
-                        />
-                    </ActionsheetDragIndicatorWrapper>
+                    {t('stonks_history_download_title')}
+                </AppText>
+                <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('zh')}>
                     <AppText
                         className="text-[--color-text]"
-                        style={styles.sheetTitle}
+                        style={styles.sheetOptionText}
                         fontFamily="medium"
                     >
-                        {t('stonks_history_download_title')}
+                        {t('stonks_history_download_lang_zh')}
                     </AppText>
-                    <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('zh')}>
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {t('stonks_history_download_lang_zh')}
-                        </AppText>
-                        {activeLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
-                    </Pressable>
-                    <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('en')}>
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {t('stonks_history_download_lang_en')}
-                        </AppText>
-                        {activeLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
-                    </Pressable>
-                    <Pressable
-                        disabled={isDownloading}
-                        onPress={() => onDownload(() => setShowDownloadSheet(false))}
-                        className={
-                            isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text]'
-                        }
-                        style={styles.sheetDownloadBtn}
+                    {activeLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
+                </Pressable>
+                <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('en')}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
                     >
-                        <AppText
-                            className={
-                                isDownloading ? 'text-[--color-text-subtle]' : 'text-[--bg-color]'
-                            }
-                            style={styles.sheetDownloadBtnText}
-                            fontFamily="semibold"
-                        >
-                            {isDownloading
-                                ? t('stonks_history_downloading')
-                                : t('stonks_history_download_btn')}
-                        </AppText>
-                    </Pressable>
-                </ActionsheetContent>
-            </Actionsheet>
+                        {t('stonks_history_download_lang_en')}
+                    </AppText>
+                    {activeLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
+                </Pressable>
+                <Pressable
+                    disabled={isDownloading}
+                    onPress={() => onDownload(() => downloadSheetRef.current?.close())}
+                    className={
+                        isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text]'
+                    }
+                    style={styles.sheetDownloadBtn}
+                >
+                    <AppText
+                        className={
+                            isDownloading ? 'text-[--color-text-subtle]' : 'text-[--bg-color]'
+                        }
+                        style={styles.sheetDownloadBtnText}
+                        fontFamily="semibold"
+                    >
+                        {isDownloading
+                            ? t('stonks_history_downloading')
+                            : t('stonks_history_download_btn')}
+                    </AppText>
+                </Pressable>
+            </BottomCard>
         </SafeAreaView>
     )
 }
@@ -483,20 +456,12 @@ const styles = StyleSheet.create({
     listContainer: {
         flex: 1,
     },
-    dragIndicator: {
-        width: proportionalScale(40),
-        marginBottom: proportionalVerticalScale(12),
-    },
     sheetTitle: {
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(22),
         fontWeight: '500',
         textAlign: 'center',
         marginBottom: proportionalVerticalScale(18),
-    },
-    sheetContent: {
-        // paddingHorizontal: proportionalScale(0),
-        paddingBottom: proportionalScale(30),
     },
     sheetOptionRow: {
         width: '100%',

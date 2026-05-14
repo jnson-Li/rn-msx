@@ -224,8 +224,8 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
             ({ nativeEvent }) => {
                 const w = nativeEvent.layout.width
                 setTextWidths((prev) => {
+                    if (prev[routeKey] === w) return prev
                     const newWidths = { ...prev, [routeKey]: w }
-                    const allNowMeasured = state.routes.every((r) => newWidths[r.key])
                     // 🪄 所有文字测量完毕后立即初始化下标线
                     // if (allNowMeasured && widthShared.value === 0) {
                     //     const route = state.routes[state.index]
@@ -238,7 +238,7 @@ function MyTabBar({ state, descriptors, navigation, onChange, textSize, border, 
                     return newWidths
                 })
             },
-        [state.routes, tabLayouts, state.index],
+        [],
     )
     useEffect(() => {
         if (!allMeasured) return

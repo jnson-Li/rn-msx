@@ -237,7 +237,8 @@ export default function TransactionDetail({ route, navigation }) {
                         {record.coin === 'USDT' ? (
                             <Image source={usdtLogo} style={styles.coinIcon} />
                         ) : (
-                            <Blurred3DBadge symbol={record.coin} src={record.iconUrl} />
+                            // <Blurred3DBadge symbol={record.coin} src={record.iconUrl} />
+                            <Image source={{ uri: record.iconUrl }} style={styles.coinIcon} />
                         )}
                     </View>
 

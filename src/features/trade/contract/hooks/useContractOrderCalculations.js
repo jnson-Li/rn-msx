@@ -107,7 +107,7 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
     // 保证金口径：总金额 / 杠杆。
     const requiredMargin = useMemo(() => {
         if (totalAmount <= 0 || leverage <= 0) return 0
-        return totalAmount / leverage
+        return formatAmount(totalAmount / leverage, 2)
     }, [leverage, totalAmount])
 
     const liquidationPrices = useMemo(() => {
@@ -172,10 +172,7 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
     }, [form?.quantityUnit, maxOpenAmount, maxOpenQuantity])
 
     // 保证金展示统一为 USDT。
-    const marginDisplayText = useMemo(
-        () => `${formatAmount(requiredMargin, 2)} USDT`,
-        [requiredMargin],
-    )
+    const marginDisplayText = useMemo(() => `${requiredMargin} USDT`, [requiredMargin])
 
     return {
         effectivePrice,

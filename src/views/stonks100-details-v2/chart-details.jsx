@@ -12,7 +12,7 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
+import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
 import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils.js'
@@ -667,21 +667,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             textClassName=""
                             onPress={() => {
                                 if (!currentUS?.symbol) return
-                                const navState = navigation.getState?.()
-                                const routes = navState?.routes || []
-                                for (let i = routes.length - 2; i >= 0; i--) {
-                                    const r = routes[i]
-                                    if (
-                                        r?.name === 'Stonks100DetailsV2' &&
-                                        (r?.params?.symbol === currentUS.symbol ||
-                                            r?.params?.detailInfo?.symbol === currentUS.symbol)
-                                    ) {
-                                        navigation.dispatch(StackActions.pop(routes.length - 1 - i))
-                                        return
-                                    }
-                                }
-                                // navigation.navigate('Stonks100DetailsV2', currentUS)
-                                navigation.navigate('BottomTabs', {
+                                navigation.replace('BottomTabs', {
                                     screen: 'ContractPage',
                                     params: {
                                         mode: 'spot',
