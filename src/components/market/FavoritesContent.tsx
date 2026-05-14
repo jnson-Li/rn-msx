@@ -222,6 +222,18 @@ export default function FavoritesContent({
         const sortUnlockKeyChanged = lastSortUnlockKeyRef.current !== sortUnlockKey
         const categoryChanged = lastCategoryKeyRef.current !== activeCategory
 
+        console.log('[favorites sync][effect start]', {
+            scene,
+            activeCategory,
+            sortUnlockKey,
+            incomingFavOrder: nextFavIdOrderKey,
+            orderedFavOrder: getFavoriteFavIdOrderKey(orderedList),
+            pendingFavOrder: pendingDragFavIdOrderKeyRef.current,
+            categoryChanged,
+            sortUnlockKeyChanged,
+            shouldUseNextInterfaceOrder: shouldUseNextInterfaceOrderRef.current,
+        })
+
         if (categoryChanged) {
             lastCategoryKeyRef.current = activeCategory
             shouldUseNextInterfaceOrderRef.current = true
@@ -235,6 +247,11 @@ export default function FavoritesContent({
         }
 
         if (shouldUseNextInterfaceOrderRef.current) {
+            console.log('[favorites sync][use interface order]', {
+                scene,
+                activeCategory,
+                nextFavIdOrderKey,
+            })
             shouldUseNextInterfaceOrderRef.current = false
             lastSyncedMembershipKeyRef.current = nextMembershipKey
             lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
@@ -244,16 +261,33 @@ export default function FavoritesContent({
 
         if (pendingDragFavIdOrderKeyRef.current) {
             if (nextFavIdOrderKey === pendingDragFavIdOrderKeyRef.current) {
+                console.log('[favorites sync][pending matched]', {
+                    scene,
+                    activeCategory,
+                    nextFavIdOrderKey,
+                })
                 pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedMembershipKeyRef.current = nextMembershipKey
                 lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
                 return
             }
 
+            console.log('[favorites sync][pending block]', {
+                scene,
+                activeCategory,
+                nextFavIdOrderKey,
+                pendingFavIdOrderKey: pendingDragFavIdOrderKeyRef.current,
+            })
             return
         }
 
         if (nextFavIdOrderKey !== lastIncomingFavIdOrderKeyRef.current) {
+            console.log('[favorites sync][incoming order changed]', {
+                scene,
+                activeCategory,
+                prevIncomingFavOrder: lastIncomingFavIdOrderKeyRef.current,
+                nextFavIdOrderKey,
+            })
             lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
             lastSyncedMembershipKeyRef.current = nextMembershipKey
             setOrderedList(list)
@@ -261,18 +295,37 @@ export default function FavoritesContent({
         }
 
         if (nextMembershipKey === lastSyncedMembershipKeyRef.current) {
+            console.log('[favorites sync][membership unchanged]', {
+                scene,
+                activeCategory,
+                nextMembershipKey,
+            })
             return
         }
 
+        console.log('[favorites sync][reconcile stable order]', {
+            scene,
+            activeCategory,
+            nextMembershipKey,
+            prevMembershipKey: lastSyncedMembershipKeyRef.current,
+        })
         lastSyncedMembershipKeyRef.current = nextMembershipKey
         lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
         setOrderedList((prev) => reconcileFavoriteItemsByStableOrder(prev, list))
-    }, [activeCategory, list, sortUnlockKey])
+    }, [activeCategory, list, orderedList, scene, sortUnlockKey])
 
     const handleDragSortEnd = useCallback(
         async (nextVisibleList: any[]) => {
             const nextList = mergeVisibleFavoriteOrderIntoFullList(displayList, nextVisibleList)
 
+            console.log('[favorites drag][submit start]', {
+                scene,
+                activeCategory,
+                currentFavOrder: getFavoriteFavIdOrderKey(displayList),
+                nextFavOrder: getFavoriteFavIdOrderKey(nextList),
+                visibleLength: nextVisibleList.length,
+                fullLength: nextList.length,
+            })
             pendingDragFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(nextList)
 
             const ids = nextList
@@ -286,16 +339,26 @@ export default function FavoritesContent({
 
             try {
                 const res = await dragSortFavorites({ ids })
-                console.log('[ res拖动返回 ] >', res)
+                console.log('[favorites drag][submit success]', {
+                    scene,
+                    activeCategory,
+                    pendingFavOrder: pendingDragFavIdOrderKeyRef.current,
+                    response: res,
+                })
                 dispatch(bumpFavoriteSilentRefreshVersion())
             } catch (dragSortError) {
                 console.error('Failed to save favorite drag sort:', dragSortError)
+                console.log('[favorites drag][submit failure]', {
+                    scene,
+                    activeCategory,
+                    pendingFavOrder: pendingDragFavIdOrderKeyRef.current,
+                })
                 pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
                 lastIncomingFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(list)
             }
         },
-        [dispatch, displayList, list],
+        [activeCategory, dispatch, displayList, list, scene],
     )
 
     useEffect(() => {
