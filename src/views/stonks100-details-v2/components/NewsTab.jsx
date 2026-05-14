@@ -25,6 +25,7 @@ import AppButton from '@/components/AppButton'
 import Icon from '@/components/Icon'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { useNavigation } from '@react-navigation/native'
+import navigation from '@/navigation/navigation'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -67,7 +68,7 @@ const SkBlock = ({ width, height = pv(16) }) => (
 
 const NewsTab = memo(({ currentUS }) => {
     const { t, i18n } = useTranslation()
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const insets = useSafeAreaInsets()
 
     const symbol = currentUS?.symbol
@@ -194,12 +195,9 @@ const NewsTab = memo(({ currentUS }) => {
 
     const goTrade = useCallback(() => {
         if (!currentUS?.symbol) return
-        navigation.navigate('BottomTabs', {
-            screen: 'ContractPage',
-            params: {
-                mode: 'spot',
-                symbol: currentUS.symbol,
-            },
+        navigation.navigateToBottomTab('ContractPage', {
+            mode: 'spot',
+            symbol: currentUS.symbol,
         })
     }, [navigation, currentUS])
 

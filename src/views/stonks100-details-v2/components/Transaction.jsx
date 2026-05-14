@@ -1254,12 +1254,9 @@ const Transaction = memo(({ currentUS }) => {
                             close={searchListModelClose}
                             onItemPress={(item) => {
                                 if (!item?.symbol) return
-                                navigation.replace('BottomTabs', {
-                                    screen: 'ContractPage',
-                                    params: {
-                                        mode: 'spot',
-                                        symbol: item.symbol,
-                                    },
+                                navigation.navigateToBottomTab('ContractPage', {
+                                    mode: 'spot',
+                                    symbol: item.symbol,
                                 })
                             }}
                         />

@@ -12,7 +12,8 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import { useNavigation, useIsFocused } from '@react-navigation/native'
+import { useIsFocused } from '@react-navigation/native'
+import navigation from '@/navigation/navigation'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
 import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils.js'
@@ -271,7 +272,7 @@ const Stonks100ChartDetails = ({ route }) => {
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
     )
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const isFocused = useIsFocused()
     const [searchListModel, setSearchListModel] = useState(false)
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
@@ -667,12 +668,9 @@ const Stonks100ChartDetails = ({ route }) => {
                             textClassName=""
                             onPress={() => {
                                 if (!currentUS?.symbol) return
-                                navigation.replace('BottomTabs', {
-                                    screen: 'ContractPage',
-                                    params: {
-                                        mode: 'spot',
-                                        symbol: currentUS.symbol,
-                                    },
+                                navigation.navigateToBottomTab('ContractPage', {
+                                    mode: 'spot',
+                                    symbol: currentUS.symbol,
                                 })
                             }}
                             type="darkdeal"
