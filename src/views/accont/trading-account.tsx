@@ -31,6 +31,8 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
 import usePersistedShowSmallAssets from '@/hooks/usePersistedShowSmallAssets'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
+import { jsTheme } from '@/theme/jstheme'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const USDTICON = require('@/assets/images/chain-logo/USDT.png') as number
@@ -184,6 +186,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const { t } = useTranslation()
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
+    const theme = useSelector((s: { user: { theme?: string } }) => s.user.theme)
     const showBalance = useSelector((s: { user: { showBalance: boolean } }) => s.user.showBalance)
     const userInfo = useSelector(
         (s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo,
@@ -515,14 +518,17 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                             accessibilityRole="button"
                             accessibilityLabel={t('account_wallet_col_value_pnl')}
                         >
-                            <View className="border-b border-dashed border-[--color-text-weak]">
+                            <DashedUnderlineText
+                                dashColor={jsTheme[theme === 'light' ? 'light' : 'dark'].colorTextWeak}
+                                style={[proportStyles.fs12, { fontWeight: '400' }]}
+                            >
                                 <AppText
                                     className="font-[400] text-[--color-text-weak]"
                                     style={proportStyles.fs12}
                                 >
                                     {t('account_wallet_col_value_pnl')}
                                 </AppText>
-                            </View>
+                            </DashedUnderlineText>
                         </Pressable>
                     </View>
                 ) : null}
