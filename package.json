@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.0.9",
-    "buildNumber": "100250",
+    "buildNumber": "100253",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -19,6 +19,7 @@
         "build-local": "expo build:android --local --no-publish",
         "build-local-android-dev": "eas build --profile development --platform android --local",
         "build-android-pre": "eas build --profile preview-dev --platform android",
+        "build-android-prepro": "eas build --profile preview-pro --platform android",
         "build-local-android-pre": "eas build --profile preview-dev --platform android --local",
         "build-local-ios-dev": "eas build --profile development --platform ios --local",
         "build-local-ios-pre": "eas build --profile preview-dev --platform ios --local",
