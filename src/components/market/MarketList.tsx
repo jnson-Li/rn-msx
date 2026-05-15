@@ -174,6 +174,26 @@ const clamp = (value: number, min: number, max: number) => {
     return Math.min(Math.max(value, min), max)
 }
 
+const getClampedDragTranslateY = (
+    gestureTranslationY: number,
+    currentScrollY: number,
+    startScrollY: number,
+    startPosition: number,
+    itemCount: number,
+) => {
+    'worklet'
+    const startTop = startPosition * MARKET_ROW_HEIGHT
+    const minTranslateY = -startTop
+    const maxTranslateY = (itemCount - 1 - startPosition) * MARKET_ROW_HEIGHT
+
+    return clamp(gestureTranslationY + currentScrollY - startScrollY, minTranslateY, maxTranslateY)
+}
+
+const getDragTargetIndex = (translateY: number, startPosition: number, itemCount: number) => {
+    'worklet'
+    return clamp(startPosition + Math.round(translateY / MARKET_ROW_HEIGHT), 0, itemCount - 1)
+}
+
 const getItemsByPositionMap = (items: MarketRowItem[], positions: PositionMap) =>
     [...items].sort((leftItem, rightItem) => {
         const leftPosition = positions[getMarketListItemKey(leftItem, 0)] ?? 0
@@ -716,6 +736,9 @@ const SortableMarketRow = memo(function SortableMarketRow({
     isDropCommitting,
     activeIndex,
     targetIndex,
+    dragStartPosition,
+    dragStartScrollY,
+    dragGestureTranslateY,
     dragTranslateY,
     listViewportHeight,
     listContentHeight,
@@ -742,6 +765,9 @@ const SortableMarketRow = memo(function SortableMarketRow({
     isDropCommitting: SharedValue<boolean>
     activeIndex: SharedValue<number>
     targetIndex: SharedValue<number>
+    dragStartPosition: SharedValue<number>
+    dragStartScrollY: SharedValue<number>
+    dragGestureTranslateY: SharedValue<number>
     dragTranslateY: SharedValue<number>
     listViewportHeight: SharedValue<number>
     listContentHeight: SharedValue<number>
@@ -750,8 +776,6 @@ const SortableMarketRow = memo(function SortableMarketRow({
 }) {
     const hasMoved = useSharedValue(false)
     const hasEnded = useSharedValue(false)
-    const startPosition = useSharedValue(index)
-    const startScrollY = useSharedValue(0)
     const lastHapticTargetIndex = useSharedValue(-1)
     const panGesture = useMemo(
         () =>
@@ -761,8 +785,9 @@ const SortableMarketRow = memo(function SortableMarketRow({
                     const currentPosition = positions.value[itemKey] ?? index
                     hasMoved.value = false
                     hasEnded.value = false
-                    startPosition.value = currentPosition
-                    startScrollY.value = listScrollY.value
+                    dragStartPosition.value = currentPosition
+                    dragStartScrollY.value = listScrollY.value
+                    dragGestureTranslateY.value = 0
                     lastHapticTargetIndex.value = currentPosition
                     activeKey.value = itemKey
                     isDropCommitting.value = false
@@ -773,13 +798,14 @@ const SortableMarketRow = memo(function SortableMarketRow({
                     runOnJS(onDragStart)(item, index)
                 })
                 .onUpdate((event) => {
-                    const startTop = startPosition.value * MARKET_ROW_HEIGHT
-                    const minTranslateY = -startTop
-                    const maxTranslateY = (itemCount - 1 - startPosition.value) * MARKET_ROW_HEIGHT
-                    const nextTranslateY = clamp(
-                        event.translationY + listScrollY.value - startScrollY.value,
-                        minTranslateY,
-                        maxTranslateY,
+                    const startTop = dragStartPosition.value * MARKET_ROW_HEIGHT
+                    dragGestureTranslateY.value = event.translationY
+                    const nextTranslateY = getClampedDragTranslateY(
+                        dragGestureTranslateY.value,
+                        listScrollY.value,
+                        dragStartScrollY.value,
+                        dragStartPosition.value,
+                        itemCount,
                     )
 
                     dragTranslateY.value = nextTranslateY
@@ -789,10 +815,10 @@ const SortableMarketRow = memo(function SortableMarketRow({
                         runOnJS(onDragMove)()
                     }
 
-                    const nextIndex = clamp(
-                        startPosition.value + Math.round(nextTranslateY / MARKET_ROW_HEIGHT),
-                        0,
-                        itemCount - 1,
+                    const nextIndex = getDragTargetIndex(
+                        nextTranslateY,
+                        dragStartPosition.value,
+                        itemCount,
                     )
 
                     if (nextIndex !== targetIndex.value) {
@@ -870,16 +896,17 @@ const SortableMarketRow = memo(function SortableMarketRow({
                     }
                 })
                 .onEnd(() => {
-                    const fromIndex = startPosition.value
+                    const fromIndex = dragStartPosition.value
                     const toIndex = targetIndex.value
                     hasEnded.value = true
 
                     if (hasMoved.value) {
                         dragTranslateY.value = withTiming(
-                            (toIndex - startPosition.value) * MARKET_ROW_HEIGHT,
-                            { duration: 120 },
+                            (toIndex - dragStartPosition.value) * MARKET_ROW_HEIGHT,
+                            { duration: 90 },
                             (finished) => {
                                 isDropCommitting.value = true
+                                dragGestureTranslateY.value = 0
                                 dragTranslateY.value = 0
                                 hasEnded.value = false
 
@@ -896,6 +923,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
                         isDropCommitting.value = false
                         activeIndex.value = -1
                         targetIndex.value = -1
+                        dragGestureTranslateY.value = 0
                         dragTranslateY.value = 0
                         hasEnded.value = false
                     }
@@ -915,6 +943,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
                         isDropCommitting.value = false
                         activeIndex.value = -1
                         targetIndex.value = -1
+                        dragGestureTranslateY.value = 0
                         dragTranslateY.value = 0
                         hasMoved.value = false
                         lastHapticTargetIndex.value = -1
@@ -923,6 +952,9 @@ const SortableMarketRow = memo(function SortableMarketRow({
         [
             activeIndex,
             activeKey,
+            dragGestureTranslateY,
+            dragStartPosition,
+            dragStartScrollY,
             dragTranslateY,
             hasEnded,
             hasMoved,
@@ -941,8 +973,6 @@ const SortableMarketRow = memo(function SortableMarketRow({
             onDragMove,
             onDragStart,
             positions,
-            startScrollY,
-            startPosition,
             targetIndex,
         ],
     )
@@ -951,7 +981,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
         const currentPosition = positions.value[itemKey] ?? index
         const isActive = activeKey.value === itemKey
         const offset = (currentPosition - index) * MARKET_ROW_HEIGHT
-        const activeStartOffset = (startPosition.value - index) * MARKET_ROW_HEIGHT
+        const activeStartOffset = (dragStartPosition.value - index) * MARKET_ROW_HEIGHT
 
         if (isActive) {
             return {
@@ -979,7 +1009,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
                 backgroundColor: 'transparent',
                 borderWidth: 0,
                 shadowOpacity: 0,
-                transform: [{ translateY: withTiming(offset, { duration: 120 }) }],
+                transform: [{ translateY: withTiming(offset, { duration: 90 }) }],
             }
         }
 
@@ -1118,6 +1148,9 @@ export default function MarketList({
     const isDropCommitting = useSharedValue(false)
     const activeDragIndex = useSharedValue(-1)
     const targetDragIndex = useSharedValue(-1)
+    const dragStartPosition = useSharedValue(-1)
+    const dragStartScrollY = useSharedValue(0)
+    const dragGestureTranslateY = useSharedValue(0)
     const dragTranslateY = useSharedValue(0)
     const listViewportHeight = useSharedValue(0)
     const listContentHeight = useSharedValue(0)
@@ -1127,7 +1160,8 @@ export default function MarketList({
     const [isDragSorting, setIsDragSorting] = useState(false)
     const currentLanguage = i18n.resolvedLanguage ?? i18n.language
     const dragActiveBackgroundColor =
-        jsTheme[theme === 'dark' ? 'dark' : 'light']?.colorBgRh ?? jsTheme.light.colorBgRh
+        jsTheme[theme === 'dark' ? 'dark' : 'light']?.colorBackgroundPrimary300 ??
+        jsTheme.light.colorBgRh
     const shouldUseNativeScrollContainer = scrollEnabled || isFavoritesList
     const shouldEnableNativeScroll = scrollEnabled || (isFavoritesList && isDragSorting)
     const closeFavoritePopover = useCallback(() => {
@@ -1235,6 +1269,9 @@ export default function MarketList({
             isDropCommitting.value = false
             activeDragIndex.value = -1
             targetDragIndex.value = -1
+            dragStartPosition.value = -1
+            dragStartScrollY.value = 0
+            dragGestureTranslateY.value = 0
             dragTranslateY.value = 0
             return
         }
@@ -1251,6 +1288,9 @@ export default function MarketList({
             isDropCommitting.value = false
             activeDragIndex.value = -1
             targetDragIndex.value = -1
+            dragStartPosition.value = -1
+            dragStartScrollY.value = 0
+            dragGestureTranslateY.value = 0
             dragTranslateY.value = 0
             return
         }
@@ -1275,10 +1315,16 @@ export default function MarketList({
         isDropCommitting.value = false
         activeDragIndex.value = -1
         targetDragIndex.value = -1
+        dragStartPosition.value = -1
+        dragStartScrollY.value = 0
+        dragGestureTranslateY.value = 0
         dragTranslateY.value = 0
     }, [
         activeDragIndex,
         activeDragKey,
+        dragGestureTranslateY,
+        dragStartPosition,
+        dragStartScrollY,
         dragPositions,
         dragTranslateY,
         isDropCommitting,
@@ -1345,24 +1391,35 @@ export default function MarketList({
     )
 
     const syncDragPositionForScroll = useCallback(
-        (scrollDelta: number, startPosition: number) => {
-            if (startPosition < 0 || scrollDelta === 0) return
+        (nextScrollY: number) => {
+            const startPosition = dragStartPosition.value
 
-            const minTranslateY = -startPosition * MARKET_ROW_HEIGHT
-            const maxTranslateY = (renderedItems.length - 1 - startPosition) * MARKET_ROW_HEIGHT
-            const nextTranslateY = Math.min(
-                Math.max(dragTranslateY.value + scrollDelta, minTranslateY),
-                maxTranslateY,
+            if (startPosition < 0) return
+
+            const nextTranslateY = getClampedDragTranslateY(
+                dragGestureTranslateY.value,
+                nextScrollY,
+                dragStartScrollY.value,
+                startPosition,
+                renderedItems.length,
             )
-            const nextIndex = Math.min(
-                Math.max(startPosition + Math.round(nextTranslateY / MARKET_ROW_HEIGHT), 0),
-                renderedItems.length - 1,
+            const nextIndex = getDragTargetIndex(
+                nextTranslateY,
+                startPosition,
+                renderedItems.length,
             )
 
             dragTranslateY.value = nextTranslateY
             syncDragTargetIndex(nextIndex)
         },
-        [dragTranslateY, renderedItems.length, syncDragTargetIndex],
+        [
+            dragGestureTranslateY,
+            dragStartPosition,
+            dragStartScrollY,
+            dragTranslateY,
+            renderedItems.length,
+            syncDragTargetIndex,
+        ],
     )
 
     const scrollFavoritesTo = useCallback((nextScrollY: number) => {
@@ -1514,11 +1571,17 @@ export default function MarketList({
         isDropCommitting.value = false
         activeDragIndex.value = -1
         targetDragIndex.value = -1
+        dragStartPosition.value = -1
+        dragStartScrollY.value = 0
+        dragGestureTranslateY.value = 0
         dragTranslateY.value = 0
     }, [
         activeDragIndex,
         activeDragKey,
         clearFavoriteLongPressTimer,
+        dragGestureTranslateY,
+        dragStartPosition,
+        dragStartScrollY,
         dragPositions,
         dragTranslateY,
         isDropCommitting,
@@ -1554,6 +1617,9 @@ export default function MarketList({
                 isDropCommitting.value = false
                 activeDragIndex.value = -1
                 targetDragIndex.value = -1
+                dragStartPosition.value = -1
+                dragStartScrollY.value = 0
+                dragGestureTranslateY.value = 0
                 dragTranslateY.value = 0
                 setIsDragSorting(false)
                 onDragSortingChange?.(false)
@@ -1563,6 +1629,9 @@ export default function MarketList({
             activeDragIndex,
             activeDragKey,
             clearFavoriteLongPressTimer,
+            dragGestureTranslateY,
+            dragStartPosition,
+            dragStartScrollY,
             dragPositions,
             dragTranslateY,
             handleDragSortCancel,
@@ -1595,20 +1664,16 @@ export default function MarketList({
     const handleListScroll = useCallback(
         (event: NativeSyntheticEvent<NativeScrollEvent>) => {
             const nextScrollY = event.nativeEvent.contentOffset.y
-            const previousScrollY = scrollYRef.current
-            const scrollDelta = nextScrollY - previousScrollY
 
             scrollYRef.current = nextScrollY
             requestedAutoScrollYRef.current = nextScrollY
             listScrollY.value = nextScrollY
 
             if (isDragSorting) {
-                const startPosition = activeDragIndex.value
-
-                syncDragPositionForScroll(scrollDelta, startPosition)
+                syncDragPositionForScroll(nextScrollY)
             }
         },
-        [activeDragIndex, isDragSorting, listScrollY, syncDragPositionForScroll],
+        [isDragSorting, listScrollY, syncDragPositionForScroll],
     )
 
     const setListLayerRef = useCallback((node: View | null) => {
@@ -1729,6 +1794,9 @@ export default function MarketList({
                     isDropCommitting={isDropCommitting}
                     activeIndex={activeDragIndex}
                     targetIndex={targetDragIndex}
+                    dragStartPosition={dragStartPosition}
+                    dragStartScrollY={dragStartScrollY}
+                    dragGestureTranslateY={dragGestureTranslateY}
                     dragTranslateY={dragTranslateY}
                     listViewportHeight={listViewportHeight}
                     listContentHeight={listContentHeight}
@@ -1885,6 +1953,9 @@ export default function MarketList({
                                         isDropCommitting={isDropCommitting}
                                         activeIndex={activeDragIndex}
                                         targetIndex={targetDragIndex}
+                                        dragStartPosition={dragStartPosition}
+                                        dragStartScrollY={dragStartScrollY}
+                                        dragGestureTranslateY={dragGestureTranslateY}
                                         dragTranslateY={dragTranslateY}
                                         listViewportHeight={listViewportHeight}
                                         listContentHeight={listContentHeight}
@@ -1962,6 +2033,9 @@ export default function MarketList({
                                 isDropCommitting={isDropCommitting}
                                 activeIndex={activeDragIndex}
                                 targetIndex={targetDragIndex}
+                                dragStartPosition={dragStartPosition}
+                                dragStartScrollY={dragStartScrollY}
+                                dragGestureTranslateY={dragGestureTranslateY}
                                 dragTranslateY={dragTranslateY}
                                 listViewportHeight={listViewportHeight}
                                 listContentHeight={listContentHeight}
