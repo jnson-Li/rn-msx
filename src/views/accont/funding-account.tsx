@@ -17,7 +17,6 @@ import {
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { myFundAcctList } from '@/api/accont'
-import { getUserType } from '@/api/auth'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
@@ -168,9 +167,19 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
         (s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo,
     )
     const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
-    const [userType, setUserType] = useState<number | null>(null)
+    const userTypeFromStore = useSelector(
+        (s: { user: { userType?: number | { userType?: number | string } | null } }) =>
+            s.user.userType,
+    )
+    const userTypeRaw =
+        userTypeFromStore != null && typeof userTypeFromStore === 'object'
+            ? userTypeFromStore?.userType
+            : userTypeFromStore
+    const userType =
+        userTypeRaw === undefined || userTypeRaw === null || userTypeRaw === ''
+            ? null
+            : Number(userTypeRaw)
     /** 在拿到 userType 之前禁止跳转，避免快速连点时 `userType` 仍为 null 绕过「暂未开放」 */
-    const [userTypeReady, setUserTypeReady] = useState(() => !userInfo?.email)
     const hasBindCardRef = useRef<boolean | null | undefined>(null)
     /** 同一次挂载内仅首进全量拉取；再聚焦依赖轮询 */
     const initialFullLoadDoneRef = useRef(false)
@@ -234,8 +243,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
 
     useEffect(() => {
         initialFullLoadDoneRef.current = false
-        setUserType(null)
-        setUserTypeReady(!userInfo?.email)
     }, [userInfo?.email])
 
     useFocusEffect(
@@ -247,13 +254,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     setLoading(false)
                     if (!cancelled) initialFullLoadDoneRef.current = true
                 })
-                if (userInfo?.email) {
-                    setUserTypeReady(false)
-                    getUserType({ email: userInfo.email })
-                        .then((res) => setUserType(res.data?.userType))
-                        .catch(() => {})
-                        .finally(() => setUserTypeReady(true))
-                }
                 xcardRechargeRate()
                     .then((res) => {
                         hasBindCardRef.current = res.data?.hasBindCard
@@ -263,7 +263,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
             return () => {
                 cancelled = true
             }
-        }, [userInfo?.email, fetchTransfer]),
+        }, [fetchTransfer]),
     )
 
     useEffect(() => {
@@ -281,7 +281,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goTransfer = () => {
-        if (userInfo?.email && !userTypeReady) return
         if (userType === 1) {
             showFundingNotYetOpen()
             return
@@ -291,7 +290,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goRecharge = () => {
-        if (userInfo?.email && !userTypeReady) return
         if (userType === 1) {
             showFundingNotYetOpen()
             return
@@ -306,7 +304,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goFundingHistory = () => {
-        if (userInfo?.email && !userTypeReady) return
         if (userType === 1) {
             showFundingNotYetOpen()
             return
@@ -338,7 +335,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
           ? '--'
           : `$${formatAccountValuation(amtForFiatRow, false)}`
 
-    console.log('userType', userType)
     return (
         <View className="flex-1 bg-[--bg-color]">
             <ScrollView
