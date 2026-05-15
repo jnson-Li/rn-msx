@@ -17,7 +17,6 @@ import {
 import AssetSlidersIcon from '@/assets/icon/accont/AssetSlidersIcon'
 import { xcardRechargeRate } from '@/api/xcard'
 import { assetSnapshot } from '@/api/accont'
-import { getUserType } from '@/api/auth'
 import { stockMySpotPos } from '@/api/us-trade'
 import { formatNumberWithCommasFixed2, truncateDecimalTrimZero } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
@@ -191,8 +190,19 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const userInfo = useSelector(
         (s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo,
     )
+    const userTypeFromStore = useSelector(
+        (s: { user: { userType?: number | { userType?: number | string } | null } }) =>
+            s.user.userType,
+    )
     const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
-    const [userType, setUserType] = useState<number | null>(null)
+    const userTypeRaw =
+        userTypeFromStore != null && typeof userTypeFromStore === 'object'
+            ? userTypeFromStore?.userType
+            : userTypeFromStore
+    const userType =
+        userTypeRaw === undefined || userTypeRaw === null || userTypeRaw === ''
+            ? null
+            : Number(userTypeRaw)
     const hasBindCardRef = useRef<boolean | null | undefined>(null)
     /** 同一次挂载内仅首进做一次全量拉取；离开再回由轮询更新，避免重复骨架刷新 */
     const initialFullLoadDoneRef = useRef(false)
@@ -248,11 +258,6 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     setLoading(false)
                     if (!cancelled) initialFullLoadDoneRef.current = true
                 })
-                if (userInfo?.email) {
-                    getUserType({ email: userInfo.email })
-                        .then((res) => setUserType(res.data?.userType))
-                        .catch(() => {})
-                }
                 xcardRechargeRate()
                     .then((res) => {
                         hasBindCardRef.current = res.data?.hasBindCard
@@ -262,7 +267,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
             return () => {
                 cancelled = true
             }
-        }, [userInfo?.email, fetchTransfer, fetchSpot]),
+        }, [fetchTransfer, fetchSpot]),
     )
 
     useEffect(() => {

@@ -27,9 +27,7 @@ export default function TradePage({ route }) {
     const visibleModes = useMemo(
         () =>
             hideRwaForRegion
-                ? TRADE_MODES.filter(
-                      (item) => item.key !== 'spot' && item.key !== 'rwaContract',
-                  )
+                ? TRADE_MODES.filter((item) => item.key !== 'spot' && item.key !== 'rwaContract')
                 : TRADE_MODES,
         [hideRwaForRegion],
     )
@@ -37,6 +35,15 @@ export default function TradePage({ route }) {
         mode: activeMode,
         initialSymbol,
     })
+
+    useEffect(() => {
+        // ContractPage 挂在 BottomTabs 下，切回这个 tab 时页面通常不会重新挂载。
+        // 因此 route.params 里的 mode/symbol 变了，本地 activeMode 和 symbolsByMode
+        // 不会像首次进入那样自动用新值初始化，需要在这里显式同步一次。
+        if (!initialMode || !initialSymbol) return
+        setActiveMode((prev) => (prev === initialMode ? prev : initialMode))
+        setSymbolForMode(initialMode, initialSymbol)
+    }, [initialMode, initialSymbol, setSymbolForMode])
 
     useEffect(() => {
         if (!hideRwaForRegion) return

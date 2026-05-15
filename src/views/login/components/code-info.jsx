@@ -8,7 +8,7 @@ const translations = {
 
         stonks_code_not_received: '未收到验证码？',
         stonks_input_email_2: '输入邮箱',
-        stonks_received_verification_code: '收到的验证码。',
+        stonks_received_verification_code: '收到的验证码',
         stonks_input_password_v2: '请输入您的密码',
         stonks_welcome_to_msx: '欢迎来到 MSX',
         stonks_input_email_suggestion: '输入邮箱 (建议使用谷歌邮箱)',
@@ -188,7 +188,7 @@ const translations = {
 
         stonks_code_not_received: '未收到驗證碼？',
         stonks_input_email_2: '輸入信箱',
-        stonks_received_verification_code: '收到的驗證碼。',
+        stonks_received_verification_code: '收到的驗證碼',
         stonks_input_password_v2: '請輸入您的密碼',
         stonks_welcome_to_msx: '歡迎來到 MSX',
         stonks_input_email_suggestion: '輸入信箱 (建議使用 Gmail)',
@@ -370,7 +370,7 @@ const translations = {
 
         stonks_code_not_received: "Didn't receive the verification code?",
         stonks_input_email_2: 'Enter Email',
-        stonks_received_verification_code: 'Verification code received.',
+        stonks_received_verification_code: 'Verification code received',
         stonks_input_password_v2: 'Please enter your password',
         stonks_welcome_to_msx: 'Welcome to MSX',
         stonks_input_email_suggestion: 'Enter Email (Gmail recommended)',
@@ -582,7 +582,7 @@ const translations = {
 
         stonks_code_not_received: '認証コードが届きませんか？',
         stonks_input_email_2: 'メールアドレスを入力',
-        stonks_received_verification_code: '受信した認証コード。',
+        stonks_received_verification_code: '受信した認証コード',
         stonks_input_password_v2: 'パスワードを入力してください',
         stonks_welcome_to_msx: 'MSXへようこそ',
         stonks_input_email_suggestion: 'メールアドレスを入力（Gmail推奨）',
@@ -793,7 +793,7 @@ const translations = {
 
         stonks_code_not_received: '인증 코드를 받지 못하셨나요?',
         stonks_input_email_2: '이메일 입력',
-        stonks_received_verification_code: '수신한 인증 코드.',
+        stonks_received_verification_code: '수신한 인증 코드',
         stonks_input_password_v2: '비밀번호를 입력하세요',
         stonks_welcome_to_msx: 'MSX에 오신 것을 환영합니다',
         stonks_input_email_suggestion: '이메일 입력 (Gmail 권장)',
@@ -995,7 +995,7 @@ const translations = {
 
         stonks_code_not_received: 'Не получили код подтверждения?',
         stonks_input_email_2: 'Введите электронную почту',
-        stonks_received_verification_code: 'Полученный код подтверждения.',
+        stonks_received_verification_code: 'Полученный код подтверждения',
         stonks_input_password_v2: 'Введите ваш пароль',
         stonks_welcome_to_msx: 'Добро пожаловать в MSX',
         stonks_input_email_suggestion: 'Введите email (рекомендуется Gmail)',
@@ -1205,7 +1205,7 @@ const translations = {
 
         stonks_code_not_received: '¿No recibiste el código de verificación?',
         stonks_input_email_2: 'Ingrese correo electrónico',
-        stonks_received_verification_code: 'Código de verificación recibido.',
+        stonks_received_verification_code: 'Código de verificación recibido',
         stonks_input_password_v2: 'Ingrese su contraseña',
         stonks_welcome_to_msx: 'Bienvenido a MSX',
         stonks_input_email_suggestion: 'Ingrese correo electrónico (se recomienda Gmail)',
@@ -1421,7 +1421,7 @@ const translations = {
 
         stonks_code_not_received: 'Não recebeu o código de verificação?',
         stonks_input_email_2: 'Inserir e-mail',
-        stonks_received_verification_code: 'Código de verificação recebido.',
+        stonks_received_verification_code: 'Código de verificação recebido',
         stonks_input_password_v2: 'Insira sua senha',
         stonks_welcome_to_msx: 'Bem-vindo à MSX',
         stonks_input_email_suggestion: 'Inserir e-mail (Gmail recomendado)',
@@ -1822,7 +1822,7 @@ const translations = {
 
         stonks_code_not_received: 'Chưa nhận được mã xác minh?',
         stonks_input_email_2: 'Nhập email',
-        stonks_received_verification_code: 'Mã xác minh đã nhận.',
+        stonks_received_verification_code: 'Mã xác minh đã nhận',
         stonks_input_password_v2: 'Vui lòng nhập mật khẩu của bạn',
         stonks_welcome_to_msx: 'Chào mừng đến với MSX',
         stonks_input_email_suggestion: 'Nhập email (khuyến nghị Gmail)',

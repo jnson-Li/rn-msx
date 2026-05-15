@@ -303,11 +303,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                formatNumberWithCommasFixed2(
-                                    item.balance,
-                                    '0.00',
-                                    decimalsForNearZeroUsdValue(item.amtTotal),
-                                )
+                                formatNumberWithCommasFixed2(item.balance, '0.00')
                             )}
                         </AppText>
                         <AppText
@@ -321,12 +317,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                '$' +
-                                formatNumberWithCommasFixed2(
-                                    item.amtTotal,
-                                    '0.00',
-                                    decimalsForNearZeroUsdValue(item.amtTotal),
-                                )
+                                '$' + formatNumberWithCommasFixed2(item.amtTotal, '0.00')
                             )}
                         </AppText>
                     </View>

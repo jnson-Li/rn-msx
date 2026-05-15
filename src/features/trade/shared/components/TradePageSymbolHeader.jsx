@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
@@ -28,6 +28,7 @@ export default function TradePageSymbolHeader({
     const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
     const currentContractDetail = useSelector((state) => state.tradeContract.currentDetail)
+    const favoritesVersion = useSelector((state) => state.favorite.favoritesVersion)
     const nav = useNavigation()
     const { t } = useTranslation()
     const { requireLogin } = useRequireLogin()
@@ -59,6 +60,7 @@ export default function TradePageSymbolHeader({
     const contractDetail = activeMode !== 'spot' ? currentContractDetail : null
 
     const fetchSpotFavoriteStatus = useCallback(async () => {
+        console.log('[ fetchSpotFavoriteStatus ] >', spotDetail?.symbol, activeMode)
         if (!spotDetail?.symbol || activeMode !== 'spot') return
         try {
             const res = await favoriteCheck({
@@ -77,9 +79,17 @@ export default function TradePageSymbolHeader({
         setSpotIsFavorite(spotDetail?.is_favorite || false)
     }, [spotDetail?.is_favorite, spotDetail?.symbol])
 
-    useEffect(() => {
-        fetchSpotFavoriteStatus()
-    }, [fetchSpotFavoriteStatus])
+    useFocusEffect(
+        useCallback(() => {
+            fetchSpotFavoriteStatus()
+        }, [fetchSpotFavoriteStatus]),
+    )
+
+    // useEffect(() => {
+    //     if (activeMode !== 'spot') return
+
+    //     fetchSpotFavoriteStatus()
+    // }, [activeMode, favoritesVersion, fetchSpotFavoriteStatus])
 
     const handleSpotFavoritePress = useCallback(() => {
         requireLogin(

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, TouchableOpacity, View, FlatList } from 'react-native'
+import { ActivityIndicator, View, FlatList } from 'react-native'
 import AppText from '@/components/AppText'
 // import { BottomSheetFlatList } from '@gorhom/bottom-sheet'
 import useDebounce from '@/hooks/useDebounce.js'
@@ -14,8 +14,7 @@ import {
     setContractSelected,
     setCurrentContract,
 } from '@/store/slices/contractslices.js'
-import frameLightPic from '@/assets/images/frame-light.png'
-import frameDarkPic from '@/assets/images/frame-dark.png'
+import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { canClick, truncateDecimalTrimZero } from '@/utils/utils.js'
 import HeaderComponents from './ContractDialogHeaderComponents'
 import ContractDialogContractListItem from './ContractDialogContractListItem'
@@ -62,6 +61,21 @@ const truncateByChineseCharacterWidth = (value, maxWidth = CHINESE_NAME_MAX_WIDT
     }
 
     return value
+}
+
+function EmptyText({ text }) {
+    return (
+        <View style={styles.emptyWrap}>
+            <NoDataIcon size={108} fill={''} />
+            <AppText
+                className="text-[--color-text-subtle] text-center"
+                style={styles.emptyText}
+                fontFamily="regular"
+            >
+                {text}
+            </AppText>
+        </View>
+    )
 }
 
 // --- REGION-RWA-FILTER: RWA 看板(Tab 使用 getRwaData)---
@@ -414,23 +428,7 @@ const RwaMarketBoardListComponents = React.memo(
                                 {isLoading || contractList == null ? (
                                     <ActivityIndicator size="small" color="#999" />
                                 ) : (
-                                    <View className="flex-col items-center justify-center flex-1">
-                                        <Image
-                                            source={
-                                                forceDark || theme == 'dark'
-                                                    ? frameDarkPic
-                                                    : frameLightPic
-                                            }
-                                            style={styles.emptyImage}
-                                            contentFit="contain"
-                                        />
-                                        <AppText
-                                            fontFamily="medium"
-                                            className="text-[16px] font-medium text-center text-[--color-text]"
-                                        >
-                                            {t('colisting_list_text_nodata')}
-                                        </AppText>
-                                    </View>
+                                    <EmptyText text={t('colisting_list_text_nodata')} />
                                 )}
                             </View>
                         }
@@ -445,9 +443,14 @@ const styles = {
     listContent: {
         paddingBottom: verticalScale(10),
     },
-    emptyImage: {
-        width: scale(200),
-        height: scale(200),
+    emptyWrap: {
+        paddingVertical: scale(45),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    emptyText: {
+        fontSize: scale(13),
+        marginTop: scale(20),
     },
 }
 
