@@ -51,7 +51,6 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
 
     const quoteIncomplete = showChartButton && (!hasDisplayPrice || !hasDisplayChange)
     const [showDelayedQuoteSkeleton, setShowDelayedQuoteSkeleton] = useState(false)
-    console.log('[ activeMode ] >', activeMode)
     useEffect(() => {
         if (!quoteIncomplete) {
             setShowDelayedQuoteSkeleton(false)
