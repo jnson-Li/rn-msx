@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -13,6 +13,8 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { getAppSysConfig } from '@/api/sys-config'
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
@@ -57,11 +59,12 @@ const styles = StyleSheet.create({
 
 const HomeSwiper = ({ navigation }) => {
     const { t, i18n } = useTranslation()
+    const { requireLogin } = useRequireLogin()
     const isFocused = useIsFocused()
     const pagerRef = useRef(null)
+    const [showIpoBanner, setShowIpoBanner] = useState(false)
 
     // ---- 新增 autoplay 管理相关 refs / state ----
-    const PAGE_COUNT = 2
     const AUTOPLAY_MS = 4000 // 自动翻页间隔
     const PAUSE_AFTER_INTERACTION_MS = 5000 // 用户交互后延迟恢复 autoplay
 
@@ -72,8 +75,8 @@ const HomeSwiper = ({ navigation }) => {
         zh: {
             title1: 'MSX 投研板块·麦点',
             desc1: '追踪全球热点、拆解异动信号，用更快的视角理解股市动态',
-            title2: '独角兽 Pre-IPO',
-            desc2: '提前锁定 SpaceX、OpenAI 等未上市核心资产股权，欢迎大家抢先体验！',
+            title2: '独角兽 Pre-IPO 专区',
+            desc2: '提前锁定 SpaceX、OpenAI 等未上市核心资产股权。',
             title3: '创新合约，您的未来胜利',
             desc3: '高达100倍杠杆，掌控高能交易体验！',
             title4: `圣诞拉力赛 <br />刮卡加速，瓜分 <span class="text-[#B9F736]">$80,000</span>豪礼！`,
@@ -83,7 +86,7 @@ const HomeSwiper = ({ navigation }) => {
             title1: 'MSX Investment Research Section - Mpoint',
             desc1: 'Track global hot topics and analyze unusual signals to understand stock...',
             title2: 'Unicorn Pre-IPO Zone',
-            desc2: 'Secure early equity in top unlisted core assets like SpaceX and OpenAI',
+            desc2: 'Secure early equity in top unlisted core assets like SpaceX and OpenAI.',
             title3: 'Innovative ContractsYour Future Wins',
             desc3: 'Up to 100x leverage, control the high-energy trading experience!',
             title4: 'Santa Rally Sprint<br /> Scratch & Collect to Win <span class="text-[#B9F736]">$80,000</span>',
@@ -152,9 +155,112 @@ const HomeSwiper = ({ navigation }) => {
     }
 
     const currentCopy = cardTranslations[i18n.language] ?? cardTranslations.en
+    const pageCount = showIpoBanner ? 2 : 1
+    const pages = [
+        <Pressable
+            key="mpoint"
+            onPress={() => {
+                navigation.navigate('News')
+            }}
+            className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
+            style={styles.card}
+        >
+            <VStack style={styles.cardTextGroup}>
+                <AppText
+                    className="text-[--color-text] font-medium"
+                    style={styles.cardTitle}
+                    fontFamily="medium"
+                >
+                    {currentCopy.title1}
+                </AppText>
+
+                <AppText
+                    className="text-[--color-text-weak]"
+                    style={styles.cardDesc}
+                    fontFamily="regular"
+                    numberOfLines={2}
+                    ellipsizeMode="tail"
+                >
+                    {currentCopy.desc1}
+                </AppText>
+            </VStack>
+            <VStack style={styles.cardMedia}>
+                <MpointIcon size={proportionalScale(66)} />
+            </VStack>
+        </Pressable>,
+    ]
+
+    if (showIpoBanner) {
+        pages.push(
+            <Pressable
+                key="ipo"
+                onPress={() => {
+                    requireLogin(() => {
+                        navigation.navigate('IPOPage')
+                    })
+                }}
+                className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
+                style={styles.card}
+            >
+                <VStack className="flex-1 gap-2">
+                    <AppText
+                        className="text-[--color-text] font-medium"
+                        style={styles.cardTitle}
+                        fontFamily="medium"
+                    >
+                        {currentCopy.title2}
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text-weak]"
+                        style={styles.cardDesc}
+                        fontFamily="regular"
+                        numberOfLines={2}
+                        ellipsizeMode="tail"
+                    >
+                        {currentCopy.desc2}
+                    </AppText>
+                </VStack>
+                <VStack style={styles.cardMedia}>
+                    <IpoIcon width={proportionalScale(58)} height={proportionalVerticalScale(70)} />
+                </VStack>
+            </Pressable>,
+        )
+    }
+
+    useEffect(() => {
+        let cancelled = false
+
+        getAppSysConfig()
+            .then((res) => {
+                console.log('[ HomeSwiper ] >', res)
+                if (!cancelled) {
+                    setShowIpoBanner(Boolean(res?.data?.banner_preipo_show))
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setShowIpoBanner(false)
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [])
+
+    useEffect(() => {
+        currentIndexRef.current = Math.min(currentIndexRef.current, pageCount - 1)
+
+        if (pageCount <= 1 && pagerTimerRef.current) {
+            clearInterval(pagerTimerRef.current)
+            pagerTimerRef.current = null
+        }
+    }, [pageCount])
 
     const goToNextPage = useCallback(() => {
-        const next = (currentIndexRef.current + 1) % PAGE_COUNT
+        if (pageCount <= 1) return
+
+        const next = (currentIndexRef.current + 1) % pageCount
         // set native pager
         if (pagerRef.current && typeof pagerRef.current.setPage === 'function') {
             try {
@@ -167,15 +273,16 @@ const HomeSwiper = ({ navigation }) => {
             }
         }
         currentIndexRef.current = next
-    }, [PAGE_COUNT])
+    }, [pageCount])
 
     const startAutoPlay = useCallback(() => {
         // 防止重复创建
+        if (pageCount <= 1) return
         if (pagerTimerRef.current) return
         pagerTimerRef.current = setInterval(() => {
             goToNextPage()
         }, AUTOPLAY_MS)
-    }, [goToNextPage])
+    }, [goToNextPage, pageCount])
 
     const stopAutoPlay = useCallback(() => {
         if (pagerTimerRef.current) {
@@ -263,80 +370,7 @@ const HomeSwiper = ({ navigation }) => {
                 onTouchStart={onPageTouchStart}
                 onTouchEnd={onPageTouchEnd}
             >
-                <Pressable
-                    onPress={() => {
-                        navigation.navigate('News')
-                    }}
-                    className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
-                    style={styles.card}
-                >
-                    <VStack style={styles.cardTextGroup}>
-                        <AppText
-                            className="text-[--color-text] font-medium"
-                            style={styles.cardTitle}
-                            fontFamily="medium"
-                        >
-                            {currentCopy.title1}
-                        </AppText>
-
-                        <AppText
-                            className="text-[--color-text-weak]"
-                            style={styles.cardDesc}
-                            fontFamily="regular"
-                            numberOfLines={2}
-                            ellipsizeMode="tail"
-                        >
-                            {currentCopy.desc1}
-                        </AppText>
-                    </VStack>
-                    <VStack style={styles.cardMedia}>
-                        <MpointIcon size={proportionalScale(66)} />
-                        {/* <AppText className="text-[--color-text]" style={styles.pageIndex}>
-                            1
-                            <AppText className="text-[--color-text-subtle-weak]" fontFamily="regular">
-                                /2
-                            </AppText>
-                        </AppText> */}
-                    </VStack>
-                </Pressable>
-                {/* <Pressable
-                    onPress={() => {
-                        navigation.navigate('ContractPage')
-                    }}
-                    className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
-                    style={styles.card}
-                >
-                    <VStack className="flex-1 gap-2">
-                        <AppText
-                            className="text-[--color-text] font-medium"
-                            style={styles.cardTitle}
-                            fontFamily="medium"
-                        >
-                            {currentCopy.title2}
-                        </AppText>
-                        <AppText
-                            className="text-[--color-text-weak]"
-                            style={styles.cardDesc}
-                            fontFamily="regular"
-                            numberOfLines={2}
-                            ellipsizeMode="tail"
-                        >
-                            {currentCopy.desc2}
-                        </AppText>
-                    </VStack>
-                    <VStack style={styles.cardMedia}>
-                        <IpoIcon
-                            width={proportionalScale(58)}
-                            height={proportionalVerticalScale(70)}
-                        />
-                        <AppText className="text-[--color-text]" style={styles.pageIndex}>
-                            2
-                            <AppText className="text-[--color-text-subtle-weak]" fontFamily="regular">
-                                /2
-                            </AppText>
-                        </AppText>
-                    </VStack>
-                </Pressable> */}
+                {pages}
             </PagerView>
         </View>
     )

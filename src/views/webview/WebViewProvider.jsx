@@ -13,6 +13,7 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
+import IpoIcon from '@/assets/icon/home/IpoIcon'
 
 export const webviewControl = {
     show: () => {},
@@ -106,6 +107,7 @@ export default function WebViewProvider({ children }) {
         return {
             xcard: { uri: `${normalizedWebApi}#xcard` },
             globalTransfer: { uri: `${normalizedWebApi}#global-transfer` },
+            ipo: { uri: `${normalizedWebApi}#ipo` },
         }
     }, [webApi])
     const webSource = webSources[webKey] ?? webSources.xcard
@@ -336,9 +338,10 @@ export default function WebViewProvider({ children }) {
                                     return
                                 }
 
-                                // if (data.type === 'NAVIGATE') {
-                                //     emitter.emit('NAVIGATE', data.payload)
-                                // }
+                                if (data.type === 'NAVIGATE') {
+                                    console.log('[ NAVIGATE ] >', data.payload)
+                                    emitter.emit('NAVIGATE', data.payload)
+                                }
 
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()
