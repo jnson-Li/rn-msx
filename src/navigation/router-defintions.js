@@ -41,6 +41,7 @@ import SafetyCenter from '@/views/safety-center'
 import GoogleVerification from '@/views/safety-center/components/GoogleVerification'
 import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
 import GlobalTransfer from '@/views/global-transfer'
+import IPOIndex from '@/views/ipo'
 import News from '@/views/news'
 import Stonks100Details from '@/views/stonks100-details'
 import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
@@ -409,5 +410,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '全球速汇',
+    },
+    {
+        routeName: 'IPOPage',
+        component: IPOIndex,
+        headerShown: true,
+        presentation: 'card',
+        title: 'IPO',
     },
 ]

@@ -13,6 +13,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
@@ -57,6 +58,7 @@ const styles = StyleSheet.create({
 
 const HomeSwiper = ({ navigation }) => {
     const { t, i18n } = useTranslation()
+    const { requireLogin } = useRequireLogin()
     const isFocused = useIsFocused()
     const pagerRef = useRef(null)
 
@@ -293,15 +295,20 @@ const HomeSwiper = ({ navigation }) => {
                         <MpointIcon size={proportionalScale(66)} />
                         {/* <AppText className="text-[--color-text]" style={styles.pageIndex}>
                             1
-                            <AppText className="text-[--color-text-subtle-weak]" fontFamily="regular">
+                            <AppText
+                                className="text-[--color-text-subtle-weak]"
+                                fontFamily="regular"
+                            >
                                 /2
                             </AppText>
                         </AppText> */}
                     </VStack>
                 </Pressable>
-                {/* <Pressable
+                <Pressable
                     onPress={() => {
-                        navigation.navigate('ContractPage')
+                        requireLogin(() => {
+                            navigation.navigate('IPOPage')
+                        })
                     }}
                     className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
                     style={styles.card}
@@ -329,14 +336,17 @@ const HomeSwiper = ({ navigation }) => {
                             width={proportionalScale(58)}
                             height={proportionalVerticalScale(70)}
                         />
-                        <AppText className="text-[--color-text]" style={styles.pageIndex}>
+                        {/* <AppText className="text-[--color-text]" style={styles.pageIndex}>
                             2
-                            <AppText className="text-[--color-text-subtle-weak]" fontFamily="regular">
+                            <AppText
+                                className="text-[--color-text-subtle-weak]"
+                                fontFamily="regular"
+                            >
                                 /2
                             </AppText>
-                        </AppText>
+                        </AppText> */}
                     </VStack>
-                </Pressable> */}
+                </Pressable>
             </PagerView>
         </View>
     )
