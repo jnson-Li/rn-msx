@@ -37,6 +37,7 @@ const StepSelector = React.memo(
     }) => {
         const theme = useSelector((state) => state.user.theme)
         const [trackWidth, setTrackWidth] = useState(0)
+        const [displayValue, setDisplayValue] = useState(value ?? defaultValue ?? steps?.[0] ?? 0)
         const stepStyle = useAppFontStyle({
             fontFamily: 'regular',
             useFontForAllLanguages: true,
@@ -87,6 +88,7 @@ const StepSelector = React.memo(
 
                 if (lastReportedValue.value !== clampedValue) {
                     lastReportedValue.value = clampedValue
+                    setDisplayValue(clampedValue)
                     // setCurrentValue(clampedValue)
 
                     if (triggerCallback) {
@@ -140,6 +142,7 @@ const StepSelector = React.memo(
                     }
                     currentValue.value = clampedValue
                     lastReportedValue.value = clampedValue
+                    setDisplayValue(clampedValue)
                 }
             }
         }, [value, defaultValue, trackWidth, getPositionFromValue, minStepValue, maxStepValue])
@@ -247,6 +250,7 @@ const StepSelector = React.memo(
                 // 更新tooltip显示值
                 // runOnJS(setCurrentValue)(currentVal)
                 currentValue.value = currentVal
+                scheduleOnRN(setDisplayValue, currentVal)
 
                 if (emitOnDrag && lastReportedValue.value !== currentVal) {
                     lastReportedValue.value = currentVal
@@ -366,21 +370,17 @@ const StepSelector = React.memo(
         // )
 
         // label激活色
-        const labelAnimatedStyles = steps.map((stepValue) =>
-            useAnimatedStyle(() => ({
-                color: currentValue.value >= stepValue ? colors.active : colors.inactive,
-            })),
-        )
+        const labelAnimatedStyles = steps.map((stepValue) => ({
+            color: displayValue >= stepValue ? colors.active : colors.inactive,
+        }))
 
-        const dotAnimatedStyles = steps.map((stepValue) =>
-            useAnimatedStyle(() => {
-                const isActive = currentValue.value >= stepValue
-                return {
-                    borderColor: isActive ? colors.active : colors.inactive,
-                    borderWidth: isActive ? 2 : 1,
-                }
-            }),
-        )
+        const dotAnimatedStyles = steps.map((stepValue) => {
+            const isActive = displayValue >= stepValue
+            return {
+                borderColor: isActive ? colors.active : colors.inactive,
+                borderWidth: isActive ? 2 : 1,
+            }
+        })
 
         const LABEL_WIDTH = 44
         const getLabelLeft = useCallback(
@@ -447,6 +447,11 @@ const StepSelector = React.memo(
                                                 backgroundColor: colors.thumbBg,
                                                 zIndex: 2,
                                                 opacity: disabled ? 0.6 : 1,
+                                                borderColor:
+                                                    displayValue >= step
+                                                        ? colors.active
+                                                        : colors.inactive,
+                                                borderWidth: displayValue >= step ? 2 : 1,
                                             },
                                             dotAnimatedStyles[idx], // 使用预先创建的样式
                                         ]}
