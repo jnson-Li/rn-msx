@@ -72,17 +72,6 @@ export default function useMarketPolling({
                     sortOrder: sort.order ?? undefined,
                 })
                 const list = res.data.list ?? []
-                if (tab === 'favorites') {
-                    console.log('[favorites polling][response]', {
-                        scene,
-                        category,
-                        tags,
-                        silent,
-                        refreshKey,
-                        silentRefreshKey,
-                        favOrder: list.map((item: any) => item?.fav_id),
-                    })
-                }
                 dispatch(
                     fetchMarketListSuccess({
                         scene,
