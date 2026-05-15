@@ -64,7 +64,8 @@ export default function ContractOrderPanel({
     const hasQuantity = !!form.quantity && Number(form.quantity) > 0
     const isInsufficientBalance =
         hasQuantity && calculations.requiredMargin > (accountState?.availableBalance || 0)
-    const shouldShowLiquidationPrice = calculations.shouldShowLiquidation
+    const isSubmitDisabled = isLoggedIn && isInsufficientBalance
+    const shouldShowLiquidationPrice = isLoggedIn && calculations.shouldShowLiquidation
 
     const handleButtonPress = (dialogRef) => {
         if (!isLoggedIn) {
@@ -307,7 +308,7 @@ export default function ContractOrderPanel({
                         }
                         variant="buy"
                         theme={theme}
-                        disabled={isInsufficientBalance}
+                        disabled={isSubmitDisabled}
                         onPress={() => handleButtonPress(longDialogRef)}
                     />
 
@@ -339,7 +340,7 @@ export default function ContractOrderPanel({
                         }
                         variant="sell"
                         theme={theme}
-                        disabled={isInsufficientBalance}
+                        disabled={isSubmitDisabled}
                         onPress={() => handleButtonPress(shortDialogRef)}
                     />
                 </View>
