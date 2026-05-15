@@ -1,28 +1,20 @@
-import { TouchableOpacity, View, StyleSheet, Pressable, Platform } from 'react-native'
+import { View, StyleSheet, Pressable, Platform } from 'react-native'
 import AppText from '@/components/AppText'
-import { memo, useState, useMemo, useEffect, useRef } from 'react'
+import { memo, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import {
-    truncateDecimalTrimZero,
-    formatNumberMany,
-    formatNumberWithCommasFixed2,
-} from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
 import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
-import { assetSnapshot } from '@/api/accont'
-import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
-import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
+import { scale, verticalScale, proportionalScale, ps } from '@/utils/size-matters'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { proportStyles } from '@/styles/proportStyles'
 import { setShowBalance } from '@/store/slices/userslices'
-import { ps } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     dotted: {
@@ -42,18 +34,12 @@ const styles = StyleSheet.create({
     titleRow: {
         gap: scale(4),
     },
-    // 固定槽高：单行大字 + adjustsFontSizeToFit 在槽内缩放，避免整块卡片高度随测量飘动
     balanceRow: {
-        // height: verticalScale(40),
         alignSelf: 'stretch',
         justifyContent: 'center',
     },
     balanceTextFill: {
         flex: 1,
-    },
-    balanceText: {
-        fontSize: scale(30),
-        lineHeight: scale(30),
     },
     earningsRow: {
         flexDirection: 'row',
@@ -74,7 +60,6 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
     },
-    // 无图表时也占位，避免图表显隐导致整卡高度突变、下面入口行「整体上移」
     chartWrap: {
         width: ps(90),
         minHeight: verticalScale(60),
@@ -85,37 +70,31 @@ const styles = StyleSheet.create({
     },
 })
 
-function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () => {} }) {
-    // 滑动图标右侧资产跟随变化
+function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
     const [displayValue, setDisplayValue] = useState('0.00')
-    //专门用于显示总资产是否为 0
     const [apiTotalAsset, setApiTotalAsset] = useState('0.00')
-    const [todayEarnings, setTodayEarnings] = useState('$0.00')
-    const [todayEarningsPercent, setTodayEarningsPercent] = useState('0.00%')
+    const [todayEarnings, setTodayEarnings] = useState('0.00')
+    const [todayEarningsPercent, setTodayEarningsPercent] = useState('0')
+    const [chartData, setChartData] = useState([])
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
-    const [chartData, setChartData] = useState([])
-    const isFocused = useIsFocused()
-
     const dispatch = useDispatch()
-
-    const originalEarnings = useSharedValue({ amount: 0, percent: 0 })
-    /** 接口返回的最新总资产字符串，供松手恢复使用；避免 useAnimatedReaction 闭包里的 displayValue 过期 */
+    const originalEarnings = useSharedValue({ amount: '0.00', percent: '0' })
     const balanceFromApiRef = useRef('0.00')
-    /** 与图表 isActive 同步，fetch 时若正在 scrub 则只更新 ref，不覆盖屏幕上的数 */
+    const chartDataSignatureRef = useRef('')
+    const earningsAmountRef = useRef('0.00')
+    const earningsPercentRef = useRef('0')
     const isChartPressActiveRef = useRef(false)
     const prevIsActiveRef = useRef(false)
-    /** UI 线程可读，避免 worklet 内读到过期的 isActive（布局变化时误把余额写成曲线上的数） */
     const isChartActiveSV = useSharedValue(false)
     const { state, isActive } = useChartPressState({ x: 0, y: { amount: 0 } })
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
 
     useEffect(() => {
         isChartPressActiveRef.current = isActive
         isChartActiveSV.value = isActive
-    }, [isActive])
+    }, [isActive, isChartActiveSV])
 
-    // 仅在按压图表时跟随 Y；用 SharedValue 判断按压态，避免闭包/重绘不同步
     useAnimatedReaction(
         () => state.y.amount.value.value,
         (currentValue) => {
@@ -129,69 +108,76 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
         dispatch(setShowBalance(!showBalance))
     }
 
-    // 仅在「按压中 → 松手」时恢复，避免挂载时误写今日收益；数据来自 ref / originalEarnings，无闭包过期问题
     useEffect(() => {
         if (prevIsActiveRef.current && !isActive) {
-            setDisplayValue(balanceFromApiRef.current)
-            setTodayEarnings(originalEarnings.value.amount)
-            setTodayEarningsPercent(originalEarnings.value.percent)
+            setDisplayValue((prev) =>
+                prev === balanceFromApiRef.current ? prev : balanceFromApiRef.current,
+            )
+            setTodayEarnings((prev) =>
+                prev === earningsAmountRef.current ? prev : earningsAmountRef.current,
+            )
+            setTodayEarningsPercent((prev) =>
+                prev === earningsPercentRef.current ? prev : earningsPercentRef.current,
+            )
         }
         prevIsActiveRef.current = isActive
-    }, [isActive])
+    }, [isActive, originalEarnings])
 
-    const fetchSnapshot = async () => {
-        try {
-            const res = await assetSnapshot()
+    const applySnapshotData = useCallback(
+        (data) => {
+            if (!data) return
 
-            if (res.data) {
-                const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } =
-                    res.data
-                console.log('[ res ] >', asset_snapshots)
-                if (!Array.isArray(asset_snapshots) || asset_snapshots.length === 0) {
-                    return
-                }
+            const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } =
+                data
 
-                const formattedChartData = asset_snapshots.map((item, index) => ({
-                    day: index,
-                    amount: parseFloat(item.amount),
-                }))
-
+            const formattedChartData = Array.isArray(asset_snapshots)
+                ? asset_snapshots.map((item, index) => ({
+                      day: index,
+                      amount: parseFloat(item.amount),
+                  }))
+                : []
+            // 轮询时如果曲线数据没变，就不要重复 setState，避免图表闪烁。
+            const nextChartSignature = JSON.stringify(formattedChartData)
+            if (chartDataSignatureRef.current !== nextChartSignature) {
+                chartDataSignatureRef.current = nextChartSignature
                 setChartData(formattedChartData)
-
-                const totalStr =
-                    total_asset != null && total_asset !== '' ? String(total_asset) : '0.00'
-                balanceFromApiRef.current = totalStr
-
-                const dailyChangeAmountNum = Number.parseFloat(daily_change_amount)
-                const dailyChangePercentNum = Number.parseFloat(daily_change_percent)
-                const amountStr = Number.isFinite(dailyChangeAmountNum)
-                    ? dailyChangeAmountNum.toFixed(2)
-                    : '0.00'
-                const percentStr = Number.isFinite(dailyChangePercentNum)
-                    ? `${dailyChangePercentNum}`
-                    : '0'
-                originalEarnings.value = {
-                    amount: amountStr,
-                    percent: percentStr,
-                }
-
-                // 正在滑动看曲线时只更新 ref，避免与 scrub 抢显示；松手后 isActive 变 false 会 effect 恢复
-                setApiTotalAsset(totalStr)
-                if (!isChartPressActiveRef.current) {
-                    setDisplayValue(totalStr)
-                    setTodayEarnings(amountStr)
-                    setTodayEarningsPercent(percentStr)
-                }
             }
-        } catch (err) {
-            console.error('获取资产快照失败:', err)
-        }
-    }
+
+            const totalStr = total_asset != null && total_asset !== '' ? String(total_asset) : '0.00'
+            balanceFromApiRef.current = totalStr
+
+            const dailyChangeAmountNum = Number.parseFloat(daily_change_amount)
+            const dailyChangePercentNum = Number.parseFloat(daily_change_percent)
+            const amountStr = Number.isFinite(dailyChangeAmountNum)
+                ? dailyChangeAmountNum.toFixed(2)
+                : '0.00'
+            const percentStr = Number.isFinite(dailyChangePercentNum)
+                ? `${dailyChangePercentNum}`
+                : '0'
+
+            originalEarnings.value = {
+                amount: amountStr,
+                percent: percentStr,
+            }
+            earningsAmountRef.current = amountStr
+            earningsPercentRef.current = percentStr
+
+            // 顶部卡片只消费父级传入的快照；同值不重复写入，减少不必要重渲染。
+            setApiTotalAsset((prev) => (prev === totalStr ? prev : totalStr))
+            if (!isChartPressActiveRef.current) {
+                setDisplayValue((prev) => (prev === totalStr ? prev : totalStr))
+                setTodayEarnings((prev) => (prev === amountStr ? prev : amountStr))
+                setTodayEarningsPercent((prev) => (prev === percentStr ? prev : percentStr))
+            }
+        },
+        [originalEarnings],
+    )
 
     useEffect(() => {
-        if (!isFocused) return
-        fetchSnapshot()
-    }, [isFocused])
+        if (snapshotData) {
+            applySnapshotData(snapshotData)
+        }
+    }, [snapshotData, applySnapshotData])
 
     const displayConfig = useMemo(() => {
         const palette = jsTheme[theme]
@@ -217,10 +203,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
               ? 'text-[--color-text-weak]'
               : 'text-[--color-text-up]'
 
-        // /目前分三种情况 右侧图表
-        // 1.先看今日盈亏  有数据的话盈利就是绿涨红跌
-        // 2.今日盈亏没有数据  第一根线和最后一根线做对比   看整体  整体下跌就是红色  上涨就是绿色
-        // 3.今日盈亏没有数据  切是一根直线的话  代表资金没有变化  那么就是灰色
         let chartLineColor
         if (isNegative) {
             chartLineColor = palette.colorTextDown
@@ -363,7 +345,6 @@ function AssetBalanceCard({ onTipsPress = () => {}, onTodayEarningsPress = () =>
                                         points={points.amount}
                                         color={displayConfig.chartLineColor}
                                         strokeWidth={scale(1.5)}
-                                        animate={{ type: 'timing', duration: 300 }}
                                     />
                                     {isActive && (
                                         <Circle

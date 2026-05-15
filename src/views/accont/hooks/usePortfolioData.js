@@ -1,23 +1,17 @@
 /**
  * usePortfolioData
  *
- * 将原 PortfolioScreen 中的数据获取与轮询逻辑抽离为独立 Hook，
- * 供外层 FlatList 页面直接消费原始数组，自行决定如何渲染列表项。
- *
- * 职责：
- *  - 拉取现货持仓 / 合约持仓
- *  - 按子 Tab 切换轮询目标和频率
- *  - 订阅合约实时行情（供 RWAContract 内 pubSub 消费）
- *  - 暴露 activeSubTab 状态供页面控制子 Tab 切换
+ * 将资产页持仓相关的数据拉取与轮询逻辑抽离到统一 Hook。
+ * 页面顶部资产快照与当前展示中的列表共用同一轮询节奏，避免估值与列表金额不同步。
  */
 import { useState, useCallback, useEffect } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 import { stockMySpotPos } from '@/api/us-trade'
 import { getStockContractPositions } from '@/api/contract'
-// import { useTradingData } from '@/hooks/useTradingData' // RWAContract 已移除 pubSub 订阅，不再需要实时行情推送
+import { assetSnapshot } from '@/api/accont'
 
 /**
- * @param {boolean} isActive - 当前主 Tab 是否为持仓 Tab（false 时暂停轮询，节省请求）
+ * @param {boolean} isActive - 当前是否处于资产持仓相关子页；false 时暂停轮询
  */
 export function usePortfolioData(isActive = true) {
     const isFocused = useIsFocused()
@@ -30,7 +24,9 @@ export function usePortfolioData(isActive = true) {
     const [spotHasFetched, setSpotHasFetched] = useState(false)
     /** 是否已完成至少一次合约请求 */
     const [contractHasFetched, setContractHasFetched] = useState(false)
-    /** 子 Tab 索引：0 = 现货，1 = 合约 */
+    /** 头部总资产/账户分布共用同一份快照，避免和列表刷新节奏不一致 */
+    const [assetSnapshotData, setAssetSnapshotData] = useState(null)
+    const [assetSnapshotHasFetched, setAssetSnapshotHasFetched] = useState(false)
     const [activeSubTab, setActiveSubTab] = useState(0)
 
     /** 拉取现货持仓，过滤掉 USDT 余额行 */
@@ -38,9 +34,6 @@ export function usePortfolioData(isActive = true) {
         stockMySpotPos({ page: 1, pageSize: 100 })
             .then((res) => {
                 const items = Array.isArray(res?.data?.items) ? res.data.items : []
-                // setSpotPositions(
-                //     items.filter((item) => item?.symbol?.toUpperCase() !== 'USDT'),
-                // )
                 setSpotPositions(
                     [...items].sort((a, b) =>
                         a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0,
@@ -61,27 +54,38 @@ export function usePortfolioData(isActive = true) {
             .finally(() => setContractHasFetched(true))
     }, [])
 
-    /**
-     * 页面聚焦时按当前子 Tab 轮询：
-     *  现货：每 8s（价格变化慢）
-     *  合约：每 4s（标记价格变化快）
-     * 子 Tab 切换或页面失焦时自动清除旧定时器。
-     */
+    /** 快照跟随当前子 Tab 的轮询节奏刷新 */
+    const fetchAssetSnapshot = useCallback(() => {
+        assetSnapshot()
+            .then((res) => {
+                setAssetSnapshotData(res?.data || null)
+            })
+            .catch((err) => console.log('[usePortfolioData] fetchAssetSnapshot error:', err))
+            .finally(() => setAssetSnapshotHasFetched(true))
+    }, [])
+
     useEffect(() => {
         // 页面未聚焦或当前主 Tab 不是持仓 Tab 时暂停轮询
         if (!isFocused || !isActive) return
 
-        const pollFn = activeSubTab === 0 ? fetchSpotPositions : fetchContractPositions
-        const interval = activeSubTab === 0 ? 8000 : 4000
+        const fetchPositions = activeSubTab === 0 ? fetchSpotPositions : fetchContractPositions
+        const interval = activeSubTab === 0 ? 4000 : 8000
+        const pollFn = () => {
+            fetchPositions()
+            fetchAssetSnapshot()
+        }
 
-        // 立即拉取一次，避免等待第一个定时器周期
         pollFn()
         const timer = setInterval(pollFn, interval)
         return () => clearInterval(timer)
-    }, [activeSubTab, isFocused, isActive, fetchSpotPositions, fetchContractPositions])
-
-    // 已移除：RWAContract 不再通过 pubSub 消费实时行情，外层 4s 轮询直接刷新 item prop 即可
-    // useTradingData(contractPositions)
+    }, [
+        activeSubTab,
+        isFocused,
+        isActive,
+        fetchSpotPositions,
+        fetchContractPositions,
+        fetchAssetSnapshot,
+    ])
 
     return {
         spotPositions,
@@ -90,5 +94,7 @@ export function usePortfolioData(isActive = true) {
         setActiveSubTab,
         spotHasFetched,
         contractHasFetched,
+        assetSnapshotData,
+        assetSnapshotHasFetched,
     }
 }
