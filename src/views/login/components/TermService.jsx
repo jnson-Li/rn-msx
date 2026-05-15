@@ -1,16 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-    Actionsheet,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-    ActionsheetBackdrop,
-} from '@/components/ui/actionsheet'
 import { View, StyleSheet, ScrollView } from 'react-native'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
 import {
-    proportionalScale,
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
@@ -708,10 +701,6 @@ const content = {
 }
 
 const styles = StyleSheet.create({
-    dragIndicator: {
-        width: proportionalScale(40),
-        marginBottom: proportionalVerticalScale(16),
-    },
     scrollContent: {
         flexGrow: 1,
         paddingBottom: proportionalVerticalScale(120),
@@ -742,17 +731,28 @@ const styles = StyleSheet.create({
 const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
     const { i18n } = useTranslation()
     const data = content[i18n.language || 'en']
+    const bottomCardRef = useRef(null)
+
+    useEffect(() => {
+        if (confirmSendModule) {
+            bottomCardRef.current?.open()
+            return
+        }
+
+        bottomCardRef.current?.close()
+    }, [confirmSendModule])
 
     return (
-        <Actionsheet isOpen={confirmSendModule} snapPoints={[90]} onClose={confirmSendModuleClose}>
-            <ActionsheetBackdrop className="bg-[#444]" />
-            <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
-                <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator
-                        className="bg-[--color-text] w-10 mb-4"
-                        style={styles.dragIndicator}
-                    />
-                </ActionsheetDragIndicatorWrapper>
+        <BottomCard
+            ref={bottomCardRef}
+            snapPoints={['90%']}
+            handleDismiss={confirmSendModuleClose}
+            handleChanges={(isOpen) => {
+                if (!isOpen) {
+                    confirmSendModuleClose?.()
+                }
+            }}
+        >
                 <ScrollView
                     style={{ flex: 1 }}
                     contentContainerStyle={styles.scrollContent}
@@ -808,8 +808,7 @@ const TermService = ({ confirmSendModule, confirmSendModuleClose }) => {
                         </View>
                     ))}
                 </ScrollView>
-            </ActionsheetContent>
-        </Actionsheet>
+        </BottomCard>
     )
 }
 
