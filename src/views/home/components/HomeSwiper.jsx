@@ -51,6 +51,24 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(10),
         lineHeight: proportionalFontScale(18),
     },
+    dots: {
+        position: 'absolute',
+        bottom: proportionalVerticalScale(10),
+        left: 0,
+        right: 0,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: proportionalScale(6),
+    },
+    dot: {
+        width: proportionalScale(6),
+        height: proportionalScale(6),
+        borderRadius: proportionalScale(3),
+    },
+    dotActive: {
+        width: proportionalScale(16),
+    },
     cardTextGroup: {
         flex: 1,
         gap: proportionalVerticalScale(4),
@@ -63,6 +81,7 @@ const HomeSwiper = ({ navigation }) => {
     const isFocused = useIsFocused()
     const pagerRef = useRef(null)
     const [showIpoBanner, setShowIpoBanner] = useState(false)
+    const [activePage, setActivePage] = useState(0)
 
     // ---- 新增 autoplay 管理相关 refs / state ----
     const AUTOPLAY_MS = 4000 // 自动翻页间隔
@@ -191,7 +210,7 @@ const HomeSwiper = ({ navigation }) => {
     ]
 
     if (showIpoBanner) {
-        pages.push(
+        pages.unshift(
             <Pressable
                 key="ipo"
                 onPress={() => {
@@ -250,6 +269,7 @@ const HomeSwiper = ({ navigation }) => {
 
     useEffect(() => {
         currentIndexRef.current = Math.min(currentIndexRef.current, pageCount - 1)
+        setActivePage((prev) => Math.min(prev, pageCount - 1))
 
         if (pageCount <= 1 && pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
@@ -273,6 +293,7 @@ const HomeSwiper = ({ navigation }) => {
             }
         }
         currentIndexRef.current = next
+        setActivePage(next)
     }, [pageCount])
 
     const startAutoPlay = useCallback(() => {
@@ -334,6 +355,7 @@ const HomeSwiper = ({ navigation }) => {
     const onPageSelected = (e) => {
         const idx = e.nativeEvent.position
         currentIndexRef.current = idx
+        setActivePage(idx)
         // 用户手动切换时暂停并稍后恢复
         pauseAndResumeLater()
     }
@@ -372,6 +394,21 @@ const HomeSwiper = ({ navigation }) => {
             >
                 {pages}
             </PagerView>
+            {pageCount > 1 && (
+                <View style={styles.dots}>
+                    {Array.from({ length: pageCount }).map((_, index) => (
+                        <View
+                            key={`dot-${index}`}
+                            className={
+                                activePage === index
+                                    ? 'bg-[--color-text]'
+                                    : 'bg-[--color-background-primary300]'
+                            }
+                            style={[styles.dot, activePage === index && styles.dotActive]}
+                        />
+                    ))}
+                </View>
+            )}
         </View>
     )
 }
