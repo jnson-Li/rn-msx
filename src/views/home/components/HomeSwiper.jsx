@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useRef, useState } from 'react'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { InteractionManager, Pressable, StyleSheet, View } from 'react-native'
 import { VStack } from '@/components/ui'
 import IpoIcon from '@/assets/icon/home/IpoIcon'
 import MpointIcon from '@/assets/icon/home/MpointIcon'
@@ -14,7 +14,8 @@ import {
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { getAppSysConfig } from '@/api/sys-config'
+import { useSelector } from 'react-redux'
+import { navigationRef } from '@/navigation/navigation'
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
@@ -51,6 +52,24 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(10),
         lineHeight: proportionalFontScale(18),
     },
+    dots: {
+        position: 'absolute',
+        bottom: proportionalVerticalScale(10),
+        left: 0,
+        right: 0,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: proportionalScale(6),
+    },
+    dot: {
+        width: proportionalScale(6),
+        height: proportionalScale(6),
+        borderRadius: proportionalScale(3),
+    },
+    dotActive: {
+        width: proportionalScale(16),
+    },
     cardTextGroup: {
         flex: 1,
         gap: proportionalVerticalScale(4),
@@ -62,7 +81,8 @@ const HomeSwiper = ({ navigation }) => {
     const { requireLogin } = useRequireLogin()
     const isFocused = useIsFocused()
     const pagerRef = useRef(null)
-    const [showIpoBanner, setShowIpoBanner] = useState(false)
+    const [activePage, setActivePage] = useState(0)
+    const appSysConfig = useSelector((state) => state.appFlags.appSysConfig)
 
     // ---- 新增 autoplay 管理相关 refs / state ----
     const AUTOPLAY_MS = 4000 // 自动翻页间隔
@@ -155,11 +175,12 @@ const HomeSwiper = ({ navigation }) => {
     }
 
     const currentCopy = cardTranslations[i18n.language] ?? cardTranslations.en
+    const showIpoBanner = Boolean(appSysConfig?.banner_preipo_show)
     const pageCount = showIpoBanner ? 2 : 1
     const pages = []
 
     if (showIpoBanner) {
-        pages.push(
+        pages.unshift(
             <Pressable
                 key="ipo"
                 onPress={() => {
@@ -230,28 +251,20 @@ const HomeSwiper = ({ navigation }) => {
     )
 
     useEffect(() => {
-        let cancelled = false
-
-        getAppSysConfig()
-            .then((res) => {
-                console.log('[ HomeSwiper ] >', res)
-                if (!cancelled) {
-                    setShowIpoBanner(Boolean(res?.data?.banner_preipo_show))
-                }
-            })
-            .catch(() => {
-                if (!cancelled) {
-                    setShowIpoBanner(false)
-                }
-            })
+        const task = InteractionManager.runAfterInteractions(() => {
+            if (navigationRef.isReady() && typeof navigationRef.preload === 'function') {
+                navigationRef.preload('IPOPage')
+            }
+        })
 
         return () => {
-            cancelled = true
+            task.cancel?.()
         }
     }, [])
 
     useEffect(() => {
         currentIndexRef.current = Math.min(currentIndexRef.current, pageCount - 1)
+        setActivePage((prev) => Math.min(prev, pageCount - 1))
 
         if (pageCount <= 1 && pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
@@ -275,6 +288,7 @@ const HomeSwiper = ({ navigation }) => {
             }
         }
         currentIndexRef.current = next
+        setActivePage(next)
     }, [pageCount])
 
     const startAutoPlay = useCallback(() => {
@@ -336,6 +350,7 @@ const HomeSwiper = ({ navigation }) => {
     const onPageSelected = (e) => {
         const idx = e.nativeEvent.position
         currentIndexRef.current = idx
+        setActivePage(idx)
         // 用户手动切换时暂停并稍后恢复
         pauseAndResumeLater()
     }
@@ -374,6 +389,21 @@ const HomeSwiper = ({ navigation }) => {
             >
                 {pages}
             </PagerView>
+            {pageCount > 1 && (
+                <View style={styles.dots}>
+                    {Array.from({ length: pageCount }).map((_, index) => (
+                        <View
+                            key={`dot-${index}`}
+                            className={
+                                activePage === index
+                                    ? 'bg-[--color-text]'
+                                    : 'bg-[--color-background-primary300]'
+                            }
+                            style={[styles.dot, activePage === index && styles.dotActive]}
+                        />
+                    ))}
+                </View>
+            )}
         </View>
     )
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { View } from 'react-native'
-import { useFocusEffect } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { webviewControl } from '@/views/webview/WebViewProvider'
 import { syncReload } from '@/views/webview/sync'
@@ -17,6 +17,7 @@ const BOTTOM_TAB_SCREENS = new Set([
 
 export default function IPOPage() {
     const insets = useSafeAreaInsets()
+    const routeNavigation = useNavigation()
 
     useFocusEffect(
         useCallback(() => {
@@ -50,6 +51,17 @@ export default function IPOPage() {
         emitter.on('NAVIGATE', onNavigate)
         return () => emitter.off('NAVIGATE', onNavigate)
     }, [])
+
+    useEffect(() => {
+        const unsubscribe = routeNavigation.addListener('beforeRemove', (event) => {
+            if (!webviewControl.canGoBack()) return
+
+            event.preventDefault()
+            webviewControl.goBack()
+        })
+
+        return unsubscribe
+    }, [routeNavigation])
 
     return <View style={{ flex: 1 }} />
 }
