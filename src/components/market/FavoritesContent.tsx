@@ -213,6 +213,7 @@ export default function FavoritesContent({
         !hasFavoritesData &&
         !hasRecommendData
     const canDragSortFavorites =
+        scene === 'market' &&
         ENABLE_FAVORITE_DRAG_SORT &&
         isSortStateEmpty(sortState) &&
         hasFavoritesData &&
