@@ -8,11 +8,13 @@ import { AppState } from 'react-native'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/store'
 import {
+    setAppSysConfig,
     setRegionCountryCode,
     setRegionLocationDetail,
     setRegionLocationFetchedAt,
 } from '@/store/slices/app-slice'
 import { location } from '@/api/ip'
+import { getAppSysConfig } from '@/api/sys-config'
 
 /**
  * 应用启动后拉取用户地区，写入 Redux（appFlags 已 persist），
@@ -45,9 +47,27 @@ export default function RegionCountryBootstrap() {
             })
     }, [dispatch])
 
+    const fetchAppSysConfig = useCallback(() => {
+        getAppSysConfig()
+            .then((res) => {
+                const data = res.data
+                console.log('[ APP_SYS_CONFIG ] >', data)
+
+                if (data != null && typeof data === 'object' && !Array.isArray(data)) {
+                    dispatch(setAppSysConfig(data as Record<string, unknown>))
+                } else {
+                    dispatch(setAppSysConfig(undefined))
+                }
+            })
+            .catch(() => {
+                console.error('fetch app sys config failed')
+            })
+    }, [dispatch])
+
     useEffect(() => {
         fetchRegion()
-    }, [fetchRegion])
+        fetchAppSysConfig()
+    }, [fetchAppSysConfig, fetchRegion])
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (nextState) => {
@@ -58,13 +78,14 @@ export default function RegionCountryBootstrap() {
                 nextState === 'active'
             ) {
                 fetchRegion()
+                fetchAppSysConfig()
             }
 
             appStateRef.current = nextState
         })
 
         return () => sub.remove()
-    }, [fetchRegion])
+    }, [fetchAppSysConfig, fetchRegion])
 
     return null
 }

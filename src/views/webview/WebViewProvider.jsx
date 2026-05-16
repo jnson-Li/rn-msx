@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { View, StyleSheet, Text, Pressable, Platform, ActivityIndicator } from 'react-native'
+import {
+    View,
+    StyleSheet,
+    Text,
+    Pressable,
+    Platform,
+    ActivityIndicator,
+    PanResponder,
+} from 'react-native'
 import { WebView } from 'react-native-webview'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
@@ -13,16 +21,19 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
-import IpoIcon from '@/assets/icon/home/IpoIcon'
+import { navigationRef } from '@/navigation/navigation'
 
 export const webviewControl = {
     show: () => {},
     hide: () => {},
     reload: () => {},
+    goBack: () => false,
+    canGoBack: () => false,
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
     setWebPath: (k) => {},
+    preload: (k) => {},
 }
 
 export default function WebViewProvider({ children }) {
@@ -45,8 +56,18 @@ export default function WebViewProvider({ children }) {
     const [tabBarHeight, setTabBarHeight] = useState(0)
     const [insetsTop, setInsetsTop] = useState(0)
     const [insetsBottom, setInsetsBottom] = useState(0)
+    const canGoBackRef = useRef(false)
 
     const shouldLoadWebView = Boolean(token && webApi)
+
+    const handleEdgeSwipeBack = useCallback(() => {
+        if (webviewControl.canGoBack()) {
+            webviewControl.goBack()
+            return
+        }
+
+        navigationRef.goBack()
+    }, [])
 
     const logWebViewState = useCallback((label, extra = {}) => {
         console.log(`[WebViewProvider] ${label}`, extra)
@@ -202,7 +223,10 @@ export default function WebViewProvider({ children }) {
         }
 
         webviewControl.show = () => setVisible(true)
-        webviewControl.hide = () => setVisible(false)
+        webviewControl.hide = () => {
+            canGoBackRef.current = false
+            setVisible(false)
+        }
         webviewControl.reload = () => {
             logWebViewState('control.reload', { uri: webSource?.uri })
             setLoadError(false)
@@ -210,17 +234,37 @@ export default function WebViewProvider({ children }) {
             setWebLoading(true)
             ref.current?.reload?.()
         }
+        webviewControl.goBack = () => {
+            if (!visible || !canGoBackRef.current) {
+                return false
+            }
+
+            logWebViewState('control.goBack', { uri: webSource?.uri })
+            ref.current?.goBack?.()
+            return true
+        }
+        webviewControl.canGoBack = () => visible && canGoBackRef.current
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
             setLoadError(false)
             setRetrying(false)
             // setWebLoading(true)
+            canGoBackRef.current = false
+            setWebKey(key)
+        }
+        webviewControl.preload = (key) => {
+            if (visible) return
+
+            logWebViewState('control.preload', { key })
+            setLoadError(false)
+            setRetrying(false)
+            canGoBackRef.current = false
             setWebKey(key)
         }
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
-    }, [logWebViewState, webSource?.uri])
+    }, [logWebViewState, visible, webSource?.uri])
 
     const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
     /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
@@ -238,6 +282,25 @@ export default function WebViewProvider({ children }) {
     }, [insetsTop, insetsBottom, webviewLayoutBottom])
 
     const obscuringWebView = loadError || retrying || webLoading
+    const edgeBackPanResponder = useMemo(
+        () =>
+            PanResponder.create({
+                onMoveShouldSetPanResponder: (_, gestureState) => {
+                    if (!visible || obscuringWebView) return false
+
+                    const absDx = Math.abs(gestureState.dx)
+                    const absDy = Math.abs(gestureState.dy)
+
+                    return gestureState.dx > 8 && absDx > absDy
+                },
+                onPanResponderRelease: (_, gestureState) => {
+                    if (gestureState.dx > 60 && gestureState.vx >= 0) {
+                        handleEdgeSwipeBack()
+                    }
+                },
+            }),
+        [handleEdgeSwipeBack, obscuringWebView, visible],
+    )
 
     useEffect(() => {
         logWebViewState('visibility/loading state', {
@@ -306,6 +369,7 @@ export default function WebViewProvider({ children }) {
                             onLoad={handleLoad}
                             onLoadEnd={handleLoadEnd}
                             onNavigationStateChange={(navState) => {
+                                canGoBackRef.current = Boolean(navState?.canGoBack)
                                 logWebViewState('onNavigationStateChange', {
                                     url: navState?.url,
                                     title: navState?.title,
@@ -412,6 +476,12 @@ export default function WebViewProvider({ children }) {
                                 )}
                             </View>
                         )}
+                        {Platform.OS === 'ios' && visible && !obscuringWebView && (
+                            <View
+                                {...edgeBackPanResponder.panHandlers}
+                                style={styles.edgeSwipeZone}
+                            />
+                        )}
                     </View>
                 )}
             </View>
@@ -461,5 +531,14 @@ const styles = StyleSheet.create({
     hide: {
         transform: [{ translateY: 2000 }],
         opacity: 0,
+    },
+    edgeSwipeZone: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        bottom: 0,
+        width: 24,
+        zIndex: 1001,
+        backgroundColor: 'transparent',
     },
 })
