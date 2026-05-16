@@ -33,6 +33,7 @@ export const webviewControl = {
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
     setWebPath: (k) => {},
+    preload: (k) => {},
 }
 
 export default function WebViewProvider({ children }) {
@@ -248,6 +249,15 @@ export default function WebViewProvider({ children }) {
             setLoadError(false)
             setRetrying(false)
             // setWebLoading(true)
+            canGoBackRef.current = false
+            setWebKey(key)
+        }
+        webviewControl.preload = (key) => {
+            if (visible) return
+
+            logWebViewState('control.preload', { key })
+            setLoadError(false)
+            setRetrying(false)
             canGoBackRef.current = false
             setWebKey(key)
         }

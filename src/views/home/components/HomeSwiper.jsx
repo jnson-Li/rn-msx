@@ -16,6 +16,7 @@ import AppText from '@/components/AppText'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useSelector } from 'react-redux'
 import { navigationRef } from '@/navigation/navigation'
+import { webviewControl } from '@/views/webview/WebViewProvider'
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
@@ -255,6 +256,7 @@ const HomeSwiper = ({ navigation }) => {
             if (navigationRef.isReady() && typeof navigationRef.preload === 'function') {
                 navigationRef.preload('IPOPage')
             }
+            webviewControl.preload('ipo')
         })
 
         return () => {
