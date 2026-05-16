@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useRef, useState } from 'react'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { InteractionManager, Pressable, StyleSheet, View } from 'react-native'
 import { VStack } from '@/components/ui'
 import IpoIcon from '@/assets/icon/home/IpoIcon'
 import MpointIcon from '@/assets/icon/home/MpointIcon'
@@ -14,7 +14,8 @@ import {
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { getAppSysConfig } from '@/api/sys-config'
+import { useSelector } from 'react-redux'
+import { navigationRef } from '@/navigation/navigation'
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
@@ -80,8 +81,8 @@ const HomeSwiper = ({ navigation }) => {
     const { requireLogin } = useRequireLogin()
     const isFocused = useIsFocused()
     const pagerRef = useRef(null)
-    const [showIpoBanner, setShowIpoBanner] = useState(false)
     const [activePage, setActivePage] = useState(0)
+    const appSysConfig = useSelector((state) => state.appFlags.appSysConfig)
 
     // ---- 新增 autoplay 管理相关 refs / state ----
     const AUTOPLAY_MS = 4000 // 自动翻页间隔
@@ -174,6 +175,7 @@ const HomeSwiper = ({ navigation }) => {
     }
 
     const currentCopy = cardTranslations[i18n.language] ?? cardTranslations.en
+    const showIpoBanner = Boolean(appSysConfig?.banner_preipo_show)
     const pageCount = showIpoBanner ? 2 : 1
     const pages = [
         <Pressable
@@ -247,23 +249,14 @@ const HomeSwiper = ({ navigation }) => {
     }
 
     useEffect(() => {
-        let cancelled = false
-
-        getAppSysConfig()
-            .then((res) => {
-                console.log('[ HomeSwiper ] >', res)
-                if (!cancelled) {
-                    setShowIpoBanner(Boolean(res?.data?.banner_preipo_show))
-                }
-            })
-            .catch(() => {
-                if (!cancelled) {
-                    setShowIpoBanner(false)
-                }
-            })
+        const task = InteractionManager.runAfterInteractions(() => {
+            if (navigationRef.isReady() && typeof navigationRef.preload === 'function') {
+                navigationRef.preload('IPOPage')
+            }
+        })
 
         return () => {
-            cancelled = true
+            task.cancel?.()
         }
     }, [])
 

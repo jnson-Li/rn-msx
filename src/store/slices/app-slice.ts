@@ -2,10 +2,12 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 /** `/api/v1/xcard/user/v2/location` 返回的 data 全文，随 appFlags 持久化 */
 export type RegionLocationDetail = Record<string, unknown> | undefined
+export type AppSysConfig = Record<string, unknown> | undefined
 
 export interface AppFlagsState {
     hasOpenedBefore: boolean
     splashDelayLastShownAt: number | null
+    appSysConfig: AppSysConfig
     // [REGION-RWA-FILTER] 回退：删字段、initial、reducer、export 中的 region 相关
     /** 接口返回的 countryCode，用于美国等地区隐藏 RWA 相关品类；持久化后冷启动可先按上次结果过滤 */
     regionCountryCode: string | undefined
@@ -18,6 +20,7 @@ export interface AppFlagsState {
 const initialState: AppFlagsState = {
     hasOpenedBefore: false,
     splashDelayLastShownAt: null,
+    appSysConfig: undefined,
     regionCountryCode: undefined, // [REGION-RWA-FILTER]
     regionLocationDetail: undefined,
     regionLocationFetchedAt: null,
@@ -32,6 +35,9 @@ const appSlice = createSlice({
         },
         setSplashDelayLastShownAt: (state, action: PayloadAction<number | null>) => {
             state.splashDelayLastShownAt = action.payload
+        },
+        setAppSysConfig: (state, action: PayloadAction<AppSysConfig>) => {
+            state.appSysConfig = action.payload
         },
         // [REGION-RWA-FILTER]
         setRegionCountryCode: (state, action: PayloadAction<string | undefined>) => {
@@ -50,6 +56,7 @@ const appSlice = createSlice({
 export const {
     setHasOpenedBefore,
     setSplashDelayLastShownAt,
+    setAppSysConfig,
     setRegionCountryCode,
     setRegionLocationDetail,
     setRegionLocationFetchedAt,
