@@ -80,6 +80,7 @@ interface Props {
     shouldDisableItemPress?: () => boolean
     isFavoritesList?: boolean
     dragSortEnabled?: boolean
+    useNativeFavoriteDragSort?: boolean
     preserveVisualOrderOnDragEnd?: boolean
     onDragSortingChange?: (sorting: boolean) => void
     onDragSortEnd?: (items: MarketRowItem[]) => void | Promise<void>
@@ -214,7 +215,9 @@ const getItemsByPositionMap = (items: MarketRowItem[], positions: PositionMap) =
 
 const getItemsByOrderedKeys = (items: MarketRowItem[], orderedKeys: string[]) => {
     const itemMap = new Map(items.map((item, index) => [getMarketListItemKey(item, index), item]))
-    const orderedItems = orderedKeys.map((key) => itemMap.get(key)).filter(Boolean) as MarketRowItem[]
+    const orderedItems = orderedKeys
+        .map((key) => itemMap.get(key))
+        .filter(Boolean) as MarketRowItem[]
 
     return orderedItems.length === items.length ? orderedItems : items
 }
@@ -1042,7 +1045,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
 
     return (
         <GestureDetector gesture={panGesture}>
-            <Animated.View style={[styles.sortableRowShell, animatedStyle]}>
+            <Animated.View style={[animatedStyle]}>
                 <MarketRow
                     item={item}
                     quote={quote}
@@ -1131,6 +1134,7 @@ export default function MarketList({
     shouldDisableItemPress,
     isFavoritesList = false,
     dragSortEnabled = false,
+    useNativeFavoriteDragSort = false,
     preserveVisualOrderOnDragEnd = false,
     onDragSortingChange,
     onDragSortEnd,
@@ -1182,8 +1186,9 @@ export default function MarketList({
     const dragActiveBackgroundColor =
         jsTheme[theme === 'dark' ? 'dark' : 'light']?.colorBackgroundPrimary300 ??
         jsTheme.light.colorBgRh
-    const shouldUseNativeFavoriteDragSort = isFavoritesList && dragSortEnabled
-    const shouldUseNativeScrollContainer = scrollEnabled || isFavoritesList
+    const shouldUseNativeFavoriteDragSort =
+        isFavoritesList && dragSortEnabled && useNativeFavoriteDragSort
+    const shouldUseNativeScrollContainer = scrollEnabled || shouldUseNativeFavoriteDragSort
     const shouldEnableNativeScroll = scrollEnabled || (isFavoritesList && !isDragSorting)
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
@@ -2124,7 +2129,9 @@ export default function MarketList({
                                                 key={getMarketListItemKey(item, index)}
                                                 item={item}
                                                 itemKey={getMarketListItemKey(item, index)}
-                                                quote={quoteMap?.[getMarketListItemKey(item, index)]}
+                                                quote={
+                                                    quoteMap?.[getMarketListItemKey(item, index)]
+                                                }
                                                 index={index}
                                                 itemCount={renderedItems.length}
                                                 activeCategoryKey={activeCategoryKey}
@@ -2155,7 +2162,9 @@ export default function MarketList({
                                             <MarketRow
                                                 key={getMarketListItemKey(item, index)}
                                                 item={item}
-                                                quote={quoteMap?.[getMarketListItemKey(item, index)]}
+                                                quote={
+                                                    quoteMap?.[getMarketListItemKey(item, index)]
+                                                }
                                                 index={index}
                                                 activeCategoryKey={activeCategoryKey}
                                                 language={currentLanguage}

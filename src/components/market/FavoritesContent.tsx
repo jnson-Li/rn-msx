@@ -213,7 +213,6 @@ export default function FavoritesContent({
         !hasFavoritesData &&
         !hasRecommendData
     const canDragSortFavorites =
-        scene === 'market' &&
         ENABLE_FAVORITE_DRAG_SORT &&
         isSortStateEmpty(sortState) &&
         hasFavoritesData &&
@@ -437,6 +436,7 @@ export default function FavoritesContent({
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
                 dragSortEnabled={canDragSortFavorites}
+                useNativeFavoriteDragSort={scene === 'market'}
                 preserveVisualOrderOnDragEnd
                 onDragSortingChange={onDragSortingChange}
                 onDragSortEnd={handleDragSortEnd}
