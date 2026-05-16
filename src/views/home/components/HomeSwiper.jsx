@@ -156,39 +156,7 @@ const HomeSwiper = ({ navigation }) => {
 
     const currentCopy = cardTranslations[i18n.language] ?? cardTranslations.en
     const pageCount = showIpoBanner ? 2 : 1
-    const pages = [
-        <Pressable
-            key="mpoint"
-            onPress={() => {
-                navigation.navigate('News')
-            }}
-            className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
-            style={styles.card}
-        >
-            <VStack style={styles.cardTextGroup}>
-                <AppText
-                    className="text-[--color-text] font-medium"
-                    style={styles.cardTitle}
-                    fontFamily="medium"
-                >
-                    {currentCopy.title1}
-                </AppText>
-
-                <AppText
-                    className="text-[--color-text-weak]"
-                    style={styles.cardDesc}
-                    fontFamily="regular"
-                    numberOfLines={2}
-                    ellipsizeMode="tail"
-                >
-                    {currentCopy.desc1}
-                </AppText>
-            </VStack>
-            <VStack style={styles.cardMedia}>
-                <MpointIcon size={proportionalScale(66)} />
-            </VStack>
-        </Pressable>,
-    ]
+    const pages = []
 
     if (showIpoBanner) {
         pages.push(
@@ -226,6 +194,40 @@ const HomeSwiper = ({ navigation }) => {
             </Pressable>,
         )
     }
+
+    pages.push(
+        <Pressable
+            key="mpoint"
+            onPress={() => {
+                navigation.navigate('News')
+            }}
+            className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
+            style={styles.card}
+        >
+            <VStack style={styles.cardTextGroup}>
+                <AppText
+                    className="text-[--color-text] font-medium"
+                    style={styles.cardTitle}
+                    fontFamily="medium"
+                >
+                    {currentCopy.title1}
+                </AppText>
+
+                <AppText
+                    className="text-[--color-text-weak]"
+                    style={styles.cardDesc}
+                    fontFamily="regular"
+                    numberOfLines={2}
+                    ellipsizeMode="tail"
+                >
+                    {currentCopy.desc1}
+                </AppText>
+            </VStack>
+            <VStack style={styles.cardMedia}>
+                <MpointIcon size={proportionalScale(66)} />
+            </VStack>
+        </Pressable>,
+    )
 
     useEffect(() => {
         let cancelled = false
