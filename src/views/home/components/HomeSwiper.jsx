@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(8),
         fontSize: proportionalFontScale(13),
         lineHeight: proportionalFontScale(18),
-        maxWidth: '74%',
+        // maxWidth: '74%',
     },
     media: {
         width: proportionalScale(104),
