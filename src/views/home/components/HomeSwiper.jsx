@@ -1,22 +1,23 @@
-import { useEffect, useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Image } from 'expo-image'
-import { useTranslation } from 'react-i18next'
-import { InteractionManager, Pressable, StyleSheet, View } from 'react-native'
-import { VStack } from '@/components/ui'
-import IpoIcon from '@/assets/icon/home/IpoIcon'
-import MpointIcon from '@/assets/icon/home/MpointIcon'
-import PagerView from 'react-native-pager-view'
 import { useIsFocused } from '@react-navigation/native'
+import PagerView from 'react-native-pager-view'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useSelector } from 'react-redux'
+import AppText from '@/components/AppText'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import AppText from '@/components/AppText'
-import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { useSelector } from 'react-redux'
-import { navigationRef } from '@/navigation/navigation'
-import { webviewControl } from '@/views/webview/WebViewProvider'
+import { openBannerLink } from '@/utils/bannerLink'
+
+const AUTOPLAY_MS = 4000
+const PAUSE_AFTER_INTERACTION_MS = 5000
+const BANNER_IMAGE_REPLACE_DOMAINS = ['https://mystonks.org']
+const BANNER_IMAGE_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+
 const styles = StyleSheet.create({
     pager: {
         width: '100%',
@@ -26,32 +27,41 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         paddingHorizontal: proportionalScale(16),
     },
-    card: {
-        paddingHorizontal: proportionalScale(18),
+    pageCard: {
+        flex: 1,
         borderRadius: proportionalScale(12),
-        gap: proportionalScale(24),
+        overflow: 'hidden',
+        flexDirection: 'row',
+        alignItems: 'center',
     },
-    cardTitle: {
+    image: {
+        width: proportionalScale(88),
+        height: proportionalVerticalScale(88),
+    },
+    overlay: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'transparent',
+    },
+    content: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(18),
+        paddingVertical: proportionalVerticalScale(14),
+    },
+    title: {
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(20),
     },
-    cardDesc: {
+    desc: {
         marginTop: proportionalVerticalScale(8),
-        fontSize: proportionalFontScale(14),
+        fontSize: proportionalFontScale(13),
         lineHeight: proportionalFontScale(18),
+        // maxWidth: '74%',
     },
-    cardMedia: {
-        width: proportionalScale(80),
-        height: proportionalVerticalScale(80),
-        justifyContent: 'center',
+    media: {
+        width: proportionalScale(104),
         alignItems: 'center',
-    },
-    pageIndex: {
-        position: 'absolute',
-        top: -proportionalVerticalScale(12),
-        right: -proportionalScale(2),
-        fontSize: proportionalFontScale(10),
-        lineHeight: proportionalFontScale(18),
+        justifyContent: 'center',
+        paddingRight: proportionalScale(8),
     },
     dots: {
         position: 'absolute',
@@ -71,202 +81,43 @@ const styles = StyleSheet.create({
     dotActive: {
         width: proportionalScale(16),
     },
-    cardTextGroup: {
-        flex: 1,
-        gap: proportionalVerticalScale(4),
-    },
 })
 
+const normalizeBannerList = (list) => {
+    if (!Array.isArray(list)) return []
+
+    return list
+        .filter((item) => Number(item?.status) === 1 && item?.link_url && item?.img_url)
+        .sort((left, right) => Number(left?.sort || 0) - Number(right?.sort || 0))
+}
+
+const normalizeBannerImageUrl = (url) => {
+    if (typeof url !== 'string') return url
+
+    const matchedDomain = BANNER_IMAGE_REPLACE_DOMAINS.find((domain) => url.startsWith(domain))
+
+    return matchedDomain
+        ? `${BANNER_IMAGE_REPLACE_DOMAIN_TO}${url.slice(matchedDomain.length)}`
+        : url
+}
+
 const HomeSwiper = ({ navigation }) => {
-    const { t, i18n } = useTranslation()
-    const { requireLogin } = useRequireLogin()
     const isFocused = useIsFocused()
+    const { requireLogin } = useRequireLogin()
+    const theme = useSelector((state) => state.user.theme)
+    const homeBannerConfig = useSelector((state) => state.appFlags.homeBannerConfig)
     const pagerRef = useRef(null)
+    const pagerTimerRef = useRef(null)
+    const resumeTimerRef = useRef(null)
+    const currentIndexRef = useRef(0)
+
     const [activePage, setActivePage] = useState(0)
-    const appSysConfig = useSelector((state) => state.appFlags.appSysConfig)
-
-    // ---- 新增 autoplay 管理相关 refs / state ----
-    const AUTOPLAY_MS = 4000 // 自动翻页间隔
-    const PAUSE_AFTER_INTERACTION_MS = 5000 // 用户交互后延迟恢复 autoplay
-
-    const pagerTimerRef = useRef(null) // interval id for autoplay
-    const resumeTimerRef = useRef(null) // timeout id that restarts autoplay after interaction
-    const currentIndexRef = useRef(0) // 保存当前索引，避免闭包问题
-    const cardTranslations = {
-        zh: {
-            title1: 'MSX 投研板块·麦点',
-            desc1: '追踪全球热点、拆解异动信号，用更快的视角理解股市动态',
-            title2: '独角兽 Pre-IPO 专区',
-            desc2: '提前锁定 SpaceX、OpenAI 等未上市核心资产股权。',
-            title3: '创新合约，您的未来胜利',
-            desc3: '高达100倍杠杆，掌控高能交易体验！',
-            title4: `圣诞拉力赛 <br />刮卡加速，瓜分 <span class="text-[#B9F736]">$80,000</span>豪礼！`,
-            desc4: '上车开刮 →',
-        },
-        en: {
-            title1: 'MSX Investment Research Section - Mpoint',
-            desc1: 'Track global hot topics and analyze unusual signals to understand stock...',
-            title2: 'Unicorn Pre-IPO Zone',
-            desc2: 'Secure early equity in top unlisted core assets like SpaceX and OpenAI.',
-            title3: 'Innovative ContractsYour Future Wins',
-            desc3: 'Up to 100x leverage, control the high-energy trading experience!',
-            title4: 'Santa Rally Sprint<br /> Scratch & Collect to Win <span class="text-[#B9F736]">$80,000</span>',
-            desc4: 'Join the Rally →',
-        },
-        ja: {
-            title1: 'MSX投資リサーチセクション・Mpoint',
-            desc1: '世界の注目テーマと異常シグナルを追跡し、株式市場の動きをより素早く捉えます',
-            title2: 'ユニコーン Pre-IPO ゾーン',
-            desc2: 'SpaceX や OpenAI など、未上場の中核資産の株式をいち早く確保できます',
-            title3: '革新的なコントラクト、あなたの未来の勝利',
-            desc3: '最大100倍レバレッジで、高エネルギー取引体験をコントロール！',
-            title4: 'サンタラリースプリント<br /> スクラッチして集めて <span class="text-[#B9F736]">$80,000</span> を獲得',
-            desc4: 'ラリーに参加 →',
-        },
-        ko: {
-            title1: 'MSX 투자 리서치 섹션 - Mpoint',
-            desc1: '글로벌 핫이슈와 이상 신호를 추적해 주식 시장의 흐름을 더 빠르게 파악하세요',
-            title2: '유니콘 Pre-IPO 존',
-            desc2: 'SpaceX, OpenAI 등 비상장 핵심 자산의 지분을 미리 확보하세요',
-            title3: '혁신적인 계약, 당신의 미래 승리',
-            desc3: '최대 100배 레버리지로 고에너지 거래 경험을 제어하세요!',
-            title4: '산타 랠리 스프린트<br /> 스크래치하고 모아 <span class="text-[#B9F736]">$80,000</span> 획득',
-            desc4: '랠리에 참여하기 →',
-        },
-        es: {
-            title1: 'Sección de Investigación de Inversión MSX - Mpoint',
-            desc1: 'Sigue los temas globales más candentes y analiza señales inusuales para entender antes el mercado bursátil',
-            title2: 'Zona Unicornio Pre-IPO',
-            desc2: 'Asegura con antelación participaciones en activos clave no cotizados como SpaceX y OpenAI',
-            title3: 'Contratos Innovadores, Tus Futuras Victorias',
-            desc3: '¡Hasta 100x apalancamiento, controla la experiencia de trading de alta energía!',
-            title4: 'Esprint de Rally Navideño<br /> Rasca y colecciona para ganar <span class="text-[#B9F736]">$80,000</span>',
-            desc4: 'Únete al rally →',
-        },
-        pt: {
-            title1: 'Seção de Pesquisa de Investimentos MSX - Mpoint',
-            desc1: 'Acompanhe os temas globais em alta e analise sinais incomuns para entender mais rápido o mercado de ações',
-            title2: 'Zona Unicórnio Pre-IPO',
-            desc2: 'Garanta antecipadamente participação em ativos-chave não listados como SpaceX e OpenAI',
-            title3: 'Contratos Inovadores, Suas Vitórias Futuras',
-            desc3: 'Até 100x alavancagem, controle a experiência de trading de alta energia!',
-            title4: 'Corrida de Rally de Natal<br /> Raspe e colecione para ganhar <span class="text-[#B9F736]">$80,000</span>',
-            desc4: 'Junte-se ao rally →',
-        },
-        ru: {
-            title1: 'Раздел инвестиционной аналитики MSX - Mpoint',
-            desc1: 'Следите за глобальными трендами и необычными сигналами, чтобы быстрее понимать динамику фондового рынка',
-            title2: 'Зона единорогов Pre-IPO',
-            desc2: 'Заранее получайте доступ к долям в ключевых непубличных активах, таких как SpaceX и OpenAI',
-            title3: 'Инновационные Контракты, Ваши Будущие Победы',
-            desc3: 'Санта ралли спринт',
-            title4: 'Черная Пятница M-кредиты Буст<br /> Стирайте и собирайте, чтобы выиграть <span class="text-[#B9F736]">$80,000</span>',
-            desc4: 'Повысьте свой рейтинг и заработайте больше очков!',
-        },
-        zh_TW: {
-            title1: 'MSX 投研板塊·麥點',
-            desc1: '追蹤全球熱點、拆解異動訊號，用更快的視角理解股市動態',
-            title2: '獨角獸 Pre-IPO',
-            desc2: '提前鎖定 SpaceX、OpenAI 等未上市核心資產股權，歡迎大家搶先體驗！',
-            title3: '創新合約，您的未來勝利',
-            desc3: '高達100倍槓桿，掌控高能交易體驗！',
-            title4: '聖誕拉力賽<br /> 刮卡加速，瓜分<span class="text-[#B9F736]">$80,000</span>豪禮！',
-            desc4: '上車開刮→',
-        },
-    }
-
-    const currentCopy = cardTranslations[i18n.language] ?? cardTranslations.en
-    const showIpoBanner = Boolean(appSysConfig?.banner_preipo_show)
-    const pageCount = showIpoBanner ? 2 : 1
-    const pages = []
-
-    if (showIpoBanner) {
-        pages.unshift(
-            <Pressable
-                key="ipo"
-                onPress={() => {
-                    requireLogin(() => {
-                        navigation.navigate('IPOPage')
-                    })
-                }}
-                className="w-full flex-row  justify-center items-center bg-[--background-color-bg-rh]"
-                style={styles.card}
-            >
-                <VStack className="flex-1 gap-2">
-                    <AppText
-                        className="text-[--color-text] font-medium"
-                        style={styles.cardTitle}
-                        fontFamily="medium"
-                    >
-                        {currentCopy.title2}
-                    </AppText>
-                    <AppText
-                        className="text-[--color-text-weak]"
-                        style={styles.cardDesc}
-                        fontFamily="regular"
-                        numberOfLines={2}
-                        ellipsizeMode="tail"
-                    >
-                        {currentCopy.desc2}
-                    </AppText>
-                </VStack>
-                <VStack style={styles.cardMedia}>
-                    <IpoIcon width={proportionalScale(58)} height={proportionalVerticalScale(70)} />
-                </VStack>
-            </Pressable>,
-        )
-    }
-
-    pages.push(
-        <Pressable
-            key="mpoint"
-            onPress={() => {
-                navigation.navigate('News')
-            }}
-            className="w-full flex-row justify-center items-center  bg-[--background-color-bg-rh]"
-            style={styles.card}
-        >
-            <VStack style={styles.cardTextGroup}>
-                <AppText
-                    className="text-[--color-text] font-medium"
-                    style={styles.cardTitle}
-                    fontFamily="medium"
-                >
-                    {currentCopy.title1}
-                </AppText>
-
-                <AppText
-                    className="text-[--color-text-weak]"
-                    style={styles.cardDesc}
-                    fontFamily="regular"
-                    numberOfLines={2}
-                    ellipsizeMode="tail"
-                >
-                    {currentCopy.desc1}
-                </AppText>
-            </VStack>
-            <VStack style={styles.cardMedia}>
-                <MpointIcon size={proportionalScale(66)} />
-            </VStack>
-        </Pressable>,
-    )
+    const bannerList = useMemo(() => normalizeBannerList(homeBannerConfig), [homeBannerConfig])
+    const pageCount = bannerList.length
 
     useEffect(() => {
-        const task = InteractionManager.runAfterInteractions(() => {
-            if (navigationRef.isReady() && typeof navigationRef.preload === 'function') {
-                navigationRef.preload('IPOPage')
-            }
-            webviewControl.preload('ipo')
-        })
-
-        return () => {
-            task.cancel?.()
-        }
-    }, [])
-
-    useEffect(() => {
-        currentIndexRef.current = Math.min(currentIndexRef.current, pageCount - 1)
-        setActivePage((prev) => Math.min(prev, pageCount - 1))
+        currentIndexRef.current = Math.min(currentIndexRef.current, Math.max(pageCount - 1, 0))
+        setActivePage((prev) => Math.min(prev, Math.max(pageCount - 1, 0)))
 
         if (pageCount <= 1 && pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
@@ -278,25 +129,21 @@ const HomeSwiper = ({ navigation }) => {
         if (pageCount <= 1) return
 
         const next = (currentIndexRef.current + 1) % pageCount
-        // set native pager
         if (pagerRef.current && typeof pagerRef.current.setPage === 'function') {
             try {
                 pagerRef.current.setPage(next)
-            } catch (e) {
-                // 有时 ref 的类型差异，可兼容调用
-                if (pagerRef.current && pagerRef.current.setPageWithoutAnimation) {
-                    pagerRef.current.setPageWithoutAnimation(next)
-                }
+            } catch (error) {
+                pagerRef.current?.setPageWithoutAnimation?.(next)
             }
         }
+
         currentIndexRef.current = next
         setActivePage(next)
     }, [pageCount])
 
     const startAutoPlay = useCallback(() => {
-        // 防止重复创建
-        if (pageCount <= 1) return
-        if (pagerTimerRef.current) return
+        if (pageCount <= 1 || pagerTimerRef.current) return
+
         pagerTimerRef.current = setInterval(() => {
             goToNextPage()
         }, AUTOPLAY_MS)
@@ -307,6 +154,7 @@ const HomeSwiper = ({ navigation }) => {
             clearInterval(pagerTimerRef.current)
             pagerTimerRef.current = null
         }
+
         if (resumeTimerRef.current) {
             clearTimeout(resumeTimerRef.current)
             resumeTimerRef.current = null
@@ -314,69 +162,151 @@ const HomeSwiper = ({ navigation }) => {
     }, [])
 
     const pauseAndResumeLater = useCallback(() => {
-        // 用于用户交互后暂停 autoplay，并在 PAUSE_AFTER_INTERACTION_MS 后恢复
         if (pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
             pagerTimerRef.current = null
         }
+
         if (resumeTimerRef.current) {
             clearTimeout(resumeTimerRef.current)
         }
+
         resumeTimerRef.current = setTimeout(() => {
             startAutoPlay()
             resumeTimerRef.current = null
         }, PAUSE_AFTER_INTERACTION_MS)
     }, [startAutoPlay])
 
-    // 当页面聚焦/失焦时启动或停止 autoplay
     useEffect(() => {
         if (isFocused) {
             startAutoPlay()
         } else {
             stopAutoPlay()
         }
+
         return () => {
-            // Cleanup when effect re-runs
             stopAutoPlay()
         }
     }, [isFocused, startAutoPlay, stopAutoPlay])
 
-    // 在组件卸载时清理定时器
     useEffect(() => {
         return () => {
             stopAutoPlay()
         }
     }, [stopAutoPlay])
 
-    // onPageSelected event: 更新当前索引，并短暂停 autoplay
-    const onPageSelected = (e) => {
-        const idx = e.nativeEvent.position
-        currentIndexRef.current = idx
-        setActivePage(idx)
-        // 用户手动切换时暂停并稍后恢复
-        pauseAndResumeLater()
-    }
+    const handleBannerPress = useCallback(
+        async (banner) => {
+            const openTarget = async () => {
+                const parsed = await openBannerLink({
+                    linkUrl: banner?.link_url,
+                    navigation,
+                    // title: banner?.title,
+                })
 
-    // 触摸开始时也暂停 autoplay，触摸结束后延迟恢复（提高交互体验）
-    const onPageTouchStart = () => {
-        // 直接暂停
+                if (parsed.type === 'unknown' || parsed.type === 'invalid') {
+                    console.warn('[HomeSwiper] unsupported banner link:', banner?.link_url)
+                }
+            }
+
+            if (Number(banner?.need_login) === 1) {
+                requireLogin(() => {
+                    openTarget()
+                })
+                return
+            }
+
+            await openTarget()
+        },
+        [navigation, requireLogin],
+    )
+
+    const onPageSelected = useCallback(
+        (event) => {
+            const nextIndex = event?.nativeEvent?.position ?? 0
+            currentIndexRef.current = nextIndex
+            setActivePage(nextIndex)
+            pauseAndResumeLater()
+        },
+        [pauseAndResumeLater],
+    )
+
+    const onPageTouchStart = useCallback(() => {
         if (pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
             pagerTimerRef.current = null
         }
-        // 也清除 resume timer，避免重复
+
         if (resumeTimerRef.current) {
             clearTimeout(resumeTimerRef.current)
             resumeTimerRef.current = null
         }
-    }
-    const onPageTouchEnd = () => {
-        // 触摸结束后延迟恢复
-        if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
+    }, [])
+
+    const onPageTouchEnd = useCallback(() => {
+        if (resumeTimerRef.current) {
+            clearTimeout(resumeTimerRef.current)
+        }
+
         resumeTimerRef.current = setTimeout(() => {
             startAutoPlay()
             resumeTimerRef.current = null
         }, PAUSE_AFTER_INTERACTION_MS)
+    }, [startAutoPlay])
+
+    const pages = useMemo(
+        () =>
+            bannerList.map((banner) => {
+                const useDarkImage =
+                    theme === 'dark' &&
+                    typeof banner?.dark_img_url === 'string' &&
+                    banner.dark_img_url.trim()
+                const imageUri = normalizeBannerImageUrl(
+                    useDarkImage ? banner.dark_img_url : banner.img_url,
+                )
+
+                return (
+                    <Pressable
+                        key={banner.id || `${banner.link_url}-${banner.sort}`}
+                        onPress={() => handleBannerPress(banner)}
+                        className="bg-[--background-color-bg-rh]"
+                        style={styles.pageCard}
+                    >
+                        <View style={styles.overlay} />
+                        <View style={styles.content}>
+                            <AppText
+                                className="text-[--color-text] font-medium"
+                                style={styles.title}
+                                fontFamily="medium"
+                                numberOfLines={1}
+                            >
+                                {banner.title}
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text-weak]"
+                                style={styles.desc}
+                                fontFamily="regular"
+                                numberOfLines={2}
+                                ellipsizeMode="tail"
+                            >
+                                {banner.content}
+                            </AppText>
+                        </View>
+                        <View style={styles.media}>
+                            <Image
+                                source={{ uri: imageUri }}
+                                style={styles.image}
+                                contentFit="contain"
+                            />
+                        </View>
+                    </Pressable>
+                )
+            }),
+        [bannerList, handleBannerPress, theme],
+    )
+
+    if (pageCount === 0) {
+        return null
     }
 
     return (
@@ -409,4 +339,5 @@ const HomeSwiper = ({ navigation }) => {
         </View>
     )
 }
+
 export default HomeSwiper

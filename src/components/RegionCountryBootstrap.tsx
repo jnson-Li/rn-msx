@@ -5,16 +5,20 @@
  */
 import { useCallback, useEffect, useRef } from 'react'
 import { AppState } from 'react-native'
-import { useDispatch } from 'react-redux'
-import type { AppDispatch } from '@/store'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '@/store'
 import {
-    setAppSysConfig,
+    // setAppSysConfig,
+    setHomeBannerConfig,
     setRegionCountryCode,
     setRegionLocationDetail,
     setRegionLocationFetchedAt,
 } from '@/store/slices/app-slice'
 import { location } from '@/api/ip'
-import { getAppSysConfig } from '@/api/sys-config'
+import {
+    // getAppSysConfig,
+    getHomeBannerConfig,
+} from '@/api/sys-config'
 
 /**
  * 应用启动后拉取用户地区，写入 Redux（appFlags 已 persist），
@@ -23,7 +27,9 @@ import { getAppSysConfig } from '@/api/sys-config'
 
 export default function RegionCountryBootstrap() {
     const dispatch = useDispatch<AppDispatch>()
+    const language = useSelector((state: RootState) => state.user.language)
     const appStateRef = useRef(AppState.currentState)
+    const languageId = language?.id || 'en'
 
     const fetchRegion = useCallback(() => {
         location()
@@ -47,27 +53,48 @@ export default function RegionCountryBootstrap() {
             })
     }, [dispatch])
 
-    const fetchAppSysConfig = useCallback(() => {
-        getAppSysConfig()
+    // const fetchAppSysConfig = useCallback(() => {
+    //     getAppSysConfig()
+    //         .then((res) => {
+    //             const data = res.data
+    //             console.log('[ APP_SYS_CONFIG ] >', data)
+    //
+    //             if (data != null && typeof data === 'object' && !Array.isArray(data)) {
+    //                 dispatch(setAppSysConfig(data as Record<string, unknown>))
+    //             } else {
+    //                 dispatch(setAppSysConfig(undefined))
+    //             }
+    //         })
+    //         .catch(() => {
+    //             console.error('fetch app sys config failed')
+    //         })
+    // }, [dispatch, languageId])
+
+    const fetchHomeBannerConfig = useCallback(() => {
+        getHomeBannerConfig()
             .then((res) => {
                 const data = res.data
-                console.log('[ APP_SYS_CONFIG ] >', data)
+                console.log('[ HOME_BANNER_CONFIG ] >', data)
 
-                if (data != null && typeof data === 'object' && !Array.isArray(data)) {
-                    dispatch(setAppSysConfig(data as Record<string, unknown>))
+                if (Array.isArray(data)) {
+                    dispatch(setHomeBannerConfig(data as Record<string, unknown>[]))
                 } else {
-                    dispatch(setAppSysConfig(undefined))
+                    dispatch(setHomeBannerConfig(undefined))
                 }
             })
             .catch(() => {
-                console.error('fetch app sys config failed')
+                console.error('fetch home banner config failed')
             })
     }, [dispatch])
 
     useEffect(() => {
         fetchRegion()
-        fetchAppSysConfig()
-    }, [fetchAppSysConfig, fetchRegion])
+        // fetchAppSysConfig()
+    }, [fetchRegion])
+
+    useEffect(() => {
+        fetchHomeBannerConfig()
+    }, [fetchHomeBannerConfig, languageId])
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (nextState) => {
@@ -78,14 +105,15 @@ export default function RegionCountryBootstrap() {
                 nextState === 'active'
             ) {
                 fetchRegion()
-                fetchAppSysConfig()
+                // fetchAppSysConfig()
+                fetchHomeBannerConfig()
             }
 
             appStateRef.current = nextState
         })
 
         return () => sub.remove()
-    }, [fetchAppSysConfig, fetchRegion])
+    }, [fetchHomeBannerConfig, fetchRegion])
 
     return null
 }
