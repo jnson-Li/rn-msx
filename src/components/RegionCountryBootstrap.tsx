@@ -8,14 +8,17 @@ import { AppState } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@/store'
 import {
-    setAppSysConfig,
+    // setAppSysConfig,
     setHomeBannerConfig,
     setRegionCountryCode,
     setRegionLocationDetail,
     setRegionLocationFetchedAt,
 } from '@/store/slices/app-slice'
 import { location } from '@/api/ip'
-import { getAppSysConfig, getHomeBannerConfig } from '@/api/sys-config'
+import {
+    // getAppSysConfig,
+    getHomeBannerConfig,
+} from '@/api/sys-config'
 
 /**
  * 应用启动后拉取用户地区，写入 Redux（appFlags 已 persist），
@@ -50,22 +53,22 @@ export default function RegionCountryBootstrap() {
             })
     }, [dispatch])
 
-    const fetchAppSysConfig = useCallback(() => {
-        getAppSysConfig()
-            .then((res) => {
-                const data = res.data
-                console.log('[ APP_SYS_CONFIG ] >', data)
-
-                if (data != null && typeof data === 'object' && !Array.isArray(data)) {
-                    dispatch(setAppSysConfig(data as Record<string, unknown>))
-                } else {
-                    dispatch(setAppSysConfig(undefined))
-                }
-            })
-            .catch(() => {
-                console.error('fetch app sys config failed')
-            })
-    }, [dispatch, languageId])
+    // const fetchAppSysConfig = useCallback(() => {
+    //     getAppSysConfig()
+    //         .then((res) => {
+    //             const data = res.data
+    //             console.log('[ APP_SYS_CONFIG ] >', data)
+    //
+    //             if (data != null && typeof data === 'object' && !Array.isArray(data)) {
+    //                 dispatch(setAppSysConfig(data as Record<string, unknown>))
+    //             } else {
+    //                 dispatch(setAppSysConfig(undefined))
+    //             }
+    //         })
+    //         .catch(() => {
+    //             console.error('fetch app sys config failed')
+    //         })
+    // }, [dispatch, languageId])
 
     const fetchHomeBannerConfig = useCallback(() => {
         getHomeBannerConfig()
@@ -86,8 +89,8 @@ export default function RegionCountryBootstrap() {
 
     useEffect(() => {
         fetchRegion()
-        fetchAppSysConfig()
-    }, [fetchAppSysConfig, fetchRegion])
+        // fetchAppSysConfig()
+    }, [fetchRegion])
 
     useEffect(() => {
         fetchHomeBannerConfig()
@@ -102,7 +105,7 @@ export default function RegionCountryBootstrap() {
                 nextState === 'active'
             ) {
                 fetchRegion()
-                fetchAppSysConfig()
+                // fetchAppSysConfig()
                 fetchHomeBannerConfig()
             }
 
@@ -110,7 +113,7 @@ export default function RegionCountryBootstrap() {
         })
 
         return () => sub.remove()
-    }, [fetchAppSysConfig, fetchHomeBannerConfig, fetchRegion])
+    }, [fetchHomeBannerConfig, fetchRegion])
 
     return null
 }
