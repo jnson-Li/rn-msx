@@ -15,7 +15,7 @@ const BOTTOM_TAB_SCREENS = new Set([
     'AccontPage',
 ])
 
-export default function IPOPage() {
+export default function WebActivityPage() {
     const insets = useSafeAreaInsets()
     const routeNavigation = useNavigation()
     const route = useRoute()
@@ -24,11 +24,9 @@ export default function IPOPage() {
 
     useFocusEffect(
         useCallback(() => {
-            if (webUrl) {
-                webviewControl.setWebUri(webUrl)
-            } else {
-                webviewControl.setWebPath('ipo')
-            }
+            if (!webUrl) return
+
+            webviewControl.setWebUri(webUrl)
             webviewControl.show()
             syncReload()
 
@@ -37,12 +35,12 @@ export default function IPOPage() {
             }
         }, [webUrl]),
     )
-
-    useEffect(() => {
-        routeNavigation.setOptions({
-            title: pageTitle || 'IPO',
-        })
-    }, [pageTitle, routeNavigation])
+    // 这里不用设置 title
+    // useEffect(() => {
+    //     routeNavigation.setOptions({
+    //         title: pageTitle || 'Activity',
+    //     })
+    // }, [pageTitle, routeNavigation])
 
     useEffect(() => {
         webviewControl.setInsetsTop(insets.top)

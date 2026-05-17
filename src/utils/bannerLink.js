@@ -116,7 +116,7 @@ export const openBannerLink = async ({ linkUrl, navigation, title }) => {
     if (parsed.type === 'web') {
         const accessibleUrl = await mapToAccessibleWebUrl(parsed.url)
 
-        navigation?.navigate?.('IPOPage', {
+        navigation?.navigate?.('WebActivityPage', {
             title,
             webUrl: accessibleUrl,
         })

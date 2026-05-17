@@ -132,7 +132,6 @@ export default function WebViewProvider({ children }) {
         return {
             xcard: { uri: `${normalizedWebApi}#xcard` },
             globalTransfer: { uri: `${normalizedWebApi}#global-transfer` },
-            ipo: { uri: `${normalizedWebApi}#ipo` },
         }
     }, [webApi])
     const webSource =
