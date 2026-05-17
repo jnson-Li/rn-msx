@@ -33,14 +33,18 @@ export const webviewControl = {
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
     setWebPath: (k) => {},
+    setWebUri: (uri) => {},
     preload: (k) => {},
 }
+
+const CUSTOM_WEBVIEW_KEY = '__custom__'
 
 export default function WebViewProvider({ children }) {
     const { t } = useTranslation()
     const ref = useRef(null)
     const [token, setToken] = useState(null)
     const [webKey, setWebKey] = useState('xcard') // 'xcard' | 'globalTransfer'
+    const [customWebUri, setCustomWebUri] = useState('')
     const [webApi, setWebApi] = useState('')
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
@@ -131,7 +135,10 @@ export default function WebViewProvider({ children }) {
             ipo: { uri: `${normalizedWebApi}#ipo` },
         }
     }, [webApi])
-    const webSource = webSources[webKey] ?? webSources.xcard
+    const webSource =
+        webKey === CUSTOM_WEBVIEW_KEY && customWebUri
+            ? { uri: customWebUri }
+            : (webSources[webKey] ?? webSources.xcard)
 
     const handleWebViewError = useCallback(
         (event) => {
@@ -250,7 +257,16 @@ export default function WebViewProvider({ children }) {
             setRetrying(false)
             // setWebLoading(true)
             canGoBackRef.current = false
+            setCustomWebUri('')
             setWebKey(key)
+        }
+        webviewControl.setWebUri = (uri) => {
+            logWebViewState('control.setWebUri', { uri })
+            setLoadError(false)
+            setRetrying(false)
+            canGoBackRef.current = false
+            setCustomWebUri(uri || '')
+            setWebKey(CUSTOM_WEBVIEW_KEY)
         }
         webviewControl.preload = (key) => {
             if (visible) return
@@ -259,6 +275,7 @@ export default function WebViewProvider({ children }) {
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
+            setCustomWebUri('')
             setWebKey(key)
         }
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)

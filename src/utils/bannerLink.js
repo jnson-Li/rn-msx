@@ -1,0 +1,131 @@
+import { getProductionAccessibleWebViewBaseURL } from '@/api/api-domain-selector'
+
+const APP_NAVIGATE_PREFIX = 'app://navigate/'
+const INTERNAL_WEB_HOSTS = new Set(['x.msx.com'])
+
+const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0
+
+const toQueryParams = (queryString) => {
+    const params = {}
+
+    if (!isNonEmptyString(queryString)) return params
+
+    queryString.split('&').forEach((pair) => {
+        if (!pair) return
+
+        const [rawKey = '', rawValue = ''] = pair.split('=')
+        const key = decodeURIComponent(rawKey.trim())
+        if (!key) return
+
+        params[key] = decodeURIComponent(rawValue.trim())
+    })
+
+    return params
+}
+
+const buildNestedScreenParams = (segments, params) => {
+    const [screen, ...rest] = segments
+
+    if (!screen) return params
+    if (rest.length === 0) {
+        return Object.keys(params).length > 0 ? { screen, params } : { screen }
+    }
+
+    return {
+        screen,
+        params: buildNestedScreenParams(rest, params),
+    }
+}
+
+const mapToAccessibleWebUrl = async (url) => {
+    const parsed = new URL(url)
+
+    // 只有正式内部 H5 域名才做免翻墙转换；测试域名和第三方域名保持原样。
+    if (!INTERNAL_WEB_HOSTS.has(parsed.host)) {
+        return url
+    }
+
+    const baseURL = await getProductionAccessibleWebViewBaseURL()
+    console.log('[mapToAccessibleWebUrl] baseURL:', baseURL)
+    const normalizedBase = baseURL.replace(/\/+$/, '')
+    // 运营后台下发的是正式 path 路径，这里统一转成免翻墙站点使用的 hash 路由。
+    const hashPath = parsed.pathname.replace(/^\/+/, '')
+
+    return `${normalizedBase}/#${hashPath}${parsed.search || ''}`
+}
+
+export const parseBannerLinkUrl = (linkUrl) => {
+    if (!isNonEmptyString(linkUrl)) {
+        return { type: 'invalid', raw: linkUrl }
+    }
+
+    const normalizedLink = linkUrl.trim()
+
+    if (/^https?:\/\//i.test(normalizedLink)) {
+        return {
+            type: 'web',
+            raw: linkUrl,
+            url: normalizedLink,
+        }
+    }
+
+    if (!normalizedLink.startsWith(APP_NAVIGATE_PREFIX)) {
+        return {
+            type: 'unknown',
+            raw: linkUrl,
+            scheme: normalizedLink.split(':')[0] || '',
+        }
+    }
+
+    const routePath = normalizedLink.slice(APP_NAVIGATE_PREFIX.length)
+    const [pathname = '', queryString = ''] = routePath.split('?')
+    const routeSegments = pathname
+        .split('/')
+        .map((segment) => decodeURIComponent(segment.trim()))
+        .filter(Boolean)
+    const queryParams = toQueryParams(queryString)
+
+    if (routeSegments.length === 0) {
+        return { type: 'invalid', raw: linkUrl }
+    }
+
+    const [routeName, ...nestedSegments] = routeSegments
+    const navigationParams =
+        nestedSegments.length > 0
+            ? buildNestedScreenParams(nestedSegments, queryParams)
+            : queryParams
+
+    return {
+        type: 'app',
+        raw: linkUrl,
+        routeName,
+        routeSegments,
+        queryParams,
+        navigationParams,
+    }
+}
+
+export const openBannerLink = async ({ linkUrl, navigation, title }) => {
+    const parsed = parseBannerLinkUrl(linkUrl)
+
+    if (parsed.type === 'app') {
+        navigation?.navigate?.(parsed.routeName, parsed.navigationParams)
+        return parsed
+    }
+
+    if (parsed.type === 'web') {
+        const accessibleUrl = await mapToAccessibleWebUrl(parsed.url)
+
+        navigation?.navigate?.('IPOPage', {
+            title,
+            webUrl: accessibleUrl,
+        })
+
+        return {
+            ...parsed,
+            url: accessibleUrl,
+        }
+    }
+
+    return parsed
+}
