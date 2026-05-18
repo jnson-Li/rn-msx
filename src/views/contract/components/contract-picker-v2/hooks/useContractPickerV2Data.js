@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getMarketList } from '@/api/market-home'
 
+// 按 Tab/分类/标签/排序 生成缓存 key（不含 keyword，搜索只走本地过滤）
 function makeCacheKey(primaryTab, category, tag, sortState) {
     return [
         primaryTab,
@@ -23,6 +24,7 @@ function patchFavoriteStatus(item, nextFavorite) {
     }
 }
 
+// symbol + product 唯一标识一条品种
 function isSameMarketIdentity(left, right) {
     const leftProduct = Number(left?.product ?? left?.favoriteType ?? left?.type ?? 0)
     const rightProduct = Number(right?.product ?? right?.favoriteType ?? right?.type ?? 0)
@@ -30,17 +32,18 @@ function isSameMarketIdentity(left, right) {
     return String(left?.symbol ?? '') === String(right?.symbol ?? '') && leftProduct === rightProduct
 }
 
+/** 拉取市场列表：多路缓存、轮询刷新、本地搜索、收藏乐观更新 */
 export default function useContractPickerV2Data({
     primaryTab,
     category,
     tag,
     sortState,
     keyword,
-    enabled,
+    enabled, // 弹窗可见时才请求/轮询
 }) {
     const [cacheMap, setCacheMap] = useState({})
     const pollingTimerRef = useRef(null)
-    const requestVersionRef = useRef(0)
+    const requestVersionRef = useRef(0) // 丢弃过期响应，避免快速切换 Tab 数据错乱
     const activeKey = useMemo(
         () => makeCacheKey(primaryTab, category, tag, sortState),
         [category, primaryTab, sortState, tag],
@@ -59,7 +62,7 @@ export default function useContractPickerV2Data({
                     error: null,
                 }
 
-                if (silent) return prev
+                if (silent) return prev // 轮询不触发 loading
 
                 return {
                     ...prev,
@@ -113,12 +116,14 @@ export default function useContractPickerV2Data({
         [activeKey, category, primaryTab, sortState, tag],
     )
 
+    // 筛选条件变化或弹窗打开时拉取
     useEffect(() => {
         if (!enabled) return undefined
 
         fetchData()
     }, [enabled, fetchData])
 
+    // 弹窗可见时每 5 秒静默刷新价格
     useEffect(() => {
         if (!enabled) return undefined
 
@@ -145,6 +150,7 @@ export default function useContractPickerV2Data({
         error: null,
     }
 
+    // 搜索不参与接口，在已拉取的 list 上本地过滤
     const filteredList = useMemo(() => {
         const normalizedKeyword = normalizeText(keyword)
         if (!normalizedKeyword) return activeEntry.list
@@ -162,6 +168,7 @@ export default function useContractPickerV2Data({
         })
     }, [activeEntry.list, keyword])
 
+    // 收藏乐观更新：同步所有缓存分片；自选列表取消收藏则移除该行
     const mutateFavorite = useCallback((targetItem, nextFavorite) => {
         setCacheMap((prev) => {
             const nextState = {}
@@ -203,4 +210,3 @@ export default function useContractPickerV2Data({
         mutateFavorite,
     }
 }
-

@@ -6,11 +6,13 @@ import {
     getContractPickerTags,
 } from '../contractPickerV2.config'
 
+/** 管理选择器 UI 状态：Tab / 分类 / 标签 / 搜索 / 排序（不发请求） */
 export default function useContractPickerV2Controller({
     initialPrimaryTab = 'favorites',
     initialCategory,
     hideRwaForRegion = false,
 }) {
+    // 一级 Tab 列表（静态，来自 config）
     const primaryTabs = useMemo(() => getContractPickerPrimaryTabs(), [])
     const safeInitialPrimaryTab = primaryTabs.some((tab) => tab.key === initialPrimaryTab)
         ? initialPrimaryTab
@@ -19,6 +21,7 @@ export default function useContractPickerV2Controller({
     const [primaryTab, setPrimaryTab] = useState(safeInitialPrimaryTab)
     const [keywordInput, setKeywordInput] = useState('')
     const [debouncedKeyword, setDebouncedKeyword] = useState('')
+    // 每个一级 Tab 各自记住二级分类，切换 Tab 不丢失
     const [categoryByPrimaryTab, setCategoryByPrimaryTab] = useState(() => ({
         favorites:
             initialPrimaryTab === 'favorites' && initialCategory
@@ -34,6 +37,7 @@ export default function useContractPickerV2Controller({
                 : getContractPickerCategories('futures', hideRwaForRegion)[0]?.key ??
                   'rwa_futures',
     }))
+    // 每个二级分类各自记住三级标签，'' 表示「全部」
     const [tagByCategory, setTagByCategory] = useState({
         rwa: '',
         rwa_futures: '',
@@ -53,6 +57,7 @@ export default function useContractPickerV2Controller({
         updateDebouncedKeyword(keywordInput)
     }, [keywordInput, updateDebouncedKeyword])
 
+    // 地区合规隐藏 RWA 时，修正已失效的二级分类
     useEffect(() => {
         setCategoryByPrimaryTab((prev) => {
             const nextState = { ...prev }
@@ -69,6 +74,7 @@ export default function useContractPickerV2Controller({
         })
     }, [hideRwaForRegion])
 
+    // 当前 Tab 下可选的二级分类（来自 config，随 Tab 变化）
     const currentCategories = useMemo(
         () => getContractPickerCategories(primaryTab, hideRwaForRegion),
         [hideRwaForRegion, primaryTab],
@@ -83,7 +89,7 @@ export default function useContractPickerV2Controller({
         setPrimaryTab,
         keywordInput,
         setKeywordInput,
-        keyword: debouncedKeyword,
+        keyword: debouncedKeyword, // 防抖后的搜索词，供 data hook 本地过滤
         currentCategories,
         activeCategory,
         setActiveCategory: (nextCategory) =>
@@ -99,6 +105,7 @@ export default function useContractPickerV2Controller({
                 [activeCategory]: nextTag === 'ALL' ? '' : nextTag,
             })),
         sortState,
+        // 排序三态：未排序 → desc → asc → 未排序
         toggleSortField: (field) => {
             setSortState((prev) => {
                 if (prev.field !== field) {
@@ -118,4 +125,3 @@ export default function useContractPickerV2Controller({
         },
     }
 }
-

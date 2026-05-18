@@ -26,17 +26,18 @@ import ContractPickerList from './components/ContractPickerList'
 
 const FIXED_DARK_THEME_NAME = 'dark'
 
+/** 合约/市场品种选择弹窗：编排 controller + data + 子组件 */
 const ContractDialogV2 = forwardRef(
     (
         {
-            onSelect,
+            onSelect, // 选中品种回调 (symbol, meta)
             initialPrimaryTab = 'favorites',
             initialCategory,
             forceDark = false,
-            onContractPickerOpenChange,
-            preferSelectionCallback = true,
+            onContractPickerOpenChange, // 弹窗开闭通知父组件
+            preferSelectionCallback = true, // 有 onSelect 时优先回调，否则默认导航
         } = {},
-        ref,
+        ref, // BottomSheetModal ref，父组件 present/close
     ) => {
         const reduxTheme = useSelector((state) => state.user.theme)
         const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
@@ -49,7 +50,7 @@ const ContractDialogV2 = forwardRef(
         const toast = useToast()
         const { requireLogin } = useRequireLogin()
         const [sheetIndex, setSheetIndex] = useState(-1)
-        const isVisible = sheetIndex >= 0
+        const isVisible = sheetIndex >= 0 // 控制 data hook 是否请求/轮询
 
         const controller = useContractPickerV2Controller({
             initialPrimaryTab,
@@ -66,6 +67,7 @@ const ContractDialogV2 = forwardRef(
             enabled: isVisible,
         })
 
+        // 自选 Tab 不展示三级标签
         const tagOptions = useMemo(() => {
             if (controller.primaryTab === 'favorites') {
                 return []
@@ -110,6 +112,7 @@ const ContractDialogV2 = forwardRef(
 
                 ref.current?.close()
 
+                // 无 onSelect 时按品种类型默认跳转
                 if (selectionMeta.selectionMode === 'spot') {
                     navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: selectionMeta.symbol,
@@ -158,7 +161,7 @@ const ContractDialogV2 = forwardRef(
                                 })
                             }
                         } catch (error) {
-                            dataState.refetch()
+                            dataState.refetch() // 接口失败，以服务端数据为准
                         }
                     },
                     { stack: 'ContractPage' },

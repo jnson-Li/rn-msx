@@ -1,11 +1,13 @@
 import { t } from 'i18next'
 
+// 一级标签配置
 export const CONTRACT_PICKER_PRIMARY_TABS = [
     { key: 'favorites', labelKey: 'swaptrade_market_item_favorites' },
     { key: 'spot', labelKey: 'dela_spot' },
     { key: 'futures', labelKey: 'trade_chart_function_filter_options_futures' },
 ]
 
+// 二级标签配置
 const CATEGORY_CONFIG_BY_PRIMARY_TAB = {
     favorites: [
         { key: 'all', labelKey: 'commonall_column_tab_all' },
@@ -23,7 +25,7 @@ const CATEGORY_CONFIG_BY_PRIMARY_TAB = {
         { key: 'crypto_futures', labelKey: 'stonks_cryptocurrency' },
     ],
 }
-
+// RWA 三级标签配置
 const RWA_TAGS = [
     { key: 'ALL', labelKey: 'commonall_column_tab_all' },
     { key: 'ETF', labelKey: 'stonks_us_tag_etf' },
@@ -41,6 +43,7 @@ const RWA_TAGS = [
     { key: 'Finance', labelKey: 'stonks_us_tag_finance' },
 ]
 
+// 数字货币(Crypto) 三级标签配置
 const CRYPTO_TAGS = [
     { key: 'ALL', labelKey: 'commonall_column_tab_all' },
     { key: 'Solana', label: 'Solana' },
@@ -51,6 +54,7 @@ const CRYPTO_TAGS = [
     { key: 'Defi', label: 'Defi' },
 ]
 
+// 根据二级标签配置三级标签
 const TAG_CONFIG_BY_CATEGORY = {
     rwa: RWA_TAGS,
     rwa_futures: RWA_TAGS,
@@ -65,10 +69,12 @@ function localizeItems(items) {
     }))
 }
 
+// 初始化 primaryTabs 一级标签
 export function getContractPickerPrimaryTabs() {
     return localizeItems(CONTRACT_PICKER_PRIMARY_TABS)
 }
 
+// 初始化 categories 二级标签 合规隐藏RWA rwa合约
 export function getContractPickerCategories(primaryTab, hideRwaForRegion = false) {
     const items = CATEGORY_CONFIG_BY_PRIMARY_TAB[primaryTab] ?? []
 
@@ -80,10 +86,12 @@ export function getContractPickerCategories(primaryTab, hideRwaForRegion = false
     )
 }
 
+// 根据二级标签  返回三级标签
 export function getContractPickerTags(category) {
     return localizeItems(TAG_CONFIG_BY_CATEGORY[category] ?? [])
 }
 
+// 默认选中第一个二级标签
 export function getDefaultCategory(primaryTab, hideRwaForRegion = false) {
     return getContractPickerCategories(primaryTab, hideRwaForRegion)[0]?.key ?? ''
 }
