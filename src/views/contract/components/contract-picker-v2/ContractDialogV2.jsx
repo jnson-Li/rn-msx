@@ -90,6 +90,16 @@ const ContractDialogV2 = forwardRef(
                     controller.activeCategory,
                 )
 
+                // 现货·数字货币：交易页无该分类，统一进详情（不走 onSelect 切合约模式）
+                if (selectionMeta.selectionMode === 'cryptoSpot') {
+                    ref.current?.close()
+                    navigation.navigate('ContractDetails', {
+                        symbol: selectionMeta.symbol,
+                        marketCategoryKey: 'crypto',
+                    })
+                    return
+                }
+
                 if (preferSelectionCallback && onSelect) {
                     onSelect(selectionMeta.symbol, {
                         ...selectionMeta,
@@ -234,6 +244,7 @@ const ContractDialogV2 = forwardRef(
                             options={controller.currentCategories}
                             onChange={controller.setActiveCategory}
                             variant="primary"
+                            activePillBackground={controller.primaryTab === 'favorites'}
                         />
 
                         {tagOptions.length > 0 ? (

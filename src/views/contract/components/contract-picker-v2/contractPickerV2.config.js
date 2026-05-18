@@ -96,6 +96,11 @@ export function getDefaultCategory(primaryTab, hideRwaForRegion = false) {
     return getContractPickerCategories(primaryTab, hideRwaForRegion)[0]?.key ?? ''
 }
 
+/** 现货·数字货币（交易页无对应模式，需进详情） */
+export function isCryptoSpotPickerCategory(category) {
+    return category === 'crypto'
+}
+
 export function resolveContractPickerSelectionMeta(item, primaryTab, category) {
     const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
     const rawSymbol = String(item?.symbol ?? '')
@@ -113,6 +118,16 @@ export function resolveContractPickerSelectionMeta(item, primaryTab, category) {
         return {
             sourceTabKey: primaryTab,
             selectionMode: 'rwaContract',
+            symbol: rawSymbol,
+            rawSymbol,
+        }
+    }
+
+    // 现货/自选下的「数字货币」：product=3，与行情一致进现货数字货币详情
+    if (isCryptoSpotPickerCategory(category) && product === 3) {
+        return {
+            sourceTabKey: primaryTab,
+            selectionMode: 'cryptoSpot',
             symbol: rawSymbol,
             rawSymbol,
         }

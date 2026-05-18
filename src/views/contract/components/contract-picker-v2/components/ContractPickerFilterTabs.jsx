@@ -1,7 +1,11 @@
-import React, { memo } from 'react'
+import React, { memo, useMemo } from 'react'
 import { Pressable, ScrollView, StyleSheet } from 'react-native'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import { proportionalFontScale, proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     primaryContainer: {
@@ -17,14 +21,20 @@ const styles = StyleSheet.create({
     primaryContent: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: proportionalScale(18),
+        gap: proportionalScale(28),
+    },
+    /** 自选二级 Tab：间距与三级 Tab 一致 */
+    favoritesPrimaryContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: proportionalScale(8),
     },
     secondaryContent: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: proportionalScale(8),
     },
-    secondaryTab: {
+    pillTab: {
         borderRadius: proportionalScale(999),
         paddingHorizontal: proportionalScale(10),
         paddingVertical: proportionalVerticalScale(6),
@@ -36,8 +46,17 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
     options,
     variant = 'primary',
     onChange,
+    /** 仅自选二级 Tab：选中背景与现货/合约三级 Tab 一致 */
+    activePillBackground = false,
 }) {
     const isPrimary = variant === 'primary'
+    const usePillActiveBackground = !isPrimary || activePillBackground
+
+    const contentContainerStyle = useMemo(() => {
+        if (!isPrimary) return styles.secondaryContent
+        if (activePillBackground) return styles.favoritesPrimaryContent
+        return styles.primaryContent
+    }, [activePillBackground, isPrimary])
 
     return (
         <ScrollView
@@ -45,7 +64,7 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
             bounces={false}
             showsHorizontalScrollIndicator={false}
             style={isPrimary ? styles.primaryContainer : styles.secondaryContainer}
-            contentContainerStyle={isPrimary ? styles.primaryContent : styles.secondaryContent}
+            contentContainerStyle={contentContainerStyle}
         >
             {options.map((item) => {
                 const active = item.key === value
@@ -54,13 +73,11 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
                     <Pressable
                         key={item.key}
                         onPress={() => onChange(item.key)}
-                        style={isPrimary ? undefined : styles.secondaryTab}
+                        style={usePillActiveBackground ? styles.pillTab : undefined}
                         className={
-                            isPrimary
-                                ? 'bg-transparent'
-                                : active
-                                  ? 'bg-[--color-border-line]'
-                                  : 'bg-transparent'
+                            usePillActiveBackground && active
+                                ? 'bg-[--color-border-line]'
+                                : 'bg-transparent'
                         }
                     >
                         <AlignAndroidText
@@ -70,9 +87,7 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
                                 lineHeight: proportionalFontScale(isPrimary ? 20 : 18),
                             }}
                             className={
-                                active
-                                    ? 'text-[--color-text]'
-                                    : 'text-[--color-text-subtle-weak]'
+                                active ? 'text-[--color-text]' : 'text-[--color-text-subtle-weak]'
                             }
                         >
                             {item.label}
@@ -85,4 +100,3 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
 })
 
 export default ContractPickerFilterTabs
-

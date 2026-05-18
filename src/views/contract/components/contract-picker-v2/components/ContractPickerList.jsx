@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
-import AlignAndroidText from '@/components/AlignAndroidText'
+import SortToggle from '@/components/SortToggle'
 import ContractPickerListRow from './ContractPickerListRow'
 import {
     proportionalFontScale,
@@ -12,19 +12,30 @@ import {
 } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
-    header: {
+    headerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingTop: proportionalVerticalScale(14),
         paddingBottom: proportionalVerticalScale(8),
     },
-    nameCol: {
+    headerText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(16),
+    },
+    headerName: {
         flex: 1,
     },
-    metricCol: {
-        width: proportionalScale(132),
-        alignItems: 'flex-end',
-        justifyContent: 'center',
+    headerPrice: {
+        width: proportionalScale(108),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+    },
+    headerChange: {
+        width: proportionalScale(90),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
     },
     listContent: {
         paddingBottom: proportionalVerticalScale(20),
@@ -35,32 +46,6 @@ const styles = StyleSheet.create({
         paddingVertical: proportionalVerticalScale(56),
     },
 })
-
-function SortHeaderLabel({ label, active, order, onPress }) {
-    return (
-        <Pressable onPress={onPress} className="flex-row items-center justify-end">
-            <AlignAndroidText
-                className={active ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
-                style={{
-                    fontSize: proportionalFontScale(12),
-                    lineHeight: proportionalFontScale(16),
-                }}
-            >
-                {label}
-            </AlignAndroidText>
-            <AlignAndroidText
-                className={active ? 'text-[--color-text]' : 'text-[--color-text-subtle-weak]'}
-                style={{
-                    marginLeft: proportionalScale(4),
-                    fontSize: proportionalFontScale(10),
-                    lineHeight: proportionalFontScale(12),
-                }}
-            >
-                {active ? (order === 'asc' ? '^' : 'v') : '<>'}
-            </AlignAndroidText>
-        </Pressable>
-    )
-}
 
 const ContractPickerList = memo(function ContractPickerList({
     list,
@@ -76,6 +61,11 @@ const ContractPickerList = memo(function ContractPickerList({
     forceDark = false,
 }) {
     const { t } = useTranslation()
+
+    const priceSortValue =
+        sortState?.field === 'lastPrice' ? (sortState?.order ?? 'none') : 'none'
+    const changeSortValue =
+        sortState?.field === 'changePct' ? (sortState?.order ?? 'none') : 'none'
 
     const keyExtractor = useCallback(
         (item, index) =>
@@ -98,25 +88,30 @@ const ContractPickerList = memo(function ContractPickerList({
     )
 
     const header = (
-        <View style={styles.header}>
-            <AlignAndroidText
+        <View style={styles.headerContainer}>
+            <AppText
+                style={[styles.headerText, styles.headerName]}
                 className="text-[--color-text-subtle]"
-                style={[
-                    styles.nameCol,
-                    {
-                        fontSize: proportionalFontScale(12),
-                        lineHeight: proportionalFontScale(16),
-                    },
-                ]}
+                fontFamily="regular"
             >
                 {t('swaptrade_market_item_name')}
-            </AlignAndroidText>
-            <View style={styles.metricCol}>
-                <SortHeaderLabel
-                    label={t('swaptrade_market_price_24hchange')}
-                    active={sortState?.field === 'changePct'}
-                    order={sortState?.order}
-                    onPress={() => onToggleSort('changePct')}
+            </AppText>
+
+            <View style={styles.headerPrice}>
+                <SortToggle
+                    label={t('stonks_latest_price')}
+                    value={priceSortValue}
+                    onChange={() => onToggleSort('lastPrice')}
+                    textStyle={styles.headerText}
+                />
+            </View>
+
+            <View style={styles.headerChange}>
+                <SortToggle
+                    label={t('market_today_change')}
+                    value={changeSortValue}
+                    onChange={() => onToggleSort('changePct')}
+                    textStyle={styles.headerText}
                 />
             </View>
         </View>
