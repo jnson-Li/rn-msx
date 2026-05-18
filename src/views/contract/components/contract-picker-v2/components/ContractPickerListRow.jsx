@@ -1,11 +1,16 @@
 import React, { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { truncateDecimalTrimZero } from '@/utils/utils.js'
-import { proportionalFontScale, proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     row: {
@@ -48,9 +53,46 @@ const styles = StyleSheet.create({
     },
 })
 
-function getDisplaySymbol(item, language) {
-    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+function getItemProduct(item) {
+    return Number(item?.product ?? item?.favoriteType ?? item?.type)
+}
+
+/** 与行情页 MarketList 一致：现货·数字货币列表按 category 区分展示 */
+function isCryptoSpotCategory(activeCategory) {
+    return activeCategory === 'crypto'
+}
+
+function isRwaFuturesCategory(activeCategory) {
+    return activeCategory === 'rwa_futures'
+}
+
+/** 合约 RWA：NVDA → NVDAUSDT（已带 USDT 则不重复拼接） */
+function formatRwaFuturesDisplaySymbol(symbol) {
+    const normalized = String(symbol ?? '')
+        .replace(/\.M$/i, '')
+        .trim()
+    if (!normalized) return ''
+    if (/USDT$/i.test(normalized)) return normalized
+    return `${normalized}USDT`
+}
+
+function getDisplaySymbol(item, language, activeCategory) {
+    const product = getItemProduct(item)
     const symbol = String(item?.symbol ?? '')
+
+    if (isCryptoSpotCategory(activeCategory)) {
+        if (product === 1) {
+            if (language === 'zh' && item?.nameZh) return item.nameZh
+            return `${formatMarketCryptoSpotBaseSymbol(symbol)}.M`
+        }
+        if (product === 3) {
+            return formatMarketCryptoSpotBaseSymbol(symbol)
+        }
+    }
+
+    if (isRwaFuturesCategory(activeCategory) && product === 2) {
+        return formatRwaFuturesDisplaySymbol(symbol)
+    }
 
     if (product === 1) {
         if (language === 'zh' && item?.nameZh) return item.nameZh
@@ -60,34 +102,46 @@ function getDisplaySymbol(item, language) {
     return symbol
 }
 
-function getSelectionSuffix(item) {
-    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+function getSelectionSuffix(item, activeCategory) {
+    const product = getItemProduct(item)
+    if (isCryptoSpotCategory(activeCategory) && (product === 1 || product === 3)) {
+        return '/ USDT'
+    }
     return product === 1 ? '/ USDT' : null
 }
 
-function getTagText(item) {
-    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
-    return product === 1 ? null : 'Perp'
+function shouldShowPerpetualTag(item, activeCategory) {
+    const product = getItemProduct(item)
+    if (isCryptoSpotCategory(activeCategory) && product === 3) {
+        return false
+    }
+    return product !== 1
 }
 
 const ContractPickerListRow = memo(function ContractPickerListRow({
     item,
     language,
+    activeCategory,
     onPressItem,
     onToggleFavorite,
     forceDark = false,
 }) {
-    const isFavorite = item?.is_favorite === 1 || item?.isFavorite === 1 || item?.isFavorite === true
+    const { t } = useTranslation()
+    const isFavorite =
+        item?.is_favorite === 1 || item?.isFavorite === 1 || item?.isFavorite === true
     const price = Number(item?.price ?? item?.lastPrice ?? 0)
     const changePct = Number(item?.todaysChangePerc ?? item?.changePct ?? 0)
     const pricePrecision = Number(item?.pricePrecision ?? 2)
-    const displaySymbol = getDisplaySymbol(item, language)
-    const suffix = getSelectionSuffix(item)
-    const tagText = getTagText(item)
-
+    const displaySymbol = getDisplaySymbol(item, language, activeCategory)
+    const suffix = getSelectionSuffix(item, activeCategory)
+    const showPerpetualTag = shouldShowPerpetualTag(item, activeCategory)
+    // console.log('item>>>>>>>>>>>>>>', JSON.stringify(item, null, 2))
     return (
         <View style={styles.row}>
-            <Pressable style={styles.favoriteWrap} onPress={() => onToggleFavorite(item, isFavorite)}>
+            <Pressable
+                style={styles.favoriteWrap}
+                onPress={() => onToggleFavorite(item, isFavorite)}
+            >
                 <FavoriteIcon
                     isCheck={isFavorite}
                     fill={isFavorite ? '#FEAE2B' : forceDark ? '#000000' : undefined}
@@ -131,8 +185,11 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                                     {suffix}
                                 </AppText>
                             ) : null}
-                            {tagText ? (
-                                <View style={styles.badge} className="bg-[--color-bg-perpetual-t16]">
+                            {showPerpetualTag ? (
+                                <View
+                                    style={styles.badge}
+                                    className="bg-[--color-bg-perpetual-t16]"
+                                >
                                     <AppText
                                         fontFamily="medium"
                                         className="text-[--color-text-perpetual]"
@@ -141,12 +198,12 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                                             lineHeight: proportionalFontScale(14),
                                         }}
                                     >
-                                        {tagText}
+                                        {t('trade_pricelist_subtab_perpetual')}
                                     </AppText>
                                 </View>
                             ) : null}
                         </View>
-                        {language === 'zh' && item?.nameZh && Number(item?.product ?? 0) === 1 ? (
+                        {language === 'zh' && item?.nameZh && getItemProduct(item) === 1 ? (
                             <AppText
                                 className="text-[--color-text-subtle]"
                                 style={{
@@ -197,4 +254,3 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
 })
 
 export default ContractPickerListRow
-

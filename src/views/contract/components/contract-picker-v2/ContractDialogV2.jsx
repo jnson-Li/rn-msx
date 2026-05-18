@@ -251,6 +251,7 @@ const ContractDialogV2 = forwardRef(
                                 loading={dataState.loading}
                                 error={dataState.error}
                                 language={language}
+                                activeCategory={controller.activeCategory}
                                 sortState={controller.sortState}
                                 onToggleSort={controller.toggleSortField}
                                 onPressItem={handleSelectItem}
