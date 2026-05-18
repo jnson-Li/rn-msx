@@ -7,37 +7,29 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
+const PILL_ROW_HEIGHT = proportionalVerticalScale(30)
+
 const styles = StyleSheet.create({
-    primaryContainer: {
+    container: {
         flexGrow: 0,
         flexShrink: 0,
-        marginTop: proportionalVerticalScale(12),
-    },
-    secondaryContainer: {
-        flexGrow: 0,
-        flexShrink: 0,
-        marginTop: proportionalVerticalScale(10),
     },
     primaryContent: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: proportionalScale(28),
     },
-    /** 自选二级 Tab：间距与三级 Tab 一致 */
-    favoritesPrimaryContent: {
+    pillContent: {
         flexDirection: 'row',
-        alignItems: 'center',
+        alignItems: 'stretch',
         gap: proportionalScale(8),
-    },
-    secondaryContent: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: proportionalScale(8),
+        height: PILL_ROW_HEIGHT,
     },
     pillTab: {
+        alignSelf: 'stretch',
+        justifyContent: 'center',
         borderRadius: proportionalScale(999),
         paddingHorizontal: proportionalScale(10),
-        paddingVertical: proportionalVerticalScale(6),
     },
 })
 
@@ -53,9 +45,8 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
     const usePillActiveBackground = !isPrimary || activePillBackground
 
     const contentContainerStyle = useMemo(() => {
-        if (!isPrimary) return styles.secondaryContent
-        if (activePillBackground) return styles.favoritesPrimaryContent
-        return styles.primaryContent
+        if (isPrimary && !activePillBackground) return styles.primaryContent
+        return styles.pillContent
     }, [activePillBackground, isPrimary])
 
     return (
@@ -63,7 +54,13 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
             horizontal
             bounces={false}
             showsHorizontalScrollIndicator={false}
-            style={isPrimary ? styles.primaryContainer : styles.secondaryContainer}
+            style={[
+                styles.container,
+                {
+                    marginTop: proportionalVerticalScale(isPrimary ? 12 : 10),
+                },
+                usePillActiveBackground && { height: PILL_ROW_HEIGHT },
+            ]}
             contentContainerStyle={contentContainerStyle}
         >
             {options.map((item) => {

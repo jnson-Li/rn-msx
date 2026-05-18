@@ -1,25 +1,40 @@
 import React, { memo } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import AlignAndroidText from '@/components/AlignAndroidText'
-import { proportionalFontScale, proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import AppText from '@/components/AppText'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const INDICATOR_WIDTH = proportionalScale(16)
+const INDICATOR_HEIGHT = proportionalScale(2)
+const TAB_GAP = proportionalScale(30)
 
 const styles = StyleSheet.create({
-    container: {
+    root: {
+        width: '100%',
+        overflow: 'visible',
+    },
+    scrollContent: {
         flexDirection: 'row',
-        alignItems: 'center',
-        gap: proportionalScale(20),
+        alignItems: 'flex-end',
+        gap: proportionalScale(TAB_GAP),
+        paddingHorizontal: proportionalScale(20),
+        paddingTop: proportionalVerticalScale(4),
     },
     tab: {
-        paddingVertical: proportionalVerticalScale(4),
+        alignItems: 'center',
     },
     label: {
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(22),
     },
-    underline: {
-        marginTop: proportionalVerticalScale(6),
-        height: 2,
-        borderRadius: 999,
+    indicator: {
+        width: INDICATOR_WIDTH,
+        height: INDICATOR_HEIGHT,
+        marginTop: proportionalVerticalScale(10),
+        // marginBottom: -INDICATOR_HEIGHT / 2,
     },
 })
 
@@ -30,38 +45,46 @@ const ContractPickerTopTabs = memo(function ContractPickerTopTabs({
     themeColors,
 }) {
     return (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces={false}>
-            <View style={styles.container}>
-                {tabs.map((tab) => {
-                    const active = tab.key === value
+        <View style={styles.root} className="border-b border-[--color-border-line]">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces={false}>
+                <View style={styles.scrollContent}>
+                    {tabs.map((tab) => {
+                        const active = tab.key === value
 
-                    return (
-                        <Pressable key={tab.key} style={styles.tab} onPress={() => onChange(tab.key)}>
-                            <AlignAndroidText
-                                fontWeight="medium"
-                                style={styles.label}
-                                className={active ? 'text-[--color-text]' : 'text-[--color-text-subtle]'}
+                        return (
+                            <Pressable
+                                key={tab.key}
+                                style={styles.tab}
+                                onPress={() => onChange(tab.key)}
                             >
-                                {tab.label}
-                            </AlignAndroidText>
-                            <View
-                                style={[
-                                    styles.underline,
-                                    {
-                                        width: active ? proportionalScale(22) : 0,
-                                        backgroundColor: active
-                                            ? themeColors.colorText
-                                            : 'transparent',
-                                    },
-                                ]}
-                            />
-                        </Pressable>
-                    )
-                })}
-            </View>
-        </ScrollView>
+                                <AppText
+                                    fontFamily="medium"
+                                    style={styles.label}
+                                    className={
+                                        active
+                                            ? 'text-[--color-text]'
+                                            : 'text-[--color-text-subtle]'
+                                    }
+                                >
+                                    {tab.label}
+                                </AppText>
+                                <View
+                                    style={[
+                                        styles.indicator,
+                                        {
+                                            backgroundColor: active
+                                                ? themeColors.colorText
+                                                : 'transparent',
+                                        },
+                                    ]}
+                                />
+                            </Pressable>
+                        )
+                    })}
+                </View>
+            </ScrollView>
+        </View>
     )
 })
 
 export default ContractPickerTopTabs
-

@@ -135,7 +135,13 @@ const ContractDialogV2 = forwardRef(
                     marketCategoryKey: controller.activeCategory,
                 })
             },
-            [controller.activeCategory, controller.primaryTab, onSelect, preferSelectionCallback, ref],
+            [
+                controller.activeCategory,
+                controller.primaryTab,
+                onSelect,
+                preferSelectionCallback,
+                ref,
+            ],
         )
 
         const handleToggleFavorite = useCallback(
@@ -143,7 +149,9 @@ const ContractDialogV2 = forwardRef(
                 requireLogin(
                     async () => {
                         const nextFavorite = !isFavorite
-                        const favoriteType = Number(item?.product ?? item?.favoriteType ?? item?.type)
+                        const favoriteType = Number(
+                            item?.product ?? item?.favoriteType ?? item?.type,
+                        )
                         const favoriteSymbol = String(item?.symbol ?? '').replace(/\.M$/i, '')
 
                         dataState.mutateFavorite(item, nextFavorite)
@@ -229,7 +237,7 @@ const ContractDialogV2 = forwardRef(
                         />
                     </View>
 
-                    <View style={[proportStyles.ph20, { paddingTop: 14 }]}>
+                    <View style={{ paddingTop: 14 }}>
                         <ContractPickerTopTabs
                             value={controller.primaryTab}
                             tabs={controller.primaryTabs}
@@ -238,7 +246,7 @@ const ContractDialogV2 = forwardRef(
                         />
                     </View>
 
-                    <View style={[proportStyles.ph20, { flex: 1, paddingTop: 6 }]}>
+                    <View style={[proportStyles.ph20, { flex: 1 }]}>
                         <ContractPickerFilterTabs
                             value={controller.activeCategory}
                             options={controller.currentCategories}
@@ -256,7 +264,7 @@ const ContractDialogV2 = forwardRef(
                             />
                         ) : null}
 
-                        <View style={{ flex: 1, paddingTop: 6 }}>
+                        <View style={{ flex: 1 }}>
                             <ContractPickerList
                                 list={dataState.list}
                                 loading={dataState.loading}
