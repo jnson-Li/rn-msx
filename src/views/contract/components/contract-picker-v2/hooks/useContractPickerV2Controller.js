@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
-import useDebounce from '@/hooks/useDebounce.js'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
     getContractPickerCategories,
     getContractPickerPrimaryTabs,
@@ -49,28 +48,31 @@ export default function useContractPickerV2Controller({
         order: null,
     })
 
-    const updateDebouncedKeyword = useDebounce((nextValue) => {
-        setDebouncedKeyword(nextValue.trim())
-    }, 300)
-
     useEffect(() => {
-        updateDebouncedKeyword(keywordInput)
-    }, [keywordInput, updateDebouncedKeyword])
+        const timer = setTimeout(() => {
+            setDebouncedKeyword(keywordInput.trim())
+        }, 300)
+
+        return () => clearTimeout(timer)
+    }, [keywordInput])
 
     // 地区合规隐藏 RWA 时，修正已失效的二级分类
     useEffect(() => {
         setCategoryByPrimaryTab((prev) => {
+            let changed = false
             const nextState = { ...prev }
+
             ;['favorites', 'spot', 'futures'].forEach((tabKey) => {
                 const categories = getContractPickerCategories(tabKey, hideRwaForRegion)
                 const currentValue = prev[tabKey]
 
                 if (!categories.some((item) => item.key === currentValue)) {
                     nextState[tabKey] = categories[0]?.key ?? ''
+                    changed = true
                 }
             })
 
-            return nextState
+            return changed ? nextState : prev
         })
     }, [hideRwaForRegion])
 
@@ -119,9 +121,9 @@ export default function useContractPickerV2Controller({
                 return { field: null, order: null }
             })
         },
-        resetKeyword: () => {
+        resetKeyword: useCallback(() => {
             setKeywordInput('')
             setDebouncedKeyword('')
-        },
+        }, []),
     }
 }

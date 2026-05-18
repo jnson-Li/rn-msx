@@ -46,7 +46,7 @@ export default function useContractPickerV2Data({
     const requestVersionRef = useRef(0) // 丢弃过期响应，避免快速切换 Tab 数据错乱
     const activeKey = useMemo(
         () => makeCacheKey(primaryTab, category, tag, sortState),
-        [category, primaryTab, sortState, tag],
+        [category, primaryTab, sortState?.field, sortState?.order, tag],
     )
 
     const fetchData = useCallback(
@@ -113,7 +113,7 @@ export default function useContractPickerV2Data({
                 }))
             }
         },
-        [activeKey, category, primaryTab, sortState, tag],
+        [activeKey, category, primaryTab, sortState?.field, sortState?.order, tag],
     )
 
     // 筛选条件变化或弹窗打开时拉取

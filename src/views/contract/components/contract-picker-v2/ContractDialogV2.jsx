@@ -80,7 +80,7 @@ const ContractDialogV2 = forwardRef(
             Keyboard.dismiss()
             controller.resetKeyword()
             onContractPickerOpenChange?.(false)
-        }, [controller, onContractPickerOpenChange])
+        }, [controller.resetKeyword, onContractPickerOpenChange])
 
         const handleSelectItem = useCallback(
             (item) => {
