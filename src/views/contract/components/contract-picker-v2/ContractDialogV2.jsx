@@ -1,0 +1,266 @@
+import React, { forwardRef, useCallback, useMemo, useState } from 'react'
+import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
+import { Keyboard, Platform, View } from 'react-native'
+import { useSelector } from 'react-redux'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
+import { jsTheme } from '@/theme/jstheme'
+import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
+import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { useToast } from '@/hooks/useToast.jsx'
+import navigation from '@/navigation/navigation'
+import { proportStyles } from '@/styles/proportStyles'
+import { scale } from '@/utils/size-matters'
+import { CONTRACT_DIALOG_DARK_THEME } from '../contract-dialog/contractDialogDarkTheme'
+import {
+    getContractPickerTags,
+    resolveContractPickerSelectionMeta,
+} from './contractPickerV2.config'
+import useContractPickerV2Controller from './hooks/useContractPickerV2Controller'
+import useContractPickerV2Data from './hooks/useContractPickerV2Data'
+import ContractPickerSearchBar from './components/ContractPickerSearchBar'
+import ContractPickerTopTabs from './components/ContractPickerTopTabs'
+import ContractPickerFilterTabs from './components/ContractPickerFilterTabs'
+import ContractPickerList from './components/ContractPickerList'
+
+const FIXED_DARK_THEME_NAME = 'dark'
+
+const ContractDialogV2 = forwardRef(
+    (
+        {
+            onSelect,
+            initialPrimaryTab = 'favorites',
+            initialCategory,
+            forceDark = false,
+            onContractPickerOpenChange,
+            preferSelectionCallback = true,
+        } = {},
+        ref,
+    ) => {
+        const reduxTheme = useSelector((state) => state.user.theme)
+        const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
+        const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
+        const theme = forceDark ? FIXED_DARK_THEME_NAME : reduxTheme
+        const themeColors = jsTheme[theme]
+        const { t, i18n } = useTranslation()
+        const language = i18n.resolvedLanguage ?? i18n.language
+        const insets = useSafeAreaInsets()
+        const toast = useToast()
+        const { requireLogin } = useRequireLogin()
+        const [sheetIndex, setSheetIndex] = useState(-1)
+        const isVisible = sheetIndex >= 0
+
+        const controller = useContractPickerV2Controller({
+            initialPrimaryTab,
+            initialCategory,
+            hideRwaForRegion,
+        })
+
+        const dataState = useContractPickerV2Data({
+            primaryTab: controller.primaryTab,
+            category: controller.activeCategory,
+            tag: controller.activeTag,
+            sortState: controller.sortState,
+            keyword: controller.keyword,
+            enabled: isVisible,
+        })
+
+        const tagOptions = useMemo(() => {
+            if (controller.primaryTab === 'favorites') {
+                return []
+            }
+
+            return getContractPickerTags(controller.activeCategory)
+        }, [controller.activeCategory, controller.primaryTab])
+
+        const handleDismiss = useCallback(() => {
+            Keyboard.dismiss()
+            controller.resetKeyword()
+            onContractPickerOpenChange?.(false)
+        }, [controller, onContractPickerOpenChange])
+
+        const handleSelectItem = useCallback(
+            (item) => {
+                const selectionMeta = resolveContractPickerSelectionMeta(
+                    item,
+                    controller.primaryTab,
+                    controller.activeCategory,
+                )
+
+                if (preferSelectionCallback && onSelect) {
+                    onSelect(selectionMeta.symbol, {
+                        ...selectionMeta,
+                        item,
+                        category: controller.activeCategory,
+                    })
+                    ref.current?.close()
+                    return
+                }
+
+                if (onSelect) {
+                    onSelect(selectionMeta.symbol, {
+                        ...selectionMeta,
+                        item,
+                        category: controller.activeCategory,
+                    })
+                    ref.current?.close()
+                    return
+                }
+
+                ref.current?.close()
+
+                if (selectionMeta.selectionMode === 'spot') {
+                    navigation.navigate('Stonks100ChartDetailsV2', {
+                        symbol: selectionMeta.symbol,
+                    })
+                    return
+                }
+
+                navigation.navigate('ContractDetails', {
+                    symbol: selectionMeta.symbol,
+                    marketCategoryKey: controller.activeCategory,
+                })
+            },
+            [controller.activeCategory, controller.primaryTab, onSelect, preferSelectionCallback, ref],
+        )
+
+        const handleToggleFavorite = useCallback(
+            (item, isFavorite) => {
+                requireLogin(
+                    async () => {
+                        const nextFavorite = !isFavorite
+                        const favoriteType = Number(item?.product ?? item?.favoriteType ?? item?.type)
+                        const favoriteSymbol = String(item?.symbol ?? '').replace(/\.M$/i, '')
+
+                        dataState.mutateFavorite(item, nextFavorite)
+
+                        try {
+                            if (nextFavorite) {
+                                await favoriteAdd({
+                                    symbol: favoriteSymbol,
+                                    type: favoriteType,
+                                    silent: true,
+                                })
+                                toast.show?.({
+                                    message: t('stonks_add_favorite'),
+                                    type: 'success',
+                                })
+                            } else {
+                                await favoriteDelete({
+                                    symbol: favoriteSymbol,
+                                    type: favoriteType,
+                                    silent: true,
+                                })
+                                toast.show?.({
+                                    message: t('stonks_remove_favorite'),
+                                    type: 'success',
+                                })
+                            }
+                        } catch (error) {
+                            dataState.refetch()
+                        }
+                    },
+                    { stack: 'ContractPage' },
+                )
+            },
+            [dataState, requireLogin, t, toast],
+        )
+
+        const renderBackdrop = useCallback(
+            (backdropProps) => (
+                <BottomSheetBackdrop
+                    {...backdropProps}
+                    style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
+                    disappearsOnIndex={-1}
+                    appearsOnIndex={0}
+                    pressBehavior="close"
+                    opacity={0.3}
+                />
+            ),
+            [],
+        )
+
+        return (
+            <BottomSheetModal
+                ref={ref}
+                snapPoints={['90%']}
+                onChange={setSheetIndex}
+                onAnimate={(_fromIndex, toIndex) => onContractPickerOpenChange?.(toIndex >= 0)}
+                onDismiss={handleDismiss}
+                handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
+                backdropComponent={renderBackdrop}
+                enablePanDownToClose
+                enableDynamicSizing={false}
+                enableContentPanningGesture={Platform.OS === 'ios'}
+                backgroundStyle={{
+                    backgroundColor: themeColors.bgColor,
+                    borderRadius: scale(25),
+                }}
+            >
+                <View
+                    className="flex-1"
+                    style={[
+                        forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined,
+                        {
+                            paddingBottom: Math.max(insets.bottom, 12),
+                        },
+                    ]}
+                >
+                    <View className="mt-[20px]" style={proportStyles.ph20}>
+                        <ContractPickerSearchBar
+                            value={controller.keywordInput}
+                            onChangeText={controller.setKeywordInput}
+                            placeholder={t('stonks_search_name_or_code')}
+                            themeColors={themeColors}
+                        />
+                    </View>
+
+                    <View style={[proportStyles.ph20, { paddingTop: 14 }]}>
+                        <ContractPickerTopTabs
+                            value={controller.primaryTab}
+                            tabs={controller.primaryTabs}
+                            onChange={controller.setPrimaryTab}
+                            themeColors={themeColors}
+                        />
+                    </View>
+
+                    <View style={[proportStyles.ph20, { flex: 1, paddingTop: 6 }]}>
+                        <ContractPickerFilterTabs
+                            value={controller.activeCategory}
+                            options={controller.currentCategories}
+                            onChange={controller.setActiveCategory}
+                            variant="primary"
+                        />
+
+                        {tagOptions.length > 0 ? (
+                            <ContractPickerFilterTabs
+                                value={controller.activeTag || 'ALL'}
+                                options={tagOptions}
+                                onChange={controller.setActiveTag}
+                                variant="secondary"
+                            />
+                        ) : null}
+
+                        <View style={{ flex: 1, paddingTop: 6 }}>
+                            <ContractPickerList
+                                list={dataState.list}
+                                loading={dataState.loading}
+                                error={dataState.error}
+                                language={language}
+                                sortState={controller.sortState}
+                                onToggleSort={controller.toggleSortField}
+                                onPressItem={handleSelectItem}
+                                onToggleFavorite={handleToggleFavorite}
+                                onRetry={dataState.refetch}
+                                forceDark={forceDark}
+                            />
+                        </View>
+                    </View>
+                </View>
+            </BottomSheetModal>
+        )
+    },
+)
+
+export default ContractDialogV2

@@ -12,9 +12,10 @@ import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/us
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
+// import ContractDialog, {
+//     CONTRACT_DIALOG_INITIAL_TAB,
+// } from '@/views/contract/components/ContractDialog'
+import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 
 /**
  * 交易页顶栏（模式切换时不随子视图卸载）
@@ -197,12 +198,13 @@ export default function TradePageSymbolHeader({
               ? rwaFavorite.onFavoritePress
               : cryptoFavorite.onFavoritePress
 
-    const dialogInitialTab =
+    const dialogInitialPrimaryTab = activeMode === 'spot' ? 'spot' : 'futures'
+    const dialogInitialCategory =
         activeMode === 'spot'
-            ? CONTRACT_DIALOG_INITIAL_TAB.RWA
+            ? 'rwa'
             : activeMode === 'rwaContract'
-              ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
-              : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+              ? 'rwa_futures'
+              : 'crypto_futures'
 
     return (
         <>
@@ -221,10 +223,27 @@ export default function TradePageSymbolHeader({
                 activeMode={activeMode}
             />
 
+            {/* 
             <ContractDialog
                 key={activeMode}
                 ref={contractDialogRef}
                 initialActiveTab={dialogInitialTab}
+                preferSelectionCallback
+                onContractPickerOpenChange={syncSymbolArrow}
+                onSelect={(nextSymbol, selection) => {
+                    const nextMode = selection?.selectionMode
+                    if (!nextSymbol) return
+                    if (nextSymbol === symbol && (!nextMode || nextMode === activeMode)) return
+                    onContractSymbolSelect?.(nextSymbol, selection)
+                }}
+            />
+            */}
+
+            <ContractDialogV2
+                key={activeMode}
+                ref={contractDialogRef}
+                initialPrimaryTab={dialogInitialPrimaryTab}
+                initialCategory={dialogInitialCategory}
                 preferSelectionCallback
                 onContractPickerOpenChange={syncSymbolArrow}
                 onSelect={(nextSymbol, selection) => {
