@@ -107,8 +107,10 @@ const ContractHeader = ({
 
     // 直接使用k先推送数据，3秒内无实时数据则兜底用 currentContract
     const currentPrice = RealTimeData?.close ?? (useFallback ? currentContract?.price : undefined)
-    const currentChange = RealTimeData?.change ?? (useFallback ? currentContract?.diffValue : undefined)
-    const currentChangePercent = RealTimeData?.change_prec ?? (useFallback ? currentContract?.upDownsScope : undefined)
+    const currentChange =
+        RealTimeData?.change ?? (useFallback ? currentContract?.diffValue : undefined)
+    const currentChangePercent =
+        RealTimeData?.change_prec ?? (useFallback ? currentContract?.upDownsScope : undefined)
 
     // 处理收藏/取消收藏
     const handleToggleFavorite = useCallback(() => {
@@ -171,7 +173,10 @@ const ContractHeader = ({
         if (spotCryptoDetailLayout) {
             return '$' + formatNumberWithCommasFixed2(currentPrice, '0.00')
         }
-        return '$' + truncateDecimalTrimZero(currentPrice, currentContract?.pricePrecision)
+        return (
+            '$' +
+            formatNumberWithCommasFixed2(currentPrice, '0.00', currentContract?.pricePrecision)
+        )
     }, [currentPrice, currentContract?.pricePrecision, spotCryptoDetailLayout])
 
     // 缓存涨跌幅（现货数字货币详情：金额与百分比均保留两位小数）
@@ -253,7 +258,9 @@ const ContractHeader = ({
                                         style={proportStyles.fs20}
                                         useFontForAllLanguages
                                     >
-                                        {spotCryptoDetailLayout ? spotCryptoFullTitle : displaySymbol}
+                                        {spotCryptoDetailLayout
+                                            ? spotCryptoFullTitle
+                                            : displaySymbol}
                                     </AppText>
                                     {!spotCryptoDetailLayout ? (
                                         <>

@@ -88,7 +88,7 @@ export default function TradeContractConfigBar({
                         style={[
                             proportStyles.h40,
                             proportStyles.br8,
-                            { width: '60%', paddingHorizontal: scaleUp(12) },
+                            { width: '60%', paddingHorizontal: scaleUp(14), flexShrink: 1 },
                         ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
@@ -113,7 +113,7 @@ export default function TradeContractConfigBar({
                         style={[
                             proportStyles.h40,
                             proportStyles.br8,
-                            { width: '40%', paddingHorizontal: scaleUp(12), flexShrink: 1 },
+                            { width: '40%', paddingHorizontal: scaleUp(14), flexShrink: 1 },
                         ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >

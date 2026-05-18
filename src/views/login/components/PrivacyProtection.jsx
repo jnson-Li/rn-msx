@@ -1,16 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-    Actionsheet,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-    ActionsheetBackdrop,
-} from '@/components/ui/actionsheet'
 import { View, StyleSheet, ScrollView } from 'react-native'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
 import {
-    proportionalScale,
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
@@ -1092,10 +1085,6 @@ const content = {
 }
 
 const styles = StyleSheet.create({
-    dragIndicator: {
-        width: proportionalScale(40),
-        marginBottom: proportionalVerticalScale(16),
-    },
     scrollContent: {
         flexGrow: 1,
         paddingBottom: proportionalVerticalScale(150),
@@ -1131,21 +1120,28 @@ const styles = StyleSheet.create({
 const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) => {
     const { i18n } = useTranslation()
     const data = content[i18n.language || 'en']
+    const bottomCardRef = useRef(null)
+
+    useEffect(() => {
+        if (PrivacyProtectionModule) {
+            bottomCardRef.current?.open()
+            return
+        }
+
+        bottomCardRef.current?.close()
+    }, [PrivacyProtectionModule])
 
     return (
-        <Actionsheet
-            isOpen={PrivacyProtectionModule}
-            snapPoints={[90]}
-            onClose={PrivacyProtectionClose}
+        <BottomCard
+            ref={bottomCardRef}
+            snapPoints={['90%']}
+            handleDismiss={PrivacyProtectionClose}
+            handleChanges={(isOpen) => {
+                if (!isOpen) {
+                    PrivacyProtectionClose?.()
+                }
+            }}
         >
-            <ActionsheetBackdrop className="bg-[#444]" />
-            <ActionsheetContent className="bg-[--bg-color] flex-1 border-0">
-                <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator
-                        className="bg-[--color-text] w-10 mb-4"
-                        style={styles.dragIndicator}
-                    />
-                </ActionsheetDragIndicatorWrapper>
                 <ScrollView
                     style={{ flex: 1 }}
                     contentContainerStyle={styles.scrollContent}
@@ -1209,8 +1205,7 @@ const PrivacyProtection = ({ PrivacyProtectionModule, PrivacyProtectionClose }) 
                         </View>
                     ))}
                 </ScrollView>
-            </ActionsheetContent>
-        </Actionsheet>
+        </BottomCard>
     )
 }
 

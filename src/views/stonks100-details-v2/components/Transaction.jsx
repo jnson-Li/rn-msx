@@ -1,5 +1,6 @@
 import { View, Pressable, Platform, StyleSheet, Keyboard } from 'react-native'
 import { useState, useRef, useEffect, useContext, useCallback, memo, useMemo } from 'react'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { HStack, VStack, Input, InputField } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
@@ -99,6 +100,28 @@ const Transaction = memo(({ currentUS }) => {
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
+    const orderTypeArrowRotate = useSharedValue(0)
+    const currencyArrowRotate = useSharedValue(0)
+
+    useEffect(() => {
+        orderTypeArrowRotate.value = withTiming(showOrderTypeSheet ? 180 : 0, {
+            duration: 180,
+        })
+    }, [showOrderTypeSheet, orderTypeArrowRotate])
+
+    useEffect(() => {
+        currencyArrowRotate.value = withTiming(showCurrencySheet ? 180 : 0, {
+            duration: 180,
+        })
+    }, [showCurrencySheet, currencyArrowRotate])
+
+    const orderTypeArrowAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${orderTypeArrowRotate.value}deg` }],
+    }))
+
+    const currencyArrowAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${currencyArrowRotate.value}deg` }],
+    }))
 
     const toSafeNumber = useCallback((val) => {
         if (typeof val === 'number') return Number.isFinite(val) ? val : 0
@@ -556,8 +579,7 @@ const Transaction = memo(({ currentUS }) => {
         leftPanelHeight > 0
             ? Math.max(
                   1,
-                  leftPanelHeight -
-                      (isMarketClosed && !isDelisted ? scaleUpVertical(4) : 0),
+                  leftPanelHeight - (isMarketClosed && !isDelisted ? scaleUpVertical(4) : 0),
               )
             : undefined
     const isOrderDisabled = !handleSwap || buyLoading
@@ -761,7 +783,13 @@ const Transaction = memo(({ currentUS }) => {
                         >
                             {priceType === 0 ? t('stonks_market_order') : t('stonks_limit_order')}
                         </AppText>
-                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                        <Animated.View style={orderTypeArrowAnimatedStyle}>
+                            <Icon
+                                size={scaleUp(18)}
+                                className="text-[--color-text]"
+                                icon="&#xe62a;"
+                            />
+                        </Animated.View>
                     </Pressable>
 
                     {priceType === 0 ? (
@@ -817,11 +845,13 @@ const Transaction = memo(({ currentUS }) => {
                                         >
                                             {marketInputMode === 'amount' ? 'USDT' : symbolLabel}
                                         </AppText>
-                                        <Icon
-                                            size={scaleUp(18)}
-                                            className="text-[--color-text]"
-                                            icon="&#xe62a;"
-                                        />
+                                        <Animated.View style={currencyArrowAnimatedStyle}>
+                                            <Icon
+                                                size={scaleUp(18)}
+                                                className="text-[--color-text]"
+                                                icon="&#xe62a;"
+                                            />
+                                        </Animated.View>
                                     </Pressable>
                                 }
                             />
@@ -1222,7 +1252,13 @@ const Transaction = memo(({ currentUS }) => {
                         <SearchStonksList
                             navigation={navigation}
                             close={searchListModelClose}
-                            detailsRouteName="Stonks100DetailsV2"
+                            onItemPress={(item) => {
+                                if (!item?.symbol) return
+                                navigation.navigateToBottomTab('ContractPage', {
+                                    mode: 'spot',
+                                    symbol: item.symbol,
+                                })
+                            }}
                         />
                     </View>
                 </ActionsheetContent>

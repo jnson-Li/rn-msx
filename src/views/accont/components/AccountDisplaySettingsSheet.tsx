@@ -16,7 +16,7 @@ import { proportionalFontScale, proportionalScale, proportionalVerticalScale } f
 const scaleUp = (n: number) => proportionalScale(n)
 const scaleUpFont = (n: number) => proportionalFontScale(n)
 
-/** 小额 USDT 开区间上界（不含 1）：估值在 (0, 1) USDT 内视为小额 */
+/** 小额 USDT 上界（不含 1）：估值在 [0, 1) USDT 内视为小额（含 0 / 0.00） */
 export const ACCOUNT_SMALL_ASSET_USDT_UPPER_OPEN = 1
 
 export type SpotLikeForSmallFilter = {
@@ -26,20 +26,27 @@ export type SpotLikeForSmallFilter = {
     amtTotal?: string | number
 }
 
+function parseSpotFilterNumeric(value: string | number | undefined | null): number {
+    if (value === undefined || value === null || value === '') return 0
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0
+    const normalized = String(value).replace(/,/g, '').trim()
+    if (normalized === '') return 0
+    const n = Number(normalized)
+    return Number.isFinite(n) ? n : 0
+}
+
 export function spotRowUsdValueForSmallFilter(item: SpotLikeForSmallFilter): number {
     const isUsdt = String(item.symbol || '').toUpperCase() === 'USDT'
     if (isUsdt) {
-        const n = Number(item.balance ?? item.useBalance ?? 0)
-        return Number.isFinite(n) ? n : 0
+        return parseSpotFilterNumeric(item.balance ?? item.useBalance ?? 0)
     }
-    const n = Number(item.amtTotal ?? 0)
-    return Number.isFinite(n) ? n : 0
+    return parseSpotFilterNumeric(item.amtTotal ?? 0)
 }
 
 export function isSmallUsdtDustValue(usdValue: number): boolean {
     return (
         Number.isFinite(usdValue) &&
-        usdValue > 0 &&
+        usdValue >= 0 &&
         usdValue < ACCOUNT_SMALL_ASSET_USDT_UPPER_OPEN
     )
 }
@@ -52,14 +59,14 @@ export function filterSpotItemsBySmallAssetSetting<T extends SpotLikeForSmallFil
     return items.filter((it) => !isSmallUsdtDustValue(spotRowUsdValueForSmallFilter(it)))
 }
 
-/** 资金账户仅 USDT 一行：关闭「显示小额资产」且余额在 (0,1) USDT 时不展示该行 */
+/** 资金账户仅 USDT 一行：关闭「显示小额资产」且余额在 [0,1) USDT 时不展示该行 */
 export function isFundingUsdtRowHiddenBySmallFilter(
     showSmallAssets: boolean,
     hasValidFundBal: boolean,
     balanceRaw: unknown,
 ): boolean {
     if (!hasValidFundBal || showSmallAssets) return false
-    return isSmallUsdtDustValue(Number(balanceRaw))
+    return isSmallUsdtDustValue(parseSpotFilterNumeric(balanceRaw as string | number | null))
 }
 
 type AccountDisplaySettingsSheetProps = {

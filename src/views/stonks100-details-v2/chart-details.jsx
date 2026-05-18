@@ -12,7 +12,8 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
-import { useNavigation, useIsFocused, StackActions } from '@react-navigation/native'
+import { useIsFocused } from '@react-navigation/native'
+import navigation from '@/navigation/navigation'
 import { emitter } from '@/utils/bus'
 import { HStack, VStack } from '@/components/ui'
 import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils.js'
@@ -186,7 +187,8 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
     },
     tickerRow: {
-        justifyContent: 'flex-start',
+        width: '100%',
+        justifyContent: 'space-between',
         alignItems: 'center',
         gap: proportionalScale(8),
         flexWrap: 'wrap',
@@ -270,7 +272,7 @@ const Stonks100ChartDetails = ({ route }) => {
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
     )
-    const navigation = useNavigation()
+    // const navigation = useNavigation()
     const isFocused = useIsFocused()
     const [searchListModel, setSearchListModel] = useState(false)
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
@@ -666,26 +668,9 @@ const Stonks100ChartDetails = ({ route }) => {
                             textClassName=""
                             onPress={() => {
                                 if (!currentUS?.symbol) return
-                                const navState = navigation.getState?.()
-                                const routes = navState?.routes || []
-                                for (let i = routes.length - 2; i >= 0; i--) {
-                                    const r = routes[i]
-                                    if (
-                                        r?.name === 'Stonks100DetailsV2' &&
-                                        (r?.params?.symbol === currentUS.symbol ||
-                                            r?.params?.detailInfo?.symbol === currentUS.symbol)
-                                    ) {
-                                        navigation.dispatch(StackActions.pop(routes.length - 1 - i))
-                                        return
-                                    }
-                                }
-                                // navigation.navigate('Stonks100DetailsV2', currentUS)
-                                navigation.navigate('BottomTabs', {
-                                    screen: 'ContractPage',
-                                    params: {
-                                        mode: 'spot',
-                                        symbol: currentUS.symbol,
-                                    },
+                                navigation.navigateToBottomTab('ContractPage', {
+                                    mode: 'spot',
+                                    symbol: currentUS.symbol,
                                 })
                             }}
                             type="darkdeal"

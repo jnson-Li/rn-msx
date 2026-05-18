@@ -14,6 +14,14 @@ import ShareIcon from '@/assets/icon/trade/ShareIcon'
 import { proportionalScale } from '@/utils/size-matters'
 const screenHeight = Dimensions.get('window').height
 const scaleUp = (size) => proportionalScale(size)
+
+/** 美元总价值 ≤0 或绝对值小于 epsilon 视为接近 0；此时把 `decimals` 传给 formatNumberWithCommasFixed2 固定保留 2 位小数 */
+function decimalsForNearZeroUsdValue(value, epsilon = 0.01) {
+    const n = Number(value)
+    if (!Number.isFinite(n)) return undefined
+    if (n <= 0 || Math.abs(n) < epsilon) return 2
+    return undefined
+}
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
 const styles = StyleSheet.create({
@@ -72,6 +80,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
     }
 
     if (item.symbol === 'USDT') {
+        console.log(item)
         return (
             <View className="flex-col">
                 <View className="flex-row" style={proportStyles.pb12}>
@@ -294,7 +303,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                item.balance
+                                formatNumberWithCommasFixed2(item.balance, '0.00')
                             )}
                         </AppText>
                         <AppText
@@ -308,7 +317,7 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : (
-                                '$' + item.amtTotal
+                                '$' + formatNumberWithCommasFixed2(item.amtTotal, '0.00')
                             )}
                         </AppText>
                     </View>
@@ -347,11 +356,11 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                                     ***
                                 </AppText>
                             ) : item?.pnlRatio > 0 ? (
-                                `+${item?.pnlRatio}%`
+                                `+${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : item?.pnlRatio < 0 ? (
-                                `${item?.pnlRatio}%`
+                                `${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : (
-                                '0%'
+                                '0.00%'
                             )}
                         </AppText>
                     </View>
@@ -729,6 +738,33 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                 </AppText>
                             ) : (
                                 `${formatNumberWithCommasFixed2(item.profitPrice, '--')} / ${formatNumberWithCommasFixed2(item.lossPrice, '--')}`
+                            )}
+                        </AppText>
+                    </View>
+                </View>
+                <View className="flex-row justify-between">
+                    <View className="flex-col" style={proportStyles.gap4}>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize13}
+                            className="font-[400] text-[--color-text-subtle]"
+                        >
+                            {t('trade_contract_margin_ratio')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            style={proportStyles.fontSize15}
+                            className="font-[600] text-[--color-text]"
+                            useFontForAllLanguages
+                        >
+                            {showBalance ? (
+                                <AppText fontFamily="medium" className="text-[--color-text]">
+                                    ***
+                                </AppText>
+                            ) : item.marginRate != null && item.marginRate !== '' ? (
+                                `${item.marginRate}%`
+                            ) : (
+                                '--'
                             )}
                         </AppText>
                     </View>

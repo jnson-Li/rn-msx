@@ -18,6 +18,7 @@ import {
 } from '@/utils/size-matters'
 
 interface Props {
+    refreshKey?: number
     onPressViewMoreFavorites?: () => void
     onPressViewMoreRanking?: (tab: Exclude<HomeMainTabKey, 'favorites'>, category: string) => void
     onPressOpenSearch?: () => void
@@ -45,6 +46,7 @@ const styles = StyleSheet.create({
 })
 
 export default function HomeMarketSection({
+    refreshKey = 0,
     onPressViewMoreFavorites,
     onPressViewMoreRanking,
     onPressOpenSearch,
@@ -147,8 +149,8 @@ export default function HomeMarketSection({
         sort: activeSort,
         enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
-        refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
         silentRefreshKey: activeTab === 'favorites' ? favoriteSilentRefreshVersion : undefined,
+        refreshKey: refreshKey + (activeTab === 'favorites' ? favoritesVersion : 0),
         initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 

@@ -1,11 +1,19 @@
-import React, { useState, forwardRef, useCallback, useRef, useImperativeHandle } from 'react'
+import React, {
+    useState,
+    forwardRef,
+    useCallback,
+    useRef,
+    useImperativeHandle,
+    useEffect,
+} from 'react'
 import { View, Pressable, Keyboard, TouchableWithoutFeedback } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import BottomCard from '@/components/BottomCard'
 import AppButton from '@/components/AppButton'
 import Icon from '@/components/Icon'
-import DropdownSelector from '@/components/DropdownSelector'
 import { Input, InputField } from '@/components/ui'
 import AppText, { useAppFontStyle } from '@/components/AppText'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -13,6 +21,8 @@ import { addMarginToIsolatedPosition } from '@/api/contract.js'
 import { subtractAbsInOrder, truncateDecimals, formatDecimalInput } from '@/utils/utils'
 import { ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { jsTheme } from '@/theme/jstheme'
 
 /** 维持保证金：优先用持仓里的维持保证金率，其次接口字段名 holdMarginRate，最后用 maintMargin */
 const resolveMaintenanceMargin = (position, positionValue) => {
@@ -39,20 +49,30 @@ const formatDisplayLiq = (raw) => {
 const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const { t } = useTranslation()
+    const { theme } = useSelector((state) => state.user)
     const adjustOpctions = [
         { label: t('swaptrade_token_detail_list_textarea_add'), key: 'addMargin' },
         { label: t('swaptrade_token_detail_list_textarea_reduce'), key: 'reduceMargin' },
     ]
     const [changeSelected, setChangeSelected] = useState(adjustOpctions[0])
+    const [isAdjustTypeMenuOpen, setIsAdjustTypeMenuOpen] = useState(false)
     const [maxAdjustableMargin, setMaxAdjustableMargin] = useState(0)
     const [marginNumber, setMarginNumber] = useState('')
     const bottomSheetRef = useRef(null)
     const onSuccessRef = useRef(null)
+    const { animatedStyle: adjustTypeArrowAnimatedStyle, syncArrow: syncAdjustTypeArrow } =
+        useBottomSheetArrowAnimation()
     const inputFontStyle = useAppFontStyle({
         fontFamily: 'regular',
         useFontForAllLanguages: true,
     })
     const toast = useToast()
+    const isReduceMarginDisabled =
+        subtractAbsInOrder(currentPosition.posMargin, currentPosition.useMargin) <= 0
+
+    useEffect(() => {
+        syncAdjustTypeArrow(isAdjustTypeMenuOpen)
+    }, [isAdjustTypeMenuOpen, syncAdjustTypeArrow])
 
     const getMaxAdjustableMargin = useCallback(() => {
         if (changeSelected.key === 'addMargin') {
@@ -118,9 +138,11 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
         if (visible) {
             setChangeSelected(adjustOpctions[0])
             setMaxAdjustableMargin(Number(availableBalance) || 0)
+            setIsAdjustTypeMenuOpen(false)
             return
         }
         setMarginNumber('')
+        setIsAdjustTypeMenuOpen(false)
         onSuccessRef.current = null
     }
 
@@ -191,8 +213,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                             className="bg-[--color-background-primary50] flex-row items-center justify-between"
                             style={[proportStyles.p12, proportStyles.br5]}
                         >
-                            <DropdownSelector
-                                renderTrigger={() => (
+                            <View style={styles.dropdownWrap}>
+                                <Pressable onPress={() => setIsAdjustTypeMenuOpen((prev) => !prev)}>
                                     <View>
                                         <View
                                             className="flex-row items-center justify-between bg-[--color-background-primary50]"
@@ -205,41 +227,61 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                                             >
                                                 {changeSelected.label}
                                             </AppText>
-                                            <Icon
-                                                size={ps(16)}
-                                                color="--color-text"
-                                                icon="&#xe638;"
-                                            />
+                                            <Animated.View style={adjustTypeArrowAnimatedStyle}>
+                                                <Icon
+                                                    size={ps(16)}
+                                                    color="--color-text"
+                                                    icon="&#xe638;"
+                                                />
+                                            </Animated.View>
                                         </View>
                                     </View>
-                                )}
-                                renderItem={(item) => (
+                                </Pressable>
+                                {isAdjustTypeMenuOpen && (
                                     <View
-                                        className="w-full flex-row justify-center items-center"
-                                        style={[proportStyles.ph8, proportStyles.pv8]}
+                                        style={[
+                                            styles.dropdownMenu,
+                                            { shadowColor: jsTheme[theme].colorText },
+                                        ]}
+                                        className="bg-[--bg-color]"
                                     >
-                                        <AppText
-                                            fontFamily="medium"
-                                            className="text-[--color-text] font-[400]"
-                                            style={proportStyles.fs14}
-                                        >
-                                            {item.label}
-                                        </AppText>
+                                        {adjustOpctions.map((option) => {
+                                            const isDisabled =
+                                                option.key === 'reduceMargin' &&
+                                                isReduceMarginDisabled
+                                            const isActive = option.key === changeSelected.key
+
+                                            return (
+                                                <Pressable
+                                                    key={option.key}
+                                                    disabled={isDisabled}
+                                                    onPress={() => {
+                                                        setChangeSelected(option)
+                                                        setIsAdjustTypeMenuOpen(false)
+                                                    }}
+                                                    style={[
+                                                        styles.dropdownItem,
+                                                        isDisabled && styles.dropdownItemDisabled,
+                                                    ]}
+                                                    className={
+                                                        isActive
+                                                            ? 'bg-[--color-background-primary100]'
+                                                            : ''
+                                                    }
+                                                >
+                                                    <AppText
+                                                        fontFamily="medium"
+                                                        className="text-[--color-text] font-[400]"
+                                                        style={proportStyles.fs14}
+                                                    >
+                                                        {option.label}
+                                                    </AppText>
+                                                </Pressable>
+                                            )
+                                        })}
                                     </View>
                                 )}
-                                dropdownStyle={styles.dropdown}
-                                options={adjustOpctions}
-                                disabledKeys={[
-                                    subtractAbsInOrder(
-                                        currentPosition.posMargin,
-                                        currentPosition.useMargin,
-                                    ) <= 0 && 'reduceMargin',
-                                ]}
-                                defaultSelectedKey={changeSelected.key}
-                                onSelect={(opction) => {
-                                    setChangeSelected(opction)
-                                }}
-                            />
+                            </View>
 
                             <Input
                                 variant="outline"
@@ -347,10 +389,33 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
 })
 
 const styles = {
-    dropdown: {
+    dropdownWrap: {
+        position: 'relative',
+    },
+    dropdownMenu: {
+        position: 'absolute',
         top: ps(25),
         left: ps(-5),
         minWidth: ps(100),
+        padding: ps(8),
+        borderRadius: ps(8),
+        zIndex: 20,
+        elevation: 8,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+    },
+    dropdownItem: {
+        width: '100%',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: ps(8),
+        paddingVertical: ps(8),
+        borderRadius: ps(6),
+    },
+    dropdownItemDisabled: {
+        opacity: 0.35,
     },
 }
 

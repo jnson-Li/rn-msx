@@ -64,6 +64,8 @@ export default function ContractOrderPanel({
     const hasQuantity = !!form.quantity && Number(form.quantity) > 0
     const isInsufficientBalance =
         hasQuantity && calculations.requiredMargin > (accountState?.availableBalance || 0)
+    const isSubmitDisabled = isLoggedIn && isInsufficientBalance
+    const shouldShowLiquidationPrice = isLoggedIn && calculations.shouldShowLiquidation
 
     const handleButtonPress = (dialogRef) => {
         if (!isLoggedIn) {
@@ -280,10 +282,12 @@ export default function ContractOrderPanel({
                     />
 
                     <View style={styles.tradeInfoRow}>
-                        <TradeInfoRow
-                            label={t('stonks_liquidation_price')}
-                            value={calculations.liquidationPrices.longPrice}
-                        />
+                        {shouldShowLiquidationPrice && (
+                            <TradeInfoRow
+                                label={t('stonks_liquidation_price')}
+                                value={calculations.liquidationPrices.longPrice}
+                            />
+                        )}
                         <TradeInfoRow
                             label={t('commonall_enterfield_btn_max')}
                             value={calculations.maxDisplayText}
@@ -304,15 +308,17 @@ export default function ContractOrderPanel({
                         }
                         variant="buy"
                         theme={theme}
-                        disabled={isInsufficientBalance}
+                        disabled={isSubmitDisabled}
                         onPress={() => handleButtonPress(longDialogRef)}
                     />
 
                     <View style={styles.tradeInfoRow}>
-                        <TradeInfoRow
-                            label={t('stonks_liquidation_price')}
-                            value={calculations.liquidationPrices.shortPrice}
-                        />
+                        {shouldShowLiquidationPrice && (
+                            <TradeInfoRow
+                                label={t('stonks_liquidation_price')}
+                                value={calculations.liquidationPrices.shortPrice}
+                            />
+                        )}
                         <TradeInfoRow
                             label={t('commonall_enterfield_btn_max')}
                             value={calculations.maxDisplayText}
@@ -334,7 +340,7 @@ export default function ContractOrderPanel({
                         }
                         variant="sell"
                         theme={theme}
-                        disabled={isInsufficientBalance}
+                        disabled={isSubmitDisabled}
                         onPress={() => handleButtonPress(shortDialogRef)}
                     />
                 </View>

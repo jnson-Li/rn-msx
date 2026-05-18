@@ -64,6 +64,16 @@ const TradeHistoryCard = React.memo(({ item }) => {
         <View style={styles.card}>
             <ContractInfoHeader
                 position={item}
+                label={`${item.openFlag === 1 ? t('stonks_open') : t('stonks_close')}${item.longFlag === 1 ? t('stonks_open_long') : t('stonks_open_short')}`}
+                directionTagClassName={
+                    item.openFlag === 1
+                        ? item.longFlag === 1
+                            ? 'bg-[--color-text-up]'
+                            : 'bg-[--color-text-down]'
+                        : item.longFlag === 1
+                          ? 'bg-[--color-text-down]'
+                          : 'bg-[--color-text-up]'
+                }
                 style={styles.cardHeader}
                 rightContent={
                     <Pressable

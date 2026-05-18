@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import { getMointClassifyPosition } from '@/api/news.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { View, TouchableOpacity, ScrollView, Platform, FlatList, StyleSheet } from 'react-native'
+import { View, Pressable, ScrollView, Platform, FlatList, StyleSheet } from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
@@ -210,7 +210,7 @@ const News = () => {
                                 </HStack>
                                 {item?.article_list.map((items, index) => {
                                     return (
-                                        <TouchableOpacity
+                                        <Pressable
                                             key={index}
                                             style={styles.articleButton}
                                             onPress={() => handleDetails(items?.article_id)}
@@ -252,7 +252,7 @@ const News = () => {
                                                     {formatArticleTime(items?.ctime)}
                                                 </AppText>
                                             </VStack>
-                                        </TouchableOpacity>
+                                        </Pressable>
                                     )
                                 })}
                             </VStack>

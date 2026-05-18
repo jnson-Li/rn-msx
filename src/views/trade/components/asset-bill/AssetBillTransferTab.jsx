@@ -56,55 +56,92 @@ export default function AssetBillTransferTab() {
         fetchData(next, false)
     }, [refreshing, loadingMore, hasMore, page, fetchData])
 
-    const renderItem = useCallback(({ item }) => {
-        const ACCT_MAP = {
-            3: t('xcard_funding'),
-            1: t('account_asset_trading'),
-            5: t('account_asset_xcard'),
-        }
-        const STATE_MAP = {
-            1: t('stonks_in_progress'),
-            2: t('swaptrade_order_status_succeed'),
-        }
-        const from = ACCT_MAP[item.fromAcctType] ?? ''
-        const to = ACCT_MAP[item.toAcctType] ?? ''
-        const stateText = item.status in STATE_MAP ? STATE_MAP[item.status] : t('okd_upload_list_failed')
+    const renderItem = useCallback(
+        ({ item }) => {
+            const ACCT_MAP = {
+                3: t('xcard_funding'),
+                1: t('account_asset_trading'),
+                5: t('account_asset_xcard'),
+            }
+            const STATE_MAP = {
+                1: t('stonks_in_progress'),
+                2: t('swaptrade_order_status_succeed'),
+            }
+            const from = ACCT_MAP[item.fromAcctType] ?? ''
+            const to = ACCT_MAP[item.toAcctType] ?? ''
+            const stateText =
+                item.status in STATE_MAP ? STATE_MAP[item.status] : t('okd_upload_list_failed')
 
-        return (
-            <TouchableOpacity
-                activeOpacity={0.8}
-                className="bg-[--color-background] flex flex-col"
-                style={[proportStyles.mb20, proportStyles.br8, proportStyles.gap8]}
-                onPress={() => navigation.navigate('TransferState', item)}
-            >
-                <View className="flex-row justify-between">
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <AppText fontFamily="medium" className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
-                            {from}
-                        </AppText>
-                        <AppText fontFamily="medium" useFontForAllLanguages className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
-                            {' -> '}
-                        </AppText>
-                        <AppText fontFamily="medium" className="font-[500] text-[--color-text]" style={proportStyles.fs14}>
-                            {to}
+            return (
+                <TouchableOpacity
+                    activeOpacity={0.8}
+                    className="bg-[--color-background] flex flex-col"
+                    style={[proportStyles.mb20, proportStyles.br8, proportStyles.gap8]}
+                    onPress={() => navigation.navigate('TransferState', item)}
+                >
+                    <View className="flex-row justify-between">
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                            >
+                                {from}
+                            </AppText>
+                            <AppText
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                            >
+                                {' -> '}
+                            </AppText>
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                            >
+                                {to}
+                            </AppText>
+                        </View>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
+                            {item.toAmt + ' USDT'}
                         </AppText>
                     </View>
-                    <AppText fontFamily="medium" className="font-[500] text-[--color-text]" style={proportStyles.fs14} useFontForAllLanguages>
-                        {item.toAmt + ' USDT'}
-                    </AppText>
-                </View>
-                <View className="flex-row justify-between">
-                    <AppText fontFamily="medium" className="font-[400] text-[--color-text-weak]" style={proportStyles.fs12} useFontForAllLanguages>
-                        {dayjs(item.applyTime).format('YYYY/MM/DD HH:mm:ss')}
-                    </AppText>
-                    <AppText fontFamily="medium" className="font-[400] text-[--color-text]" style={proportStyles.fs12}>
-                        {stateText}
-                    </AppText>
-                </View>
-                <View style={{ ...proportStyles.h1, backgroundColor: jsTheme[theme].colorBorderLine, ...proportStyles.mt12 }} />
-            </TouchableOpacity>
-        )
-    }, [t, navigation, theme])
+                    <View className="flex-row justify-between">
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[400] text-[--color-text-weak]"
+                            style={proportStyles.fs12}
+                            useFontForAllLanguages
+                        >
+                            {dayjs(item.applyTime).format('YYYY/MM/DD HH:mm:ss')}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[400] text-[--color-text]"
+                            style={proportStyles.fs12}
+                        >
+                            {stateText}
+                        </AppText>
+                    </View>
+                    <View
+                        style={{
+                            ...proportStyles.h1,
+                            backgroundColor: jsTheme[theme].colorBorderLine,
+                            ...proportStyles.mt12,
+                        }}
+                    />
+                </TouchableOpacity>
+            )
+        },
+        [t, navigation, theme],
+    )
 
     const keyExtractor = useCallback((_, index) => `transfer-${index}`, [])
 
@@ -119,7 +156,6 @@ export default function AssetBillTransferTab() {
             keyExtractor={keyExtractor}
             renderItem={renderItem}
             ItemSeparatorComponent={null}
-            contentContainerStyle={{ ...proportStyles.ph20, ...proportStyles.pt16, ...proportStyles.pb16, flexGrow: 1 }}
         />
     )
 }

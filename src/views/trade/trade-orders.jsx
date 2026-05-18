@@ -1,5 +1,6 @@
 import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -14,13 +15,6 @@ import { useSpotExport } from './hooks/useSpotExport'
 import { useContractExport } from './hooks/useContractExport'
 
 import {
-    Actionsheet,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-    ActionsheetBackdrop,
-} from '@/components/ui/actionsheet'
-import {
     proportionalVerticalScale,
     proportionalFontScale,
     proportionalScale,
@@ -28,6 +22,7 @@ import {
 import HistoryDownload from '@/assets/icon/trade/HistoryDownload'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
 import ContractCurrentOrdersTab from '@/views/trade/components/contract-history/ContractCurrentOrdersTab'
 import ContractHistoryOrdersTab from '@/views/trade/components/contract-history/ContractHistoryOrdersTab'
 import ContractPositionHistoryTab from '@/views/trade/components/contract-history/ContractPositionHistoryTab'
@@ -90,7 +85,9 @@ export default function TradeOrdersPage() {
     const navigation = useNavigation()
     const { requireLogin } = useRequireLogin()
     const [showMarketTypeSheet, setShowMarketTypeSheet] = useState(false)
-    const [showDownloadSheet, setShowDownloadSheet] = useState(false)
+    const marketTypeSheetRef = useRef(null)
+    const downloadSheetRef = useRef(null)
+    const marketTypeArrowRotate = useSharedValue(0)
     const { downloadLang, setDownloadLang, downloading, handleDownload } = useSpotExport()
     const {
         downloadLang: contractDownloadLang,
@@ -98,6 +95,25 @@ export default function TradeOrdersPage() {
         downloading: contractDownloading,
         handleDownload: handleContractDownload,
     } = useContractExport()
+
+    useEffect(() => {
+        marketTypeArrowRotate.value = withTiming(showMarketTypeSheet ? 180 : 0, {
+            duration: 180,
+        })
+    }, [showMarketTypeSheet, marketTypeArrowRotate])
+
+    const marketTypeArrowAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${marketTypeArrowRotate.value}deg` }],
+    }))
+
+    const openMarketTypeSheet = useCallback(() => {
+        setShowMarketTypeSheet(true)
+        marketTypeSheetRef.current?.open()
+    }, [])
+
+    const handleMarketTypeSheetChanges = useCallback((visible) => {
+        setShowMarketTypeSheet(visible)
+    }, [])
 
     const handleSelectMarketType = useCallback((type) => {
         setMarketType(type)
@@ -108,7 +124,7 @@ export default function TradeOrdersPage() {
         } else {
             setActiveTab(SPOT_TABS.CURRENT)
         }
-        setShowMarketTypeSheet(false)
+        marketTypeSheetRef.current?.close()
     }, [])
 
     const fetchOrderCount = useCallback(async () => {
@@ -199,7 +215,7 @@ export default function TradeOrdersPage() {
                 <Pressable style={styles.backBtn} onPress={() => navigation.goBack()}>
                     <Icon size={20} className="text-[--color-text]" icon="&#xe6e1;" />
                 </Pressable>
-                <Pressable style={styles.topTitleWrap} onPress={() => setShowMarketTypeSheet(true)}>
+                <Pressable style={styles.topTitleWrap} onPress={openMarketTypeSheet}>
                     <AppText
                         className="text-[--color-text]"
                         style={styles.topTitle}
@@ -207,12 +223,14 @@ export default function TradeOrdersPage() {
                     >
                         {titleLabel}
                     </AppText>
-                    <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                    <Animated.View style={marketTypeArrowAnimatedStyle}>
+                        <Icon size={scaleUp(18)} className="text-[--color-text]" icon="&#xe62a;" />
+                    </Animated.View>
                 </Pressable>
                 {showDownloadBtn && (
                     <Pressable
                         style={styles.downloadBtn}
-                        onPress={() => requireLogin(() => setShowDownloadSheet(true))}
+                        onPress={() => requireLogin(() => downloadSheetRef.current?.open())}
                     >
                         <HistoryDownload size={22} />
                     </Pressable>
@@ -260,143 +278,109 @@ export default function TradeOrdersPage() {
             </View>
 
             {/* 市场类型切换 */}
-            <Actionsheet
-                isOpen={showMarketTypeSheet}
-                // snapPoints={[28]}
-                onClose={() => setShowMarketTypeSheet(false)}
-            >
-                <ActionsheetBackdrop className="bg-[rgba(0,0,0,0.6)]" />
-                <ActionsheetContent
-                    style={styles.sheetContent}
-                    className="bg-[--color-background-window] border-0"
+            <BottomCard ref={marketTypeSheetRef} handleChanges={handleMarketTypeSheetChanges}>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.sheetTitle}
+                    fontFamily="medium"
                 >
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
-                        />
-                    </ActionsheetDragIndicatorWrapper>
+                    {t('account_asset_bill')}
+                </AppText>
+                <Pressable
+                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
+                    onPress={() => handleSelectMarketType(MARKET_TYPE.SPOT)}
+                >
                     <AppText
                         className="text-[--color-text]"
-                        style={styles.sheetTitle}
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {`${t('dela_spot')}${t('account_asset_records')}`}
+                    </AppText>
+                    {marketType === MARKET_TYPE.SPOT && <ChooseIcon size={proportionalScale(16)} />}
+                </Pressable>
+                <Pressable
+                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
+                    onPress={() => handleSelectMarketType(MARKET_TYPE.CONTRACT)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {`${t('tab_bar_text_contract')}${t('account_asset_records')}`}
+                    </AppText>
+                    {marketType === MARKET_TYPE.CONTRACT && (
+                        <ChooseIcon size={proportionalScale(16)} />
+                    )}
+                </Pressable>
+                <Pressable
+                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
+                    onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
                         fontFamily="medium"
                     >
                         {t('account_asset_bill')}
                     </AppText>
-                    <Pressable
-                        style={[styles.sheetOptionRow, { borderBottomColor: 'transparent' }]}
-                        onPress={() => handleSelectMarketType(MARKET_TYPE.SPOT)}
-                    >
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {`${t('dela_spot')}${t('account_asset_records')}`}
-                        </AppText>
-                        {marketType === MARKET_TYPE.SPOT && (
-                            <ChooseIcon size={proportionalScale(16)} />
-                        )}
-                    </Pressable>
-                    <Pressable
-                        style={[styles.sheetOptionRow, { borderBottomColor: 'transparent' }]}
-                        onPress={() => handleSelectMarketType(MARKET_TYPE.CONTRACT)}
-                    >
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {`${t('tab_bar_text_contract')}${t('account_asset_records')}`}
-                        </AppText>
-                        {marketType === MARKET_TYPE.CONTRACT && (
-                            <ChooseIcon size={proportionalScale(16)} />
-                        )}
-                    </Pressable>
-                    <Pressable
-                        style={[styles.sheetOptionRow, { borderBottomColor: 'transparent' }]}
-                        onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
-                    >
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {t('account_asset_bill')}
-                        </AppText>
-                        {marketType === MARKET_TYPE.ASSET_BILL && (
-                            <ChooseIcon size={proportionalScale(16)} />
-                        )}
-                    </Pressable>
-                </ActionsheetContent>
-            </Actionsheet>
+                    {marketType === MARKET_TYPE.ASSET_BILL && (
+                        <ChooseIcon size={proportionalScale(16)} />
+                    )}
+                </Pressable>
+            </BottomCard>
 
             {/* 导出 */}
-            <Actionsheet
-                isOpen={showDownloadSheet}
-                // snapPoints={[36]}
-                onClose={() => setShowDownloadSheet(false)}
-            >
-                <ActionsheetBackdrop className="bg-[rgba(0,0,0,0.6)]" />
-                <ActionsheetContent
-                    style={styles.sheetContent}
-                    className="bg-[--color-background-window] border-0"
+            <BottomCard ref={downloadSheetRef}>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.sheetTitle}
+                    fontFamily="medium"
                 >
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
-                        />
-                    </ActionsheetDragIndicatorWrapper>
+                    {t('stonks_history_download_title')}
+                </AppText>
+                <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('zh')}>
                     <AppText
                         className="text-[--color-text]"
-                        style={styles.sheetTitle}
+                        style={styles.sheetOptionText}
                         fontFamily="medium"
                     >
-                        {t('stonks_history_download_title')}
+                        {t('stonks_history_download_lang_zh')}
                     </AppText>
-                    <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('zh')}>
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {t('stonks_history_download_lang_zh')}
-                        </AppText>
-                        {activeLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
-                    </Pressable>
-                    <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('en')}>
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionText}
-                            fontFamily="medium"
-                        >
-                            {t('stonks_history_download_lang_en')}
-                        </AppText>
-                        {activeLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
-                    </Pressable>
-                    <Pressable
-                        disabled={isDownloading}
-                        onPress={() => onDownload(() => setShowDownloadSheet(false))}
-                        className={
-                            isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text]'
-                        }
-                        style={styles.sheetDownloadBtn}
+                    {activeLang === 'zh' && <ChooseIcon size={proportionalScale(16)} />}
+                </Pressable>
+                <Pressable style={styles.sheetOptionRow} onPress={() => setActiveLang('en')}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
                     >
-                        <AppText
-                            className={
-                                isDownloading ? 'text-[--color-text-subtle]' : 'text-[--bg-color]'
-                            }
-                            style={styles.sheetDownloadBtnText}
-                            fontFamily="semibold"
-                        >
-                            {isDownloading
-                                ? t('stonks_history_downloading')
-                                : t('stonks_history_download_btn')}
-                        </AppText>
-                    </Pressable>
-                </ActionsheetContent>
-            </Actionsheet>
+                        {t('stonks_history_download_lang_en')}
+                    </AppText>
+                    {activeLang === 'en' && <ChooseIcon size={proportionalScale(16)} />}
+                </Pressable>
+                <Pressable
+                    disabled={isDownloading}
+                    onPress={() => onDownload(() => downloadSheetRef.current?.close())}
+                    className={
+                        isDownloading ? 'bg-[--color-text-subtle-weak]' : 'bg-[--color-text]'
+                    }
+                    style={styles.sheetDownloadBtn}
+                >
+                    <AppText
+                        className={
+                            isDownloading ? 'text-[--color-text-subtle]' : 'text-[--bg-color]'
+                        }
+                        style={styles.sheetDownloadBtnText}
+                        fontFamily="semibold"
+                    >
+                        {isDownloading
+                            ? t('stonks_history_downloading')
+                            : t('stonks_history_download_btn')}
+                    </AppText>
+                </Pressable>
+            </BottomCard>
         </SafeAreaView>
     )
 }
@@ -465,16 +449,12 @@ const styles = StyleSheet.create({
     tabActiveDash: {
         position: 'absolute',
         bottom: -StyleSheet.hairlineWidth,
-        width: proportionalScale(28),
-        height: proportionalVerticalScale(3),
-        borderRadius: proportionalScale(2),
+        width: proportionalScale(16),
+        height: proportionalVerticalScale(2),
+        // borderRadius: proportionalScale(2),
     },
     listContainer: {
         flex: 1,
-    },
-    dragIndicator: {
-        width: proportionalScale(40),
-        marginBottom: proportionalVerticalScale(12),
     },
     sheetTitle: {
         fontSize: proportionalFontScale(16),
@@ -482,10 +462,6 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         textAlign: 'center',
         marginBottom: proportionalVerticalScale(18),
-    },
-    sheetContent: {
-        // paddingHorizontal: proportionalScale(0),
-        paddingBottom: proportionalScale(30),
     },
     sheetOptionRow: {
         width: '100%',
@@ -501,6 +477,9 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(22),
         fontWeight: '500',
+    },
+    sheetOptionRowNoBorder: {
+        borderBottomColor: 'transparent',
     },
     sheetDownloadBtn: {
         marginTop: proportionalVerticalScale(22),
