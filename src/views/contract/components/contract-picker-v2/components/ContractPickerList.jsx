@@ -1,7 +1,8 @@
 import React, { memo, useCallback } from 'react'
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
+import NetworkError from '@/assets/icon/NetworkError'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import SortToggle from '@/components/SortToggle'
 import ContractPickerListRow from './ContractPickerListRow'
@@ -40,10 +41,26 @@ const styles = StyleSheet.create({
     listContent: {
         paddingBottom: proportionalVerticalScale(20),
     },
+    loadingWrap: {
+        alignItems: 'center',
+        paddingTop: proportionalVerticalScale(36),
+    },
     emptyWrap: {
+        flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: proportionalVerticalScale(56),
+    },
+    errorContent: {
+        width: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: proportionalVerticalScale(10),
+    },
+    errorTitle: {
+        fontSize: proportionalFontScale(17),
+    },
+    errorDesc: {
+        fontSize: proportionalFontScale(13),
     },
 })
 
@@ -62,10 +79,8 @@ const ContractPickerList = memo(function ContractPickerList({
 }) {
     const { t } = useTranslation()
 
-    const priceSortValue =
-        sortState?.field === 'lastPrice' ? (sortState?.order ?? 'none') : 'none'
-    const changeSortValue =
-        sortState?.field === 'changePct' ? (sortState?.order ?? 'none') : 'none'
+    const priceSortValue = sortState?.field === 'lastPrice' ? (sortState?.order ?? 'none') : 'none'
+    const changeSortValue = sortState?.field === 'changePct' ? (sortState?.order ?? 'none') : 'none'
 
     const keyExtractor = useCallback(
         (item, index) =>
@@ -121,7 +136,7 @@ const ContractPickerList = memo(function ContractPickerList({
         return (
             <View className="flex-1">
                 {header}
-                <View style={styles.emptyWrap}>
+                <View style={styles.loadingWrap}>
                     <ActivityIndicator size="small" color="#999" />
                 </View>
             </View>
@@ -133,14 +148,23 @@ const ContractPickerList = memo(function ContractPickerList({
             <View className="flex-1">
                 {header}
                 <View style={styles.emptyWrap}>
-                    <AppText className="text-[--color-text] text-center" fontFamily="medium">
-                        {t('market_list_error_title')}
-                    </AppText>
-                    <Pressable onPress={onRetry} className="mt-3">
-                        <AppText className="text-[--color-text-up]" fontFamily="medium">
-                            {t('common_button_retry')}
+                    <View style={styles.errorContent}>
+                        <NetworkError size={proportionalScale(96)} />
+                        <AppText
+                            style={styles.errorTitle}
+                            className="text-center text-[--color-text]"
+                            fontFamily="regular"
+                        >
+                            {t('market_list_error_title')}
                         </AppText>
-                    </Pressable>
+                        <AppText
+                            style={styles.errorDesc}
+                            className="text-center text-[--color-text-subtle]"
+                            fontFamily="regular"
+                        >
+                            {t('market_list_error_network_retry')}
+                        </AppText>
+                    </View>
                 </View>
             </View>
         )
@@ -152,8 +176,11 @@ const ContractPickerList = memo(function ContractPickerList({
                 {header}
                 <View style={styles.emptyWrap}>
                     <NoDataIcon size={96} fill={''} />
-                    <AppText className="text-[--color-text] text-center mt-4" fontFamily="medium">
-                        {t('market_empty_title')}
+                    <AppText
+                        className="text-[--color-text-subtle] text-center mt-4"
+                        fontFamily="medium"
+                    >
+                        {t('stonks_detail_no_data')}
                     </AppText>
                 </View>
             </View>
