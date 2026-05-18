@@ -263,6 +263,7 @@ export default ({ config }) => {
             APP_CONFIG_PROFILE: resolvedConfigProfile,
             EXPO_PUBLIC_APP_CONFIG_PROFILE: resolvedConfigProfile,
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
+            EXPO_PUBLIC_GEETEST_CAPTCHA_ID: process.env.EXPO_PUBLIC_GEETEST_CAPTCHA_ID,
         },
 
         updates: {
