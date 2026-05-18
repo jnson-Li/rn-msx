@@ -7,8 +7,10 @@ import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Wallet from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
-import { useRef, useMemo } from 'react'
+import { useEffect, useRef, useMemo } from 'react'
 import { Text, Pressable, View } from 'react-native'
+import LottieView from 'lottie-react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { jsTheme } from '@/theme/jstheme'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -20,18 +22,52 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import {
-    HomeIconActive,
-    HomeInActiveIcon,
-    AssetActiveIcon,
-    AssetInActiveIcon,
-    MarketActiveIcon,
-    MarketInActiveIcon,
-    IntegralActiveIcon,
-    IntegralInActiveIcon,
-    DealActiveIcon,
-    DealInActiveIcon,
-} from '../assets/icon/tabs-icon'
+
+const TAB_HOVER_ANIMATIONS = {
+    HomePage: {
+        dark: require('../assets/icon/tab_animation/Dark/MSX:Hover/MSX:Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/MSX:hover/MSX:hover.json'),
+    },
+    MarketPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Market:Hover/Market:Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Market:hover/Market:hover.json'),
+    },
+    ContractPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Trade:Hover/Trade:Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade:hover/Trade:hover.json'),
+    },
+    Wallet: {
+        dark: require('../assets/icon/tab_animation/Dark/Wallet:Hover/Wallet:Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/wallet:hover/wallet:hover.json'),
+    },
+    AccontPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Asset::Hover/Asset::Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Asset:hover/Asset:hover.json'),
+    },
+}
+
+const TAB_NORMAL_ANIMATIONS = {
+    HomePage: {
+        dark: require('../assets/icon/tab_animation/Dark/MSX:Normal/MSX:Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/MSX:Normal/MSX:Normal.json'),
+    },
+    MarketPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Market:Normal/Market:Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Market:Normal/Market:Normal.json'),
+    },
+    ContractPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Trade:Normal/Trade:Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade:Normal/Trade:Normal.json'),
+    },
+    Wallet: {
+        dark: require('../assets/icon/tab_animation/Dark/Wallet:Normal/Wallet:Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Wallet:Normal/Wallet:Normal.json'),
+    },
+    AccontPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Asset::Normal/Asset::Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Asset:Normal/Asset:Normal.json'),
+    },
+}
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
@@ -44,11 +80,10 @@ export default function BottomTabs() {
 
     const tabLabelFontSize = proportionalFontScale(11)
     const tabLabelLineHeight = proportionalFontScale(15)
-    const tabIconSize = proportionalScale(24)
-    const contractIconSize = proportionalScale(20)
+    const regularTabIconHeight = proportionalVerticalScale(24)
     const contractBubbleSize = proportionalScale(44)
     const contractProtrusionHeight = proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT)
-    const tabBarHeight = proportionalVerticalScale(56)
+    const tabBarHeight = proportionalVerticalScale(50)
 
     const getTabs = (t) => [
         {
@@ -56,8 +91,6 @@ export default function BottomTabs() {
             component: HomePage,
             title: t('tab_bar_text_home'),
             headerShown: false,
-            activeIcon: HomeIconActive,
-            inactiveIcon: HomeInActiveIcon,
             needLogin: false,
         },
         {
@@ -65,8 +98,6 @@ export default function BottomTabs() {
             component: MarketPage,
             title: t('tab_bar_text_market'),
             headerShown: false,
-            activeIcon: MarketActiveIcon,
-            inactiveIcon: MarketInActiveIcon,
             needLogin: false,
         },
         // {
@@ -83,8 +114,6 @@ export default function BottomTabs() {
             component: TradePage, // TradePage ContractPage
             title: t('commonall_enterfield_btn_trade'),
             headerShown: false,
-            activeIcon: DealActiveIcon,
-            inactiveIcon: DealInActiveIcon,
             needLogin: false,
         },
         {
@@ -92,8 +121,6 @@ export default function BottomTabs() {
             component: Wallet,
             title: t('commonall_enterfield_title_wallet'),
             headerShown: false,
-            activeIcon: IntegralActiveIcon,
-            inactiveIcon: IntegralInActiveIcon,
             needLogin: true,
         },
         {
@@ -101,8 +128,6 @@ export default function BottomTabs() {
             component: AccontPage,
             title: t('tab_bar_text_property'),
             headerShown: false,
-            activeIcon: AssetActiveIcon,
-            inactiveIcon: AssetInActiveIcon,
             needLogin: true,
         },
     ]
@@ -113,84 +138,22 @@ export default function BottomTabs() {
         <Tab.Navigator
             lazy={true} // 启用懒加载
             lazyPreloadDistance={1} // 预加载距离
-            screenOptions={({ route }) => {
-                const currentTab = tabs.find((tab) => tab.routename === route.name)
-                const ActiveIcon = currentTab?.activeIcon
-                const InactiveIcon = currentTab?.inactiveIcon
-                return {
-                    tabBarIcon: ({ focused, color, size }) => {
-                        if (route.name === 'ContractPage') {
-                            return (
-                                <View
-                                    style={{
-                                        position: 'absolute',
-                                        top: -contractProtrusionHeight,
-                                        width: contractBubbleSize,
-                                        height: contractBubbleSize,
-                                        borderRadius: contractBubbleSize / 2,
-                                        backgroundColor:
-                                            theme === 'dark'
-                                                ? focused
-                                                    ? jsTheme[theme].colorTextGreen
-                                                    : jsTheme[theme].colorText
-                                                : jsTheme[theme].colorText,
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    {focused ? (
-                                        <ActiveIcon size={contractIconSize} />
-                                    ) : (
-                                        <InactiveIcon size={contractIconSize} />
-                                    )}
-                                </View>
-                            )
-                        } else {
-                            return focused ? (
-                                <ActiveIcon size={tabIconSize} />
-                            ) : (
-                                <InactiveIcon size={tabIconSize} />
-                            )
-                        }
-                    },
-                    tabBarStyle: walletH5TabBarHidden
-                        ? {
-                              display: 'none',
-                              height: 0,
-                              paddingBottom: 0,
-                              backgroundColor: jsTheme[theme].bgColor,
-                          }
-                        : {
-                              height: tabBarHeight + insets.bottom,
-                              paddingBottom: insets.bottom,
-                              backgroundColor: jsTheme[theme].bgColor,
-                          },
-
-                    tabBarButton: (props) => (
-                        <ThrottlePressable
-                            {...props}
-                            android_ripple={{ color: 'transparent' }}
-                            style={props.style}
-                            delay={800} // 限制点击间隔 (毫秒)
-                            onPress={(e) => {
-                                if (!currentTab?.needLogin) {
-                                    props.onPress?.(e)
-                                    return
-                                }
-
-                                // if (currentTab?.routename === 'WalletH5Page') {
-                                //     withWalletH5Access(() => props.onPress?.(e))
-                                //     return
-                                // }
-
-                                requireLogin(() => props.onPress?.(e), {
-                                    stack: currentTab.routename,
-                                })
-                            }}
-                        />
-                    ),
-                }
-            }}
+            tabBar={(props) => (
+                <CustomTabBar
+                    {...props}
+                    tabs={tabs}
+                    theme={theme}
+                    requireLogin={requireLogin}
+                    hidden={walletH5TabBarHidden}
+                    insetsBottom={insets.bottom}
+                    tabBarHeight={tabBarHeight}
+                    tabLabelFontSize={tabLabelFontSize}
+                    tabLabelLineHeight={tabLabelLineHeight}
+                    regularTabIconHeight={regularTabIconHeight}
+                    contractBubbleSize={contractBubbleSize}
+                    contractProtrusionHeight={contractProtrusionHeight}
+                />
+            )}
         >
             {tabs.map((tab) => (
                 <Tab.Screen
@@ -199,29 +162,263 @@ export default function BottomTabs() {
                     component={tab.component}
                     options={{
                         headerShown: tab.headerShown,
-                        tabBarLabel: ({ focused, color }) => (
-                            <Text
-                                style={{
-                                    color: focused
-                                        ? jsTheme[theme].btnBgColor //tabBarActiveColor
-                                        : jsTheme[theme].colorTextSubtle,
-                                    textAlign: 'center',
-                                    flexWrap: 'wrap',
-                                    width: 'auto',
-                                    fontSize: tabLabelFontSize,
-                                    lineHeight: tabLabelLineHeight,
-                                    fontWeight: focused ? '500' : '400',
-                                }}
-                            >
-                                {tab.title}
-                            </Text>
-                        ),
                     }}
                 />
             ))}
         </Tab.Navigator>
     )
 }
+
+function CustomTabBar({
+    state,
+    navigation,
+    tabs,
+    theme,
+    requireLogin,
+    hidden,
+    insetsBottom,
+    tabBarHeight,
+    tabLabelFontSize,
+    tabLabelLineHeight,
+    regularTabIconHeight,
+    contractBubbleSize,
+    contractProtrusionHeight,
+}) {
+    if (hidden) return null
+
+    return (
+        <View
+            style={{
+                height: tabBarHeight + insetsBottom,
+                paddingBottom: insetsBottom,
+                backgroundColor: jsTheme[theme].bgColor,
+                flexDirection: 'row',
+                alignItems: 'flex-start',
+                position: 'relative',
+                overflow: 'visible',
+            }}
+        >
+            <LinearGradient
+                pointerEvents="none"
+                colors={[
+                    'rgba(193, 193, 193, 0.05)',
+                    'rgba(193, 193, 193, 0.50)',
+                    'rgba(193, 193, 193, 0.05)',
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    width: '100%',
+                    height: 1,
+                }}
+            />
+            {state.routes.map((route, index) => {
+                const currentTab = tabs.find((tab) => tab.routename === route.name)
+                const focused = state.index === index
+
+                if (!currentTab) return null
+
+                return (
+                    <TabBarItem
+                        key={route.key}
+                        route={route}
+                        focused={focused}
+                        currentTab={currentTab}
+                        theme={theme}
+                        navigation={navigation}
+                        requireLogin={requireLogin}
+                        tabBarHeight={tabBarHeight}
+                        tabLabelFontSize={tabLabelFontSize}
+                        tabLabelLineHeight={tabLabelLineHeight}
+                        regularTabIconHeight={regularTabIconHeight}
+                        contractBubbleSize={contractBubbleSize}
+                        contractProtrusionHeight={contractProtrusionHeight}
+                    />
+                )
+            })}
+        </View>
+    )
+}
+
+function TabBarItem({
+    route,
+    focused,
+    currentTab,
+    theme,
+    navigation,
+    requireLogin,
+    tabBarHeight,
+    tabLabelFontSize,
+    tabLabelLineHeight,
+    regularTabIconHeight,
+    contractBubbleSize,
+    contractProtrusionHeight,
+}) {
+    const isContractTab = route.name === 'ContractPage'
+    const animationSource = TAB_HOVER_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
+    const normalAnimationSource =
+        TAB_NORMAL_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
+
+    const handlePress = () => {
+        const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+        })
+
+        if (event.defaultPrevented) return
+
+        const navigate = () => {
+            if (!focused) {
+                navigation.navigate(route.name)
+            }
+        }
+
+        if (!currentTab.needLogin) {
+            navigate()
+            return
+        }
+
+        requireLogin(navigate, {
+            stack: currentTab.routename,
+        })
+    }
+
+    return (
+        <ThrottlePressable
+            android_ripple={{ color: 'transparent' }}
+            delay={800}
+            onPress={handlePress}
+            style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: isContractTab ? 'flex-start' : 'center',
+                paddingTop: proportionalVerticalScale(4),
+                zIndex: 2,
+            }}
+        >
+            {isContractTab ? (
+                <View
+                    style={{
+                        width: '100%',
+                        alignItems: 'center',
+                        paddingTop: proportionalVerticalScale(2),
+                    }}
+                >
+                    <View
+                        style={{
+                            marginTop: -contractProtrusionHeight,
+                            width: contractBubbleSize,
+                            height: contractBubbleSize,
+                            borderRadius: contractBubbleSize / 2,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            zIndex: 3,
+                            elevation: 3,
+                        }}
+                    >
+                        <TabIcon
+                            focused={focused}
+                            animationSource={animationSource}
+                            normalAnimationSource={normalAnimationSource}
+                            width={contractBubbleSize}
+                            height={contractBubbleSize}
+                        />
+                    </View>
+                    <Text
+                        style={{
+                            color: focused
+                                ? jsTheme[theme].btnBgColor
+                                : jsTheme[theme].colorTextSubtle,
+                            textAlign: 'center',
+                            width: '100%',
+                            fontSize: tabLabelFontSize,
+                            lineHeight: tabLabelLineHeight,
+                            fontWeight: focused ? '500' : '400',
+                            marginTop: proportionalVerticalScale(4),
+                        }}
+                    >
+                        {currentTab.title}
+                    </Text>
+                </View>
+            ) : (
+                <>
+                    <TabIcon
+                        focused={focused}
+                        animationSource={animationSource}
+                        normalAnimationSource={normalAnimationSource}
+                        width="100%"
+                        height={regularTabIconHeight}
+                    />
+
+                    <Text
+                        style={{
+                            color: focused
+                                ? jsTheme[theme].btnBgColor
+                                : jsTheme[theme].colorTextSubtle,
+                            textAlign: 'center',
+                            flexWrap: 'wrap',
+                            width: '100%',
+                            fontSize: tabLabelFontSize,
+                            lineHeight: tabLabelLineHeight,
+                            fontWeight: focused ? '500' : '400',
+                            marginTop: proportionalVerticalScale(1),
+                        }}
+                    >
+                        {currentTab.title}
+                    </Text>
+                </>
+            )}
+        </ThrottlePressable>
+    )
+}
+
+function TabIcon({ focused, animationSource, normalAnimationSource, width, height }) {
+    const animationRef = useRef(null)
+
+    useEffect(() => {
+        if (!focused || !animationSource) return
+
+        const frame = requestAnimationFrame(() => {
+            animationRef.current?.reset()
+            animationRef.current?.play()
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [animationSource, focused])
+
+    if (focused && animationSource) {
+        return (
+            <LottieView
+                ref={animationRef}
+                source={animationSource}
+                style={{ width, height }}
+                resizeMode="contain"
+                autoPlay={false}
+                loop={false}
+            />
+        )
+    }
+
+    if (normalAnimationSource) {
+        return (
+            <LottieView
+                source={normalAnimationSource}
+                style={{ width, height }}
+                resizeMode="contain"
+                autoPlay={false}
+                loop={false}
+                progress={0}
+            />
+        )
+    }
+
+    return null
+}
+
 function ThrottlePressable({ onPress, delay = 800, ...props }) {
     const lastPress = useRef(0)
 

@@ -9,7 +9,7 @@ import { InteractionManager, StyleSheet, View, Pressable, Platform } from 'react
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
-import DottedUnderlineText from './DottedUnderlineTextNew'
+import DashedUnderlineText from './DashedUnderlineText'
 import homeLogin from '@/assets/images/homeImgs/homeLogin.json'
 import homeLogin_ligth from '@/assets/images/homeImgs/homeLogin_ligth.json'
 import { useIsFocused } from '@react-navigation/native'
@@ -352,16 +352,16 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                             <Pressable
                                 className="flex-row items-center w-full"
                                 style={styles.todayProfitRow}
-                                // onPress={() => setVisible(true)}
+                                onPress={() => setVisible(true)}
                             >
-                                <AlignAndroidText
-                                    className="text-[--color-text]"
+                                <DashedUnderlineText
+                                    // className="text-[--color-text]"
                                     style={{
                                         paddingBottom: Platform.OS === 'ios' ? 2 : 3,
                                     }}
                                 >
                                     {t('stonks_assets_today_earnings')}
-                                </AlignAndroidText>
+                                </DashedUnderlineText>
                                 <AppText
                                     className={`ml-2 ${
                                         showBalance

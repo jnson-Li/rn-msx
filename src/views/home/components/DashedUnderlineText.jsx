@@ -1,16 +1,20 @@
 import React, { useState } from 'react'
 import { Text, View, StyleSheet } from 'react-native'
 import Svg, { Line } from 'react-native-svg'
+import { useSelector } from 'react-redux'
+import { jsTheme } from '@/theme/jstheme'
 
 const DashedUnderlineText = ({
     children,
     style,
-    dashColor = '#000',
+    dashColor,
     dashLength = 4,
     dashGap = 3,
     strokeWidth = 1,
 }) => {
     const [textWidth, setTextWidth] = useState(0)
+    const theme = useSelector((state) => state.user.theme)
+    const lineColor = dashColor || jsTheme[theme].colorTextPrimary
 
     return (
         <View style={styles.container}>
@@ -34,7 +38,7 @@ const DashedUnderlineText = ({
                         y1={strokeWidth / 2}
                         x2={textWidth}
                         y2={strokeWidth / 2}
-                        stroke={dashColor}
+                        stroke={lineColor}
                         strokeWidth={strokeWidth}
                         strokeDasharray={`${dashLength},${dashGap}`}
                     />
@@ -47,16 +51,16 @@ const DashedUnderlineText = ({
 const styles = StyleSheet.create({
     container: {
         alignSelf: 'flex-end',
-        paddingBottom: 2,
+        paddingBottom: 1,
     },
     text: {
         fontSize: 14,
-        lineHeight: 18,
+        // lineHeight: 18,
     },
     underline: {
         position: 'absolute',
         left: 0,
-        bottom: 0,
+        bottom: 1,
     },
 })
 
