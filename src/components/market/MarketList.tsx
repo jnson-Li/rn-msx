@@ -480,6 +480,15 @@ const styles = StyleSheet.create({
     sortableRowShell: {
         borderRadius: scaleUp(8),
     },
+    headerLayer: {
+        zIndex: 2,
+        elevation: 2,
+    },
+    listLayer: {
+        zIndex: 0,
+        elevation: 0,
+        overflow: 'hidden',
+    },
 })
 
 const MarketRow = memo(function MarketRow({
@@ -1982,6 +1991,10 @@ export default function MarketList({
     const shouldShowInitialLoading = !hasRequested && !error && renderedItems.length === 0
     const header = (
         <View
+            style={[
+                styles.headerLayer,
+                { backgroundColor: jsTheme[theme === 'dark' ? 'dark' : 'light'].colorBackground },
+            ]}
             onLayout={(event) => {
                 headerHeightRef.current = event.nativeEvent.layout.height
             }}
@@ -2070,7 +2083,7 @@ export default function MarketList({
                     ref={setListLayerRef}
                     cssInterop={false}
                     collapsable={false}
-                    style={{ flex: 1 }}
+                    style={[styles.listLayer, { flex: 1 }]}
                     onLayout={updateListTop}
                 >
                     {isFavoritesList ? (
