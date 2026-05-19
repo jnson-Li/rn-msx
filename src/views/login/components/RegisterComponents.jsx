@@ -15,6 +15,7 @@ import {
     xcardUserRegisterV2,
     getUserProfile,
     getUserType,
+    xcardUserV3SendRegisterCode,
 } from '@/api/auth'
 import {
     setUserInfo,
@@ -269,10 +270,10 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
             if (!geetestResult) return
 
-            const response = await sendEmailCode({
+            const response = await xcardUserV3SendRegisterCode({
                 email: formData.email,
                 code_type: 'register',
-                ...buildGeetestParams(geetestResult),
+                captcha: buildGeetestParams(geetestResult),
             })
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {

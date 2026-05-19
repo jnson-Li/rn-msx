@@ -289,14 +289,17 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
             const currentFormData = getValues()
             const targetEmail = formData.email || currentFormData.email
+            const encryptedPwd = await md5Password(
+                formData.password || currentFormData.password || '',
+            )
             const geetestResult = await geetestRef.current?.verify()
 
             if (!geetestResult) return
 
             const response = await xcardUserV3SendLoginCode({
                 email: targetEmail,
-                code_type: 'login',
-                ...buildGeetestParams(geetestResult),
+                pwd: encryptedPwd,
+                captcha: buildGeetestParams(geetestResult),
             })
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {
