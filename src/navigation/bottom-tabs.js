@@ -34,7 +34,7 @@ const TAB_HOVER_ANIMATIONS = {
     },
     ContractPage: {
         dark: require('../assets/icon/tab_animation/Dark/Trade_Hover/Trade_Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/Trade_hover/Trade_Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade_hover/Trade_hover.json'),
     },
     Wallet: {
         dark: require('../assets/icon/tab_animation/Dark/Wallet_Hover/Wallet_Hover.json'),
