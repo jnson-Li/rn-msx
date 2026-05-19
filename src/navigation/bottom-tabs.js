@@ -34,7 +34,7 @@ const TAB_HOVER_ANIMATIONS = {
     },
     ContractPage: {
         dark: require('../assets/icon/tab_animation/Dark/Trade_Hover/Trade_Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/Trade_hover/Trade_hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade_hover/Trade_Hover.json'),
     },
     Wallet: {
         dark: require('../assets/icon/tab_animation/Dark/Wallet_Hover/Wallet_Hover.json'),
@@ -258,9 +258,15 @@ function TabBarItem({
     contractProtrusionHeight,
 }) {
     const isContractTab = route.name === 'ContractPage'
+    const previousFocusedRef = useRef(focused)
     const animationSource = TAB_HOVER_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
     const normalAnimationSource =
         TAB_NORMAL_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
+    const shouldPlayNormalAnimation = isContractTab && previousFocusedRef.current && !focused
+
+    useEffect(() => {
+        previousFocusedRef.current = focused
+    }, [focused])
 
     const handlePress = () => {
         const event = navigation.emit({
@@ -324,6 +330,7 @@ function TabBarItem({
                             focused={focused}
                             animationSource={animationSource}
                             normalAnimationSource={normalAnimationSource}
+                            playNormalAnimation={shouldPlayNormalAnimation}
                             width={contractBubbleSize}
                             height={contractBubbleSize}
                         />
@@ -350,6 +357,7 @@ function TabBarItem({
                         focused={focused}
                         animationSource={animationSource}
                         normalAnimationSource={normalAnimationSource}
+                        playNormalAnimation={false}
                         width="100%"
                         height={regularTabIconHeight}
                     />
@@ -376,7 +384,14 @@ function TabBarItem({
     )
 }
 
-function TabIcon({ focused, animationSource, normalAnimationSource, width, height }) {
+function TabIcon({
+    focused,
+    animationSource,
+    normalAnimationSource,
+    playNormalAnimation,
+    width,
+    height,
+}) {
     const animationRef = useRef(null)
 
     useEffect(() => {
@@ -389,6 +404,17 @@ function TabIcon({ focused, animationSource, normalAnimationSource, width, heigh
 
         return () => cancelAnimationFrame(frame)
     }, [animationSource, focused])
+
+    useEffect(() => {
+        if (focused || !playNormalAnimation || !normalAnimationSource) return
+
+        const frame = requestAnimationFrame(() => {
+            animationRef.current?.reset()
+            animationRef.current?.play()
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [focused, normalAnimationSource, playNormalAnimation])
 
     if (focused && animationSource) {
         return (
@@ -406,12 +432,13 @@ function TabIcon({ focused, animationSource, normalAnimationSource, width, heigh
     if (normalAnimationSource) {
         return (
             <LottieView
+                ref={playNormalAnimation ? animationRef : undefined}
                 source={normalAnimationSource}
                 style={{ width, height }}
                 resizeMode="contain"
                 autoPlay={false}
                 loop={false}
-                progress={0}
+                {...(!playNormalAnimation ? { progress: 0 } : {})}
             />
         )
     }
