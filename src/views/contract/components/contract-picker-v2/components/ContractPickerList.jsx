@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useMemo } from 'react'
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { jsTheme } from '@/theme/jstheme'
 import AppText from '@/components/AppText'
 import NetworkError from '@/assets/icon/NetworkError'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
@@ -101,6 +102,7 @@ const ContractPickerList = memo(function ContractPickerList({
 
     const priceSortValue = sortState?.field === 'lastPrice' ? (sortState?.order ?? 'none') : 'none'
     const changeSortValue = sortState?.field === 'changePct' ? (sortState?.order ?? 'none') : 'none'
+    const sortToggleThemeColors = forceDark ? jsTheme.dark : undefined
 
     const keyExtractor = useCallback(
         (item, index) =>
@@ -138,6 +140,7 @@ const ContractPickerList = memo(function ContractPickerList({
                     value={priceSortValue}
                     onChange={() => onToggleSort('lastPrice')}
                     textStyle={styles.headerText}
+                    themeColors={sortToggleThemeColors}
                 />
             </View>
 
@@ -147,6 +150,7 @@ const ContractPickerList = memo(function ContractPickerList({
                     value={changeSortValue}
                     onChange={() => onToggleSort('changePct')}
                     textStyle={styles.headerText}
+                    themeColors={sortToggleThemeColors}
                 />
             </View>
         </View>

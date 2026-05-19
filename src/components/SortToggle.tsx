@@ -21,6 +21,8 @@ export type SortToggleProps = {
     textStyle?: StyleProp<TextStyle>
     containerStyle?: StyleProp<ViewStyle>
     disabled?: boolean
+    /** 覆盖 Redux 主题色，用于 forceDark 弹窗等场景 */
+    themeColors?: (typeof jsTheme)[keyof typeof jsTheme]
 }
 
 export default function SortToggle({
@@ -31,11 +33,12 @@ export default function SortToggle({
     textStyle,
     containerStyle,
     disabled = false,
+    themeColors: themeColorsOverride,
 }: SortToggleProps) {
     const theme = useSelector((state: any) => state.user.theme)
     const [innerValue, setInnerValue] = useState<SortOrder>(defaultValue)
     const order: SortOrder = value ?? innerValue
-    const colors = jsTheme[theme as keyof typeof jsTheme]
+    const colors = themeColorsOverride ?? jsTheme[theme as keyof typeof jsTheme]
 
     const iconInactiveColor = colors.colorIconWeak
     const iconActiveColor = colors.colorIcon

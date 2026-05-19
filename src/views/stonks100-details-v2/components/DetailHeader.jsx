@@ -22,9 +22,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
 import AppText from '@/components/AppText'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
+import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
@@ -436,12 +434,13 @@ const DetailHeader = ({
                     </HStack>
                 </HStack>
             </HStack>
-            <ContractDialog
-                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
+            <ContractDialogV2
+                initialPrimaryTab="spot"
+                initialCategory="rwa"
                 ref={contractDialogRef}
                 forceDark={forceContractDialogDark}
                 onContractPickerOpenChange={setContractPickerOpen}
-                onSelect={handleContractSelect}
+                // onSelect={handleContractSelect}
             />
         </>
     )

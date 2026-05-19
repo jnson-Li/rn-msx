@@ -7,9 +7,7 @@ import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
+import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -180,18 +178,19 @@ export default function TradeContractDetails({ route }) {
                 </View>
             </ScrollView>
             {!isSpotCryptoDetailLayout ? (
-                <ContractDialog
+                <ContractDialogV2
                     ref={bottomCardRef}
                     onContractPickerOpenChange={setContractPickerOpen}
                     forceDark
-                    initialActiveTab={
+                    initialPrimaryTab="futures"
+                    initialCategory={
                         headerContract && headerContract.type == 1
-                            ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
-                            : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+                            ? 'rwa_futures'
+                            : 'crypto_futures'
                     }
-                    onSelect={(symbol) => {
-                        navigation.navigate('ContractDetails', { symbol })
-                    }}
+                    // onSelect={(symbol) => {
+                    //     navigation.navigate('ContractDetails', { symbol })
+                    // }}
                 />
             ) : null}
         </View>
