@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useMemo, useState } from 'react'
+import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 'react'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { ActivityIndicator, Keyboard, Platform, View } from 'react-native'
 import { useSelector } from 'react-redux'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
+import { getSearchHint } from '@/api/search'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
@@ -53,6 +54,26 @@ const ContractDialogV2 = forwardRef(
         const { requireLogin } = useRequireLogin()
         const [sheetIndex, setSheetIndex] = useState(-1)
         const isVisible = sheetIndex >= 0 // 控制 data hook 是否请求/轮询
+        const [searchHintText, setSearchHintText] = useState('')
+
+        useEffect(() => {
+            if (!isVisible) return undefined
+
+            getSearchHint()
+                .then((res) => {
+                    const item = res?.data
+                    if (item?.content) {
+                        const prefix = item.is_hot === 1 ? '🔥 ' : ''
+                        setSearchHintText(`${prefix}${item.content}`)
+                        return
+                    }
+
+                    setSearchHintText('')
+                })
+                .catch(() => {})
+
+            return undefined
+        }, [i18n.language, isVisible])
 
         const controller = useContractPickerV2Controller({
             initialPrimaryTab,
@@ -224,7 +245,7 @@ const ContractDialogV2 = forwardRef(
         return (
             <BottomSheetModal
                 ref={ref}
-                snapPoints={['90%']}
+                snapPoints={['85%']}
                 onChange={setSheetIndex}
                 onAnimate={(_fromIndex, toIndex) => onContractPickerOpenChange?.(toIndex >= 0)}
                 onDismiss={handleDismiss}
@@ -251,8 +272,11 @@ const ContractDialogV2 = forwardRef(
                         <ContractPickerSearchBar
                             value={controller.keywordInput}
                             onChangeText={controller.setKeywordInput}
-                            placeholder={t('stonks_search_name_or_code')}
+                            placeholder={searchHintText || t('toptabs_search')}
                             themeColors={themeColors}
+                            height={scale(34)}
+                            containerClassName="rounded-full"
+                            iconSize={scale(16)}
                         />
                     </View>
 
