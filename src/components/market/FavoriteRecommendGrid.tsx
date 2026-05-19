@@ -1,5 +1,12 @@
-import React from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
+import React, { type ComponentProps } from 'react'
+import {
+    ActivityIndicator,
+    Pressable,
+    StyleSheet,
+    View,
+    type StyleProp,
+    type ViewStyle,
+} from 'react-native'
 import { useDispatch } from 'react-redux'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
@@ -16,12 +23,16 @@ import AppText from '@/components/AppText'
 import AppButton from '../AppButton'
 import { useTranslation } from 'react-i18next'
 
+type AppButtonType = NonNullable<ComponentProps<typeof AppButton>['type']>
+
 interface Props {
     title?: string
     items: FavoriteRecommendItem[]
     onSubmit: (selectedItems: FavoriteBatchItem[]) => void
     submitText?: string
     submitting?: boolean
+    containerStyle?: StyleProp<ViewStyle>
+    submitButtonType?: AppButtonType
 }
 
 function CheckCircle({ checked }: { checked: boolean }) {
@@ -98,6 +109,8 @@ export default function FavoriteRecommendGrid({
     onSubmit,
     submitText = 'Add to Favorites',
     submitting = false,
+    containerStyle,
+    submitButtonType = 'green',
 }: Props) {
     const { t } = useTranslation()
 
@@ -118,7 +131,7 @@ export default function FavoriteRecommendGrid({
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, containerStyle]}>
             {title && (
                 <AppText
                     style={styles.title}
@@ -172,7 +185,7 @@ export default function FavoriteRecommendGrid({
                 style={styles.footerButton}
                 textStyle={styles.footerButtonText}
                 onPress={handleSubmit}
-                type="green"
+                type={submitButtonType}
             >
                 {submitText}
             </AppButton>

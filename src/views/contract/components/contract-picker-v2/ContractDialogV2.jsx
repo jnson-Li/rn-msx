@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useMemo, useState } from 'react'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
-import { Keyboard, Platform, View } from 'react-native'
+import { ActivityIndicator, Keyboard, Platform, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +23,8 @@ import ContractPickerSearchBar from './components/ContractPickerSearchBar'
 import ContractPickerTopTabs from './components/ContractPickerTopTabs'
 import ContractPickerFilterTabs from './components/ContractPickerFilterTabs'
 import ContractPickerList from './components/ContractPickerList'
+import FavoriteRecommendGrid from '@/components/market/FavoriteRecommendGrid'
+import useContractPickerFavoriteRecommend from './hooks/useContractPickerFavoriteRecommend'
 
 const FIXED_DARK_THEME_NAME = 'dark'
 
@@ -65,6 +67,23 @@ const ContractDialogV2 = forwardRef(
             sortState: controller.sortState,
             keyword: controller.keyword,
             enabled: isVisible,
+        })
+
+        const closePicker = useCallback(() => {
+            ref.current?.close()
+        }, [ref])
+
+        const favoriteRecommend = useContractPickerFavoriteRecommend({
+            primaryTab: controller.primaryTab,
+            activeCategory: controller.activeCategory,
+            keyword: controller.keyword,
+            loading: dataState.loading,
+            error: dataState.error,
+            rawListLength: dataState.rawList.length,
+            enabled: isVisible,
+            sortState: controller.sortState,
+            onAdded: dataState.refetch,
+            onCloseBeforeLogin: closePicker,
         })
 
         // 自选 Tab 不展示三级标签
@@ -247,13 +266,15 @@ const ContractDialogV2 = forwardRef(
                     </View>
 
                     <View style={[proportStyles.ph20, { flex: 1 }]}>
-                        <ContractPickerFilterTabs
-                            value={controller.activeCategory}
-                            options={controller.currentCategories}
-                            onChange={controller.setActiveCategory}
-                            variant="primary"
-                            activePillBackground={controller.primaryTab === 'favorites'}
-                        />
+                        {!favoriteRecommend.shouldHideCategoryFilters ? (
+                            <ContractPickerFilterTabs
+                                value={controller.activeCategory}
+                                options={controller.currentCategories}
+                                onChange={controller.setActiveCategory}
+                                variant="primary"
+                                activePillBackground={controller.primaryTab === 'favorites'}
+                            />
+                        ) : null}
 
                         {tagOptions.length > 0 ? (
                             <ContractPickerFilterTabs
@@ -265,19 +286,37 @@ const ContractDialogV2 = forwardRef(
                         ) : null}
 
                         <View style={{ flex: 1 }}>
-                            <ContractPickerList
-                                list={dataState.list}
-                                loading={dataState.loading}
-                                error={dataState.error}
-                                language={language}
-                                activeCategory={controller.activeCategory}
-                                sortState={controller.sortState}
-                                onToggleSort={controller.toggleSortField}
-                                onPressItem={handleSelectItem}
-                                onToggleFavorite={handleToggleFavorite}
-                                onRetry={dataState.refetch}
-                                forceDark={forceDark}
-                            />
+                            {favoriteRecommend.shouldShowRecommendGrid ? (
+                                <FavoriteRecommendGrid
+                                    title={t('stonks_select_coin')}
+                                    items={favoriteRecommend.recommendList}
+                                    submitting={favoriteRecommend.submittingFavorites}
+                                    onSubmit={favoriteRecommend.submitRecommendFavorites}
+                                    submitText={t('stonks_add_to_favorites')}
+                                    containerStyle={{ paddingHorizontal: 0 }}
+                                    submitButtonType="contrast"
+                                />
+                            ) : favoriteRecommend.shouldLoadRecommendFallback &&
+                              favoriteRecommend.recommendLoading ? (
+                                <View className="flex-1 items-center justify-center">
+                                    <ActivityIndicator size="small" color="#999" />
+                                </View>
+                            ) : (
+                                <ContractPickerList
+                                    list={dataState.list}
+                                    loading={dataState.loading}
+                                    error={dataState.error}
+                                    language={language}
+                                    activeCategory={controller.activeCategory}
+                                    primaryTab={controller.primaryTab}
+                                    sortState={controller.sortState}
+                                    onToggleSort={controller.toggleSortField}
+                                    onPressItem={handleSelectItem}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    onRetry={dataState.refetch}
+                                    forceDark={forceDark}
+                                />
+                            )}
                         </View>
                     </View>
                 </View>

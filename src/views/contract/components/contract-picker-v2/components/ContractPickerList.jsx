@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react'
+import React, { memo, useCallback, useMemo } from 'react'
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
@@ -6,6 +6,7 @@ import NetworkError from '@/assets/icon/NetworkError'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import SortToggle from '@/components/SortToggle'
 import ContractPickerListRow from './ContractPickerListRow'
+import { getContractPickerCategories } from '../contractPickerV2.config'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -70,6 +71,7 @@ const ContractPickerList = memo(function ContractPickerList({
     error,
     language,
     activeCategory,
+    primaryTab,
     sortState,
     onToggleSort,
     onPressItem,
@@ -78,6 +80,23 @@ const ContractPickerList = memo(function ContractPickerList({
     forceDark = false,
 }) {
     const { t } = useTranslation()
+
+    const emptyText = useMemo(() => {
+        if (primaryTab !== 'favorites') {
+            return t('stonks_detail_no_data')
+        }
+
+        const categoryOptions = getContractPickerCategories('favorites')
+        const defaultCategoryKey = categoryOptions[0]?.key ?? 'all'
+        const activeCategoryLabel =
+            categoryOptions.find((item) => item.key === activeCategory)?.label ?? activeCategory
+
+        if (activeCategory === defaultCategoryKey) {
+            return t('market_empty_no_favorites')
+        }
+
+        return t('market_empty_no_favorites_in_category', { category: activeCategoryLabel })
+    }, [activeCategory, primaryTab, t])
 
     const priceSortValue = sortState?.field === 'lastPrice' ? (sortState?.order ?? 'none') : 'none'
     const changeSortValue = sortState?.field === 'changePct' ? (sortState?.order ?? 'none') : 'none'
@@ -180,7 +199,7 @@ const ContractPickerList = memo(function ContractPickerList({
                         className="text-[--color-text-subtle] text-center mt-4"
                         fontFamily="medium"
                     >
-                        {t('stonks_detail_no_data')}
+                        {emptyText}
                     </AppText>
                 </View>
             </View>
