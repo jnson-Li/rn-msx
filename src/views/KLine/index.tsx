@@ -167,7 +167,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 return
             }
             const newData = klineDataFormatter(res)
-            kLineRef.current?.resetData(newData, true, true)
+            kLineRef.current?.resetData(newData, true, Platform.OS !== 'android')
         } catch (err) {
             if (requestSeq !== requestSeqRef.current) return
             console.error('[ K线数据加载失败 ] >', err)
