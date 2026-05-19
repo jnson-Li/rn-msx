@@ -10,7 +10,7 @@ import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native'
 import Constants from 'expo-constants'
 import { WebView } from 'react-native-webview'
 
-const CAPTCHA_ID = '0d183a42a9881903bb494c4f0ee26286'
+const CAPTCHA_ID = process.env.EXPO_PUBLIC_GEETEST_CAPTCHA_ID
 
 const DEFAULT_TIMEOUT = 30000
 
