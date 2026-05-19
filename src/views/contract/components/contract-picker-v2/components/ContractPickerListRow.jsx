@@ -12,6 +12,48 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
+const CHINESE_NAME_MAX_WIDTH = 7
+
+const getCharacterDisplayWidth = (character) => {
+    const codePoint = character.codePointAt(0) ?? 0
+
+    if (
+        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
+        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
+        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
+        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
+        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
+        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
+    ) {
+        return 1
+    }
+
+    return 0.5
+}
+
+/** 与行情 MarketList 一致：超长名称按显示宽度截断为 ... */
+const truncateByChineseCharacterWidth = (value, maxWidth = CHINESE_NAME_MAX_WIDTH) => {
+    if (!value) return value
+
+    let width = 0
+    let result = ''
+
+    for (const character of Array.from(value)) {
+        const nextWidth = width + getCharacterDisplayWidth(character)
+
+        if (nextWidth > maxWidth) {
+            return `${result}...`
+        }
+
+        width = nextWidth
+        result += character
+    }
+
+    return value
+}
+
 const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
@@ -40,7 +82,17 @@ const styles = StyleSheet.create({
     },
     left: {
         flex: 1,
+        minWidth: 0,
         paddingRight: proportionalScale(12),
+    },
+    symbolNameRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minWidth: 0,
+    },
+    symbolPrimaryText: {
+        flexShrink: 1,
+        minWidth: 0,
     },
     right: {
         alignItems: 'flex-end',
@@ -132,9 +184,15 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     const price = Number(item?.price ?? item?.lastPrice ?? 0)
     const changePct = Number(item?.todaysChangePerc ?? item?.changePct ?? 0)
     const pricePrecision = Number(item?.pricePrecision ?? 2)
-    const displaySymbol = getDisplaySymbol(item, language, activeCategory)
+    const product = getItemProduct(item)
+    const rawDisplaySymbol = getDisplaySymbol(item, language, activeCategory)
+    const displaySymbol =
+        product === 1 && language === 'zh' && item?.nameZh
+            ? truncateByChineseCharacterWidth(item.nameZh)
+            : rawDisplaySymbol
     const suffix = getSelectionSuffix(item, activeCategory)
     const showPerpetualTag = shouldShowPerpetualTag(item, activeCategory)
+    const isRwaSpotZhName = product === 1 && language === 'zh' && item?.nameZh
     // console.log('item>>>>>>>>>>>>>>', JSON.stringify(item, null, 2))
     return (
         <View style={styles.row}>
@@ -160,61 +218,101 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                             circular
                         />
                     </View>
-                    <View style={{ flex: 1 }}>
-                        <View className="flex-row items-center">
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text]"
-                                style={{
-                                    fontSize: proportionalFontScale(14),
-                                    lineHeight: proportionalFontScale(20),
-                                }}
-                                useFontForAllLanguages
-                            >
-                                {displaySymbol}
-                            </AppText>
-                            {suffix ? (
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                        {isRwaSpotZhName ? (
+                            <View>
+                                <View style={styles.symbolNameRow}>
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[--color-text]"
+                                        style={[
+                                            styles.symbolPrimaryText,
+                                            {
+                                                fontSize: proportionalFontScale(14),
+                                                lineHeight: proportionalFontScale(20),
+                                            },
+                                        ]}
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                        useFontForAllLanguages
+                                    >
+                                        {displaySymbol}
+                                    </AppText>
+                                    {suffix ? (
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="ml-1 text-[--color-text-subtle]"
+                                            style={{
+                                                fontSize: proportionalFontScale(12),
+                                                lineHeight: proportionalFontScale(16),
+                                            }}
+                                        >
+                                            {suffix}
+                                        </AppText>
+                                    ) : null}
+                                </View>
                                 <AppText
-                                    fontFamily="medium"
-                                    className="ml-1 text-[--color-text-subtle]"
+                                    className="text-[--color-text-subtle]"
                                     style={{
                                         fontSize: proportionalFontScale(12),
                                         lineHeight: proportionalFontScale(16),
                                     }}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                    useFontForAllLanguages
                                 >
-                                    {suffix}
+                                    {`${formatMarketCryptoSpotBaseSymbol(String(item?.symbol ?? ''))}.M`}
                                 </AppText>
-                            ) : null}
-                            {showPerpetualTag ? (
-                                <View
-                                    style={styles.badge}
-                                    className="bg-[--color-bg-perpetual-t16]"
+                            </View>
+                        ) : (
+                            <View style={styles.symbolNameRow}>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text]"
+                                    style={[
+                                        styles.symbolPrimaryText,
+                                        {
+                                            fontSize: proportionalFontScale(14),
+                                            lineHeight: proportionalFontScale(20),
+                                        },
+                                    ]}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                    useFontForAllLanguages
                                 >
+                                    {displaySymbol}
+                                </AppText>
+                                {suffix ? (
                                     <AppText
                                         fontFamily="medium"
-                                        className="text-[--color-text-perpetual]"
+                                        className="ml-1 text-[--color-text-subtle]"
                                         style={{
-                                            fontSize: proportionalFontScale(11),
-                                            lineHeight: proportionalFontScale(14),
+                                            fontSize: proportionalFontScale(12),
+                                            lineHeight: proportionalFontScale(16),
                                         }}
                                     >
-                                        {t('trade_pricelist_subtab_perpetual')}
+                                        {suffix}
                                     </AppText>
-                                </View>
-                            ) : null}
-                        </View>
-                        {language === 'zh' && item?.nameZh && getItemProduct(item) === 1 ? (
-                            <AppText
-                                className="text-[--color-text-subtle]"
-                                style={{
-                                    fontSize: proportionalFontScale(12),
-                                    lineHeight: proportionalFontScale(16),
-                                }}
-                                useFontForAllLanguages
-                            >
-                                {String(item?.symbol ?? '')}
-                            </AppText>
-                        ) : null}
+                                ) : null}
+                                {showPerpetualTag ? (
+                                    <View
+                                        style={styles.badge}
+                                        className="bg-[--color-bg-perpetual-t16]"
+                                    >
+                                        <AppText
+                                            fontFamily="medium"
+                                            className="text-[--color-text-perpetual]"
+                                            style={{
+                                                fontSize: proportionalFontScale(11),
+                                                lineHeight: proportionalFontScale(14),
+                                            }}
+                                        >
+                                            {t('trade_pricelist_subtab_perpetual')}
+                                        </AppText>
+                                    </View>
+                                ) : null}
+                            </View>
+                        )}
                     </View>
                 </View>
 

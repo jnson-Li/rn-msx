@@ -1,13 +1,15 @@
-import React, { memo, useMemo } from 'react'
-import { Platform, TextInput, View } from 'react-native'
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { Platform, Pressable, TextInput, View } from 'react-native'
 import { Input } from '@/components/ui'
 import Icon from '@/components/Icon'
+import SearchInputCancel from '@/assets/icon/search/SearchInputCancel'
 import { scale } from '@/utils/size-matters'
 
 /** @typedef {'sm' | 'md' | 'lg' | 'xl'} ContractPickerSearchBarSize */
 
 const ContractPickerSearchBar = memo(function ContractPickerSearchBar({
-    value,
+    /** 仅用于外部清空（如关闭弹窗），组字过程中不回灌，避免中文输入法带上拼音 */
+    value = '',
     onChangeText,
     placeholder,
     themeColors,
@@ -21,7 +23,28 @@ const ContractPickerSearchBar = memo(function ContractPickerSearchBar({
     inputStyle,
     iconSize = scale(18),
 }) {
+    const [text, setText] = useState(value)
     const hasFixedHeight = height != null
+
+    useEffect(() => {
+        if (value === '') {
+            setText('')
+        }
+    }, [value])
+
+    const handleChangeText = useCallback(
+        (nextText) => {
+            setText(nextText)
+            onChangeText?.(nextText)
+        },
+        [onChangeText],
+    )
+
+    const handleClear = useCallback(() => {
+        handleChangeText('')
+    }, [handleChangeText])
+
+    const hasInput = text.length > 0
 
     const resolvedInputClassName = useMemo(() => {
         const classes = [inputClassName, 'items-center']
@@ -77,8 +100,8 @@ const ContractPickerSearchBar = memo(function ContractPickerSearchBar({
                     icon="&#xe620;"
                 />
                 <TextInput
-                    value={value}
-                    onChangeText={onChangeText}
+                    value={text}
+                    onChangeText={handleChangeText}
                     placeholder={placeholder}
                     placeholderTextColor={themeColors.colorTextSubtleWeak}
                     autoCapitalize="none"
@@ -86,6 +109,15 @@ const ContractPickerSearchBar = memo(function ContractPickerSearchBar({
                     returnKeyType="search"
                     style={[resolvedTextInputStyle, inputStyle]}
                 />
+                {hasInput ? (
+                    <Pressable
+                        hitSlop={8}
+                        onPress={handleClear}
+                        style={hasFixedHeight ? { marginRight: scale(12) } : { marginRight: scale(16) }}
+                    >
+                        <SearchInputCancel size={scale(17)} />
+                    </Pressable>
+                ) : null}
             </Input>
         </View>
     )

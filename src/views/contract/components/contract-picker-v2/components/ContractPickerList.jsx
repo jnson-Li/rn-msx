@@ -94,8 +94,9 @@ const ContractPickerList = memo(function ContractPickerList({
         if (activeCategory === defaultCategoryKey) {
             return t('market_empty_no_favorites')
         }
-
-        return t('market_empty_no_favorites_in_category', { category: activeCategoryLabel })
+        // 动态展示 例如  RWA合约暂无自选
+        // return t('market_empty_no_favorites_in_category', { category: activeCategoryLabel })
+        return t('market_empty_no_favorites_in_category', { category: '' })
     }, [activeCategory, primaryTab, t])
 
     const priceSortValue = sortState?.field === 'lastPrice' ? (sortState?.order ?? 'none') : 'none'
