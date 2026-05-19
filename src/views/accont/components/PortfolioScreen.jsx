@@ -1,9 +1,10 @@
 import React from 'react'
 import { View, StyleSheet, Dimensions, Pressable, Image } from 'react-native'
+import { useSelector } from 'react-redux'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 import navigation from '@/navigation/navigation'
 import { truncateDecimals, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
@@ -24,6 +25,41 @@ function decimalsForNearZeroUsdValue(value, epsilon = 0.01) {
 }
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
+
+function ExplainableFieldLabel({ labelKey, onPress, theme, t }) {
+    const label = (
+        <AppText
+            fontFamily="medium"
+            style={proportStyles.fontSize13}
+            className="font-[400] text-[--color-text-subtle]"
+        >
+            {t(labelKey)}
+        </AppText>
+    )
+    if (!onPress) {
+        return label
+    }
+    return (
+        <Pressable
+            onPress={onPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t(labelKey)}
+        >
+            <DashedUnderlineText
+                dashColor={jsTheme[theme].colorTextSubtle}
+                style={{
+                    fontSize: proportStyles.fontSize13.fontSize,
+                    lineHeight: proportStyles.fontSize13.lineHeight,
+                    fontWeight: '400',
+                    color: jsTheme[theme].colorTextSubtle,
+                }}
+            >
+                {label}
+            </DashedUnderlineText>
+        </Pressable>
+    )
+}
 const styles = StyleSheet.create({
     animatedPriceText: {
         padding: 0,
@@ -51,8 +87,15 @@ const styles = StyleSheet.create({
     },
 })
 
-export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onSharePress }) {
+export const RWAStock = React.memo(function RWAStock({
+    item,
+    isLast = false,
+    onSharePress,
+    onUnrealizedPnlLabelPress,
+    onCostPriceLabelPress,
+}) {
     const { t } = useTranslation()
+    const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
 
     const formatStableUnavailable = (item) => {
@@ -322,13 +365,12 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                         </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <AppText
-                            fontFamily="medium"
-                            style={proportStyles.fontSize13}
-                            className=" font-[400] text-[--color-text-subtle]"
-                        >
-                            {t('stonks_unrealized_profit_loss')}
-                        </AppText>
+                        <ExplainableFieldLabel
+                            labelKey="stonks_unrealized_profit_loss"
+                            onPress={onUnrealizedPnlLabelPress}
+                            theme={theme}
+                            t={t}
+                        />
                         <AppText
                             fontFamily="medium"
                             style={proportStyles.fontSize15}
@@ -405,13 +447,12 @@ export const RWAStock = React.memo(function RWAStock({ item, isLast = false, onS
                         </AppText>
                     </View>
                     <View className="flex-col items-end" style={proportStyles.gap4}>
-                        <AppText
-                            fontFamily="medium"
-                            style={proportStyles.fontSize13}
-                            className=" font-[400] text-[--color-text-subtle]"
-                        >
-                            {t('stonks_cost_price')}
-                        </AppText>
+                        <ExplainableFieldLabel
+                            labelKey="stonks_cost_price"
+                            onPress={onCostPriceLabelPress}
+                            theme={theme}
+                            t={t}
+                        />
                         <AppText
                             fontFamily="medium"
                             style={proportStyles.fontSize15}

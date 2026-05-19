@@ -30,6 +30,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { RWAStock, RWAContract } from './components/PortfolioScreen'
+import UnrealizedPnlExplainModal from './components/UnrealizedPnlExplainModal'
+import CostPriceExplainModal from './components/CostPriceExplainModal'
 import ShareModal from '@/components/ShareModal'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
 import { useIsFocused } from '@react-navigation/native'
@@ -337,7 +339,11 @@ export default function AccountPage({ route, navigation }) {
     const [dividendLoading, setDividendLoading] = useState(false)
     const [dividendLoadingMore, setDividendLoadingMore] = useState(false)
     const [dividendInited, setDividendInited] = useState(false)
+    const [unrealizedPnlExplainOpen, setUnrealizedPnlExplainOpen] = useState(false)
+    const [costPriceExplainOpen, setCostPriceExplainOpen] = useState(false)
     const DIVIDEND_PAGE_SIZE = 20
+    const openUnrealizedPnlExplain = useCallback(() => setUnrealizedPnlExplainOpen(true), [])
+    const openCostPriceExplain = useCallback(() => setCostPriceExplainOpen(true), [])
 
     const { t } = useTranslation()
     const isFocused = useIsFocused()
@@ -605,6 +611,8 @@ export default function AccountPage({ route, navigation }) {
                             <RWAStock
                                 item={item.data}
                                 isLast={item.isLast}
+                                onUnrealizedPnlLabelPress={openUnrealizedPnlExplain}
+                                onCostPriceLabelPress={openCostPriceExplain}
                                 onSharePress={() =>
                                     handleShare({
                                         ...item.data,
@@ -681,6 +689,8 @@ export default function AccountPage({ route, navigation }) {
             handleInvestmentTabChange,
             handleDividendItemPress,
             handleShare,
+            openUnrealizedPnlExplain,
+            openCostPriceExplain,
         ],
     )
 
@@ -842,6 +852,15 @@ export default function AccountPage({ route, navigation }) {
     return (
         <View className="flex-1">
             <ShareModal ref={shareModalRef} />
+            <UnrealizedPnlExplainModal
+                visible={unrealizedPnlExplainOpen}
+                onClose={() => setUnrealizedPnlExplainOpen(false)}
+                variant="spot"
+            />
+            <CostPriceExplainModal
+                visible={costPriceExplainOpen}
+                onClose={() => setCostPriceExplainOpen(false)}
+            />
             <FlatList
                 data={flatListData}
                 keyExtractor={keyExtractor}
