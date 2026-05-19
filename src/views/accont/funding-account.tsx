@@ -24,6 +24,7 @@ import CardBindingPop from './components/CardBindingPop'
 import AccountDisplaySettingsSheet, {
     isFundingUsdtRowHiddenBySmallFilter,
 } from './components/AccountDisplaySettingsSheet'
+import AccountHistoryPickerSheet from './components/AccountHistoryPickerSheet'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { setShowBalance } from '@/store/slices/userslices'
 import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
@@ -189,6 +190,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false)
+    const [historyPickerOpen, setHistoryPickerOpen] = useState(false)
     /** 与交易账户共用 AsyncStorage；默认开启「显示小额资产」 */
     const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
 
@@ -308,7 +310,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
             showFundingNotYetOpen()
             return
         }
-        nav.navigate('TradeOrders', { marketType: 'asset_bill' })
+        setHistoryPickerOpen(true)
     }
 
     const mainValuation = mainValuationText(loading, showBalance, balanceRaw)
@@ -533,6 +535,14 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                 onClose={() => setDisplaySettingsOpen(false)}
                 showSmallAssets={showSmallAssets}
                 onShowSmallAssetsChange={setShowSmallAssets}
+            />
+
+            <AccountHistoryPickerSheet
+                open={historyPickerOpen}
+                onClose={() => setHistoryPickerOpen(false)}
+                onSelect={(marketType) => {
+                    nav.navigate('TradeOrders', { marketType })
+                }}
             />
         </View>
     )

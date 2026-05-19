@@ -33,6 +33,7 @@ import usePersistedShowSmallAssets from '@/hooks/usePersistedShowSmallAssets'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { jsTheme } from '@/theme/jstheme'
 import UnrealizedPnlExplainModal from './components/UnrealizedPnlExplainModal'
+import AccountHistoryPickerSheet from './components/AccountHistoryPickerSheet'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const USDTICON = require('@/assets/images/chain-logo/USDT.png') as number
@@ -217,6 +218,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     const [valuePnlExplainOpen, setValuePnlExplainOpen] = useState(false)
     const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false)
+    const [historyPickerOpen, setHistoryPickerOpen] = useState(false)
     /** 开关关时隐藏估值在 [0, 1) USDT 的现货行（含 0.00）；默认开；与资金账户共用 AsyncStorage */
     const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
 
@@ -487,7 +489,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     <AccountActionPill
                         icon={<HistoryIcon2 size={24} fill="#000000" />}
                         label={t('search_history')}
-                        onPress={() => nav.navigate('TradeOrders', { marketType: 'asset_bill' })}
+                        onPress={() => setHistoryPickerOpen(true)}
                     />
                 </View>
 
@@ -586,6 +588,14 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 visible={valuePnlExplainOpen}
                 onClose={() => setValuePnlExplainOpen(false)}
                 variant={'wallet'}
+            />
+
+            <AccountHistoryPickerSheet
+                open={historyPickerOpen}
+                onClose={() => setHistoryPickerOpen(false)}
+                onSelect={(marketType) => {
+                    nav.navigate('TradeOrders', { marketType })
+                }}
             />
         </View>
     )
