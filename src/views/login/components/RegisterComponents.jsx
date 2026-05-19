@@ -397,7 +397,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 pwd: encryptedPwd,
                 confirm_pwd: encryptedPwd,
                 device_id: 'app',
-                xCardInviteCode: data.xCardInviteCode,
+                xCardInviteCode: data.invitationCode,
                 cardNumber: data.xcard?.replace(/\s/g, ''),
             })
 
