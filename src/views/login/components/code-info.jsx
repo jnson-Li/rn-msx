@@ -26,7 +26,7 @@ const translations = {
         stonks_password_rule_number: '* 至少包含 1 个数字',
         stonks_password_rule_uppercase: '* 至少 1 个大写字母',
         stonks_password: '密码',
-        stonks_welcome_join: '欢迎加入！',
+        stonks_welcome_join: '欢迎加入MSX',
         stonks_account_created_success: '您的账户已创建成功',
 
         stonks_skip: '跳过',
@@ -207,7 +207,7 @@ const translations = {
         stonks_password_rule_number: '* 至少包含 1 個數字',
         stonks_password_rule_uppercase: '* 至少 1 個大寫字母',
         stonks_password: '密碼',
-        stonks_welcome_join: '歡迎加入！',
+        stonks_welcome_join: '歡迎加入MSX',
         stonks_account_created_success: '您的帳戶已建立成功',
 
         stonks_skip: '跳過',
@@ -389,7 +389,7 @@ const translations = {
         stonks_password_rule_number: '* At least 1 number',
         stonks_password_rule_uppercase: '* At least 1 uppercase letter',
         stonks_password: 'Password',
-        stonks_welcome_join: 'Welcome aboard!',
+        stonks_welcome_join: 'Welcome to MSX',
         stonks_account_created_success: 'Your account has been successfully created',
 
         stonks_skip: 'Skip',
