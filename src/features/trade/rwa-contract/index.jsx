@@ -40,7 +40,8 @@ function RwaContractView({ symbol }) {
         changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
     }
     const form = useContractOrderForm({
-        bestPrice: displayMarket.latestPrice || '26.15',
+        symbol,
+        bestPrice: displayMarket.latestPrice ?? '',
         initialMarginMode: config?.marginMode ?? 1,
         initialLeverage: config?.leverage ?? 1,
     })

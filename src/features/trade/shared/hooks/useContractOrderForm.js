@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function useContractOrderForm({
-    bestPrice = '26.15',
+    symbol,
+    bestPrice = '',
     initialMarginMode = 1,
     initialLeverage = 1,
 } = {}) {
     const { t } = useTranslation()
+    const prevSymbolRef = useRef(symbol)
+    const pendingLimitPriceSyncRef = useRef(false)
     const [orderType, setOrderType] = useState('market')
     const [price, setPrice] = useState('')
     const [quantity, setQuantity] = useState('')
@@ -124,6 +127,33 @@ export function useContractOrderForm({
             setLeverage(Number(initialLeverage || 1))
         }
     }, [initialLeverage])
+
+    // 切换交易对时清空限价并等待新行情（对齐旧版 Order.jsx：避免仍展示上一币种价格）
+    useEffect(() => {
+        if (!symbol) return
+        if (prevSymbolRef.current === symbol) return
+
+        prevSymbolRef.current = symbol
+        setQuantity('')
+        resetAmountSelection()
+        setTakeProfitPrice('')
+        setStopLossPrice('')
+        setTpSlEnabled(false)
+
+        if (orderType === 'limit') {
+            pendingLimitPriceSyncRef.current = true
+            setPrice('')
+        }
+    }, [orderType, resetAmountSelection, symbol])
+
+    // 新币种行情到达后写入限价
+    useEffect(() => {
+        if (!pendingLimitPriceSyncRef.current) return
+        if (orderType !== 'limit' || !bestPrice) return
+
+        setPrice(bestPrice)
+        pendingLimitPriceSyncRef.current = false
+    }, [bestPrice, orderType])
 
     return {
         orderType,
