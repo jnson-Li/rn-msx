@@ -13,6 +13,7 @@ import {
     getUserType,
     xcardUserLoginV2VerifyPassword,
     setLoginPassword,
+    xcardUserV3SendLoginCode,
 } from '@/api/auth'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
@@ -292,7 +293,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
             if (!geetestResult) return
 
-            const response = await sendEmailCode({
+            const response = await xcardUserV3SendLoginCode({
                 email: targetEmail,
                 code_type: 'login',
                 ...buildGeetestParams(geetestResult),
