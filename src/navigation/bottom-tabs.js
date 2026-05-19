@@ -25,47 +25,47 @@ import {
 
 const TAB_HOVER_ANIMATIONS = {
     HomePage: {
-        dark: require('../assets/icon/tab_animation/Dark/MSX:Hover/MSX:Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/MSX:hover/MSX:hover.json'),
+        dark: require('../assets/icon/tab_animation/Dark/MSX_Hover/MSX_Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/MSX_hover/MSX_hover.json'),
     },
     MarketPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Market:Hover/Market:Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/Market:hover/Market:hover.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Market_Hover/Market_Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Market_hover/Market_hover.json'),
     },
     ContractPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Trade:Hover/Trade:Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/Trade:hover/Trade:hover.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Trade_Hover/Trade_Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade_hover/Trade_hover.json'),
     },
     Wallet: {
-        dark: require('../assets/icon/tab_animation/Dark/Wallet:Hover/Wallet:Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/wallet:hover/wallet:hover.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Wallet_Hover/Wallet_Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/wallet_hover/wallet_hover.json'),
     },
     AccontPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Asset::Hover/Asset::Hover.json'),
-        light: require('../assets/icon/tab_animation/Light/Asset:hover/Asset:hover.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Asset__Hover/Asset__Hover.json'),
+        light: require('../assets/icon/tab_animation/Light/Asset_hover/Asset_hover.json'),
     },
 }
 
 const TAB_NORMAL_ANIMATIONS = {
     HomePage: {
-        dark: require('../assets/icon/tab_animation/Dark/MSX:Normal/MSX:Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/MSX:Normal/data.json'),
+        dark: require('../assets/icon/tab_animation/Dark/MSX_Normal/MSX_Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/MSX_Normal/data.json'),
     },
     MarketPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Market:Normal/Market:Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/Market:Normal/data.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Market_Normal/Market_Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Market_Normal/data.json'),
     },
     ContractPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Trade:Normal/data.json'),
-        light: require('../assets/icon/tab_animation/Light/Trade:Normal/Trade:Normal.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Trade_Normal/data.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade_Normal/Trade_Normal.json'),
     },
     Wallet: {
-        dark: require('../assets/icon/tab_animation/Dark/Wallet:Normal/Wallet:Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/Wallet:Normal/data.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Wallet_Normal/Wallet_Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Wallet_Normal/data.json'),
     },
     AccontPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Asset::Normal/Asset::Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/Asset:Normal/data.json'),
+        dark: require('../assets/icon/tab_animation/Dark/Asset__Normal/Asset__Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Asset_Normal/data.json'),
     },
 }
 
