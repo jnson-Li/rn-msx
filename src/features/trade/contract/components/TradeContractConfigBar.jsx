@@ -16,9 +16,17 @@ import TradeContractMarginModeDialog from '@/features/trade/contract/components/
 import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
 import { useContractFundingRate } from '@/features/trade/contract/hooks/useContractFundingRate'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
-import { proportionalScale } from '@/utils/size-matters'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
+const scaleUpVertical = (size) => proportionalVerticalScale(size)
+
+const configButtonBaseStyle = {
+    paddingHorizontal: scaleUp(14),
+    paddingVertical: scaleUpVertical(5),
+    minHeight: scaleUpVertical(30),
+    flexShrink: 1,
+}
 
 export default function TradeContractConfigBar({
     isShow = true,
@@ -81,15 +89,11 @@ export default function TradeContractConfigBar({
             <HStack className="items-center justify-between w-full" style={[proportStyles.gap12]}>
                 <View
                     className="flex-row items-center justify-between"
-                    style={[proportStyles.gap12, proportStyles.h40, { width: '60%' }]}
+                    style={[proportStyles.gap12, { width: '60%' }]}
                 >
                     <Pressable
                         onPress={handleOpenMarginModeDialog}
-                        style={[
-                            proportStyles.h40,
-                            proportStyles.br8,
-                            { width: '60%', paddingHorizontal: scaleUp(14), flexShrink: 1 },
-                        ]}
+                        style={[proportStyles.br8, configButtonBaseStyle, { width: '60%' }]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
@@ -110,11 +114,7 @@ export default function TradeContractConfigBar({
 
                     <Pressable
                         onPress={handleOpenLeverageDialog}
-                        style={[
-                            proportStyles.h40,
-                            proportStyles.br8,
-                            { width: '40%', paddingHorizontal: scaleUp(14), flexShrink: 1 },
-                        ]}
+                        style={[proportStyles.br8, configButtonBaseStyle, { width: '40%' }]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText

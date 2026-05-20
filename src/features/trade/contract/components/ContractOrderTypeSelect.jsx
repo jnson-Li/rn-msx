@@ -7,6 +7,7 @@ import BottomCard from '@/components/BottomCard'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import Icon from '@/components/Icon'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { proportStyles } from '@/styles/proportStyles'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -37,13 +38,13 @@ export default function ContractOrderTypeSelect({ value, options, title, onChang
                     openArrow()
                     sheetRef.current?.open()
                 }}
-                style={styles.fieldCard}
-                className="bg-[--background-color-bg-rh]"
+                style={[proportStyles.br8, styles.fieldCard]}
+                className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
             >
                 <AppText
-                    className="text-[--color-text]"
-                    style={styles.fieldCardMainText}
-                    fontFamily="regular"
+                    fontFamily="medium"
+                    className="text-[--color-text] font-[500]"
+                    style={[proportStyles.fs14, { includeFontPadding: false }]}
                 >
                     {activeOption?.label}
                 </AppText>
@@ -109,10 +110,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        minHeight: scaleUpVertical(40),
+        minHeight: scaleUpVertical(30),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(14),
-        paddingVertical: scaleUpVertical(10),
+        paddingVertical: scaleUpVertical(5),
     },
     fieldCardMainText: {
         fontSize: scaleUpFont(14),

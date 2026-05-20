@@ -37,10 +37,10 @@ export default function TradeInfoRow({ label, value, rightElement, style }) {
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: scaleUp(6),
+        // marginBottom: scaleUp(6),
     },
     metaLabel: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(18),
     },
     right: {
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     infoValue: {
-        fontSize: scaleUpFont(13),
+        fontSize: scaleUpFont(12),
         fontWeight: '400',
     },
 })
