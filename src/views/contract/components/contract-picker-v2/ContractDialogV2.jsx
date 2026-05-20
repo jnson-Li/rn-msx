@@ -245,12 +245,14 @@ const ContractDialogV2 = forwardRef(
         return (
             <BottomSheetModal
                 ref={ref}
-                snapPoints={['85%']}
+                snapPoints={['87%']}
                 onChange={setSheetIndex}
                 onAnimate={(_fromIndex, toIndex) => onContractPickerOpenChange?.(toIndex >= 0)}
                 onDismiss={handleDismiss}
-                handleIndicatorStyle={{ backgroundColor: themeColors.colorText }}
                 backdropComponent={renderBackdrop}
+                handleIndicatorStyle={{
+                    backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
+                }}
                 enablePanDownToClose
                 enableDynamicSizing={false}
                 enableContentPanningGesture={Platform.OS === 'ios'}
@@ -319,6 +321,7 @@ const ContractDialogV2 = forwardRef(
                                     submitText={t('stonks_add_to_favorites')}
                                     containerStyle={{ paddingHorizontal: 0 }}
                                     submitButtonType="contrast"
+                                    forceDark={forceDark}
                                 />
                             ) : favoriteRecommend.shouldLoadRecommendFallback &&
                               favoriteRecommend.recommendLoading ? (

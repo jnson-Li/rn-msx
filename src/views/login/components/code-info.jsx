@@ -116,7 +116,7 @@ const translations = {
         security_confirm_new_password: '确认新密码',
         security_verification: '安全验证',
         security_email_code: '邮箱验证码',
-        security_google_code: '谷歌验证码',
+        security_google_code: '2FA验证码',
         security_paste: '粘贴',
         security_reset_login_pwd: '重置登录密码',
         security_withdraw_limit_after_reset: '登录密码重置后24小时内禁止提币与转汇',
@@ -301,7 +301,7 @@ const translations = {
         security_confirm_new_password: '確認新密碼',
         security_verification: '安全驗證',
         security_email_code: '信箱驗證碼',
-        security_google_code: 'Google 驗證碼',
+        security_google_code: '2FA验证码',
         security_paste: '貼上',
         security_reset_login_pwd: '重置登入密碼',
         security_withdraw_limit_after_reset: '登入密碼重置後24小時內禁止提幣與轉匯',
@@ -497,7 +497,7 @@ const translations = {
         security_confirm_new_password: 'Confirm New Password',
         security_verification: 'Security Verification',
         security_email_code: 'Email Verification Code',
-        security_google_code: 'Google Verification Code',
+        security_google_code: '2FA验证码',
         security_paste: 'Paste',
         security_reset_login_pwd: 'Reset Login Password',
         security_withdraw_limit_after_reset:
@@ -709,7 +709,7 @@ const translations = {
         security_confirm_new_password: '新しいパスワードを確認',
         security_verification: 'セキュリティ認証',
         security_email_code: 'メール認証コード',
-        security_google_code: 'Google認証コード',
+        security_google_code: '2FA验证码',
         security_paste: '貼り付け',
         security_reset_login_pwd: 'ログインパスワードをリセット',
         security_withdraw_limit_after_reset:
@@ -916,7 +916,7 @@ const translations = {
         security_confirm_new_password: '새 비밀번호 확인',
         security_verification: '보안 인증',
         security_email_code: '이메일 인증 코드',
-        security_google_code: 'Google 인증 코드',
+        security_google_code: '2FA验证码',
         security_paste: '붙여넣기',
         security_reset_login_pwd: '로그인 비밀번호 재설정',
         security_withdraw_limit_after_reset:
@@ -1119,7 +1119,7 @@ const translations = {
         security_confirm_new_password: 'Подтвердите новый пароль',
         security_verification: 'Проверка безопасности',
         security_email_code: 'Код подтверждения по электронной почте',
-        security_google_code: 'Код подтверждения Google',
+        security_google_code: '2FA验证码',
         security_paste: 'Вставить',
         security_reset_login_pwd: 'Сбросить пароль входа',
         security_withdraw_limit_after_reset:
@@ -1335,7 +1335,7 @@ const translations = {
         security_confirm_new_password: 'Confirmar nueva contraseña',
         security_verification: 'Verificación de seguridad',
         security_email_code: 'Código de verificación por correo electrónico',
-        security_google_code: 'Código de verificación de Google',
+        security_google_code: '2FA验证码',
         security_paste: 'Pegar',
         security_reset_login_pwd: 'Restablecer contraseña de inicio de sesión',
         security_withdraw_limit_after_reset:
@@ -1547,7 +1547,7 @@ const translations = {
         security_confirm_new_password: 'Confirmar nova senha',
         security_verification: 'Verificação de segurança',
         security_email_code: 'Código de verificação por e-mail',
-        security_google_code: 'Código de verificação do Google',
+        security_google_code: '2FA验证码',
         security_paste: 'Colar',
         security_reset_login_pwd: 'Redefinir senha de login',
         security_withdraw_limit_after_reset:
@@ -1750,7 +1750,7 @@ const translations = {
         security_confirm_new_password: 'ยืนยันรหัสผ่านใหม่',
         security_verification: 'การยืนยันความปลอดภัย',
         security_email_code: 'รหัสยืนยันทางอีเมล',
-        security_google_code: 'รหัส Google',
+        security_google_code: '2FA验证码',
         security_paste: 'วาง',
         security_reset_login_pwd: 'รีเซ็ตรหัสผ่านเข้าสู่ระบบ',
         security_withdraw_limit_after_reset:
@@ -1940,7 +1940,7 @@ const translations = {
         security_confirm_new_password: 'Xác nhận mật khẩu mới',
         security_verification: 'Xác minh bảo mật',
         security_email_code: 'Mã xác minh email',
-        security_google_code: 'Mã Google',
+        security_google_code: '2FA验证码',
         security_paste: 'Dán',
         security_reset_login_pwd: 'Đặt lại mật khẩu đăng nhập',
         security_withdraw_limit_after_reset:
