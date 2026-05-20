@@ -539,7 +539,7 @@ const Transaction = memo(({ currentUS }) => {
                     console.log('[ 现货交易返回 ] >', res)
                     if (res.extra.code == 0) {
                         toast.show({
-                            message: t('swaptrade_orders_text_details_success'),
+                            message: t('stonks_order_placed'),
                             type: 'success',
                         })
                         emitter.emit('DEALS_DONE')
@@ -818,6 +818,7 @@ const Transaction = memo(({ currentUS }) => {
                                         ? t('rwa_currency_unit_amt')
                                         : t('rwa_currency_unit_qty')
                                 }
+                                containerStyle={styles.floatInput}
                                 value={
                                     marketInputMode === 'amount' ? legalTenderInput : usSharesInput
                                 }
@@ -862,6 +863,7 @@ const Transaction = memo(({ currentUS }) => {
                             <FloatingTextInput
                                 label={`${t('rwa_price_label')} (USDT)`}
                                 value={priceLimitInput}
+                                containerStyle={styles.floatInput}
                                 onChangeText={(val) => handlepriceLimitInput(val)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -870,6 +872,7 @@ const Transaction = memo(({ currentUS }) => {
                             <FloatingTextInput
                                 label={t('rwa_currency_unit_qty')}
                                 value={usSharesInput}
+                                containerStyle={styles.floatInput}
                                 onChangeText={(text) => handleUsSharesInput(text)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -900,8 +903,8 @@ const Transaction = memo(({ currentUS }) => {
                         onPercentChange={handleSliderPercentChange}
                         style={{
                             height: 36,
-                            paddingTop: scaleUpVertical(12),
-                            marginBottom: scaleUpVertical(12),
+                            paddingTop: scaleUpVertical(8),
+                            marginBottom: scaleUpVertical(8),
                         }}
                     />
 
@@ -910,6 +913,7 @@ const Transaction = memo(({ currentUS }) => {
                         <FloatingTextInput
                             label={t('rwa_currency_unit_amt')}
                             value={legalTenderInput}
+                            containerStyle={styles.floatInput}
                             onChangeText={(text) => handleLegalTenderInput(text)}
                             className="!bg-[--background-color-bg-rh] !mb-4"
                             rightElement={
@@ -1353,7 +1357,7 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(14),
         paddingVertical: scaleUpVertical(10),
-        marginTop: scaleUpVertical(12),
+        marginTop: scaleUpVertical(8),
     },
     fieldCardMainText: {
         fontSize: scaleUpFont(14),
@@ -1454,8 +1458,8 @@ const styles = StyleSheet.create({
     },
     orderButton: {
         width: '100%',
-        height: scaleUpVertical(40),
-        marginTop: scaleUpVertical(14),
+        height: scaleUpVertical(36),
+        // marginTop: scaleUpVertical(14),
         borderRadius: scaleUp(999),
         alignItems: 'center',
         justifyContent: 'center',
@@ -1518,6 +1522,9 @@ const styles = StyleSheet.create({
         height: scaleUpVertical(1),
         marginBottom: scaleUpVertical(20),
         marginTop: scaleUpVertical(20),
+    },
+    floatInput: {
+        marginTop: scaleUp(8),
     },
 })
 

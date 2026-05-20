@@ -22,6 +22,7 @@ import Blurred3DBadge from '../Blurred3DImage'
 import AppText from '@/components/AppText'
 import AppButton from '../AppButton'
 import { useTranslation } from 'react-i18next'
+import { jsTheme } from '@/theme/jstheme'
 
 type AppButtonType = NonNullable<ComponentProps<typeof AppButton>['type']>
 
@@ -33,13 +34,20 @@ interface Props {
     submitting?: boolean
     containerStyle?: StyleProp<ViewStyle>
     submitButtonType?: AppButtonType
+    forceDark?: boolean
 }
 
-function CheckCircle({ checked }: { checked: boolean }) {
+function CheckCircle({ checked, forceDark = false }: { checked: boolean; forceDark?: boolean }) {
     return checked ? (
-        <FavoriteCheck size={proportionalScale(18)} />
+        <FavoriteCheck
+            size={proportionalScale(18)}
+            fill={forceDark ? 'rgba(255, 255, 255, 0.90)' : undefined}
+        />
     ) : (
-        <FavoriteUnCheck size={proportionalScale(18)} />
+        <FavoriteUnCheck
+            size={proportionalScale(18)}
+            fill={forceDark ? 'rgba(255, 255, 255, 0.50)' : undefined}
+        />
     )
 }
 
@@ -111,6 +119,7 @@ export default function FavoriteRecommendGrid({
     submitting = false,
     containerStyle,
     submitButtonType = 'green',
+    forceDark = false,
 }: Props) {
     const { t } = useTranslation()
 
@@ -134,7 +143,7 @@ export default function FavoriteRecommendGrid({
         <View style={[styles.container, containerStyle]}>
             {title && (
                 <AppText
-                    style={styles.title}
+                    style={[styles.title, forceDark ? { color: jsTheme.dark.colorText } : null]}
                     className="font-semibold text-[--color-text]"
                     fontFamily="semibold"
                 >
@@ -147,8 +156,11 @@ export default function FavoriteRecommendGrid({
                         <Pressable
                             disabled={submitting}
                             onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                            style={styles.card}
-                            className="bg-[--background-color-bg-rh]"
+                            style={[
+                                styles.card,
+                                forceDark ? { backgroundColor: jsTheme.dark.colorBgRh } : null,
+                            ]}
+                            className={forceDark ? undefined : 'bg-[--background-color-bg-rh]'}
                         >
                             <View style={styles.cardContent}>
                                 <View className="flex-1">
@@ -159,10 +171,16 @@ export default function FavoriteRecommendGrid({
                                             product={item.product}
                                             containerSize={proportionalScale(26)}
                                             size={proportionalScale(22)}
+                                            forceDark={forceDark}
                                             circular
                                         />
                                         <AppText
-                                            style={styles.symbolText}
+                                            style={[
+                                                styles.symbolText,
+                                                forceDark
+                                                    ? { color: jsTheme.dark.colorText }
+                                                    : null,
+                                            ]}
                                             className="font-medium text-[--color-text]"
                                             fontFamily="medium"
                                         >
@@ -171,7 +189,7 @@ export default function FavoriteRecommendGrid({
                                     </View>
                                 </View>
 
-                                <CheckCircle checked={item.selected} />
+                                <CheckCircle checked={item.selected} forceDark={forceDark} />
                             </View>
                         </Pressable>
                     </View>
@@ -186,6 +204,7 @@ export default function FavoriteRecommendGrid({
                 textStyle={styles.footerButtonText}
                 onPress={handleSubmit}
                 type={submitButtonType}
+                themeOverride={forceDark ? 'dark' : undefined}
             >
                 {submitText}
             </AppButton>

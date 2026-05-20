@@ -380,7 +380,7 @@ export default function ContractOrderPanel({
 const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
-        paddingTop: scaleUp(12),
+        paddingTop: scaleUp(8),
     },
     columns: {
         flexDirection: 'row',
@@ -399,22 +399,16 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(8),
         justifyContent: 'center',
         paddingHorizontal: scaleUp(14),
-        marginTop: scaleUp(12),
+        marginTop: scaleUp(8),
     },
     placeholderText: {
         fontSize: scaleUpFont(14),
         fontWeight: '500',
     },
     infoWrap: {
-        marginTop: scaleUp(4),
+        // marginTop: scaleUp(8),
     },
     tradeInfoRow: {
         marginTop: scaleUp(12),
-    },
-    InputStyle: {
-        height: scaleUp(40),
-        borderRadius: scaleUp(8),
-        paddingHorizontal: scaleUp(12),
-        marginTop: scaleUp(29),
     },
 })

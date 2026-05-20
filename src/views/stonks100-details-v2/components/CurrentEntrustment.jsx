@@ -71,7 +71,7 @@ const CurrentEntrustment = ({
         })
         if (res.extra.code == 0) {
             toast.show({
-                message: t('swaptrade_orders_text_details_canceled'),
+                message: t('stonks_order_cancelled_successfully'),
                 type: 'success',
             })
             emitter.emit('DEALS_DONE')

@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
     },
-    bottomArea: {
-        marginTop: 16,
-    },
+    // bottomArea: {
+    //     marginTop: 16,
+    // },
 })
