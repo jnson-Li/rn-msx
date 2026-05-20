@@ -14,6 +14,7 @@ import { forceLogoutToLogin } from '@/utils/logout'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { preloadServiceToken } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { webviewControl } from '@/views/webview/WebViewProvider'
 
 import BackIcon from '@/assets/icon/BackIcon'
 
@@ -168,6 +169,11 @@ export default function RootRouter() {
 
         const onBackPress = () => {
             if (!navigationRef.isReady()) return false
+
+            if (webviewControl.canGoBack()) {
+                webviewControl.goBack()
+                return true
+            }
 
             const rootState = navigationRef.getRootState()
             const currentRootRoute = rootState?.routes?.[rootState.index ?? 0]
