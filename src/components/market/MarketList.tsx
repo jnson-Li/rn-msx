@@ -482,8 +482,8 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(8),
     },
     headerLayer: {
-        zIndex: 2,
-        elevation: 2,
+        zIndex: 0,
+        elevation: 0,
     },
     listLayer: {
         zIndex: 0,
