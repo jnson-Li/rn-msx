@@ -13,6 +13,7 @@ import {
     getUserType,
     xcardUserLoginV2VerifyPassword,
     setLoginPassword,
+    xcardUserV3SendLoginCode,
 } from '@/api/auth'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
@@ -25,11 +26,13 @@ import {
 } from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
+import GeetestCaptcha from '@/components/GeetestCaptcha'
 import LoginBack from '@/assets/icon/LoginBack'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import { buildGeetestParams } from '@/utils/geetest'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -162,6 +165,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const userType = useSelector((state) => state.user.userType)
 
     const timerRef = useRef(null)
+    const geetestRef = useRef(null)
 
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
@@ -285,10 +289,17 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
             const currentFormData = getValues()
             const targetEmail = formData.email || currentFormData.email
+            const encryptedPwd = await md5Password(
+                formData.password || currentFormData.password || '',
+            )
+            const geetestResult = await geetestRef.current?.verify()
 
-            const response = await sendEmailCode({
+            if (!geetestResult) return
+
+            const response = await xcardUserV3SendLoginCode({
                 email: targetEmail,
-                code_type: 'login',
+                pwd: encryptedPwd,
+                captcha: buildGeetestParams(geetestResult),
             })
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {
@@ -573,6 +584,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
+            <GeetestCaptcha ref={geetestRef} lang={currentLang} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />

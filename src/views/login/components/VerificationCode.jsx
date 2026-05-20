@@ -17,16 +17,17 @@ import { useTranslation } from 'react-i18next'
 import * as Clipboard from 'expo-clipboard'
 
 import {
-    sendEmailCode,
     checkEmailCode,
     changeLoginPasswordAPI,
     resetLoginPasswordAPI,
+    xcardUserV3SendRegisterCode,
 } from '@/api/auth'
 import { setLoginOrRegister } from '@/store/slices/userslices'
 import { md5Password } from '@/utils/crypto'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import GeetestCaptcha from '@/components/GeetestCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack } from '@/components/ui'
@@ -40,6 +41,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import { buildGeetestParams } from '@/utils/geetest'
 
 const DOMAINS = [
     '@gmail.com',
@@ -208,6 +210,7 @@ const VerificationCode = () => {
     const [MACCodeModal, setMACCodeModal] = useState(false)
 
     const timerRef = useRef(null)
+    const geetestRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
 
@@ -357,9 +360,14 @@ const VerificationCode = () => {
                 return
             }
 
-            const response = await sendEmailCode({
+            const geetestResult = await geetestRef.current?.verify()
+
+            if (!geetestResult) return
+
+            const response = await xcardUserV3SendRegisterCode({
                 email: targetEmail,
                 code_type: 'change_password',
+                captcha: buildGeetestParams(geetestResult),
             })
 
             if (response.extra.code === 0) {
@@ -1256,9 +1264,10 @@ const VerificationCode = () => {
                                 {t('ok_component_okline_common_confirm')}
                             </ButtonText>
                         </Button>
-                    </ModalFooter>
+            </ModalFooter>
                 </ModalContent>
             </Modal>
+            <GeetestCaptcha ref={geetestRef} lang={currentLang} />
         </SafeAreaView>
     )
 }

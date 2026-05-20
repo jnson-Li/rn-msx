@@ -15,6 +15,7 @@ import {
     xcardUserRegisterV2,
     getUserProfile,
     getUserType,
+    xcardUserV3SendRegisterCode,
 } from '@/api/auth'
 import {
     setUserInfo,
@@ -28,6 +29,7 @@ import translations from './code-info'
 
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import GeetestCaptcha from '@/components/GeetestCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack, VStack } from '@/components/ui'
@@ -41,6 +43,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import { buildGeetestParams } from '@/utils/geetest'
 
 const DOMAINS = [
     '@gmail.com',
@@ -199,6 +202,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const [xcardTip, setXcardTip] = useState(false)
 
     const timerRef = useRef(null)
+    const geetestRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
@@ -262,9 +266,14 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            const response = await sendEmailCode({
+            const geetestResult = await geetestRef.current?.verify()
+
+            if (!geetestResult) return
+
+            const response = await xcardUserV3SendRegisterCode({
                 email: formData.email,
                 code_type: 'register',
+                captcha: buildGeetestParams(geetestResult),
             })
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {
@@ -494,6 +503,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
+            <GeetestCaptcha ref={geetestRef} lang={currentLang} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />
