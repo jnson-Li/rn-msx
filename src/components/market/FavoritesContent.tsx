@@ -3,7 +3,11 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@/store'
 import { dragSortFavorites, getFavoriteRecommendList } from '@/api/favorite'
-import { bumpFavoriteSilentRefreshVersion, setRecommendList } from '@/store/slices/favorite-slice'
+import {
+    bumpFavoriteSilentRefreshVersion,
+    emitFavoriteOrderSync,
+    setRecommendList,
+} from '@/store/slices/favorite-slice'
 import type { FavoriteBatchItem } from '@/types/favorite'
 import type { LocalizedMarketCategoryItem, SortState } from '@/types/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
@@ -15,6 +19,7 @@ import { proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     scrollEnabled?: boolean
+    isActive?: boolean
     scene: 'home' | 'market'
     list: any[]
     loading: boolean
@@ -52,7 +57,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const ENABLE_FAVORITE_DRAG_SORT = false
+const ENABLE_FAVORITE_DRAG_SORT = true
 
 const mapFavoriteRecommendItems = (list: any[] = []) =>
     list.map((item, index) => ({
@@ -134,6 +139,15 @@ const reconcileFavoriteItemsByStableOrder = (currentItems: any[] = [], latestIte
     return [...retainedItems, ...newItems]
 }
 
+const mergeVisibleFavoriteOrderIntoFullList = (fullList: any[] = [], visibleList: any[] = []) => {
+    if (visibleList.length >= fullList.length) return visibleList
+
+    const visibleKeySet = new Set(visibleList.map((item) => getFavoriteItemKey(item)))
+    const remainingItems = fullList.filter((item) => !visibleKeySet.has(getFavoriteItemKey(item)))
+
+    return [...visibleList, ...remainingItems]
+}
+
 const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
     if (!sortState) return true
     if (typeof sortState === 'string') return sortState === ''
@@ -142,6 +156,7 @@ const isSortStateEmpty = (sortState: SortState | null | '' | undefined) => {
 
 export default function FavoritesContent({
     scrollEnabled = true,
+    isActive = true,
     scene,
     list,
     loading,
@@ -168,11 +183,14 @@ export default function FavoritesContent({
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
     const [orderedList, setOrderedList] = useState(list)
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
+    const [externalResetUnlockKey, setExternalResetUnlockKey] = useState('')
     const lastSyncedMembershipKeyRef = useRef('')
+    const lastIncomingFavIdOrderKeyRef = useRef(getFavoriteFavIdOrderKey(list))
     const lastSortUnlockKeyRef = useRef('')
     const lastCategoryKeyRef = useRef(activeCategory)
     const shouldUseNextInterfaceOrderRef = useRef(false)
     const pendingDragFavIdOrderKeyRef = useRef('')
+    const lastHandledOrderSyncVersionRef = useRef(0)
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -195,9 +213,43 @@ export default function FavoritesContent({
         !hasFavoritesData &&
         !hasRecommendData
     const canDragSortFavorites =
-        ENABLE_FAVORITE_DRAG_SORT && isSortStateEmpty(sortState) && hasFavoritesData && list.length > 1
+        ENABLE_FAVORITE_DRAG_SORT &&
+        isSortStateEmpty(sortState) &&
+        hasFavoritesData &&
+        list.length > 1
     const displayList = hasFavoritesData ? (orderedList.length > 0 ? orderedList : list) : list
+    const visibleDisplayList =
+        typeof limit === 'number' && limit > 0 ? displayList.slice(0, limit) : displayList
     const sortUnlockKey = `${sortState?.field ?? ''}:${sortState?.order ?? ''}`
+
+    useEffect(() => {
+        const syncVersion = favoriteState.favoriteOrderSyncVersion ?? 0
+        const syncSourceScene = favoriteState.favoriteOrderSyncSourceScene
+
+        if (
+            !isActive ||
+            syncVersion <= 0 ||
+            syncVersion === lastHandledOrderSyncVersionRef.current ||
+            !syncSourceScene ||
+            syncSourceScene === scene
+        ) {
+            return
+        }
+
+        lastHandledOrderSyncVersionRef.current = syncVersion
+        setExternalResetUnlockKey(`${syncSourceScene}:${syncVersion}`)
+        pendingDragFavIdOrderKeyRef.current = ''
+        shouldUseNextInterfaceOrderRef.current = false
+        lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
+        lastIncomingFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(list)
+        setOrderedList(list)
+    }, [
+        favoriteState.favoriteOrderSyncSourceScene,
+        favoriteState.favoriteOrderSyncVersion,
+        isActive,
+        list,
+        scene,
+    ])
 
     useEffect(() => {
         setQuoteMap((prev) => mergeQuoteMap(prev, list))
@@ -222,6 +274,7 @@ export default function FavoritesContent({
         if (shouldUseNextInterfaceOrderRef.current) {
             shouldUseNextInterfaceOrderRef.current = false
             lastSyncedMembershipKeyRef.current = nextMembershipKey
+            lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
             setOrderedList(list)
             return
         }
@@ -230,9 +283,17 @@ export default function FavoritesContent({
             if (nextFavIdOrderKey === pendingDragFavIdOrderKeyRef.current) {
                 pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedMembershipKeyRef.current = nextMembershipKey
+                lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
                 return
             }
 
+            return
+        }
+
+        if (nextFavIdOrderKey !== lastIncomingFavIdOrderKeyRef.current) {
+            lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
+            lastSyncedMembershipKeyRef.current = nextMembershipKey
+            setOrderedList(list)
             return
         }
 
@@ -241,11 +302,14 @@ export default function FavoritesContent({
         }
 
         lastSyncedMembershipKeyRef.current = nextMembershipKey
+        lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
         setOrderedList((prev) => reconcileFavoriteItemsByStableOrder(prev, list))
-    }, [list, sortUnlockKey])
+    }, [activeCategory, list, orderedList, scene, sortUnlockKey])
 
     const handleDragSortEnd = useCallback(
-        async (nextList: any[]) => {
+        async (nextVisibleList: any[]) => {
+            const nextList = mergeVisibleFavoriteOrderIntoFullList(displayList, nextVisibleList)
+
             pendingDragFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(nextList)
 
             const ids = nextList
@@ -253,21 +317,20 @@ export default function FavoritesContent({
                 .filter((id) => id !== undefined && id !== null && id !== '')
 
             if (ids.length !== nextList.length) {
-                console.warn('[favorite dragSort] missing fav_id in list item')
                 return
             }
 
             try {
-                const res = await dragSortFavorites({ ids })
-                console.log('[ res拖动返回 ] >', res)
+                await dragSortFavorites({ ids })
                 dispatch(bumpFavoriteSilentRefreshVersion())
-            } catch (dragSortError) {
-                console.error('Failed to save favorite drag sort:', dragSortError)
+                dispatch(emitFavoriteOrderSync(scene))
+            } catch {
                 pendingDragFavIdOrderKeyRef.current = ''
                 lastSyncedMembershipKeyRef.current = getFavoriteMembershipKey(list)
+                lastIncomingFavIdOrderKeyRef.current = getFavoriteFavIdOrderKey(list)
             }
         },
-        [dispatch, list],
+        [activeCategory, dispatch, displayList, list, scene],
     )
 
     useEffect(() => {
@@ -285,8 +348,7 @@ export default function FavoritesContent({
                 if (cancelled) return
 
                 dispatch(setRecommendList(mapFavoriteRecommendItems(recommendRes.data.list ?? [])))
-            } catch (fetchError) {
-                console.error('Failed to load favorite recommend list:', fetchError)
+            } catch {
             } finally {
                 if (!cancelled) {
                     setRecommendLoading(false)
@@ -352,14 +414,18 @@ export default function FavoritesContent({
 
             <MarketList
                 scrollEnabled={scrollEnabled}
-                items={displayList}
+                items={visibleDisplayList}
                 quoteMap={quoteMap}
                 loading={loading}
                 error={error}
                 hasRequested={hasRequested}
                 limit={limit}
                 activeCategoryKey={activeCategory}
-                sortUnlockKey={sortUnlockKey}
+                sortUnlockKey={
+                    externalResetUnlockKey
+                        ? `${sortUnlockKey}:${externalResetUnlockKey}`
+                        : sortUnlockKey
+                }
                 emptyText={emptyText}
                 sortState={sortState}
                 onPressSortPrice={onPressSortPrice}
@@ -370,6 +436,7 @@ export default function FavoritesContent({
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
                 dragSortEnabled={canDragSortFavorites}
+                useNativeFavoriteDragSort={scene === 'market'}
                 preserveVisualOrderOnDragEnd
                 onDragSortingChange={onDragSortingChange}
                 onDragSortEnd={handleDragSortEnd}

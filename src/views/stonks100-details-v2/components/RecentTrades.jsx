@@ -80,7 +80,6 @@ const RecentTrades = memo(({ symbol, height }) => {
         if (!symbol) return
         try {
             const res = await stockhomeTradesLatest(symbol)
-            console.log('res trades latest', res)
             if (res?.extra?.code === 0 && Array.isArray(res.data)) {
                 const seen = new Set()
                 const list = []
@@ -152,7 +151,9 @@ const RecentTrades = memo(({ symbol, height }) => {
 
     const rowsToRender = trades.length > 0 ? trades : PLACEHOLDER_ROWS
 
-    const headerPriceStyle = hasLargeTradePrice ? styles.headerCellPriceWide : styles.headerCellPrice
+    const headerPriceStyle = hasLargeTradePrice
+        ? styles.headerCellPriceWide
+        : styles.headerCellPrice
     const headerVolStyle = hasLargeTradePrice ? styles.headerCellVolNarrow : styles.headerCellVol
 
     return (

@@ -29,7 +29,7 @@ import { Circle } from '@shopify/react-native-skia'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppButton from '@/components/AppButton'
 import DottedUnderlineText from './DottedUnderlineText'
-import homeLogin from '@/assets/images/homeImgs/homeLogin.png'
+// import homeLogin from '@/assets/images/homeImgs/homeLogin.png'
 import { useIsFocused } from '@react-navigation/native'
 import { jsTheme } from '@/theme/jstheme'
 
@@ -123,14 +123,14 @@ const HomeHead = ({ navigation }) => {
         <VStack className="w-full">
             {!isLoggedIn ? (
                 <VStack className="items-center justify-center w-full ">
-                    <Image
+                    {/* <Image
                         source={homeLogin}
                         style={{
                             width: 160,
                             height: 160,
                         }}
                         contentFit="contain"
-                    />
+                    /> */}
                     <Text className="text-[--color-text] text-center font-medium text-[14px]">
                         {t('sign_in_title')}
                     </Text>

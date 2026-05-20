@@ -363,7 +363,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     email: allData.email,
                     pwd: encryptedPwd,
                 })
-                console.log('[ 校验密码 ] >', res)
                 if (res.extra.code === 0) {
                     setStep(3)
                 } else {
