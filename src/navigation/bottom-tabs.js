@@ -1,5 +1,6 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { useIsFocused } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import TradePage from '@/views/trade'
@@ -8,7 +9,7 @@ import AccontPage from '@/views/accont'
 import Wallet from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
 import { useEffect, useRef, useMemo } from 'react'
-import { Text, Pressable, View } from 'react-native'
+import { Animated, Text, Pressable, View } from 'react-native'
 import LottieView from 'lottie-react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { jsTheme } from '@/theme/jstheme'
@@ -46,33 +47,13 @@ const TAB_HOVER_ANIMATIONS = {
     },
 }
 
-const TAB_NORMAL_ANIMATIONS = {
-    HomePage: {
-        dark: require('../assets/icon/tab_animation/Dark/MSX_Normal/MSX_Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/MSX_Normal/data.json'),
-    },
-    MarketPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Market_Normal/Market_Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/Market_Normal/data.json'),
-    },
-    ContractPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Trade_Normal/data.json'),
-        light: require('../assets/icon/tab_animation/Light/Trade_Normal/Trade_Normal.json'),
-    },
-    Wallet: {
-        dark: require('../assets/icon/tab_animation/Dark/Wallet_Normal/Wallet_Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/Wallet_Normal/data.json'),
-    },
-    AccontPage: {
-        dark: require('../assets/icon/tab_animation/Dark/Asset__Normal/Asset__Normal.json'),
-        light: require('../assets/icon/tab_animation/Light/Asset_Normal/data.json'),
-    },
-}
+const AnimatedLottieView = Animated.createAnimatedComponent(LottieView)
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
     const Tab = createBottomTabNavigator()
     const insets = useSafeAreaInsets()
+    const isTabNavigatorFocused = useIsFocused()
     const theme = useSelector((state) => state.user.theme)
     const walletH5TabBarHidden = useSelector((state) => state.globle.walletH5TabBarHidden)
     const { requireLogin } = useRequireLogin()
@@ -141,6 +122,7 @@ export default function BottomTabs() {
             tabBar={(props) => (
                 <CustomTabBar
                     {...props}
+                    isTabNavigatorFocused={isTabNavigatorFocused}
                     tabs={tabs}
                     theme={theme}
                     requireLogin={requireLogin}
@@ -172,6 +154,7 @@ export default function BottomTabs() {
 function CustomTabBar({
     state,
     navigation,
+    isTabNavigatorFocused,
     tabs,
     theme,
     requireLogin,
@@ -229,6 +212,7 @@ function CustomTabBar({
                         currentTab={currentTab}
                         theme={theme}
                         navigation={navigation}
+                        isTabNavigatorFocused={isTabNavigatorFocused}
                         requireLogin={requireLogin}
                         tabBarHeight={tabBarHeight}
                         tabLabelFontSize={tabLabelFontSize}
@@ -249,6 +233,7 @@ function TabBarItem({
     currentTab,
     theme,
     navigation,
+    isTabNavigatorFocused,
     requireLogin,
     tabBarHeight,
     tabLabelFontSize,
@@ -258,15 +243,7 @@ function TabBarItem({
     contractProtrusionHeight,
 }) {
     const isContractTab = route.name === 'ContractPage'
-    const previousFocusedRef = useRef(focused)
     const animationSource = TAB_HOVER_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
-    const normalAnimationSource =
-        TAB_NORMAL_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
-    const shouldPlayNormalAnimation = isContractTab && previousFocusedRef.current && !focused
-
-    useEffect(() => {
-        previousFocusedRef.current = focused
-    }, [focused])
 
     const handlePress = () => {
         const event = navigation.emit({
@@ -328,9 +305,8 @@ function TabBarItem({
                     >
                         <TabIcon
                             focused={focused}
+                            isTabNavigatorFocused={isTabNavigatorFocused}
                             animationSource={animationSource}
-                            normalAnimationSource={normalAnimationSource}
-                            playNormalAnimation={shouldPlayNormalAnimation}
                             width={contractBubbleSize}
                             height={contractBubbleSize}
                         />
@@ -355,9 +331,8 @@ function TabBarItem({
                 <>
                     <TabIcon
                         focused={focused}
+                        isTabNavigatorFocused={isTabNavigatorFocused}
                         animationSource={animationSource}
-                        normalAnimationSource={normalAnimationSource}
-                        playNormalAnimation={false}
                         width="100%"
                         height={regularTabIconHeight}
                     />
@@ -384,66 +359,60 @@ function TabBarItem({
     )
 }
 
-function TabIcon({
-    focused,
-    animationSource,
-    normalAnimationSource,
-    playNormalAnimation,
-    width,
-    height,
-}) {
-    const animationRef = useRef(null)
+function TabIcon({ focused, isTabNavigatorFocused, animationSource, width, height }) {
+    const progress = useRef(new Animated.Value(0)).current
+    const previousSourceRef = useRef(animationSource)
+    const previousFocusedRef = useRef(focused)
+    const previousNavigatorFocusedRef = useRef(isTabNavigatorFocused)
 
     useEffect(() => {
-        if (!focused || !animationSource) return
+        if (!animationSource) return
 
-        const frame = requestAnimationFrame(() => {
-            animationRef.current?.reset()
-            animationRef.current?.play()
+        const sourceChanged = previousSourceRef.current !== animationSource
+        const previouslyFocused = previousFocusedRef.current
+        const navigatorRegainedFocus =
+            !previousNavigatorFocusedRef.current && isTabNavigatorFocused
+
+        previousSourceRef.current = animationSource
+        previousFocusedRef.current = focused
+        previousNavigatorFocusedRef.current = isTabNavigatorFocused
+
+        if (!isTabNavigatorFocused) return
+
+        if (focused && (sourceChanged || navigatorRegainedFocus)) {
+            progress.stopAnimation(() => {
+                progress.setValue(0)
+            })
+        } else if (!focused && !previouslyFocused) {
+            progress.stopAnimation(() => {
+                progress.setValue(0)
+            })
+            return
+        }
+
+        const animation = Animated.timing(progress, {
+            toValue: focused ? 1 : 0,
+            duration: 500,
+            useNativeDriver: false,
         })
 
-        return () => cancelAnimationFrame(frame)
-    }, [animationSource, focused])
+        animation.start()
 
-    useEffect(() => {
-        if (focused || !playNormalAnimation || !normalAnimationSource) return
+        return () => animation.stop()
+    }, [animationSource, focused, isTabNavigatorFocused, progress])
 
-        const frame = requestAnimationFrame(() => {
-            animationRef.current?.reset()
-            animationRef.current?.play()
-        })
+    if (!animationSource) return null
 
-        return () => cancelAnimationFrame(frame)
-    }, [focused, normalAnimationSource, playNormalAnimation])
-
-    if (focused && animationSource) {
-        return (
-            <LottieView
-                ref={animationRef}
-                source={animationSource}
-                style={{ width, height }}
-                resizeMode="contain"
-                autoPlay={false}
-                loop={false}
-            />
-        )
-    }
-
-    if (normalAnimationSource) {
-        return (
-            <LottieView
-                ref={playNormalAnimation ? animationRef : undefined}
-                source={normalAnimationSource}
-                style={{ width, height }}
-                resizeMode="contain"
-                autoPlay={false}
-                loop={false}
-                {...(!playNormalAnimation ? { progress: 0 } : {})}
-            />
-        )
-    }
-
-    return null
+    return (
+        <AnimatedLottieView
+            source={animationSource}
+            style={{ width, height }}
+            resizeMode="contain"
+            autoPlay={false}
+            loop={false}
+            progress={progress}
+        />
+    )
 }
 
 function ThrottlePressable({ onPress, delay = 800, ...props }) {
