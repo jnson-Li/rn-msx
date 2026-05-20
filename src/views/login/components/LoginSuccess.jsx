@@ -1,17 +1,16 @@
-import React from 'react'
+import React, { useRef, useEffect } from 'react'
 import { View, Image, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
-import LoginBack from '@/assets/icon/LoginBack'
-import { HStack } from '@/components/ui'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import successImg from '@/assets/images/us-trade/success-status.png'
 import AppText from '@/components/AppText'
 import {
     proportionalScale,
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import LottieView from 'lottie-react-native'
+import finsh_big from '@/assets/lottie/finish/big/finish_big.json'
 
 // 业务与组件引用
 import translations from './code-info'
@@ -32,7 +31,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(24),
     },
     description: {
-        marginTop: proportionalVerticalScale(8),
+        marginTop: proportionalVerticalScale(10),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(20),
     },
@@ -65,6 +64,11 @@ const LoginSuccess = () => {
             routes: [{ name: 'BottomTabs' }],
         })
     }
+    const animationRef = useRef(null)
+
+    useEffect(() => {
+        animationRef.current?.play()
+    }, [])
 
     return (
         <SafeAreaView
@@ -72,14 +76,16 @@ const LoginSuccess = () => {
             className="flex-1 bg-[--bg-color] px-4"
             style={styles.safeArea}
         >
-            <HStack className="items-center justify-start w-full">
-                <TouchableOpacity onPress={() => loginHandler()}>
-                    <LoginBack size={proportionalScale(26)} />
-                </TouchableOpacity>
-            </HStack>
             {/* 主内容区：居中展示成功状态 */}
             <View className="items-center justify-center flex-1">
-                <Image source={successImg} style={styles.successImage} resizeMode="contain" />
+                <LottieView
+                    ref={animationRef}
+                    source={finsh_big}
+                    style={styles.successImage}
+                    resizeMode="contain"
+                    autoPlay={false}
+                    loop={false}
+                />
 
                 <AppText
                     className="mt-6 text-center text-[18px] font-medium text-[--color-text]"

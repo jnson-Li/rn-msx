@@ -9,6 +9,7 @@ import ContractOrderPanel from '@/features/trade/contract/components/ContractOrd
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
+import { useContractBestPrice } from '@/features/trade/shared/hooks/useContractBestPrice'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
@@ -32,14 +33,20 @@ function CryptoContractView({ symbol }) {
     })
     useContractPageBootstrap(symbol)
 
+    const { bestPrice, isFromMarket: bestPriceIsFromMarket } = useContractBestPrice(symbol, {
+        market,
+        contractDetail: currentContract,
+    })
     const displayMarket = {
         // ...mockMarket,
-        latestPrice: market?.latestPrice || null, // ?? mockMarket.latestPrice,
+        latestPrice: bestPrice || null,
         change: market?.change || null, //?? mockMarket.change,
         changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
     }
     const form = useContractOrderForm({
-        bestPrice: displayMarket.latestPrice || '26.15',
+        symbol,
+        bestPrice,
+        bestPriceIsFromMarket,
         initialMarginMode: config?.marginMode ?? 1,
         initialLeverage: config?.leverage ?? 1,
     })

@@ -12,7 +12,7 @@ export function getInjectScript({
         language && typeof language === 'object' ? language : defaultLanguage,
     )
     const safeUrl = JSON.stringify(
-        url === 'xcard' ? 'xcard' : '/global-transfer',
+        url === 'xcard' ? 'xcard' : url === 'ipo' ? '/ipo' : '/global-transfer',
     )
     return `
     (function () {

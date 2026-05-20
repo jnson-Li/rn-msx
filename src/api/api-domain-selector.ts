@@ -24,6 +24,8 @@ type CachedApiDomain = {
 
 let selectedBaseURL = ''
 let selectingPromise: Promise<string> | null = null
+// 用于运营位正式 H5 外链的免翻墙域名选择，避免点击时重复测速。
+let productionWebViewSelectingPromise: Promise<string> | null = null
 let consecutiveTimeoutCount = 0
 
 const normalizeBaseURL = (value: string) => value.replace(/\/+$/, '')
@@ -160,6 +162,44 @@ export const getActiveWebViewBaseURL = async () => {
 
     const activeApiBaseURL = await getActiveApiBaseURL()
     return getWebViewBaseURLForApiBaseURL(activeApiBaseURL)
+}
+
+export const getProductionAccessibleWebViewBaseURL = async () => {
+    if (selectedBaseURL && isProductionWebViewDomain(selectedBaseURL)) {
+        return selectedBaseURL
+    }
+
+    if (isProductionApi()) {
+        if (selectingPromise) {
+            const activeBaseURL = await selectingPromise
+            return getWebViewBaseURLForApiBaseURL(activeBaseURL)
+        }
+
+        const activeApiBaseURL = await getActiveApiBaseURL()
+        return getWebViewBaseURLForApiBaseURL(activeApiBaseURL)
+    }
+
+    const cached = await readCachedDomain()
+    if (cached?.baseURL && isProductionWebViewDomain(cached.baseURL)) {
+        selectedBaseURL = cached.baseURL
+        return cached.baseURL
+    }
+
+    if (productionWebViewSelectingPromise) {
+        return productionWebViewSelectingPromise
+    }
+
+    productionWebViewSelectingPromise = (async () => {
+        const fastestBaseURL = await selectFastestDomain()
+        selectedBaseURL = fastestBaseURL
+        await writeCachedDomain(fastestBaseURL)
+
+        return fastestBaseURL
+    })().finally(() => {
+        productionWebViewSelectingPromise = null
+    })
+
+    return productionWebViewSelectingPromise
 }
 
 export const getWebSocketBaseURLForApiBaseURL = (baseURL: string) => {

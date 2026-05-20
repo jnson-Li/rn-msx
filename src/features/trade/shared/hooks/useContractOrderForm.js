@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function useContractOrderForm({
-    bestPrice = '26.15',
+    symbol,
+    bestPrice = '',
+    bestPriceIsFromMarket = false,
     initialMarginMode = 1,
     initialLeverage = 1,
 } = {}) {
     const { t } = useTranslation()
+    const prevSymbolRef = useRef(symbol)
+    const pendingLimitPriceSymbolRef = useRef(null)
     const [orderType, setOrderType] = useState('market')
     const [price, setPrice] = useState('')
     const [quantity, setQuantity] = useState('')
@@ -124,6 +128,34 @@ export function useContractOrderForm({
             setLeverage(Number(initialLeverage || 1))
         }
     }, [initialLeverage])
+
+    // 切换交易对：标记待同步；价格在下方 effect 写入（与顶栏行情同源）
+    useEffect(() => {
+        if (!symbol) return
+        if (prevSymbolRef.current === symbol) return
+
+        prevSymbolRef.current = symbol
+        setQuantity('')
+        resetAmountSelection()
+        setTakeProfitPrice('')
+        setStopLossPrice('')
+        setTpSlEnabled(false)
+
+        if (orderType === 'limit') {
+            pendingLimitPriceSymbolRef.current = symbol
+        }
+    }, [orderType, resetAmountSelection, symbol])
+
+    // 待同步期间随 bestPrice 更新；拿到实时行情后与顶栏对齐并结束同步
+    useEffect(() => {
+        if (orderType !== 'limit' || !bestPrice || !symbol) return
+        if (pendingLimitPriceSymbolRef.current !== symbol) return
+
+        setPrice(bestPrice)
+        if (bestPriceIsFromMarket) {
+            pendingLimitPriceSymbolRef.current = null
+        }
+    }, [bestPrice, bestPriceIsFromMarket, orderType, symbol])
 
     return {
         orderType,

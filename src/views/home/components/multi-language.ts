@@ -11,7 +11,7 @@ const translations: Record<string, Record<string, string>> = {
             'Profit = Ending Assets - Beginning Assets - Net Inflow Assets',
         stonks_today_profit_formula_2: 'Net Inflow Assets = Deposit + Withdraw + Other',
         stonks_today_profit_disclaimer:
-            '*Data is for reference only. Due to calculation complexity, displayed content may contain deviations or delays.',
+            '*The data is for reference only. Due to the complexity of the calculations, the displayed content may contain errors or delays.',
     },
 
     ja: {

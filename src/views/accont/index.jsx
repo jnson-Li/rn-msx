@@ -40,7 +40,6 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 import { TopTabsBar } from '@/components/Toptabs'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
-import { assetSnapshot } from '@/api/accont'
 import { stockhomeStockEvent } from '@/api/us-trade'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
@@ -211,15 +210,13 @@ function DividendRowSkeleton() {
 // ─────────────────────────────────────────────────────────────
 // 账户分布卡片（资金账户 + 交易账户余额）
 // ─────────────────────────────────────────────────────────────
-const MarginBalanceCard = ({ navigation }) => {
-    const [transferInfo, setTransferInfo] = useState({})
+const MarginBalanceCard = ({ navigation, snapshotData }) => {
     const showBalance = useSelector((state) => state.user.showBalance)
-    const isFocused = useIsFocused()
     const { t } = useTranslation()
+    const transferInfo = snapshotData || {}
 
     // 页面聚焦时重新拉取划转信息
-    useEffect(() => {
-        if (!isFocused) return
+    /*
         // getTransferInfo()
         //     .then((res) => {
         //         console.log('res.data>>>>>>>>>>>>', res.data)
@@ -235,7 +232,7 @@ const MarginBalanceCard = ({ navigation }) => {
             .catch((err) => {
                 console.log('获取资产信息失败', err)
             })
-    }, [isFocused])
+    */
 
     return (
         <View className="flex-col" style={proportStyles.gap16}>
@@ -358,6 +355,8 @@ export default function AccountPage({ route, navigation }) {
         setActiveSubTab,
         spotHasFetched,
         contractHasFetched,
+        // 头部资产卡和账户分布共用这里的快照数据。
+        assetSnapshotData,
     } = usePortfolioData(activeTab === 0 && activeInvestTab <= 1)
 
     // Tab 标题
@@ -705,12 +704,15 @@ export default function AccountPage({ route, navigation }) {
      *
      * 用 useCallback 获得稳定引用，避免 FlatList 频繁 remount 头部
      */
-    const renderListHeader = useCallback(
+    const listHeader = useMemo(
         () => (
             <View>
                 <View style={proportStyles.ph20}>
                     {/* 资产余额卡片 onTipsPress={handleBalanceTips} */}
-                    <AssetBalanceCard onTodayEarningsPress={noop} />
+                    <AssetBalanceCard
+                        onTodayEarningsPress={noop}
+                        snapshotData={assetSnapshotData}
+                    />
 
                     {/* 充值 / 提现 / 划转 / 历史 操作按钮区 */}
                     <View
@@ -838,7 +840,7 @@ export default function AccountPage({ route, navigation }) {
                     </View>
 
                     {/* 账户分布：资金账户 + 交易账户余额 showBalance={showBalance} */}
-                    <MarginBalanceCard navigation={navigation} />
+                    <MarginBalanceCard navigation={navigation} snapshotData={assetSnapshotData} />
 
                     {/* 分割线 */}
                 </View>
@@ -846,7 +848,7 @@ export default function AccountPage({ route, navigation }) {
             </View>
         ),
         // showBalance 变化时头部余额显示需更新；userType 影响按钮逻辑
-        [userType, t, navigation, setHistoryPickerOpen], //showBalance, handleBalanceTips,
+        [userType, t, navigation, assetSnapshotData, setHistoryPickerOpen], //showBalance, handleBalanceTips,
     )
 
     return (
@@ -865,7 +867,7 @@ export default function AccountPage({ route, navigation }) {
                 data={flatListData}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
-                ListHeaderComponent={renderListHeader}
+                ListHeaderComponent={listHeader}
                 // data[0]（tabBar）吸顶；index 不计入 ListHeaderComponent
                 // stickyHeaderIndices={[0]}
                 showsVerticalScrollIndicator={false}
