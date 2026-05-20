@@ -42,6 +42,7 @@ import GoogleVerification from '@/views/safety-center/components/GoogleVerificat
 import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
 import GlobalTransfer from '@/views/global-transfer'
 import WebActivityIndex from '@/views/web-activity'
+import ExternalWebIndex from '@/views/external-web'
 import News from '@/views/news'
 import Stonks100Details from '@/views/stonks100-details'
 import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
@@ -417,5 +418,12 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'Activity',
+    },
+    {
+        routeName: 'ExternalWebPage',
+        component: ExternalWebIndex,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
 ]

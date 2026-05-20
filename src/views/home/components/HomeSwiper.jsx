@@ -161,22 +161,6 @@ const HomeSwiper = ({ navigation }) => {
         }
     }, [])
 
-    const pauseAndResumeLater = useCallback(() => {
-        if (pagerTimerRef.current) {
-            clearInterval(pagerTimerRef.current)
-            pagerTimerRef.current = null
-        }
-
-        if (resumeTimerRef.current) {
-            clearTimeout(resumeTimerRef.current)
-        }
-
-        resumeTimerRef.current = setTimeout(() => {
-            startAutoPlay()
-            resumeTimerRef.current = null
-        }, PAUSE_AFTER_INTERACTION_MS)
-    }, [startAutoPlay])
-
     useEffect(() => {
         if (isFocused) {
             startAutoPlay()
@@ -221,15 +205,11 @@ const HomeSwiper = ({ navigation }) => {
         [navigation, requireLogin],
     )
 
-    const onPageSelected = useCallback(
-        (event) => {
-            const nextIndex = event?.nativeEvent?.position ?? 0
-            currentIndexRef.current = nextIndex
-            setActivePage(nextIndex)
-            pauseAndResumeLater()
-        },
-        [pauseAndResumeLater],
-    )
+    const onPageSelected = useCallback((event) => {
+        const nextIndex = event?.nativeEvent?.position ?? 0
+        currentIndexRef.current = nextIndex
+        setActivePage(nextIndex)
+    }, [])
 
     const onPageTouchStart = useCallback(() => {
         if (pagerTimerRef.current) {
