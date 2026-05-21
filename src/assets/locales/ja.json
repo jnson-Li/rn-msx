@@ -442,6 +442,7 @@
     "kline_label_high": "高",
     "kline_label_low": "低",
     "kline_label_volume": "契約件数",
+    "kline_label_Change": "変動額",
     "kline_label_ change ": "変動額",
     "kline_label_change_rate": "下落幅",
     "stonks_pnL_estimated": "PnL",

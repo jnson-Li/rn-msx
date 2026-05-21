@@ -132,6 +132,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
 
     // 把任意秒时间戳对齐到该周期的 K 线桶起点（或桶时间）
     const toBucketId = (tsSec: number, period: string) => {
+        if (period === '1mo') {
+            const date = new Date(tsSec * 1000)
+            return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1) / 1000
+        }
+
+        if (period === '1y') {
+            const date = new Date(tsSec * 1000)
+            return Date.UTC(date.getUTCFullYear(), 0, 1) / 1000
+        }
+
         if (period === '1w') {
             return (
                 Math.floor((tsSec - WEEK_START_UTC_MONDAY_SEC) / periodToSec(period)) *
@@ -252,12 +262,13 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             )
         })
 
-        if (currentIndex === list.length - 1) {
-            kLineRef.current?.changeLast(newgoodsRWA)
-            return
-        }
-
         if (currentIndex >= 0) {
+            if (currentIndex === list.length - 1) {
+                kLineRef.current?.changeLast(newgoodsRWA)
+                return
+            }
+
+            kLineRef.current?.changeItem(currentIndex, newgoodsRWA)
             return
         }
 
@@ -278,7 +289,10 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             return
         }
 
-        if ((period === '1d' || period === '1w') && newgoodsRWA.id > lastId) {
+        if (
+            (period === '1d' || period === '1w' || period === '1mo' || period === '1y') &&
+            newgoodsRWA.id > lastId
+        ) {
             kLineRef.current?.addNewData(newgoodsRWA)
             return
         }
@@ -361,7 +375,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
 
-            // console.log('[ e ] >', e)
+            console.log('[ e ] >', e)
             setGoodsRWA((prev: any) => {
                 const hasChanged =
                     prev?.close !== e?.close ||

@@ -57,8 +57,20 @@ const styles = StyleSheet.create({
     section: {
         paddingBottom: proportionalVerticalScale(20),
     },
-    row: {
+    assetSectionContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    assetTextGroup: {
+        flex: 1,
+        paddingRight: proportionalScale(12),
+    },
+    assetLabel: {
         marginBottom: proportionalVerticalScale(8),
+    },
+    row: {
+        marginBottom: proportionalVerticalScale(20),
     },
     primaryText: {
         fontSize: proportionalFontScale(14),
@@ -73,7 +85,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(20),
     },
     subRowSpacing: {
-        marginBottom: proportionalVerticalScale(16),
+        marginBottom: proportionalVerticalScale(12),
     },
     sectionDivider: {
         height: StyleSheet.hairlineWidth,
@@ -87,7 +99,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(22),
     },
     formulaSpacing: {
-        marginVertical: proportionalVerticalScale(12),
+        marginBottom: proportionalVerticalScale(12),
     },
     disclaimerDivider: {
         height: StyleSheet.hairlineWidth,
@@ -222,34 +234,58 @@ export default function DailyProfitSheet({
 
                     {/* 期初资产 */}
                     <View style={styles.section}>
-                        <RowItem
-                            label={t_local.stonks_beginning_asset}
-                            value={startAsset}
-                            className=""
-                        />
-                        <AppText
-                            className="text-[--color-text-subtle]"
-                            style={styles.timeText}
-                            useFontForAllLanguages
-                        >
-                            {startTime}
-                        </AppText>
+                        <View style={styles.assetSectionContent}>
+                            <View style={styles.assetTextGroup}>
+                                <AppText
+                                    className="font-medium text-[--color-text]"
+                                    style={[styles.primaryText, styles.assetLabel]}
+                                >
+                                    {t_local.stonks_beginning_asset}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.timeText}
+                                    useFontForAllLanguages
+                                >
+                                    {startTime}
+                                </AppText>
+                            </View>
+                            <AppText
+                                className="font-medium text-[--color-text]"
+                                style={styles.primaryText}
+                                useFontForAllLanguages
+                            >
+                                {startAsset}
+                            </AppText>
+                        </View>
                     </View>
 
                     {/* 期末资产 */}
                     <View style={styles.section}>
-                        <RowItem
-                            label={t_local.stonks_ending_asset}
-                            value={endAsset}
-                            className=""
-                        />
-                        <AppText
-                            className="text-[--color-text-subtle]"
-                            style={styles.timeText}
-                            useFontForAllLanguages
-                        >
-                            {endTime}
-                        </AppText>
+                        <View style={styles.assetSectionContent}>
+                            <View style={styles.assetTextGroup}>
+                                <AppText
+                                    className="font-medium text-[--color-text]"
+                                    style={[styles.primaryText, styles.assetLabel]}
+                                >
+                                    {t_local.stonks_ending_asset}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.timeText}
+                                    useFontForAllLanguages
+                                >
+                                    {endTime}
+                                </AppText>
+                            </View>
+                            <AppText
+                                className="font-medium text-[--color-text]"
+                                style={styles.primaryText}
+                                useFontForAllLanguages
+                            >
+                                {endAsset}
+                            </AppText>
+                        </View>
                     </View>
 
                     <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
@@ -285,7 +321,6 @@ export default function DailyProfitSheet({
                             label={t_local.stonks_today_profit_title}
                             value={todayProfit}
                             valueClassName={todayProfitClassName}
-                            className="mb-1"
                         />
 
                         <AppText

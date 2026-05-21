@@ -436,6 +436,7 @@
     "kline_label_high": "높이",
     "kline_label_low": "낮다",
     "kline_label_volume": "거래량",
+    "kline_label_Change": "상승과 하락",
     "kline_label_change": "상승과 하락",
     "kline_label_change_rate": "상승 또는 하락",
     "stonks_withdraw_confirm": "출금 확인",

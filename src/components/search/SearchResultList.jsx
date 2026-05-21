@@ -24,6 +24,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 
 const TABS = [
     { key: 'all', labelKey: 'search_tab_all' },
@@ -341,11 +342,7 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
             </View>
             {showFavorite && (
                 <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
-                    {item.is_collect === 1 ? (
-                        <FavoriteCheck size={18} />
-                    ) : (
-                        <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
-                    )}
+                    <FavoriteIcon isCheck={item.is_collect === 1} />
                 </Pressable>
             )}
         </Pressable>

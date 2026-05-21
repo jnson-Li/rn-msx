@@ -9,6 +9,7 @@ import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
 import { proportionalFontScale } from '@/utils/size-matters'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 
 const RANK_COLORS = ['#FF5000', '#FF8C00', '#FFB800']
 const CHINESE_NAME_MAX_WIDTH = 7
@@ -207,11 +208,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
 
             {showFavorite ? (
                 <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
-                    {item.is_collect === 1 ? (
-                        <FavoriteCheck size={18} fillColor={colors.colorTextWarning} />
-                    ) : (
-                        <FavoriteUnCheck size={18} fillColor={colors.colorTextWarning} />
-                    )}
+                    <FavoriteIcon isCheck={item.is_collect === 1} />
                 </Pressable>
             ) : null}
         </Pressable>

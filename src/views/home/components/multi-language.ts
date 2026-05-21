@@ -7,8 +7,8 @@ const translations: Record<string, Record<string, string>> = {
         stonks_deposit: '充币',
         stonks_withdraw: '提币',
         stonks_other: '其他',
-        stonks_today_profit_formula_1: '利润 = 期末资产 - 期初资产 - 净流入资产',
-        stonks_today_profit_formula_2: '净流入资产 = 充币 + 提币 + 其他',
+        stonks_today_profit_formula_1: '收益=期末资产-期初资产-净划入资产',
+        stonks_today_profit_formula_2: '净划入资产=充币+提币+其他',
         stonks_today_profit_disclaimer: '*数据仅供参考，因计算复杂，显示内容可能存在误差或延迟',
     },
     en: {
