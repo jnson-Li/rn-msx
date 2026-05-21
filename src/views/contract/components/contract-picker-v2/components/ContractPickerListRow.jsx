@@ -170,8 +170,50 @@ function shouldShowPerpetualTag(item, activeCategory) {
     return product !== 1
 }
 
+function renderHighlightedText(text, keyword, highlightColor) {
+    const value = String(text ?? '')
+    const normalizedKeyword = String(keyword ?? '').trim()
+
+    if (!value || !normalizedKeyword) return value
+
+    const lowerValue = value.toLowerCase()
+    const lowerKeyword = normalizedKeyword.toLowerCase()
+    const parts = []
+    let startIndex = 0
+    let matchIndex = lowerValue.indexOf(lowerKeyword)
+
+    while (matchIndex !== -1) {
+        if (matchIndex > startIndex) {
+            parts.push(value.slice(startIndex, matchIndex))
+        }
+
+        const endIndex = matchIndex + normalizedKeyword.length
+        parts.push(
+            <AppText
+                key={`highlight-${matchIndex}`}
+                fontFamily="medium"
+                style={{ color: highlightColor }}
+                useFontForAllLanguages
+            >
+                {value.slice(matchIndex, endIndex)}
+            </AppText>,
+        )
+
+        startIndex = endIndex
+        matchIndex = lowerValue.indexOf(lowerKeyword, startIndex)
+    }
+
+    if (startIndex < value.length) {
+        parts.push(value.slice(startIndex))
+    }
+
+    return parts
+}
+
 const ContractPickerListRow = memo(function ContractPickerListRow({
     item,
+    keyword,
+    searchHighlightColor = '#BCFF2F',
     language,
     activeCategory,
     onPressItem,
@@ -193,6 +235,16 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     const suffix = getSelectionSuffix(item, activeCategory)
     const showPerpetualTag = shouldShowPerpetualTag(item, activeCategory)
     const isRwaSpotZhName = product === 1 && language === 'zh' && item?.nameZh
+    const highlightedDisplaySymbol = renderHighlightedText(
+        displaySymbol,
+        keyword,
+        searchHighlightColor,
+    )
+    const highlightedSecondarySymbol = renderHighlightedText(
+        `${formatMarketCryptoSpotBaseSymbol(String(item?.symbol ?? ''))}.M`,
+        keyword,
+        searchHighlightColor,
+    )
     // console.log('item>>>>>>>>>>>>>>', JSON.stringify(item, null, 2))
     return (
         <View style={styles.row}>
@@ -236,7 +288,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                                         ellipsizeMode="tail"
                                         useFontForAllLanguages
                                     >
-                                        {displaySymbol}
+                                        {highlightedDisplaySymbol}
                                     </AppText>
                                     {suffix ? (
                                         <AppText
@@ -261,7 +313,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                                     ellipsizeMode="tail"
                                     useFontForAllLanguages
                                 >
-                                    {`${formatMarketCryptoSpotBaseSymbol(String(item?.symbol ?? ''))}.M`}
+                                    {highlightedSecondarySymbol}
                                 </AppText>
                             </View>
                         ) : (
@@ -280,7 +332,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                                     ellipsizeMode="tail"
                                     useFontForAllLanguages
                                 >
-                                    {displaySymbol}
+                                    {highlightedDisplaySymbol}
                                 </AppText>
                                 {suffix ? (
                                     <AppText
