@@ -3,7 +3,7 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
 import { getStockhomeAssets } from '@/api/us-trade'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
@@ -82,7 +82,7 @@ const formatCurrencyValue = (value, fallback = '$0.00') => {
 
     const sign = numericValue < 0 ? '-' : ''
 
-    return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00')}`
+    return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00', 2)}`
 }
 
 function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
@@ -125,7 +125,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
         (currentValue) => {
             if (!isChartActiveSV.value) return
             if (!Number.isFinite(currentValue)) return
-            scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
+            scheduleOnRN(setDisplayValue, truncateDecimals2(currentValue, 2))
         },
     )
 
@@ -182,7 +182,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
             const dailyChangeAmountNum = Number.parseFloat(daily_change_amount)
             const dailyChangePercentNum = Number.parseFloat(daily_change_percent)
             const amountStr = Number.isFinite(dailyChangeAmountNum)
-                ? dailyChangeAmountNum.toFixed(2)
+                ? truncateDecimals2(daily_change_amount, 2)
                 : '0.00'
             const percentStr = Number.isFinite(dailyChangePercentNum)
                 ? `${dailyChangePercentNum}`

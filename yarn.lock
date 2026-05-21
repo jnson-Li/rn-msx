@@ -8868,9 +8868,9 @@ rimraf@~2.6.2:
   dependencies:
     glob "^7.1.3"
 
-"rn-kline@git+https://github.com/jnson-Li/rn-kline.git#v3.0.1-msx.8":
+"rn-kline@git+https://github.com/jnson-Li/rn-kline.git#v3.0.1-msx.9":
   version "3.0.1"
-  resolved "git+https://github.com/jnson-Li/rn-kline.git#456fae3d515af4491a2bda8487d90b9ce2a4170a"
+  resolved "git+https://github.com/jnson-Li/rn-kline.git#ec7a50e8265cb4a1f4338c997a56e4c1cc0276b6"
 
 router@^2.2.0:
   version "2.2.0"

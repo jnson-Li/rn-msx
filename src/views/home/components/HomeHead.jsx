@@ -109,7 +109,7 @@ const formatCurrencyValue = (value, fallback = '$0.00') => {
 
     const sign = numericValue < 0 ? '-' : ''
 
-    return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00')}`
+    return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00', 2)}`
 }
 
 const HomeHead = ({ navigation, refreshKey = 0 }) => {

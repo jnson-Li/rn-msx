@@ -1220,9 +1220,7 @@ export default function MarketList({
     const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
     const [isDragSorting, setIsDragSorting] = useState(false)
     const currentLanguage = i18n.resolvedLanguage ?? i18n.language
-    const dragActiveBackgroundColor =
-        jsTheme[theme === 'dark' ? 'dark' : 'light']?.colorBackgroundPrimary300 ??
-        jsTheme.light.colorBgRh
+    const dragActiveBackgroundColor = theme === 'dark' ? '#141415' : '#F5F5F5'
     const shouldUseNativeFavoriteDragSort =
         isFavoritesList && dragSortEnabled && useNativeFavoriteDragSort
     const shouldUseNativeScrollContainer = scrollEnabled || shouldUseNativeFavoriteDragSort
