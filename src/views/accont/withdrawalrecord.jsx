@@ -97,65 +97,69 @@ export default function WithdrawalRecord() {
     const renderItem = ({ item }) => {
         const status = getStatusText(item.status)
         return (
-            <TouchableOpacity
-                className="bg-[--color-background] border-b border-[--color-border-line] flex flex-col"
-                style={[proportStyles.br8, proportStyles.gap8, proportStyles.pv10]}
-                activeOpacity={0.8}
-                onPress={() => {
-                    // 详情页如未接入，可后续补路由
-                    navigation.navigate('TransactionDetail', {
-                        type: 1,
-                        ...item,
-                    })
-                }}
-            >
-                <View className="flex-row items-center justify-between">
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs16}
-                        useFontForAllLanguages
-                    >
-                        {item.coin}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500]"
-                        style={[proportStyles.fs16, { color: '#FF5000' }]}
-                        useFontForAllLanguages
-                    >
-                        -{truncateDecimalTrimZero(Number(item.amount), 6, true)}
-                    </AppText>
-                </View>
+            <View className="border-b border-[--color-border-line] bg-[--color-background]">
+                <TouchableOpacity
+                    className="flex flex-col"
+                    style={[
+                        proportStyles.ph20,
+                        proportStyles.gap8,
+                        proportStyles.pt24,
+                        proportStyles.pb16,
+                    ]}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                        // 详情页如未接入，可后续补路由
+                        navigation.navigate('TransactionDetail', {
+                            type: 1,
+                            ...item,
+                        })
+                    }}
+                >
+                    <View className="flex-row items-center justify-between">
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs16}
+                            useFontForAllLanguages
+                        >
+                            {item.coin}
+                        </AppText>
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500]"
+                            style={[proportStyles.fs16, { color: '#FF5000' }]}
+                            useFontForAllLanguages
+                        >
+                            -{truncateDecimalTrimZero(Number(item.amount), 6, true)}
+                        </AppText>
+                    </View>
 
-                <View className="flex-row items-center justify-between">
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs12}
-                        useFontForAllLanguages
-                    >
-                        {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        style={[proportStyles.fs12, { color: status.color }]}
-                        className="font-[400]"
-                    >
-                        {status.text}
-                    </AppText>
-                </View>
-            </TouchableOpacity>
+                    <View className="flex-row items-center justify-between">
+                        <AppText
+                            fontFamily="regular"
+                            className="font-[400] text-[--color-text-subtle]"
+                            style={proportStyles.fs12}
+                            useFontForAllLanguages
+                        >
+                            {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
+                        </AppText>
+                        <AppText
+                            fontFamily="regular"
+                            style={[proportStyles.fs12, { color: status.color }]}
+                            className="font-[400]"
+                        >
+                            {status.text}
+                        </AppText>
+                    </View>
+                </TouchableOpacity>
+            </View>
         )
     }
 
     const colors = jsTheme[theme]
 
     return (
-        <View
-            className="flex-1 bg-[--color-background]"
-            style={[proportStyles.ph20, proportStyles.pb16]}
-        >
+        <View className="flex-1 bg-[--color-background]" style={proportStyles.pb16}>
             <FlatList
                 data={recodeList}
                 keyExtractor={(_, index) => `recode-${index}`}

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HistoryIcon, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import BottomCard from '@/components/BottomCard'
 import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
@@ -48,6 +48,7 @@ import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/us
 const scaleUp = (size) => proportionalScale(size)
 
 export default function withdrawalScreen({ route, navigation }) {
+    const dispatch = useDispatch()
     const { theme, userInfo } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
     // 输入框聚焦状态
@@ -497,7 +498,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 {/* <AppText fontFamily="medium" className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</AppText> */}
                 <View
                     className="flex-col items-center justify-center flex-1"
-                    style={proportStyles.gap24}
+                    style={[proportStyles.gap24, { width: ps(320) }]}
                 >
                     <View
                         className="bg-[--color-text-green-deep] rounded-full justify-center items-center"
@@ -520,9 +521,9 @@ export default function withdrawalScreen({ route, navigation }) {
                         {t('account_asset_withdraw_submitted')}
                     </AppText>
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="text-[--color-text-weak] font-[400] text-center"
-                        style={[proportStyles.fs14, proportStyles.lh16]}
+                        style={[proportStyles.fs14, proportStyles.lh20]}
                     >
                         {t('account_asset_withdraw_confirmation')}
                     </AppText>
@@ -534,6 +535,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         style={{
                             backgroundColor: jsTheme[theme].btnBgColor,
                         }}
+                        isRounded
                         fontColor="--bg-color"
                         borderRadius={proportStyles.br8.borderRadius}
                     />
@@ -715,7 +717,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         <Pressable onPress={handleTransfer}>
                                             <AppText
                                                 fontFamily="medium"
-                                                style={proportStyles.fs14}
+                                                style={proportStyles.fs12}
                                                 className="text-[--color-text-green-deep] font-[500]"
                                             >
                                                 {t('account_asset_transfer')}
@@ -829,9 +831,9 @@ export default function withdrawalScreen({ route, navigation }) {
                         </AppText>
                     </View>
                     <View
-                        className="flex-row items-center bg-[--color-background-primary100] border border-[--color-border-line]"
+                        className="flex-row items-center bg-[--color-background-primary100]"
                         style={[
-                            proportStyles.gap8,
+                            proportStyles.gap4,
                             proportStyles.br8,
                             proportStyles.ph16,
                             proportStyles.pv12,
@@ -982,7 +984,8 @@ export default function withdrawalScreen({ route, navigation }) {
                             </AppText>
                         </View>
                         <Pressable
-                            className="flex-row justify-center border-[--color-background-primary100] border-t"
+                            style={{ marginHorizontal: -proportStyles.ph24.paddingHorizontal }}
+                            className="flex-row justify-center  border-[--color-border-line] border-t"
                             onPress={handleNetworkFee}
                         >
                             <AppText
@@ -1029,7 +1032,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         </View>
                         <View
                             style={{ marginHorizontal: -ps(24) }}
-                            className="flex-row border-[--color-background-primary100] border-t"
+                            className="flex-row border-[--color-border-line] border-t"
                         >
                             <Pressable
                                 className="flex-row justify-center flex-1"

@@ -194,12 +194,9 @@ export default function rechargeScreen({ route, navigation }) {
                 <RechargeNotReceivedBanner onRefresh={handleRefresh} refreshing={refreshing} />
 
                 <View className="flex-row items-center justify-center" style={proportStyles.mb24}>
-                    <View
-                        className="border border-[--color-border-line] bg-[--color-background-primary100]"
-                        style={[styles.Qrcodes]}
-                    >
+                    <View className=" bg-[--color-background-primary100]" style={[styles.Qrcodes]}>
                         {address ? (
-                            <View className="p-1 bg-white">
+                            <View className="p-3 bg-white" style={proportStyles.br16}>
                                 <QRCode
                                     value={address}
                                     size={170}
@@ -308,15 +305,32 @@ export default function rechargeScreen({ route, navigation }) {
                                 source={netWorkChain[rechargeInfo.netWork]}
                                 style={styles.chainIcon}
                             />
-                            <AppText
-                                fontFamily="medium"
-                                className="font-[500] text-[--color-text]"
-                                style={proportStyles.fs14}
-                                useFontForAllLanguages
-                            >
-                                {rechargeInfo.netWork}
-                            </AppText>
-                            <RightArrow2 size={iconSize14} />
+                            <View className="flex-row items-end" style={[proportStyles.gap4]}>
+                                <View
+                                    style={{
+                                        height: iconSize14,
+                                        justifyContent: 'flex-end',
+                                    }}
+                                >
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="font-[500] text-[--color-text]"
+                                        style={[
+                                            proportStyles.fs14,
+                                            {
+                                                lineHeight: iconSize14,
+                                                transform: [
+                                                    { translateY: proportStyles.mt2.marginTop },
+                                                ],
+                                            },
+                                        ]}
+                                        useFontForAllLanguages
+                                    >
+                                        {rechargeInfo.netWork}
+                                    </AppText>
+                                </View>
+                                <RightArrow2 size={iconSize14} />
+                            </View>
                         </Pressable>
                     </View>
                     {/* 最小充值金额 */}
@@ -444,18 +458,23 @@ export default function rechargeScreen({ route, navigation }) {
                                 {t('account_asset_minimum_deposit_note')}
                             </AppText>
                         </View>
-                        <Pressable
-                            className="flex-row justify-center border-[--color-background-primary100] border-t"
-                            onPress={handChangeVisibleMount}
+                        <View
+                            style={{ marginHorizontal: -proportStyles.ph24.paddingHorizontal }}
+                            className="flex-row border-[--color-border-line] border-t"
                         >
-                            <AppText
-                                fontFamily="medium"
-                                className=" text-[--color-text] font-[500]"
-                                style={[proportStyles.fs16, styles.modalButtonText]}
+                            <Pressable
+                                className="flex-row justify-center flex-1"
+                                onPress={handChangeVisibleMount}
                             >
-                                {t('account_asset_ok')}
-                            </AppText>
-                        </Pressable>
+                                <AppText
+                                    fontFamily="medium"
+                                    className=" text-[--color-text] font-[500]"
+                                    style={[proportStyles.fs16, styles.modalButtonText]}
+                                >
+                                    {t('account_asset_ok')}
+                                </AppText>
+                            </Pressable>
+                        </View>
                     </View>
                 </View>
             </ModalAlert>
@@ -596,8 +615,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     Qrcodes: {
-        width: 200,
-        height: 200,
+        width: 210,
+        height: 210,
         ...proportStyles.br20,
         // padding: 10
         justifyContent: 'center',
@@ -613,6 +632,7 @@ const styles = StyleSheet.create({
     },
     chainIcon: {
         ...proportStyles.wh14,
+        marginTop: -1,
     },
     lightningIcon: {
         ...proportStyles.wh20,

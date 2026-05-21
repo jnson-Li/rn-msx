@@ -878,7 +878,7 @@
     "stonks_stoploss_long_position": "When setting a stop loss price for a long position, the stop loss price must be lower than the current market price",
     "stonks_stoploss_short_position": "When setting a stop loss price for a short position, the stop loss price must be higher than the current market price",
     "bind_the_identity_verification_app_tip2": "Scan the following QR code or enter the key to complete the binding settings. Then return here to continue the operation.",
-    "stonks_deposit_network_token_warning": "Please deposit only the tokens and networks listed. Transfers made using unsupported chains or tokens will not be credited and cannot be recovered.",
+    "stonks_deposit_network_token_warning": "Please deposit only the tokens and networks listed. Transfers made using unsupported chains or tokens will not be credited and cannot be recovered",
     "guide_page1_title": "Diverse Trading Categories",
     "guide_page1_subtitle1": "Over 200 mainstream RWA spot assets",
     "guide_page1_subtitle2": "Popular RWA token perpetual contract products",

@@ -4,6 +4,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { useState } from 'react'
 import { useAppFontStyle } from '@/components/AppText'
+import { ps } from '@/utils/size-matters'
 // FormField 组件
 export default function FormField({
     className,
@@ -45,6 +46,7 @@ export default function FormField({
                   ? jsTheme[theme].colorTextError
                   : jsTheme[theme].colorTextSubtleWeak,
             borderWidth: 1,
+            fontSize: ps(14),
             backgroundColor: jsTheme[theme].bgColor,
             paddingRight: rightSlot ? slotWidth + 20 : 16, // 预留右侧插槽位置
             color: jsTheme[theme].colorText,

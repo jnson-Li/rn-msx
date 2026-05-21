@@ -11,7 +11,7 @@ import BottomCard from '@/components/BottomCard.jsx'
 import { useToast } from '@/hooks/useToast.jsx'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { proportStyles } from '@/styles/proportStyles'
-import { CopyIcon, OnlineServiceIcon } from '@/assets/icon'
+import { CopyIcon, OnlineServiceIcon, RightArrow2 } from '@/assets/icon'
 import { showCustomerService } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
@@ -25,6 +25,7 @@ export default function TransactionDetail({ route, navigation }) {
     const insets = useSafeAreaInsets()
     const [openDialog, setOpenDialog] = useState(false)
 
+    const iconSize14 = proportStyles.w14.width
     const record = useMemo(() => route?.params || {}, [route?.params])
 
     useLayoutEffect(() => {
@@ -82,7 +83,14 @@ export default function TransactionDetail({ route, navigation }) {
         return new BigNumber(String(fee)).plus(new BigNumber(String(fixFee || 0))).toString()
     }
 
-    const Row = ({ label, value, onPressValue, valueStyle, showCopyIcon = false }) => {
+    const Row = ({
+        label,
+        value,
+        onPressValue,
+        valueStyle,
+        showCopyIcon = false,
+        showRightArrow = false,
+    }) => {
         return (
             <View className="flex-row items-center justify-between" style={proportStyles.gap12}>
                 <AppText
@@ -108,6 +116,7 @@ export default function TransactionDetail({ route, navigation }) {
                         {value}
                     </AppText>
                     {showCopyIcon ? <CopyIcon size={proportStyles.w17.width} /> : null}
+                    {showRightArrow ? <RightArrow2 size={iconSize14} /> : null}
                 </Pressable>
             </View>
         )
@@ -140,7 +149,7 @@ export default function TransactionDetail({ route, navigation }) {
                         label={t('stonks_transaction_hash')}
                         value={record.txHash || '--'}
                         onPressValue={record.txHash ? openExplorer : undefined}
-                        valueStyle={record.txHash ? { textDecorationLine: 'underline' } : undefined}
+                        showRightArrow={!!record.txHash}
                     />
                     <Row
                         label={t('commonall_enterfield_text_amount_ccy')}
@@ -185,9 +194,7 @@ export default function TransactionDetail({ route, navigation }) {
                     label={t('stonks_transaction_hash')}
                     value={record.txHash || '--'}
                     onPressValue={record.explorerUrl ? openExplorer : undefined}
-                    valueStyle={
-                        record.explorerUrl ? { textDecorationLine: 'underline' } : undefined
-                    }
+                    showRightArrow={!!record.explorerUrl}
                 />
                 <Row
                     label={t('xcard_recharge_rate')}
