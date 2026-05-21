@@ -114,7 +114,7 @@ const ContractDialogV2 = forwardRef(
             }
 
             return getContractPickerTags(controller.activeCategory)
-        }, [controller.activeCategory, controller.primaryTab])
+        }, [controller.activeCategory, controller.primaryTab, language])
 
         const handleDismiss = useCallback(() => {
             Keyboard.dismiss()
@@ -314,7 +314,7 @@ const ContractDialogV2 = forwardRef(
                         <View style={{ flex: 1 }}>
                             {favoriteRecommend.shouldShowRecommendGrid ? (
                                 <FavoriteRecommendGrid
-                                    title={t('stonks_select_coin')}
+                                    title={t('stonks_select_currency')}
                                     items={favoriteRecommend.recommendList}
                                     submitting={favoriteRecommend.submittingFavorites}
                                     onSubmit={favoriteRecommend.submitRecommendFavorites}
