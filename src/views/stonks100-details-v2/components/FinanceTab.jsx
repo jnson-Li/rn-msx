@@ -29,7 +29,9 @@ const isZhLang = (lang) => lang === 'zh' || lang === 'zh_TW'
 // - 其他语言：仅年份 + 年报标签（如 "2025 Annual Report"）
 const formatPeriodLabel = (item, t, lang) => {
     if (!item || !item.period_end) return ''
-    const annualLabel = t('stonks_detail_period_annual')
+    // 去除年报
+    // const annualLabel = t('stonks_detail_period_annual')
+    const annualLabel = ''
     if (isZhLang(lang)) {
         return `${item.period_end}${annualLabel}`
     }
@@ -47,14 +49,8 @@ const FinanceTab = memo(({ extInfo, loading = false }) => {
     const skeletonBackground = theme === 'light' ? '#FFFFFF' : '#000000'
     const skeletonHighlight = theme === 'light' ? '#EAEAEA' : '#191919'
 
-    const incomeItem = useMemo(
-        () => pickFirstItem(extInfo?.income_statements) || {},
-        [extInfo],
-    )
-    const balanceItem = useMemo(
-        () => pickFirstItem(extInfo?.balance_sheets) || {},
-        [extInfo],
-    )
+    const incomeItem = useMemo(() => pickFirstItem(extInfo?.income_statements) || {}, [extInfo])
+    const balanceItem = useMemo(() => pickFirstItem(extInfo?.balance_sheets) || {}, [extInfo])
     const cashFlowItem = useMemo(
         () => pickFirstItem(extInfo?.cash_flow_statements) || {},
         [extInfo],

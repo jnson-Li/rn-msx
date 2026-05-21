@@ -232,7 +232,7 @@ const ContractDialogV2 = forwardRef(
             (backdropProps) => (
                 <BottomSheetBackdrop
                     {...backdropProps}
-                    style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
+                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
                     disappearsOnIndex={-1}
                     appearsOnIndex={0}
                     pressBehavior="close"
@@ -257,7 +257,7 @@ const ContractDialogV2 = forwardRef(
                 enableDynamicSizing={false}
                 enableContentPanningGesture={Platform.OS === 'ios'}
                 backgroundStyle={{
-                    backgroundColor: themeColors.bgColor,
+                    backgroundColor: themeColors.colorBackgroundWindow,
                     borderRadius: scale(25),
                 }}
             >
