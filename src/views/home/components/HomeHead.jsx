@@ -101,6 +101,17 @@ const styles = StyleSheet.create({
     },
 })
 
+const formatCurrencyValue = (value, fallback = '$0.00') => {
+    if (value === undefined || value === null || value === '') return fallback
+
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return fallback
+
+    const sign = numericValue < 0 ? '-' : ''
+
+    return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00')}`
+}
+
 const HomeHead = ({ navigation, refreshKey = 0 }) => {
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
@@ -126,7 +137,7 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const getStockMyAcctPos = useCallback(async () => {
-        const res = await getStockhomeAssets({ days: 7 })
+        const res = await getStockhomeAssets({ days: 90 })
         // console.log('[ 我的持仓首页 ] >', res.data)
 
         if (res.extra.code == 0) {
@@ -228,6 +239,7 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
     }, [guestAnimationLayoutReady, isFocused, isLoggedIn, playGuestAnimation, theme])
 
     const dailyChangeAmount = Number(currentAmount?.daily_change_amount) || 0
+    const dailyEarningsDetail = currentAmount?.dailyEarningsDetail || {}
     return (
         <VStack className="w-full">
             {!isLoggedIn ? (
@@ -444,15 +456,17 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
             <DailyProfitSheet
                 isOpen={visible}
                 onClose={() => setVisible(false)}
-                startAsset="$12,211.91"
-                startTime="2026/03/18 00:00(UTC+0)"
-                endAsset="$12,211.87"
-                endTime="2026/03/18 16:25(UTC+0)"
-                netInflowAsset="$56.91"
-                depositAmount="$12.91"
-                withdrawAmount="-$12.91"
-                otherAmount="$56.91"
-                todayProfit="-$0.04"
+                startAsset={formatCurrencyValue(dailyEarningsDetail.startAsset)}
+                startTime={dailyEarningsDetail.startTime || '--'}
+                endAsset={formatCurrencyValue(dailyEarningsDetail.endAsset)}
+                endTime={dailyEarningsDetail.endTime || '--'}
+                netInflowAsset={formatCurrencyValue(dailyEarningsDetail.netInflow)}
+                depositAmount={formatCurrencyValue(dailyEarningsDetail.deposit)}
+                withdrawAmount={formatCurrencyValue(dailyEarningsDetail.withdraw)}
+                otherAmount={formatCurrencyValue(dailyEarningsDetail.other)}
+                todayProfit={formatCurrencyValue(
+                    dailyEarningsDetail.todayEarnings ?? currentAmount?.daily_change_amount,
+                )}
             />
         </VStack>
     )

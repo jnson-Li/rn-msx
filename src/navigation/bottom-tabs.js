@@ -1,6 +1,5 @@
 // navigation/BottomTabs.js
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { useIsFocused } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import HomePage from '@/views/home'
 import TradePage from '@/views/trade'
@@ -9,7 +8,7 @@ import AccontPage from '@/views/accont'
 import Wallet from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
 import { useEffect, useRef, useMemo } from 'react'
-import { Animated, Text, Pressable, View } from 'react-native'
+import { Text, Pressable, View } from 'react-native'
 import LottieView from 'lottie-react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { jsTheme } from '@/theme/jstheme'
@@ -47,13 +46,33 @@ const TAB_HOVER_ANIMATIONS = {
     },
 }
 
-const AnimatedLottieView = Animated.createAnimatedComponent(LottieView)
+const TAB_NORMAL_ANIMATIONS = {
+    HomePage: {
+        dark: require('../assets/icon/tab_animation/Dark/MSX_Normal/MSX_Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/MSX_Normal/data.json'),
+    },
+    MarketPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Market_Normal/Market_Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Market_Normal/data.json'),
+    },
+    ContractPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Trade_Normal/data.json'),
+        light: require('../assets/icon/tab_animation/Light/Trade_Normal/Trade_Normal.json'),
+    },
+    Wallet: {
+        dark: require('../assets/icon/tab_animation/Dark/Wallet_Normal/data.json'),
+        light: require('../assets/icon/tab_animation/Light/Wallet_Normal/data.json'),
+    },
+    AccontPage: {
+        dark: require('../assets/icon/tab_animation/Dark/Asset__Normal/Asset__Normal.json'),
+        light: require('../assets/icon/tab_animation/Light/Asset_Normal/data.json'),
+    },
+}
 
 export default function BottomTabs() {
     const { t, i18n } = useTranslation()
     const Tab = createBottomTabNavigator()
     const insets = useSafeAreaInsets()
-    const isTabNavigatorFocused = useIsFocused()
     const theme = useSelector((state) => state.user.theme)
     const walletH5TabBarHidden = useSelector((state) => state.globle.walletH5TabBarHidden)
     const { requireLogin } = useRequireLogin()
@@ -70,7 +89,7 @@ export default function BottomTabs() {
         {
             routename: 'HomePage',
             component: HomePage,
-            title: t('tab_bar_text_home'),
+            title: 'MSX',
             headerShown: false,
             needLogin: false,
         },
@@ -122,7 +141,6 @@ export default function BottomTabs() {
             tabBar={(props) => (
                 <CustomTabBar
                     {...props}
-                    isTabNavigatorFocused={isTabNavigatorFocused}
                     tabs={tabs}
                     theme={theme}
                     requireLogin={requireLogin}
@@ -154,7 +172,6 @@ export default function BottomTabs() {
 function CustomTabBar({
     state,
     navigation,
-    isTabNavigatorFocused,
     tabs,
     theme,
     requireLogin,
@@ -212,7 +229,6 @@ function CustomTabBar({
                         currentTab={currentTab}
                         theme={theme}
                         navigation={navigation}
-                        isTabNavigatorFocused={isTabNavigatorFocused}
                         requireLogin={requireLogin}
                         tabBarHeight={tabBarHeight}
                         tabLabelFontSize={tabLabelFontSize}
@@ -233,7 +249,6 @@ function TabBarItem({
     currentTab,
     theme,
     navigation,
-    isTabNavigatorFocused,
     requireLogin,
     tabBarHeight,
     tabLabelFontSize,
@@ -243,7 +258,19 @@ function TabBarItem({
     contractProtrusionHeight,
 }) {
     const isContractTab = route.name === 'ContractPage'
+    const previousFocusedRef = useRef(focused)
+    const previousThemeRef = useRef(theme)
     const animationSource = TAB_HOVER_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
+    const normalAnimationSource =
+        TAB_NORMAL_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
+    const isThemeChanged = previousThemeRef.current !== theme
+    const shouldPlayNormalAnimation =
+        isContractTab && !isThemeChanged && previousFocusedRef.current && !focused
+
+    useEffect(() => {
+        previousFocusedRef.current = focused
+        previousThemeRef.current = theme
+    }, [focused, theme])
 
     const handlePress = () => {
         const event = navigation.emit({
@@ -305,8 +332,11 @@ function TabBarItem({
                     >
                         <TabIcon
                             focused={focused}
-                            isTabNavigatorFocused={isTabNavigatorFocused}
                             animationSource={animationSource}
+                            normalAnimationSource={normalAnimationSource}
+                            playNormalAnimation={shouldPlayNormalAnimation}
+                            initialNormalProgress={1}
+                            resetKey={theme}
                             width={contractBubbleSize}
                             height={contractBubbleSize}
                         />
@@ -331,8 +361,11 @@ function TabBarItem({
                 <>
                     <TabIcon
                         focused={focused}
-                        isTabNavigatorFocused={isTabNavigatorFocused}
                         animationSource={animationSource}
+                        normalAnimationSource={normalAnimationSource}
+                        playNormalAnimation={false}
+                        initialNormalProgress={0}
+                        resetKey={theme}
                         width="100%"
                         height={regularTabIconHeight}
                     />
@@ -359,60 +392,85 @@ function TabBarItem({
     )
 }
 
-function TabIcon({ focused, isTabNavigatorFocused, animationSource, width, height }) {
-    const progress = useRef(new Animated.Value(0)).current
-    const previousSourceRef = useRef(animationSource)
-    const previousFocusedRef = useRef(focused)
-    const previousNavigatorFocusedRef = useRef(isTabNavigatorFocused)
+function TabIcon({
+    focused,
+    animationSource,
+    normalAnimationSource,
+    playNormalAnimation,
+    initialNormalProgress = 0,
+    resetKey,
+    width,
+    height,
+}) {
+    const animationRef = useRef(null)
+    const hasPlayedRef = useRef(false)
+    const previousResetKeyRef = useRef(resetKey)
+    const isResetChanged = previousResetKeyRef.current !== resetKey
+    const isInitialNormalFrame = !hasPlayedRef.current || isResetChanged
 
     useEffect(() => {
-        if (!animationSource) return
+        if (!isResetChanged) return
 
-        const sourceChanged = previousSourceRef.current !== animationSource
-        const previouslyFocused = previousFocusedRef.current
-        const navigatorRegainedFocus =
-            !previousNavigatorFocusedRef.current && isTabNavigatorFocused
+        hasPlayedRef.current = false
+        previousResetKeyRef.current = resetKey
+    }, [isResetChanged, resetKey])
 
-        previousSourceRef.current = animationSource
-        previousFocusedRef.current = focused
-        previousNavigatorFocusedRef.current = isTabNavigatorFocused
+    useEffect(() => {
+        if (!focused || !animationSource) return
 
-        if (!isTabNavigatorFocused) return
-
-        if (focused && (sourceChanged || navigatorRegainedFocus)) {
-            progress.stopAnimation(() => {
-                progress.setValue(0)
-            })
-        } else if (!focused && !previouslyFocused) {
-            progress.stopAnimation(() => {
-                progress.setValue(0)
-            })
-            return
-        }
-
-        const animation = Animated.timing(progress, {
-            toValue: focused ? 1 : 0,
-            duration: 500,
-            useNativeDriver: false,
+        const frame = requestAnimationFrame(() => {
+            hasPlayedRef.current = true
+            animationRef.current?.reset()
+            animationRef.current?.play()
         })
 
-        animation.start()
+        return () => cancelAnimationFrame(frame)
+    }, [animationSource, focused])
 
-        return () => animation.stop()
-    }, [animationSource, focused, isTabNavigatorFocused, progress])
+    useEffect(() => {
+        if (focused || !playNormalAnimation || !normalAnimationSource) return
 
-    if (!animationSource) return null
+        const frame = requestAnimationFrame(() => {
+            hasPlayedRef.current = true
+            animationRef.current?.reset()
+            animationRef.current?.play()
+        })
 
-    return (
-        <AnimatedLottieView
-            source={animationSource}
-            style={{ width, height }}
-            resizeMode="contain"
-            autoPlay={false}
-            loop={false}
-            progress={progress}
-        />
-    )
+        return () => cancelAnimationFrame(frame)
+    }, [focused, normalAnimationSource, playNormalAnimation])
+
+    if (focused && animationSource) {
+        return (
+            <LottieView
+                ref={animationRef}
+                source={animationSource}
+                style={{ width, height }}
+                resizeMode="contain"
+                autoPlay={false}
+                loop={false}
+            />
+        )
+    }
+
+    if (normalAnimationSource) {
+        return (
+            <LottieView
+                ref={playNormalAnimation ? animationRef : undefined}
+                source={normalAnimationSource}
+                style={{ width, height }}
+                resizeMode="contain"
+                autoPlay={false}
+                loop={false}
+                {...(!playNormalAnimation
+                    ? {
+                          progress: isInitialNormalFrame ? initialNormalProgress : 0,
+                      }
+                    : {})}
+            />
+        )
+    }
+
+    return null
 }
 
 function ThrottlePressable({ onPress, delay = 800, ...props }) {

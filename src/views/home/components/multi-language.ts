@@ -1,4 +1,16 @@
 const translations: Record<string, Record<string, string>> = {
+    zh: {
+        stonks_today_profit_title: '今日收益',
+        stonks_beginning_asset: '期初资产',
+        stonks_ending_asset: '期末资产',
+        stonks_net_inflow_asset: '净流入资产',
+        stonks_deposit: '充币',
+        stonks_withdraw: '提币',
+        stonks_other: '其他',
+        stonks_today_profit_formula_1: '利润 = 期末资产 - 期初资产 - 净流入资产',
+        stonks_today_profit_formula_2: '净流入资产 = 充币 + 提币 + 其他',
+        stonks_today_profit_disclaimer: '*数据仅供参考，因计算复杂，显示内容可能存在误差或延迟',
+    },
     en: {
         stonks_today_profit_title: 'Today’s Profit',
         stonks_beginning_asset: 'Beginning Assets',

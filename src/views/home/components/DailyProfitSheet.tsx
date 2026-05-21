@@ -31,6 +31,20 @@ type RowItemProps = {
     className?: string
 }
 
+type BottomCardRef = {
+    open: () => void
+    close: () => void
+}
+
+const TypedBottomCard = BottomCard as React.ComponentType<
+    React.PropsWithChildren<{
+        ref?: React.Ref<BottomCardRef>
+        snapPoints?: string[]
+        handleDismiss?: () => void
+        handleChanges?: (opened: boolean) => void
+    }>
+>
+
 const styles = StyleSheet.create({
     scrollContent: {
         paddingBottom: proportionalVerticalScale(36),
@@ -41,7 +55,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(24),
     },
     section: {
-        marginBottom: proportionalVerticalScale(32),
+        paddingBottom: proportionalVerticalScale(20),
     },
     row: {
         marginBottom: proportionalVerticalScale(8),
@@ -51,8 +65,8 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(20),
     },
     secondaryText: {
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalVerticalScale(22),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
     },
     timeText: {
         fontSize: proportionalFontScale(14),
@@ -63,7 +77,7 @@ const styles = StyleSheet.create({
     },
     sectionDivider: {
         height: StyleSheet.hairlineWidth,
-        marginBottom: proportionalVerticalScale(32),
+        marginBottom: proportionalVerticalScale(20),
     },
     profitRow: {
         marginBottom: proportionalVerticalScale(20),
@@ -73,7 +87,7 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(22),
     },
     formulaSpacing: {
-        marginBottom: proportionalVerticalScale(12),
+        marginVertical: proportionalVerticalScale(12),
     },
     disclaimerDivider: {
         height: StyleSheet.hairlineWidth,
@@ -87,13 +101,15 @@ const styles = StyleSheet.create({
 })
 
 const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+    const resolvedValueClassName = valueClassName || 'text-[--color-text]'
+
     return (
         <View className={`flex-row items-center justify-between ${className}`} style={styles.row}>
             <AppText className="font-medium text-[--color-text]" style={styles.primaryText}>
                 {label}
             </AppText>
             <AppText
-                className={`font-medium text-[--color-text] ${valueClassName}`}
+                className={`font-medium ${resolvedValueClassName}`}
                 style={styles.primaryText}
                 useFontForAllLanguages
             >
@@ -104,6 +120,8 @@ const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemP
 }
 
 const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+    const resolvedValueClassName = valueClassName || 'text-[--color-text]'
+
     return (
         <View
             className={`flex-row items-center justify-between ${className}`}
@@ -113,7 +131,7 @@ const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowIt
                 {label}
             </AppText>
             <AppText
-                className={`text-[--color-text] ${valueClassName}`}
+                className={resolvedValueClassName}
                 style={styles.secondaryText}
                 useFontForAllLanguages
             >
@@ -123,23 +141,40 @@ const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowIt
     )
 }
 
+const getSignedNumberFromText = (value: string) => {
+    const normalizedValue = value.replace(/,/g, '').replace(/[^\d.-]/g, '')
+    const numericValue = Number(normalizedValue)
+
+    return Number.isFinite(numericValue) ? numericValue : 0
+}
+
+const getProfitValueClassName = (value: string) => {
+    const numericValue = getSignedNumberFromText(value)
+
+    if (numericValue < 0) return 'text-[#FF5000]'
+    if (numericValue > 0) return 'text-[#00C805]'
+
+    return 'text-[--color-text]'
+}
+
 export default function DailyProfitSheet({
     isOpen,
     onClose,
-    startAsset = '$12,211.91',
-    startTime = '2026/03/18 00:00(UTC+0)',
-    endAsset = '$12,211.87',
-    endTime = '2026/03/18 16:25(UTC+0)',
-    netInflowAsset = '$56.91',
-    depositAmount = '$12.91',
-    withdrawAmount = '-$12.91',
-    otherAmount = '$56.91',
-    todayProfit = '-$0.04',
+    startAsset = '--',
+    startTime = '--',
+    endAsset = '--',
+    endTime = '--',
+    netInflowAsset = '--',
+    depositAmount = '--',
+    withdrawAmount = '--',
+    otherAmount = '--',
+    todayProfit = '--',
 }: DailyProfitSheetProps) {
     const { i18n } = useTranslation()
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
-    const bottomCardRef = useRef(null)
+    const bottomCardRef = useRef<BottomCardRef>(null)
+    const todayProfitClassName = getProfitValueClassName(todayProfit)
 
     useEffect(() => {
         if (isOpen) {
@@ -149,11 +184,21 @@ export default function DailyProfitSheet({
 
         bottomCardRef.current?.close()
     }, [isOpen])
-
+    console.log('[ DailyProfitSheet ] >', {
+        startAsset,
+        startTime,
+        endAsset,
+        endTime,
+        netInflowAsset,
+        depositAmount,
+        withdrawAmount,
+        otherAmount,
+        todayProfit,
+    })
     return (
-        <BottomCard
+        <TypedBottomCard
             ref={bottomCardRef}
-            snapPoints={['82%']}
+            snapPoints={['74%']}
             handleDismiss={onClose}
             handleChanges={(opened) => {
                 if (!opened) {
@@ -207,7 +252,7 @@ export default function DailyProfitSheet({
                         </AppText>
                     </View>
 
-                    <View className="bg-[--border-color]" style={styles.sectionDivider} />
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     {/* 净流入资产 */}
                     <View style={styles.section}>
@@ -226,21 +271,20 @@ export default function DailyProfitSheet({
                         <SubRowItem
                             label={t_local.stonks_withdraw}
                             value={withdrawAmount}
-                            valueClassName="text-[#FF6A1A]"
                             className=""
                         />
 
                         <SubRowItem label={t_local.stonks_other} value={otherAmount} />
                     </View>
 
-                    <View className="bg-[--border-color]" style={styles.sectionDivider} />
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     {/* 今日收益 */}
                     <View style={styles.section}>
                         <RowItem
                             label={t_local.stonks_today_profit_title}
                             value={todayProfit}
-                            valueClassName="text-[#FF6A1A]"
+                            valueClassName={todayProfitClassName}
                             className="mb-1"
                         />
 
@@ -255,7 +299,7 @@ export default function DailyProfitSheet({
                         </AppText>
                     </View>
 
-                    <View className="bg-[--border-color]" style={styles.disclaimerDivider} />
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     <AppText
                         className="text-[--color-text-subtle] opacity-80"
@@ -265,6 +309,6 @@ export default function DailyProfitSheet({
                     </AppText>
                 </ScrollView>
             </View>
-        </BottomCard>
+        </TypedBottomCard>
     )
 }
