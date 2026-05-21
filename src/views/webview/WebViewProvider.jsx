@@ -427,12 +427,12 @@ export default function WebViewProvider({ children }) {
                                     WebViewManager.markReady()
                                 }
 
-                                if (data.type === 'TAB_BAR_HIDE') {
-                                    emitter.emit('WALLET_H5_TAB_BAR', { hidden: true })
-                                }
-                                if (data.type === 'TAB_BAR_SHOW') {
-                                    emitter.emit('WALLET_H5_TAB_BAR', { hidden: false })
-                                }
+                                // if (data.type === 'TAB_BAR_HIDE') {
+                                //     emitter.emit('WALLET_H5_TAB_BAR', { hidden: true })
+                                // }
+                                // if (data.type === 'TAB_BAR_SHOW') {
+                                //     emitter.emit('WALLET_H5_TAB_BAR', { hidden: false })
+                                // }
                             }}
                             bounces={false}
                             overScrollMode="never"

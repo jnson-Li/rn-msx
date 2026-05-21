@@ -1,7 +1,9 @@
 import { View, Pressable } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { HStack } from '@/components/ui'
 import Icon from '@/components/Icon'
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import navigation from '@/navigation/navigation'
 import { favoriteAdd, favoriteDelete } from '@/api/contract'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +52,17 @@ const ContractHeader = ({
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const dispatch = useDispatch()
+    const { animatedStyle: pickerArrowAnimatedStyle, openArrow, syncArrow } =
+        useBottomSheetArrowAnimation()
+
+    useEffect(() => {
+        syncArrow(contractPickerOpen)
+    }, [contractPickerOpen, syncArrow])
+
+    const handlePressOpen = useCallback(() => {
+        openArrow()
+        onPressOpen?.()
+    }, [onPressOpen, openArrow])
 
     const RealTimeDataRef = useRef(null)
     const lastHeaderCloseRef = useRef(null)
@@ -250,7 +263,7 @@ const ContractHeader = ({
                 >
                     <View>
                         <View className="flex-row items-center justify-between w-full">
-                            <Pressable onPress={onPressOpen} disabled={!onPressOpen}>
+                            <Pressable onPress={handlePressOpen} disabled={!onPressOpen}>
                                 <View className="flex-row items-center" style={proportStyles.gap4}>
                                     <AppText
                                         fontFamily="medium"
@@ -280,13 +293,13 @@ const ContractHeader = ({
                                                     {t('trade_pricelist_subtab_perpetual')}
                                                 </AppText>
                                             </View>
-                                            <Icon
-                                                size={proportStyles.h16.height}
-                                                className={`text-[--color-text]${
-                                                    contractPickerOpen ? ' rotate-180' : ''
-                                                }`}
-                                                icon="&#xe638;"
-                                            />
+                                            <Animated.View style={pickerArrowAnimatedStyle}>
+                                                <Icon
+                                                    size={proportStyles.h16.height}
+                                                    className="text-[--color-text]"
+                                                    icon="&#xe638;"
+                                                />
+                                            </Animated.View>
                                         </>
                                     ) : null}
                                 </View>

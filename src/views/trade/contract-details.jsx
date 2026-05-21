@@ -141,10 +141,7 @@ export default function TradeContractDetails({ route }) {
                             onPressOpen={
                                 isSpotCryptoDetailLayout
                                     ? undefined
-                                    : () => {
-                                          setContractPickerOpen(true)
-                                          bottomCardRef.current?.present()
-                                      }
+                                    : () => bottomCardRef.current?.present()
                             }
                             previewContractAssetsRef={bottomCardRef}
                             isFocused={isFocused}

@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     },
     configBarWrap: {
         paddingHorizontal: scaleUp(16),
-        paddingTop: scaleUp(8),
+        paddingTop: scaleUp(12),
     },
 })
 

@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     checkboxRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: scaleUp(16),
+        marginTop: scaleUp(12),
         gap: scaleUp(4),
     },
     toggleLabelPressable: {
