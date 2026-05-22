@@ -1046,6 +1046,8 @@
     "stonks_detail_current_ratio": "流動比率",
     "stonks_detail_cash_and_equivalents": "現金及び現金同等物",
     "stonks_detail_book_value_per_share": "1株当たり純資産",
+    "stonks_detail_long_term_debt": "長期負債",
+    "stonks_detail_total_equity": "株主資本合計",
     "stonks_detail_operating_cash_flow": "営業活動によるCF",
     "stonks_detail_investing_cash_flow": "投資活動によるCF",
     "stonks_detail_financing_cash_flow": "財務活動によるCF",

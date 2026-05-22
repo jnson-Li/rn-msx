@@ -1024,6 +1024,8 @@
     "stonks_detail_current_ratio": "Коэф. текущей ликвидности",
     "stonks_detail_cash_and_equivalents": "Денежные средства и эквиваленты",
     "stonks_detail_book_value_per_share": "Балансовая стоимость на акцию",
+    "stonks_detail_long_term_debt": "Долгосрочная задолженность",
+    "stonks_detail_total_equity": "Общий капитал акционеров",
     "stonks_detail_operating_cash_flow": "Операционный денежный поток",
     "stonks_detail_investing_cash_flow": "Инвестиционный денежный поток",
     "stonks_detail_financing_cash_flow": "Финансовый денежный поток",

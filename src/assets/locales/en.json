@@ -1041,6 +1041,8 @@
     "stonks_detail_current_ratio": "Current Ratio",
     "stonks_detail_cash_and_equivalents": "Cash & ST Investments",
     "stonks_detail_book_value_per_share": "Book Value Per Share",
+    "stonks_detail_long_term_debt": "Long-term Debt",
+    "stonks_detail_total_equity": "Total Shareholders' Equity",
     "stonks_detail_operating_cash_flow": "Operating Cash Flow",
     "stonks_detail_investing_cash_flow": "Investing Cash Flow",
     "stonks_detail_financing_cash_flow": "Financing Cash Flow",

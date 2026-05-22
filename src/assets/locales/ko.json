@@ -1036,6 +1036,8 @@
     "stonks_detail_current_ratio": "유동비율",
     "stonks_detail_cash_and_equivalents": "현금 및 현금성 자산",
     "stonks_detail_book_value_per_share": "주당 순자산",
+    "stonks_detail_long_term_debt": "장기 부채",
+    "stonks_detail_total_equity": "총 자본",
     "stonks_detail_operating_cash_flow": "영업활동 현금흐름",
     "stonks_detail_investing_cash_flow": "투자활동 현금흐름",
     "stonks_detail_financing_cash_flow": "재무활동 현금흐름",

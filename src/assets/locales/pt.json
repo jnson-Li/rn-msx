@@ -1024,6 +1024,8 @@
     "stonks_detail_current_ratio": "Liquidez Corrente",
     "stonks_detail_cash_and_equivalents": "Caixa e Equivalentes",
     "stonks_detail_book_value_per_share": "Valor Contábil por Ação",
+    "stonks_detail_long_term_debt": "Dívida de Longo Prazo",
+    "stonks_detail_total_equity": "Patrimônio Total dos Acionistas",
     "stonks_detail_operating_cash_flow": "Fluxo de Caixa Operacional",
     "stonks_detail_investing_cash_flow": "Fluxo de Caixa de Investimento",
     "stonks_detail_financing_cash_flow": "Fluxo de Caixa de Financiamento",

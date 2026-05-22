@@ -1038,6 +1038,8 @@
     "stonks_detail_current_ratio": "流动比率",
     "stonks_detail_cash_and_equivalents": "现金及短期投资",
     "stonks_detail_book_value_per_share": "每股账面价值",
+    "stonks_detail_long_term_debt": "长期负债",
+    "stonks_detail_total_equity": "股东权益总额",
     "stonks_detail_operating_cash_flow": "经营净现金流",
     "stonks_detail_investing_cash_flow": "投资净现金流",
     "stonks_detail_financing_cash_flow": "融资净现金流",
