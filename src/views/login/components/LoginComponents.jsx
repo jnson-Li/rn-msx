@@ -166,6 +166,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     const timerRef = useRef(null)
     const aliyunCaptchaRef = useRef(null)
+    const loginCodeRequestRef = useRef(null)
 
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
@@ -292,30 +293,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             const encryptedPwd = await md5Password(
                 formData.password || currentFormData.password || '',
             )
-            const captchaResult = await aliyunCaptchaRef.current?.verify()
-
-            if (!captchaResult?.captchaVerifyParam) return
-
-            const response = await xcardUserV3SendLoginCode({
+            loginCodeRequestRef.current = {
                 email: targetEmail,
                 pwd: encryptedPwd,
-                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
-            })
-            console.log('[ response ] >', response)
-            if (response.extra.code === 0) {
-                toast.show({
-                    message: t('bind_email_success_sent'),
-                    type: 'success',
-                })
-
-                setFirstMAC(true)
-                startCountdown()
-            } else {
-                toast.show({
-                    message: response.extra.msg || t('change_email_error_send_failed'),
-                    type: 'error',
-                })
             }
+
+            await aliyunCaptchaRef.current?.verify()
         } catch (error) {
             console.error('发送验证码失败:', error)
 
@@ -326,6 +309,37 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         } finally {
             setCodeLoading(false)
         }
+    }
+
+    const handleAliyunCaptchaVerify = async (captchaResult) => {
+        const requestData = loginCodeRequestRef.current
+
+        if (!requestData?.email || !requestData?.pwd || !captchaResult?.captchaVerifyParam) {
+            return false
+        }
+
+        const response = await xcardUserV3SendLoginCode({
+            ...requestData,
+            captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+        })
+        console.log('[ response ] >', response)
+
+        if (response.extra.code === 0) {
+            toast.show({
+                message: t('bind_email_success_sent'),
+                type: 'success',
+            })
+
+            setFirstMAC(true)
+            startCountdown()
+            return captchaResult
+        }
+
+        // toast.show({
+        //     message: response.extra.msg || t('change_email_error_send_failed'),
+        //     type: 'error',
+        // })
+        return false
     }
 
     const onSubmit = async (values) => {
@@ -584,7 +598,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
-            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} />
+            <AliyunCaptcha
+                ref={aliyunCaptchaRef}
+                lang={currentLang}
+                timeout={0}
+                onVerify={handleAliyunCaptchaVerify}
+            />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />

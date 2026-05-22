@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const createCaptchaHtml = ({ prefix, sceneId, region, lang }) => `
+const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => `
 <!doctype html>
 <html>
 <head>
@@ -69,10 +69,20 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang }) => `
   <script>
     (function () {
       var clicked = false;
+      var verifySeq = 0;
+      var verifyResolvers = {};
+      var latestVerifyPayload = null;
 
       function post(type, payload) {
         window.ReactNativeWebView.postMessage(JSON.stringify({ type: type, payload: payload || {} }));
       }
+
+      window.__resolveCaptchaVerify = function (requestId, result) {
+        var resolve = verifyResolvers[requestId];
+        if (!resolve) return;
+        delete verifyResolvers[requestId];
+        resolve(result);
+      };
 
       function openCaptcha(instance) {
         if (clicked) return;
@@ -105,17 +115,48 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang }) => `
             height: 40
           },
           captchaVerifyCallback: function (captchaVerifyParam) {
-            post('success', {
+            if (!captchaVerifyParam) {
+              return Promise.resolve({
+                captchaResult: false,
+                bizResult: false
+              });
+            }
+
+            latestVerifyPayload = {
               captchaVerifyParam: captchaVerifyParam,
               sceneId: ${JSON.stringify(sceneId)}
-            });
+            };
 
-            return Promise.resolve({
-              captchaResult: true,
-              bizResult: true
+            if (!${JSON.stringify(nativeVerify)}) {
+              return Promise.resolve({
+                captchaResult: true,
+                bizResult: true
+              });
+            }
+
+            var requestId = String(++verifySeq);
+
+            post('verify', {
+              requestId: requestId,
+                captchaVerifyParam: captchaVerifyParam,
+                sceneId: ${JSON.stringify(sceneId)}
+              });
+
+            return new Promise(function (resolve) {
+              verifyResolvers[requestId] = resolve;
             });
           },
-          onBizResultCallback: function () {},
+          onBizResultCallback: function (bizResult) {
+            if (bizResult === true && latestVerifyPayload) {
+              post('success', latestVerifyPayload);
+              latestVerifyPayload = null;
+              return;
+            }
+
+            if (bizResult !== true) {
+              latestVerifyPayload = null;
+            }
+          },
           onClose: function () {
             post('close');
           },
@@ -139,11 +180,12 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang }) => `
 </html>
 `
 
-const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT }, ref) => {
+const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVerify }, ref) => {
     const [visible, setVisible] = useState(false)
     const [loading, setLoading] = useState(false)
     const pendingRef = useRef(null)
     const timeoutRef = useRef(null)
+    const webViewRef = useRef(null)
 
     const close = useCallback((value) => {
         if (timeoutRef.current) {
@@ -165,9 +207,23 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT }, re
             createCaptchaHtml({
                 ...config,
                 lang: normalizeAliyunCaptchaLang(lang),
+                nativeVerify: !!onVerify,
             }),
-        [config, lang],
+        [config, lang, onVerify],
     )
+
+    const resolveCaptchaVerify = useCallback((requestId, passed) => {
+        const result = {
+            captchaResult: passed,
+            bizResult: passed,
+        }
+        const js = `
+          window.__resolveCaptchaVerify &&
+          window.__resolveCaptchaVerify(${JSON.stringify(requestId)}, ${JSON.stringify(result)});
+          true;
+        `
+        webViewRef.current?.injectJavaScript(js)
+    }, [])
 
     useImperativeHandle(
         ref,
@@ -186,7 +242,9 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT }, re
                     pendingRef.current = { resolve, promise: null }
                     setVisible(true)
                     setLoading(true)
-                    timeoutRef.current = setTimeout(() => close(null), timeout)
+                    if (timeout > 0) {
+                        timeoutRef.current = setTimeout(() => close(null), timeout)
+                    }
                 })
 
                 pendingRef.current.promise = promise
@@ -212,16 +270,64 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT }, re
                 return
             }
 
+            if (message.type === 'verify') {
+                const payload = message.payload || {}
+
+                if (!payload.requestId || !payload.captchaVerifyParam) {
+                    console.warn('[AliyunCaptcha] 拼图验证失败: 回调参数不完整', payload)
+                    resolveCaptchaVerify(payload.requestId, false)
+                    return
+                }
+
+                if (!onVerify) {
+                    console.log('[AliyunCaptcha] 拼图验证成功1:', payload)
+                    resolveCaptchaVerify(payload.requestId, true)
+                    close(payload)
+                    return
+                }
+
+                Promise.resolve(onVerify(payload))
+                    .then((value) => {
+                        const passed = !!value
+                        resolveCaptchaVerify(payload.requestId, passed)
+
+                        if (passed) {
+                            console.log(
+                                '[AliyunCaptcha] 拼图验证成功2:',
+                                value === true ? payload : value,
+                            )
+                            close(value === true ? payload : value)
+                        } else {
+                            console.warn('[AliyunCaptcha] 拼图验证失败: 业务校验未通过', {
+                                payload,
+                                result: value,
+                            })
+                        }
+                    })
+                    .catch((error) => {
+                        console.warn('[AliyunCaptcha] 拼图验证失败: verify callback 异常', error)
+                        resolveCaptchaVerify(payload.requestId, false)
+                    })
+                return
+            }
+
             if (message.type === 'success') {
+                console.log('[AliyunCaptcha] 拼图验证成功3:', message.payload || null)
                 close(message.payload || null)
                 return
             }
 
             if (message.type === 'close' || message.type === 'error') {
+                console.warn(
+                    `[AliyunCaptcha] 拼图验证失败: ${
+                        message.type === 'close' ? '用户关闭或未完成验证' : '验证码加载异常'
+                    }`,
+                    message.payload || null,
+                )
                 close(null)
             }
         },
-        [close],
+        [close, onVerify, resolveCaptchaVerify],
     )
 
     return (
@@ -233,6 +339,7 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT }, re
         >
             <View style={styles.backdrop}>
                 <WebView
+                    ref={webViewRef}
                     originWhitelist={['*']}
                     source={{ html, baseUrl: 'https://o.alicdn.com' }}
                     javaScriptEnabled

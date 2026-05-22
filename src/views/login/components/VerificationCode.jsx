@@ -211,6 +211,7 @@ const VerificationCode = () => {
 
     const timerRef = useRef(null)
     const aliyunCaptchaRef = useRef(null)
+    const registerCodeRequestRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
 
@@ -360,29 +361,11 @@ const VerificationCode = () => {
                 return
             }
 
-            const captchaResult = await aliyunCaptchaRef.current?.verify()
-
-            if (!captchaResult?.captchaVerifyParam) return
-
-            const response = await xcardUserV3SendRegisterCode({
+            registerCodeRequestRef.current = {
                 email: targetEmail,
                 code_type: 'change_password',
-                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
-            })
-
-            if (response.extra.code === 0) {
-                toast.show({
-                    message: t('bind_email_success_sent'),
-                    type: 'success',
-                })
-                setFirstMAC(true)
-                startCountdown()
-            } else {
-                toast.show({
-                    message: response.extra.msg || t('change_email_error_send_failed'),
-                    type: 'error',
-                })
             }
+            await aliyunCaptchaRef.current?.verify()
         } catch (error) {
             console.error('[ handleSendCode error ]', error)
             toast.show({
@@ -392,6 +375,35 @@ const VerificationCode = () => {
         } finally {
             setCodeLoading(false)
         }
+    }
+
+    const handleAliyunCaptchaVerify = async (captchaResult) => {
+        const requestData = registerCodeRequestRef.current
+
+        if (!requestData?.email || !captchaResult?.captchaVerifyParam) {
+            return false
+        }
+
+        const response = await xcardUserV3SendRegisterCode({
+            ...requestData,
+            captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+        })
+
+        if (response.extra.code === 0) {
+            toast.show({
+                message: t('bind_email_success_sent'),
+                type: 'success',
+            })
+            setFirstMAC(true)
+            startCountdown()
+            return captchaResult
+        }
+
+        toast.show({
+            message: response.extra.msg || t('change_email_error_send_failed'),
+            type: 'error',
+        })
+        return false
     }
 
     const titleText = useMemo(() => {
@@ -1267,7 +1279,11 @@ const VerificationCode = () => {
                     </ModalFooter>
                 </ModalContent>
             </Modal>
-            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} />
+            <AliyunCaptcha
+                ref={aliyunCaptchaRef}
+                lang={currentLang}
+                onVerify={handleAliyunCaptchaVerify}
+            />
         </SafeAreaView>
     )
 }
