@@ -95,6 +95,8 @@
     "account_asset_bank_card_management": "Gestão de Cartões Bancários",
     "account_asset_security_center": "Centro de Segurança",
     "account_asset_preference_settings": "Configurações de Preferências",
+    "account_asset_one_click_close_confirm": "Confirmação de fechamento rápido",
+    "account_asset_one_click_close_confirm_message": "Confirmar fechamento rápido desta posição?",
     "account_asset_announcement": "Anúncios",
     "account_asset_announcement_center": "Centro de Anúncios",
     "account_asset_announcement_details": "Detalhes do anúncio",

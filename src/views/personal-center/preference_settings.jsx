@@ -1,5 +1,13 @@
 import React, { useState, useCallback, useMemo, useRef } from 'react'
-import { Dimensions, Platform, StyleSheet, Pressable, View, useColorScheme } from 'react-native'
+import {
+    Dimensions,
+    Platform,
+    StyleSheet,
+    Pressable,
+    Switch,
+    View,
+    useColorScheme,
+} from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +18,12 @@ import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import BottomCard from '@/components/BottomCard'
 import { languageList } from '@/assets/locales/language'
-import { setLanguage, setTheme, setFollowTheSystem } from '@/store/slices/userslices'
+import {
+    setLanguage,
+    setTheme,
+    setFollowTheSystem,
+    setOneClickCloseConfirm,
+} from '@/store/slices/userslices'
 import { jsTheme } from '@/theme/jstheme'
 import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -103,6 +116,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingTop: proportionalVerticalScale(180),
     },
+    switchSettingLabel: {
+        flex: 1,
+        paddingRight: moderateScale(12, 0.9),
+    },
+    switchWrap: {
+        flexShrink: 0,
+    },
 })
 
 export default function PreferenceSettings() {
@@ -113,11 +133,31 @@ export default function PreferenceSettings() {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const followTheSystem = useSelector((state) => state.user.followTheSystem)
+    const oneClickCloseConfirm = useSelector((state) => {
+        const value = state.user.oneClickCloseConfirm
+        return typeof value === 'boolean' ? value : true
+    })
     const systemColorScheme = useColorScheme() ?? 'light'
     const { requireLogin } = useRequireLogin()
 
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
     const colors = jsTheme[theme]
+    const switchPalette = jsTheme[activeColorScheme === 'dark' ? 'dark' : 'light']
+    const switchTrackColors = useMemo(
+        () => ({
+            false:
+                activeColorScheme === 'dark'
+                    ? switchPalette.colorBackgroundPrimary100
+                    : switchPalette.colorBackgroundPrimary300,
+            true: switchPalette.colorTextGreen,
+        }),
+        [activeColorScheme, switchPalette],
+    )
+    const switchThumbColor = switchPalette.colorIconWhite
+    const switchTrackOff =
+        activeColorScheme === 'dark'
+            ? switchPalette.colorBackgroundPrimary100
+            : switchPalette.colorBackgroundPrimary300
 
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
@@ -234,6 +274,13 @@ export default function PreferenceSettings() {
         themeCardRef.current?.open()
     }, [activeSheet])
 
+    const toggleOneClickCloseConfirm = useCallback(
+        (checked) => {
+            dispatch(setOneClickCloseConfirm(checked))
+        },
+        [dispatch],
+    )
+
     const settingsRows = useMemo(
         () => [
             {
@@ -264,7 +311,11 @@ export default function PreferenceSettings() {
                         onPress={item.onPress}
                         disabled={loading || activeSheet !== null}
                     >
-                        <AppText className="text-[--color-text]" fontFamily="medium">
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.settingLabel}
+                            fontFamily="medium"
+                        >
                             {item.label}
                         </AppText>
 
@@ -276,6 +327,31 @@ export default function PreferenceSettings() {
                         </View>
                     </Pressable>
                 ))}
+
+                <Pressable
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked: oneClickCloseConfirm }}
+                    accessibilityLabel={t('account_asset_one_click_close_confirm')}
+                    className="flex flex-row items-center justify-between"
+                    style={styles.settingRow}
+                    onPress={() => toggleOneClickCloseConfirm(!oneClickCloseConfirm)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={[styles.settingLabel, styles.switchSettingLabel]}
+                        fontFamily="medium"
+                    >
+                        {t('account_asset_one_click_close_confirm')}
+                    </AppText>
+                    <View style={styles.switchWrap} pointerEvents="none">
+                        <Switch
+                            value={oneClickCloseConfirm}
+                            trackColor={switchTrackColors}
+                            thumbColor={switchThumbColor}
+                            ios_backgroundColor={switchTrackOff}
+                        />
+                    </View>
+                </Pressable>
             </VStack>
 
             <BottomCard

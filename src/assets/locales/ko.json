@@ -571,6 +571,8 @@
     "account_asset_bank_card_management": "은행 카드 관리",
     "account_asset_security_center": "보안 센터",
     "account_asset_preference_settings": "환경 설정",
+    "account_asset_one_click_close_confirm": "원클릭 청산 재확인",
+    "account_asset_one_click_close_confirm_message": "이 포지션을 원클릭 청산하시겠습니까?",
     "account_asset_announcement": "공지",
     "account_asset_announcement_center": "공지 센터",
     "account_asset_announcement_details": "공지 상세",

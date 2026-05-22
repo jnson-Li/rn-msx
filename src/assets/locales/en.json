@@ -596,6 +596,8 @@
     "account_asset_bank_card_management": "Bank Card Management",
     "account_asset_security_center": "Security Center",
     "account_asset_preference_settings": "Preferences",
+    "account_asset_one_click_close_confirm": "Quick Close Confirmation",
+    "account_asset_one_click_close_confirm_message": "Confirm quick close for this position?",
     "account_asset_announcement": "Announcement",
     "account_asset_announcement_center": "Announcement",
     "account_asset_announcement_details": "Announcement Details",

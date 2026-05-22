@@ -569,6 +569,8 @@
     "account_asset_bank_card_management": "銀行卡管理",
     "account_asset_security_center": "安全中心",
     "account_asset_preference_settings": "偏好設置",
+    "account_asset_one_click_close_confirm": "一鍵平倉二次確認",
+    "account_asset_one_click_close_confirm_message": "確認要一鍵平倉該持倉嗎？",
     "account_asset_announcement": "公告",
     "account_asset_announcement_center": "公告中心",
     "account_asset_announcement_details": "公告詳情",

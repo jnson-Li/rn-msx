@@ -593,6 +593,8 @@
     "account_asset_bank_card_management": "银行卡管理",
     "account_asset_security_center": "安全中心",
     "account_asset_preference_settings": "偏好设置",
+    "account_asset_one_click_close_confirm": "一键平仓二次确认",
+    "account_asset_one_click_close_confirm_message": "确认要一键平仓该持仓吗？",
     "account_asset_announcement": "公告",
     "account_asset_announcement_center": "公告中心",
     "account_asset_announcement_details": "公告详情",
