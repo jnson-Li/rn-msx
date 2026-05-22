@@ -199,7 +199,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             // 供弹窗实时价格使用
             markPriceStore.setPrices(data.mark_prices)
 
-            // emitter.emit('kline', data)
+            emitter.emit('kline', data)
             // if (mode === 'spot') {
             //     pubSub.publish('RwaRealTime', data)
             // } else {
