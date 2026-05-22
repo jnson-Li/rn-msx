@@ -10,9 +10,10 @@ import {
     Pressable,
     ActivityIndicator,
 } from 'react-native'
+import LottieView from 'lottie-react-native'
 import AppText from '@/components/AppText'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HistoryIcon, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
+import { HistoryIcon, Tips, CloseIcon, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
@@ -44,6 +45,8 @@ import { setUserInfo } from '@/store/slices/userslices'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import Icon from '@/components/Icon'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
+import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
 
 const scaleUp = (size) => proportionalScale(size)
 
@@ -79,7 +82,9 @@ export default function withdrawalScreen({ route, navigation }) {
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
+    const successAnimationRef = useRef(null)
     const fillColor = theme === 'light' ? '#000' : '#fff'
+    const finishSmallSource = theme === 'dark' ? finishSmallDark : finishSmallLight
 
     const {
         control,
@@ -198,6 +203,12 @@ export default function withdrawalScreen({ route, navigation }) {
     useEffect(() => {
         handleLogout()
     }, [])
+
+    useEffect(() => {
+        if (!successPage) return
+        successAnimationRef.current?.play()
+    }, [successPage, finishSmallSource])
+
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
         const raw = localBalance
@@ -499,19 +510,20 @@ export default function withdrawalScreen({ route, navigation }) {
                     className="flex-col items-center justify-center flex-1"
                     style={proportStyles.gap24}
                 >
-                    <View
-                        className="bg-[--color-text-green-deep] rounded-full justify-center items-center"
+                    <LottieView
+                        ref={successAnimationRef}
+                        source={finishSmallSource}
                         style={[
-                            styles.roundFull,
-                            proportStyles.mb24,
                             {
                                 width: ps(72),
                                 height: ps(72),
                             },
+                            proportStyles.mb24,
                         ]}
-                    >
-                        <SuccessIcon3 />
-                    </View>
+                        resizeMode="contain"
+                        autoPlay={false}
+                        loop={false}
+                    />
                     <AppText
                         fontFamily="medium"
                         className="text-[--color-text] font-[600]"

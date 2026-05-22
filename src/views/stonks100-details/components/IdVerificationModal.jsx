@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Image } from 'expo-image'
+import LottieView from 'lottie-react-native'
 import { stockKycUpload } from '@/api/us-trade.js'
 import { Heading } from '@/components/ui/heading'
 import {
@@ -28,9 +29,10 @@ import { useTranslation } from 'react-i18next'
 import Icon from '@/components/Icon'
 import NoProfilePictureDark from '@/assets/images/us-trade/NoProfilePictureDark.png'
 import NoProfilePictureLight from '@/assets/images/us-trade/NoProfilePictureLight.png'
-import successStatus from '@/assets/images/us-trade/success-status.png'
 import unpassBlack from '@/assets/images/us-trade/upass_black.png'
 import unpassWhite from '@/assets/images/us-trade/unpass_white.png'
+import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
+import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
 // import { setType } from '@/store/slices/homeslices'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
@@ -46,12 +48,14 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
     const { t, i18n } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const { KYCstate } = useSelector((state) => state.home)
+    const successAnimationRef = useRef(null)
     const [status, requestPermission] = ImagePicker.useMediaLibraryPermissions()
     const [showModal, setShowModal] = useState(false)
     const [isUploading, setIsUploading] = useState(false)
 
     const [images, setImages] = useState([])
     const [previewIndex, setPreviewIndex] = useState(null)
+    const successAnimationSource = theme === 'dark' ? finishSmallDark : finishSmallLight
     const tipConfigs = {
         driving_license: t('stonks_please_take_photo_back_your_license'),
         identity_card: t('stonks_please_upload_id_car'),
@@ -184,6 +188,11 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
             setImages([])
         }
     }, [statusKYC])
+
+    useEffect(() => {
+        if (statusKYC !== 'pass') return
+        successAnimationRef.current?.play()
+    }, [statusKYC, successAnimationSource])
 
     return (
         <View>
@@ -426,13 +435,16 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
                         )}`}</Text>
                     </VStack>
                     <View className="flex items-center justify-center mt-auto mb-auto">
-                        <Image
-                            source={successStatus}
+                        <LottieView
+                            ref={successAnimationRef}
+                            source={successAnimationSource}
                             style={{
                                 width: 200,
                                 height: 200,
                             }}
-                            contentFit="contain"
+                            resizeMode="contain"
+                            autoPlay={false}
+                            loop={false}
                         />
                     </View>
 
