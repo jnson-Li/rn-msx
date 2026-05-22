@@ -29,7 +29,7 @@ import translations from './code-info'
 
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
-import GeetestCaptcha from '@/components/GeetestCaptcha'
+import AliyunCaptcha from '@/components/AliyunCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack, VStack } from '@/components/ui'
@@ -43,7 +43,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
-import { buildGeetestParams } from '@/utils/geetest'
+import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 
 const DOMAINS = [
     '@gmail.com',
@@ -202,7 +202,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const [xcardTip, setXcardTip] = useState(false)
 
     const timerRef = useRef(null)
-    const geetestRef = useRef(null)
+    const aliyunCaptchaRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
@@ -266,14 +266,14 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            const geetestResult = await geetestRef.current?.verify()
+            const captchaResult = await aliyunCaptchaRef.current?.verify()
 
-            if (!geetestResult) return
+            if (!captchaResult?.captchaVerifyParam) return
 
             const response = await xcardUserV3SendRegisterCode({
                 email: formData.email,
                 code_type: 'register',
-                captcha: buildGeetestParams(geetestResult),
+                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
             console.log('[ response ] >', response)
             if (response.extra.code === 0) {
@@ -503,7 +503,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
-            <GeetestCaptcha ref={geetestRef} lang={currentLang} />
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />

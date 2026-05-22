@@ -27,7 +27,7 @@ import { md5Password } from '@/utils/crypto'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
-import GeetestCaptcha from '@/components/GeetestCaptcha'
+import AliyunCaptcha from '@/components/AliyunCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack } from '@/components/ui'
@@ -41,7 +41,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
-import { buildGeetestParams } from '@/utils/geetest'
+import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 
 const DOMAINS = [
     '@gmail.com',
@@ -210,7 +210,7 @@ const VerificationCode = () => {
     const [MACCodeModal, setMACCodeModal] = useState(false)
 
     const timerRef = useRef(null)
-    const geetestRef = useRef(null)
+    const aliyunCaptchaRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
 
@@ -360,14 +360,14 @@ const VerificationCode = () => {
                 return
             }
 
-            const geetestResult = await geetestRef.current?.verify()
+            const captchaResult = await aliyunCaptchaRef.current?.verify()
 
-            if (!geetestResult) return
+            if (!captchaResult?.captchaVerifyParam) return
 
             const response = await xcardUserV3SendRegisterCode({
                 email: targetEmail,
                 code_type: 'change_password',
-                captcha: buildGeetestParams(geetestResult),
+                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
 
             if (response.extra.code === 0) {
@@ -1264,10 +1264,10 @@ const VerificationCode = () => {
                                 {t('ok_component_okline_common_confirm')}
                             </ButtonText>
                         </Button>
-            </ModalFooter>
+                    </ModalFooter>
                 </ModalContent>
             </Modal>
-            <GeetestCaptcha ref={geetestRef} lang={currentLang} />
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} />
         </SafeAreaView>
     )
 }

@@ -263,7 +263,15 @@ export default ({ config }) => {
             APP_CONFIG_PROFILE: resolvedConfigProfile,
             EXPO_PUBLIC_APP_CONFIG_PROFILE: resolvedConfigProfile,
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
+            EXPO_PUBLIC_APP_VARIANT: VARIANT,
             EXPO_PUBLIC_GEETEST_CAPTCHA_ID: process.env.EXPO_PUBLIC_GEETEST_CAPTCHA_ID,
+            EXPO_PUBLIC_ALIYUN_CAPTCHA_PREFIX:
+                process.env.EXPO_PUBLIC_ALIYUN_CAPTCHA_PREFIX || '1rc5jje',
+            EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID:
+                process.env.EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID ||
+                (IS_PROD ? 'jx6dj16ih' : 'aorlbwu10'),
+            EXPO_PUBLIC_ALIYUN_CAPTCHA_REGION:
+                process.env.EXPO_PUBLIC_ALIYUN_CAPTCHA_REGION || 'sgp',
         },
 
         updates: {
