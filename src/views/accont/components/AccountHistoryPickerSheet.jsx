@@ -38,6 +38,8 @@ export default function AccountHistoryPickerSheet({
     options: optionsProp,
 }) {
     const sheetRef = useRef(null)
+    /** 与 BottomSheet 实际可见状态同步，避免打开动画中被遮罩关闭时重复 dismiss 导致无法再 present */
+    const isSheetVisibleRef = useRef(false)
     const { t } = useTranslation()
     const theme = useSelector((s) => s.user.theme)
     const palette = theme === 'dark' ? jsTheme.dark : jsTheme.light
@@ -70,18 +72,28 @@ export default function AccountHistoryPickerSheet({
 
     useEffect(() => {
         if (open) {
-            sheetRef.current?.open()
-        } else {
+            const frame = requestAnimationFrame(() => {
+                sheetRef.current?.open()
+            })
+            return () => cancelAnimationFrame(frame)
+        }
+        if (isSheetVisibleRef.current) {
             sheetRef.current?.close()
         }
     }, [open])
 
     const handleSheetChanges = useCallback(
         (visible) => {
+            isSheetVisibleRef.current = visible
             if (!visible) onClose()
         },
         [onClose],
     )
+
+    const handleSheetDismiss = useCallback(() => {
+        isSheetVisibleRef.current = false
+        onClose()
+    }, [onClose])
 
     const handleSelect = useCallback(
         (marketType) => {
@@ -98,6 +110,7 @@ export default function AccountHistoryPickerSheet({
             scrollEnabled={false}
             enableDynamicSizing
             handleChanges={handleSheetChanges}
+            handleDismiss={handleSheetDismiss}
             name="accountHistoryPicker"
         >
             <AppText
