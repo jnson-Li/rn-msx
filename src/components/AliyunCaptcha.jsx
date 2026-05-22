@@ -33,7 +33,51 @@ const styles = StyleSheet.create({
     },
 })
 
-const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => `
+const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => {
+    const callbacks = nativeVerify
+        ? `
+          captchaVerifyCallback: function (captchaVerifyParam) {
+            if (!captchaVerifyParam) {
+              return Promise.resolve({
+                captchaResult: false,
+                bizResult: false
+              });
+            }
+
+            var requestId = String(++verifySeq);
+
+            post('verify', {
+              requestId: requestId,
+              captchaVerifyParam: captchaVerifyParam,
+              sceneId: ${JSON.stringify(sceneId)}
+            });
+
+            return new Promise(function (resolve) {
+              verifyResolvers[requestId] = resolve;
+            });
+          },
+          onBizResultCallback: function (bizResult) {
+            if (bizResult !== true) {
+              post('fail', { bizResult: bizResult });
+            }
+          },`
+        : `
+          success: function (captchaVerifyParam) {
+            if (!captchaVerifyParam) {
+              post('fail', { message: 'Aliyun CAPTCHA success callback missing captchaVerifyParam' });
+              return;
+            }
+
+            post('success', {
+              captchaVerifyParam: captchaVerifyParam,
+              sceneId: ${JSON.stringify(sceneId)}
+            });
+          },
+          fail: function (error) {
+            post('fail', error || {});
+          },`
+
+    return `
 <!doctype html>
 <html>
 <head>
@@ -71,7 +115,6 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => `
       var clicked = false;
       var verifySeq = 0;
       var verifyResolvers = {};
-      var latestVerifyPayload = null;
 
       function post(type, payload) {
         window.ReactNativeWebView.postMessage(JSON.stringify({ type: type, payload: payload || {} }));
@@ -114,49 +157,7 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => `
             width: 320,
             height: 40
           },
-          captchaVerifyCallback: function (captchaVerifyParam) {
-            if (!captchaVerifyParam) {
-              return Promise.resolve({
-                captchaResult: false,
-                bizResult: false
-              });
-            }
-
-            latestVerifyPayload = {
-              captchaVerifyParam: captchaVerifyParam,
-              sceneId: ${JSON.stringify(sceneId)}
-            };
-
-            if (!${JSON.stringify(nativeVerify)}) {
-              return Promise.resolve({
-                captchaResult: true,
-                bizResult: true
-              });
-            }
-
-            var requestId = String(++verifySeq);
-
-            post('verify', {
-              requestId: requestId,
-                captchaVerifyParam: captchaVerifyParam,
-                sceneId: ${JSON.stringify(sceneId)}
-              });
-
-            return new Promise(function (resolve) {
-              verifyResolvers[requestId] = resolve;
-            });
-          },
-          onBizResultCallback: function (bizResult) {
-            if (bizResult === true && latestVerifyPayload) {
-              post('success', latestVerifyPayload);
-              latestVerifyPayload = null;
-              return;
-            }
-
-            if (bizResult !== true) {
-              latestVerifyPayload = null;
-            }
-          },
+${callbacks}
           onClose: function () {
             post('close');
           },
@@ -179,6 +180,7 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => `
 </body>
 </html>
 `
+}
 
 const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVerify }, ref) => {
     const [visible, setVisible] = useState(false)
@@ -314,6 +316,11 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVe
             if (message.type === 'success') {
                 console.log('[AliyunCaptcha] 拼图验证成功3:', message.payload || null)
                 close(message.payload || null)
+                return
+            }
+
+            if (message.type === 'fail') {
+                console.warn('[AliyunCaptcha] 拼图验证失败: SDK fail', message.payload || null)
                 return
             }
 

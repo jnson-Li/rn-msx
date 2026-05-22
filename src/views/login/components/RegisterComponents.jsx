@@ -203,7 +203,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     const timerRef = useRef(null)
     const aliyunCaptchaRef = useRef(null)
-    const registerCodeRequestRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
@@ -267,51 +266,49 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            registerCodeRequestRef.current = {
+
+            const captchaResult = await aliyunCaptchaRef.current?.verify()
+            if (!captchaResult?.captchaVerifyParam) return
+
+            const response = await xcardUserV3SendRegisterCode({
                 email: formData.email,
                 code_type: 'register',
+                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+            })
+            console.log('[ response ] >', response)
+
+            if (response.extra.code === 0) {
+                toast.show({
+                    message: t('bind_email_success_sent'),
+                    type: 'success',
+                })
+                setFirstMAC(true)
+                startCountdown()
+                return
             }
-            await aliyunCaptchaRef.current?.verify()
+
+            if (response.extra.code === 12304) {
+                toast.show({
+                    message: t_local.stonks_account_exists_autologin,
+                    type: 'error',
+                })
+                initForm(3)
+                return
+            }
+
+            toast.show({
+                message: t('change_email_error_send_failed'),
+                type: 'error',
+            })
         } catch (error) {
             console.error('发送验证码失败:', error)
+            toast.show({
+                message: t('change_email_error_send_failed'),
+                type: 'error',
+            })
         } finally {
             setCodeLoading(false)
         }
-    }
-
-    const handleAliyunCaptchaVerify = async (captchaResult) => {
-        const requestData = registerCodeRequestRef.current
-
-        if (!requestData?.email || !captchaResult?.captchaVerifyParam) {
-            return false
-        }
-
-        const response = await xcardUserV3SendRegisterCode({
-            ...requestData,
-            captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
-        })
-        console.log('[ response ] >', response)
-
-        if (response.extra.code === 0) {
-            toast.show({
-                message: t('bind_email_success_sent'),
-                type: 'success',
-            })
-            setFirstMAC(true)
-            startCountdown()
-            return captchaResult
-        }
-
-        if (response.extra.code === 12304) {
-            toast.show({
-                message: t_local.stonks_account_exists_autologin,
-                type: 'error',
-            })
-            initForm(3)
-            return false
-        }
-
-        return false
     }
 
     // 1. 确保 formatCardNumber 函数能够正确处理删除
@@ -511,11 +508,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
-            <AliyunCaptcha
-                ref={aliyunCaptchaRef}
-                lang={currentLang}
-                onVerify={handleAliyunCaptchaVerify}
-            />
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />
