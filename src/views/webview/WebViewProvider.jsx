@@ -16,7 +16,10 @@ import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncWebViewInsets } from './sync'
 import { jsTheme } from '@/theme/jstheme'
-import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
+import {
+    getScaledTabBarBaseHeight,
+    getScaledTabBarProtrusionHeight,
+} from '@/navigation/tab-bar-constants'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 import { emitter } from '@/utils/bus'
@@ -282,7 +285,10 @@ export default function WebViewProvider({ children }) {
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
     }, [logWebViewState, visible, webSource?.uri])
 
-    const webviewBottomOffset = tabBarHeight + TAB_BAR_PROTRUSION_HEIGHT
+    const effectiveTabBarHeight =
+        tabBarHeight > 0 ? tabBarHeight : getScaledTabBarBaseHeight() + insetsBottom
+    const webviewBottomOffset =
+        effectiveTabBarHeight + getScaledTabBarProtrusionHeight()
     /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
     const keyboardBottomPad =
         visible && isAndroidXiaomiOrOnePlusWebViewKeyboardPad() ? keyboardHeight : 0

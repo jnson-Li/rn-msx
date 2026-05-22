@@ -16,7 +16,10 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import MarketPage from '@/views/market'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { TAB_BAR_PROTRUSION_HEIGHT } from '@/navigation/tab-bar-constants'
+import {
+    getScaledTabBarBaseHeight,
+    getScaledTabBarProtrusionHeight,
+} from '@/navigation/tab-bar-constants'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -82,8 +85,8 @@ export default function BottomTabs() {
     const tabLabelLineHeight = proportionalFontScale(15)
     const regularTabIconHeight = proportionalVerticalScale(24)
     const contractBubbleSize = proportionalScale(44)
-    const contractProtrusionHeight = proportionalVerticalScale(TAB_BAR_PROTRUSION_HEIGHT)
-    const tabBarHeight = proportionalVerticalScale(50)
+    const contractProtrusionHeight = getScaledTabBarProtrusionHeight()
+    const tabBarHeight = getScaledTabBarBaseHeight()
 
     const getTabs = (t) => [
         {
