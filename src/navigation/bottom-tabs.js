@@ -450,6 +450,7 @@ function TabIcon({
                 resizeMode="contain"
                 autoPlay={false}
                 loop={false}
+                speed={1.4}
             />
         )
     }
@@ -463,6 +464,7 @@ function TabIcon({
                 resizeMode="contain"
                 autoPlay={false}
                 loop={false}
+                speed={1.4}
                 {...(!playNormalAnimation
                     ? {
                           progress: isInitialNormalFrame ? initialNormalProgress : 0,
