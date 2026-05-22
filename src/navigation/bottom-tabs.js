@@ -327,7 +327,6 @@ function TabBarItem({
                             justifyContent: 'center',
                             alignItems: 'center',
                             zIndex: 3,
-                            elevation: 3,
                         }}
                     >
                         <TabIcon

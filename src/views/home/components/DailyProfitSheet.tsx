@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
     },
     sectionDivider: {
-        height: StyleSheet.hairlineWidth,
+        height: 1,
         marginBottom: proportionalVerticalScale(20),
     },
     profitRow: {
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
     },
     disclaimerDivider: {
-        height: StyleSheet.hairlineWidth,
+        height: 1,
         marginBottom: proportionalVerticalScale(24),
     },
     disclaimerText: {
