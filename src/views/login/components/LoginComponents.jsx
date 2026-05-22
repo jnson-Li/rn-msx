@@ -280,7 +280,58 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     }
 
     // 发送验证码
-    const handleSendCode = async () => {
+    // const handleSendCode = async () => {
+    //     if (codeLoading) return
+
+    //     try {
+    //         Keyboard.dismiss()
+    //         setCodeLoading(true)
+
+    //         const currentFormData = getValues()
+    //         const targetEmail = formData.email || currentFormData.email
+    //         const encryptedPwd = await md5Password(
+    //             formData.password || currentFormData.password || '',
+    //         )
+
+    //         const captchaResult = await aliyunCaptchaRef.current?.verify()
+    //         if (!captchaResult?.captchaVerifyParam) return
+
+    //         const response = await xcardUserV3SendLoginCode({
+    //             email: targetEmail,
+    //             pwd: encryptedPwd,
+    //             captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+    //         })
+    //         console.log('[ response ] >', response)
+
+    //         if (response.extra.code === 0) {
+    //             toast.show({
+    //                 message: t('bind_email_success_sent'),
+    //                 type: 'success',
+    //             })
+
+    //             setFirstMAC(true)
+    //             startCountdown()
+    //             return
+    //         }
+
+    //         toast.show({
+    //             message: response.extra.msg || t('change_email_error_send_failed'),
+    //             type: 'error',
+    //         })
+    //     } catch (error) {
+    //         console.error('发送验证码失败:', error)
+
+    //         toast.show({
+    //             message: t('change_email_error_send_failed'),
+    //             type: 'error',
+    //         })
+    //     } finally {
+    //         setCodeLoading(false)
+    //     }
+    // }
+
+    // 发送验证码设置密码
+    const handleSendCodeSetPassword = async () => {
         if (codeLoading) return
 
         try {
@@ -289,20 +340,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
             const currentFormData = getValues()
             const targetEmail = formData.email || currentFormData.email
-            const encryptedPwd = await md5Password(
-                formData.password || currentFormData.password || '',
-            )
 
-            const captchaResult = await aliyunCaptchaRef.current?.verify()
-            if (!captchaResult?.captchaVerifyParam) return
-
-            const response = await xcardUserV3SendLoginCode({
+            const response = await sendEmailCode({
                 email: targetEmail,
-                pwd: encryptedPwd,
-                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+                code_type: 'login',
             })
             console.log('[ response ] >', response)
-
             if (response.extra.code === 0) {
                 toast.show({
                     message: t('bind_email_success_sent'),
@@ -311,13 +354,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                 setFirstMAC(true)
                 startCountdown()
-                return
+            } else {
+                toast.show({
+                    message: response.extra.msg || t('change_email_error_send_failed'),
+                    type: 'error',
+                })
             }
-
-            toast.show({
-                message: response.extra.msg || t('change_email_error_send_failed'),
-                type: 'error',
-            })
         } catch (error) {
             console.error('发送验证码失败:', error)
 
@@ -329,7 +371,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             setCodeLoading(false)
         }
     }
-
     const onSubmit = async (values) => {
         if (loginLoading) return
 
@@ -798,7 +839,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                     style={styles.sendCodeButton}
                                                     onPress={() => {
                                                         if (countdown > 0) return
-                                                        handleSendCode()
+                                                        handleSendCodeSetPassword()
                                                     }}
                                                 >
                                                     <AppText
