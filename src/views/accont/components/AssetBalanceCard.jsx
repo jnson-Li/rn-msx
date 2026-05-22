@@ -85,6 +85,19 @@ const formatCurrencyValue = (value, fallback = '$0.00') => {
     return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00', 2)}`
 }
 
+const truncateDecimalsForWorklet = (value, decimals) => {
+    'worklet'
+
+    if (value === null || value === undefined || value === '') return '0'
+    if (Number(value) === 0) return '0'
+
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return '0'
+
+    const factor = Math.pow(10, decimals)
+    return (Math.trunc(numericValue * factor) / factor).toFixed(decimals)
+}
+
 function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
     const [displayValue, setDisplayValue] = useState('0.00')
     const [apiTotalAsset, setApiTotalAsset] = useState('0.00')
@@ -125,7 +138,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
         (currentValue) => {
             if (!isChartActiveSV.value) return
             if (!Number.isFinite(currentValue)) return
-            scheduleOnRN(setDisplayValue, truncateDecimals2(currentValue, 2))
+            scheduleOnRN(setDisplayValue, truncateDecimalsForWorklet(currentValue, 2))
         },
     )
 
