@@ -73,8 +73,14 @@ function SpotTradeView({ symbol, onSpotDetailSync }) {
     }, [fetchStockDetail])
 
     useEffect(() => {
-        onSpotDetailSync?.(currentUS)
-    }, [currentUS, onSpotDetailSync])
+        if (!symbol) {
+            onSpotDetailSync?.(null)
+            return
+        }
+        if (currentUS?.symbol === symbol) {
+            onSpotDetailSync?.(currentUS)
+        }
+    }, [currentUS, onSpotDetailSync, symbol])
 
     useEffect(() => {
         if (!isFocused) return

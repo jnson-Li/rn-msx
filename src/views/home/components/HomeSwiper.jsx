@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     },
     desc: {
         marginTop: proportionalVerticalScale(8),
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(18),
         // maxWidth: '74%',
     },
@@ -263,7 +263,7 @@ const HomeSwiper = ({ navigation }) => {
                                 {banner.title}
                             </AppText>
                             <AppText
-                                className="text-[--color-text-weak]"
+                                className="text-[--color-text-primary]"
                                 style={styles.desc}
                                 fontFamily="regular"
                                 numberOfLines={2}

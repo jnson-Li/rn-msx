@@ -19,6 +19,15 @@ export const canNavigateRwaSpotChart = (symbol) => {
     return true
 }
 
+/** 从 RWA 列表缓存里按 symbol 查找条目（用于切换标的时的即时预览） */
+export const findRwaStockInList = (list, symbol) => {
+    const target = normalizeRwaChartSymbol(symbol)
+    if (!target || !Array.isArray(list)) return null
+    return (
+        list.find((item) => normalizeRwaChartSymbol(item?.symbol) === target) ?? null
+    )
+}
+
 /** 构建 navigate('Stonks100ChartDetailsV2', payload) 的 params */
 export const buildStonks100ChartNavParams = (item) => {
     if (!item || !canNavigateRwaSpotChart(item.symbol)) return null
