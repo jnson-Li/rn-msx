@@ -176,7 +176,7 @@ const FormInput = ({
     const borderClassName = useMemo(() => {
         if (error) return 'border-red-500'
         if (focused) return 'border-[--color-text-green-deep]'
-        return 'border-[--color-border-line]'
+        return 'border-[--color-border-header2]'
     }, [focused, error])
 
     const flattenedInputStyle = useMemo(

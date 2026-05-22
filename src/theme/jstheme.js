@@ -141,7 +141,7 @@ export const jsTheme = {
         colorBorderHeader2: 'rgba(255, 255, 255, 0.14)',
         colorBorderHeader3: 'rgba(255, 255, 255, 0.16)',
         colorBorderHeader4: '#ffffff',
-        colorBorderLine: 'rgba(255, 255, 255, 0.04)',
+        colorBorderLine: 'rgba(255, 255, 255, 0.12)',
         colorBorderWindow: 'rgba(255, 255, 255, 0.06)',
         wuiColorAccent100: '#ffffff',
         wuiColorInverse100: '#000000',
