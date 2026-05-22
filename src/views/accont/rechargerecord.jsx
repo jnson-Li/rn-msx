@@ -148,8 +148,8 @@ export default function RechargeRecord() {
             >
                 <View className="flex-row items-center justify-between">
                     <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
+                        fontFamily="regular"
+                        className="font-[400] text-[--color-text]"
                         style={proportStyles.fs16}
                         useFontForAllLanguages
                     >
@@ -167,7 +167,7 @@ export default function RechargeRecord() {
 
                 <View className="flex-row items-center justify-between">
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
@@ -185,7 +185,7 @@ export default function RechargeRecord() {
 
                 <View className="flex-row items-center justify-between">
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
@@ -203,7 +203,7 @@ export default function RechargeRecord() {
 
                 <View className="flex-row items-center justify-between">
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
@@ -220,7 +220,7 @@ export default function RechargeRecord() {
 
                 <View className="flex-row items-center justify-between">
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
@@ -238,7 +238,7 @@ export default function RechargeRecord() {
 
                 <View className="flex-row items-center justify-between">
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="font-[400] text-[--color-text-subtle]"
                         style={proportStyles.fs14}
                     >
@@ -353,7 +353,7 @@ export default function RechargeRecord() {
 const styles = {
     divider: {
         height: StyleSheet.hairlineWidth,
-        ...proportStyles.mt20,
+        ...proportStyles.mt16,
     },
     emptyImage: {
         width: proportStyles.w50.width * 3,

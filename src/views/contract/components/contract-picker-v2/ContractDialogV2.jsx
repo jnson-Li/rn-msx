@@ -114,7 +114,7 @@ const ContractDialogV2 = forwardRef(
             }
 
             return getContractPickerTags(controller.activeCategory)
-        }, [controller.activeCategory, controller.primaryTab])
+        }, [controller.activeCategory, controller.primaryTab, language])
 
         const handleDismiss = useCallback(() => {
             Keyboard.dismiss()
@@ -232,7 +232,7 @@ const ContractDialogV2 = forwardRef(
             (backdropProps) => (
                 <BottomSheetBackdrop
                     {...backdropProps}
-                    style={{ backgroundColor: 'rgba(80, 80, 80, 0.8)' }}
+                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
                     disappearsOnIndex={-1}
                     appearsOnIndex={0}
                     pressBehavior="close"
@@ -257,7 +257,7 @@ const ContractDialogV2 = forwardRef(
                 enableDynamicSizing={false}
                 enableContentPanningGesture={Platform.OS === 'ios'}
                 backgroundStyle={{
-                    backgroundColor: themeColors.bgColor,
+                    backgroundColor: themeColors.colorBackgroundWindow,
                     borderRadius: scale(25),
                 }}
             >
@@ -314,7 +314,7 @@ const ContractDialogV2 = forwardRef(
                         <View style={{ flex: 1 }}>
                             {favoriteRecommend.shouldShowRecommendGrid ? (
                                 <FavoriteRecommendGrid
-                                    title={t('stonks_select_coin')}
+                                    title={t('stonks_select_currency')}
                                     items={favoriteRecommend.recommendList}
                                     submitting={favoriteRecommend.submittingFavorites}
                                     onSubmit={favoriteRecommend.submitRecommendFavorites}
@@ -333,6 +333,8 @@ const ContractDialogV2 = forwardRef(
                                     list={dataState.list}
                                     loading={dataState.loading}
                                     error={dataState.error}
+                                    keyword={controller.keywordInput}
+                                    searchHighlightColor={themeColors.colorTextGreenDeep}
                                     language={language}
                                     activeCategory={controller.activeCategory}
                                     primaryTab={controller.primaryTab}
