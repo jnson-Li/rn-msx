@@ -11,6 +11,8 @@ import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 import { proportionalVerticalScale } from '@/utils/size-matters'
 import { RWAStock } from '@/views/accont/components/PortfolioScreen'
+import UnrealizedPnlExplainModal from '@/views/accont/components/UnrealizedPnlExplainModal'
+import CostPriceExplainModal from '@/views/accont/components/CostPriceExplainModal'
 
 const formatDisplaySymbol = (symbol) => {
     const raw = String(symbol || '').trim()
@@ -27,6 +29,10 @@ const CurrentHoldings = ({ shareDialogRef }) => {
     const dispatch = useDispatch()
     const { myAcctPosList } = useSelector((state) => state.deal)
     const [dataList, setDataList] = useState(myAcctPosList)
+    const [unrealizedPnlExplainOpen, setUnrealizedPnlExplainOpen] = useState(false)
+    const [costPriceExplainOpen, setCostPriceExplainOpen] = useState(false)
+    const openUnrealizedPnlExplain = useCallback(() => setUnrealizedPnlExplainOpen(true), [])
+    const openCostPriceExplain = useCallback(() => setCostPriceExplainOpen(true), [])
 
     const sortedDataList = useMemo(() => {
         const list = dataList || []
@@ -97,6 +103,15 @@ const CurrentHoldings = ({ shareDialogRef }) => {
 
     return (
         <View style={[proportStyles.ph16, proportStyles.pb32]}>
+            <UnrealizedPnlExplainModal
+                visible={unrealizedPnlExplainOpen}
+                onClose={() => setUnrealizedPnlExplainOpen(false)}
+                variant="spot"
+            />
+            <CostPriceExplainModal
+                visible={costPriceExplainOpen}
+                onClose={() => setCostPriceExplainOpen(false)}
+            />
             <FlatList
                 data={sortedDataList}
                 scrollEnabled={false}
@@ -108,6 +123,8 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                         item={item}
                         isLast={index === sortedDataList.length - 1}
                         onSharePress={() => openShareModal(item)}
+                        onUnrealizedPnlLabelPress={openUnrealizedPnlExplain}
+                        onCostPriceLabelPress={openCostPriceExplain}
                     />
                 )}
                 ListEmptyComponent={

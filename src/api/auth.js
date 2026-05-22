@@ -41,7 +41,22 @@ export const versionSwitch = (data) => {
         data,
     })
 }
-
+// 发送登录邮箱验证码 v3
+export const xcardUserV3SendLoginCode = (data) => {
+    return service({
+        url: `/api/v2/user/send-login-code`,
+        method: 'post',
+        data,
+    })
+}
+// 发送注册邮箱验证码 v3
+export const xcardUserV3SendRegisterCode = (data) => {
+    return service({
+        url: `/api/v2/user/send-email-code`,
+        method: 'post',
+        data,
+    })
+}
 // 绑定邮箱
 export const bindEmail = (data) => {
     return service({

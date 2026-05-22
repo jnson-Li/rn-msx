@@ -1,4 +1,4 @@
-import { Text, View, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
+import { Text, View, TouchableOpacity, Dimensions, Platform } from 'react-native'
 import Animated, {
     useSharedValue,
     useAnimatedReaction,
@@ -38,6 +38,7 @@ import ContractNewstList from '@/views/market/components/ContractNewstList'
 import SelfSelectedList from './components/SelfSelectedList'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ThemedRefreshControl, ThemedRefreshOverlay } from '@/components/ThemedRefreshControl'
 
 import {
     Actionsheet,
@@ -316,7 +317,7 @@ export default function HomePage() {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
                 scrollEnabled={true}
-                refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
+                refreshControl={<ThemedRefreshControl {...refreshControlProps} />}
             >
                 {/* 顶部 Header，用于测量 headerHeight */}
                 <Animated.View
@@ -345,6 +346,7 @@ export default function HomePage() {
                     <TabView tabs={routes} onChange={(index, tabName) => setTabIndex(index)} />
                 </Animated.View>
             </Animated.ScrollView>
+            <ThemedRefreshOverlay refreshing={refreshControlProps?.refreshing} />
         </View>
     )
 }

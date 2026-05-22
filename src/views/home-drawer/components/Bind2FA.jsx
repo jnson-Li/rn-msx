@@ -28,14 +28,16 @@ import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import QRCode from 'react-native-qrcode-svg'
+import LottieView from 'lottie-react-native'
 import iconbg from '../../../../assets/iconbg.png'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
-import { SuccessIcon } from '@/assets/icon/SuccessIcon'
 import { sendEmailCode, enable2FA, disable2FA, setup2FA, getUserProfile } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { obfuscateEmail } from '@/utils/utils'
 import { setUserInfo } from '@/store/slices/userslices'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
+import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
 
 const codeRegex = /^\d{6}$/
 
@@ -61,7 +63,9 @@ const Bind2FA = () => {
     const [firstMAC, setFirstMAC] = useState(false)
 
     const newTimerRef = useRef(null)
+    const successAnimationRef = useRef(null)
     const toast = useToast()
+    const successAnimationSource = theme === 'dark' ? finishSmallDark : finishSmallLight
 
     const getCodeValue = (value) => {
         setEmailCode(value)
@@ -217,6 +221,11 @@ const Bind2FA = () => {
         }
     }
 
+    useEffect(() => {
+        if (step !== 3) return
+        successAnimationRef.current?.play()
+    }, [step, successAnimationSource])
+
     return (
         <View className="flex-1 p-4 ">
             {step == 1 && (
@@ -313,7 +322,17 @@ const Bind2FA = () => {
             {step == 3 && (
                 <VStack className="items-center justify-center mt-8 ">
                     <HStack className="items-center justify-center w-full ">
-                        <SuccessIcon />
+                        <LottieView
+                            ref={successAnimationRef}
+                            source={successAnimationSource}
+                            style={{
+                                width: 80,
+                                height: 80,
+                            }}
+                            resizeMode="contain"
+                            autoPlay={false}
+                            loop={false}
+                        />
                     </HStack>
                     <Text className="text-[--color-text] text-[18px] font-bold mt-4">
                         {t('bind_the_identity_verification_app_success')}

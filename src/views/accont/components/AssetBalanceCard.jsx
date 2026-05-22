@@ -3,7 +3,8 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
-import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
+import { getStockhomeAssets } from '@/api/us-trade'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { Circle } from '@shopify/react-native-skia'
 import { useAnimatedReaction, useSharedValue } from 'react-native-reanimated'
@@ -15,6 +16,9 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
 import { proportStyles } from '@/styles/proportStyles'
 import { setShowBalance } from '@/store/slices/userslices'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
+import DailyProfitSheet from '@/views/home/components/DailyProfitSheet'
+import { useIsFocused } from '@react-navigation/native'
 
 const styles = StyleSheet.create({
     dotted: {
@@ -70,15 +74,46 @@ const styles = StyleSheet.create({
     },
 })
 
+const formatCurrencyValue = (value, fallback = '$0.00') => {
+    if (value === undefined || value === null || value === '') return fallback
+
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return fallback
+
+    const sign = numericValue < 0 ? '-' : ''
+
+    return `${sign}$${formatNumberWithCommasFixed2(Math.abs(numericValue), '0.00', 2)}`
+}
+
+const truncateDecimalsForWorklet = (value, decimals) => {
+    'worklet'
+
+    if (value === null || value === undefined || value === '') return '0'
+    if (Number(value) === 0) return '0'
+
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return '0'
+
+    const factor = Math.pow(10, decimals)
+    return (Math.trunc(numericValue * factor) / factor).toFixed(decimals)
+}
+
 function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
     const [displayValue, setDisplayValue] = useState('0.00')
     const [apiTotalAsset, setApiTotalAsset] = useState('0.00')
     const [todayEarnings, setTodayEarnings] = useState('0.00')
     const [todayEarningsPercent, setTodayEarningsPercent] = useState('0')
     const [chartData, setChartData] = useState([])
+    const [visible, setVisible] = useState(false)
+    const [currentAmount, setCurrentAmount] = useState({
+        daily_change_percent: 0,
+        daily_change_amount: 0,
+        total_asset: 0,
+    })
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
     const dispatch = useDispatch()
+    const isFocused = useIsFocused()
     const originalEarnings = useSharedValue({ amount: '0.00', percent: '0' })
     const balanceFromApiRef = useRef('0.00')
     const chartDataSignatureRef = useRef('')
@@ -87,8 +122,11 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
     const isChartPressActiveRef = useRef(false)
     const prevIsActiveRef = useRef(false)
     const isChartActiveSV = useSharedValue(false)
+    const timerRef = useRef(null)
+    const isMountedRef = useRef(true)
     const { state, isActive } = useChartPressState({ x: 0, y: { amount: 0 } })
     const { t } = useTranslation()
+    const dailyEarningsDetail = currentAmount?.dailyEarningsDetail || {}
 
     useEffect(() => {
         isChartPressActiveRef.current = isActive
@@ -100,13 +138,21 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
         (currentValue) => {
             if (!isChartActiveSV.value) return
             if (!Number.isFinite(currentValue)) return
-            scheduleOnRN(setDisplayValue, currentValue.toFixed(2))
+            scheduleOnRN(setDisplayValue, truncateDecimalsForWorklet(currentValue, 2))
         },
     )
 
     const handleShowBalance = () => {
         dispatch(setShowBalance(!showBalance))
     }
+
+    const getAssetDetail = useCallback(async () => {
+        const res = await getStockhomeAssets({ days: 90 })
+
+        if (res?.extra?.code === 0) {
+            setCurrentAmount(res.data || {})
+        }
+    }, [])
 
     useEffect(() => {
         if (prevIsActiveRef.current && !isActive) {
@@ -127,8 +173,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
         (data) => {
             if (!data) return
 
-            const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } =
-                data
+            const { asset_snapshots, daily_change_amount, daily_change_percent, total_asset } = data
 
             const formattedChartData = Array.isArray(asset_snapshots)
                 ? asset_snapshots.map((item, index) => ({
@@ -143,13 +188,14 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                 setChartData(formattedChartData)
             }
 
-            const totalStr = total_asset != null && total_asset !== '' ? String(total_asset) : '0.00'
+            const totalStr =
+                total_asset != null && total_asset !== '' ? String(total_asset) : '0.00'
             balanceFromApiRef.current = totalStr
 
             const dailyChangeAmountNum = Number.parseFloat(daily_change_amount)
             const dailyChangePercentNum = Number.parseFloat(daily_change_percent)
             const amountStr = Number.isFinite(dailyChangeAmountNum)
-                ? dailyChangeAmountNum.toFixed(2)
+                ? truncateDecimals2(daily_change_amount, 2)
                 : '0.00'
             const percentStr = Number.isFinite(dailyChangePercentNum)
                 ? `${dailyChangePercentNum}`
@@ -178,6 +224,39 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
             applySnapshotData(snapshotData)
         }
     }, [snapshotData, applySnapshotData])
+
+    useEffect(() => {
+        isMountedRef.current = true
+
+        return () => {
+            isMountedRef.current = false
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!isFocused) {
+            if (timerRef.current) {
+                clearInterval(timerRef.current)
+                timerRef.current = null
+            }
+            return
+        }
+
+        getAssetDetail()
+
+        timerRef.current = setInterval(() => {
+            if (isMountedRef.current) {
+                getAssetDetail()
+            }
+        }, 10000)
+
+        return () => {
+            if (timerRef.current) {
+                clearInterval(timerRef.current)
+                timerRef.current = null
+            }
+        }
+    }, [getAssetDetail, isFocused])
 
     const displayConfig = useMemo(() => {
         const palette = jsTheme[theme]
@@ -279,15 +358,21 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                     </AppText>
                 </View>
                 <View style={styles.earningsRow}>
-                    <Pressable onPress={onTodayEarningsPress} style={styles.earningsLabelPressable}>
-                        <AlignAndroidText
-                            className="text-[--color-text]"
+                    <Pressable
+                        onPress={() => {
+                            onTodayEarningsPress()
+                            setVisible(true)
+                        }}
+                        style={styles.earningsLabelPressable}
+                    >
+                        <DashedUnderlineText
+                            // className="text-[--color-text]"
                             style={{
                                 paddingBottom: Platform.OS === 'ios' ? 2 : 3,
                             }}
                         >
                             {t('stonks_assets_today_earnings')}
-                        </AlignAndroidText>
+                        </DashedUnderlineText>
                     </Pressable>
                     <View style={styles.earningsValueWrap}>
                         <AppText
@@ -361,6 +446,21 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                     </View>
                 )}
             </View>
+            <DailyProfitSheet
+                isOpen={visible}
+                onClose={() => setVisible(false)}
+                startAsset={formatCurrencyValue(dailyEarningsDetail.startAsset)}
+                startTime={dailyEarningsDetail.startTime || '--'}
+                endAsset={formatCurrencyValue(dailyEarningsDetail.endAsset)}
+                endTime={dailyEarningsDetail.endTime || '--'}
+                netInflowAsset={formatCurrencyValue(dailyEarningsDetail.netInflow)}
+                depositAmount={formatCurrencyValue(dailyEarningsDetail.deposit)}
+                withdrawAmount={formatCurrencyValue(dailyEarningsDetail.withdraw)}
+                otherAmount={formatCurrencyValue(dailyEarningsDetail.other)}
+                todayProfit={formatCurrencyValue(
+                    dailyEarningsDetail.todayEarnings ?? currentAmount?.daily_change_amount,
+                )}
+            />
         </View>
     )
 }

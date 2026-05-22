@@ -1,19 +1,17 @@
-import React from 'react'
-import { View, Image } from 'react-native'
+import React, { useEffect, useRef } from 'react'
+import { View, StyleSheet } from 'react-native'
 import AppText from '@/components/AppText'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { truncateDecimals2, formatNumberWithCommasFixed2 } from '@/utils/utils'
-import { jsTheme } from '@/theme/jstheme'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import Button from '@/components/Button'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
-import { HistoryIcon, DownArrow, Tips, CloseIcon, SuccessIcon3, ScanIcon } from '@/assets/icon'
-import { ms, pfs, ps } from '@/utils/size-matters'
-
-const success = require('@/assets/images/assetselector/success.png')
-const other = require('@/assets/images/assetselector/other.png')
+import LottieView from 'lottie-react-native'
+import { ps } from '@/utils/size-matters'
+import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
+import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
 
 export default function TransferState({ route, navigation }) {
     const { t, i18n } = useTranslation()
@@ -25,6 +23,13 @@ export default function TransferState({ route, navigation }) {
     const isEnglish = (i18n.resolvedLanguage || i18n.language) === 'en'
     const joinAccountLabel = (labelKey) =>
         `${t(labelKey)}${isEnglish ? ' ' : ''}${t('stonks_account')}`
+    const animationRef = useRef(null)
+    const finishSmallSource = theme === 'dark' ? finishSmallDark : finishSmallLight
+
+    useEffect(() => {
+        animationRef.current?.play()
+    }, [finishSmallSource])
+
     const handleDirect = (from, to) => {
         // 3  资金账户
         // 1  交易账户
@@ -61,19 +66,14 @@ export default function TransferState({ route, navigation }) {
                 className="flex flex-col items-center justify-center w-full"
             >
                 <View className="flex flex-col items-center">
-                    <View
-                        className="bg-[--color-text-green-deep] rounded-full justify-center items-center"
-                        style={[
-                            styles.roundFull,
-                            proportStyles.mb24,
-                            {
-                                width: ps(72),
-                                height: ps(72),
-                            },
-                        ]}
-                    >
-                        <SuccessIcon3 />
-                    </View>
+                    <LottieView
+                        ref={animationRef}
+                        source={finishSmallSource}
+                        style={[styles.successImage, proportStyles.mb24]}
+                        resizeMode="contain"
+                        autoPlay={false}
+                        loop={false}
+                    />
 
                     <AppText
                         fontFamily="medium"
@@ -157,8 +157,9 @@ export default function TransferState({ route, navigation }) {
     )
 }
 
-const styles = {
-    statusIconWrap: {
-        borderRadius: 9999,
+const styles = StyleSheet.create({
+    successImage: {
+        width: ps(72),
+        height: ps(72),
     },
-}
+})

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
+import { View, Text, TouchableOpacity, Dimensions, Platform } from 'react-native'
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import FloatingTextInput from '@/components/FloatingTextInput'
@@ -38,6 +38,7 @@ import { jsTheme } from '@/theme/jstheme'
 import crashlytics, { log } from '@react-native-firebase/crashlytics'
 import SkeletonLoading from 'expo-skeleton-loading'
 import StageSliderReanimated from '../../components/StageSliderReanimated'
+import { ThemedRefreshControl, ThemedRefreshOverlay } from '@/components/ThemedRefreshControl'
 import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
 import CurrentEntrustment from './components/CurrentEntrustment'
 import OrderHistory from './components/OrderHistory'
@@ -306,7 +307,7 @@ const SpotStocks = ({ route }) => {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
                 scrollEnabled={true}
-                refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
+                refreshControl={<ThemedRefreshControl {...refreshControlProps} />}
             >
                 {/* 顶部 Header，用于测量 headerHeight */}
                 <Animated.View
@@ -522,6 +523,7 @@ const SpotStocks = ({ route }) => {
                     <TabView tabs={routes} />
                 </Animated.View>
             </Animated.ScrollView>
+            <ThemedRefreshOverlay refreshing={refreshControlProps?.refreshing} />
         </View>
     )
 }

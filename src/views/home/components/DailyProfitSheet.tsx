@@ -1,14 +1,14 @@
-import React from 'react'
-import { View, Text, ScrollView } from 'react-native'
-import {
-    Actionsheet,
-    ActionsheetBackdrop,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet'
+import React, { useEffect, useRef } from 'react'
+import { View, ScrollView, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import translations from './multi-language'
+import BottomCard from '@/components/BottomCard'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+import AppText from '@/components/AppText'
 
 type DailyProfitSheetProps = {
     isOpen: boolean
@@ -31,135 +31,319 @@ type RowItemProps = {
     className?: string
 }
 
+type BottomCardRef = {
+    open: () => void
+    close: () => void
+}
+
+const TypedBottomCard = BottomCard as React.ComponentType<
+    React.PropsWithChildren<{
+        ref?: React.Ref<BottomCardRef>
+        snapPoints?: string[]
+        handleDismiss?: () => void
+        handleChanges?: (opened: boolean) => void
+    }>
+>
+
+const styles = StyleSheet.create({
+    scrollContent: {
+        paddingBottom: proportionalVerticalScale(36),
+    },
+    title: {
+        marginBottom: proportionalVerticalScale(40),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+    },
+    section: {
+        paddingBottom: proportionalVerticalScale(20),
+    },
+    assetSectionContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    assetTextGroup: {
+        flex: 1,
+        paddingRight: proportionalScale(12),
+    },
+    assetLabel: {
+        marginBottom: proportionalVerticalScale(8),
+    },
+    row: {
+        marginBottom: proportionalVerticalScale(20),
+    },
+    primaryText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    secondaryText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    timeText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    subRowSpacing: {
+        marginBottom: proportionalVerticalScale(12),
+    },
+    sectionDivider: {
+        height: 1,
+        marginBottom: proportionalVerticalScale(20),
+    },
+    profitRow: {
+        marginBottom: proportionalVerticalScale(20),
+    },
+    formulaText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(22),
+    },
+    formulaSpacing: {
+        marginBottom: proportionalVerticalScale(12),
+    },
+    disclaimerDivider: {
+        height: 1,
+        marginBottom: proportionalVerticalScale(24),
+    },
+    disclaimerText: {
+        paddingRight: proportionalScale(4),
+        fontSize: proportionalFontScale(10),
+        lineHeight: proportionalVerticalScale(16),
+    },
+})
+
 const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+    const resolvedValueClassName = valueClassName || 'text-[--color-text]'
+
     return (
-        <View className={`flex-row items-center justify-between ${className}`}>
-            <Text className="text-[18px] font-semibold text-[--color-text]">{label}</Text>
-            <Text className={`text-[18px] font-semibold text-[--color-text] ${valueClassName}`}>
+        <View className={`flex-row items-center justify-between ${className}`} style={styles.row}>
+            <AppText className="font-medium text-[--color-text]" style={styles.primaryText}>
+                {label}
+            </AppText>
+            <AppText
+                className={`font-medium ${resolvedValueClassName}`}
+                style={styles.primaryText}
+                useFontForAllLanguages
+            >
                 {value}
-            </Text>
+            </AppText>
         </View>
     )
 }
 
 const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+    const resolvedValueClassName = valueClassName || 'text-[--color-text]'
+
     return (
-        <View className={`flex-row items-center justify-between ${className}`}>
-            <Text className="text-[16px] text-[--color-text-subtle]">{label}</Text>
-            <Text className={`text-[16px] text-[--color-text] ${valueClassName}`}>{value}</Text>
+        <View
+            className={`flex-row items-center justify-between ${className}`}
+            style={styles.subRowSpacing}
+        >
+            <AppText className="text-[--color-text-subtle]" style={styles.secondaryText}>
+                {label}
+            </AppText>
+            <AppText
+                className={resolvedValueClassName}
+                style={styles.secondaryText}
+                useFontForAllLanguages
+            >
+                {value}
+            </AppText>
         </View>
     )
+}
+
+const getSignedNumberFromText = (value: string) => {
+    const normalizedValue = value.replace(/,/g, '').replace(/[^\d.-]/g, '')
+    const numericValue = Number(normalizedValue)
+
+    return Number.isFinite(numericValue) ? numericValue : 0
+}
+
+const getProfitValueClassName = (value: string) => {
+    const numericValue = getSignedNumberFromText(value)
+
+    if (numericValue < 0) return 'text-[#FF5000]'
+    if (numericValue > 0) return 'text-[#00C805]'
+
+    return 'text-[--color-text]'
 }
 
 export default function DailyProfitSheet({
     isOpen,
     onClose,
-    startAsset = '$12,211.91',
-    startTime = '2026/03/18 00:00(UTC+0)',
-    endAsset = '$12,211.87',
-    endTime = '2026/03/18 16:25(UTC+0)',
-    netInflowAsset = '$56.91',
-    depositAmount = '$12.91',
-    withdrawAmount = '-$12.91',
-    otherAmount = '$56.91',
-    todayProfit = '-$0.04',
+    startAsset = '--',
+    startTime = '--',
+    endAsset = '--',
+    endTime = '--',
+    netInflowAsset = '--',
+    depositAmount = '--',
+    withdrawAmount = '--',
+    otherAmount = '--',
+    todayProfit = '--',
 }: DailyProfitSheetProps) {
     const { i18n } = useTranslation()
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
+    const bottomCardRef = useRef<BottomCardRef>(null)
+    const todayProfitClassName = getProfitValueClassName(todayProfit)
 
+    useEffect(() => {
+        if (isOpen) {
+            bottomCardRef.current?.open()
+            return
+        }
+
+        bottomCardRef.current?.close()
+    }, [isOpen])
+    console.log('[ DailyProfitSheet ] >', {
+        startAsset,
+        startTime,
+        endAsset,
+        endTime,
+        netInflowAsset,
+        depositAmount,
+        withdrawAmount,
+        otherAmount,
+        todayProfit,
+    })
     return (
-        <Actionsheet isOpen={isOpen} snapPoints={[82]} onClose={onClose}>
-            <ActionsheetBackdrop className="bg-black/60" />
-            <ActionsheetContent className="flex-1 rounded-t-[28px] border-0 bg-[--bg-color] px-0">
-                <ActionsheetDragIndicatorWrapper className="pt-2">
-                    <ActionsheetDragIndicator className="mb-4 h-1.5 w-12 rounded-full bg-[--color-text-subtle]" />
-                </ActionsheetDragIndicatorWrapper>
-
+        <TypedBottomCard
+            ref={bottomCardRef}
+            snapPoints={['74%']}
+            handleDismiss={onClose}
+            handleChanges={(opened) => {
+                if (!opened) {
+                    onClose()
+                }
+            }}
+        >
+            <View className="flex-1 px-0">
                 <ScrollView
                     style={{ flex: 1, width: '100%' }}
-                    contentContainerStyle={{
-                        paddingHorizontal: 20,
-                        paddingBottom: 36,
-                    }}
+                    contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={false}
                 >
-                    <Text className="mb-10 text-center text-[20px] font-bold text-[--color-text]">
+                    <AppText
+                        className="text-center font-medium text-[--color-text]"
+                        style={styles.title}
+                        fontFamily="medium"
+                    >
                         {t_local.stonks_today_profit_title}
-                    </Text>
+                    </AppText>
 
                     {/* 期初资产 */}
-                    <View className="mb-8">
-                        <RowItem
-                            label={t_local.stonks_beginning_asset}
-                            value={startAsset}
-                            className="mb-2"
-                        />
-                        <Text className="text-[14px] text-[--color-text-subtle]">{startTime}</Text>
+                    <View style={styles.section}>
+                        <View style={styles.assetSectionContent}>
+                            <View style={styles.assetTextGroup}>
+                                <AppText
+                                    className="font-medium text-[--color-text]"
+                                    style={[styles.primaryText, styles.assetLabel]}
+                                >
+                                    {t_local.stonks_beginning_asset}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.timeText}
+                                    useFontForAllLanguages
+                                >
+                                    {startTime}
+                                </AppText>
+                            </View>
+                            <AppText
+                                className="font-medium text-[--color-text]"
+                                style={styles.primaryText}
+                                useFontForAllLanguages
+                            >
+                                {startAsset}
+                            </AppText>
+                        </View>
                     </View>
 
                     {/* 期末资产 */}
-                    <View className="mb-8">
-                        <RowItem
-                            label={t_local.stonks_ending_asset}
-                            value={endAsset}
-                            className="mb-2"
-                        />
-                        <Text className="text-[14px] text-[--color-text-subtle]">{endTime}</Text>
+                    <View style={styles.section}>
+                        <View style={styles.assetSectionContent}>
+                            <View style={styles.assetTextGroup}>
+                                <AppText
+                                    className="font-medium text-[--color-text]"
+                                    style={[styles.primaryText, styles.assetLabel]}
+                                >
+                                    {t_local.stonks_ending_asset}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.timeText}
+                                    useFontForAllLanguages
+                                >
+                                    {endTime}
+                                </AppText>
+                            </View>
+                            <AppText
+                                className="font-medium text-[--color-text]"
+                                style={styles.primaryText}
+                                useFontForAllLanguages
+                            >
+                                {endAsset}
+                            </AppText>
+                        </View>
                     </View>
 
-                    <View className="mb-8 h-[1px] bg-[--border-color]" />
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     {/* 净流入资产 */}
-                    <View className="mb-8">
+                    <View style={styles.section}>
                         <RowItem
                             label={t_local.stonks_net_inflow_asset}
                             value={netInflowAsset}
-                            className="mb-6"
+                            className="mb-2"
                         />
 
                         <SubRowItem
                             label={t_local.stonks_deposit}
                             value={depositAmount}
-                            className="mb-4"
+                            className=""
                         />
 
                         <SubRowItem
                             label={t_local.stonks_withdraw}
                             value={withdrawAmount}
-                            valueClassName="text-[#FF6A1A]"
-                            className="mb-4"
+                            className=""
                         />
 
                         <SubRowItem label={t_local.stonks_other} value={otherAmount} />
                     </View>
 
-                    <View className="mb-8 h-[1px] bg-[--border-color]" />
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     {/* 今日收益 */}
-                    <View className="mb-8">
+                    <View style={styles.section}>
                         <RowItem
                             label={t_local.stonks_today_profit_title}
                             value={todayProfit}
-                            valueClassName="text-[#FF6A1A]"
-                            className="mb-5"
+                            valueClassName={todayProfitClassName}
                         />
 
-                        <Text className="mb-3 text-[14px] leading-[22px] text-[--color-text-subtle]">
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={[styles.formulaText, styles.formulaSpacing]}
+                        >
                             {t_local.stonks_today_profit_formula_1}
-                        </Text>
-                        <Text className="text-[14px] leading-[22px] text-[--color-text-subtle]">
+                        </AppText>
+                        <AppText className="text-[--color-text-subtle]" style={styles.formulaText}>
                             {t_local.stonks_today_profit_formula_2}
-                        </Text>
+                        </AppText>
                     </View>
 
-                    <View className="mb-6 h-[1px] bg-[--border-color]" />
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
-                    <Text className="text-[13px] leading-[20px] text-[--color-text-subtle] opacity-80">
+                    <AppText
+                        className="text-[--color-text-subtle] opacity-80"
+                        style={styles.disclaimerText}
+                    >
                         {t_local.stonks_today_profit_disclaimer}
-                    </Text>
+                    </AppText>
                 </ScrollView>
-            </ActionsheetContent>
-        </Actionsheet>
+            </View>
+        </TypedBottomCard>
     )
 }

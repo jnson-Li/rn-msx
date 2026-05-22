@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { View, ScrollView, Pressable, Image, Modal, StyleSheet, type ViewStyle } from 'react-native'
+import { View, ScrollView, Pressable, Image, StyleSheet, type ViewStyle } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useTranslation } from 'react-i18next'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
@@ -32,6 +32,8 @@ import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
 import usePersistedShowSmallAssets from '@/hooks/usePersistedShowSmallAssets'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { jsTheme } from '@/theme/jstheme'
+import UnrealizedPnlExplainModal from './components/UnrealizedPnlExplainModal'
+import AccountHistoryPickerSheet from './components/AccountHistoryPickerSheet'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const USDTICON = require('@/assets/images/chain-logo/USDT.png') as number
@@ -216,6 +218,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
     const [valuePnlExplainOpen, setValuePnlExplainOpen] = useState(false)
     const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false)
+    const [historyPickerOpen, setHistoryPickerOpen] = useState(false)
     /** 开关关时隐藏估值在 [0, 1) USDT 的现货行（含 0.00）；默认开；与资金账户共用 AsyncStorage */
     const [showSmallAssets, setShowSmallAssets] = usePersistedShowSmallAssets()
 
@@ -486,7 +489,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     <AccountActionPill
                         icon={<HistoryIcon2 size={24} fill="#000000" />}
                         label={t('search_history')}
-                        onPress={() => nav.navigate('TradeOrders', { marketType: 'asset_bill' })}
+                        onPress={() => setHistoryPickerOpen(true)}
                     />
                 </View>
 
@@ -581,137 +584,19 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 onShowSmallAssetsChange={setShowSmallAssets}
             />
 
-            <Modal
+            <UnrealizedPnlExplainModal
                 visible={valuePnlExplainOpen}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setValuePnlExplainOpen(false)}
-            >
-                <View style={valuePnlModalStyles.root}>
-                    <Pressable
-                        style={[StyleSheet.absoluteFillObject, valuePnlModalStyles.backdrop]}
-                        onPress={() => setValuePnlExplainOpen(false)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('stonks_close')}
-                    />
-                    <View
-                        className="bg-[--modal-bg-color]"
-                        style={valuePnlModalStyles.card}
-                        onStartShouldSetResponder={() => true}
-                    >
-                        <AppText
-                            fontFamily="semibold"
-                            className="text-center font-[600] text-[--color-text]"
-                            style={valuePnlModalStyles.title}
-                            useFontForAllLanguages
-                        >
-                            {t('account_wallet_col_value_pnl')}
-                        </AppText>
-                        <ScrollView
-                            style={valuePnlModalStyles.scroll}
-                            showsVerticalScrollIndicator={false}
-                            bounces={false}
-                        >
-                            <AppText
-                                className="font-[400] text-[--color-text]"
-                                style={valuePnlModalStyles.body}
-                                useFontForAllLanguages
-                            >
-                                {t('account_wallet_value_pnl_modal_p1')}
-                            </AppText>
-                            <AppText
-                                className="font-[400] text-[--color-text]"
-                                style={[valuePnlModalStyles.body, valuePnlModalStyles.bodyGap]}
-                                useFontForAllLanguages
-                            >
-                                {t('account_wallet_value_pnl_modal_p2')}
-                            </AppText>
-                            <AppText
-                                fontFamily="medium"
-                                className="font-[500] text-[--color-text]"
-                                style={[valuePnlModalStyles.body, valuePnlModalStyles.bodyGap]}
-                                useFontForAllLanguages
-                            >
-                                {t('account_wallet_value_pnl_modal_formula')}
-                            </AppText>
-                            <AppText
-                                className="font-[400] text-[--color-text]"
-                                style={[valuePnlModalStyles.body, valuePnlModalStyles.bodyGap]}
-                                useFontForAllLanguages
-                            >
-                                {t('account_wallet_value_pnl_modal_p3')}
-                            </AppText>
-                        </ScrollView>
-                        <View
-                            className="bg-[--color-border-header]"
-                            style={valuePnlModalStyles.divider}
-                        />
-                        <Pressable
-                            onPress={() => setValuePnlExplainOpen(false)}
-                            style={valuePnlModalStyles.okBtn}
-                            accessibilityRole="button"
-                        >
-                            <AppText
-                                fontFamily="medium"
-                                className="font-[500] text-[--color-text]"
-                                style={valuePnlModalStyles.okText}
-                            >
-                                {t('account_asset_ok')}
-                            </AppText>
-                        </Pressable>
-                    </View>
-                </View>
-            </Modal>
+                onClose={() => setValuePnlExplainOpen(false)}
+                variant={'wallet'}
+            />
+
+            <AccountHistoryPickerSheet
+                open={historyPickerOpen}
+                onClose={() => setHistoryPickerOpen(false)}
+                onSelect={(marketType) => {
+                    nav.navigate('TradeOrders', { marketType })
+                }}
+            />
         </View>
     )
 }
-
-const valuePnlModalStyles = StyleSheet.create({
-    backdrop: {
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    root: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: scale(20),
-    },
-    card: {
-        width: '100%',
-        maxWidth: scale(320),
-        borderRadius: scale(14),
-        paddingTop: verticalScale(20),
-        paddingHorizontal: scale(20),
-        overflow: 'hidden',
-        zIndex: 1,
-    },
-    title: {
-        fontSize: proportionalScale(16),
-        lineHeight: verticalScale(24),
-        marginBottom: verticalScale(14),
-    },
-    scroll: {
-        maxHeight: verticalScale(320),
-    },
-    body: {
-        fontSize: proportionalScale(14),
-        lineHeight: verticalScale(22),
-    },
-    bodyGap: {
-        marginTop: verticalScale(12),
-    },
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        marginTop: verticalScale(16),
-        marginHorizontal: scale(-20),
-    },
-    okBtn: {
-        paddingVertical: verticalScale(14),
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    okText: {
-        fontSize: proportionalScale(16),
-        lineHeight: verticalScale(22),
-    },
-})

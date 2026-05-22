@@ -1,5 +1,12 @@
-import React from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
+import React, { type ComponentProps } from 'react'
+import {
+    ActivityIndicator,
+    Pressable,
+    StyleSheet,
+    View,
+    type StyleProp,
+    type ViewStyle,
+} from 'react-native'
 import { useDispatch } from 'react-redux'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import FavoriteUnCheck from '@/assets/icon/favorite/FavoriteUnCheck'
@@ -15,6 +22,9 @@ import Blurred3DBadge from '../Blurred3DImage'
 import AppText from '@/components/AppText'
 import AppButton from '../AppButton'
 import { useTranslation } from 'react-i18next'
+import { jsTheme } from '@/theme/jstheme'
+
+type AppButtonType = NonNullable<ComponentProps<typeof AppButton>['type']>
 
 interface Props {
     title?: string
@@ -22,13 +32,22 @@ interface Props {
     onSubmit: (selectedItems: FavoriteBatchItem[]) => void
     submitText?: string
     submitting?: boolean
+    containerStyle?: StyleProp<ViewStyle>
+    submitButtonType?: AppButtonType
+    forceDark?: boolean
 }
 
-function CheckCircle({ checked }: { checked: boolean }) {
+function CheckCircle({ checked, forceDark = false }: { checked: boolean; forceDark?: boolean }) {
     return checked ? (
-        <FavoriteCheck size={proportionalScale(18)} />
+        <FavoriteCheck
+            size={proportionalScale(18)}
+            fill={forceDark ? 'rgba(255, 255, 255, 0.90)' : undefined}
+        />
     ) : (
-        <FavoriteUnCheck size={proportionalScale(18)} />
+        <FavoriteUnCheck
+            size={proportionalScale(18)}
+            fill={forceDark ? 'rgba(255, 255, 255, 0.50)' : undefined}
+        />
     )
 }
 
@@ -98,6 +117,9 @@ export default function FavoriteRecommendGrid({
     onSubmit,
     submitText = 'Add to Favorites',
     submitting = false,
+    containerStyle,
+    submitButtonType = 'green',
+    forceDark = false,
 }: Props) {
     const { t } = useTranslation()
 
@@ -118,10 +140,10 @@ export default function FavoriteRecommendGrid({
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, containerStyle]}>
             {title && (
                 <AppText
-                    style={styles.title}
+                    style={[styles.title, forceDark ? { color: jsTheme.dark.colorText } : null]}
                     className="font-semibold text-[--color-text]"
                     fontFamily="semibold"
                 >
@@ -134,8 +156,11 @@ export default function FavoriteRecommendGrid({
                         <Pressable
                             disabled={submitting}
                             onPress={() => dispatch(toggleRecommendSymbol(item.symbol))}
-                            style={styles.card}
-                            className="bg-[--background-color-bg-rh]"
+                            style={[
+                                styles.card,
+                                forceDark ? { backgroundColor: jsTheme.dark.colorBgRh } : null,
+                            ]}
+                            className={forceDark ? undefined : 'bg-[--background-color-bg-rh]'}
                         >
                             <View style={styles.cardContent}>
                                 <View className="flex-1">
@@ -146,10 +171,16 @@ export default function FavoriteRecommendGrid({
                                             product={item.product}
                                             containerSize={proportionalScale(26)}
                                             size={proportionalScale(22)}
+                                            forceDark={forceDark}
                                             circular
                                         />
                                         <AppText
-                                            style={styles.symbolText}
+                                            style={[
+                                                styles.symbolText,
+                                                forceDark
+                                                    ? { color: jsTheme.dark.colorText }
+                                                    : null,
+                                            ]}
                                             className="font-medium text-[--color-text]"
                                             fontFamily="medium"
                                         >
@@ -158,7 +189,7 @@ export default function FavoriteRecommendGrid({
                                     </View>
                                 </View>
 
-                                <CheckCircle checked={item.selected} />
+                                <CheckCircle checked={item.selected} forceDark={forceDark} />
                             </View>
                         </Pressable>
                     </View>
@@ -172,7 +203,8 @@ export default function FavoriteRecommendGrid({
                 style={styles.footerButton}
                 textStyle={styles.footerButtonText}
                 onPress={handleSubmit}
-                type="green"
+                type={submitButtonType}
+                themeOverride={forceDark ? 'dark' : undefined}
             >
                 {submitText}
             </AppButton>

@@ -9,12 +9,11 @@ import { useIsFocused } from '@react-navigation/native'
 import {
     Actionsheet,
     ActionsheetContent,
-    ActionsheetItem,
-    ActionsheetItemText,
     ActionsheetDragIndicator,
     ActionsheetDragIndicatorWrapper,
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
+import BottomCard from '@/components/BottomCard'
 import { Checkbox, CheckboxIndicator, CheckboxIcon } from '@/components/ui/checkbox'
 import { CheckIcon } from '@/components/ui/icon'
 import { AlertContext } from '@/layout/AlertContext'
@@ -100,6 +99,8 @@ const Transaction = memo(({ currentUS }) => {
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
+    const orderTypeSheetRef = useRef(null)
+    const currencySheetRef = useRef(null)
     const orderTypeArrowRotate = useSharedValue(0)
     const currencyArrowRotate = useSharedValue(0)
 
@@ -539,7 +540,10 @@ const Transaction = memo(({ currentUS }) => {
                     console.log('[ 现货交易返回 ] >', res)
                     if (res.extra.code == 0) {
                         toast.show({
-                            message: t('swaptrade_orders_text_details_success'),
+                            message:
+                                priceType === 0
+                                    ? t('swaptrade_orders_text_details_success')
+                                    : t('stonks_order_placed'),
                             type: 'success',
                         })
                         emitter.emit('DEALS_DONE')
@@ -772,7 +776,7 @@ const Transaction = memo(({ currentUS }) => {
 
                     {/* 委托类型 */}
                     <Pressable
-                        onPress={() => setShowOrderTypeSheet(true)}
+                        onPress={() => orderTypeSheetRef.current?.open()}
                         style={styles.fieldCard}
                         className="bg-[--color-background-primary50]"
                     >
@@ -818,6 +822,7 @@ const Transaction = memo(({ currentUS }) => {
                                         ? t('rwa_currency_unit_amt')
                                         : t('rwa_currency_unit_qty')
                                 }
+                                containerStyle={styles.floatInput}
                                 value={
                                     marketInputMode === 'amount' ? legalTenderInput : usSharesInput
                                 }
@@ -834,7 +839,7 @@ const Transaction = memo(({ currentUS }) => {
                                 }}
                                 rightElement={
                                     <Pressable
-                                        onPress={() => setShowCurrencySheet(true)}
+                                        onPress={() => currencySheetRef.current?.open()}
                                         style={styles.currencySelector}
                                     >
                                         <AppText
@@ -862,6 +867,7 @@ const Transaction = memo(({ currentUS }) => {
                             <FloatingTextInput
                                 label={`${t('rwa_price_label')} (USDT)`}
                                 value={priceLimitInput}
+                                containerStyle={styles.floatInput}
                                 onChangeText={(val) => handlepriceLimitInput(val)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -870,6 +876,7 @@ const Transaction = memo(({ currentUS }) => {
                             <FloatingTextInput
                                 label={t('rwa_currency_unit_qty')}
                                 value={usSharesInput}
+                                containerStyle={styles.floatInput}
                                 onChangeText={(text) => handleUsSharesInput(text)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -900,8 +907,8 @@ const Transaction = memo(({ currentUS }) => {
                         onPercentChange={handleSliderPercentChange}
                         style={{
                             height: 36,
-                            paddingTop: scaleUpVertical(12),
-                            marginBottom: scaleUpVertical(12),
+                            paddingTop: scaleUpVertical(8),
+                            marginBottom: scaleUpVertical(8),
                         }}
                     />
 
@@ -910,6 +917,7 @@ const Transaction = memo(({ currentUS }) => {
                         <FloatingTextInput
                             label={t('rwa_currency_unit_amt')}
                             value={legalTenderInput}
+                            containerStyle={styles.floatInput}
                             onChangeText={(text) => handleLegalTenderInput(text)}
                             className="!bg-[--background-color-bg-rh] !mb-4"
                             rightElement={
@@ -1086,143 +1094,133 @@ const Transaction = memo(({ currentUS }) => {
                 <RecentTrades symbol={currentUS?.symbol} height={recentTradesHeight} />
             </View>
 
-            {/* 订单类型 Actionsheet */}
-            <Actionsheet
-                isOpen={showOrderTypeSheet}
-                snapPoints={[32]}
-                onClose={() => setShowOrderTypeSheet(false)}
+            {/* 订单类型 */}
+            <BottomCard
+                ref={orderTypeSheetRef}
+                scrollEnabled={false}
+                enableDynamicSizing
+                handleChanges={setShowOrderTypeSheet}
+                handleAnimate={setShowOrderTypeSheet}
+                handleDismiss={() => setShowOrderTypeSheet(false)}
+                name="stonksOrderTypePicker"
             >
-                <ActionsheetBackdrop className="bg-[#000000]" />
-                <ActionsheetContent className="bg-[--color-background-window] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
-                        />
-                    </ActionsheetDragIndicatorWrapper>
-                    <AppText
-                        className="text-[--color-text] font-[600]"
-                        style={styles.sheetCenterTitle}
-                        fontFamily="semibold"
-                    >
-                        {t('rwa_order_type_title')}
-                    </AppText>
-                    <Pressable
-                        onPress={() => {
-                            setPriceType(1)
-                            setShowOrderTypeSheet(false)
-                            lastSliderPctRef.current = -1
-                        }}
-                        style={styles.sheetOptionRow}
-                    >
-                        <View style={styles.sheetOptionLeft}>
-                            <AppText
-                                className="text-[--color-text] font-[500]"
-                                style={styles.sheetOptionTitle}
-                                fontFamily="medium"
-                            >
-                                {t('stonks_limit_order')}
-                            </AppText>
-                            <AppText
-                                className="text-[--color-text-subtle]"
-                                style={styles.sheetOptionDesc}
-                                fontFamily="regular"
-                            >
-                                {t('rwa_limit_order_desc')}
-                            </AppText>
-                        </View>
-                        {priceType === 1 && <ChooseIcon size={scaleUp(16)} />}
-                    </Pressable>
-                    <Pressable
-                        onPress={() => {
-                            setPriceType(0)
-                            setShowOrderTypeSheet(false)
-                            lastSliderPctRef.current = -1
-                        }}
-                        style={styles.sheetOptionRow}
-                    >
-                        <View style={styles.sheetOptionLeft}>
-                            <AppText
-                                className="text-[--color-text] font-[500]"
-                                style={styles.sheetOptionTitle}
-                                fontFamily="medium"
-                            >
-                                {t('stonks_market_order')}
-                            </AppText>
-                            <AppText
-                                className="text-[--color-text-subtle]"
-                                style={styles.sheetOptionDesc}
-                                fontFamily="regular"
-                            >
-                                {t('rwa_market_order_desc')}
-                            </AppText>
-                        </View>
-                        {priceType === 0 && <ChooseIcon size={scaleUp(16)} />}
-                    </Pressable>
-                </ActionsheetContent>
-            </Actionsheet>
+                <AppText
+                    className="text-[--color-text] font-[600]"
+                    style={styles.sheetCenterTitle}
+                    fontFamily="semibold"
+                >
+                    {t('rwa_order_type_title')}
+                </AppText>
+                <Pressable
+                    onPress={() => {
+                        setPriceType(1)
+                        orderTypeSheetRef.current?.close()
+                        lastSliderPctRef.current = -1
+                    }}
+                    style={styles.sheetOptionRow}
+                >
+                    <View style={styles.sheetOptionLeft}>
+                        <AppText
+                            className="text-[--color-text] font-[500]"
+                            style={styles.sheetOptionTitle}
+                            fontFamily="medium"
+                        >
+                            {t('stonks_limit_order')}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.sheetOptionDesc}
+                            fontFamily="regular"
+                        >
+                            {t('rwa_limit_order_desc')}
+                        </AppText>
+                    </View>
+                    {priceType === 1 && <ChooseIcon size={scaleUp(16)} />}
+                </Pressable>
+                <Pressable
+                    onPress={() => {
+                        setPriceType(0)
+                        orderTypeSheetRef.current?.close()
+                        lastSliderPctRef.current = -1
+                    }}
+                    style={styles.sheetOptionRow}
+                >
+                    <View style={styles.sheetOptionLeft}>
+                        <AppText
+                            className="text-[--color-text] font-[500]"
+                            style={styles.sheetOptionTitle}
+                            fontFamily="medium"
+                        >
+                            {t('stonks_market_order')}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.sheetOptionDesc}
+                            fontFamily="regular"
+                        >
+                            {t('rwa_market_order_desc')}
+                        </AppText>
+                    </View>
+                    {priceType === 0 && <ChooseIcon size={scaleUp(16)} />}
+                </Pressable>
+            </BottomCard>
 
-            {/* 货币单位 Actionsheet */}
-            <Actionsheet
-                isOpen={showCurrencySheet}
-                snapPoints={[30]}
-                onClose={() => setShowCurrencySheet(false)}
+            {/* 货币单位 */}
+            <BottomCard
+                ref={currencySheetRef}
+                scrollEnabled={false}
+                enableDynamicSizing
+                handleChanges={setShowCurrencySheet}
+                handleAnimate={setShowCurrencySheet}
+                handleDismiss={() => setShowCurrencySheet(false)}
+                name="stonksCurrencyUnitPicker"
             >
-                <ActionsheetBackdrop className="bg-[#000000]" />
-                <ActionsheetContent className="bg-[--color-background-window] border-0">
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator
-                            className="bg-[--color-text]"
-                            style={styles.dragIndicator}
-                        />
-                    </ActionsheetDragIndicatorWrapper>
+                <AppText
+                    className="text-[--color-text] font-[600]"
+                    style={styles.sheetCenterTitle}
+                    fontFamily="semibold"
+                >
+                    {t('rwa_currency_unit_title')}
+                </AppText>
+                <Pressable
+                    onPress={() => {
+                        setMarketInputMode('quantity')
+                        currencySheetRef.current?.close()
+                        setLegalTenderInput('')
+                        setUsSharesInput('')
+                        lastSliderPctRef.current = -1
+                    }}
+                    style={styles.sheetOptionRow}
+                >
                     <AppText
-                        className="text-[--color-text] font-[600]"
-                        style={styles.sheetCenterTitle}
-                        fontFamily="semibold"
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionTitle}
+                        fontFamily="regular"
                     >
-                        {t('rwa_currency_unit_title')}
+                        {t('rwa_currency_unit_qty')} ({symbolLabel})
                     </AppText>
-                    <Pressable
-                        onPress={() => {
-                            setMarketInputMode('quantity')
-                            setShowCurrencySheet(false)
-                            setLegalTenderInput('')
-                            setUsSharesInput('')
-                            lastSliderPctRef.current = -1
-                        }}
-                        style={styles.sheetOptionRow}
+                    {marketInputMode === 'quantity' && <ChooseIcon size={scaleUp(16)} />}
+                </Pressable>
+                <Pressable
+                    onPress={() => {
+                        setMarketInputMode('amount')
+                        currencySheetRef.current?.close()
+                        setLegalTenderInput('')
+                        setUsSharesInput('')
+                        lastSliderPctRef.current = -1
+                    }}
+                    style={styles.sheetOptionRow}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionTitle}
+                        fontFamily="regular"
                     >
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionTitle}
-                            fontFamily="regular"
-                        >
-                            {t('rwa_currency_unit_qty')} ({symbolLabel})
-                        </AppText>
-                        {marketInputMode === 'quantity' && <ChooseIcon size={scaleUp(16)} />}
-                    </Pressable>
-                    <Pressable
-                        onPress={() => {
-                            setMarketInputMode('amount')
-                            setShowCurrencySheet(false)
-                            setLegalTenderInput('')
-                            setUsSharesInput('')
-                            lastSliderPctRef.current = -1
-                        }}
-                        style={styles.sheetOptionRow}
-                    >
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.sheetOptionTitle}
-                            fontFamily="regular"
-                        >
-                            {t('rwa_currency_unit_amt')} (USDT)
-                        </AppText>
-                        {marketInputMode === 'amount' && <ChooseIcon size={scaleUp(16)} />}
-                    </Pressable>
-                </ActionsheetContent>
-            </Actionsheet>
+                        {t('rwa_currency_unit_amt')} (USDT)
+                    </AppText>
+                    {marketInputMode === 'amount' && <ChooseIcon size={scaleUp(16)} />}
+                </Pressable>
+            </BottomCard>
             <Actionsheet
                 isOpen={searchListModel}
                 snapPoints={[80]}
@@ -1353,7 +1351,7 @@ const styles = StyleSheet.create({
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(14),
         paddingVertical: scaleUpVertical(10),
-        marginTop: scaleUpVertical(12),
+        marginTop: scaleUpVertical(8),
     },
     fieldCardMainText: {
         fontSize: scaleUpFont(14),
@@ -1454,8 +1452,8 @@ const styles = StyleSheet.create({
     },
     orderButton: {
         width: '100%',
-        height: scaleUpVertical(40),
-        marginTop: scaleUpVertical(14),
+        height: scaleUpVertical(36),
+        // marginTop: scaleUpVertical(14),
         borderRadius: scaleUp(999),
         alignItems: 'center',
         justifyContent: 'center',
@@ -1518,6 +1516,9 @@ const styles = StyleSheet.create({
         height: scaleUpVertical(1),
         marginBottom: scaleUpVertical(20),
         marginTop: scaleUpVertical(20),
+    },
+    floatInput: {
+        marginTop: scaleUp(8),
     },
 })
 

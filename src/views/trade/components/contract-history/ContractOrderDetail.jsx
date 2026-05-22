@@ -1,15 +1,20 @@
-import React, { useMemo, useLayoutEffect } from 'react'
+import React, { useEffect, useMemo, useLayoutEffect, useRef } from 'react'
 import { View, StyleSheet, ScrollView, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
+import { useSelector } from 'react-redux'
+import LottieView from 'lottie-react-native'
 
 import AppText from '@/components/AppText'
-import { SuccessIcon3, FailedIcon } from '@/assets/icon'
 
 import { proportionalScale, proportionalVerticalScale, ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
 import { truncateDecimalTrimZero } from '@/utils/utils'
+import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
+import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
+import failedDark from '@/assets/lottie/failed/failed_dark.json'
+import failedLight from '@/assets/lottie/failed/failed_light.json'
 import {
     formatContractQtyUnit,
     formatContractTime,
@@ -56,11 +61,24 @@ const ContractOrderDetail = ({ route }) => {
     const { t } = useTranslation()
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
+    const theme = useSelector((state) => state.user.theme)
+    const animationRef = useRef(null)
 
     const record = useMemo(() => route?.params ?? {}, [route?.params])
 
     const status = Number(record?.status)
     const isSuccess = status === 2
+    const statusAnimationSource = isSuccess
+        ? theme === 'dark'
+            ? finishSmallDark
+            : finishSmallLight
+        : theme === 'dark'
+          ? failedDark
+          : failedLight
+
+    useEffect(() => {
+        animationRef.current?.play()
+    }, [statusAnimationSource])
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -106,20 +124,18 @@ const ContractOrderDetail = ({ route }) => {
                 contentContainerStyle={[styles.container]}
             >
                 <View style={styles.statusBlock}>
-                    <View
-                        className={`${isSuccess ? 'bg-[--color-text-green-deep]' : 'bg-[--color-text-subtle-weak]'} rounded-full justify-center items-center`}
+                    <LottieView
+                        ref={animationRef}
+                        source={statusAnimationSource}
                         style={[
-                            styles.roundFull,
+                            styles.statusAnimation,
                             proportStyles.mb12,
                             proportStyles.mt39,
-                            {
-                                width: ps(72),
-                                height: ps(72),
-                            },
                         ]}
-                    >
-                        {isSuccess ? <SuccessIcon3 /> : <FailedIcon />}
-                    </View>
+                        resizeMode="contain"
+                        autoPlay={false}
+                        loop={false}
+                    />
                     <AppText
                         fontFamily="medium"
                         className={
@@ -220,6 +236,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: proportionalVerticalScale(29),
+    },
+    statusAnimation: {
+        width: ps(72),
+        height: ps(72),
     },
     statusText: {
         fontSize: proportionalScale(16),

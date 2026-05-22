@@ -234,7 +234,7 @@ function ReanimatedIndicatorTabBar({
             <View
                 pointerEvents="none"
                 style={styles.indicatorTrack}
-                className="bg-[--color-border-line]"
+                className="bg-[--color-border-header2]"
             />
         </View>
     )

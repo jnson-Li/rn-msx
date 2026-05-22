@@ -14,6 +14,7 @@ import { forceLogoutToLogin } from '@/utils/logout'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { preloadServiceToken } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { webviewControl } from '@/views/webview/WebViewProvider'
 
 import BackIcon from '@/assets/icon/BackIcon'
 
@@ -44,8 +45,9 @@ function CustomHeader({ back, navigation, options, themeVars }) {
     const headerLeft = options.headerLeft
     const headerRight = options.headerRight
     const backgroundColor = options.headerStyle?.backgroundColor ?? themeVars.bgColor
+    const foregroundColor = options.headerTintColor ?? themeVars.colorText
     const leftContent = headerLeft ? (
-        headerLeft()
+        headerLeft({ tintColor: foregroundColor })
     ) : back ? (
         <Pressable
             onPress={() => navigation.goBack()}
@@ -56,7 +58,7 @@ function CustomHeader({ back, navigation, options, themeVars }) {
                 alignItems: 'center',
             }}
         >
-            <BackIcon />
+            <BackIcon fill={foregroundColor} />
         </Pressable>
     ) : (
         <View />
@@ -97,11 +99,13 @@ function CustomHeader({ back, navigation, options, themeVars }) {
                         paddingHorizontal: 12,
                     }}
                 >
-                    {headerTitle ? headerTitle() : (
+                    {headerTitle ? (
+                        headerTitle()
+                    ) : (
                         <Text
                             numberOfLines={1}
                             style={{
-                                color: themeVars.colorText,
+                                color: foregroundColor,
                                 fontSize: 20,
                                 fontWeight: '500',
                                 textAlign: 'center',
@@ -165,6 +169,11 @@ export default function RootRouter() {
 
         const onBackPress = () => {
             if (!navigationRef.isReady()) return false
+
+            if (webviewControl.canGoBack()) {
+                webviewControl.goBack()
+                return true
+            }
 
             const rootState = navigationRef.getRootState()
             const currentRootRoute = rootState?.routes?.[rootState.index ?? 0]
@@ -238,7 +247,7 @@ export default function RootRouter() {
                                     headerRight: router.headerRight,
                                     headerLeft: router.headerLeft
                                         ? router.headerLeft
-                                        : () => (
+                                        : ({ tintColor } = {}) => (
                                               <Pressable
                                                   onPress={() => navigationRef.current.goBack()}
                                                   style={{
@@ -249,7 +258,7 @@ export default function RootRouter() {
                                                       //   backgroundColor: 'red',
                                                   }}
                                               >
-                                                  <BackIcon />
+                                                  <BackIcon fill={tintColor} />
                                               </Pressable>
                                           ),
                                     headerTitleAlign: 'center',

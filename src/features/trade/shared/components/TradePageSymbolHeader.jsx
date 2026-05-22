@@ -12,9 +12,15 @@ import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/us
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
+import {
+    buildStonks100ChartNavParams,
+    findRwaStockInList,
+    normalizeRwaChartSymbol,
+} from '@/utils/rwaSpotChartNav'
+// import ContractDialog, {
+//     CONTRACT_DIALOG_INITIAL_TAB,
+// } from '@/views/contract/components/ContractDialog'
+import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 
 /**
  * 交易页顶栏（模式切换时不随子视图卸载）
@@ -27,6 +33,7 @@ export default function TradePageSymbolHeader({
 }) {
     const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
+    const stonkList = useSelector((state) => state.deal.stonkList)
     const currentContractDetail = useSelector((state) => state.tradeContract.currentDetail)
     const favoritesVersion = useSelector((state) => state.favorite.favoritesVersion)
     const nav = useNavigation()
@@ -59,12 +66,19 @@ export default function TradePageSymbolHeader({
     )
     const contractDetail = activeMode !== 'spot' ? currentContractDetail : null
 
+    const spotSymbol = activeMode === 'spot' ? symbol : spotDetail?.symbol
+
+    const spotPreview = useMemo(() => {
+        if (activeMode !== 'spot' || !symbol) return null
+        if (spotDetail?.symbol === symbol) return spotDetail
+        return findRwaStockInList(stonkList, symbol)
+    }, [activeMode, symbol, spotDetail, stonkList])
+
     const fetchSpotFavoriteStatus = useCallback(async () => {
-        console.log('[ fetchSpotFavoriteStatus ] >', spotDetail?.symbol, activeMode)
-        if (!spotDetail?.symbol || activeMode !== 'spot') return
+        if (!spotSymbol || activeMode !== 'spot') return
         try {
             const res = await favoriteCheck({
-                symbol: spotDetail.symbol,
+                symbol: spotSymbol,
                 type: 1,
             })
             if (res?.extra?.code === 0) {
@@ -73,11 +87,14 @@ export default function TradePageSymbolHeader({
         } catch (error) {
             console.warn('[TradePageSymbolHeader] fetchSpotFavoriteStatus error:', error)
         }
-    }, [activeMode, spotDetail?.symbol])
+    }, [activeMode, spotSymbol])
 
     useEffect(() => {
-        setSpotIsFavorite(spotDetail?.is_favorite || false)
-    }, [spotDetail?.is_favorite, spotDetail?.symbol])
+        if (activeMode !== 'spot') return
+        if (spotDetail?.symbol === symbol) {
+            setSpotIsFavorite(spotDetail?.is_favorite || false)
+        }
+    }, [activeMode, spotDetail?.is_favorite, spotDetail?.symbol, symbol])
 
     useFocusEffect(
         useCallback(() => {
@@ -94,12 +111,12 @@ export default function TradePageSymbolHeader({
     const handleSpotFavoritePress = useCallback(() => {
         requireLogin(
             async () => {
-                if (!spotDetail?.symbol) return
+                if (!spotSymbol) return
 
                 if (spotIsFavorite) {
                     setSpotIsFavorite(false)
                     await favoriteDelete({
-                        symbol: spotDetail.symbol,
+                        symbol: spotSymbol,
                         type: 1,
                     })
                     toast.show({
@@ -112,7 +129,7 @@ export default function TradePageSymbolHeader({
                 } else {
                     setSpotIsFavorite(true)
                     await favoriteAdd({
-                        symbol: spotDetail.symbol,
+                        symbol: spotSymbol,
                         type: 1,
                     })
                     toast.show({
@@ -128,7 +145,7 @@ export default function TradePageSymbolHeader({
             },
             { stack: 'Stonks100DetailsV2' },
         )
-    }, [spotDetail?.symbol, fetchSpotFavoriteStatus, spotIsFavorite, requireLogin, t, toast])
+    }, [spotSymbol, fetchSpotFavoriteStatus, spotIsFavorite, requireLogin, t, toast])
 
     const handleSymbolPress = useCallback(() => {
         openSymbolArrow()
@@ -137,13 +154,15 @@ export default function TradePageSymbolHeader({
 
     const handleChartPress = useCallback(() => {
         if (activeMode === 'spot') {
-            if (!spotDetail?.symbol) return
-            nav.navigate('Stonks100ChartDetailsV2', spotDetail)
+            if (!symbol) return
+            const preview = spotPreview ?? { symbol }
+            const params = buildStonks100ChartNavParams(preview) ?? { symbol: normalizeRwaChartSymbol(symbol) }
+            nav.navigate('Stonks100ChartDetailsV2', params)
             return
         }
         if (!symbol) return
         navigation.navigate('ContractDetails', { symbol })
-    }, [activeMode, nav, spotDetail, symbol])
+    }, [activeMode, nav, spotPreview, symbol])
 
     const displaySymbol =
         activeMode === 'cryptoContract'
@@ -158,27 +177,30 @@ export default function TradePageSymbolHeader({
 
     const displayPrice =
         activeMode === 'spot'
-            ? hasValue(market?.latestPrice)
+            ? hasValue(market?.latestPrice) &&
+              normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
                 ? market.latestPrice
-                : spotDetail?.price
+                : spotPreview?.price
             : hasValue(market?.latestPrice)
               ? market.latestPrice
               : contractDetail?.price
 
     const displayChange =
         activeMode === 'spot'
-            ? hasValue(market?.change)
+            ? hasValue(market?.change) &&
+              normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
                 ? market.change
-                : spotDetail?.todaysChange
+                : spotPreview?.todaysChange
             : hasValue(market?.change)
               ? market.change
               : contractDetail?.diffValue
 
     const displayChangePercent =
         activeMode === 'spot'
-            ? hasValue(market?.changePercent)
+            ? hasValue(market?.changePercent) &&
+              normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
                 ? market.changePercent
-                : spotDetail?.todaysChangePerc
+                : spotPreview?.todaysChangePerc
             : hasValue(market?.changePercent)
               ? market.changePercent
               : contractDetail?.upDownsScope
@@ -197,12 +219,13 @@ export default function TradePageSymbolHeader({
               ? rwaFavorite.onFavoritePress
               : cryptoFavorite.onFavoritePress
 
-    const dialogInitialTab =
+    const dialogInitialPrimaryTab = activeMode === 'spot' ? 'spot' : 'futures'
+    const dialogInitialCategory =
         activeMode === 'spot'
-            ? CONTRACT_DIALOG_INITIAL_TAB.RWA
+            ? 'rwa'
             : activeMode === 'rwaContract'
-              ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES
-              : CONTRACT_DIALOG_INITIAL_TAB.CRYPTO_FUTURES
+              ? 'rwa_futures'
+              : 'crypto_futures'
 
     return (
         <>
@@ -221,10 +244,27 @@ export default function TradePageSymbolHeader({
                 activeMode={activeMode}
             />
 
+            {/* 
             <ContractDialog
                 key={activeMode}
                 ref={contractDialogRef}
                 initialActiveTab={dialogInitialTab}
+                preferSelectionCallback
+                onContractPickerOpenChange={syncSymbolArrow}
+                onSelect={(nextSymbol, selection) => {
+                    const nextMode = selection?.selectionMode
+                    if (!nextSymbol) return
+                    if (nextSymbol === symbol && (!nextMode || nextMode === activeMode)) return
+                    onContractSymbolSelect?.(nextSymbol, selection)
+                }}
+            />
+            */}
+
+            <ContractDialogV2
+                key={activeMode}
+                ref={contractDialogRef}
+                initialPrimaryTab={dialogInitialPrimaryTab}
+                initialCategory={dialogInitialCategory}
                 preferSelectionCallback
                 onContractPickerOpenChange={syncSymbolArrow}
                 onSelect={(nextSymbol, selection) => {

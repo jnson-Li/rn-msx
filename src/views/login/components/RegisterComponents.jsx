@@ -15,6 +15,7 @@ import {
     xcardUserRegisterV2,
     getUserProfile,
     getUserType,
+    xcardUserV3SendRegisterCode,
 } from '@/api/auth'
 import {
     setUserInfo,
@@ -28,6 +29,7 @@ import translations from './code-info'
 
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import AliyunCaptcha from '@/components/AliyunCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack, VStack } from '@/components/ui'
@@ -41,6 +43,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 
 const DOMAINS = [
     '@gmail.com',
@@ -199,6 +202,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const [xcardTip, setXcardTip] = useState(false)
 
     const timerRef = useRef(null)
+    const aliyunCaptchaRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
@@ -262,11 +266,17 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            const response = await sendEmailCode({
+
+            const captchaResult = await aliyunCaptchaRef.current?.verify()
+            if (!captchaResult?.captchaVerifyParam) return
+
+            const response = await xcardUserV3SendRegisterCode({
                 email: formData.email,
                 code_type: 'register',
+                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
             console.log('[ response ] >', response)
+
             if (response.extra.code === 0) {
                 toast.show({
                     message: t('bind_email_success_sent'),
@@ -274,24 +284,28 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 })
                 setFirstMAC(true)
                 startCountdown()
-            } else if (response.extra.code === 12304) {
+                return
+            }
+
+            if (response.extra.code === 12304) {
                 toast.show({
                     message: t_local.stonks_account_exists_autologin,
                     type: 'error',
                 })
                 initForm(3)
-            } else {
-                toast.show({
-                    message: response.extra.msg,
-                    type: 'error',
-                })
+                return
             }
-        } catch (error) {
+
             toast.show({
-                message: t('send_code_failed'),
+                message: t('change_email_error_send_failed'),
                 type: 'error',
             })
+        } catch (error) {
             console.error('发送验证码失败:', error)
+            toast.show({
+                message: t('change_email_error_send_failed'),
+                type: 'error',
+            })
         } finally {
             setCodeLoading(false)
         }
@@ -397,7 +411,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 pwd: encryptedPwd,
                 confirm_pwd: encryptedPwd,
                 device_id: 'app',
-                xCardInviteCode: '',
+                inviteCode: data.invitationCode,
                 cardNumber: data.xcard?.replace(/\s/g, ''),
             })
 
@@ -494,6 +508,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />
@@ -646,7 +661,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     />
                                 )}
                             />
-                            {/* <Pressable
+                            <Pressable
                                 className="flex-row items-center mt-4"
                                 style={styles.toggleRow}
                                 onPress={() => setShowInvitationCode(!showInvitationCode)}
@@ -697,7 +712,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                         />
                                     )}
                                 />
-                            )} */}
+                            )}
                         </>
                     )}
 

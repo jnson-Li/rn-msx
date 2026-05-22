@@ -17,6 +17,9 @@ export default function WalletH5Page() {
     // 进入页面显示 WebView，离开页面隐藏（WebView 常驻实现“预加载/秒开”）
     useFocusEffect(
         useCallback(() => {
+            webviewControl.setTabBarHeight(tabBarHeight)
+            webviewControl.setInsetsTop(insets.top)
+            webviewControl.setInseTsBottom(insets.bottom)
             webviewControl.setWebPath('xcard')
             webviewControl.show()
             syncReload()
@@ -31,7 +34,7 @@ export default function WalletH5Page() {
                 dispatch(setWalletH5TabBarHidden(false))
                 webviewControl.hide()
             }
-        }, [dispatch]),
+        }, [dispatch, tabBarHeight, insets.top, insets.bottom]),
     )
 
     // 让 WebView 层适配 TabBar + 安全区（须包含 insets.bottom，否则异步得到的安全区不会同步到 WebView）

@@ -123,7 +123,7 @@ export default function HomePage() {
                 onClose={() => setSearchVisible(false)}
                 hintText={hintText}
                 onItemPress={(item, category) => {
-                    if (category === 'crypto') return
+                    console.log('[ SearchPanel ] >', { item, category })
                     Keyboard.dismiss()
                     if (category === 'rwa') {
                         navigation.navigate('Stonks100ChartDetailsV2', {
@@ -134,6 +134,14 @@ export default function HomePage() {
                         const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractPage',
+                            isRwaContract
+                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
+                                : { ...item, symbol: item.symbol + item.sub_symbol },
+                        )
+                    } else if (category === 'crypto') {
+                        const isRwaContract = /\.M$/i.test(item.symbol)
+                        navigation.navigate(
+                            'ContractDetails',
                             isRwaContract
                                 ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
                                 : { ...item, symbol: item.symbol + item.sub_symbol },

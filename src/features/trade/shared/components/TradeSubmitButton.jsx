@@ -52,8 +52,8 @@ export default function TradeSubmitButton({
 const styles = StyleSheet.create({
     button: {
         width: '100%',
-        height: scaleUpVertical(40),
-        marginTop: scaleUpVertical(14),
+        height: scaleUpVertical(36),
+        marginTop: scaleUpVertical(6),
         borderRadius: scaleUp(999),
         alignItems: 'center',
         justifyContent: 'center',

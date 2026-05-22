@@ -17,16 +17,17 @@ import { useTranslation } from 'react-i18next'
 import * as Clipboard from 'expo-clipboard'
 
 import {
-    sendEmailCode,
     checkEmailCode,
     changeLoginPasswordAPI,
     resetLoginPasswordAPI,
+    xcardUserV3SendRegisterCode,
 } from '@/api/auth'
 import { setLoginOrRegister } from '@/store/slices/userslices'
 import { md5Password } from '@/utils/crypto'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
+import AliyunCaptcha from '@/components/AliyunCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import { HStack } from '@/components/ui'
@@ -40,6 +41,7 @@ import {
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
+import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 
 const DOMAINS = [
     '@gmail.com',
@@ -208,6 +210,7 @@ const VerificationCode = () => {
     const [MACCodeModal, setMACCodeModal] = useState(false)
 
     const timerRef = useRef(null)
+    const aliyunCaptchaRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
 
@@ -357,9 +360,13 @@ const VerificationCode = () => {
                 return
             }
 
-            const response = await sendEmailCode({
+            const captchaResult = await aliyunCaptchaRef.current?.verify()
+            if (!captchaResult?.captchaVerifyParam) return
+
+            const response = await xcardUserV3SendRegisterCode({
                 email: targetEmail,
                 code_type: 'change_password',
+                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
 
             if (response.extra.code === 0) {
@@ -369,12 +376,13 @@ const VerificationCode = () => {
                 })
                 setFirstMAC(true)
                 startCountdown()
-            } else {
-                toast.show({
-                    message: response.extra.msg || t('change_email_error_send_failed'),
-                    type: 'error',
-                })
+                return
             }
+
+            toast.show({
+                message: response.extra.msg || t('change_email_error_send_failed'),
+                type: 'error',
+            })
         } catch (error) {
             console.error('[ handleSendCode error ]', error)
             toast.show({
@@ -1259,6 +1267,7 @@ const VerificationCode = () => {
                     </ModalFooter>
                 </ModalContent>
             </Modal>
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
         </SafeAreaView>
     )
 }

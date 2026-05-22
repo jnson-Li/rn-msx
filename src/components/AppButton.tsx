@@ -31,6 +31,7 @@ interface AppButtonProps {
     style?: StyleProp<ViewStyle>
     textStyle?: StyleProp<TextStyle>
     activeOpacity?: number
+    themeOverride?: 'light' | 'dark'
 }
 
 const HAS_ROUNDED_CLASS_REGEX = /(^|\s)rounded(?:-[^\s]+)?(?=\s|$)/
@@ -149,10 +150,11 @@ const AppButton = ({
     style,
     textStyle,
     activeOpacity = 0.8,
+    themeOverride,
 }: AppButtonProps) => {
     const { theme } = useSelector((state: any) => state.user)
 
-    const currentTheme = theme === 'dark' ? 'dark' : 'light'
+    const currentTheme = themeOverride ?? (theme === 'dark' ? 'dark' : 'light')
     const colorConfig = BUTTON_THEME_MAP[currentTheme][type]
     const isDisabled = disabled || loading
 

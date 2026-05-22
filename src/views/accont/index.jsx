@@ -30,6 +30,9 @@ import { useSelector, useDispatch } from 'react-redux'
 import { setShowBalance } from '@/store/slices/userslices'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { RWAStock, RWAContract } from './components/PortfolioScreen'
+import UnrealizedPnlExplainModal from './components/UnrealizedPnlExplainModal'
+import CostPriceExplainModal from './components/CostPriceExplainModal'
+import AccountHistoryPickerSheet from './components/AccountHistoryPickerSheet'
 import ShareModal from '@/components/ShareModal'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
 import { useIsFocused } from '@react-navigation/native'
@@ -334,7 +337,12 @@ export default function AccountPage({ route, navigation }) {
     const [dividendLoading, setDividendLoading] = useState(false)
     const [dividendLoadingMore, setDividendLoadingMore] = useState(false)
     const [dividendInited, setDividendInited] = useState(false)
+    const [unrealizedPnlExplainOpen, setUnrealizedPnlExplainOpen] = useState(false)
+    const [costPriceExplainOpen, setCostPriceExplainOpen] = useState(false)
+    const [historyPickerOpen, setHistoryPickerOpen] = useState(false)
     const DIVIDEND_PAGE_SIZE = 20
+    const openUnrealizedPnlExplain = useCallback(() => setUnrealizedPnlExplainOpen(true), [])
+    const openCostPriceExplain = useCallback(() => setCostPriceExplainOpen(true), [])
 
     const { t } = useTranslation()
     const isFocused = useIsFocused()
@@ -604,6 +612,8 @@ export default function AccountPage({ route, navigation }) {
                             <RWAStock
                                 item={item.data}
                                 isLast={item.isLast}
+                                onUnrealizedPnlLabelPress={openUnrealizedPnlExplain}
+                                onCostPriceLabelPress={openCostPriceExplain}
                                 onSharePress={() =>
                                     handleShare({
                                         ...item.data,
@@ -680,6 +690,8 @@ export default function AccountPage({ route, navigation }) {
             handleInvestmentTabChange,
             handleDividendItemPress,
             handleShare,
+            openUnrealizedPnlExplain,
+            openCostPriceExplain,
         ],
     )
 
@@ -805,9 +817,7 @@ export default function AccountPage({ route, navigation }) {
 
                         {/* 历史记录 */}
                         <Pressable
-                            onPress={() => {
-                                navigation.navigate('TradeOrders', { marketType: 'asset_bill' })
-                            }}
+                            onPress={() => setHistoryPickerOpen(true)}
                             className="flex-col items-center"
                             style={proportStyles.gap4}
                         >
@@ -838,12 +848,21 @@ export default function AccountPage({ route, navigation }) {
             </View>
         ),
         // showBalance 变化时头部余额显示需更新；userType 影响按钮逻辑
-        [userType, t, navigation, assetSnapshotData], //showBalance, handleBalanceTips,
+        [userType, t, navigation, assetSnapshotData, setHistoryPickerOpen], //showBalance, handleBalanceTips,
     )
 
     return (
         <View className="flex-1">
             <ShareModal ref={shareModalRef} />
+            <UnrealizedPnlExplainModal
+                visible={unrealizedPnlExplainOpen}
+                onClose={() => setUnrealizedPnlExplainOpen(false)}
+                variant="spot"
+            />
+            <CostPriceExplainModal
+                visible={costPriceExplainOpen}
+                onClose={() => setCostPriceExplainOpen(false)}
+            />
             <FlatList
                 data={flatListData}
                 keyExtractor={keyExtractor}
@@ -923,6 +942,14 @@ export default function AccountPage({ route, navigation }) {
                 open={notYetOpenSheet.visible}
                 presentKey={notYetOpenSheet.presentKey}
                 onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
+            />
+
+            <AccountHistoryPickerSheet
+                open={historyPickerOpen}
+                onClose={() => setHistoryPickerOpen(false)}
+                onSelect={(marketType) => {
+                    navigation.navigate('TradeOrders', { marketType })
+                }}
             />
         </View>
     )

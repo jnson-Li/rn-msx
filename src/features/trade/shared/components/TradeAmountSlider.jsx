@@ -8,13 +8,10 @@ import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matte
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 
-const TradeAmountSlider = React.forwardRef(function TradeAmountSlider({
-    stages = 5,
-    initialStage = 0,
-    onStageChange,
-    onPercentChange,
-    style,
-}, ref) {
+const TradeAmountSlider = React.forwardRef(function TradeAmountSlider(
+    { stages = 5, initialStage = 0, onStageChange, onPercentChange, style },
+    ref,
+) {
     const theme = useSelector((state) => state.user.theme)
 
     return (
@@ -32,8 +29,8 @@ const TradeAmountSlider = React.forwardRef(function TradeAmountSlider({
             style={[
                 {
                     height: 36,
-                    paddingTop: scaleUpVertical(12),
-                    marginBottom: scaleUpVertical(12),
+                    paddingTop: scaleUpVertical(8),
+                    marginBottom: scaleUpVertical(8),
                 },
                 style,
             ]}

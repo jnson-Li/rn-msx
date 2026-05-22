@@ -13,6 +13,8 @@ export interface FavoriteRecommendItem extends FavoriteBatchItem {
 export interface FavoriteState {
     favoriteSymbols: string[]
     favoriteSilentRefreshVersion: number
+    favoriteOrderSyncVersion: number
+    favoriteOrderSyncSourceScene: 'home' | 'market' | null
     recommendList: FavoriteRecommendItem[]
     favoritesVersion: number
 }
@@ -20,6 +22,8 @@ export interface FavoriteState {
 const initialState: FavoriteState = {
     favoriteSymbols: [],
     favoriteSilentRefreshVersion: 0,
+    favoriteOrderSyncVersion: 0,
+    favoriteOrderSyncSourceScene: null,
     recommendList: [],
     favoritesVersion: 0,
 }
@@ -69,6 +73,11 @@ const favoriteSlice = createSlice({
         bumpFavoriteSilentRefreshVersion: (state) => {
             state.favoriteSilentRefreshVersion = (state.favoriteSilentRefreshVersion ?? 0) + 1
         },
+
+        emitFavoriteOrderSync: (state, action: PayloadAction<'home' | 'market'>) => {
+            state.favoriteOrderSyncVersion += 1
+            state.favoriteOrderSyncSourceScene = action.payload
+        },
     },
 })
 
@@ -81,6 +90,7 @@ export const {
     replaceFavoriteSymbols,
     bumpFavoritesVersion,
     bumpFavoriteSilentRefreshVersion,
+    emitFavoriteOrderSync,
 } = favoriteSlice.actions
 
 export default favoriteSlice.reducer

@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     },
     desc: {
         marginTop: proportionalVerticalScale(8),
-        fontSize: proportionalFontScale(13),
+        fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(18),
         // maxWidth: '74%',
     },
@@ -161,22 +161,6 @@ const HomeSwiper = ({ navigation }) => {
         }
     }, [])
 
-    const pauseAndResumeLater = useCallback(() => {
-        if (pagerTimerRef.current) {
-            clearInterval(pagerTimerRef.current)
-            pagerTimerRef.current = null
-        }
-
-        if (resumeTimerRef.current) {
-            clearTimeout(resumeTimerRef.current)
-        }
-
-        resumeTimerRef.current = setTimeout(() => {
-            startAutoPlay()
-            resumeTimerRef.current = null
-        }, PAUSE_AFTER_INTERACTION_MS)
-    }, [startAutoPlay])
-
     useEffect(() => {
         if (isFocused) {
             startAutoPlay()
@@ -221,15 +205,11 @@ const HomeSwiper = ({ navigation }) => {
         [navigation, requireLogin],
     )
 
-    const onPageSelected = useCallback(
-        (event) => {
-            const nextIndex = event?.nativeEvent?.position ?? 0
-            currentIndexRef.current = nextIndex
-            setActivePage(nextIndex)
-            pauseAndResumeLater()
-        },
-        [pauseAndResumeLater],
-    )
+    const onPageSelected = useCallback((event) => {
+        const nextIndex = event?.nativeEvent?.position ?? 0
+        currentIndexRef.current = nextIndex
+        setActivePage(nextIndex)
+    }, [])
 
     const onPageTouchStart = useCallback(() => {
         if (pagerTimerRef.current) {
@@ -283,7 +263,7 @@ const HomeSwiper = ({ navigation }) => {
                                 {banner.title}
                             </AppText>
                             <AppText
-                                className="text-[--color-text-weak]"
+                                className="text-[--color-text-primary]"
                                 style={styles.desc}
                                 fontFamily="regular"
                                 numberOfLines={2}

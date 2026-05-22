@@ -379,7 +379,7 @@ export default function MarketScreen({ route }: Props) {
         enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
         refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
-        silentRefreshKey: activeTab !== 'favorites' ? favoriteSilentRefreshVersion : undefined,
+        silentRefreshKey: activeTab === 'favorites' ? favoriteSilentRefreshVersion : undefined,
         initialFetchSilent:
             (activeTab === 'favorites' && favoritePollingResumeVersion > 0) ||
             (activeTab !== 'favorites' &&
@@ -406,6 +406,7 @@ export default function MarketScreen({ route }: Props) {
         if (sceneTab === 'favorites') {
             return (
                 <FavoritesContent
+                    isActive={activeTab === 'favorites'}
                     scene="market"
                     list={tabState.cache.list}
                     loading={tabState.cache.loading}

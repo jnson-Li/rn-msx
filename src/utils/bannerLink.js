@@ -1,7 +1,22 @@
 import { getProductionAccessibleWebViewBaseURL } from '@/api/api-domain-selector'
 
 const APP_NAVIGATE_PREFIX = 'app://navigate/'
-const INTERNAL_WEB_HOSTS = new Set(['x.msx.com'])
+const INTERNAL_WEB_HOSTS = new Set([
+    'x.msx.com',
+    'app1.fluxarazenqiopulseva.mobi',
+    'app2.nexlyravortixlumora.tech',
+    'app3.orbitexnovaraechoza.site',
+])
+
+const addEnvHost = (value) => {
+    try {
+        if (!value) return
+        INTERNAL_WEB_HOSTS.add(new URL(value).host)
+    } catch {}
+}
+
+addEnvHost(process.env.EXPO_PUBLIC_XCARD_API)
+addEnvHost(process.env.EXPO_PUBLIC_VITE_API_PATH)
 
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0
 
@@ -52,6 +67,14 @@ const mapToAccessibleWebUrl = async (url) => {
     const hashPath = parsed.pathname.replace(/^\/+/, '')
 
     return `${normalizedBase}/#${hashPath}${parsed.search || ''}`
+}
+
+const isInternalWebUrl = (url) => {
+    try {
+        return INTERNAL_WEB_HOSTS.has(new URL(url).host)
+    } catch {
+        return false
+    }
 }
 
 export const parseBannerLinkUrl = (linkUrl) => {
@@ -114,9 +137,11 @@ export const openBannerLink = async ({ linkUrl, navigation, title }) => {
     }
 
     if (parsed.type === 'web') {
+        const isInternal = isInternalWebUrl(parsed.url)
         const accessibleUrl = await mapToAccessibleWebUrl(parsed.url)
 
-        navigation?.navigate?.('WebActivityPage', {
+        // 根据是否是内部 H5 域名来决定打开哪个页面
+        navigation?.navigate?.(isInternal ? 'WebActivityPage' : 'ExternalWebPage', {
             title,
             webUrl: accessibleUrl,
         })

@@ -68,7 +68,12 @@ export default function AssetBillWithdrawTab() {
             return (
                 <TouchableOpacity
                     className="bg-[--color-background] flex flex-col"
-                    style={[proportStyles.br8, proportStyles.gap8, proportStyles.pv10]}
+                    style={[
+                        proportStyles.br8,
+                        proportStyles.gap8,
+                        proportStyles.pt24,
+                        proportStyles.pb16,
+                    ]}
                     activeOpacity={0.8}
                     onPress={() => navigation.navigate('TransactionDetail', { type: 1, ...item })}
                 >
@@ -93,7 +98,7 @@ export default function AssetBillWithdrawTab() {
 
                     <View className="flex-row items-center justify-between">
                         <AppText
-                            fontFamily="medium"
+                            fontFamily="regular"
                             className="font-[400] text-[--color-text-subtle]"
                             style={proportStyles.fs12}
                             useFontForAllLanguages
@@ -101,7 +106,7 @@ export default function AssetBillWithdrawTab() {
                             {dayjs(item.timestamp).format('YYYY-MM-DD HH:mm')}
                         </AppText>
                         <AppText
-                            fontFamily="medium"
+                            fontFamily="regular"
                             style={[proportStyles.fs12, { color: status.color }]}
                             className="font-[400]"
                         >

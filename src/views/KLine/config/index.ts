@@ -39,6 +39,6 @@ export const KLINE_PERIOD_OPTIONS: KLinePeriodOption[] = [
     { period: '4h', labelKey: 'kline_period_4h' },
     { period: '1d', labelKey: 'kline_period_1day' },
     { period: '1w', labelKey: 'kline_period_1week' },
-    // { period: '1mo', labelKey: 'kline_period_1mon' },
+    { period: '1mo', labelKey: 'kline_period_1mon' },
     // { period: '1y', labelKey: 'kline_period_1year' },
 ]

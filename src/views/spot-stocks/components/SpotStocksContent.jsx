@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Dimensions, Platform, RefreshControl } from 'react-native'
+import { View, Text, TouchableOpacity, Dimensions, Platform } from 'react-native'
 import { useState, useCallback, useEffect, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import FloatingTextInput from '@/components/FloatingTextInput'
@@ -38,6 +38,7 @@ import { jsTheme } from '@/theme/jstheme'
 import SkeletonLoading from 'expo-skeleton-loading'
 import StageSliderReanimated from '../../components/StageSliderReanimated'
 import { formatNumber, addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
+import { ThemedRefreshControl, ThemedRefreshOverlay } from '@/components/ThemedRefreshControl'
 import CurrentEntrustment from './components/CurrentEntrustment'
 import OrderHistory from './components/OrderHistory'
 import CurrentHoldings from '@/views/stonks100-details/components/CurrentHoldings'
@@ -213,15 +214,16 @@ const SpotStocksContent = ({ route }) => {
     }, [currentUS?.symbol, t, i18n.language])
 
     return (
-        <Animated.ScrollView
+        <View style={{ flex: 1 }}>
+            <Animated.ScrollView
             ref={outerRef}
             onScroll={scrollHandler}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 100 }}
             scrollEnabled={true}
-            refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
-        >
+            refreshControl={<ThemedRefreshControl {...refreshControlProps} />}
+            >
             {/* 顶部 Header，用于测量 headerHeight */}
             <Animated.View
                 onLayout={(e) => {
@@ -427,7 +429,9 @@ const SpotStocksContent = ({ route }) => {
             <Animated.View style={{ flex: 1, minHeight: height - 100 }}>
                 <TabView tabs={routes} />
             </Animated.View>
-        </Animated.ScrollView>
+            </Animated.ScrollView>
+            <ThemedRefreshOverlay refreshing={refreshControlProps?.refreshing} />
+        </View>
     )
 }
 

@@ -304,7 +304,7 @@ const UnbindGoogleVerification = () => {
 
     const replaceVerificationHandler = () => {
         setMode('replace')
-        setStep(2)
+        setNoticeOpen(true)
     }
 
     const UnbindVerificationHandler = () => {
@@ -700,7 +700,9 @@ const UnbindGoogleVerification = () => {
                             style={styles.modalTitle}
                             fontFamily="medium"
                         >
-                            {t_local.google_unbind_notice}
+                            {mode === 'replace'
+                                ? t_local.google_replace_notice
+                                : t_local.google_unbind_notice}
                         </AppText>
                         <AppText
                             className="text-[--color-text] mt-4"

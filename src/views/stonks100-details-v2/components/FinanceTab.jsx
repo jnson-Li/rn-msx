@@ -29,13 +29,16 @@ const isZhLang = (lang) => lang === 'zh' || lang === 'zh_TW'
 // - 其他语言：仅年份 + 年报标签（如 "2025 Annual Report"）
 const formatPeriodLabel = (item, t, lang) => {
     if (!item || !item.period_end) return ''
-    const annualLabel = t('stonks_detail_period_annual')
-    if (isZhLang(lang)) {
-        return `${item.period_end}${annualLabel}`
-    }
-    const year = String(item.period_end).slice(0, 4)
-    if (!/^\d{4}$/.test(year)) return ''
-    return `${year} ${annualLabel}`
+    // 去除年报 不判断语言  所有语言展示日期格式一样
+    // const annualLabel = t('stonks_detail_period_annual')
+    const annualLabel = ''
+    return `${item.period_end}${annualLabel}`
+    // if (isZhLang(lang)) {
+    //     return `${item.period_end}${annualLabel}`
+    // }
+    // const year = String(item.period_end).slice(0, 4)
+    // if (!/^\d{4}$/.test(year)) return ''
+    // return `${year} ${annualLabel}`
 }
 
 const ModuleDivider = () => <View style={styles.moduleDivider} />
@@ -47,14 +50,8 @@ const FinanceTab = memo(({ extInfo, loading = false }) => {
     const skeletonBackground = theme === 'light' ? '#FFFFFF' : '#000000'
     const skeletonHighlight = theme === 'light' ? '#EAEAEA' : '#191919'
 
-    const incomeItem = useMemo(
-        () => pickFirstItem(extInfo?.income_statements) || {},
-        [extInfo],
-    )
-    const balanceItem = useMemo(
-        () => pickFirstItem(extInfo?.balance_sheets) || {},
-        [extInfo],
-    )
+    const incomeItem = useMemo(() => pickFirstItem(extInfo?.income_statements) || {}, [extInfo])
+    const balanceItem = useMemo(() => pickFirstItem(extInfo?.balance_sheets) || {}, [extInfo])
     const cashFlowItem = useMemo(
         () => pickFirstItem(extInfo?.cash_flow_statements) || {},
         [extInfo],
@@ -173,11 +170,11 @@ const FinanceTab = memo(({ extInfo, loading = false }) => {
                         value: incomeItem.revenue,
                         formatter: fmtMoney,
                     },
-                    {
-                        label: t('stonks_detail_revenue_non_gaap'),
-                        value: null,
-                        formatter: () => null,
-                    },
+                    // {
+                    //     label: t('stonks_detail_revenue_non_gaap'),
+                    //     value: null,
+                    //     formatter: () => null,
+                    // },
                     {
                         label: t('stonks_detail_revenue_yoy_growth'),
                         value: incomeItem.revenue_yoy_growth,
@@ -193,11 +190,11 @@ const FinanceTab = memo(({ extInfo, loading = false }) => {
                         value: incomeItem.net_income_attributable_common,
                         formatter: fmtMoney,
                     },
-                    {
-                        label: t('stonks_detail_net_income_non_gaap'),
-                        value: null,
-                        formatter: () => null,
-                    },
+                    // {
+                    //     label: t('stonks_detail_net_income_non_gaap'),
+                    //     value: null,
+                    //     formatter: () => null,
+                    // },
                     {
                         label: t('stonks_detail_revenue_per_share'),
                         value: incomeItem.revenue_per_share,
@@ -239,19 +236,29 @@ const FinanceTab = memo(({ extInfo, loading = false }) => {
                         value: balanceItem.book_value_per_share,
                         formatter: fmtPerShare,
                     },
+                    // {
+                    //     label: t('stonks_detail_roe'),
+                    //     value: balanceItem.return_on_equity,
+                    //     formatter: fmtPercent,
+                    // },
+                    // {
+                    //     label: t('stonks_detail_roa'),
+                    //     value: balanceItem.return_on_assets,
+                    //     formatter: fmtPercent,
+                    // },
+                    // {
+                    //     label: t('stonks_detail_ebitda'),
+                    //     value: balanceItem.ebitda,
+                    //     formatter: fmtMoney,
+                    // },
                     {
-                        label: t('stonks_detail_roe'),
-                        value: balanceItem.return_on_equity,
-                        formatter: fmtPercent,
+                        label: t('stonks_detail_long_term_debt'),
+                        value: balanceItem.long_term_debt,
+                        formatter: fmtMoney,
                     },
                     {
-                        label: t('stonks_detail_roa'),
-                        value: balanceItem.return_on_assets,
-                        formatter: fmtPercent,
-                    },
-                    {
-                        label: t('stonks_detail_ebitda'),
-                        value: balanceItem.ebitda,
+                        label: t('stonks_detail_total_equity'),
+                        value: balanceItem.total_equity,
                         formatter: fmtMoney,
                     },
                 ])}

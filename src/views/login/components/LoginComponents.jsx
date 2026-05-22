@@ -13,6 +13,7 @@ import {
     getUserType,
     xcardUserLoginV2VerifyPassword,
     setLoginPassword,
+    xcardUserV3SendLoginCode,
 } from '@/api/auth'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
@@ -25,11 +26,13 @@ import {
 } from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
+import AliyunCaptcha from '@/components/AliyunCaptcha'
 import LoginBack from '@/assets/icon/LoginBack'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -162,6 +165,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const userType = useSelector((state) => state.user.userType)
 
     const timerRef = useRef(null)
+    const aliyunCaptchaRef = useRef(null)
 
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
@@ -276,7 +280,58 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     }
 
     // 发送验证码
-    const handleSendCode = async () => {
+    // const handleSendCode = async () => {
+    //     if (codeLoading) return
+
+    //     try {
+    //         Keyboard.dismiss()
+    //         setCodeLoading(true)
+
+    //         const currentFormData = getValues()
+    //         const targetEmail = formData.email || currentFormData.email
+    //         const encryptedPwd = await md5Password(
+    //             formData.password || currentFormData.password || '',
+    //         )
+
+    //         const captchaResult = await aliyunCaptchaRef.current?.verify()
+    //         if (!captchaResult?.captchaVerifyParam) return
+
+    //         const response = await xcardUserV3SendLoginCode({
+    //             email: targetEmail,
+    //             pwd: encryptedPwd,
+    //             captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+    //         })
+    //         console.log('[ response ] >', response)
+
+    //         if (response.extra.code === 0) {
+    //             toast.show({
+    //                 message: t('bind_email_success_sent'),
+    //                 type: 'success',
+    //             })
+
+    //             setFirstMAC(true)
+    //             startCountdown()
+    //             return
+    //         }
+
+    //         toast.show({
+    //             message: response.extra.msg || t('change_email_error_send_failed'),
+    //             type: 'error',
+    //         })
+    //     } catch (error) {
+    //         console.error('发送验证码失败:', error)
+
+    //         toast.show({
+    //             message: t('change_email_error_send_failed'),
+    //             type: 'error',
+    //         })
+    //     } finally {
+    //         setCodeLoading(false)
+    //     }
+    // }
+
+    // 发送验证码设置密码
+    const handleSendCodeSetPassword = async () => {
         if (codeLoading) return
 
         try {
@@ -316,7 +371,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             setCodeLoading(false)
         }
     }
-
     const onSubmit = async (values) => {
         if (loginLoading) return
 
@@ -363,7 +417,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     email: allData.email,
                     pwd: encryptedPwd,
                 })
-                console.log('[ 校验密码 ] >', res)
                 if (res.extra.code === 0) {
                     setStep(3)
                 } else {
@@ -574,6 +627,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />
@@ -785,7 +839,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                                     style={styles.sendCodeButton}
                                                     onPress={() => {
                                                         if (countdown > 0) return
-                                                        handleSendCode()
+                                                        handleSendCodeSetPassword()
                                                     }}
                                                 >
                                                     <AppText

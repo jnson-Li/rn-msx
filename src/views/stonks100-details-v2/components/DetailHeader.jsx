@@ -1,5 +1,7 @@
 import { View, StyleSheet, Pressable } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
 import { useIsFocused } from '@react-navigation/native'
@@ -22,9 +24,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
 import AppText from '@/components/AppText'
-import ContractDialog, {
-    CONTRACT_DIALOG_INITIAL_TAB,
-} from '@/views/contract/components/ContractDialog'
+import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
@@ -64,11 +64,17 @@ const DetailHeader = ({
     const [contractPickerOpen, setContractPickerOpen] = useState(false)
     const currentSymbolRef = useRef('')
     const contractDialogRef = useRef(null)
+    const { animatedStyle: pickerArrowAnimatedStyle, openArrow, syncArrow } =
+        useBottomSheetArrowAnimation()
+
+    useEffect(() => {
+        syncArrow(contractPickerOpen)
+    }, [contractPickerOpen, syncArrow])
 
     const openContractDialog = useCallback(() => {
-        setContractPickerOpen(true)
+        openArrow()
         contractDialogRef.current?.present()
-    }, [])
+    }, [openArrow])
 
     const handleContractSelect = useCallback(
         (symbol) => {
@@ -358,13 +364,13 @@ const DetailHeader = ({
                                 >
                                     /USDT
                                 </AppText>
-                                <Icon
-                                    size={scaleUp(18)}
-                                    className={`text-[--color-text]${
-                                        contractPickerOpen ? ' rotate-180' : ''
-                                    }`}
-                                    icon="&#xe62a;"
-                                />
+                                <Animated.View style={pickerArrowAnimatedStyle}>
+                                    <Icon
+                                        size={scaleUp(18)}
+                                        className="text-[--color-text]"
+                                        icon="&#xe62a;"
+                                    />
+                                </Animated.View>
                             </Pressable>
                         ) : (
                             renderSkeleton(styles.headerTitleSkeleton)
@@ -436,12 +442,13 @@ const DetailHeader = ({
                     </HStack>
                 </HStack>
             </HStack>
-            <ContractDialog
-                initialActiveTab={CONTRACT_DIALOG_INITIAL_TAB.RWA}
+            <ContractDialogV2
+                initialPrimaryTab="spot"
+                initialCategory="rwa"
                 ref={contractDialogRef}
                 forceDark={forceContractDialogDark}
                 onContractPickerOpenChange={setContractPickerOpen}
-                onSelect={handleContractSelect}
+                // onSelect={handleContractSelect}
             />
         </>
     )

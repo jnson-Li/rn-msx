@@ -14,7 +14,7 @@ import LeveragePlusIcon from '@/assets/icon/LeveragePlusIcon'
 import LeverageMinusIcon from '@/assets/icon/LeverageMinusIcon'
 
 function buildLeverageMarks(leverTypes) {
-    let minLeverage = 5
+    let minLeverage = 1
     let maxLeverage = 100
 
     if (leverTypes) {

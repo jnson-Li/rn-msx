@@ -64,7 +64,7 @@ export default function MarketCategoryTabs({
                         key={item.key}
                         onPress={() => onChange(item.key)}
                         style={styles.tab}
-                        className={`${active ? 'bg-[--color-border-line]' : 'bg-transparent'}`}
+                        className={`${active ? 'bg-[--color-border-header2]' : 'bg-transparent'}`}
                     >
                         <AppText
                             style={styles.label}

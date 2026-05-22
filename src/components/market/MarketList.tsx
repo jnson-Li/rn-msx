@@ -11,6 +11,7 @@ import {
     NativeSyntheticEvent,
     Platform,
     Pressable,
+    ScrollView,
     StyleSheet,
     UIManager,
     View,
@@ -18,6 +19,7 @@ import {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
     runOnJS,
+    runOnUI,
     type SharedValue,
     useAnimatedStyle,
     useSharedValue,
@@ -56,6 +58,7 @@ import {
 import { updateMarketFavoriteStatus } from '@/store/slices/market-data-slice'
 import * as Haptics from 'expo-haptics'
 import { jsTheme } from '@/theme/jstheme'
+import NativeSortableScrollView from 'msx-native-sortable-scroll'
 
 interface Props {
     scrollEnabled?: boolean
@@ -78,6 +81,7 @@ interface Props {
     shouldDisableItemPress?: () => boolean
     isFavoritesList?: boolean
     dragSortEnabled?: boolean
+    useNativeFavoriteDragSort?: boolean
     preserveVisualOrderOnDragEnd?: boolean
     onDragSortingChange?: (sorting: boolean) => void
     onDragSortEnd?: (items: MarketRowItem[]) => void | Promise<void>
@@ -93,6 +97,15 @@ type ToastInstance = {
     }) => void
 }
 
+type NativeSortableScrollDragEvent = {
+    nativeEvent: {
+        fromIndex: number
+        toIndex: number
+        order: string[]
+        scrollY: number
+    }
+}
+
 const scaleUp = (size: number) => proportionalScale(size)
 const scaleUpVertical = (size: number) => proportionalVerticalScale(size)
 const scaleUpFont = (size: number) => proportionalFontScale(size)
@@ -104,9 +117,12 @@ const FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET = scaleUpVertical(20)
 const FAVORITE_POPOVER_BACKGROUND = '#3A3A3A'
 const FAVORITE_ICON_ACTIVE_COLOR = '#FEAE2B'
 const MARKET_ROW_HEIGHT = scaleUpVertical(56)
-const DRAG_SORT_LONG_PRESS_DELAY_MS = 800
-const FAVORITE_LONG_PRESS_DELAY_MS = 1600
+const DRAG_SORT_LONG_PRESS_DELAY_MS = 300
+const FAVORITE_LONG_PRESS_DELAY_MS = 1000
 const DRAG_MOVE_THRESHOLD = 4
+const DRAG_AUTO_SCROLL_EDGE_DISTANCE = scaleUpVertical(72)
+const DRAG_AUTO_SCROLL_STEP = scaleUpVertical(6)
+const DRAG_AUTO_SCROLL_FRAME_INTERVAL_MS = 32
 const DRAG_ACTIVE_BORDER_COLOR = 'rgba(188, 255, 47, 0.72)'
 const DRAG_ACTIVE_SHADOW_OFFSET_Y = scaleUpVertical(6)
 const DRAG_ACTIVE_SHADOW_RADIUS = scaleUp(10)
@@ -141,7 +157,15 @@ const getMarketListItemKey = (item: MarketRowItem, _index: number) => {
 }
 
 type PositionMap = Record<string, number>
-
+type DragAutoScrollDebugPayload = {
+    rowCenterY: number
+    viewportHeight: number
+    contentHeight: number
+    scrollY: number
+    maxScrollY: number
+    targetIndex: number
+    itemCount: number
+}
 const getMarketListPositions = (items: MarketRowItem[]) =>
     items.reduce<PositionMap>((positions, item, index) => {
         positions[getMarketListItemKey(item, index)] = index
@@ -162,6 +186,26 @@ const clamp = (value: number, min: number, max: number) => {
     return Math.min(Math.max(value, min), max)
 }
 
+const getClampedDragTranslateY = (
+    gestureTranslationY: number,
+    currentScrollY: number,
+    startScrollY: number,
+    startPosition: number,
+    itemCount: number,
+) => {
+    'worklet'
+    const startTop = startPosition * MARKET_ROW_HEIGHT
+    const minTranslateY = -startTop
+    const maxTranslateY = (itemCount - 1 - startPosition) * MARKET_ROW_HEIGHT
+
+    return clamp(gestureTranslationY + currentScrollY - startScrollY, minTranslateY, maxTranslateY)
+}
+
+const getDragTargetIndex = (translateY: number, startPosition: number, itemCount: number) => {
+    'worklet'
+    return clamp(startPosition + Math.round(translateY / MARKET_ROW_HEIGHT), 0, itemCount - 1)
+}
+
 const getItemsByPositionMap = (items: MarketRowItem[], positions: PositionMap) =>
     [...items].sort((leftItem, rightItem) => {
         const leftPosition = positions[getMarketListItemKey(leftItem, 0)] ?? 0
@@ -169,6 +213,15 @@ const getItemsByPositionMap = (items: MarketRowItem[], positions: PositionMap) =
 
         return leftPosition - rightPosition
     })
+
+const getItemsByOrderedKeys = (items: MarketRowItem[], orderedKeys: string[]) => {
+    const itemMap = new Map(items.map((item, index) => [getMarketListItemKey(item, index), item]))
+    const orderedItems = orderedKeys
+        .map((key) => itemMap.get(key))
+        .filter(Boolean) as MarketRowItem[]
+
+    return orderedItems.length === items.length ? orderedItems : items
+}
 
 const getMarketListVisualOrderKey = (items: MarketRowItem[], positions: PositionMap) =>
     getItemsByPositionMap(items, positions)
@@ -428,6 +481,15 @@ const styles = StyleSheet.create({
     sortableRowShell: {
         borderRadius: scaleUp(8),
     },
+    headerLayer: {
+        zIndex: 0,
+        elevation: 0,
+    },
+    listLayer: {
+        zIndex: 0,
+        elevation: 0,
+        overflow: 'hidden',
+    },
 })
 
 const MarketRow = memo(function MarketRow({
@@ -474,9 +536,7 @@ const MarketRow = memo(function MarketRow({
     //           ? item.symbol.replace(/USDT$/i, '')
     //           : item.symbol
     const displaySymbol =
-        activeCategoryKey === 'crypto'
-            ? formatMarketCryptoSpotBaseSymbol(item.symbol)
-            : item.symbol
+        activeCategoryKey === 'crypto' ? formatMarketCryptoSpotBaseSymbol(item.symbol) : item.symbol
     const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
 
     const priceText = `$${formatNumberWithCommasFixed2(
@@ -698,6 +758,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
     onOpenPopover,
     onDragStart,
     onDragMove,
+    onDragAutoScroll,
     onDragEnd,
     onDragCancel,
     positions,
@@ -705,9 +766,14 @@ const SortableMarketRow = memo(function SortableMarketRow({
     isDropCommitting,
     activeIndex,
     targetIndex,
+    dragStartPosition,
+    dragStartScrollY,
+    dragGestureTranslateY,
     dragTranslateY,
     listViewportHeight,
+    listContentHeight,
     listScrollY,
+    cancelDragForFavoritePopover,
     activeBackgroundColor,
 }: {
     item: MarketRowItem
@@ -722,6 +788,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
     onOpenPopover: (item: MarketRowItem, isFavorite: boolean, index: number) => void
     onDragStart: (item: MarketRowItem, index: number) => void
     onDragMove: () => void
+    onDragAutoScroll: (direction: -1 | 0 | 1, payload?: DragAutoScrollDebugPayload) => void
     onDragEnd: (fromIndex: number, toIndex: number) => void
     onDragCancel: () => void
     positions: SharedValue<PositionMap>
@@ -729,14 +796,18 @@ const SortableMarketRow = memo(function SortableMarketRow({
     isDropCommitting: SharedValue<boolean>
     activeIndex: SharedValue<number>
     targetIndex: SharedValue<number>
+    dragStartPosition: SharedValue<number>
+    dragStartScrollY: SharedValue<number>
+    dragGestureTranslateY: SharedValue<number>
     dragTranslateY: SharedValue<number>
     listViewportHeight: SharedValue<number>
+    listContentHeight: SharedValue<number>
     listScrollY: SharedValue<number>
+    cancelDragForFavoritePopover: SharedValue<boolean>
     activeBackgroundColor: string
 }) {
     const hasMoved = useSharedValue(false)
     const hasEnded = useSharedValue(false)
-    const startPosition = useSharedValue(index)
     const lastHapticTargetIndex = useSharedValue(-1)
     const panGesture = useMemo(
         () =>
@@ -744,9 +815,12 @@ const SortableMarketRow = memo(function SortableMarketRow({
                 .activateAfterLongPress(DRAG_SORT_LONG_PRESS_DELAY_MS)
                 .onStart(() => {
                     const currentPosition = positions.value[itemKey] ?? index
+                    cancelDragForFavoritePopover.value = false
                     hasMoved.value = false
                     hasEnded.value = false
-                    startPosition.value = currentPosition
+                    dragStartPosition.value = currentPosition
+                    dragStartScrollY.value = listScrollY.value
+                    dragGestureTranslateY.value = 0
                     lastHapticTargetIndex.value = currentPosition
                     activeKey.value = itemKey
                     isDropCommitting.value = false
@@ -757,11 +831,19 @@ const SortableMarketRow = memo(function SortableMarketRow({
                     runOnJS(onDragStart)(item, index)
                 })
                 .onUpdate((event) => {
-                    const startTop = startPosition.value * MARKET_ROW_HEIGHT
-                    const minTranslateY = listScrollY.value - startTop
-                    const maxTranslateY =
-                        listScrollY.value + listViewportHeight.value - startTop - MARKET_ROW_HEIGHT
-                    const nextTranslateY = clamp(event.translationY, minTranslateY, maxTranslateY)
+                    if (cancelDragForFavoritePopover.value) {
+                        return
+                    }
+
+                    const startTop = dragStartPosition.value * MARKET_ROW_HEIGHT
+                    dragGestureTranslateY.value = event.translationY
+                    const nextTranslateY = getClampedDragTranslateY(
+                        dragGestureTranslateY.value,
+                        listScrollY.value,
+                        dragStartScrollY.value,
+                        dragStartPosition.value,
+                        itemCount,
+                    )
 
                     dragTranslateY.value = nextTranslateY
 
@@ -770,10 +852,10 @@ const SortableMarketRow = memo(function SortableMarketRow({
                         runOnJS(onDragMove)()
                     }
 
-                    const nextIndex = clamp(
-                        startPosition.value + Math.round(nextTranslateY / MARKET_ROW_HEIGHT),
-                        0,
-                        itemCount - 1,
+                    const nextIndex = getDragTargetIndex(
+                        nextTranslateY,
+                        dragStartPosition.value,
+                        itemCount,
                     )
 
                     if (nextIndex !== targetIndex.value) {
@@ -806,18 +888,78 @@ const SortableMarketRow = memo(function SortableMarketRow({
 
                         targetIndex.value = nextIndex
                     }
+
+                    const maxScrollY = Math.max(
+                        0,
+                        listContentHeight.value - listViewportHeight.value,
+                    )
+                    if (maxScrollY > 0) {
+                        const rowCenterY =
+                            startTop + nextTranslateY - listScrollY.value + MARKET_ROW_HEIGHT / 2
+                        const autoScrollPayload = {
+                            rowCenterY,
+                            viewportHeight: listViewportHeight.value,
+                            contentHeight: listContentHeight.value,
+                            scrollY: listScrollY.value,
+                            maxScrollY,
+                            targetIndex: nextIndex,
+                            itemCount,
+                        }
+
+                        if (
+                            rowCenterY >
+                                listViewportHeight.value - DRAG_AUTO_SCROLL_EDGE_DISTANCE &&
+                            listScrollY.value < maxScrollY
+                        ) {
+                            runOnJS(onDragAutoScroll)(1, autoScrollPayload)
+                        } else if (
+                            rowCenterY < DRAG_AUTO_SCROLL_EDGE_DISTANCE &&
+                            listScrollY.value > 0
+                        ) {
+                            runOnJS(onDragAutoScroll)(-1, autoScrollPayload)
+                        } else {
+                            runOnJS(onDragAutoScroll)(0, autoScrollPayload)
+                        }
+                    } else {
+                        runOnJS(onDragAutoScroll)(0, {
+                            rowCenterY: 0,
+                            viewportHeight: listViewportHeight.value,
+                            contentHeight: listContentHeight.value,
+                            scrollY: listScrollY.value,
+                            maxScrollY,
+                            targetIndex: nextIndex,
+                            itemCount,
+                        })
+                    }
                 })
                 .onEnd(() => {
-                    const fromIndex = startPosition.value
+                    if (cancelDragForFavoritePopover.value) {
+                        runOnJS(onDragCancel)()
+                        activeKey.value = ''
+                        isDropCommitting.value = false
+                        activeIndex.value = -1
+                        targetIndex.value = -1
+                        dragStartPosition.value = -1
+                        dragStartScrollY.value = 0
+                        dragGestureTranslateY.value = 0
+                        dragTranslateY.value = 0
+                        hasMoved.value = false
+                        hasEnded.value = false
+                        lastHapticTargetIndex.value = -1
+                        return
+                    }
+
+                    const fromIndex = dragStartPosition.value
                     const toIndex = targetIndex.value
                     hasEnded.value = true
 
                     if (hasMoved.value) {
                         dragTranslateY.value = withTiming(
-                            (toIndex - startPosition.value) * MARKET_ROW_HEIGHT,
-                            { duration: 120 },
+                            (toIndex - dragStartPosition.value) * MARKET_ROW_HEIGHT,
+                            { duration: 90 },
                             (finished) => {
                                 isDropCommitting.value = true
+                                dragGestureTranslateY.value = 0
                                 dragTranslateY.value = 0
                                 hasEnded.value = false
 
@@ -834,6 +976,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
                         isDropCommitting.value = false
                         activeIndex.value = -1
                         targetIndex.value = -1
+                        dragGestureTranslateY.value = 0
                         dragTranslateY.value = 0
                         hasEnded.value = false
                     }
@@ -842,12 +985,18 @@ const SortableMarketRow = memo(function SortableMarketRow({
                     lastHapticTargetIndex.value = -1
                 })
                 .onFinalize(() => {
-                    if (!hasEnded.value && activeKey.value === itemKey && !hasMoved.value) {
+                    if (
+                        !hasEnded.value &&
+                        !isDropCommitting.value &&
+                        activeKey.value === itemKey &&
+                        !hasMoved.value
+                    ) {
                         runOnJS(onDragCancel)()
                         activeKey.value = ''
                         isDropCommitting.value = false
                         activeIndex.value = -1
                         targetIndex.value = -1
+                        dragGestureTranslateY.value = 0
                         dragTranslateY.value = 0
                         hasMoved.value = false
                         lastHapticTargetIndex.value = -1
@@ -856,6 +1005,10 @@ const SortableMarketRow = memo(function SortableMarketRow({
         [
             activeIndex,
             activeKey,
+            cancelDragForFavoritePopover,
+            dragGestureTranslateY,
+            dragStartPosition,
+            dragStartScrollY,
             dragTranslateY,
             hasEnded,
             hasMoved,
@@ -865,14 +1018,15 @@ const SortableMarketRow = memo(function SortableMarketRow({
             itemKey,
             itemCount,
             lastHapticTargetIndex,
+            listContentHeight,
             listScrollY,
             listViewportHeight,
+            onDragAutoScroll,
             onDragCancel,
             onDragEnd,
             onDragMove,
             onDragStart,
             positions,
-            startPosition,
             targetIndex,
         ],
     )
@@ -881,7 +1035,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
         const currentPosition = positions.value[itemKey] ?? index
         const isActive = activeKey.value === itemKey
         const offset = (currentPosition - index) * MARKET_ROW_HEIGHT
-        const activeStartOffset = (startPosition.value - index) * MARKET_ROW_HEIGHT
+        const activeStartOffset = (dragStartPosition.value - index) * MARKET_ROW_HEIGHT
 
         if (isActive) {
             return {
@@ -909,7 +1063,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
                 backgroundColor: 'transparent',
                 borderWidth: 0,
                 shadowOpacity: 0,
-                transform: [{ translateY: withTiming(offset, { duration: 120 }) }],
+                transform: [{ translateY: withTiming(offset, { duration: 90 }) }],
             }
         }
 
@@ -925,7 +1079,7 @@ const SortableMarketRow = memo(function SortableMarketRow({
 
     return (
         <GestureDetector gesture={panGesture}>
-            <Animated.View style={[styles.sortableRowShell, animatedStyle]}>
+            <Animated.View style={[animatedStyle]}>
                 <MarketRow
                     item={item}
                     quote={quote}
@@ -1014,6 +1168,7 @@ export default function MarketList({
     shouldDisableItemPress,
     isFavoritesList = false,
     dragSortEnabled = false,
+    useNativeFavoriteDragSort = false,
     preserveVisualOrderOnDragEnd = false,
     onDragSortingChange,
     onDragSortEnd,
@@ -1027,31 +1182,49 @@ export default function MarketList({
     const listLayerRef = useRef<View>(null)
     const listLayerHandleRef = useRef<number | null>(null)
     const flatListRef = useRef<FlatList<MarketRowItem>>(null)
+    const scrollViewRef = useRef<ScrollView>(null)
     const listTopRef = useRef(0)
     const scrollYRef = useRef(0)
     const headerHeightRef = useRef(0)
     const dragStartOrderKeyRef = useRef('')
+    const dragStartPositionsRef = useRef<PositionMap | null>(null)
     const visualOrderLockedRef = useRef(false)
-    const lastMembershipKeyRef = useRef('')
+    const lastMembershipKeyRef = useRef(getMarketListMembershipKey(items))
     const lastCategoryKeyRef = useRef<string | undefined>(activeCategoryKey)
     const lastSortUnlockKeyRef = useRef<string | undefined>(sortUnlockKey)
     const shouldPreserveVisualOrderRef = useRef(false)
     const suppressNextPressRef = useRef(false)
+    const favoritePopoverFromDragRef = useRef(false)
     const favoriteLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const dragAutoScrollDirectionRef = useRef<-1 | 0 | 1>(0)
+    const dragAutoScrollFrameRef = useRef<number | null>(null)
+    const requestedAutoScrollYRef = useRef(0)
+    const visualScrollYRef = useRef(0)
+    const isCommittingVisualScrollRef = useRef(false)
+    const lastDragAutoScrollFrameAtRef = useRef(0)
     const dragPositions = useSharedValue<PositionMap>({})
     const activeDragKey = useSharedValue('')
     const isDropCommitting = useSharedValue(false)
     const activeDragIndex = useSharedValue(-1)
     const targetDragIndex = useSharedValue(-1)
+    const dragStartPosition = useSharedValue(-1)
+    const dragStartScrollY = useSharedValue(0)
+    const dragGestureTranslateY = useSharedValue(0)
     const dragTranslateY = useSharedValue(0)
     const listViewportHeight = useSharedValue(0)
+    const listContentHeight = useSharedValue(0)
     const listScrollY = useSharedValue(0)
+    const listVisualTranslateY = useSharedValue(0)
+    const cancelDragForFavoritePopover = useSharedValue(false)
     const [openFavoritePopover, setOpenFavoritePopover] = useState<OpenFavoritePopover>(null)
     const [hiddenFavoriteKeys, setHiddenFavoriteKeys] = useState<Record<string, boolean>>({})
     const [isDragSorting, setIsDragSorting] = useState(false)
     const currentLanguage = i18n.resolvedLanguage ?? i18n.language
-    const dragActiveBackgroundColor =
-        jsTheme[theme === 'dark' ? 'dark' : 'light']?.colorBgRh ?? jsTheme.light.colorBgRh
+    const dragActiveBackgroundColor = theme === 'dark' ? '#141415' : '#F5F5F5'
+    const shouldUseNativeFavoriteDragSort =
+        isFavoritesList && dragSortEnabled && useNativeFavoriteDragSort
+    const shouldUseNativeScrollContainer = scrollEnabled || shouldUseNativeFavoriteDragSort
+    const shouldEnableNativeScroll = scrollEnabled || (isFavoritesList && !isDragSorting)
     const closeFavoritePopover = useCallback(() => {
         setOpenFavoritePopover(null)
     }, [])
@@ -1068,16 +1241,33 @@ export default function MarketList({
         return `${item.symbol}:${product ?? ''}`
     }, [])
 
+    const displayItems = useMemo(
+        () =>
+            isFavoritesList ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)]) : items,
+        [getItemKey, hiddenFavoriteKeys, isFavoritesList, items],
+    )
+    const renderedItems = displayItems
+
     const openFavoritePopoverAtItem = useCallback(
-        (item: MarketRowItem, isFavorite: boolean, index: number) => {
+        (
+            item: MarketRowItem,
+            isFavorite: boolean,
+            index: number,
+            options?: { visualIndex?: number; scrollY?: number },
+        ) => {
             const screenWidth = Dimensions.get('window').width
             const left = screenWidth / 2 - FAVORITE_POPOVER_WIDTH / 2
             const itemKey = getMarketListItemKey(item, index)
-            const visualIndex = dragPositions.value[itemKey] ?? index
+            const visualIndex =
+                options?.visualIndex ??
+                ((isDragSorting || visualOrderLockedRef.current) && !shouldUseNativeFavoriteDragSort
+                    ? (dragPositions.value[itemKey] ?? index)
+                    : index)
+            const currentScrollY = options?.scrollY ?? scrollYRef.current
 
             const openWithListTop = (listTop: number) => {
                 listTopRef.current = listTop
-                const rowTop = listTop + visualIndex * MARKET_ROW_HEIGHT - scrollYRef.current
+                const rowTop = listTop + visualIndex * MARKET_ROW_HEIGHT - currentScrollY
                 const anchorTop =
                     rowTop +
                     (Platform.OS === 'android' ? FAVORITE_POPOVER_ANDROID_ANCHOR_OFFSET : 0)
@@ -1085,20 +1275,6 @@ export default function MarketList({
                     scaleUpVertical(8),
                     anchorTop - FAVORITE_POPOVER_HEIGHT - FAVORITE_POPOVER_GAP,
                 )
-
-                console.log('[favoritePopover computed position]', {
-                    symbol: item.symbol,
-                    product: item.product,
-                    index,
-                    visualIndex,
-                    listTop,
-                    headerHeight: headerHeightRef.current,
-                    scrollY: scrollYRef.current,
-                    rowTop,
-                    anchorTop,
-                    top,
-                    left,
-                })
 
                 setOpenFavoritePopover({
                     key: getItemKey(item),
@@ -1115,66 +1291,103 @@ export default function MarketList({
                     openWithListTop(y)
                 })
             ) {
-                console.log('[favoritePopover measure fallback]', {
-                    symbol: item.symbol,
-                    product: item.product,
-                    index,
-                    visualIndex,
-                    listTop: listTopRef.current,
-                })
                 openWithListTop(listTopRef.current)
             }
         },
-        [dragPositions, getItemKey],
+        [dragPositions, getItemKey, isDragSorting, shouldUseNativeFavoriteDragSort],
     )
 
     const openFavoritePopoverFromDragIdle = useCallback(
         (item: MarketRowItem, index: number) => {
             clearFavoriteLongPressTimer()
+            favoritePopoverFromDragRef.current = true
             suppressNextPressRef.current = true
+            const stablePositions = {
+                ...(dragStartPositionsRef.current ?? dragPositions.value),
+            }
+            const itemKey = getMarketListItemKey(item, index)
+            const visualIndex = stablePositions[itemKey] ?? index
+            runOnUI(
+                (
+                    positions: PositionMap,
+                    dragPositionsValue: SharedValue<PositionMap>,
+                    activeKeyValue: SharedValue<string>,
+                    dropCommittingValue: SharedValue<boolean>,
+                    activeIndexValue: SharedValue<number>,
+                    targetIndexValue: SharedValue<number>,
+                    startPositionValue: SharedValue<number>,
+                    startScrollYValue: SharedValue<number>,
+                    gestureTranslateYValue: SharedValue<number>,
+                    translateYValue: SharedValue<number>,
+                    cancelValue: SharedValue<boolean>,
+                ) => {
+                    'worklet'
+                    cancelValue.value = true
+                    dragPositionsValue.value = positions
+                    activeKeyValue.value = ''
+                    dropCommittingValue.value = false
+                    activeIndexValue.value = -1
+                    targetIndexValue.value = -1
+                    startPositionValue.value = -1
+                    startScrollYValue.value = 0
+                    gestureTranslateYValue.value = 0
+                    translateYValue.value = 0
+                },
+            )(
+                stablePositions,
+                dragPositions,
+                activeDragKey,
+                isDropCommitting,
+                activeDragIndex,
+                targetDragIndex,
+                dragStartPosition,
+                dragStartScrollY,
+                dragGestureTranslateY,
+                dragTranslateY,
+                cancelDragForFavoritePopover,
+            )
             setIsDragSorting(false)
             onDragSortingChange?.(false)
 
-            if (shouldDisableItemPress?.()) return
-            openFavoritePopoverAtItem(item, getItemFavoriteValue(item), index)
+            requestAnimationFrame(() => {
+                if (shouldDisableItemPress?.()) return
+                openFavoritePopoverAtItem(item, getItemFavoriteValue(item), index, { visualIndex })
+            })
         },
         [
             clearFavoriteLongPressTimer,
+            activeDragIndex,
+            activeDragKey,
+            cancelDragForFavoritePopover,
+            dragGestureTranslateY,
+            dragPositions,
+            dragStartPosition,
+            dragStartScrollY,
+            dragTranslateY,
+            isDropCommitting,
             onDragSortingChange,
             openFavoritePopoverAtItem,
             shouldDisableItemPress,
+            targetDragIndex,
         ],
     )
 
-    const displayItems = useMemo(
+    const nativeSortableResetKey = useMemo(
         () =>
-            isFavoritesList ? items.filter((item) => !hiddenFavoriteKeys[getItemKey(item)]) : items,
-        [getItemKey, hiddenFavoriteKeys, isFavoritesList, items],
+            Platform.OS === 'android'
+                ? [
+                      'native-favorites',
+                      activeCategoryKey ?? '',
+                      sortUnlockKey ?? '',
+                      getMarketListMembershipKey(renderedItems),
+                  ].join(':')
+                : 'native-favorites',
+        [activeCategoryKey, renderedItems, sortUnlockKey],
     )
-    const renderedItems = displayItems
     const listExtraData = useMemo(
         () => ({ currentLanguage, dragSortEnabled, quoteMap }),
         [currentLanguage, dragSortEnabled, quoteMap],
     )
-
-    useEffect(() => {
-        console.log(
-            '[MarketList first 3 items]',
-            renderedItems.slice(0, 3).map((item, index) => ({
-                index,
-                fav_id: item.fav_id,
-                symbol: item.symbol,
-                product: item.product,
-                price: item.price ?? item.lastPrice,
-                changePct: item.todaysChangePerc ?? item.changePct,
-            })),
-            {
-                total: renderedItems.length,
-                dragSortEnabled,
-                preserveVisualOrderOnDragEnd,
-            },
-        )
-    }, [dragSortEnabled, preserveVisualOrderOnDragEnd, renderedItems])
 
     useEffect(() => {
         if (isDragSorting) return
@@ -1197,6 +1410,9 @@ export default function MarketList({
             isDropCommitting.value = false
             activeDragIndex.value = -1
             targetDragIndex.value = -1
+            dragStartPosition.value = -1
+            dragStartScrollY.value = 0
+            dragGestureTranslateY.value = 0
             dragTranslateY.value = 0
             return
         }
@@ -1213,6 +1429,9 @@ export default function MarketList({
             isDropCommitting.value = false
             activeDragIndex.value = -1
             targetDragIndex.value = -1
+            dragStartPosition.value = -1
+            dragStartScrollY.value = 0
+            dragGestureTranslateY.value = 0
             dragTranslateY.value = 0
             return
         }
@@ -1237,10 +1456,17 @@ export default function MarketList({
         isDropCommitting.value = false
         activeDragIndex.value = -1
         targetDragIndex.value = -1
+        dragStartPosition.value = -1
+        dragStartScrollY.value = 0
+        dragGestureTranslateY.value = 0
         dragTranslateY.value = 0
+        dragStartPositionsRef.current = null
     }, [
         activeDragIndex,
         activeDragKey,
+        dragGestureTranslateY,
+        dragStartPosition,
+        dragStartScrollY,
         dragPositions,
         dragTranslateY,
         isDropCommitting,
@@ -1252,12 +1478,235 @@ export default function MarketList({
         targetDragIndex,
     ])
 
+    useEffect(() => {
+        listContentHeight.value = Math.max(
+            listContentHeight.value,
+            renderedItems.length * MARKET_ROW_HEIGHT,
+        )
+    }, [listContentHeight, renderedItems.length])
+
+    const attachScrollViewRef = useCallback((node: ScrollView | null) => {
+        scrollViewRef.current = node
+    }, [])
+
+    const stopDragAutoScroll = useCallback(() => {
+        dragAutoScrollDirectionRef.current = 0
+
+        if (dragAutoScrollFrameRef.current !== null) {
+            cancelAnimationFrame(dragAutoScrollFrameRef.current)
+            dragAutoScrollFrameRef.current = null
+        }
+        lastDragAutoScrollFrameAtRef.current = 0
+    }, [])
+
+    const syncScrollStateToActual = useCallback(
+        (actualScrollY: number) => {
+            requestedAutoScrollYRef.current = actualScrollY
+            visualScrollYRef.current = actualScrollY
+            listScrollY.value = actualScrollY
+            listVisualTranslateY.value = 0
+            isCommittingVisualScrollRef.current = false
+        },
+        [listScrollY, listVisualTranslateY],
+    )
+
+    const syncDragTargetIndex = useCallback(
+        (nextIndex: number) => {
+            const itemKey = activeDragKey.value
+            const previousTargetIndex = targetDragIndex.value
+
+            if (!itemKey || nextIndex === previousTargetIndex) return
+
+            const nextPositions = { ...dragPositions.value }
+
+            Object.keys(nextPositions).forEach((key) => {
+                if (key === itemKey) return
+
+                const position = dragPositions.value[key]
+
+                if (nextIndex > previousTargetIndex) {
+                    if (position > previousTargetIndex && position <= nextIndex) {
+                        nextPositions[key] = position - 1
+                    }
+                } else if (nextIndex < previousTargetIndex) {
+                    if (position < previousTargetIndex && position >= nextIndex) {
+                        nextPositions[key] = position + 1
+                    }
+                }
+            })
+
+            nextPositions[itemKey] = nextIndex
+            dragPositions.value = nextPositions
+            targetDragIndex.value = nextIndex
+        },
+        [activeDragKey, dragPositions, targetDragIndex],
+    )
+
+    const syncDragPositionForScroll = useCallback(
+        (nextScrollY: number) => {
+            const startPosition = dragStartPosition.value
+
+            if (startPosition < 0) return
+
+            const nextTranslateY = getClampedDragTranslateY(
+                dragGestureTranslateY.value,
+                nextScrollY,
+                dragStartScrollY.value,
+                startPosition,
+                renderedItems.length,
+            )
+            const nextIndex = getDragTargetIndex(
+                nextTranslateY,
+                startPosition,
+                renderedItems.length,
+            )
+
+            dragTranslateY.value = nextTranslateY
+            syncDragTargetIndex(nextIndex)
+        },
+        [
+            dragGestureTranslateY,
+            dragStartPosition,
+            dragStartScrollY,
+            dragTranslateY,
+            renderedItems.length,
+            syncDragTargetIndex,
+        ],
+    )
+
+    const scrollFavoritesTo = useCallback((nextScrollY: number) => {
+        const scrollView = scrollViewRef.current as {
+            scrollTo?: (options: { x?: number; y?: number; animated?: boolean }) => void
+            getNativeScrollRef?: () => {
+                scrollTo?: (options: { x?: number; y?: number; animated?: boolean }) => void
+            } | null
+            getScrollResponder?: () => {
+                scrollResponderScrollTo?: (options: {
+                    x?: number
+                    y?: number
+                    animated?: boolean
+                }) => void
+            } | null
+        } | null
+
+        const nativeScrollRef = scrollView?.getNativeScrollRef?.() ?? null
+        const scrollResponder = scrollView?.getScrollResponder?.() ?? null
+
+        if (typeof scrollView?.scrollTo === 'function') {
+            scrollView.scrollTo({ y: nextScrollY, animated: false })
+            return
+        }
+
+        if (typeof nativeScrollRef?.scrollTo === 'function') {
+            nativeScrollRef.scrollTo({ y: nextScrollY, animated: false })
+            return
+        }
+
+        if (typeof scrollResponder?.scrollResponderScrollTo === 'function') {
+            scrollResponder.scrollResponderScrollTo({ y: nextScrollY, animated: false })
+        }
+    }, [])
+
+    const commitFavoritesVisualScroll = useCallback(() => {
+        if (!isFavoritesList) return
+
+        const targetScrollY = visualScrollYRef.current
+        requestedAutoScrollYRef.current = targetScrollY
+        isCommittingVisualScrollRef.current = true
+        scrollFavoritesTo(targetScrollY)
+    }, [isFavoritesList, scrollFavoritesTo])
+
+    const runDragAutoScrollFrame = useCallback(() => {
+        dragAutoScrollFrameRef.current = null
+
+        const direction = dragAutoScrollDirectionRef.current
+        const maxScrollY = Math.max(0, listContentHeight.value - listViewportHeight.value)
+        const startPosition = activeDragIndex.value
+        const now = Date.now()
+
+        if (!direction || maxScrollY <= 0 || startPosition < 0 || !activeDragKey.value) {
+            stopDragAutoScroll()
+            return
+        }
+
+        if (
+            lastDragAutoScrollFrameAtRef.current > 0 &&
+            now - lastDragAutoScrollFrameAtRef.current < DRAG_AUTO_SCROLL_FRAME_INTERVAL_MS
+        ) {
+            dragAutoScrollFrameRef.current = requestAnimationFrame(runDragAutoScrollFrame)
+            return
+        }
+
+        lastDragAutoScrollFrameAtRef.current = now
+
+        const previousScrollY = requestedAutoScrollYRef.current
+        const nextScrollY = Math.min(
+            Math.max(previousScrollY + direction * DRAG_AUTO_SCROLL_STEP, 0),
+            maxScrollY,
+        )
+
+        if (nextScrollY === previousScrollY) {
+            stopDragAutoScroll()
+            return
+        }
+
+        if (isFavoritesList) {
+            requestedAutoScrollYRef.current = nextScrollY
+            visualScrollYRef.current = nextScrollY
+            listScrollY.value = nextScrollY
+            listVisualTranslateY.value = -(nextScrollY - scrollYRef.current)
+            syncDragPositionForScroll(nextScrollY)
+        } else {
+            requestedAutoScrollYRef.current = nextScrollY
+            visualScrollYRef.current = nextScrollY
+            listScrollY.value = nextScrollY
+            syncDragPositionForScroll(nextScrollY)
+            flatListRef.current?.scrollToOffset({
+                offset: nextScrollY,
+                animated: false,
+            })
+        }
+
+        dragAutoScrollFrameRef.current = requestAnimationFrame(runDragAutoScrollFrame)
+    }, [
+        activeDragIndex,
+        activeDragKey,
+        isFavoritesList,
+        listContentHeight,
+        listViewportHeight,
+        listScrollY,
+        listVisualTranslateY,
+        stopDragAutoScroll,
+        syncDragPositionForScroll,
+    ])
+
+    const handleDragAutoScroll = useCallback(
+        (direction: -1 | 0 | 1, _payload?: DragAutoScrollDebugPayload) => {
+            dragAutoScrollDirectionRef.current = direction
+
+            if (!direction) {
+                stopDragAutoScroll()
+                return
+            }
+
+            if (dragAutoScrollFrameRef.current === null) {
+                dragAutoScrollFrameRef.current = requestAnimationFrame(runDragAutoScrollFrame)
+            }
+        },
+        [runDragAutoScrollFrame, stopDragAutoScroll],
+    )
+
     const handleDragSortStart = useCallback(
         (item: MarketRowItem, index: number) => {
             closeFavoritePopover()
             clearFavoriteLongPressTimer()
+            favoritePopoverFromDragRef.current = false
+            cancelDragForFavoritePopover.value = false
+            stopDragAutoScroll()
+            syncScrollStateToActual(scrollYRef.current)
             suppressNextPressRef.current = true
             dragStartOrderKeyRef.current = getMarketListOrderKey(renderedItems)
+            dragStartPositionsRef.current = { ...dragPositions.value }
             shouldPreserveVisualOrderRef.current = false
             setIsDragSorting(true)
             onDragSortingChange?.(true)
@@ -1267,11 +1716,15 @@ export default function MarketList({
             }, FAVORITE_LONG_PRESS_DELAY_MS - DRAG_SORT_LONG_PRESS_DELAY_MS)
         },
         [
+            cancelDragForFavoritePopover,
             clearFavoriteLongPressTimer,
             closeFavoritePopover,
             onDragSortingChange,
             openFavoritePopoverFromDragIdle,
+            dragPositions,
             renderedItems,
+            stopDragAutoScroll,
+            syncScrollStateToActual,
         ],
     )
 
@@ -1281,6 +1734,10 @@ export default function MarketList({
 
     const handleDragSortCancel = useCallback(() => {
         clearFavoriteLongPressTimer()
+        stopDragAutoScroll()
+        commitFavoritesVisualScroll()
+        favoritePopoverFromDragRef.current = false
+        cancelDragForFavoritePopover.value = false
         setIsDragSorting(false)
         onDragSortingChange?.(false)
         shouldPreserveVisualOrderRef.current = false
@@ -1292,26 +1749,48 @@ export default function MarketList({
         isDropCommitting.value = false
         activeDragIndex.value = -1
         targetDragIndex.value = -1
+        dragStartPosition.value = -1
+        dragStartScrollY.value = 0
+        dragGestureTranslateY.value = 0
         dragTranslateY.value = 0
+        dragStartPositionsRef.current = null
     }, [
         activeDragIndex,
         activeDragKey,
+        cancelDragForFavoritePopover,
         clearFavoriteLongPressTimer,
+        dragGestureTranslateY,
+        dragStartPosition,
+        dragStartScrollY,
         dragPositions,
         dragTranslateY,
         isDropCommitting,
         onDragSortingChange,
+        commitFavoritesVisualScroll,
         preserveVisualOrderOnDragEnd,
         renderedItems,
+        stopDragAutoScroll,
         targetDragIndex,
     ])
 
     const handleDragSortEnd = useCallback(
         (fromIndex: number, toIndex: number) => {
             clearFavoriteLongPressTimer()
+            stopDragAutoScroll()
+            commitFavoritesVisualScroll()
+
+            if (favoritePopoverFromDragRef.current) {
+                favoritePopoverFromDragRef.current = false
+                requestAnimationFrame(() => {
+                    handleDragSortCancel()
+                })
+                return
+            }
 
             if (fromIndex === toIndex) {
-                handleDragSortCancel()
+                requestAnimationFrame(() => {
+                    handleDragSortCancel()
+                })
                 return
             }
 
@@ -1328,7 +1807,11 @@ export default function MarketList({
                 isDropCommitting.value = false
                 activeDragIndex.value = -1
                 targetDragIndex.value = -1
+                dragStartPosition.value = -1
+                dragStartScrollY.value = 0
+                dragGestureTranslateY.value = 0
                 dragTranslateY.value = 0
+                dragStartPositionsRef.current = null
                 setIsDragSorting(false)
                 onDragSortingChange?.(false)
             })
@@ -1337,16 +1820,85 @@ export default function MarketList({
             activeDragIndex,
             activeDragKey,
             clearFavoriteLongPressTimer,
+            dragGestureTranslateY,
+            dragStartPosition,
+            dragStartScrollY,
             dragPositions,
             dragTranslateY,
             handleDragSortCancel,
             isDropCommitting,
             onDragSortingChange,
             onDragSortEnd,
+            commitFavoritesVisualScroll,
             preserveVisualOrderOnDragEnd,
             activeCategoryKey,
             renderedItems,
+            stopDragAutoScroll,
             targetDragIndex,
+        ],
+    )
+
+    const handleNativeDragSortStart = useCallback(
+        (event: NativeSortableScrollDragEvent) => {
+            closeFavoritePopover()
+            clearFavoriteLongPressTimer()
+            suppressNextPressRef.current = true
+            setIsDragSorting(true)
+            onDragSortingChange?.(true)
+        },
+        [clearFavoriteLongPressTimer, closeFavoritePopover, onDragSortingChange],
+    )
+
+    const handleNativeDragSortEnd = useCallback(
+        (event: NativeSortableScrollDragEvent) => {
+            const nativeEvent = event.nativeEvent
+            const { fromIndex, toIndex, order } = nativeEvent
+
+            clearFavoriteLongPressTimer()
+            setIsDragSorting(false)
+            onDragSortingChange?.(false)
+
+            if (fromIndex === toIndex) {
+                return
+            }
+
+            const nextItems = getItemsByOrderedKeys(renderedItems, order)
+            onDragSortEnd?.(nextItems)
+        },
+        [clearFavoriteLongPressTimer, onDragSortEnd, onDragSortingChange, renderedItems],
+    )
+
+    const handleNativeFavoriteLongPress = useCallback(
+        (event: NativeSortableScrollDragEvent) => {
+            const nativeEvent = event.nativeEvent
+            const targetKey = nativeEvent.order[nativeEvent.fromIndex]
+            const item =
+                renderedItems.find(
+                    (candidate, index) => getMarketListItemKey(candidate, index) === targetKey,
+                ) ?? renderedItems[nativeEvent.fromIndex]
+
+            clearFavoriteLongPressTimer()
+            setIsDragSorting(false)
+            onDragSortingChange?.(false)
+            suppressNextPressRef.current = true
+
+            if (!item || shouldDisableItemPress?.()) {
+                return
+            }
+
+            scrollYRef.current = nativeEvent.scrollY
+            openFavoritePopoverAtItem(item, getItemFavoriteValue(item), nativeEvent.fromIndex, {
+                visualIndex: nativeEvent.fromIndex,
+                scrollY: nativeEvent.scrollY,
+            })
+        },
+        [
+            clearFavoriteLongPressTimer,
+            getItemKey,
+            onDragSortingChange,
+            openFavoritePopoverAtItem,
+            renderedItems,
+            shouldDisableItemPress,
         ],
     )
 
@@ -1357,16 +1909,55 @@ export default function MarketList({
         return true
     }, [])
 
-    useEffect(() => clearFavoriteLongPressTimer, [clearFavoriteLongPressTimer])
+    useEffect(
+        () => () => {
+            clearFavoriteLongPressTimer()
+            stopDragAutoScroll()
+        },
+        [clearFavoriteLongPressTimer, stopDragAutoScroll],
+    )
 
     const handleListScroll = useCallback(
         (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-            const nextScrollY = event.nativeEvent.contentOffset.y
-            scrollYRef.current = nextScrollY
-            listScrollY.value = nextScrollY
+            const actualScrollY = event.nativeEvent.contentOffset.y
+
+            scrollYRef.current = actualScrollY
+
+            if (isCommittingVisualScrollRef.current) {
+                const requestedScrollY = requestedAutoScrollYRef.current
+                const remainingOffset = requestedScrollY - actualScrollY
+
+                if (Math.abs(remainingOffset) <= DRAG_AUTO_SCROLL_STEP) {
+                    syncScrollStateToActual(actualScrollY)
+                    return
+                }
+
+                listScrollY.value = requestedScrollY
+                listVisualTranslateY.value = -remainingOffset
+                return
+            }
+
+            if (!isDragSorting) {
+                syncScrollStateToActual(actualScrollY)
+                return
+            }
+
+            listScrollY.value = visualScrollYRef.current
+            listVisualTranslateY.value = -(visualScrollYRef.current - actualScrollY)
+            syncDragPositionForScroll(visualScrollYRef.current)
         },
-        [listScrollY],
+        [
+            isDragSorting,
+            listScrollY,
+            listVisualTranslateY,
+            syncDragPositionForScroll,
+            syncScrollStateToActual,
+        ],
     )
+
+    const favoritesContentAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ translateY: listVisualTranslateY.value }],
+    }))
 
     const setListLayerRef = useCallback((node: View | null) => {
         listLayerRef.current = node
@@ -1378,19 +1969,12 @@ export default function MarketList({
             const target = (event.nativeEvent as { target?: number }).target ?? null
             listViewportHeight.value = event.nativeEvent.layout.height
             listLayerHandleRef.current = target
-            console.log('[updateListTop called]', {
-                ref: listLayerRef.current,
-                target,
-            })
 
             requestAnimationFrame(() => {
                 const node = listLayerRef.current ?? listLayerHandleRef.current
-                const measured = measureInWindow(node, (_x, y) => {
+                measureInWindow(node, (_x, y) => {
                     listTopRef.current = y
-                    console.log('[updateListTop measured]', y)
                 })
-
-                console.log('[updateListTop measured result]', measured)
             })
         },
         [listViewportHeight],
@@ -1485,6 +2069,7 @@ export default function MarketList({
                     onOpenPopover={openFavoritePopoverAtItem}
                     onDragStart={handleDragSortStart}
                     onDragMove={handleDragSortMove}
+                    onDragAutoScroll={handleDragAutoScroll}
                     onDragEnd={handleDragSortEnd}
                     onDragCancel={handleDragSortCancel}
                     positions={dragPositions}
@@ -1492,9 +2077,14 @@ export default function MarketList({
                     isDropCommitting={isDropCommitting}
                     activeIndex={activeDragIndex}
                     targetIndex={targetDragIndex}
+                    dragStartPosition={dragStartPosition}
+                    dragStartScrollY={dragStartScrollY}
+                    dragGestureTranslateY={dragGestureTranslateY}
                     dragTranslateY={dragTranslateY}
                     listViewportHeight={listViewportHeight}
+                    listContentHeight={listContentHeight}
                     listScrollY={listScrollY}
+                    cancelDragForFavoritePopover={cancelDragForFavoritePopover}
                     activeBackgroundColor={dragActiveBackgroundColor}
                 />
             )
@@ -1517,6 +2107,10 @@ export default function MarketList({
     const shouldShowInitialLoading = !hasRequested && !error && renderedItems.length === 0
     const header = (
         <View
+            style={[
+                styles.headerLayer,
+                { backgroundColor: jsTheme[theme === 'dark' ? 'dark' : 'light'].colorBackground },
+            ]}
             onLayout={(event) => {
                 headerHeightRef.current = event.nativeEvent.layout.height
             }}
@@ -1600,35 +2194,150 @@ export default function MarketList({
     return (
         <View ref={rootRef} collapsable={false} className="flex-1">
             {header}
-            {scrollEnabled ? (
+            {shouldUseNativeScrollContainer ? (
                 <View
                     ref={setListLayerRef}
+                    cssInterop={false}
                     collapsable={false}
-                    className="flex-1"
+                    style={[styles.listLayer, { flex: 1 }]}
                     onLayout={updateListTop}
                 >
-                    <FlatList
-                        ref={flatListRef}
-                        data={renderedItems}
-                        keyExtractor={getMarketListItemKey}
-                        renderItem={renderItem}
-                        extraData={listExtraData}
-                        onScrollBeginDrag={closeFavoritePopover}
-                        onScroll={handleListScroll}
-                        scrollEnabled={!isDragSorting}
-                        scrollEventThrottle={16}
-                        showsVerticalScrollIndicator={false}
-                        contentContainerStyle={contentContainerStyle}
-                        removeClippedSubviews={false}
-                        initialNumToRender={12}
-                        maxToRenderPerBatch={10}
-                        windowSize={10}
-                        updateCellsBatchingPeriod={50}
-                    />
+                    {isFavoritesList ? (
+                        shouldUseNativeFavoriteDragSort ? (
+                            <NativeSortableScrollView
+                                key={nativeSortableResetKey}
+                                style={{ flex: 1 }}
+                                containerStyle={contentContainerStyle}
+                                itemKeys={renderedItems.map((item, index) =>
+                                    getMarketListItemKey(item, index),
+                                )}
+                                rowHeight={MARKET_ROW_HEIGHT}
+                                longPressDelayMs={DRAG_SORT_LONG_PRESS_DELAY_MS}
+                                favoriteLongPressDelayMs={FAVORITE_LONG_PRESS_DELAY_MS}
+                                autoScrollEdgeDistance={DRAG_AUTO_SCROLL_EDGE_DISTANCE}
+                                autoScrollStep={DRAG_AUTO_SCROLL_STEP}
+                                dragActiveBackgroundColor={dragActiveBackgroundColor}
+                                onDragStart={handleNativeDragSortStart}
+                                onDragEnd={handleNativeDragSortEnd}
+                                onFavoriteLongPress={handleNativeFavoriteLongPress}
+                            >
+                                {renderedItems.map((item, index) => (
+                                    <MarketRow
+                                        key={getMarketListItemKey(item, index)}
+                                        item={item}
+                                        quote={quoteMap?.[getMarketListItemKey(item, index)]}
+                                        index={index}
+                                        activeCategoryKey={activeCategoryKey}
+                                        language={currentLanguage}
+                                        shouldDisableItemPress={shouldDisableItemPress}
+                                        shouldSuppressItemPress={shouldSuppressRowPress}
+                                        onOpenPopover={openFavoritePopoverAtItem}
+                                        disableFavoriteLongPress
+                                        favoriteLongPressDelay={FAVORITE_LONG_PRESS_DELAY_MS}
+                                    />
+                                ))}
+                            </NativeSortableScrollView>
+                        ) : (
+                            <ScrollView
+                                ref={attachScrollViewRef}
+                                cssInterop={false}
+                                collapsable={false}
+                                onScrollBeginDrag={closeFavoritePopover}
+                                onScroll={handleListScroll}
+                                onContentSizeChange={(_width, height) => {
+                                    listContentHeight.value = height
+                                }}
+                                scrollEnabled={shouldEnableNativeScroll}
+                                scrollEventThrottle={16}
+                                showsVerticalScrollIndicator={false}
+                                contentContainerStyle={contentContainerStyle}
+                            >
+                                <Animated.View style={favoritesContentAnimatedStyle}>
+                                    {renderedItems.map((item, index) =>
+                                        dragSortEnabled ? (
+                                            <SortableMarketRow
+                                                key={getMarketListItemKey(item, index)}
+                                                item={item}
+                                                itemKey={getMarketListItemKey(item, index)}
+                                                quote={
+                                                    quoteMap?.[getMarketListItemKey(item, index)]
+                                                }
+                                                index={index}
+                                                itemCount={renderedItems.length}
+                                                activeCategoryKey={activeCategoryKey}
+                                                language={currentLanguage}
+                                                shouldDisableItemPress={shouldDisableItemPress}
+                                                shouldSuppressItemPress={shouldSuppressRowPress}
+                                                onOpenPopover={openFavoritePopoverAtItem}
+                                                onDragStart={handleDragSortStart}
+                                                onDragMove={handleDragSortMove}
+                                                onDragAutoScroll={handleDragAutoScroll}
+                                                onDragEnd={handleDragSortEnd}
+                                                onDragCancel={handleDragSortCancel}
+                                                positions={dragPositions}
+                                                activeKey={activeDragKey}
+                                                isDropCommitting={isDropCommitting}
+                                                activeIndex={activeDragIndex}
+                                                targetIndex={targetDragIndex}
+                                                dragStartPosition={dragStartPosition}
+                                                dragStartScrollY={dragStartScrollY}
+                                                dragGestureTranslateY={dragGestureTranslateY}
+                                                dragTranslateY={dragTranslateY}
+                                                listViewportHeight={listViewportHeight}
+                                                listContentHeight={listContentHeight}
+                                                listScrollY={listScrollY}
+                                                cancelDragForFavoritePopover={
+                                                    cancelDragForFavoritePopover
+                                                }
+                                                activeBackgroundColor={dragActiveBackgroundColor}
+                                            />
+                                        ) : (
+                                            <MarketRow
+                                                key={getMarketListItemKey(item, index)}
+                                                item={item}
+                                                quote={
+                                                    quoteMap?.[getMarketListItemKey(item, index)]
+                                                }
+                                                index={index}
+                                                activeCategoryKey={activeCategoryKey}
+                                                language={currentLanguage}
+                                                shouldDisableItemPress={shouldDisableItemPress}
+                                                shouldSuppressItemPress={shouldSuppressRowPress}
+                                                onOpenPopover={openFavoritePopoverAtItem}
+                                            />
+                                        ),
+                                    )}
+                                </Animated.View>
+                            </ScrollView>
+                        )
+                    ) : (
+                        <FlatList
+                            ref={flatListRef}
+                            data={renderedItems}
+                            keyExtractor={getMarketListItemKey}
+                            renderItem={renderItem}
+                            extraData={listExtraData}
+                            onScrollBeginDrag={closeFavoritePopover}
+                            onScroll={handleListScroll}
+                            onContentSizeChange={(_width, height) => {
+                                listContentHeight.value = height
+                            }}
+                            scrollEnabled={shouldEnableNativeScroll}
+                            scrollEventThrottle={16}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={contentContainerStyle}
+                            removeClippedSubviews={false}
+                            initialNumToRender={12}
+                            maxToRenderPerBatch={10}
+                            windowSize={10}
+                            updateCellsBatchingPeriod={50}
+                        />
+                    )}
                 </View>
             ) : (
                 <View
                     ref={setListLayerRef}
+                    cssInterop={false}
                     collapsable={false}
                     onLayout={updateListTop}
                     style={contentContainerStyle}
@@ -1649,6 +2358,7 @@ export default function MarketList({
                                 onOpenPopover={openFavoritePopoverAtItem}
                                 onDragStart={handleDragSortStart}
                                 onDragMove={handleDragSortMove}
+                                onDragAutoScroll={handleDragAutoScroll}
                                 onDragEnd={handleDragSortEnd}
                                 onDragCancel={handleDragSortCancel}
                                 positions={dragPositions}
@@ -1656,9 +2366,14 @@ export default function MarketList({
                                 isDropCommitting={isDropCommitting}
                                 activeIndex={activeDragIndex}
                                 targetIndex={targetDragIndex}
+                                dragStartPosition={dragStartPosition}
+                                dragStartScrollY={dragStartScrollY}
+                                dragGestureTranslateY={dragGestureTranslateY}
                                 dragTranslateY={dragTranslateY}
                                 listViewportHeight={listViewportHeight}
+                                listContentHeight={listContentHeight}
                                 listScrollY={listScrollY}
+                                cancelDragForFavoritePopover={cancelDragForFavoritePopover}
                                 activeBackgroundColor={dragActiveBackgroundColor}
                             />
                         ) : (
