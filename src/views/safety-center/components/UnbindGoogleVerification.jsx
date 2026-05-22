@@ -304,7 +304,7 @@ const UnbindGoogleVerification = () => {
 
     const replaceVerificationHandler = () => {
         setMode('replace')
-        setStep(2)
+        setNoticeOpen(true)
     }
 
     const UnbindVerificationHandler = () => {
