@@ -49,7 +49,7 @@ const scaleUp = (size) => proportionalScale(size)
 
 export default function withdrawalScreen({ route, navigation }) {
     const dispatch = useDispatch()
-    const { theme, userInfo } = useSelector((state) => state.user)
+    const { theme } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
     // 输入框聚焦状态
     const [addressInputFocused, setAddressInputFocused] = useState(null)
@@ -57,6 +57,8 @@ export default function withdrawalScreen({ route, navigation }) {
     const [amountInputFocused, setAmountInputFocused] = useState(null)
     const [userType, setUserType] = useState(null)
     const [userTypeLoading, setUserTypeLoading] = useState(true)
+    const [userProfile, setUserProfile] = useState(null)
+    const [userProfileLoading, setUserProfileLoading] = useState(true)
     const [show2FAModal, setShow2FAModal] = useState(false)
     const [codeError2FA, setCodeError2FA] = useState(false)
     const withdrawalInfo = route.params
@@ -144,8 +146,40 @@ export default function withdrawalScreen({ route, navigation }) {
 
     useEffect(() => {
         let cancelled = false
+        if (!isFocused) return
+        setUserProfileLoading(true)
+        setUserProfile(null)
+        getUserProfile()
+            .then((res) => {
+                if (cancelled) return
+                const profile = res?.data ?? null
+                setUserProfile(profile)
+                if (profile) {
+                    dispatch(setUserInfo(profile))
+                }
+            })
+            .catch((err) => {
+                console.log('get user profile failed', err)
+            })
+            .finally(() => {
+                if (!cancelled) setUserProfileLoading(false)
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [dispatch, isFocused])
+
+    useEffect(() => {
+        let cancelled = false
+        if (!isFocused) return
+        if (!userProfile?.email) {
+            setUserType(null)
+            setUserTypeLoading(false)
+            return
+        }
         setUserTypeLoading(true)
-        getUserType({ email: userInfo?.email })
+        console.log('userProfile>>>>>>>>>>>>', userProfile)
+        getUserType({ email: userProfile.email })
             .then((res) => {
                 if (!cancelled) setUserType(res.data?.userType)
             })
@@ -158,9 +192,8 @@ export default function withdrawalScreen({ route, navigation }) {
         return () => {
             cancelled = true
         }
-    }, [isFocused, userInfo?.email])
+    }, [isFocused, userProfile?.email])
 
-    // console.log('userInfo', userInfo)
     // 初始加载及页面重新获得焦点时：检查持仓风险提示 + 刷新可用余额
     useEffect(() => {
         if (!isFocused) return
@@ -191,14 +224,6 @@ export default function withdrawalScreen({ route, navigation }) {
             trigger('amount')
         }
     }, [localBalance])
-    const handleLogout = async () => {
-        const res = await getUserProfile()
-        dispatch(setUserInfo(res.data))
-    }
-
-    useEffect(() => {
-        handleLogout()
-    }, [])
     /** 可提现余额（数字）；无效则为 NaN */
     const withdrawableBalance = useMemo(() => {
         const raw = localBalance
@@ -328,7 +353,14 @@ export default function withdrawalScreen({ route, navigation }) {
     )
 
     const buttonIsDisabled = useCallback(() => {
-        if (userTypeLoading || !hasWithdrawableBalance || !hasResolvedUserType) return true
+        if (
+            userProfileLoading ||
+            userTypeLoading ||
+            !userProfile ||
+            !hasWithdrawableBalance ||
+            !hasResolvedUserType
+        )
+            return true
         const address = watch('address')
         const network = watch('network')
         const amount = watch('amount')
@@ -359,6 +391,8 @@ export default function withdrawalScreen({ route, navigation }) {
         selectChain,
         withdrawalInfo.name,
         FIX_FEE,
+        userProfile,
+        userProfileLoading,
         userTypeLoading,
         hasWithdrawableBalance,
         withdrawableBalance,
@@ -431,7 +465,7 @@ export default function withdrawalScreen({ route, navigation }) {
     )
 
     const handleWithdrawPress = useCallback(() => {
-        if (!hasResolvedUserType) return
+        if (userProfileLoading || !userProfile || !hasResolvedUserType) return
         if (hasPosition && !riskConfirmed) {
             setShowRiskModal(true)
             return
@@ -439,7 +473,7 @@ export default function withdrawalScreen({ route, navigation }) {
         const amount = getValues('amount')
         const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
 
-        const has2FAEnabled = !!userInfo.two_fa_enabled
+        const has2FAEnabled = !!userProfile?.two_fa_enabled
         const canSubmitWithout2FA = normalizedUserType === 1 && !has2FAEnabled
 
         if (canSubmitWithout2FA) {
@@ -457,6 +491,8 @@ export default function withdrawalScreen({ route, navigation }) {
         // TODO: 打开底部弹窗，引导用户先完成认证并开启 2FA
     }, [
         hasResolvedUserType,
+        userProfile,
+        userProfileLoading,
         hasPosition,
         riskConfirmed,
         getValues,
@@ -465,7 +501,7 @@ export default function withdrawalScreen({ route, navigation }) {
         toast,
         t,
         normalizedUserType,
-        userInfo.two_fa_enabled,
+        userProfile?.two_fa_enabled,
         handleSubmit,
         onSubmit,
     ])
