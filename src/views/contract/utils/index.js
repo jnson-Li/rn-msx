@@ -54,7 +54,7 @@ export const calculatePositionPnL = (position, markPrices)=>{
     const newMarkPrice = parseFloat(markPrices[position.symbol]);
     const avgPrice = parseFloat(position.avgPrice);
     const quantity = parseFloat(position.nowVolTotal);
-    const usedMargin = parseFloat(position.useMargin);
+    const posMargin = parseFloat(position.posMargin);
     const isLong = position.longFlag === 1;
 
     // 计算价格差
@@ -65,9 +65,9 @@ export const calculatePositionPnL = (position, markPrices)=>{
     // 计算未实现盈亏
     const unrealizedPnL = priceDiff * quantity;
 
-    // 计算回报率
-    const returnRate = usedMargin > 0 ? 
-        (unrealizedPnL / usedMargin) * 100 : 0;
+    // 回报率 = 未实现盈亏 / 仓位保证金（与持仓卡片展示的 posMargin 一致）
+    const returnRate = posMargin > 0 ? 
+        (unrealizedPnL / posMargin) * 100 : 0;
 
     return {
         ...position,
