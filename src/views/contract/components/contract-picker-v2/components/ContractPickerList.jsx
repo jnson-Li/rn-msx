@@ -28,17 +28,14 @@ const styles = StyleSheet.create({
     headerName: {
         flex: 1,
     },
-    headerPrice: {
-        width: proportionalScale(108),
+    headerRight: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'flex-end',
     },
-    headerChange: {
-        width: proportionalScale(90),
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
+    headerSeparator: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(16),
+        marginHorizontal: proportionalScale(4),
     },
     listContent: {
         paddingBottom: proportionalVerticalScale(20),
@@ -146,7 +143,7 @@ const ContractPickerList = memo(function ContractPickerList({
                 {t('swaptrade_market_item_name')}
             </AppText>
 
-            <View style={styles.headerPrice}>
+            <View style={styles.headerRight}>
                 <SortToggle
                     label={t('stonks_latest_price')}
                     value={priceSortValue}
@@ -154,9 +151,13 @@ const ContractPickerList = memo(function ContractPickerList({
                     textStyle={styles.headerText}
                     themeColors={sortToggleThemeColors}
                 />
-            </View>
-
-            <View style={styles.headerChange}>
+                <AppText
+                    style={styles.headerSeparator}
+                    className="text-[--color-text-subtle]"
+                    fontFamily="regular"
+                >
+                    /
+                </AppText>
                 <SortToggle
                     label={t('market_today_change')}
                     value={changeSortValue}

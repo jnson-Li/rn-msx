@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
 import { queryUsStocksDetail, queryUsStocksList, queryStockExtInfo } from '@/api/us-trade.js'
+import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 import DetailHeader from './components/DetailHeader'
 import { KLinePage } from '../KLine'
 import {
@@ -266,6 +267,7 @@ const isKlineMessageForSymbolAndPeriod = (message, symbol, period) => {
 
 const Stonks100ChartDetails = ({ route }) => {
     const detailInfo = route?.params?.params || route?.params || {}
+    const routeSymbol = normalizeRwaChartSymbol(detailInfo?.symbol)
     // console.log('[ Stonks100ChartDetails ] >', detailInfo)
     const { i18n, t } = useTranslation()
     const { period } = useSelector((state) => state.user)
@@ -286,6 +288,15 @@ const Stonks100ChartDetails = ({ route }) => {
     const tickerRef = useRef({})
     const tabTranslateX = useSharedValue(0)
     const hasTabPositionInitializedRef = useRef(false)
+
+    useEffect(() => {
+        if (!routeSymbol) return
+        setCurrentUS((prev) => {
+            const prevSymbol = normalizeRwaChartSymbol(prev?.symbol)
+            if (prevSymbol === routeSymbol) return prev
+            return { symbol: routeSymbol }
+        })
+    }, [routeSymbol])
 
     const animateActiveTabIntoView = useCallback(
         (tabKey, animated = true) => {
@@ -376,9 +387,12 @@ const Stonks100ChartDetails = ({ route }) => {
         setTickerData({})
     }, [currentUS?.symbol])
 
+    const canUseDetailInfoPreview =
+        routeSymbol && normalizeRwaChartSymbol(currentUS?.symbol) === routeSymbol
+
     const displayPrice = hasValue(tickerData.tickerPrice)
         ? tickerData.tickerPrice
-        : hasValue(detailInfo?.price)
+        : canUseDetailInfoPreview && hasValue(detailInfo?.price)
           ? detailInfo.price
           : currentUS?.price
     const displayPriceText = formatNumberWithCommasFixed2(displayPrice, '--', 2)
@@ -387,11 +401,25 @@ const Stonks100ChartDetails = ({ route }) => {
         Number.isFinite(displayTurnover) && displayTurnover > 0
             ? formatNumber(displayTurnover)
             : '--'
-    const displayHigh24 = hasValue(currentUS?.high) ? currentUS.high : detailInfo?.high
-    const displayLow24 = hasValue(currentUS?.low) ? currentUS.low : detailInfo?.low
-    const displayVolume24 = hasValue(currentUS?.volume) ? currentUS.volume : detailInfo?.volume
+    const displayHigh24 = hasValue(currentUS?.high)
+        ? currentUS.high
+        : canUseDetailInfoPreview
+          ? detailInfo?.high
+          : undefined
+    const displayLow24 = hasValue(currentUS?.low)
+        ? currentUS.low
+        : canUseDetailInfoPreview
+          ? detailInfo?.low
+          : undefined
+    const displayVolume24 = hasValue(currentUS?.volume)
+        ? currentUS.volume
+        : canUseDetailInfoPreview
+          ? detailInfo?.volume
+          : undefined
     const displayChangePrec =
-        tickerData.change_prec ?? detailInfo?.todaysChangePerc ?? currentUS?.todaysChangePerc
+        tickerData.change_prec ??
+        (canUseDetailInfoPreview ? detailInfo?.todaysChangePerc : undefined) ??
+        currentUS?.todaysChangePerc
     const isNegative = Number(displayChangePrec) < 0
     const searchListModelOpen = useCallback(() => {
         setSearchListModel(true)
@@ -417,16 +445,18 @@ const Stonks100ChartDetails = ({ route }) => {
 
             try {
                 let baseData = {}
-                let symbol = detailInfo?.symbol
-
-                if (
+                let symbol = routeSymbol
+                const canUseNavPreview =
+                    symbol &&
                     detailInfo &&
                     typeof detailInfo === 'object' &&
-                    Object.keys(detailInfo).length > 1
-                ) {
-                    baseData = detailInfo
+                    Object.keys(detailInfo).length > 1 &&
+                    normalizeRwaChartSymbol(detailInfo.symbol) === symbol
+
+                if (canUseNavPreview) {
+                    baseData = { ...detailInfo, symbol }
                     if (!cancelled) {
-                        setCurrentUS(detailInfo)
+                        setCurrentUS(baseData)
                     }
                 }
                 if (!symbol) {
@@ -472,7 +502,7 @@ const Stonks100ChartDetails = ({ route }) => {
         return () => {
             cancelled = true
         }
-    }, [detailInfo?.symbol, i18n.language])
+    }, [routeSymbol, i18n.language])
 
     useEffect(() => {
         let cancelled = false

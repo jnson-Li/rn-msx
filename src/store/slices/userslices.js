@@ -23,6 +23,8 @@ const userSlice = createSlice({
         contractHeaderActiveTab: 0,
         /** 合约底部「持仓 / 当前委托」是否仅展示当前交易对；随 user slice 持久化 */
         contractPortfolioFilterByCurrentSymbol: false,
+        /** 一键平仓是否需要二次确认；随 user slice 持久化 */
+        oneClickCloseConfirm: true,
         showBalance: false,
         appType: '',
         userType: null,
@@ -79,6 +81,9 @@ const userSlice = createSlice({
         setContractPortfolioFilterByCurrentSymbol: (state, action) => {
             state.contractPortfolioFilterByCurrentSymbol = action.payload
         },
+        setOneClickCloseConfirm: (state, action) => {
+            state.oneClickCloseConfirm = action.payload
+        },
         setFirstLaunch: (state, action) => {
             state.isFirstLaunch = action.payload
         },
@@ -110,6 +115,7 @@ export const {
     setPeriod,
     setContractHeaderActiveTab,
     setContractPortfolioFilterByCurrentSymbol,
+    setOneClickCloseConfirm,
     setShowBalance,
     setFirstLaunch,
     setLoginOrRegister,

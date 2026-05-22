@@ -21,6 +21,7 @@ import { ContractInfoHeader } from '@/features/trade/contract/components/Contrac
 import ContractStopProfitDialog from '@/features/trade/contract/components/ContractStopProfitDialog'
 import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
 import ContractAdjustMarginDialog from '@/features/trade/contract/components/ContractAdjustMarginDialog'
+import ContractOneClickCloseConfirmDialog from '@/features/trade/contract/components/ContractOneClickCloseConfirmDialog'
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
 import { getContractOrderRowQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
@@ -45,9 +46,14 @@ export default function ContractPortfolioSection({
     const closePositionDialogRef = useRef(null)
     const adjustMarginDialogRef = useRef(null)
     const shareDialogRef = useRef(null)
+    const oneClickCloseConfirmDialogRef = useRef(null)
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
     )
+    const oneClickCloseConfirm = useSelector((state) => {
+        const value = state.user.oneClickCloseConfirm
+        return typeof value === 'boolean' ? value : true
+    })
 
     const goOrderHistory = useCallback(() => {
         navigation.navigate('TradeOrders', { marketType: 'contract' })
@@ -178,7 +184,7 @@ export default function ContractPortfolioSection({
         [portfolio, t, toast],
     )
 
-    const handleOneClickClosePosition = useCallback(
+    const executeOneClickClosePosition = useCallback(
         async (item) => {
             const params = {
                 symbol: item?.symbol,
@@ -207,6 +213,20 @@ export default function ContractPortfolioSection({
             }
         },
         [portfolio, t, toast],
+    )
+
+    const handleOneClickClosePosition = useCallback(
+        (item) => {
+            if (!oneClickCloseConfirm) {
+                void executeOneClickClosePosition(item)
+                return
+            }
+
+            oneClickCloseConfirmDialogRef.current?.open(() => {
+                void executeOneClickClosePosition(item)
+            })
+        },
+        [executeOneClickClosePosition, oneClickCloseConfirm],
     )
 
     return (
@@ -268,6 +288,7 @@ export default function ContractPortfolioSection({
                 ref={adjustMarginDialogRef}
                 availableBalance={availableBalance}
             />
+            <ContractOneClickCloseConfirmDialog ref={oneClickCloseConfirmDialogRef} />
             <ShareModal ref={shareDialogRef} />
         </>
     )
