@@ -1,6 +1,6 @@
 import React, { memo, useMemo } from 'react'
 import { Pressable, ScrollView, StyleSheet } from 'react-native'
-import AlignAndroidText from '@/components/AlignAndroidText'
+import AppText from '@/components/AppText'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -77,18 +77,19 @@ const ContractPickerFilterTabs = memo(function ContractPickerFilterTabs({
                                 : 'bg-transparent'
                         }
                     >
-                        <AlignAndroidText
+                        <AppText
                             fontWeight="medium"
                             style={{
                                 fontSize: proportionalFontScale(isPrimary ? 14 : 12),
                                 lineHeight: proportionalFontScale(isPrimary ? 20 : 18),
+                                fontWeight: '500',
                             }}
                             className={
                                 active ? 'text-[--color-text]' : 'text-[--color-text-subtle-weak]'
                             }
                         >
                             {item.label}
-                        </AlignAndroidText>
+                        </AppText>
                     </Pressable>
                 )
             })}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
     getContractPickerCategories,
     getContractPickerPrimaryTabs,
@@ -11,8 +12,11 @@ export default function useContractPickerV2Controller({
     initialCategory,
     hideRwaForRegion = false,
 }) {
-    // 一级 Tab 列表（静态，来自 config）
-    const primaryTabs = useMemo(() => getContractPickerPrimaryTabs(), [])
+    const { i18n } = useTranslation()
+    const language = i18n.resolvedLanguage ?? i18n.language
+
+    // 一级 Tab 列表（来自 config，随语言切换更新文案）
+    const primaryTabs = useMemo(() => getContractPickerPrimaryTabs(), [language])
     const safeInitialPrimaryTab = primaryTabs.some((tab) => tab.key === initialPrimaryTab)
         ? initialPrimaryTab
         : primaryTabs[0]?.key ?? 'favorites'
@@ -79,10 +83,13 @@ export default function useContractPickerV2Controller({
     // 当前 Tab 下可选的二级分类（来自 config，随 Tab 变化）
     const currentCategories = useMemo(
         () => getContractPickerCategories(primaryTab, hideRwaForRegion),
-        [hideRwaForRegion, primaryTab],
+        [hideRwaForRegion, primaryTab, language],
     )
     const activeCategory = categoryByPrimaryTab[primaryTab] ?? currentCategories[0]?.key ?? ''
-    const currentTags = useMemo(() => getContractPickerTags(activeCategory), [activeCategory])
+    const currentTags = useMemo(
+        () => getContractPickerTags(activeCategory),
+        [activeCategory, language],
+    )
     const activeTag = tagByCategory[activeCategory] ?? ''
 
     return {

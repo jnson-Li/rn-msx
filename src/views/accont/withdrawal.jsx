@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HistoryIcon, Tips, CloseIcon, ScanIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import BottomCard from '@/components/BottomCard'
 import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
@@ -51,7 +51,8 @@ import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.js
 const scaleUp = (size) => proportionalScale(size)
 
 export default function withdrawalScreen({ route, navigation }) {
-    const { theme, userInfo } = useSelector((state) => state.user)
+    const dispatch = useDispatch()
+    const { theme } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
     // 输入框聚焦状态
     const [addressInputFocused, setAddressInputFocused] = useState(null)
@@ -59,6 +60,8 @@ export default function withdrawalScreen({ route, navigation }) {
     const [amountInputFocused, setAmountInputFocused] = useState(null)
     const [userType, setUserType] = useState(null)
     const [userTypeLoading, setUserTypeLoading] = useState(true)
+    const [userProfile, setUserProfile] = useState(null)
+    const [userProfileLoading, setUserProfileLoading] = useState(true)
     const [show2FAModal, setShow2FAModal] = useState(false)
     const [codeError2FA, setCodeError2FA] = useState(false)
     const withdrawalInfo = route.params
@@ -148,8 +151,40 @@ export default function withdrawalScreen({ route, navigation }) {
 
     useEffect(() => {
         let cancelled = false
+        if (!isFocused) return
+        setUserProfileLoading(true)
+        setUserProfile(null)
+        getUserProfile()
+            .then((res) => {
+                if (cancelled) return
+                const profile = res?.data ?? null
+                setUserProfile(profile)
+                if (profile) {
+                    dispatch(setUserInfo(profile))
+                }
+            })
+            .catch((err) => {
+                console.log('get user profile failed', err)
+            })
+            .finally(() => {
+                if (!cancelled) setUserProfileLoading(false)
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [dispatch, isFocused])
+
+    useEffect(() => {
+        let cancelled = false
+        if (!isFocused) return
+        if (!userProfile?.email) {
+            setUserType(null)
+            setUserTypeLoading(false)
+            return
+        }
         setUserTypeLoading(true)
-        getUserType({ email: userInfo?.email })
+        console.log('userProfile>>>>>>>>>>>>', userProfile)
+        getUserType({ email: userProfile.email })
             .then((res) => {
                 if (!cancelled) setUserType(res.data?.userType)
             })
@@ -162,9 +197,8 @@ export default function withdrawalScreen({ route, navigation }) {
         return () => {
             cancelled = true
         }
-    }, [isFocused, userInfo?.email])
+    }, [isFocused, userProfile?.email])
 
-    // console.log('userInfo', userInfo)
     // 初始加载及页面重新获得焦点时：检查持仓风险提示 + 刷新可用余额
     useEffect(() => {
         if (!isFocused) return
@@ -195,14 +229,6 @@ export default function withdrawalScreen({ route, navigation }) {
             trigger('amount')
         }
     }, [localBalance])
-    const handleLogout = async () => {
-        const res = await getUserProfile()
-        dispatch(setUserInfo(res.data))
-    }
-
-    useEffect(() => {
-        handleLogout()
-    }, [])
 
     useEffect(() => {
         if (!successPage) return
@@ -338,7 +364,14 @@ export default function withdrawalScreen({ route, navigation }) {
     )
 
     const buttonIsDisabled = useCallback(() => {
-        if (userTypeLoading || !hasWithdrawableBalance || !hasResolvedUserType) return true
+        if (
+            userProfileLoading ||
+            userTypeLoading ||
+            !userProfile ||
+            !hasWithdrawableBalance ||
+            !hasResolvedUserType
+        )
+            return true
         const address = watch('address')
         const network = watch('network')
         const amount = watch('amount')
@@ -369,6 +402,8 @@ export default function withdrawalScreen({ route, navigation }) {
         selectChain,
         withdrawalInfo.name,
         FIX_FEE,
+        userProfile,
+        userProfileLoading,
         userTypeLoading,
         hasWithdrawableBalance,
         withdrawableBalance,
@@ -441,7 +476,7 @@ export default function withdrawalScreen({ route, navigation }) {
     )
 
     const handleWithdrawPress = useCallback(() => {
-        if (!hasResolvedUserType) return
+        if (userProfileLoading || !userProfile || !hasResolvedUserType) return
         if (hasPosition && !riskConfirmed) {
             setShowRiskModal(true)
             return
@@ -449,7 +484,7 @@ export default function withdrawalScreen({ route, navigation }) {
         const amount = getValues('amount')
         const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
 
-        const has2FAEnabled = !!userInfo.two_fa_enabled
+        const has2FAEnabled = !!userProfile?.two_fa_enabled
         const canSubmitWithout2FA = normalizedUserType === 1 && !has2FAEnabled
 
         if (canSubmitWithout2FA) {
@@ -467,6 +502,8 @@ export default function withdrawalScreen({ route, navigation }) {
         // TODO: 打开底部弹窗，引导用户先完成认证并开启 2FA
     }, [
         hasResolvedUserType,
+        userProfile,
+        userProfileLoading,
         hasPosition,
         riskConfirmed,
         getValues,
@@ -475,7 +512,7 @@ export default function withdrawalScreen({ route, navigation }) {
         toast,
         t,
         normalizedUserType,
-        userInfo.two_fa_enabled,
+        userProfile?.two_fa_enabled,
         handleSubmit,
         onSubmit,
     ])
@@ -508,7 +545,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 {/* <AppText fontFamily="medium" className="text-[--color-text] font-[600] text-[18px] leading-5">提现申请成功</AppText> */}
                 <View
                     className="flex-col items-center justify-center flex-1"
-                    style={proportStyles.gap24}
+                    style={[proportStyles.gap24, { width: ps(320) }]}
                 >
                     <LottieView
                         ref={successAnimationRef}
@@ -532,9 +569,9 @@ export default function withdrawalScreen({ route, navigation }) {
                         {t('account_asset_withdraw_submitted')}
                     </AppText>
                     <AppText
-                        fontFamily="medium"
+                        fontFamily="regular"
                         className="text-[--color-text-weak] font-[400] text-center"
-                        style={[proportStyles.fs14, proportStyles.lh16]}
+                        style={[proportStyles.fs14, proportStyles.lh20]}
                     >
                         {t('account_asset_withdraw_confirmation')}
                     </AppText>
@@ -546,6 +583,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         style={{
                             backgroundColor: jsTheme[theme].btnBgColor,
                         }}
+                        isRounded
                         fontColor="--bg-color"
                         borderRadius={proportStyles.br8.borderRadius}
                     />
@@ -727,7 +765,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         <Pressable onPress={handleTransfer}>
                                             <AppText
                                                 fontFamily="medium"
-                                                style={proportStyles.fs14}
+                                                style={proportStyles.fs12}
                                                 className="text-[--color-text-green-deep] font-[500]"
                                             >
                                                 {t('account_asset_transfer')}
@@ -841,9 +879,9 @@ export default function withdrawalScreen({ route, navigation }) {
                         </AppText>
                     </View>
                     <View
-                        className="flex-row items-center bg-[--color-background-primary100] border border-[--color-border-line]"
+                        className="flex-row items-center bg-[--color-background-primary100]"
                         style={[
-                            proportStyles.gap8,
+                            proportStyles.gap4,
                             proportStyles.br8,
                             proportStyles.ph16,
                             proportStyles.pv12,
@@ -994,7 +1032,8 @@ export default function withdrawalScreen({ route, navigation }) {
                             </AppText>
                         </View>
                         <Pressable
-                            className="flex-row justify-center border-[--color-background-primary100] border-t"
+                            style={{ marginHorizontal: -proportStyles.ph24.paddingHorizontal }}
+                            className="flex-row justify-center  border-[--color-border-line] border-t"
                             onPress={handleNetworkFee}
                         >
                             <AppText
@@ -1041,7 +1080,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         </View>
                         <View
                             style={{ marginHorizontal: -ps(24) }}
-                            className="flex-row border-[--color-background-primary100] border-t"
+                            className="flex-row border-[--color-border-line] border-t"
                         >
                             <Pressable
                                 className="flex-row justify-center flex-1"

@@ -374,7 +374,7 @@ export const RWAStock = React.memo(function RWAStock({
                         <AppText
                             fontFamily="medium"
                             style={proportStyles.fontSize15}
-                            className="text-[14px] font-[500] text-[--color-text]"
+                            className={`text-[14px] font-[500] ${item?.pnlRatio > 0 ? 'text-[--color-text-up]' : item?.pnlRatio < 0 ? 'text-[--color-text-down]' : 'text-[--color-text-subtle]'}`}
                             useFontForAllLanguages
                         >
                             {showBalance ? (

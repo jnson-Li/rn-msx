@@ -109,6 +109,9 @@ const translations = {
         login_forgot_password: '忘记密码？',
         login_register_now: '立即注册',
         security_change_login_pwd: '修改登录密码',
+        security_change_login_pwd_notice: '修改登录密码须知',
+        security_change_login_pwd_tip:
+            '安全项更改后24小时内禁止提币与转汇，充值和交易将不受影响。',
         security_withdraw_limit_tip: '安全项更改后24小时内禁止提币与转汇',
         security_old_password: '旧密码',
         security_input_old_password: '请输入旧密码',
@@ -119,7 +122,7 @@ const translations = {
         security_google_code: '2FA验证码',
         security_paste: '粘贴',
         security_reset_login_pwd: '重置登录密码',
-        security_withdraw_limit_after_reset: '登录密码重置后24小时内禁止提币与转汇',
+        security_withdraw_limit_after_reset: '登录密码重置后24小时内禁止提币、转汇以及充卡',
         security_center: '安全中心',
         security_google_authenticator: '谷歌身份验证器',
         security_unbound: '未绑定',
@@ -148,7 +151,7 @@ const translations = {
         google_new_code: '新谷歌验证码',
         google_replace_success: '谷歌验证器更换成功',
         google_unbind_notice: '解绑验证须知',
-        google_unbind_tip: '安全项更改后24小时内禁止提币与转汇，充值和交易将不受影响',
+        google_unbind_tip: '安全项更改后24小时内禁止提币、转汇以及充卡，充值和交易将不受影响。',
         google_i_know: '我知道了',
         google_unbind_success: '谷歌验证器解绑成功',
         google_old_code: '原谷歌验证码',
@@ -294,6 +297,9 @@ const translations = {
         login_forgot_password: '忘記密碼？',
         login_register_now: '立即註冊',
         security_change_login_pwd: '修改登入密碼',
+        security_change_login_pwd_notice: '修改登入密碼須知',
+        security_change_login_pwd_tip:
+            '安全項變更後24小時內禁止提幣與轉匯，充值和交易將不受影響。',
         security_withdraw_limit_tip: '安全項變更後24小時內禁止提幣與轉匯',
         security_old_password: '舊密碼',
         security_input_old_password: '請輸入舊密碼',
@@ -304,7 +310,7 @@ const translations = {
         security_google_code: '2FA验证码',
         security_paste: '貼上',
         security_reset_login_pwd: '重置登入密碼',
-        security_withdraw_limit_after_reset: '登入密碼重置後24小時內禁止提幣與轉匯',
+        security_withdraw_limit_after_reset: '登入密碼重置後24小時內禁止提幣、轉匯以及充卡',
         security_center: '安全中心',
         security_google_authenticator: 'Google 身分驗證器',
         security_unbound: '未綁定',
@@ -333,7 +339,7 @@ const translations = {
         google_new_code: '新 Google 驗證碼',
         google_replace_success: 'Google 驗證器更換成功',
         google_unbind_notice: '解除驗證須知',
-        google_unbind_tip: '安全項變更後24小時內禁止提幣與轉匯，充值和交易不受影響',
+        google_unbind_tip: '安全項變更後24小時內禁止提幣、轉匯以及充卡，充值和交易不受影響。',
         google_i_know: '我知道了',
         google_unbind_success: 'Google 驗證器解除綁定成功',
         google_old_code: '原 Google 驗證碼',
@@ -489,6 +495,9 @@ const translations = {
         login_forgot_password: 'Forgot password?',
         login_register_now: 'Register now',
         security_change_login_pwd: 'Change Login Password',
+        security_change_login_pwd_notice: 'Notice for Changing Login Password',
+        security_change_login_pwd_tip:
+            'Withdrawals and transfers are disabled for 24 hours after security changes. Deposits and trading are not affected.',
         security_withdraw_limit_tip:
             'Withdrawals and transfers are disabled within 24 hours after security changes',
         security_old_password: 'Old Password',
@@ -501,7 +510,7 @@ const translations = {
         security_paste: 'Paste',
         security_reset_login_pwd: 'Reset Login Password',
         security_withdraw_limit_after_reset:
-            'Withdrawals and transfers are disabled within 24 hours after resetting the login password',
+            'Withdrawals, transfers, and card top-ups are disabled within 24 hours after resetting the login password',
         security_center: 'Security Center',
         security_google_authenticator: 'Google Authenticator',
         security_unbound: 'Unbound',
@@ -537,7 +546,7 @@ const translations = {
         google_replace_success: 'Google Authenticator replaced successfully',
         google_unbind_notice: 'Unbinding Notice',
         google_unbind_tip:
-            'Withdrawals and transfers are disabled for 24 hours after security changes. Deposits and trading are not affected',
+            'Withdrawals, transfers, and card top-ups are disabled for 24 hours after security changes. Deposits and trading are not affected.',
         google_i_know: 'I understand',
         google_unbind_success: 'Google Authenticator unbound successfully',
         google_old_code: 'Old Google Verification Code',
@@ -701,6 +710,9 @@ const translations = {
         login_forgot_password: 'パスワードをお忘れですか？',
         login_register_now: '今すぐ登録',
         security_change_login_pwd: 'ログインパスワードを変更',
+        security_change_login_pwd_notice: 'ログインパスワード変更に関する注意',
+        security_change_login_pwd_tip:
+            'セキュリティ項目の変更後24時間以内は出金および送金ができません。入金と取引は影響を受けません。',
         security_withdraw_limit_tip:
             'セキュリティ項目の変更後24時間以内は出金および送金ができません',
         security_old_password: '旧パスワード',
@@ -713,7 +725,7 @@ const translations = {
         security_paste: '貼り付け',
         security_reset_login_pwd: 'ログインパスワードをリセット',
         security_withdraw_limit_after_reset:
-            'ログインパスワードをリセットした後、24時間以内は出金および送金ができません',
+            'ログインパスワードをリセットした後、24時間以内は出金・送金およびカードのチャージができません',
         security_center: 'セキュリティセンター',
         security_google_authenticator: 'Google認証システム',
         security_unbound: '未連携',
@@ -749,7 +761,7 @@ const translations = {
         google_replace_success: 'Google認証システムの変更が完了しました',
         google_unbind_notice: '解除に関する注意',
         google_unbind_tip:
-            'セキュリティ項目の変更後24時間以内は出金および送金ができません。入金と取引は影響を受けません',
+            'セキュリティ項目の変更後24時間以内は、出金・送金およびカードのチャージができません。入金と取引は影響を受けません。',
         google_i_know: '理解しました',
         google_unbind_success: 'Google認証システムの解除が完了しました',
         google_old_code: '旧Google認証コード',
@@ -909,6 +921,9 @@ const translations = {
         login_forgot_password: '비밀번호를 잊으셨나요?',
         login_register_now: '지금 등록하기',
         security_change_login_pwd: '로그인 비밀번호 변경',
+        security_change_login_pwd_notice: '로그인 비밀번호 변경 안내',
+        security_change_login_pwd_tip:
+            '보안 항목 변경 후 24시간 이내에는 출금 및 송금이 제한됩니다. 입금과 거래는 영향을 받지 않습니다.',
         security_withdraw_limit_tip: '보안 항목 변경 후 24시간 이내에는 출금 및 송금이 제한됩니다',
         security_old_password: '기존 비밀번호',
         security_input_old_password: '기존 비밀번호를 입력하세요',
@@ -920,7 +935,7 @@ const translations = {
         security_paste: '붙여넣기',
         security_reset_login_pwd: '로그인 비밀번호 재설정',
         security_withdraw_limit_after_reset:
-            '로그인 비밀번호 재설정 후 24시간 이내에는 출금 및 송금이 제한됩니다',
+            '로그인 비밀번호 재설정 후 24시간 이내에는 출금, 송금 및 카드 충전이 제한됩니다',
         security_center: '보안 센터',
         security_google_authenticator: 'Google 인증 앱',
         security_unbound: '미연동',
@@ -953,7 +968,7 @@ const translations = {
         google_replace_success: 'Google 인증기 교체 성공',
         google_unbind_notice: '인증 해제 안내',
         google_unbind_tip:
-            '보안 항목 변경 후 24시간 동안 출금 및 송금이 제한되며, 입금 및 거래는 영향을 받지 않습니다',
+            '보안 항목 변경 후 24시간 동안 출금, 송금 및 카드 충전이 제한되며, 입금 및 거래는 영향을 받지 않습니다.',
         google_i_know: '알겠습니다',
         google_unbind_success: 'Google 인증기 해제가 완료되었습니다',
         google_old_code: '기존 Google 인증 코드',
@@ -1111,6 +1126,9 @@ const translations = {
         login_forgot_password: 'Забыли пароль?',
         login_register_now: 'Зарегистрироваться сейчас',
         security_change_login_pwd: 'Изменить пароль для входа',
+        security_change_login_pwd_notice: 'Уведомление об изменении пароля для входа',
+        security_change_login_pwd_tip:
+            'Вывод средств и переводы запрещены в течение 24 часов после изменения параметров безопасности. Пополнение и торговля не затрагиваются.',
         security_withdraw_limit_tip:
             'Вывод средств и переводы запрещены в течение 24 часов после изменения параметров безопасности',
         security_old_password: 'Старый пароль',
@@ -1123,7 +1141,7 @@ const translations = {
         security_paste: 'Вставить',
         security_reset_login_pwd: 'Сбросить пароль входа',
         security_withdraw_limit_after_reset:
-            'Вывод средств и переводы запрещены в течение 24 часов после сброса пароля входа',
+            'После сброса пароля входа в течение 24 часов запрещены вывод средств, переводы и пополнение карты',
         security_center: 'Центр безопасности',
         security_google_authenticator: 'Google Authenticator',
         security_unbound: 'Не привязан',
@@ -1159,7 +1177,7 @@ const translations = {
         google_replace_success: 'Google Authenticator успешно заменён',
         google_unbind_notice: 'Информация об отвязке',
         google_unbind_tip:
-            'После изменения параметров безопасности вывод и переводы запрещены 24 часа. Пополнение и торговля не затронуты',
+            'После изменения параметров безопасности в течение 24 часов запрещены вывод средств, переводы и пополнение карты. Пополнение счёта и торговля не затронуты.',
         google_i_know: 'Понятно',
         google_unbind_success: 'Google Authenticator успешно отвязан',
         google_old_code: 'Старый код Google',
@@ -1327,6 +1345,9 @@ const translations = {
         login_forgot_password: '¿Olvidó su contraseña?',
         login_register_now: 'Regístrese ahora',
         security_change_login_pwd: 'Cambiar contraseña de inicio de sesión',
+        security_change_login_pwd_notice: 'Aviso para cambiar la contraseña de inicio de sesión',
+        security_change_login_pwd_tip:
+            'Los retiros y transferencias están deshabilitados durante 24 horas después de un cambio de seguridad. Los depósitos y las operaciones no se ven afectados.',
         security_withdraw_limit_tip:
             'Los retiros y transferencias están deshabilitados durante 24 horas después de un cambio de seguridad',
         security_old_password: 'Contraseña antigua',
@@ -1339,7 +1360,7 @@ const translations = {
         security_paste: 'Pegar',
         security_reset_login_pwd: 'Restablecer contraseña de inicio de sesión',
         security_withdraw_limit_after_reset:
-            'Los retiros y transferencias están deshabilitados durante 24 horas después de restablecer la contraseña de inicio de sesión',
+            'Los retiros, transferencias y recargas de tarjeta están deshabilitados durante 24 horas después de restablecer la contraseña de inicio de sesión',
         security_center: 'Centro de seguridad',
         security_google_authenticator: 'Autenticador de Google',
         security_unbound: 'No vinculado',
@@ -1375,7 +1396,7 @@ const translations = {
         google_replace_success: 'Google Authenticator reemplazado con éxito',
         google_unbind_notice: 'Aviso de desvinculación',
         google_unbind_tip:
-            'Los retiros y transferencias están deshabilitados por 24 horas después de los cambios de seguridad. Los depósitos y operaciones no se ven afectados',
+            'Los retiros, transferencias y recargas de tarjeta están deshabilitados durante 24 horas después de los cambios de seguridad. Los depósitos y operaciones no se ven afectados.',
         google_i_know: 'Entendido',
         google_unbind_success: 'Google Authenticator desvinculado con éxito',
         google_old_code: 'Código antiguo de Google',
@@ -1539,6 +1560,9 @@ const translations = {
         login_forgot_password: 'Esqueceu sua senha?',
         login_register_now: 'Registrar agora',
         security_change_login_pwd: 'Alterar senha de login',
+        security_change_login_pwd_notice: 'Aviso para alterar a senha de login',
+        security_change_login_pwd_tip:
+            'Saques e transferências são desativados por 24 horas após alterações de segurança. Depósitos e negociações não são afetados.',
         security_withdraw_limit_tip:
             'Saques e transferências são desativados por 24 horas após alterações de segurança',
         security_old_password: 'Senha antiga',
@@ -1551,7 +1575,7 @@ const translations = {
         security_paste: 'Colar',
         security_reset_login_pwd: 'Redefinir senha de login',
         security_withdraw_limit_after_reset:
-            'Saques e transferências são desativados por 24 horas após redefinir a senha de login',
+            'Saques, transferências e recargas de cartão são desativados por 24 horas após redefinir a senha de login',
         security_center: 'Centro de segurança',
         security_google_authenticator: 'Autenticador do Google',
         security_unbound: 'Não vinculado',
@@ -1587,7 +1611,7 @@ const translations = {
         google_replace_success: 'Google Authenticator substituído com sucesso',
         google_unbind_notice: 'Aviso de desvinculação',
         google_unbind_tip:
-            'Saques e transferências são desativados por 24 horas após alterações de segurança. Depósitos e negociações não são afetados',
+            'Saques, transferências e recargas de cartão são desativados por 24 horas após alterações de segurança. Depósitos e negociações não são afetados.',
         google_i_know: 'Entendi',
         google_unbind_success: 'Google Authenticator desvinculado com sucesso',
         google_old_code: 'Código antigo do Google',
@@ -1742,6 +1766,9 @@ const translations = {
         login_forgot_password: 'ลืมรหัสผ่าน?',
         login_register_now: 'สมัครทันที',
         security_change_login_pwd: 'เปลี่ยนรหัสผ่านเข้าสู่ระบบ',
+        security_change_login_pwd_notice: 'ข้อควรรู้ก่อนเปลี่ยนรหัสผ่านเข้าสู่ระบบ',
+        security_change_login_pwd_tip:
+            'หลังจากเปลี่ยนการตั้งค่าความปลอดภัย จะไม่สามารถถอนหรือโอนเงินได้ภายใน 24 ชั่วโมง การเติมเงินและการเทรดจะไม่ได้รับผลกระทบ',
         security_withdraw_limit_tip:
             'หลังจากเปลี่ยนการตั้งค่าความปลอดภัย จะไม่สามารถถอนหรือโอนเงินได้ภายใน 24 ชั่วโมง',
         security_old_password: 'รหัสผ่านเดิม',
@@ -1754,7 +1781,7 @@ const translations = {
         security_paste: 'วาง',
         security_reset_login_pwd: 'รีเซ็ตรหัสผ่านเข้าสู่ระบบ',
         security_withdraw_limit_after_reset:
-            'หลังจากรีเซ็ตรหัสผ่าน จะไม่สามารถถอนหรือโอนเงินได้ภายใน 24 ชั่วโมง',
+            'หลังจากรีเซ็ตรหัสผ่านเข้าสู่ระบบ จะไม่สามารถถอนเงิน โอนเงิน และเติมเงินเข้าการ์ดได้ภายใน 24 ชั่วโมง',
         security_center: 'ศูนย์ความปลอดภัย',
         security_google_authenticator: 'Google Authenticator',
         security_unbound: 'ยังไม่ผูก',
@@ -1785,7 +1812,7 @@ const translations = {
         google_replace_success: 'เปลี่ยน Google Authenticator สำเร็จ',
         google_unbind_notice: 'ข้อควรรู้ก่อนยกเลิกการผูก',
         google_unbind_tip:
-            'หลังจากเปลี่ยนการตั้งค่าความปลอดภัย จะไม่สามารถถอนหรือโอนเงินได้ภายใน 24 ชั่วโมง',
+            'หลังจากเปลี่ยนการตั้งค่าความปลอดภัย จะไม่สามารถถอนเงิน โอนเงิน และเติมเงินเข้าการ์ดได้ภายใน 24 ชั่วโมง การฝากและการเทรดไม่ได้รับผลกระทบ',
         google_i_know: 'รับทราบ',
         google_unbind_success: 'ยกเลิกการผูก Google Authenticator สำเร็จ',
         google_old_code: 'รหัส Google เดิม',
@@ -1932,6 +1959,9 @@ const translations = {
         login_forgot_password: 'Quên mật khẩu?',
         login_register_now: 'Đăng ký ngay',
         security_change_login_pwd: 'Thay đổi mật khẩu đăng nhập',
+        security_change_login_pwd_notice: 'Lưu ý khi thay đổi mật khẩu đăng nhập',
+        security_change_login_pwd_tip:
+            'Sau khi thay đổi bảo mật, không thể rút hoặc chuyển tiền trong 24 giờ. Nạp tiền và giao dịch không bị ảnh hưởng.',
         security_withdraw_limit_tip:
             'Sau khi thay đổi bảo mật, không thể rút hoặc chuyển tiền trong 24 giờ',
         security_old_password: 'Mật khẩu cũ',
@@ -1944,7 +1974,7 @@ const translations = {
         security_paste: 'Dán',
         security_reset_login_pwd: 'Đặt lại mật khẩu đăng nhập',
         security_withdraw_limit_after_reset:
-            'Sau khi đặt lại mật khẩu, không thể rút hoặc chuyển tiền trong 24 giờ',
+            'Sau khi đặt lại mật khẩu đăng nhập, trong 24 giờ không thể rút tiền, chuyển tiền và nạp thẻ',
         security_center: 'Trung tâm bảo mật',
         security_google_authenticator: 'Google Authenticator',
         security_unbound: 'Chưa liên kết',
@@ -1975,7 +2005,8 @@ const translations = {
         google_new_code: 'Mã Google mới',
         google_replace_success: 'Thay thế Google Authenticator thành công',
         google_unbind_notice: 'Lưu ý khi hủy liên kết',
-        google_unbind_tip: 'Sau khi thay đổi bảo mật, không thể rút hoặc chuyển tiền trong 24 giờ',
+        google_unbind_tip:
+            'Sau khi thay đổi bảo mật, trong 24 giờ không thể rút tiền, chuyển tiền và nạp thẻ. Nạp tiền và giao dịch không bị ảnh hưởng.',
         google_i_know: 'Tôi đã hiểu',
         google_unbind_success: 'Hủy liên kết Google Authenticator thành công',
         google_old_code: 'Mã Google cũ',

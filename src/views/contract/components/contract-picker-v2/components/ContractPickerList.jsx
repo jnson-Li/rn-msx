@@ -70,6 +70,8 @@ const ContractPickerList = memo(function ContractPickerList({
     list,
     loading,
     error,
+    keyword,
+    searchHighlightColor,
     language,
     activeCategory,
     primaryTab,
@@ -114,6 +116,8 @@ const ContractPickerList = memo(function ContractPickerList({
         ({ item }) => (
             <ContractPickerListRow
                 item={item}
+                keyword={keyword}
+                searchHighlightColor={searchHighlightColor}
                 language={language}
                 activeCategory={activeCategory}
                 onPressItem={onPressItem}
@@ -121,7 +125,15 @@ const ContractPickerList = memo(function ContractPickerList({
                 forceDark={forceDark}
             />
         ),
-        [activeCategory, forceDark, language, onPressItem, onToggleFavorite],
+        [
+            activeCategory,
+            forceDark,
+            keyword,
+            language,
+            onPressItem,
+            onToggleFavorite,
+            searchHighlightColor,
+        ],
     )
 
     const header = (
