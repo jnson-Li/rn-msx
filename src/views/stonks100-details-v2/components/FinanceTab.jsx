@@ -236,16 +236,16 @@ const FinanceTab = memo(({ extInfo, loading = false }) => {
                         value: balanceItem.book_value_per_share,
                         formatter: fmtPerShare,
                     },
-                    {
-                        label: t('stonks_detail_roe'),
-                        value: balanceItem.return_on_equity,
-                        formatter: fmtPercent,
-                    },
-                    {
-                        label: t('stonks_detail_roa'),
-                        value: balanceItem.return_on_assets,
-                        formatter: fmtPercent,
-                    },
+                    // {
+                    //     label: t('stonks_detail_roe'),
+                    //     value: balanceItem.return_on_equity,
+                    //     formatter: fmtPercent,
+                    // },
+                    // {
+                    //     label: t('stonks_detail_roa'),
+                    //     value: balanceItem.return_on_assets,
+                    //     formatter: fmtPercent,
+                    // },
                     // {
                     //     label: t('stonks_detail_ebitda'),
                     //     value: balanceItem.ebitda,
