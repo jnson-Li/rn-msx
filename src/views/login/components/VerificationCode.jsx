@@ -398,11 +398,6 @@ const VerificationCode = () => {
             startCountdown()
             return captchaResult
         }
-
-        toast.show({
-            message: response.extra.msg || t('change_email_error_send_failed'),
-            type: 'error',
-        })
         return false
     }
 

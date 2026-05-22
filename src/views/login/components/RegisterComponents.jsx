@@ -311,10 +311,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
             return false
         }
 
-        toast.show({
-            message: response.extra.msg,
-            type: 'error',
-        })
         return false
     }
 
