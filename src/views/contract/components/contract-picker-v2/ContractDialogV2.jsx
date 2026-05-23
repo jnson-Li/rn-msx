@@ -259,6 +259,7 @@ const ContractDialogV2 = forwardRef(
                 }}
                 enablePanDownToClose
                 enableDynamicSizing={false}
+                // Android：与 RN FlatList 纵向手势冲突，会导致列表无法滚动；iOS 可同时拖 sheet
                 enableContentPanningGesture={Platform.OS === 'ios'}
                 backgroundStyle={{
                     backgroundColor: themeColors.colorBackgroundWindow,
@@ -271,6 +272,7 @@ const ContractDialogV2 = forwardRef(
                         forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined,
                         {
                             paddingBottom: Math.max(insets.bottom, 12),
+                            backgroundColor: themeColors.colorBackgroundWindow,
                         },
                     ]}
                 >
