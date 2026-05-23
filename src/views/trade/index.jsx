@@ -49,17 +49,24 @@ export default function TradePage({ route }) {
         [hideRwaForRegion],
     )
 
+    const isRegionBlockedRouteMode =
+        hideRwaForRegion && (initialMode === 'spot' || initialMode === 'rwaContract')
+
     const syncFromRouteParams = useCallback(() => {
         // 仅在外部导航显式传入 mode/symbol 时同步（如详情页点「交易」）。
         // 用户直接点底部 Tab 进入时不带 params，保留本地 activeMode。
         if (!hasExplicitRouteTarget) return
         const resolvedMode = resolveActiveMode(initialMode)
         setActiveMode(resolvedMode)
-        setSymbolForMode(resolvedMode, initialSymbol)
+        // US 等地区禁止 RWA：只切 Tab，不把顶部 symbol 改成 RWA/spot 品种（保留当前币本位 symbol）
+        if (!isRegionBlockedRouteMode) {
+            setSymbolForMode(resolvedMode, initialSymbol)
+        }
     }, [
         hasExplicitRouteTarget,
         initialMode,
         initialSymbol,
+        isRegionBlockedRouteMode,
         resolveActiveMode,
         setSymbolForMode,
     ])
