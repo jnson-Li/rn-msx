@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useFocusEffect } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
@@ -36,25 +37,70 @@ export default function TradePage({ route }) {
         initialSymbol,
     })
 
-    useEffect(() => {
-        // ContractPage 挂在 BottomTabs 下，切回这个 tab 时页面通常不会重新挂载。
-        // 因此 route.params 里的 mode/symbol 变了，本地 activeMode 和 symbolsByMode
-        // 不会像首次进入那样自动用新值初始化，需要在这里显式同步一次。
-        if (!initialMode || !initialSymbol) return
-        setActiveMode((prev) => (prev === initialMode ? prev : initialMode))
-        setSymbolForMode(initialMode, initialSymbol)
-    }, [initialMode, initialSymbol, setSymbolForMode])
+    const hasExplicitRouteTarget = Boolean(route?.params?.mode && route?.params?.symbol)
 
+    const resolveActiveMode = useCallback(
+        (mode) => {
+            if (hideRwaForRegion && (mode === 'spot' || mode === 'rwaContract')) {
+                return 'cryptoContract'
+            }
+            return mode
+        },
+        [hideRwaForRegion],
+    )
+
+    const isRegionBlockedRouteMode =
+        hideRwaForRegion && (initialMode === 'spot' || initialMode === 'rwaContract')
+
+    const syncFromRouteParams = useCallback(() => {
+        // 仅在外部导航显式传入 mode/symbol 时同步（如详情页点「交易」）。
+        // 用户直接点底部 Tab 进入时不带 params，保留本地 activeMode。
+        if (!hasExplicitRouteTarget) return
+        const resolvedMode = resolveActiveMode(initialMode)
+        setActiveMode(resolvedMode)
+        // US 等地区禁止 RWA：只切 Tab，不把顶部 symbol 改成 RWA/spot 品种（保留当前币本位 symbol）
+        if (!isRegionBlockedRouteMode) {
+            setSymbolForMode(resolvedMode, initialSymbol)
+        }
+    }, [
+        hasExplicitRouteTarget,
+        initialMode,
+        initialSymbol,
+        isRegionBlockedRouteMode,
+        resolveActiveMode,
+        setSymbolForMode,
+    ])
+
+    const enforceRegionMode = useCallback(() => {
+        setActiveMode((prev) => {
+            const next = resolveActiveMode(prev)
+            return prev === next ? prev : next
+        })
+    }, [resolveActiveMode])
+
+    // 页面重新获得焦点时：对齐外部导航传入的 mode/symbol，并修正 US 等地区限制
+    useFocusEffect(
+        useCallback(() => {
+            syncFromRouteParams()
+            enforceRegionMode()
+        }, [syncFromRouteParams, enforceRegionMode]),
+    )
+
+    // route.params 变化时同步（用户已在本页、参数当场更新的场景）
     useEffect(() => {
-        if (!hideRwaForRegion) return
-        if (activeMode !== 'spot' && activeMode !== 'rwaContract') return
-        setActiveMode('cryptoContract')
-    }, [activeMode, hideRwaForRegion])
+        syncFromRouteParams()
+    }, [syncFromRouteParams])
+
+    // activeMode 落入 spot/rwaContract 时修正（如直接点 Tab 进入、地区信息异步加载完）
+    useEffect(() => {
+        enforceRegionMode()
+    }, [enforceRegionMode, activeMode])
 
     const handleContractSymbolSelect = useCallback(
         (nextSymbol, selection) => {
             if (!nextSymbol) return
-            const nextMode = selection?.selectionMode || activeMode
+            const rawMode = selection?.selectionMode || activeMode
+            const nextMode = resolveActiveMode(rawMode)
 
             setSymbolForMode(nextMode, nextSymbol)
 
@@ -62,7 +108,7 @@ export default function TradePage({ route }) {
                 setActiveMode(nextMode)
             }
         },
-        [activeMode, setSymbolForMode],
+        [activeMode, resolveActiveMode, setSymbolForMode],
     )
     // 用字符串做内容比较：contractPositions 每次轮询都是新引用，但 symbol 列表不变时
     // marklistKey 是同一个字符串，marklist 引用保持稳定，避免 WebSocket 重新订阅
@@ -74,6 +120,7 @@ export default function TradePage({ route }) {
               ).join(',')
     const marklist = useMemo(() => (marklistKey ? marklistKey.split(',') : []), [marklistKey])
 
+    // 离开 spot 模式时清掉现货详情缓存
     useEffect(() => {
         if (activeMode !== 'spot') {
             setSpotDetail(null)

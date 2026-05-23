@@ -472,10 +472,10 @@ const styles = StyleSheet.create({
     },
     activeDragRow: {
         opacity: 1,
-        elevation: 8,
-        shadowColor: '#F8F8F8',
-        shadowOffset: { width: 0, height: scaleUpVertical(4) },
-        shadowOpacity: 0.16,
+        // elevation: 8,
+        // shadowColor: '#F8F8F8',
+        // shadowOffset: { width: 0, height: scaleUpVertical(4) },
+        // shadowOpacity: 0.16,
         // shadowRadius: scaleUp(8),
     },
     sortableRowShell: {
@@ -1040,12 +1040,12 @@ const SortableMarketRow = memo(function SortableMarketRow({
         if (isActive) {
             return {
                 zIndex: 20,
-                elevation: 10,
+                // elevation: 10,
                 backgroundColor: activeBackgroundColor,
-                shadowColor: 'rgba(255, 255, 255, 0.1)',
-                shadowOffset: { width: 0, height: DRAG_ACTIVE_SHADOW_OFFSET_Y },
-                shadowOpacity: 0.2,
-                shadowRadius: DRAG_ACTIVE_SHADOW_RADIUS,
+                // shadowColor: 'rgba(255, 255, 255, 0.1)',
+                // shadowOffset: { width: 0, height: DRAG_ACTIVE_SHADOW_OFFSET_Y },
+                // shadowOpacity: 0.2,
+                // shadowRadius: DRAG_ACTIVE_SHADOW_RADIUS,
                 transform: [
                     {
                         translateY: isDropCommitting.value
@@ -1379,7 +1379,7 @@ export default function MarketList({
                       'native-favorites',
                       activeCategoryKey ?? '',
                       sortUnlockKey ?? '',
-                      getMarketListMembershipKey(renderedItems),
+                      getMarketListOrderKey(renderedItems),
                   ].join(':')
                 : 'native-favorites',
         [activeCategoryKey, renderedItems, sortUnlockKey],

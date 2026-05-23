@@ -511,7 +511,6 @@ export default function MarketScreen({ route }: Props) {
                 onClose={() => setSearchVisible(false)}
                 hintText={hintText}
                 onItemPress={(item: any, category: string) => {
-                    if (category === 'crypto') return
                     Keyboard.dismiss()
                     if (category === 'rwa') {
                         navigation.navigate('Stonks100ChartDetailsV2', {
@@ -524,6 +523,22 @@ export default function MarketScreen({ route }: Props) {
                             isRwaContract
                                 ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
                                 : { ...item, symbol: item.symbol + item.sub_symbol },
+                        )
+                    } else if (category === 'crypto') {
+                        const isRwaContract = /\.M$/i.test(item.symbol)
+                        navigation.navigate(
+                            'ContractDetails',
+                            isRwaContract
+                                ? {
+                                      ...item,
+                                      symbol: item.symbol.replace(/\.M$/i, ''),
+                                      marketCategoryKey: 'crypto',
+                                  }
+                                : {
+                                      ...item,
+                                      symbol: item.symbol + item.sub_symbol,
+                                      marketCategoryKey: 'crypto',
+                                  },
                         )
                     }
                     queueMicrotask(() => setSearchVisible(false))

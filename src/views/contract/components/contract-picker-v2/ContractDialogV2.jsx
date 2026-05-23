@@ -223,9 +223,13 @@ const ContractDialogV2 = forwardRef(
                         }
                     },
                     { stack: 'ContractPage' },
+                    () => {
+                        closePicker()
+                        return new Promise((resolve) => setTimeout(resolve, 350))
+                    },
                 )
             },
-            [dataState, requireLogin, t, toast],
+            [closePicker, dataState, requireLogin, t, toast],
         )
 
         const renderBackdrop = useCallback(

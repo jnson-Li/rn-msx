@@ -7636,9 +7636,9 @@ ms@2.1.3, ms@^2.0.0, ms@^2.1.1, ms@^2.1.3:
   resolved "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz"
   integrity sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==
 
-"msx-native-sortable-scroll@git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#v1.0.0":
+"msx-native-sortable-scroll@git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#v1.0.1":
   version "0.0.1"
-  resolved "git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#3e7383ca3360de74177693e24232cd1b8bcc6cf3"
+  resolved "git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#34badbc480a98ce9c81ada474b60504701278ce9"
 
 multitars@^0.2.3:
   version "0.2.4"

@@ -127,11 +127,7 @@ const ContractOrderDetail = ({ route }) => {
                     <LottieView
                         ref={animationRef}
                         source={statusAnimationSource}
-                        style={[
-                            styles.statusAnimation,
-                            proportStyles.mb12,
-                            proportStyles.mt39,
-                        ]}
+                        style={[styles.statusAnimation, proportStyles.mb12, proportStyles.mt39]}
                         resizeMode="contain"
                         autoPlay={false}
                         loop={false}
@@ -255,13 +251,11 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         fontSize: proportionalScale(14),
         lineHeight: proportionalScale(20),
-        maxWidth: '45%',
     },
     rowValue: {
         fontSize: proportionalScale(14),
         textAlign: 'right',
         flexShrink: 0,
-        maxWidth: '55%',
     },
 })
 

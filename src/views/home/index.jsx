@@ -133,7 +133,7 @@ export default function HomePage() {
                     } else if (category === 'contract') {
                         const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
-                            'ContractPage',
+                            'ContractDetails',
                             isRwaContract
                                 ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
                                 : { ...item, symbol: item.symbol + item.sub_symbol },
@@ -143,8 +143,16 @@ export default function HomePage() {
                         navigation.navigate(
                             'ContractDetails',
                             isRwaContract
-                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
-                                : { ...item, symbol: item.symbol + item.sub_symbol },
+                                ? {
+                                      ...item,
+                                      symbol: item.symbol.replace(/\.M$/i, ''),
+                                      marketCategoryKey: 'crypto',
+                                  }
+                                : {
+                                      ...item,
+                                      symbol: item.symbol + item.sub_symbol,
+                                      marketCategoryKey: 'crypto',
+                                  },
                         )
                     }
                     queueMicrotask(() => setSearchVisible(false))

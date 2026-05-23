@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.4.7",
-    "buildNumber": "100471",
+    "buildNumber": "100472",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -125,7 +125,7 @@
         "lodash-es": "^4.17.21",
         "lottie-react-native": "~7.3.4",
         "mitt": "^3.0.1",
-        "msx-native-sortable-scroll": "git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#v1.0.0",
+        "msx-native-sortable-scroll": "git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#v1.0.1",
         "nativewind": "^4.1.23",
         "normalize-css-color": "^1.0.2",
         "patch-package": "^8.0.1",
