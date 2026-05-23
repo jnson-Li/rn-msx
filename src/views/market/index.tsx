@@ -516,13 +516,29 @@ export default function MarketScreen({ route }: Props) {
                         navigation.navigate('Stonks100ChartDetailsV2', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
-                    } else if (category === 'contract' || category === 'crypto') {
+                    } else if (category === 'contract') {
                         const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractDetails',
                             isRwaContract
                                 ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
                                 : { ...item, symbol: item.symbol + item.sub_symbol },
+                        )
+                    } else if (category === 'crypto') {
+                        const isRwaContract = /\.M$/i.test(item.symbol)
+                        navigation.navigate(
+                            'ContractDetails',
+                            isRwaContract
+                                ? {
+                                      ...item,
+                                      symbol: item.symbol.replace(/\.M$/i, ''),
+                                      marketCategoryKey: 'crypto',
+                                  }
+                                : {
+                                      ...item,
+                                      symbol: item.symbol + item.sub_symbol,
+                                      marketCategoryKey: 'crypto',
+                                  },
                         )
                     }
                     queueMicrotask(() => setSearchVisible(false))
