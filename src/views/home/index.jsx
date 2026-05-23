@@ -130,15 +130,7 @@ export default function HomePage() {
                             ...item,
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
-                    } else if (category === 'contract') {
-                        const isRwaContract = /\.M$/i.test(item.symbol)
-                        navigation.navigate(
-                            'ContractPage',
-                            isRwaContract
-                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
-                                : { ...item, symbol: item.symbol + item.sub_symbol },
-                        )
-                    } else if (category === 'crypto') {
+                    } else {
                         const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractDetails',

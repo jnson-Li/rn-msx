@@ -511,13 +511,12 @@ export default function MarketScreen({ route }: Props) {
                 onClose={() => setSearchVisible(false)}
                 hintText={hintText}
                 onItemPress={(item: any, category: string) => {
-                    if (category === 'crypto') return
                     Keyboard.dismiss()
                     if (category === 'rwa') {
                         navigation.navigate('Stonks100ChartDetailsV2', {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
-                    } else if (category === 'contract') {
+                    } else if (category === 'contract' || category === 'crypto') {
                         const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractDetails',
