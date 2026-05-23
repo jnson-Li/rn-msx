@@ -1,5 +1,5 @@
 // navigation.js
-import { createNavigationContainerRef, StackActions } from '@react-navigation/native'
+import { CommonActions, createNavigationContainerRef, StackActions } from '@react-navigation/native'
 
 export const navigationRef = createNavigationContainerRef()
 
@@ -53,7 +53,13 @@ const navigation = {
             if (popCount > 0) {
                 navigationRef.dispatch(StackActions.pop(popCount))
             }
-            navigationRef.navigate('BottomTabs', nestedParams)
+            navigationRef.dispatch(
+                CommonActions.navigate({
+                    name: 'BottomTabs',
+                    params: nestedParams,
+                    merge: true,
+                }),
+            )
             return
         }
 
