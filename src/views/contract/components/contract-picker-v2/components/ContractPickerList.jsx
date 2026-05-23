@@ -103,11 +103,12 @@ const ContractPickerList = memo(function ContractPickerList({
     const changeSortValue = sortState?.field === 'changePct' ? (sortState?.order ?? 'none') : 'none'
     const sortToggleThemeColors = forceDark ? jsTheme.dark : undefined
 
-    const keyExtractor = useCallback(
-        (item, index) =>
-            `${item?.fav_id ?? 'no-fav'}:${item?.symbol ?? 'unknown'}:${item?.product ?? item?.type ?? 'unknown'}:${index}`,
-        [],
-    )
+    const keyExtractor = useCallback((item) => {
+        const symbol = String(item?.symbol ?? 'unknown')
+        const product = String(item?.product ?? item?.favoriteType ?? item?.type ?? 'unknown')
+
+        return `${symbol}:${product}`
+    }, [])
 
     const renderItem = useCallback(
         ({ item }) => (
