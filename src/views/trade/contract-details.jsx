@@ -48,7 +48,6 @@ export default function TradeContractDetails({ route }) {
             : null,
     )
     const [isFavorite, setIsFavorite] = useState(routeContractInfo?.is_favorite)
-    const detailContractRef = useRef(detailContract)
     const headerContract = useMemo(
         () =>
             detailContract
@@ -62,18 +61,16 @@ export default function TradeContractDetails({ route }) {
 
     useTradingData([])
 
-    useEffect(() => {
-        detailContractRef.current = headerContract
-    }, [headerContract])
-
     const handleTradePress = useCallback(() => {
-        const contractType = detailContractRef.current?.type
+        const contractType = headerContract?.type
+        if (contractType == null) return
+
         const mode = contractType === 1 ? 'rwaContract' : 'cryptoContract'
         navigation.navigateToBottomTab('ContractPage', {
             mode,
             symbol: detailSymbol,
         })
-    }, [detailSymbol])
+    }, [detailSymbol, headerContract])
 
     useEffect(() => {
         if (!detailSymbol) return
