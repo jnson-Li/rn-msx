@@ -32,7 +32,6 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
-import { FontWeight } from '@shopify/react-native-skia'
 import AppButton from '@/components/AppButton'
 import {
     proportionalFontScale,
@@ -52,7 +51,7 @@ const scaleUp = (size) => proportionalScale(size)
 
 export default function withdrawalScreen({ route, navigation }) {
     const dispatch = useDispatch()
-    const { theme } = useSelector((state) => state.user)
+    const { theme, userInfo } = useSelector((state) => state.user)
     const [visible, setVisible] = useState(false)
     // 输入框聚焦状态
     const [addressInputFocused, setAddressInputFocused] = useState(null)
@@ -150,29 +149,22 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [navigation])
 
     useEffect(() => {
-        let cancelled = false
-        if (!isFocused) return
         setUserProfileLoading(true)
-        setUserProfile(null)
         getUserProfile()
             .then((res) => {
-                if (cancelled) return
+                console.log('[ getUserProfile ] >', res)
                 const profile = res?.data ?? null
                 setUserProfile(profile)
-                if (profile) {
-                    dispatch(setUserInfo(profile))
-                }
+
+                dispatch(setUserInfo(profile))
             })
             .catch((err) => {
                 console.log('get user profile failed', err)
             })
             .finally(() => {
-                if (!cancelled) setUserProfileLoading(false)
+                setUserProfileLoading(false)
             })
-        return () => {
-            cancelled = true
-        }
-    }, [dispatch, isFocused])
+    }, [isFocused])
 
     useEffect(() => {
         let cancelled = false
