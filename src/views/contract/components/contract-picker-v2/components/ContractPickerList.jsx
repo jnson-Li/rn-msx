@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo } from 'react'
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, FlatList, Platform, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import AppText from '@/components/AppText'
@@ -37,6 +37,10 @@ const styles = StyleSheet.create({
         lineHeight: proportionalFontScale(16),
         marginHorizontal: proportionalScale(4),
     },
+    listContainer: Platform.select({
+        android: { height: '88%' },
+        default: { flex: 1 },
+    }),
     listContent: {
         paddingBottom: proportionalVerticalScale(20),
     },
@@ -228,18 +232,23 @@ const ContractPickerList = memo(function ContractPickerList({
     return (
         <View className="flex-1">
             {header}
-            <FlatList
-                data={list}
-                keyExtractor={keyExtractor}
-                renderItem={renderItem}
-                contentContainerStyle={styles.listContent}
-                showsVerticalScrollIndicator={false}
-                removeClippedSubviews={false}
-                initialNumToRender={12}
-                maxToRenderPerBatch={10}
-                windowSize={10}
-                updateCellsBatchingPeriod={50}
-            />
+            <View style={styles.listContainer}>
+                <FlatList
+                    data={list}
+                    keyExtractor={keyExtractor}
+                    renderItem={renderItem}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
+                    removeClippedSubviews={false}
+                    initialNumToRender={12}
+                    maxToRenderPerBatch={10}
+                    windowSize={10}
+                    updateCellsBatchingPeriod={50}
+                    nestedScrollEnabled={Platform.OS === 'android'}
+                    overScrollMode={Platform.OS === 'android' ? 'never' : 'auto'}
+                    bounces={Platform.OS !== 'android'}
+                />
+            </View>
         </View>
     )
 })
