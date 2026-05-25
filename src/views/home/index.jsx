@@ -2,6 +2,7 @@ import { RefreshControl, ScrollView, StyleSheet, Pressable, View, Keyboard } fro
 import { useState, useEffect } from 'react'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import HomeHead from './components/HomeHead'
 import HomeSwiper from './components/HomeSwiper'
 import { useRemountRefresh } from '@/hooks/useRemountRefresh'
@@ -21,6 +22,9 @@ import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
 import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 import { useIsFocused } from '@react-navigation/native'
+import { checkAppVersion } from '@/api/app-version'
+import AppVersionUpdateModal from '@/components/AppVersionUpdateModal'
+import { APP_VERSION_MODAL_LAST_SHOWN_KEY, getTodayKey } from '@/utils/appVersion'
 
 const styles = StyleSheet.create({
     page: {
@@ -51,6 +55,8 @@ export default function HomePage() {
     const { t, i18n } = useTranslation()
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
+    const [appVersionInfo, setAppVersionInfo] = useState(null)
+    const [appVersionModalVisible, setAppVersionModalVisible] = useState(false)
     const isFocused = useIsFocused()
 
     useEffect(() => {
@@ -64,6 +70,46 @@ export default function HomePage() {
             })
             .catch(() => {})
     }, [i18n.language])
+
+    useEffect(() => {
+        let disposed = false
+
+        const loadAppVersion = async () => {
+            try {
+                const res = await checkAppVersion()
+                console.log('[AppVersionCheck] >', res)
+                const versionInfo = res?.data
+
+                if (disposed || !versionInfo?.hasNewVersion) return
+
+                if (versionInfo.forceUpgrade) {
+                    setAppVersionInfo(versionInfo)
+                    setAppVersionModalVisible(true)
+                    return
+                }
+
+                const today = getTodayKey()
+                const lastShownDay = await AsyncStorage.getItem(APP_VERSION_MODAL_LAST_SHOWN_KEY)
+
+                if (disposed || lastShownDay === today) return
+
+                await AsyncStorage.setItem(APP_VERSION_MODAL_LAST_SHOWN_KEY, today)
+
+                if (disposed) return
+
+                setAppVersionInfo(versionInfo)
+                setAppVersionModalVisible(true)
+            } catch (error) {
+                console.log('[AppVersionCheck] failed:', error?.message || error)
+            }
+        }
+
+        loadAppVersion()
+
+        return () => {
+            disposed = true
+        }
+    }, [])
 
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
@@ -166,6 +212,11 @@ export default function HomePage() {
                     }
                     queueMicrotask(() => setSearchVisible(false))
                 }}
+            />
+            <AppVersionUpdateModal
+                visible={appVersionModalVisible}
+                versionInfo={appVersionInfo}
+                onClose={() => setAppVersionModalVisible(false)}
             />
         </View>
     )
