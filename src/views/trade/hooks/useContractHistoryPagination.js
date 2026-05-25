@@ -4,7 +4,7 @@ const DEFAULT_PAGE_SIZE = 10
 
 const useContractHistoryPagination = (fetchPage) => {
     const [data, setData] = useState([])
-    const [refreshing, setRefreshing] = useState(false)
+    const [refreshing, setRefreshing] = useState(true)
     const [loadingMore, setLoadingMore] = useState(false)
     const [page, setPage] = useState(1)
     const [hasMore, setHasMore] = useState(true)

@@ -27,6 +27,7 @@ import {
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import TradeOrdersListSkeleton from '@/views/trade/components/TradeOrdersListSkeleton'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -40,7 +41,7 @@ const CurrentEntrustment = ({
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
     const toast = useToast()
     const [showModifySheet, setShowModifySheet] = useState(false)
@@ -181,6 +182,8 @@ const CurrentEntrustment = ({
     useEffect(() => {
         if (currentOrderList.length == 0 && isLoggedIn) {
             getStockLimitOrders()
+        } else if (!isLoggedIn) {
+            setLoading(false)
         }
     }, [currentOrderList.length, getStockLimitOrders, isLoggedIn])
 
@@ -210,7 +213,11 @@ const CurrentEntrustment = ({
                 style={listStyle}
                 scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
-                    currentOrderList.length === 0 ? styles.emptyListContent : undefined
+                    currentOrderList.length === 0
+                        ? loading
+                            ? styles.loadingListContent
+                            : styles.emptyListContent
+                        : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View
@@ -388,19 +395,23 @@ const CurrentEntrustment = ({
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View
-                        style={styles.emptyStateWrap}
-                        className="flex-col items-center justify-center flex-1"
-                    >
-                        <NoDataIcon size={108} fill={''} />
-                        <AppText
-                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                            style={styles.noDataText}
-                            fontFamily="regular"
+                    loading ? (
+                        <TradeOrdersListSkeleton includeHorizontalPadding={false} />
+                    ) : (
+                        <View
+                            style={styles.emptyStateWrap}
+                            className="flex-col items-center justify-center flex-1"
                         >
-                            {t('stonks_new_rwa_no_commission_order')}
-                        </AppText>
-                    </View>
+                            <NoDataIcon size={108} fill={''} />
+                            <AppText
+                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                                style={styles.noDataText}
+                                fontFamily="regular"
+                            >
+                                {t('stonks_new_rwa_no_commission_order')}
+                            </AppText>
+                        </View>
+                    )
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
@@ -742,6 +753,9 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         minHeight: scaleUpVertical(260),
+    },
+    loadingListContent: {
+        flexGrow: 1,
     },
     emptyStateWrap: {
         flex: 1,
