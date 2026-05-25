@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
@@ -50,6 +50,7 @@ const CurrentEntrustment = ({
     const [editPrice, setEditPrice] = useState('')
     const [editVolume, setEditVolume] = useState('')
     const [sliderSeed, setSliderSeed] = useState(0)
+    const cancelOrderClickRef = useRef({})
 
     const getStockLimitOrders = useCallback(async () => {
         setLoading(true)
@@ -66,9 +67,20 @@ const CurrentEntrustment = ({
     }, [])
 
     const handleCancelOrder = async (item) => {
+        // 限制点击频率
+        const orderId = item?.id
+        const now = Date.now()
+
+        if (orderId && now - (cancelOrderClickRef.current[orderId] ?? 0) < 2000) {
+            return
+        }
+
+        if (orderId) {
+            cancelOrderClickRef.current[orderId] = now
+        }
         const res = await stockCancel({
             userId: 1,
-            orderId: item.id,
+            orderId,
         })
         if (res.extra.code == 0) {
             toast.show({
