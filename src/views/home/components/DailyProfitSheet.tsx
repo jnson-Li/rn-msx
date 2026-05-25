@@ -42,6 +42,7 @@ const TypedBottomCard = BottomCard as React.ComponentType<
         snapPoints?: string[]
         handleDismiss?: () => void
         handleChanges?: (opened: boolean) => void
+        enableContentPanningGesture?: boolean
     }>
 >
 
@@ -217,6 +218,7 @@ export default function DailyProfitSheet({
                     onClose()
                 }
             }}
+            enableContentPanningGesture={false}
         >
             <View className="flex-1 px-0">
                 <ScrollView
