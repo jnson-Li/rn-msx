@@ -12,7 +12,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import { openBannerLink } from '@/utils/bannerLink'
-
+import { VStack } from '@/components/ui'
 const AUTOPLAY_MS = 4000
 const PAUSE_AFTER_INTERACTION_MS = 5000
 const BANNER_IMAGE_REPLACE_DOMAINS = ['https://mystonks.org']
@@ -26,11 +26,10 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(12),
         overflow: 'hidden',
         paddingHorizontal: proportionalScale(16),
+        position: 'relative',
     },
     pageCard: {
         flex: 1,
-        borderRadius: proportionalScale(12),
-        overflow: 'hidden',
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -80,6 +79,18 @@ const styles = StyleSheet.create({
     },
     dotActive: {
         width: proportionalScale(16),
+    },
+    cardMedia: {
+        zIndex: 10,
+        position: 'absolute',
+        top: proportionalScale(6),
+        right: 30,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    pageIndex: {
+        fontSize: proportionalFontScale(10),
+        lineHeight: proportionalFontScale(18),
     },
 })
 
@@ -294,28 +305,21 @@ const HomeSwiper = ({ navigation }) => {
             <PagerView
                 ref={pagerRef}
                 initialPage={0}
-                style={{ flex: 1 }}
+                style={{ flex: 1, borderRadius: proportionalScale(12), overflow: 'hidden' }}
                 onPageSelected={onPageSelected}
                 onTouchStart={onPageTouchStart}
                 onTouchEnd={onPageTouchEnd}
             >
                 {pages}
             </PagerView>
-            {pageCount > 1 && (
-                <View style={styles.dots}>
-                    {Array.from({ length: pageCount }).map((_, index) => (
-                        <View
-                            key={`dot-${index}`}
-                            className={
-                                activePage === index
-                                    ? 'bg-[--color-text]'
-                                    : 'bg-[--color-background-primary300]'
-                            }
-                            style={[styles.dot, activePage === index && styles.dotActive]}
-                        />
-                    ))}
-                </View>
-            )}
+            <VStack style={styles.cardMedia}>
+                <AppText className="text-[--color-text]" style={styles.pageIndex}>
+                    {activePage + 1}
+                    <AppText className="text-[--color-text-subtle]" fontFamily="regular">
+                        /{pageCount}
+                    </AppText>
+                </AppText>
+            </VStack>
         </View>
     )
 }
