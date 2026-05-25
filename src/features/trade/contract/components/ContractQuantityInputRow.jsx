@@ -192,7 +192,9 @@ const styles = StyleSheet.create({
     priceInput: {
         height: scaleUpVertical(40),
         borderRadius: scaleUp(8),
-        paddingHorizontal: scaleUp(12),
+        // paddingHorizontal: scaleUp(14),
+        paddingLeft: scaleUp(14),
+        paddingRight: scaleUp(7),
         marginTop: scaleUp(8),
     },
     labelStyle: {

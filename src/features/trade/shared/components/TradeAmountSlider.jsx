@@ -29,8 +29,8 @@ const TradeAmountSlider = React.forwardRef(function TradeAmountSlider(
             style={[
                 {
                     height: 36,
-                    paddingTop: scaleUpVertical(8),
-                    marginBottom: scaleUpVertical(8),
+                    // marginTop: scaleUpVertical(8),
+                    // marginBottom: scaleUpVertical(8),
                 },
                 style,
             ]}

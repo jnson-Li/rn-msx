@@ -823,6 +823,7 @@ const Transaction = memo(({ currentUS }) => {
                                         : t('rwa_currency_unit_qty')
                                 }
                                 containerStyle={styles.floatInput}
+                                labelStyle={styles.labelStyle}
                                 value={
                                     marketInputMode === 'amount' ? legalTenderInput : usSharesInput
                                 }
@@ -868,6 +869,7 @@ const Transaction = memo(({ currentUS }) => {
                                 label={`${t('rwa_price_label')} (USDT)`}
                                 value={priceLimitInput}
                                 containerStyle={styles.floatInput}
+                                labelStyle={styles.labelStyle}
                                 onChangeText={(val) => handlepriceLimitInput(val)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -877,6 +879,7 @@ const Transaction = memo(({ currentUS }) => {
                                 label={t('rwa_currency_unit_qty')}
                                 value={usSharesInput}
                                 containerStyle={styles.floatInput}
+                                labelStyle={styles.labelStyle}
                                 onChangeText={(text) => handleUsSharesInput(text)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -918,6 +921,7 @@ const Transaction = memo(({ currentUS }) => {
                             label={t('rwa_currency_unit_amt')}
                             value={legalTenderInput}
                             containerStyle={styles.floatInput}
+                            labelStyle={styles.labelStyle}
                             onChangeText={(text) => handleLegalTenderInput(text)}
                             className="!bg-[--background-color-bg-rh] !mb-4"
                             rightElement={
@@ -1331,10 +1335,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         borderRadius: scaleUp(8),
         padding: scaleUp(3),
+        height: scaleUpVertical(36),
     },
     buySellSide: {
         flex: 1,
-        height: scaleUpVertical(36),
+        // height: scaleUpVertical(36),
         borderRadius: scaleUp(6),
         alignItems: 'center',
         justifyContent: 'center',
@@ -1347,9 +1352,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        minHeight: scaleUpVertical(44),
+        minHeight: scaleUpVertical(40),
         borderRadius: scaleUp(8),
-        paddingHorizontal: scaleUp(14),
+        paddingLeft: scaleUp(14),
+        paddingRight: scaleUp(7),
         paddingVertical: scaleUpVertical(10),
         marginTop: scaleUpVertical(8),
     },
@@ -1518,7 +1524,15 @@ const styles = StyleSheet.create({
         marginTop: scaleUpVertical(20),
     },
     floatInput: {
+        height: scaleUpVertical(40),
+        borderRadius: scaleUp(8),
+        // paddingHorizontal: scaleUp(14),
+        paddingLeft: scaleUp(14),
+        paddingRight: scaleUp(7),
         marginTop: scaleUp(8),
+    },
+    labelStyle: {
+        fontSize: scaleUpFont(14),
     },
 })
 

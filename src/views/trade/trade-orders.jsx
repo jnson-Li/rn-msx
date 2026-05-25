@@ -284,8 +284,23 @@ export default function TradeOrdersPage() {
                     style={styles.sheetTitle}
                     fontFamily="medium"
                 >
-                    {t('account_asset_bill')}
+                    {t('commonall_filter_title_history')}
                 </AppText>
+                <Pressable
+                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
+                    onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {t('account_asset_bill')}
+                    </AppText>
+                    {marketType === MARKET_TYPE.ASSET_BILL && (
+                        <ChooseIcon size={proportionalScale(16)} />
+                    )}
+                </Pressable>
                 <Pressable
                     style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
                     onPress={() => handleSelectMarketType(MARKET_TYPE.SPOT)}
@@ -311,21 +326,6 @@ export default function TradeOrdersPage() {
                         {`${t('tab_bar_text_contract')}${t('account_asset_records')}`}
                     </AppText>
                     {marketType === MARKET_TYPE.CONTRACT && (
-                        <ChooseIcon size={proportionalScale(16)} />
-                    )}
-                </Pressable>
-                <Pressable
-                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
-                    onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
-                >
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.sheetOptionText}
-                        fontFamily="medium"
-                    >
-                        {t('account_asset_bill')}
-                    </AppText>
-                    {marketType === MARKET_TYPE.ASSET_BILL && (
                         <ChooseIcon size={proportionalScale(16)} />
                     )}
                 </Pressable>
