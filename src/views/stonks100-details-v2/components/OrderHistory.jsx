@@ -204,7 +204,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {item?.orderNo ?? '--'}
@@ -221,7 +221,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {i18n.language.startsWith('zh') ||
@@ -241,7 +241,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.price, '0.00')}
@@ -259,7 +259,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {item?.filledVol ?? '--'}
@@ -276,7 +276,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.fee, '0.00')}
@@ -293,7 +293,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.filledAmt, '0.00')}
@@ -330,7 +330,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {item?.volume ?? ''}
@@ -365,7 +365,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.valueText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {item?.createTime

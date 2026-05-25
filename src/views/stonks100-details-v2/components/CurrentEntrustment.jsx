@@ -259,14 +259,14 @@ const CurrentEntrustment = ({
                                 </Pressable>
                             </HStack>
                             <Pressable
-                                className="bg-[--color-background-primary100] flex-row items-center justify-center"
+                                className="bg-[--color-background-primary100] flex-row"
                                 onPress={() => handleCancelOrder(item)}
                                 style={styles.cancelButton}
                             >
                                 <AppText
                                     className="text-[--color-text]"
                                     style={styles.cancelButtonText}
-                                    fontFamily="regular"
+                                    fontFamily="medium"
                                 >
                                     {t('stonks_cancelled_order')}
                                 </AppText>
@@ -335,7 +335,7 @@ const CurrentEntrustment = ({
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.valueText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {item.volume}
@@ -379,7 +379,7 @@ const CurrentEntrustment = ({
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.valueText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {getFormatTimeStr(item.createTime)}
@@ -618,14 +618,15 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(22),
     },
     cancelButton: {
-        borderRadius: scaleUp(6),
-        paddingHorizontal: scaleUp(10),
-        paddingVertical: scaleUpVertical(4),
+        borderRadius: scaleUp(4),
+        paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUp(2),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     cancelButtonText: {
-        fontSize: scaleUpFont(12),
-        textAlign: 'center',
-        includeFontPadding: false,
+        fontSize: scaleUpFont(14),
+        // textAlign: 'center',
     },
     metaText: {
         fontSize: scaleUpFont(14),
