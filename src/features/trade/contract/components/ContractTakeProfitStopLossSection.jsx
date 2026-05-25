@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
         marginTop: scaleUp(8),
     },
     secondInput: {
-        marginTop: scaleUp(12),
+        marginTop: scaleUp(8),
     },
     unitText: {
         fontSize: scaleUpFont(14),

@@ -64,9 +64,9 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                             style={[styles.symbolRow, { gap: badge ? 0 : scaleUp(4) }]}
                         >
                             <AppText
-                                className="font-[500] text-[--color-text]"
+                                className="font-[600] text-[--color-text]"
                                 style={styles.symbolText}
-                                fontFamily="medium"
+                                fontFamily="semibold"
                                 useFontForAllLanguages
                             >
                                 {displaySymbol}
@@ -107,10 +107,13 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                 renderSkeleton(styles.priceSkeleton)
                             )}
                             {hasDisplayChange ? (
-                                <HStack className="flex-row items-center">
+                                <HStack
+                                    className="flex-row items-center"
+                                    // style={{ backgroundColor: 'blue' }}
+                                >
                                     <Icon
-                                        size={scaleUp(18)}
-                                        className={`font-[500] mt-0.5 ${
+                                        size={scaleUp(16)}
+                                        className={`font-[500]  ${
                                             isNegativeChange
                                                 ? 'text-[--color-text-down]'
                                                 : 'rotate-180 text-[--color-text-up]'
@@ -199,8 +202,8 @@ const styles = StyleSheet.create({
         gap: scaleUpVertical(4),
     },
     changeText: {
-        fontSize: scaleUpFont(14),
-        lineHeight: scaleUpFont(20),
+        fontSize: scaleUpFont(12),
+        lineHeight: 'normal',
     },
     priceSkeleton: {
         width: scaleUp(88),

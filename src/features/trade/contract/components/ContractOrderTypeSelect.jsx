@@ -112,7 +112,8 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         minHeight: scaleUpVertical(30),
         borderRadius: scaleUp(8),
-        paddingHorizontal: scaleUp(14),
+        paddingLeft: scaleUp(14),
+        paddingRight: scaleUp(7),
         paddingVertical: scaleUpVertical(5),
     },
     fieldCardMainText: {

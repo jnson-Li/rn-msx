@@ -22,7 +22,9 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 
 const configButtonBaseStyle = {
-    paddingHorizontal: scaleUp(14),
+    // paddingHorizontal: scaleUp(14),
+    paddingLeft: scaleUp(14),
+    paddingRight: scaleUp(7),
     paddingVertical: scaleUpVertical(5),
     minHeight: scaleUpVertical(30),
     flexShrink: 1,
@@ -89,11 +91,15 @@ export default function TradeContractConfigBar({
             <HStack className="items-center justify-between w-full" style={[proportStyles.gap12]}>
                 <View
                     className="flex-row items-center justify-between"
-                    style={[proportStyles.gap12, { width: '60%' }]}
+                    style={[proportStyles.gap6, { width: '60%' }]}
                 >
                     <Pressable
                         onPress={handleOpenMarginModeDialog}
-                        style={[proportStyles.br8, configButtonBaseStyle, { width: '60%' }]}
+                        style={[
+                            proportStyles.br8,
+                            configButtonBaseStyle,
+                            { width: '60%', flex: 1 },
+                        ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
@@ -114,7 +120,7 @@ export default function TradeContractConfigBar({
 
                     <Pressable
                         onPress={handleOpenLeverageDialog}
-                        style={[proportStyles.br8, configButtonBaseStyle, { width: '40%' }]}
+                        style={[proportStyles.br8, configButtonBaseStyle, { width: scaleUp(68) }]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
