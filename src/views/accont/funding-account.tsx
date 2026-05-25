@@ -401,7 +401,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     />
 
                     <AccountActionPill
-                        icon={<HistoryIcon2 size={24} fill="#000000" />}
+                        icon={<HistoryIcon2 fill="#000000" />}
                         label={t('search_history')}
                         onPress={goFundingHistory}
                     />

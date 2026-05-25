@@ -25,10 +25,10 @@ export default function ContractTakeProfitStopLossSection({
     onStopLossChange,
     style,
 }) {
-    const { t } = useTranslation()
-
-    const tpLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_tp')}${t('rwa_price_label')}`
-    const slLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_sl')}${t('rwa_price_label')}`
+    const { t, i18n } = useTranslation()
+    const space = i18n.language === 'en' ? ' ' : ''
+    const tpLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_tp')}${space}${t('rwa_price_label')}`
+    const slLabel = `${t('trade_stop_order_chart_tp_sl_quick_add_sl')}${space}${t('rwa_price_label')}`
     const toggleLabel = `${t('trade_contract_tp_sl')}`
 
     return (

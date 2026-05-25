@@ -487,7 +487,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                         onPress={goTransfer}
                     />
                     <AccountActionPill
-                        icon={<HistoryIcon2 size={24} fill="#000000" />}
+                        icon={<HistoryIcon2 fill="#000000" />}
                         label={t('search_history')}
                         onPress={() => setHistoryPickerOpen(true)}
                     />
