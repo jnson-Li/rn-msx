@@ -47,6 +47,7 @@ export default function ContractPortfolioSection({
     const adjustMarginDialogRef = useRef(null)
     const shareDialogRef = useRef(null)
     const oneClickCloseConfirmDialogRef = useRef(null)
+    const cancelOrderClickRef = useRef({})
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
     )
@@ -166,8 +167,19 @@ export default function ContractPortfolioSection({
 
     const handleCancelOrder = useCallback(
         async (item) => {
+            const orderId = item?.id
+            const now = Date.now()
+
+            if (orderId && now - (cancelOrderClickRef.current[orderId] ?? 0) < 2000) {
+                return
+            }
+
+            if (orderId) {
+                cancelOrderClickRef.current[orderId] = now
+            }
+
             try {
-                const res = await cancelStockContractOrder({ orderId: item.id })
+                const res = await cancelStockContractOrder({ orderId })
                 if (res?.extra?.code !== 0) {
                     toast.show({
                         message: res?.extra?.msg,

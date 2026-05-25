@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
 import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
@@ -27,6 +27,7 @@ import {
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import TradeOrdersListSkeleton from '@/views/trade/components/TradeOrdersListSkeleton'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -40,7 +41,7 @@ const CurrentEntrustment = ({
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const { theme, isLoggedIn } = useSelector((state) => state.user)
     const toast = useToast()
     const [showModifySheet, setShowModifySheet] = useState(false)
@@ -49,6 +50,7 @@ const CurrentEntrustment = ({
     const [editPrice, setEditPrice] = useState('')
     const [editVolume, setEditVolume] = useState('')
     const [sliderSeed, setSliderSeed] = useState(0)
+    const cancelOrderClickRef = useRef({})
 
     const getStockLimitOrders = useCallback(async () => {
         setLoading(true)
@@ -65,9 +67,20 @@ const CurrentEntrustment = ({
     }, [])
 
     const handleCancelOrder = async (item) => {
+        // 限制点击频率
+        const orderId = item?.id
+        const now = Date.now()
+
+        if (orderId && now - (cancelOrderClickRef.current[orderId] ?? 0) < 2000) {
+            return
+        }
+
+        if (orderId) {
+            cancelOrderClickRef.current[orderId] = now
+        }
         const res = await stockCancel({
             userId: 1,
-            orderId: item.id,
+            orderId,
         })
         if (res.extra.code == 0) {
             toast.show({
@@ -181,6 +194,8 @@ const CurrentEntrustment = ({
     useEffect(() => {
         if (currentOrderList.length == 0 && isLoggedIn) {
             getStockLimitOrders()
+        } else if (!isLoggedIn) {
+            setLoading(false)
         }
     }, [currentOrderList.length, getStockLimitOrders, isLoggedIn])
 
@@ -210,7 +225,11 @@ const CurrentEntrustment = ({
                 style={listStyle}
                 scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
-                    currentOrderList.length === 0 ? styles.emptyListContent : undefined
+                    currentOrderList.length === 0
+                        ? loading
+                            ? styles.loadingListContent
+                            : styles.emptyListContent
+                        : undefined
                 }
                 renderItem={({ item, index }) => (
                     <View
@@ -259,14 +278,14 @@ const CurrentEntrustment = ({
                                 </Pressable>
                             </HStack>
                             <Pressable
-                                className="bg-[--color-background-primary100] flex-row items-center justify-center"
+                                className="bg-[--color-background-primary100] flex-row"
                                 onPress={() => handleCancelOrder(item)}
                                 style={styles.cancelButton}
                             >
                                 <AppText
                                     className="text-[--color-text]"
                                     style={styles.cancelButtonText}
-                                    fontFamily="regular"
+                                    fontFamily="medium"
                                 >
                                     {t('stonks_cancelled_order')}
                                 </AppText>
@@ -335,7 +354,7 @@ const CurrentEntrustment = ({
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.valueText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {item.volume}
@@ -379,7 +398,7 @@ const CurrentEntrustment = ({
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.valueText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {getFormatTimeStr(item.createTime)}
@@ -388,19 +407,23 @@ const CurrentEntrustment = ({
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View
-                        style={styles.emptyStateWrap}
-                        className="flex-col items-center justify-center flex-1"
-                    >
-                        <NoDataIcon size={108} fill={''} />
-                        <AppText
-                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                            style={styles.noDataText}
-                            fontFamily="regular"
+                    loading ? (
+                        <TradeOrdersListSkeleton includeHorizontalPadding={false} />
+                    ) : (
+                        <View
+                            style={styles.emptyStateWrap}
+                            className="flex-col items-center justify-center flex-1"
                         >
-                            {t('stonks_new_rwa_no_commission_order')}
-                        </AppText>
-                    </View>
+                            <NoDataIcon size={108} fill={''} />
+                            <AppText
+                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                                style={styles.noDataText}
+                                fontFamily="regular"
+                            >
+                                {t('stonks_new_rwa_no_commission_order')}
+                            </AppText>
+                        </View>
+                    )
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
@@ -618,14 +641,15 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(22),
     },
     cancelButton: {
-        borderRadius: scaleUp(6),
-        paddingHorizontal: scaleUp(10),
-        paddingVertical: scaleUpVertical(4),
+        borderRadius: scaleUp(4),
+        paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUp(2),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     cancelButtonText: {
-        fontSize: scaleUpFont(12),
-        textAlign: 'center',
-        includeFontPadding: false,
+        fontSize: scaleUpFont(14),
+        // textAlign: 'center',
     },
     metaText: {
         fontSize: scaleUpFont(14),
@@ -741,6 +765,9 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         minHeight: scaleUpVertical(260),
+    },
+    loadingListContent: {
+        flexGrow: 1,
     },
     emptyStateWrap: {
         flex: 1,

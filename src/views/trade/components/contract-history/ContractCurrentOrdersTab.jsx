@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
@@ -36,7 +36,7 @@ function OrderInfoRow({ label, value }) {
     )
 }
 
-const OrderCard = React.memo(function OrderCard({ item, cancellingId, onCancel }) {
+const OrderCard = React.memo(function OrderCard({ item, onCancel }) {
     const { t } = useTranslation()
     return (
         <View style={styles.contractRecordCard}>
@@ -57,7 +57,6 @@ const OrderCard = React.memo(function OrderCard({ item, cancellingId, onCancel }
                     <Pressable
                         style={styles.cancelButton}
                         className="bg-[--color-background-primary100] flex-row"
-                        disabled={cancellingId === item?.id}
                         onPress={() => onCancel?.(item)}
                         hitSlop={8}
                     >
@@ -94,7 +93,7 @@ const OrderCard = React.memo(function OrderCard({ item, cancellingId, onCancel }
 const ContractCurrentOrdersTab = ({ onCountChange }) => {
     const { t } = useTranslation()
     const toast = useToast()
-    const [cancellingId, setCancellingId] = useState(null)
+    const cancelOrderClickRef = useRef({})
 
     const fetchOrdersPage = useCallback(async ({ page, pageSize }) => {
         const res = await getStockContractLimitOrders({ symbol: '', page, pageSize })
@@ -122,9 +121,19 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
 
     const handleCancel = useCallback(
         async (item) => {
-            setCancellingId(item.id)
+            const orderId = item?.id
+            const now = Date.now()
+
+            if (orderId && now - (cancelOrderClickRef.current[orderId] ?? 0) < 2000) {
+                return
+            }
+
+            if (orderId) {
+                cancelOrderClickRef.current[orderId] = now
+            }
+
             try {
-                const res = await cancelStockContractOrder({ orderId: item.id })
+                const res = await cancelStockContractOrder({ orderId })
                 if (res?.extra?.code !== 0) {
                     toast.show({ message: res?.extra?.msg, type: 'warning' })
                     return
@@ -132,16 +141,16 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
                 toast.show({ message: t('stonks_order_cancelled_successfully'), type: 'success' })
                 emitter.emit('DEALS_DONE')
                 onRefresh()
-            } finally {
-                setCancellingId(null)
+            } catch (error) {
+                console.error('[ContractCurrentOrdersTab] cancel order failed:', error)
             }
         },
         [onRefresh, t, toast],
     )
 
     const renderItem = useCallback(
-        ({ item }) => <OrderCard item={item} cancellingId={cancellingId} onCancel={handleCancel} />,
-        [cancellingId, handleCancel],
+        ({ item }) => <OrderCard item={item} onCancel={handleCancel} />,
+        [handleCancel],
     )
     const keyExtractor = useCallback(
         (item, index) => `${item?.id ?? index}-${item?.ctime ?? index}`,

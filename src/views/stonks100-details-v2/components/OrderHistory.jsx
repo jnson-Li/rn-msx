@@ -16,6 +16,7 @@ import {
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import TradeOrdersListSkeleton from '@/views/trade/components/TradeOrdersListSkeleton'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -27,7 +28,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
 
     const getSideLabel = useCallback(
         (side) => {
@@ -109,7 +110,9 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                 style={fillContainer ? styles.listFill : undefined}
                 contentContainerStyle={
                     displayOrderHistoryList.length === 0
-                        ? [styles.emptyListContent, fillContainer && styles.emptyListContentFill]
+                        ? loading
+                            ? styles.loadingListContent
+                            : [styles.emptyListContent, fillContainer && styles.emptyListContentFill]
                         : undefined
                 }
                 renderItem={({ item, index }) => (
@@ -204,7 +207,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {item?.orderNo ?? '--'}
@@ -221,7 +224,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {i18n.language.startsWith('zh') ||
@@ -241,7 +244,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.price, '0.00')}
@@ -259,7 +262,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {item?.filledVol ?? '--'}
@@ -276,7 +279,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.fee, '0.00')}
@@ -293,7 +296,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.filledAmt, '0.00')}
@@ -330,7 +333,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     <AppText
                                         className="text-[--color-text]"
                                         style={styles.valueText}
-                                        fontFamily="regular"
+                                        fontFamily="medium"
                                         useFontForAllLanguages
                                     >
                                         {item?.volume ?? ''}
@@ -365,7 +368,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.valueText}
-                                fontFamily="regular"
+                                fontFamily="medium"
                                 useFontForAllLanguages
                             >
                                 {item?.createTime
@@ -378,21 +381,25 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                     </View>
                 )}
                 ListEmptyComponent={
-                    <View
-                        style={styles.emptyStateWrap}
-                        className="flex-col items-center justify-center flex-1"
-                    >
-                        <NoDataIcon size={108} fill={''} />
-                        <AppText
-                            className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
-                            style={styles.noDataText}
-                            fontFamily="regular"
+                    loading ? (
+                        <TradeOrdersListSkeleton includeHorizontalPadding={false} />
+                    ) : (
+                        <View
+                            style={styles.emptyStateWrap}
+                            className="flex-col items-center justify-center flex-1"
                         >
-                            {statusFilter && statusFilter === 2
-                                ? t('stonks_new_rwa_trade_history')
-                                : t('stonks_new_rwa_no_commission_order')}
-                        </AppText>
-                    </View>
+                            <NoDataIcon size={108} fill={''} />
+                            <AppText
+                                className="text-[12px] font-[400] text-center text-[--color-text] mt-[20px]"
+                                style={styles.noDataText}
+                                fontFamily="regular"
+                            >
+                                {statusFilter && statusFilter === 2
+                                    ? t('stonks_new_rwa_trade_history')
+                                    : t('stonks_new_rwa_no_commission_order')}
+                            </AppText>
+                        </View>
+                    )
                 }
                 keyExtractor={(item, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
@@ -489,6 +496,9 @@ const styles = StyleSheet.create({
         lineHeight: scaleUpFont(19),
     },
     emptyListContent: {
+        flexGrow: 1,
+    },
+    loadingListContent: {
         flexGrow: 1,
     },
     /** 与 CurrentEntrustment 全屏空态一致（历史订单页） */
