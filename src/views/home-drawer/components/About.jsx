@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { HStack, VStack } from '@/components/ui'
 import { Pressable, View, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useFocusEffect } from '@react-navigation/native'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import { Image } from 'expo-image'
@@ -16,7 +17,10 @@ import {
     shouldShowEasUpdateIndicator,
 } from '@/utils/easUpdate'
 import * as Linking from 'expo-linking'
-import AlignAndroidText from '@/components/AlignAndroidText'
+import { checkAppVersion } from '@/api/app-version'
+import AppVersionUpdateModal from '@/components/AppVersionUpdateModal'
+import { useToast } from '@/hooks/useToast.jsx'
+import { hasNewAppVersion } from '@/utils/appVersion'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -70,13 +74,24 @@ const styles = StyleSheet.create({
     rowIcon: {
         marginLeft: proportionalScale(8),
     },
+    forceButtonPressed: {
+        backgroundColor: '#55B813',
+        borderRadius: 6,
+        height: proportionalScale(6),
+        width: proportionalScale(6),
+        marginRight: proportionalScale(6),
+    },
 })
 
 const About = () => {
     const { t } = useTranslation()
+    const toast = useToast()
 
     const [confirmSendModule, setConfirmSendModule] = useState(false)
     const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
+    const [appVersionInfo, setAppVersionInfo] = useState(null)
+    const [appVersionModalVisible, setAppVersionModalVisible] = useState(false)
+    const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
     const [updateInfo, setUpdateInfo] = useState(() => ({
         current: getCurrentUpdateInfo(),
         lastApplied: null,
@@ -104,6 +119,35 @@ const About = () => {
             disposed = true
         }
     }, [])
+
+    useFocusEffect(
+        useCallback(() => {
+            let disposed = false
+
+            const loadAppVersion = async () => {
+                try {
+                    const res = await checkAppVersion()
+                    const versionInfo = res?.data
+
+                    if (disposed) return
+
+                    setAppVersionInfo(versionInfo || null)
+                } catch (error) {
+                    console.log('[AboutAppVersionCheck] failed:', error?.message || error)
+                    if (!disposed) {
+                        setAppVersionInfo(null)
+                    }
+                }
+            }
+
+            loadAppVersion()
+
+            return () => {
+                disposed = true
+            }
+        }, []),
+    )
+
     const goMSX = async () => {
         await Linking.openURL(`https://msx.com/`)
     }
@@ -113,6 +157,18 @@ const About = () => {
     const PrivacyProtectionClose = () => {
         setPrivacyProtectionModule(false)
     }
+    const handleCheckUpdates = () => {
+        if (hasNewVersion) {
+            setAppVersionModalVisible(true)
+            return
+        }
+
+        toast?.show({
+            message: t('app_version_already_latest'),
+            type: 'success',
+        })
+    }
+
     return (
         <View className="flex-1  bg-[--bg-color]">
             <VStack
@@ -173,7 +229,7 @@ const About = () => {
                 )}
             </VStack>
             <VStack style={styles.cardSection}>
-                {/* <Pressable>
+                <Pressable onPress={handleCheckUpdates}>
                     <HStack className="items-center justify-between" style={styles.row}>
                         <AppText
                             className="text-[--color-text]"
@@ -183,17 +239,26 @@ const About = () => {
                             {t('about_check_updates')}
                         </AppText>
                         <HStack className="items-center">
+                            {hasNewVersion && <View style={styles.forceButtonPressed} />}
                             <AppText
-                                className="text-[--color-text]"
+                                className="text-[--color-text-primary]"
                                 style={styles.rowValue}
                                 useFontForAllLanguages
-                                fontFamily="medium"
+                                fontFamily="regular"
                             >
-                                v{pkg.version}
+                                {hasNewVersion
+                                    ? t('app_version_new_version_found')
+                                    : `v${pkg.version}`}
                             </AppText>
+                            <Icon
+                                size={proportionalScale(20)}
+                                className="text-[--color-text-weak]"
+                                style={styles.rowIcon}
+                                icon="&#xe657;"
+                            />
                         </HStack>
                     </HStack>
-                </Pressable> */}
+                </Pressable>
                 <HStack className="items-center justify-between" style={styles.row}>
                     <AppText
                         className="text-[--color-text]"
@@ -203,7 +268,7 @@ const About = () => {
                         {t('about_email')}
                     </AppText>
                     <AppText
-                        className="text-[--color-text]"
+                        className="text-[--color-text-primary]"
                         style={styles.rowValue}
                         fontFamily="regular"
                         useFontForAllLanguages
@@ -279,6 +344,11 @@ const About = () => {
             <PrivacyProtection
                 PrivacyProtectionModule={PrivacyProtectionModule}
                 PrivacyProtectionClose={PrivacyProtectionClose}
+            />
+            <AppVersionUpdateModal
+                visible={appVersionModalVisible}
+                versionInfo={appVersionInfo}
+                onClose={() => setAppVersionModalVisible(false)}
             />
         </View>
     )
