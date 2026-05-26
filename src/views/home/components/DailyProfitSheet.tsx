@@ -125,6 +125,7 @@ const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemP
                 className={`font-medium ${resolvedValueClassName}`}
                 style={styles.primaryText}
                 useFontForAllLanguages
+                fontFamily="medium"
             >
                 {value}
             </AppText>
@@ -147,6 +148,7 @@ const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowIt
                 className={resolvedValueClassName}
                 style={styles.secondaryText}
                 useFontForAllLanguages
+                fontFamily="medium"
             >
                 {value}
             </AppText>

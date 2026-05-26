@@ -602,7 +602,7 @@
     "account_wallet_value_pnl_modal_p1": "價值是依照最新價格計算，您所持數位貨幣的目前現金價值。",
     "account_wallet_value_pnl_modal_p2": "浮動盈虧是指您目前持倉依照最新市場價格計算的帳面盈虧，尚未透過賣出實際鎖定。",
     "account_wallet_value_pnl_modal_formula": "浮動盈虧 = (當前市價 - 平均成本價) × 持倉數量",
-    "account_wallet_value_pnl_modal_p3": "浮動盈虧會隨市場價格即時變化，僅供參考，不代表實際已實現的利潤或虧損。",
+    "account_wallet_value_pnl_modal_p3": "浮動盈虧會隨市場價格即時變化，僅供參考，不代表實際已實現的利潤或虧損",
     "account_asset_trading_account": "交易賬戶",
     "account_asset_trading": "交易",
     "account_asset_xcard_account": "X Card賬戶",

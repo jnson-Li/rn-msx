@@ -626,7 +626,7 @@
     "account_wallet_value_pnl_modal_p1": "价值是按照最新价格计算，您所持数字货币的当前现金价值。",
     "account_wallet_value_pnl_modal_p2": "浮动盈亏是指您当前持仓按照最新市场价格计算的账面盈亏，尚未通过卖出实际锁定。",
     "account_wallet_value_pnl_modal_formula": "浮动盈亏 = (当前市价 - 平均成本价) × 持仓数量",
-    "account_wallet_value_pnl_modal_p3": "浮动盈亏会随市场价格实时变化，仅供参考，不代表实际已实现的利润或亏损。",
+    "account_wallet_value_pnl_modal_p3": "浮动盈亏会随市场价格实时变化，仅供参考，不代表实际已实现的利润或亏损",
     "account_asset_trading_account": "交易账户",
     "account_asset_trading": "交易",
     "account_asset_xcard_account": "X Card账户",

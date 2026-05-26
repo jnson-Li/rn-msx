@@ -69,7 +69,7 @@ export default function CostPriceExplainModal({ visible, onClose }) {
                             {t('stonks_cost_price_modal_p4')}
                         </AppText>
                     </ScrollView>
-                    <View className="bg-[--color-border-header]" style={styles.divider} />
+                    <View className="bg-[--color-border-line04]" style={styles.divider} />
                     <Pressable onPress={onClose} style={styles.okBtn} accessibilityRole="button">
                         <AppText
                             fontFamily="medium"
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
         marginTop: verticalScale(12),
     },
     divider: {
-        height: StyleSheet.hairlineWidth,
+        height: 1,
         marginTop: verticalScale(16),
         marginHorizontal: scale(-20),
     },

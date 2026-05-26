@@ -3,6 +3,7 @@ import { Text, View, StyleSheet } from 'react-native'
 import Svg, { Line } from 'react-native-svg'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
+import AppText from '@/components/AppText'
 
 const DashedUnderlineText = ({
     children,
@@ -18,7 +19,7 @@ const DashedUnderlineText = ({
 
     return (
         <View style={styles.container}>
-            <Text
+            <AppText
                 className="text-[--color-text-primary]"
                 style={[styles.text, style]}
                 onLayout={(event) => {
@@ -29,7 +30,7 @@ const DashedUnderlineText = ({
                 }}
             >
                 {children}
-            </Text>
+            </AppText>
 
             {textWidth > 0 && (
                 <Svg height={strokeWidth} width={textWidth} style={styles.underline}>

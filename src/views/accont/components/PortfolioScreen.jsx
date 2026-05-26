@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, StyleSheet, Dimensions, Pressable, Image } from 'react-native'
+import { View, StyleSheet, Dimensions, Pressable, Image, Platform } from 'react-native'
 import { useSelector } from 'react-redux'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import AppText from '@/components/AppText'
@@ -49,13 +49,11 @@ function ExplainableFieldLabel({ labelKey, onPress, theme, t }) {
             <DashedUnderlineText
                 dashColor={jsTheme[theme].colorTextSubtle}
                 style={{
-                    fontSize: proportStyles.fontSize13.fontSize,
-                    lineHeight: proportStyles.fontSize13.lineHeight,
-                    fontWeight: '400',
                     color: jsTheme[theme].colorTextSubtle,
+                    paddingBottom: Platform.OS === 'ios' ? 2 : 3,
                 }}
             >
-                {label}
+                {t(labelKey)}
             </DashedUnderlineText>
         </Pressable>
     )
