@@ -125,22 +125,24 @@ function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, market
         stockDetail?.todaysChangePerc ??
         contractDetail?.upDownsScope ??
         contractDetail?.change_prec
+
+    // 默认优先使用接口数据  不使用实时数据
     const high24 =
-        pickFirstValue(market?.raw, ['high24', 'high']) ??
-        pickFirstValue(stockDetail, ['high24', 'high']) ??
+        pickFirstValue(stockDetail, ['high']) ??
         pickFirstValue(contractDetail, ['high24', 'high', 'maxPrice'])
+    // pickFirstValue(market?.raw, ['high24', 'high'])
     const low24 =
-        pickFirstValue(market?.raw, ['low24', 'low']) ??
-        pickFirstValue(stockDetail, ['low24', 'low']) ??
+        pickFirstValue(stockDetail, ['low']) ??
         pickFirstValue(contractDetail, ['low24', 'low', 'minPrice'])
+    // pickFirstValue(market?.raw, ['low24', 'low'])
     const volume24 =
-        pickFirstValue(market?.raw, ['volume24', 'volume']) ??
-        pickFirstValue(stockDetail, ['volume24', 'volume']) ??
+        pickFirstValue(stockDetail, ['volume']) ??
         pickFirstValue(contractDetail, ['volume24', 'volume', 'amount', 'vol'])
+    // pickFirstValue(market?.raw, ['volume24', 'volume'])
     const turnover =
-        pickFirstValue(market?.raw, ['turnover24', 'turnover', 'amount24']) ??
         pickFirstValue(contractDetail, ['turnover24', 'turnover', 'amount24']) ??
-        Number(volume24) * Number(price)
+        Number(volume24) * Number(price) ??
+        pickFirstValue(market?.raw, ['turnover24', 'turnover', 'amount24'])
     const isNegative = Number(changePercent) < 0
 
     const priceText =
