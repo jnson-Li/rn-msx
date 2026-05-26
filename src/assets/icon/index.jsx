@@ -44,6 +44,7 @@ import LightningIcon from './LightningIcon'
 import FailedIcon from './FailedIcon'
 import OrderBookViewBothIcon from './OrderBookViewIcons'
 import { OrderBookViewSellIcon, OrderBookViewBuyIcon } from './OrderBookViewIcons'
+import CalendarIcon from './accont/CalendarIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -99,4 +100,5 @@ export {
     OrderBookViewBothIcon,
     OrderBookViewSellIcon,
     OrderBookViewBuyIcon,
+    CalendarIcon,
 }

@@ -51,6 +51,7 @@ import {
     GlobalRemitIcon,
     WalletIcon,
     CopyIcon,
+    CalendarIcon,
 } from '@/assets/icon'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
@@ -186,6 +187,13 @@ const QUICK_ACCESS_ITEMS = [
         label: '钱包',
         labelKey: 'commonall_enterfield_title_wallet',
         icon: <WalletIcon size={22} />,
+        needLogin: true,
+    },
+    {
+        key: 'calendar',
+        label: '分红日历',
+        labelKey: 'stonks_dividend',
+        icon: <CalendarIcon size={22} />,
         needLogin: true,
     },
     // {
@@ -381,6 +389,9 @@ export default function PersonalCenter({ navigation }) {
                     break
                 case 'wallet':
                     navigation.navigate('BottomTabs', { screen: 'Wallet' })
+                    break
+                case 'calendar':
+                    navigation.navigate('Calendar')
                     break
                 case 'TransferRecord':
                     if (userType == null) return

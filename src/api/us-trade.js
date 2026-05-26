@@ -222,6 +222,16 @@ export const stockhomeStockEvent = (params = {}) => {
     })
 }
 
+// 分红日历 - 公司行为列表（分红 / 除权）
+// type: 1-未登记 2-已登记
+export const getCorporateActions = (data) => {
+    return service({
+        url: `/api/v1/us-stocks/corporate-actions`,
+        method: 'post',
+        data,
+    })
+}
+
 // 首页RWA信息
 export const getStockhomeRankingStat = () => {
     return service({
@@ -288,7 +298,6 @@ export const queryStockExtInfo = (data) => {
         data,
     })
 }
-
 
 // 股票新闻列表
 export const queryStockNewsList = (data) => {

@@ -9,6 +9,7 @@ import { proportStyles } from '@/styles/proportStyles'
 export type DividendStockItem = {
     ticker?: string
     symbol?: string
+    subName?: string
     name?: string
     logo?: string | null
     product?: number | string | null
@@ -18,13 +19,20 @@ export type DividendStockItem = {
     total_amount?: string
     ex_dividend_date?: string
     pay_date?: string
+    dividendPerShareText?: string
+    splitRatioText?: string
+    sharesHeldText?: string
+    totalAmountText?: string
+    totalAmountColorClassName?: string
+    recordDate?: string
+    executionDate?: string
 }
 
 export type DividendEventCardProps = {
     item?: DividendStockItem | null
     onPress?: (stock: DividendStockItem) => void
     variant?: 'card' | 'list'
-    showPnl?: boolean
+    showRegisteredFields?: boolean
     showTopMargin?: boolean
 }
 
@@ -44,11 +52,20 @@ const spotIconStyles = StyleSheet.create({
     },
 })
 
+const fallbackTranslations: Record<string, string> = {
+    stonks_dividend_registered_position: '登记仓位',
+}
+
+const translateWithFallback = (t: (key: string) => string, key: string): string => {
+    const translated = t(key)
+    return translated === key ? fallbackTranslations[key] || key : translated
+}
+
 export default function DividendEventCard({
     item,
     onPress,
     variant = 'card',
-    showPnl = false,
+    showRegisteredFields = false,
     showTopMargin = true,
 }: DividendEventCardProps) {
     const { t } = useTranslation()
@@ -59,9 +76,17 @@ export default function DividendEventCard({
     }, [stock.ticker, stock.symbol, stock.name])
 
     const splitRateText = useMemo(() => {
+        if (stock.splitRatioText) return stock.splitRatioText
         const splitRate = Number(stock.split_rate || 0)
-        return splitRate === 0 ? '--%' : `${truncateDecimalTrimZero(splitRate * 100, 2)}%`
-    }, [stock.split_rate])
+        return splitRate === 0 ? '--' : `${truncateDecimalTrimZero(splitRate * 100, 2)}%`
+    }, [stock.splitRatioText, stock.split_rate])
+
+    const dividendPerShareText = stock.dividendPerShareText || stock.cash_amount || '--'
+    const totalAmountText =
+        stock.totalAmountText || `$${formatNumberWithCommasFixed2(stock.total_amount, '0.00')}`
+    const totalAmountColorClassName = stock.totalAmountColorClassName || 'text-[--color-text-up]'
+    const recordDate = stock.recordDate || stock.ex_dividend_date || '--'
+    const executionDate = stock.executionDate || stock.pay_date || '--'
 
     const containerClassName =
         variant === 'list'
@@ -100,39 +125,70 @@ export default function DividendEventCard({
                     >
                         {stock.name || '--'}
                     </AppText>
+                    {stock.subName ? (
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={proportStyles.fs12}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {stock.subName}
+                        </AppText>
+                    ) : null}
                 </View>
             </View>
 
-            <AppText
-                className="text-[--color-text-subtle]"
-                style={[proportStyles.fs12, proportStyles.mt12]}
-            >
-                {t('stonks_dividend_per_share')} / {t('stonks_split_ratio')}
-            </AppText>
-            <AppText
-                fontFamily="medium"
-                className="text-[--color-text-up]"
-                style={[proportStyles.fs14, proportStyles.mt4]}
-            >
-                {stock.cash_amount || '--'} / {splitRateText}
-            </AppText>
-
-            <View className="flex-row items-center justify-between" style={proportStyles.mt16}>
+            <View className="flex-row items-center justify-between" style={proportStyles.mt12}>
                 <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                    {t('stonks_my_position')}
+                    {t('stonks_dividend_per_share')}
                 </AppText>
                 <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                    {t('swaptrade_token_detail_label_pnl')}
+                    {t('stonks_split_ratio')}
                 </AppText>
             </View>
             <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
-                <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                    {stock.balance || '0'}
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-up]"
+                    style={proportStyles.fs14}
+                >
+                    {dividendPerShareText}
                 </AppText>
-                <AppText className="text-[--color-text-up]" style={proportStyles.fs14}>
-                    {showPnl ? '+' : ''}${formatNumberWithCommasFixed2(stock.total_amount, '0.00')}
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-up]"
+                    style={proportStyles.fs14}
+                >
+                    {splitRateText}
                 </AppText>
             </View>
+
+            {showRegisteredFields ? (
+                <>
+                    <View
+                        className="flex-row items-center justify-between"
+                        style={proportStyles.mt16}
+                    >
+                        <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                            {translateWithFallback(t, 'stonks_dividend_registered_position')}
+                        </AppText>
+                        <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                            {t('swaptrade_token_detail_label_pnl')}
+                        </AppText>
+                    </View>
+                    <View
+                        className="flex-row items-center justify-between"
+                        style={proportStyles.mt4}
+                    >
+                        <AppText className="text-[--color-text]" style={proportStyles.fs14}>
+                            {stock.sharesHeldText || stock.balance || '--'}
+                        </AppText>
+                        <AppText className={totalAmountColorClassName} style={proportStyles.fs14}>
+                            {totalAmountText}
+                        </AppText>
+                    </View>
+                </>
+            ) : null}
 
             <View className="flex-row items-center justify-between" style={proportStyles.mt16}>
                 <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
@@ -144,10 +200,10 @@ export default function DividendEventCard({
             </View>
             <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
                 <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                    {stock.ex_dividend_date || '--'}
+                    {recordDate}
                 </AppText>
                 <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                    {stock.pay_date || '--'}
+                    {executionDate}
                 </AppText>
             </View>
         </Pressable>
