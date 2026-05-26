@@ -155,12 +155,18 @@ export default function TradePageSymbolHeader({
     const handleChartPress = useCallback(() => {
         if (activeMode === 'spot') {
             if (!symbol) return
+            const routeSymbol = normalizeRwaChartSymbol(symbol)
             const preview = spotPreview ?? { symbol }
-            const params = buildStonks100ChartNavParams(preview) ?? { symbol: normalizeRwaChartSymbol(symbol) }
+            const params =
+                buildStonks100ChartNavParams(preview) ?? { symbol: routeSymbol }
+            // 进详情前同步路由，与交易页 Tab 一致
+            nav.setParams({ mode: activeMode, symbol: routeSymbol })
             nav.navigate('Stonks100ChartDetailsV2', params)
             return
         }
         if (!symbol) return
+        // 进详情前同步路由，与交易页 Tab 一致
+        nav.setParams({ mode: activeMode, symbol })
         navigation.navigate('ContractDetails', { symbol })
     }, [activeMode, nav, spotPreview, symbol])
 
