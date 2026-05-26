@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated'
 import SkeletonLoading from 'expo-skeleton-loading'
 
 import AppText from '@/components/AppText'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import Icon from '@/components/Icon'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
@@ -30,8 +31,14 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     changePercent,
     isFavorite = false,
     theme = 'dark',
+    showPriceBlock = true,
     showChartButton = true,
     showFavoriteButton = true,
+    showSymbolIcon = false,
+    symbolIconSrc,
+    symbolIconBadge,
+    compact = false,
+    forceFavoriteDark = false,
     badge,
     onSymbolPress,
     symbolArrowAnimatedStyle,
@@ -45,8 +52,15 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     const hasDisplayPrice = hasValue(price)
     const hasDisplayChange = hasValue(change) && hasValue(changePercent)
     const isNegativeChange = Number(change) < 0
-
-    console.log('[ activeMode ] >', activeMode)
+    const favoriteIconProps = forceFavoriteDark
+        ? {
+              fill: isFavorite ? '#FEAE2B' : '#000000',
+              borderColor: isFavorite ? '#FEAE2B' : '#ffffff',
+          }
+        : {
+              borderColor: isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon,
+              fill: isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff',
+          }
 
     const renderSkeleton = (style) => (
         <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
@@ -55,7 +69,22 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     )
 
     return (
-        <HStack className="items-center justify-between w-full" style={styles.container}>
+        <HStack
+            className="items-center justify-between w-full"
+            style={[styles.container, compact && styles.containerCompact]}
+        >
+            {showSymbolIcon ? (
+                <View style={styles.symbolIconWrap}>
+                    <Blurred3DBadge
+                        src={symbolIconSrc}
+                        containerSize={scaleUp(28)}
+                        size={scaleUp(28)}
+                        symbol={symbolIconBadge}
+                        forceDark
+                        circular
+                    />
+                </View>
+            ) : null}
             <HStack className="items-center justify-between flex-1" style={styles.leftContent}>
                 <VStack style={styles.headerInfo}>
                     {hasDisplaySymbol ? (
@@ -87,7 +116,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)
                     )}
-                    {showChartButton && (
+                    {showPriceBlock && (
                         <HStack className="" style={styles.priceBlock}>
                             {hasDisplayPrice ? (
                                 <AppText
@@ -146,10 +175,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                             className="flex-row items-center justify-center"
                             style={styles.favoriteButton}
                         >
-                            <FavoriteIcon
-                                borderColor={isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon}
-                                fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
-                            />
+                            <FavoriteIcon {...favoriteIconProps} />
                         </Pressable>
                     ) : null}
                     {showChartButton ? (
@@ -173,6 +199,13 @@ const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
         paddingTop: scaleUp(16),
+    },
+    containerCompact: {
+        paddingHorizontal: 0,
+        paddingTop: 0,
+    },
+    symbolIconWrap: {
+        marginRight: scaleUp(8),
     },
     leftContent: {
         gap: scaleUp(4),

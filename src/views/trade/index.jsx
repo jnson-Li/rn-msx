@@ -9,8 +9,7 @@ import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
 import { TRADE_MODES, getTradeModeConfig } from '@/features/trade/shared/constants/tradeModes'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
-import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
-
+import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
@@ -147,6 +146,8 @@ export default function TradePage({ route }) {
               ).join(',')
     const marklist = useMemo(() => (marklistKey ? marklistKey.split(',') : []), [marklistKey])
 
+    useSyncTradeRealtimeTarget({ mode: activeMode, symbol, marklist })
+
     // 离开 spot 模式时清掉现货详情缓存
     useEffect(() => {
         if (activeMode !== 'spot') {
@@ -173,26 +174,24 @@ export default function TradePage({ route }) {
         ) : null
 
     return (
-        <TradeRealtimeProvider mode={activeMode} symbol={symbol} marklist={marklist}>
-            <TradePageShell
-                modeTabs={
-                    <TradeModeTabs
-                        activeMode={activeMode}
-                        onChange={handleModeChange}
-                        modes={visibleModes}
-                    />
-                }
-                symbolHeader={
-                    <TradePageSymbolHeader
-                        activeMode={activeMode}
-                        symbol={symbol}
-                        spotDetail={spotDetail}
-                        onContractSymbolSelect={handleContractSymbolSelect}
-                    />
-                }
-                content={content}
-                bottomArea={contractBottom}
-            />
-        </TradeRealtimeProvider>
+        <TradePageShell
+            modeTabs={
+                <TradeModeTabs
+                    activeMode={activeMode}
+                    onChange={handleModeChange}
+                    modes={visibleModes}
+                />
+            }
+            symbolHeader={
+                <TradePageSymbolHeader
+                    activeMode={activeMode}
+                    symbol={symbol}
+                    spotDetail={spotDetail}
+                    onContractSymbolSelect={handleContractSymbolSelect}
+                />
+            }
+            content={content}
+            bottomArea={contractBottom}
+        />
     )
 }

@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { publicRoutes } from './router-defintions'
 import { jsTheme as navigateTheme } from '@/theme/jstheme'
-import { useMemo, useEffect, useRef } from 'react'
+import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { navigationRef } from './navigation'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
@@ -17,6 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { webviewControl } from '@/views/webview/WebViewProvider'
 
 import BackIcon from '@/assets/icon/BackIcon'
+import TradeRealtimeScope, {
+    isTradeRealtimeRouteActive,
+} from '@/features/trade/shared/context/TradeRealtimeScope'
 
 const HOME_TAB_ROUTE = 'HomePage'
 const BOTTOM_TAB_ROUTES = new Set([
@@ -134,6 +137,12 @@ export default function RootRouter() {
     const { t } = useTranslation()
     const { theme } = useSelector((state) => state.user)
     const lastBackPressTimeRef = useRef(0)
+    const [tradeRoutesActive, setTradeRoutesActive] = useState(false)
+
+    const syncTradeRoutesActive = useCallback(() => {
+        if (!navigationRef.isReady()) return
+        setTradeRoutesActive(isTradeRealtimeRouteActive(navigationRef.getRootState()))
+    }, [])
 
     useFavoriteMarketCacheRefresh()
 
@@ -213,7 +222,13 @@ export default function RootRouter() {
 
     return (
         <View className="flex-1">
-            <NavigationContainer ref={navigationRef} theme={themeLay}>
+            <NavigationContainer
+                ref={navigationRef}
+                theme={themeLay}
+                onReady={syncTradeRoutesActive}
+                onStateChange={syncTradeRoutesActive}
+            >
+                <TradeRealtimeScope routesActive={tradeRoutesActive}>
                 <RootNavigator.Navigator
                     screenOptions={{
                         headerShown: false,
@@ -276,6 +291,7 @@ export default function RootRouter() {
                         )
                     })}
                 </RootNavigator.Navigator>
+                </TradeRealtimeScope>
             </NavigationContainer>
         </View>
     )

@@ -12,6 +12,7 @@ import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/us
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
+import { getTradeHeaderDisplaySymbol } from '@/features/trade/shared/utils/tradeDisplaySymbol'
 import {
     buildStonks100ChartNavParams,
     findRwaStockInList,
@@ -29,7 +30,13 @@ export default function TradePageSymbolHeader({
     activeMode,
     symbol,
     spotDetail,
+    contractDetailOverride,
     onContractSymbolSelect,
+    forceContractDialogDark = false,
+    showChartButton = true,
+    showPriceBlock = true,
+    showSymbolIcon = false,
+    compact = false,
 }) {
     const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
@@ -64,7 +71,8 @@ export default function TradePageSymbolHeader({
         (value) => value !== undefined && value !== null && value !== '',
         [],
     )
-    const contractDetail = activeMode !== 'spot' ? currentContractDetail : null
+    const contractDetail =
+        activeMode !== 'spot' ? (contractDetailOverride ?? currentContractDetail) : null
 
     const spotSymbol = activeMode === 'spot' ? symbol : spotDetail?.symbol
 
@@ -157,29 +165,31 @@ export default function TradePageSymbolHeader({
             if (!symbol) return
             const routeSymbol = normalizeRwaChartSymbol(symbol)
             const preview = spotPreview ?? { symbol }
-            const params =
-                buildStonks100ChartNavParams(preview) ?? { symbol: routeSymbol }
             // 进详情前同步路由，与交易页 Tab 一致
             nav.setParams({ mode: activeMode, symbol: routeSymbol })
-            nav.navigate('Stonks100ChartDetailsV2', params)
+            nav.navigate('TradeDetails', {
+                mode: activeMode,
+                symbol: routeSymbol,
+                spotDetail: buildStonks100ChartNavParams(preview) ?? preview,
+            })
             return
         }
         if (!symbol) return
         // 进详情前同步路由，与交易页 Tab 一致
         nav.setParams({ mode: activeMode, symbol })
-        navigation.navigate('ContractDetails', { symbol })
-    }, [activeMode, nav, spotPreview, symbol])
+        navigation.navigate('TradeDetails', {
+            mode: activeMode,
+            symbol,
+            contractInfo: contractDetail,
+        })
+    }, [activeMode, contractDetail, nav, spotPreview, symbol])
 
-    const displaySymbol =
-        activeMode === 'cryptoContract'
-            ? symbol || undefined
-            : activeMode === 'rwaContract'
-              ? symbol
-                  ? `${symbol}USDT`
-                  : undefined
-              : symbol
-                ? `${symbol}.M/USDT`
-                : undefined
+    const displaySymbol = getTradeHeaderDisplaySymbol(activeMode, symbol)
+
+    const symbolIconSrc =
+        activeMode === 'spot'
+            ? spotPreview?.icon ?? spotDetail?.icon
+            : contractDetail?.icon
 
     const displayPrice =
         activeMode === 'spot'
@@ -248,6 +258,13 @@ export default function TradePageSymbolHeader({
                 onSymbolPress={handleSymbolPress}
                 symbolArrowAnimatedStyle={symbolArrowAnimatedStyle}
                 activeMode={activeMode}
+                showChartButton={showChartButton}
+                showPriceBlock={showPriceBlock}
+                showSymbolIcon={showSymbolIcon}
+                symbolIconSrc={symbolIconSrc}
+                symbolIconBadge={symbol}
+                compact={compact}
+                forceFavoriteDark={forceContractDialogDark}
             />
 
             {/* 
@@ -269,6 +286,7 @@ export default function TradePageSymbolHeader({
             <ContractDialogV2
                 key={activeMode}
                 ref={contractDialogRef}
+                forceDark={forceContractDialogDark}
                 initialPrimaryTab={dialogInitialPrimaryTab}
                 initialCategory={dialogInitialCategory}
                 preferSelectionCallback

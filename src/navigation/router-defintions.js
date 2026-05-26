@@ -50,6 +50,7 @@ import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
 import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
 import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
 import TradeOrdersPage from '@/views/trade/trade-orders'
+import TradeDetailsPage from '@/views/trade/trade-details'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 
 function withSafeArea(Component, safeAreaProps) {
@@ -155,6 +156,13 @@ export const publicRoutes = [
     {
         routeName: 'TradeOrders',
         component: TradeOrdersPage,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'TradeDetails',
+        component: TradeDetailsPage,
         headerShown: false,
         presentation: 'card',
         title: '',

@@ -7,11 +7,18 @@ const TradeMarkPricesContext = createContext(null)
 const TradeOrderBookContext = createContext(null)
 const TradeQuantityUnitContext = createContext(null)
 
-export function TradeRealtimeProvider({ mode, symbol, marklist, children }) {
+export function TradeRealtimeProvider({
+    mode,
+    symbol,
+    marklist,
+    enabled = true,
+    children,
+}) {
     const { market, orderBook, markPricesMap, setOrderBookStepFilter } = useTradeRealtimeMarket({
         mode,
         symbol,
         marklist,
+        enabled,
     })
     const [contractOrderQuantityUnit, setContractOrderQuantityUnit] = useState('USDT')
 
