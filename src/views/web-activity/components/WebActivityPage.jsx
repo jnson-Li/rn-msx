@@ -52,15 +52,40 @@ export default function WebActivityPage() {
             const url = payload?.url
             if (!url || typeof url !== 'string') return
 
+            const params = payload?.params ?? {}
+            webviewControl.hide()
+
             if (BOTTOM_TAB_SCREENS.has(url)) {
-                navigation.goBack()
-            } else {
-                navigation.goBack()
+                navigation.navigateToBottomTab(url, params)
+                return
             }
+
+            if (url === 'BottomTabs' && typeof params?.screen === 'string') {
+                const tabScreen = params.screen
+                const tabParams = params.params ?? {}
+                if (BOTTOM_TAB_SCREENS.has(tabScreen)) {
+                    navigation.navigateToBottomTab(tabScreen, tabParams)
+                } else {
+                    navigation.navigate('BottomTabs', params)
+                }
+                return
+            }
+
+            navigation.replace(url, params)
         }
 
         emitter.on('NAVIGATE', onNavigate)
         return () => emitter.off('NAVIGATE', onNavigate)
+    }, [])
+
+    useEffect(() => {
+        const onGoBack = () => {
+            webviewControl.hide()
+            navigation.goBack()
+        }
+
+        emitter.on('GO_BACK', onGoBack)
+        return () => emitter.off('GO_BACK', onGoBack)
     }, [])
 
     useEffect(() => {

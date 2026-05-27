@@ -77,7 +77,7 @@ export default function WebViewProvider({ children }) {
     }, [])
 
     const logWebViewState = useCallback((label, extra = {}) => {
-        console.log(`[WebViewProvider] ${label}`, extra)
+        // console.log(`[WebViewProvider] ${label}`, extra)
     }, [])
 
     const injectedJavaScriptBeforeContentLoaded = useMemo(
@@ -287,8 +287,7 @@ export default function WebViewProvider({ children }) {
 
     const effectiveTabBarHeight =
         tabBarHeight > 0 ? tabBarHeight : getScaledTabBarBaseHeight() + insetsBottom
-    const webviewBottomOffset =
-        effectiveTabBarHeight + getScaledTabBarProtrusionHeight()
+    const webviewBottomOffset = effectiveTabBarHeight + getScaledTabBarProtrusionHeight()
     /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
     const keyboardBottomPad =
         visible && isAndroidXiaomiOrOnePlusWebViewKeyboardPad() ? keyboardHeight : 0
@@ -427,6 +426,14 @@ export default function WebViewProvider({ children }) {
                                 if (data.type === 'NAVIGATE') {
                                     console.log('[ NAVIGATE ] >', data.payload)
                                     emitter.emit('NAVIGATE', data.payload)
+                                }
+
+                                if (data.type === 'GO_BACK') {
+                                    if (webviewControl.canGoBack()) {
+                                        webviewControl.goBack()
+                                    } else {
+                                        emitter.emit('GO_BACK')
+                                    }
                                 }
 
                                 if (data.type === 'INJECTION_COMPLETE') {
