@@ -1062,5 +1062,7 @@
     "trade_contract_tp_sl": "止盈止损",
     "trade_contract_position_tp_sl": "仓位止盈/止损",
     "trade_contract_close_failed": "平仓失败",
-    "trade_contract_trade_failed": "合约交易失败"
+    "trade_contract_trade_failed": "合约交易失败",
+    "welfare_trial_fund_remaining": "剩余体验金",
+    "welfare_available_balance_desc": "\"可用\"表示可用于交易的资产余额，其中包括剩余体验金"
 }

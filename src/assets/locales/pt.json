@@ -873,6 +873,8 @@
     "skip": "Skip",
     "account_asset_platform_description": "Platform assets, available for RWA spot trading, RWA contract trading, and crypto contract trading",
     "account_asset_ok": "OK",
+    "welfare_trial_fund_remaining": "Fundo de teste restante",
+    "welfare_available_balance_desc": "\"Disponível\" refere-se ao saldo de ativos disponíveis para negociação, incluindo fundos de teste restantes",
     "common_settings": "Configurações",
     "account_asset_enter_withdraw_amount": "Please enter withdrawal amount",
     "account_asset_long_press_paste": "Long press to paste address",

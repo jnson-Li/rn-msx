@@ -511,6 +511,8 @@
     "skip": "건너뛰기",
     "account_asset_platform_description": "플랫폼 자산, RWA 현물 거래, RWA 계약 거래 및 코인 계약 거래에 사용 가능",
     "account_asset_ok": "확인",
+    "welfare_trial_fund_remaining": "남은 체험 자금",
+    "welfare_available_balance_desc": "\"사용 가능\"은 남은 체험 자금을 포함하여 거래에 사용할 수 있는 자산 잔액을 의미합니다",
     "common_settings": "설정",
     "account_asset_enter_withdraw_amount": "출금 수량을 입력하세요",
     "account_asset_long_press_paste": "길게 눌러 주소 붙여넣기",

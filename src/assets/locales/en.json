@@ -1065,5 +1065,7 @@
     "trade_contract_tp_sl": "TP/SL",
     "trade_contract_position_tp_sl": "Position TP/SL",
     "trade_contract_close_failed": "Failed to close position",
-    "trade_contract_trade_failed": "Contract trade failed"
+    "trade_contract_trade_failed": "Contract trade failed",
+    "welfare_trial_fund_remaining": "Remaining Trial Fund",
+    "welfare_available_balance_desc": "\"Available\" refers to the asset balance available for trading, including remaining trial funds"
 }

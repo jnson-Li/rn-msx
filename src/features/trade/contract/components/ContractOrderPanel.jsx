@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
@@ -21,7 +21,9 @@ import ContractQuantityInputRow from '@/features/trade/contract/components/Contr
 import ContractTakeProfitStopLossSection from '@/features/trade/contract/components/ContractTakeProfitStopLossSection'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
+import AvailableBalanceBottomSheet from '@/features/trade/contract/components/AvailableBalanceBottomSheet'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -48,6 +50,7 @@ export default function ContractOrderPanel({
     const shortDialogRef = useRef(null)
     const quantityInputRef = useRef(null)
     const sliderRef = useRef(null)
+    const availableBottomSheetRef = useRef(null)
     const { setContractOrderQuantityUnit } = useTradeContractQuantityUnit()
 
     useEffect(() => {
@@ -265,12 +268,23 @@ export default function ContractOrderPanel({
 
                     <View style={styles.infoWrap}>
                         <TradeBalanceRow
-                            label={t('account_asset_available')}
+                            labelElement={
+                                <Pressable onPress={() => availableBottomSheetRef.current?.open()}>
+                                    <DashedUnderlineText subtle>
+                                        {t('account_asset_available')}
+                                    </DashedUnderlineText>
+                                </Pressable>
+                            }
                             value={accountState?.availableBalanceText || '0.00 USDT'}
                             showDeposit
                             onDepositPress={handleDepositPress}
                         />
                     </View>
+
+                    <AvailableBalanceBottomSheet
+                        ref={availableBottomSheetRef}
+                        availableBalanceText={accountState?.availableBalanceText}
+                    />
 
                     <ContractTakeProfitStopLossSection
                         enabled={form.tpSlEnabled}

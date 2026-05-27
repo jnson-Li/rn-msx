@@ -9,6 +9,7 @@ const scaleUp = (size) => proportionalScale(size)
 
 export default function TradeBalanceRow({
     label,
+    labelElement,
     value,
     showDeposit = false,
     onDepositPress,
@@ -17,6 +18,7 @@ export default function TradeBalanceRow({
     return (
         <TradeInfoRow
             label={label}
+            labelElement={labelElement}
             value={value}
             style={styles.container}
             rightElement={
