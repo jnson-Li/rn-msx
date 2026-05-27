@@ -366,7 +366,7 @@ export default function WebViewProvider({ children }) {
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
-                            key={`webview-${webKey}-${webApi}`}
+                            key={`webview-${webKey}-${webApi}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {
