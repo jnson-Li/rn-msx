@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
+import { DEFAULT_PRICE_COLOR_MODE, getPriceColorModeConfig } from '@/utils/priceColorMode'
 
 const userSlice = createSlice({
     name: 'user',
@@ -25,6 +26,11 @@ const userSlice = createSlice({
         contractPortfolioFilterByCurrentSymbol: false,
         /** 一键平仓是否需要二次确认；随 user slice 持久化 */
         oneClickCloseConfirm: true,
+        priceColorMode: DEFAULT_PRICE_COLOR_MODE.id,
+        priceColorConfig: {
+            upColor: DEFAULT_PRICE_COLOR_MODE.upColor,
+            downColor: DEFAULT_PRICE_COLOR_MODE.downColor,
+        },
         showBalance: false,
         appType: '',
         userType: null,
@@ -35,6 +41,15 @@ const userSlice = createSlice({
         },
         setUserInfo: (state, action) => {
             state.userInfo = action.payload
+            const priceColorMode = action.payload?.preference?.price_color_mode
+            if (priceColorMode) {
+                const config = getPriceColorModeConfig(priceColorMode)
+                state.priceColorMode = config.id
+                state.priceColorConfig = {
+                    upColor: config.upColor,
+                    downColor: config.downColor,
+                }
+            }
         },
         setIsLoggedIn: (state, action) => {
             state.isLoggedIn = action.payload
@@ -84,6 +99,21 @@ const userSlice = createSlice({
         setOneClickCloseConfirm: (state, action) => {
             state.oneClickCloseConfirm = action.payload
         },
+        setPriceColorMode: (state, action) => {
+            const config = getPriceColorModeConfig(action.payload)
+            state.priceColorMode = config.id
+            state.priceColorConfig = {
+                upColor: config.upColor,
+                downColor: config.downColor,
+            }
+            state.userInfo = {
+                ...state.userInfo,
+                preference: {
+                    ...(state.userInfo?.preference || {}),
+                    price_color_mode: config.id,
+                },
+            }
+        },
         setFirstLaunch: (state, action) => {
             state.isFirstLaunch = action.payload
         },
@@ -116,6 +146,7 @@ export const {
     setContractHeaderActiveTab,
     setContractPortfolioFilterByCurrentSymbol,
     setOneClickCloseConfirm,
+    setPriceColorMode,
     setShowBalance,
     setFirstLaunch,
     setLoginOrRegister,

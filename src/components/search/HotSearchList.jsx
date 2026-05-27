@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
 })
 
 const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = true }) => {
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const { i18n } = useTranslation()
     const language = i18n.resolvedLanguage ?? i18n.language
     const colors = jsTheme[theme]
@@ -83,7 +83,11 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
     const rankColor = index < 3 ? RANK_COLORS[index] : colors.colorTextSubtle
     const change = item.chg_pct ?? 0
     const changeColor =
-        change > 0 ? colors.colorTextUp : change < 0 ? colors.colorTextDown : colors.colorTextSubtle
+        change > 0
+            ? priceColorConfig?.upColor || colors.colorTextUp
+            : change < 0
+              ? priceColorConfig?.downColor || colors.colorTextDown
+              : colors.colorTextSubtle
     const changeText =
         change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
     const quote = 'USDT'

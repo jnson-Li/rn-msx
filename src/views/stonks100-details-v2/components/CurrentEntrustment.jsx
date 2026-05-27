@@ -42,7 +42,7 @@ const CurrentEntrustment = ({
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(true)
-    const { theme, isLoggedIn } = useSelector((state) => state.user)
+    const { theme, isLoggedIn, priceColorConfig } = useSelector((state) => state.user)
     const toast = useToast()
     const [showModifySheet, setShowModifySheet] = useState(false)
     const [editLoading, setEditLoading] = useState(false)
@@ -240,10 +240,16 @@ const CurrentEntrustment = ({
                         <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
-                                    className={`flex-row items-center justify-center rounded-md ${
-                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
-                                    }`}
-                                    style={styles.sideBadge}
+                                    className="flex-row items-center justify-center rounded-md"
+                                    style={[
+                                        styles.sideBadge,
+                                        {
+                                            backgroundColor:
+                                                item.side === 'BUY'
+                                                    ? priceColorConfig?.upColor || '#00C805'
+                                                    : priceColorConfig?.downColor || '#FF5000',
+                                        },
+                                    ]}
                                 >
                                     <AppText
                                         className="text-[#fff]"
@@ -465,12 +471,16 @@ const CurrentEntrustment = ({
                         <>
                             <HStack className="items-center" style={styles.modifyPairRow}>
                                 <View
-                                    className={`items-center justify-center ${
-                                        editingOrder.side === 'BUY'
-                                            ? 'bg-[#00C805]'
-                                            : 'bg-[#FF5000]'
-                                    }`}
-                                    style={styles.modifySideTag}
+                                    className="items-center justify-center"
+                                    style={[
+                                        styles.modifySideTag,
+                                        {
+                                            backgroundColor:
+                                                editingOrder.side === 'BUY'
+                                                    ? priceColorConfig?.upColor || '#00C805'
+                                                    : priceColorConfig?.downColor || '#FF5000',
+                                        },
+                                    ]}
                                 >
                                     <AppText style={styles.modifySideTagText} fontFamily="regular">
                                         {getSideLabel(editingOrder.side)}

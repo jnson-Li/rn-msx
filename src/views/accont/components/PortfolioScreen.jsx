@@ -482,15 +482,15 @@ export const RWAStock = React.memo(function RWAStock({
 
 export const RWAContract = React.memo(function RWAContract({ item, onSharePress, isLast = false }) {
     const { t } = useTranslation()
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const showBalance = useSelector((state) => state.user.showBalance)
 
     const formatPrice = (value) => {
         return value.toFixed(item?.pricePrecision)
     }
 
-    const upColor = jsTheme[theme].colorTextUp
-    const downColor = jsTheme[theme].colorTextDown
+    const upColor = priceColorConfig?.upColor || jsTheme[theme].colorTextUp
+    const downColor = priceColorConfig?.downColor || jsTheme[theme].colorTextDown
     const neutralColor = jsTheme[theme].colorText
 
     const handleClickSymbol = (symbol, coType) => {

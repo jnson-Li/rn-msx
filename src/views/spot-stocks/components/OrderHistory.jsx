@@ -19,7 +19,7 @@ const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) =
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(false)
-    const { theme } = useSelector((state) => state.user)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const { scrollHandler, listRef } = useNestedScrolling(outerScrollY, headerHeight, outerRef)
 
     const getStockHisOrders = async () => {
@@ -71,8 +71,12 @@ const OrderHistory = ({ outerScrollY, headerHeight, outerRef, scrollEnabled }) =
                                             i18n.language !== 'en' && Platform.OS == 'android'
                                                 ? 4
                                                 : 2,
+                                        backgroundColor:
+                                            item.side === 'BUY'
+                                                ? priceColorConfig?.upColor || '#00C805'
+                                                : priceColorConfig?.downColor || '#FF5000',
                                     }}
-                                    className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    className="rounded-md px-2 flex-row items-center justify-center"
                                 >
                                     <Text
                                         className={`text-[#fff]`}

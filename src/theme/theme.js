@@ -171,3 +171,19 @@ export const themes = {
         '--color-bg-perpetual-t16': jsTheme.dark.colorBgPerpetualT16,
     }),
 }
+
+export const getPriceThemeVars = (priceColorConfig = {}) => {
+    const upColor = priceColorConfig.upColor
+    const downColor = priceColorConfig.downColor
+
+    if (!upColor || !downColor) return null
+
+    return vars({
+        '--color-text-up': upColor,
+        '--color-text-up-rn': upColor,
+        '--color-text-down': downColor,
+        '--color-text-down-rn': downColor,
+        '--color-bg-up-rh': upColor,
+        '--color-bg-down-rh': downColor,
+    })
+}

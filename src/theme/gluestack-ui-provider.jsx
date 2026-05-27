@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { themes } from '@/theme/theme.js'
+import { getPriceThemeVars, themes } from '@/theme/theme.js'
 import { jsTheme } from './jstheme'
 import { View, useColorScheme, Text, TextInput, Platform } from 'react-native'
 import { OverlayProvider } from '@gluestack-ui/overlay'
@@ -74,7 +74,9 @@ Notifications.setNotificationHandler({
     }),
 })
 export function GluestackUIProvider(props) {
-    const { theme, followTheSystem, language, isFirstOpenApp } = useSelector((state) => state.user)
+    const { theme, followTheSystem, language, isFirstOpenApp, priceColorConfig } = useSelector(
+        (state) => state.user,
+    )
     const dispatch = useDispatch()
     const { i18n } = useTranslation()
     const colorScheme = useColorScheme()
@@ -147,6 +149,7 @@ export function GluestackUIProvider(props) {
         <View
             style={[
                 themes[theme],
+                getPriceThemeVars(priceColorConfig),
                 {
                     flex: 1,
                     height: '100%',

@@ -64,6 +64,8 @@ const rootReducer = (state: RootReducerState | undefined, action: { type: string
                 contractPortfolioFilterByCurrentSymbol:
                     state.user.contractPortfolioFilterByCurrentSymbol,
                 oneClickCloseConfirm: state.user.oneClickCloseConfirm ?? true,
+                priceColorMode: state.user.priceColorMode,
+                priceColorConfig: state.user.priceColorConfig,
                 appType: state.user.appType,
             },
             appFlags: state.appFlags,
