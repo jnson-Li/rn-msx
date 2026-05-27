@@ -123,7 +123,11 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
         >
             <ModalBackdrop />
             <ModalContent className="bg-[--modal-bg-color] pt-0" style={styles.content}>
-                <ModalBody style={styles.body} contentContainerStyle={{ flexGrow: 0 }}>
+                <ModalBody
+                    style={styles.body}
+                    contentContainerStyle={{ flexGrow: 0 }}
+                    showsVerticalScrollIndicator={false}
+                >
                     <View style={styles.iconWrap}>
                         <IconComponent />
                     </View>
