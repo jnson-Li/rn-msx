@@ -16,6 +16,11 @@ import { showCustomerService } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
+import {
+    getRechargeCategoryLabel,
+    isMsxRechargeDetailCategory,
+    isMsxWithdrawDetailCategory,
+} from '@/views/accont/utils/depositWithdrawCategory'
 
 export default function TransactionDetail({ route, navigation }) {
     const { t, i18n } = useTranslation()
@@ -96,7 +101,7 @@ export default function TransactionDetail({ route, navigation }) {
                 <AppText
                     fontFamily="medium"
                     className="font-[400] text-[--color-text-subtle]"
-                    style={[proportStyles.fs14, { width: '35%' }]}
+                    style={[proportStyles.fs14, { width: '30%' }]}
                 >
                     {label}
                 </AppText>
@@ -104,7 +109,7 @@ export default function TransactionDetail({ route, navigation }) {
                     activeOpacity={onPressValue ? 0.7 : 1}
                     onPress={onPressValue}
                     disabled={!onPressValue}
-                    style={[{ width: '65%' }, styles.valueWrap]}
+                    style={[{ width: '70%' }, styles.valueWrap]}
                 >
                     <AppText
                         fontFamily="medium"
@@ -129,8 +134,68 @@ export default function TransactionDetail({ route, navigation }) {
         if (canOpen) Linking.openURL(url)
     }
 
+    const getAccountLabel = () =>
+        record.accountType == 1 ? t('account_asset_trading_account') : t('xcard_funding_account')
+
+    const getDetailAmountText = (isWithdraw) => {
+        const prefix = isWithdraw ? '-' : '+'
+        return `${prefix}${truncateDecimalTrimZero(record.amount, 6, true)} ${record.coin || ''}`
+    }
+
+    const getPaymentEmail = () => record.from_email ?? record.fromEmail ?? '--'
+
+    const arrivalTimeRow = (
+        <Row
+            label={t('account_asset_arrival_time')}
+            value={record.timestamp ? dayjs(record.timestamp).format('YYYY-MM-DD HH:mm') : '--'}
+        />
+    )
+
+    const orderIdRow = <Row label={t('xcard_order_id')} value={record.orderNo || '--'} />
+
+    const msxTransferDetailBlock = (isWithdraw) => {
+        const paymentEmail = getPaymentEmail()
+        return (
+            <>
+                <Row
+                    label={t('commonall_enterfield_title_type')}
+                    value={getRechargeCategoryLabel(record.category, t)}
+                />
+                <Row
+                    label={t('recharge_payment_email')}
+                    value={paymentEmail}
+                    onPressValue={
+                        paymentEmail !== '--' ? () => handleCope(paymentEmail) : undefined
+                    }
+                    showCopyIcon={paymentEmail !== '--'}
+                />
+                <Row
+                    label={t('commonall_enterfield_text_amount_ccy')}
+                    value={getDetailAmountText(isWithdraw)}
+                />
+                <Row label={t('xcard_recharge_account')} value={getAccountLabel()} />
+                <Row label={t('recharge_remark')} value={record.memo || '--'} />
+                {arrivalTimeRow}
+                {orderIdRow}
+            </>
+        )
+    }
+
     const infoBlock = () => {
         const isWithdraw = record.type === 1
+        const isMsxRechargeDetail = !isWithdraw && isMsxRechargeDetailCategory(record.category)
+        const isMsxWithdrawDetail = isWithdraw && isMsxWithdrawDetailCategory(record.category)
+
+        if (isMsxRechargeDetail || isMsxWithdrawDetail) {
+            return (
+                <View
+                    className="bg-[--color-background]"
+                    style={[proportStyles.br8, proportStyles.gap20]}
+                >
+                    {msxTransferDetailBlock(isWithdraw)}
+                </View>
+            )
+        }
 
         if (isWithdraw) {
             return (
@@ -153,7 +218,7 @@ export default function TransactionDetail({ route, navigation }) {
                     />
                     <Row
                         label={t('commonall_enterfield_text_amount_ccy')}
-                        value={`-${truncateDecimalTrimZero(record.amount, 6, true)} ${record.coin || ''}`}
+                        value={getDetailAmountText(true)}
                     />
                     <Row
                         label={t('stonks_network_fee')}
@@ -161,19 +226,8 @@ export default function TransactionDetail({ route, navigation }) {
                             record.coin || ''
                         }`}
                     />
-                    <Row
-                        label={t('stonks_submit_time')}
-                        value={
-                            record.timestamp
-                                ? dayjs(record.timestamp).format('YYYY-MM-DD HH:mm')
-                                : '--'
-                        }
-                    />
-                    <Row
-                        label={t('xcard_order_id')}
-                        value={record.orderNo || '--'}
-                        // onPressValue={() => handleCope(record.orderNo)}
-                    />
+                    {arrivalTimeRow}
+                    {orderIdRow}
                 </View>
             )
         }
@@ -206,25 +260,9 @@ export default function TransactionDetail({ route, navigation }) {
                         record.coin || ''
                     }`}
                 />
-                <Row
-                    label={t('xcard_recharge_account')}
-                    value={
-                        record.accountType == 1
-                            ? t('account_asset_trading_account')
-                            : t('xcard_funding_account')
-                    }
-                />
-                <Row
-                    label={t('account_asset_arrival_time')}
-                    value={
-                        record.timestamp ? dayjs(record.timestamp).format('YYYY-MM-DD HH:mm') : '--'
-                    }
-                />
-                <Row
-                    label={t('xcard_order_id')}
-                    value={record.orderNo || '--'}
-                    // onPressValue={() => handleCope(record.orderNo)}
-                />
+                <Row label={t('xcard_recharge_account')} value={getAccountLabel()} />
+                {arrivalTimeRow}
+                {orderIdRow}
             </View>
         )
     }
@@ -299,10 +337,9 @@ export default function TransactionDetail({ route, navigation }) {
                 <View className="justify-end flex-1">
                     <Pressable
                         activeOpacity={0.9}
-                        className="items-center justify-center"
+                        className="items-center justify-center rounded-full"
                         style={{
                             ...proportStyles.mt24,
-                            ...proportStyles.br8,
                             ...proportStyles.h48,
                             backgroundColor: jsTheme[theme].colorTextGreen,
                         }}

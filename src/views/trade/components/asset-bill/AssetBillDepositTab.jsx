@@ -5,15 +5,57 @@ import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import BigNumber from 'bignumber.js'
 import { useNavigation } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import RechargeNotReceivedBanner from '@/views/accont/components/RechargeNotReceivedBanner'
 import { proportStyles } from '@/styles/proportStyles'
 import ContractHistoryList from '../contract-history/ContractHistoryList'
+import {
+    formatDetailValue,
+    getRechargeCategoryLabel,
+    isEmailRechargeCategory,
+} from '@/views/accont/utils/depositWithdrawCategory'
 
 const PAGE_SIZE = 10
+
+function RecordDetailRow({ label, value, useFontForAllLanguages = false }) {
+    return (
+        <View className="flex-row items-center justify-between">
+            <AppText
+                fontFamily="regular"
+                className="font-[400] text-[--color-text-subtle]"
+                style={proportStyles.fs14}
+            >
+                {label}
+            </AppText>
+            <AppText
+                fontFamily="medium"
+                className="font-[500] text-[--color-text]"
+                style={proportStyles.fs14}
+                useFontForAllLanguages={useFontForAllLanguages}
+            >
+                {formatDetailValue(value)}
+            </AppText>
+        </View>
+    )
+}
+
+const formatFeeDisplay = (rate, fixFee) => {
+    const hasFixFee = fixFee != null && !new BigNumber(String(fixFee)).isZero()
+    if (hasFixFee) {
+        const parts = []
+        if (rate != null) parts.push(`${formatNumberWithCommasFixed2(rate, '0.00')}%`)
+        parts.push(`${formatNumberWithCommasFixed2(fixFee, '0.00')} USDT`)
+        return parts.join(' + ')
+    }
+    if (rate != null) return `${formatNumberWithCommasFixed2(rate, '0.00')}%`
+    return ''
+}
+
+const calcFee = (fee, fixFee) =>
+    new BigNumber(String(fee)).plus(new BigNumber(String(fixFee || 0))).toString()
 
 export default function AssetBillDepositTab() {
     const { t } = useTranslation()
@@ -68,21 +110,6 @@ export default function AssetBillDepositTab() {
                 text: t('processing'),
             }
 
-            const formatFeeDisplay = (rate, fixFee) => {
-                const hasFixFee = fixFee != null && !new BigNumber(String(fixFee)).isZero()
-                if (hasFixFee) {
-                    const parts = []
-                    if (rate != null) parts.push(`${formatNumberWithCommasFixed2(rate, '0.00')}%`)
-                    parts.push(`${formatNumberWithCommasFixed2(fixFee, '0.00')} USDT`)
-                    return parts.join(' + ')
-                }
-                if (rate != null) return `${formatNumberWithCommasFixed2(rate, '0.00')}%`
-                return ''
-            }
-
-            const calcFee = (fee, fixFee) =>
-                new BigNumber(String(fee)).plus(new BigNumber(String(fixFee || 0))).toString()
-
             return (
                 <TouchableOpacity
                     className="bg-[--color-background] flex flex-col"
@@ -109,58 +136,40 @@ export default function AssetBillDepositTab() {
                         </AppText>
                     </View>
 
-                    <View className="flex-row items-center justify-between">
-                        <AppText
-                            fontFamily="regular"
-                            className="font-[400] text-[--color-text-subtle]"
-                            style={proportStyles.fs14}
-                        >
-                            {t('xcard_recharge_rate')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="font-[500] text-[--color-text]"
-                            style={proportStyles.fs14}
-                            useFontForAllLanguages
-                        >
-                            {formatFeeDisplay(item.feeRate, item.fixFee)}
-                        </AppText>
-                    </View>
-
-                    <View className="flex-row items-center justify-between">
-                        <AppText
-                            fontFamily="regular"
-                            className="font-[400] text-[--color-text-subtle]"
-                            style={proportStyles.fs14}
-                        >
-                            {t('xcard_actual_fee')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="font-[500] text-[--color-text]"
-                            style={proportStyles.fs14}
-                            useFontForAllLanguages
-                        >
-                            {formatNumberWithCommasFixed2(calcFee(item.fee, item.fixFee), '0.00')}
-                        </AppText>
-                    </View>
-
-                    <View className="flex-row items-center justify-between">
-                        <AppText
-                            fontFamily="regular"
-                            className="font-[400] text-[--color-text-subtle]"
-                            style={proportStyles.fs14}
-                        >
-                            {t('commonall_enterfield_title_type')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="font-[500] text-[--color-text]"
-                            style={proportStyles.fs14}
-                        >
-                            {item.memo ? item.memo : '--'}
-                        </AppText>
-                    </View>
+                    {isEmailRechargeCategory(item.category) ? (
+                        <>
+                            <RecordDetailRow
+                                label={t('recharge_payment_email')}
+                                value={item.from_email ?? item.fromEmail}
+                                useFontForAllLanguages
+                            />
+                            <RecordDetailRow
+                                label={t('commonall_enterfield_title_type')}
+                                value={getRechargeCategoryLabel(item.category, t)}
+                            />
+                            <RecordDetailRow label={t('recharge_remark')} value={item.memo} />
+                        </>
+                    ) : (
+                        <>
+                            <RecordDetailRow
+                                label={t('xcard_recharge_rate')}
+                                value={formatFeeDisplay(item.feeRate, item.fixFee)}
+                                useFontForAllLanguages
+                            />
+                            <RecordDetailRow
+                                label={t('xcard_actual_fee')}
+                                value={formatNumberWithCommasFixed2(
+                                    calcFee(item.fee, item.fixFee),
+                                    '0.00',
+                                )}
+                                useFontForAllLanguages
+                            />
+                            <RecordDetailRow
+                                label={t('commonall_enterfield_title_type')}
+                                value={getRechargeCategoryLabel(item.category, t)}
+                            />
+                        </>
+                    )}
 
                     <View className="flex-row items-center justify-between">
                         <AppText
