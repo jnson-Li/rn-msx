@@ -1,0 +1,787 @@
+import React, { memo, useMemo, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
+
+import AppText from '@/components/AppText'
+import Icon from '@/components/Icon'
+import {
+    fmtLocaleBigNumber,
+    fmtNum,
+    fmtPercentRaw,
+    pickFirstItem,
+    toNumber,
+} from '@/views/stonks100-details-v2/components/financeFormatters'
+import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
+const ps = (value) => proportionalScale(value)
+const pv = (value) => proportionalVerticalScale(value)
+const pf = (value) => proportionalFontScale(value)
+
+const COLORS = {
+    text: '#ffffff',
+    subtleText: 'rgba(255, 255, 255, 0.5)',
+    upText: '#00C805',
+    downText: '#FF5000',
+}
+
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
+const pickFirstValue = (source, keys = []) => {
+    for (const key of keys) {
+        if (hasValue(source?.[key])) return source[key]
+    }
+    return undefined
+}
+
+const isZhLayout = (language) =>
+    String(language || '')
+        .toLowerCase()
+        .startsWith('zh')
+
+const formatZhLabel = (label) => {
+    const text = String(label || '').trim()
+    return text.length === 2 ? `${text[0]} ${text[1]}` : text
+}
+
+function TradeQuoteStatsPanel({
+    activeMode,
+    stockDetail,
+    contractDetail,
+    extInfo,
+    market,
+    precision = 2,
+}) {
+    const { t, i18n } = useTranslation()
+    const [expanded, setExpanded] = useState(false)
+
+    const isZh = isZhLayout(i18n.language)
+    const detail = stockDetail || {}
+    const contract = contractDetail || {}
+    const overview = extInfo?.overview || {}
+    const balanceItem = pickFirstItem(extInfo?.balance_sheets) || {}
+
+    const price =
+        market?.latestPrice ??
+        pickFirstValue(contract, ['price', 'lastPrice', 'closePrice']) ??
+        pickFirstValue(detail, ['price', 'latestPrice'])
+
+    const approxPrice =
+        pickFirstValue(detail, ['price', 'latestPrice']) ??
+        pickFirstValue(contract, ['markPrice', 'indexPrice', 'underlyingPrice']) ??
+        price
+
+    const changePercent =
+        market?.changePercent ??
+        detail?.todaysChangePerc ??
+        contract?.upDownsScope ??
+        contract?.change_prec ??
+        contract?.change
+
+    const metrics = useMemo(() => {
+        const high =
+            pickFirstValue(detail, ['high']) ??
+            pickFirstValue(contract, ['high24', 'high', 'maxPrice'])
+        const low =
+            pickFirstValue(detail, ['low']) ??
+            pickFirstValue(contract, ['low24', 'low', 'minPrice'])
+        const open =
+            pickFirstValue(detail, ['open']) ??
+            pickFirstValue(contract, ['open', 'openPrice', 'open_price'])
+        const preclose =
+            pickFirstValue(detail, ['preclose']) ??
+            pickFirstValue(contract, ['preclose', 'preClose', 'closePrice'])
+        const volume =
+            pickFirstValue(detail, ['volume']) ??
+            pickFirstValue(contract, ['volume24', 'volume', 'vol'])
+        const turnover =
+            pickFirstValue(detail, ['turnover', 'turnover24', 'amount24']) ??
+            pickFirstValue(contract, ['turnover24', 'turnover', 'amount24']) ??
+            (hasValue(volume) && hasValue(price) ? Number(volume) * Number(price) : undefined)
+
+        const turnoverRate = pickFirstValue(detail, [
+            'turnover_rate',
+            'turnoverRate',
+            'turnover_ratio',
+        ])
+
+        const week52High =
+            pickFirstValue(overview, [
+                'fifty_two_week_high',
+                'week52_high',
+                'high52',
+                'w52_high',
+            ]) ?? pickFirstValue(detail, ['week52_high', 'high52', 'w52_high'])
+
+        const week52Low =
+            pickFirstValue(overview, ['fifty_two_week_low', 'week52_low', 'low52', 'w52_low']) ??
+            pickFirstValue(detail, ['week52_low', 'low52', 'w52_low'])
+
+        const allTimeHigh = pickFirstValue(detail, [
+            'all_time_high',
+            'historical_high',
+            'ath',
+            'history_high',
+        ])
+
+        const allTimeLow = pickFirstValue(detail, [
+            'all_time_low',
+            'historical_low',
+            'atl',
+            'history_low',
+        ])
+
+        const priceNum = toNumber(price)
+        const eps = toNumber(overview.earnings_per_share)
+        const bvps = toNumber(balanceItem.book_value_per_share)
+
+        const peTtm =
+            pickFirstValue(overview, ['pe_ratio', 'peRatio', 'pe_ttm']) ??
+            (priceNum != null && eps != null && eps !== 0 ? priceNum / eps : null)
+
+        const peStatic = pickFirstValue(detail, ['pe', 'pe_static', 'peStatic'])
+
+        const pbRatio =
+            pickFirstValue(overview, ['pb_ratio', 'pbRatio']) ??
+            (priceNum != null && bvps != null && bvps !== 0 ? priceNum / bvps : null)
+
+        const bidRatio = pickFirstValue(detail, ['bid_ratio', 'entrust_ratio', 'committee_ratio'])
+        const volumeRatio = pickFirstValue(detail, ['volume_ratio', 'vol_ratio', 'relative_volume'])
+        const avgPrice = pickFirstValue(detail, ['avg_price', 'average_price', 'vwap'])
+        const beta = pickFirstValue(overview, ['beta']) ?? pickFirstValue(detail, ['beta'])
+        const marketCap = pickFirstValue(detail, ['marketcap', 'market_cap']) ?? overview.market_cap
+        const totalShares =
+            pickFirstValue(detail, ['share', 'total_shares']) ??
+            overview.share_class_shares_outstanding
+        const floatMarketCap = pickFirstValue(detail, [
+            'float_market_cap',
+            'circulating_market_cap',
+            'float_marketcap',
+        ])
+        const floatShares = pickFirstValue(detail, [
+            'float_share',
+            'float_shares',
+            'circulating_shares',
+        ])
+
+        let amplitude = pickFirstValue(detail, ['amplitude', 'swing', 'amplitude_rate'])
+        const highNum = toNumber(high)
+        const lowNum = toNumber(low)
+        const precloseNum = toNumber(preclose)
+
+        if (
+            !hasValue(amplitude) &&
+            precloseNum &&
+            highNum != null &&
+            lowNum != null &&
+            precloseNum !== 0
+        ) {
+            amplitude = ((highNum - lowNum) / precloseNum) * 100
+        }
+
+        const dividendTtm =
+            pickFirstValue(overview, ['dividend', 'dividend_ttm', 'dividend_per_share']) ??
+            pickFirstValue(detail, ['dividend', 'dividend_ttm'])
+
+        const dividendYieldTtm =
+            pickFirstValue(overview, ['dividend_yield', 'dividend_yield_ttm']) ??
+            pickFirstValue(detail, ['dividend_yield', 'dividend_yield_ttm'])
+
+        return {
+            high,
+            low,
+            open,
+            preclose,
+            volume,
+            turnover,
+            turnoverRate,
+            week52High,
+            week52Low,
+            allTimeHigh,
+            allTimeLow,
+            peTtm,
+            peStatic,
+            pbRatio,
+            bidRatio,
+            volumeRatio,
+            avgPrice,
+            beta,
+            marketCap,
+            totalShares,
+            floatMarketCap,
+            floatShares,
+            amplitude,
+            dividendTtm,
+            dividendYieldTtm,
+        }
+    }, [balanceItem.book_value_per_share, contract, detail, overview, price])
+
+    const priceColor = Number(changePercent) < 0 ? COLORS.downText : COLORS.upText
+
+    const priceText =
+        price === undefined || price === null
+            ? '--'
+            : formatNumberWithCommasFixed2(price, '--', precision)
+
+    const approxPriceText =
+        approxPrice === undefined || approxPrice === null
+            ? '--'
+            : formatNumberWithCommasFixed2(approxPrice, '--', 2)
+
+    const changeText = hasValue(changePercent)
+        ? `${Number(changePercent) > 0 ? '+' : ''}${truncateDecimals5(changePercent, 2)}%`
+        : null
+
+    const formatPriceValue = (value) => {
+        if (!hasValue(value)) return '--'
+        return formatNumberWithCommasFixed2(value, '--', precision)
+    }
+
+    const formatBigValue = (value) => {
+        const formatted = fmtLocaleBigNumber(value, i18n.language)
+        return formatted ?? '--'
+    }
+
+    const formatPlainValue = (value, digits = 2) => {
+        const formatted = fmtNum(digits)(value)
+        return formatted ?? '--'
+    }
+
+    const formatPercentValue = (value) => {
+        if (!hasValue(value)) return '--'
+        const numberValue = Number(value)
+        if (!Number.isFinite(numberValue)) return '--'
+        if (Math.abs(numberValue) <= 1 && numberValue !== 0) {
+            return fmtPercentRaw(numberValue * 100) ?? '--'
+        }
+        return fmtPercentRaw(numberValue) ?? '--'
+    }
+
+    const formatVolumeValue = (value) => {
+        if (!hasValue(value)) return '--'
+        const formatted = formatNumber(value)
+        if (activeMode === 'spot' && isZh) {
+            return `${formatted}${t('trade_quote_volume_unit_wan')}`
+        }
+        return formatted
+    }
+
+    const topMiddleItems = [
+        { label: t('trade_quote_high'), value: formatPriceValue(metrics.high) },
+        { label: t('trade_quote_today_open'), value: formatPriceValue(metrics.open) },
+    ]
+
+    const topRightItems = [
+        { label: t('trade_quote_low'), value: formatPriceValue(metrics.low) },
+        { label: t('trade_quote_prev_close'), value: formatPriceValue(metrics.preclose) },
+    ]
+
+    const expandedCol1 = [
+        { label: t('trade_quote_turnover'), value: formatBigValue(metrics.turnover) },
+        { label: t('commonall_filter_title_volume'), value: formatVolumeValue(metrics.volume) },
+        { label: t('trade_quote_turnover_rate'), value: formatPercentValue(metrics.turnoverRate) },
+        { label: t('stonks_detail_52w_high'), value: formatPriceValue(metrics.week52High) },
+        { label: t('stonks_detail_52w_low'), value: formatPriceValue(metrics.week52Low) },
+        { label: t('trade_quote_all_time_high'), value: formatPriceValue(metrics.allTimeHigh) },
+        { label: t('trade_quote_all_time_low'), value: formatPriceValue(metrics.allTimeLow) },
+    ]
+
+    const expandedCol2 = [
+        { label: t('trade_quote_high'), value: formatPriceValue(metrics.high) },
+        { label: t('trade_quote_today_open'), value: formatPriceValue(metrics.open) },
+        { label: t('stonks_overview_pe_ttm'), value: formatPlainValue(metrics.peTtm) },
+        { label: t('trade_quote_pe_static'), value: formatPlainValue(metrics.peStatic) },
+        { label: t('stonks_detail_pb_ratio'), value: formatPlainValue(metrics.pbRatio) },
+        { label: t('trade_quote_bid_ratio'), value: formatPercentValue(metrics.bidRatio) },
+        { label: t('trade_quote_volume_ratio'), value: formatPlainValue(metrics.volumeRatio) },
+        { label: t('trade_quote_avg_price'), value: formatPriceValue(metrics.avgPrice) },
+        { label: t('trade_quote_beta'), value: formatPlainValue(metrics.beta) },
+    ]
+
+    const expandedCol3 = [
+        { label: t('trade_quote_low'), value: formatPriceValue(metrics.low) },
+        { label: t('trade_quote_prev_close'), value: formatPriceValue(metrics.preclose) },
+        { label: t('stonks_detail_total_market_cap'), value: formatBigValue(metrics.marketCap) },
+        { label: t('stonks_detail_total_shares'), value: formatBigValue(metrics.totalShares) },
+        { label: t('trade_quote_float_market_cap'), value: formatBigValue(metrics.floatMarketCap) },
+        { label: t('trade_quote_float_shares'), value: formatBigValue(metrics.floatShares) },
+        { label: t('trade_quote_amplitude'), value: formatPercentValue(metrics.amplitude) },
+        { label: t('trade_quote_dividend_ttm'), value: formatPlainValue(metrics.dividendTtm) },
+        {
+            label: t('trade_quote_dividend_yield_ttm'),
+            value: formatPercentValue(metrics.dividendYieldTtm),
+        },
+    ]
+
+    const expandedEnRows = expandedCol1.map((leftItem, index) => ({
+        left: leftItem,
+        middle: expandedCol2[index + 2],
+        right: expandedCol3[index + 2],
+    }))
+
+    const renderPriceBlock = (compact = false) => (
+        <View style={[styles.priceBlock, compact && styles.priceBlockCompact]}>
+            <AppText
+                style={[
+                    compact ? styles.priceValueCompact : styles.priceValue,
+                    { color: priceColor },
+                ]}
+                fontFamily="medium"
+                useFontForAllLanguages
+                numberOfLines={1}
+            >
+                {priceText}
+            </AppText>
+
+            <View style={[styles.priceMetaRow, compact && styles.priceMetaRowCompact]}>
+                <AppText
+                    style={compact ? styles.priceMetaTextCompact : styles.priceMetaText}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                    numberOfLines={1}
+                >
+                    {`≈$${approxPriceText}`}
+                </AppText>
+                {changeText ? (
+                    <AppText
+                        style={[
+                            compact ? styles.priceMetaTextCompact : styles.priceMetaText,
+                            { color: priceColor },
+                        ]}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                        numberOfLines={1}
+                    >
+                        {changeText}
+                    </AppText>
+                ) : null}
+            </View>
+        </View>
+    )
+
+    const renderZhInlineMetric = (item, index, compact = false) => (
+        <View
+            key={`${item.label}-${index}`}
+            style={[
+                styles.zhInlineMetric,
+                compact ? styles.zhInlineMetricCompact : styles.zhInlineMetricDetail,
+            ]}
+        >
+            <AppText
+                style={styles.zhInlineLabel}
+                fontFamily="regular"
+                useFontForAllLanguages
+                numberOfLines={1}
+            >
+                {formatZhLabel(item.label)}
+            </AppText>
+            <AppText
+                style={styles.zhInlineValue}
+                fontFamily="medium"
+                useFontForAllLanguages
+                numberOfLines={1}
+            >
+                {item.value}
+            </AppText>
+        </View>
+    )
+
+    const renderEnStackMetric = (item, index, compact = false, align = 'left', customStyle) => (
+        <View
+            key={`${item.label}-${index}`}
+            style={[
+                styles.enStackMetric,
+                compact ? styles.enStackMetricCompact : styles.enStackMetricDetail,
+                align === 'right' && styles.enStackMetricRight,
+                customStyle,
+            ]}
+        >
+            <AppText
+                style={[styles.enStackLabel, align === 'right' && styles.enStackLabelRight]}
+                fontFamily="regular"
+                useFontForAllLanguages
+                numberOfLines={1}
+            >
+                {item.label}
+            </AppText>
+            <AppText
+                style={[styles.enStackValue, align === 'right' && styles.enStackValueRight]}
+                fontFamily="medium"
+                useFontForAllLanguages
+                numberOfLines={1}
+            >
+                {item.value}
+            </AppText>
+        </View>
+    )
+
+    const renderThreeColumns = (columns, rowStyle) => (
+        <View style={[styles.threeColumnRow, rowStyle]}>
+            {columns.map((content, index) => (
+                <View
+                    key={`column-${index}`}
+                    style={[styles.column, index < columns.length - 1 && styles.columnGap]}
+                >
+                    {content}
+                </View>
+            ))}
+        </View>
+    )
+
+    const renderZhInlineColumn = (items, compact = false) => (
+        <View style={[styles.zhInlineColumn, compact && styles.zhInlineColumnCompact]}>
+            {items.map((item, index) => renderZhInlineMetric(item, index, compact))}
+        </View>
+    )
+
+    const renderEnStackColumn = (items, compact = false, align = 'left', columnStyle) => (
+        <View style={[styles.enStackColumn, columnStyle]}>
+            {items.map((item, index) => renderEnStackMetric(item, index, compact, align))}
+        </View>
+    )
+
+    const renderCollapsedZh = () =>
+        renderThreeColumns(
+            [
+                renderPriceBlock(true),
+                renderZhInlineColumn(topMiddleItems, true),
+                renderZhInlineColumn(topRightItems, true),
+            ],
+            styles.zhTopRow,
+        )
+
+    const renderCollapsedEn = () => (
+        <View style={styles.enCollapsedRow}>
+            <View style={styles.enCollapsedPriceCol}>{renderPriceBlock(false)}</View>
+            <View style={styles.enCollapsedMiddleCol}>
+                {renderEnStackColumn(topMiddleItems, true, 'left', styles.enCollapsedInnerCol)}
+            </View>
+            <View style={styles.enCollapsedRightCol}>
+                {renderEnStackColumn(topRightItems, true, 'right', styles.enCollapsedRightInnerCol)}
+            </View>
+        </View>
+    )
+
+    const renderExpandedZh = () => (
+        <View>
+            {renderThreeColumns(
+                [
+                    renderPriceBlock(true),
+                    renderZhInlineColumn(topMiddleItems, true),
+                    renderZhInlineColumn(topRightItems, true),
+                ],
+                styles.zhTopRow,
+            )}
+
+            {renderThreeColumns(
+                [
+                    renderZhInlineColumn(expandedCol1, false),
+                    renderZhInlineColumn(expandedCol2.slice(2), false),
+                    renderZhInlineColumn(expandedCol3.slice(2), false),
+                ],
+                styles.zhExpandedGrid,
+            )}
+        </View>
+    )
+
+    const renderExpandedEn = () => (
+        <View>
+            <View style={styles.enCollapsedRow}>
+                <View style={styles.enCollapsedPriceCol}>{renderPriceBlock(false)}</View>
+                <View style={styles.enCollapsedMiddleCol}>
+                    {renderEnStackColumn(topMiddleItems, true, 'left', styles.enCollapsedInnerCol)}
+                </View>
+                <View style={styles.enCollapsedRightCol}>
+                    {renderEnStackColumn(
+                        topRightItems,
+                        true,
+                        'right',
+                        styles.enCollapsedRightInnerCol,
+                    )}
+                </View>
+            </View>
+
+            <View style={styles.enExpandedDetailsGroup}>
+                {expandedEnRows.map((row, index) => (
+                    <View
+                        key={`en-expanded-row-${index}`}
+                        style={[
+                            styles.enExpandedDetailsRow,
+                            index < expandedEnRows.length - 1 && styles.enExpandedDetailsRowGap,
+                        ]}
+                    >
+                        <View style={styles.enCollapsedPriceCol}>
+                            {renderEnStackMetric(
+                                row.left,
+                                index,
+                                false,
+                                'left',
+                                styles.enExpandedMetricFlat,
+                            )}
+                        </View>
+                        <View style={styles.enExpandedMiddleCol}>
+                            {renderEnStackMetric(
+                                row.middle,
+                                index,
+                                false,
+                                'left',
+                                styles.enExpandedMetricFlat,
+                            )}
+                        </View>
+                        <View style={styles.enExpandedRightCol}>
+                            {renderEnStackMetric(
+                                row.right,
+                                index,
+                                false,
+                                'right',
+                                styles.enExpandedMetricFlat,
+                            )}
+                        </View>
+                    </View>
+                ))}
+            </View>
+        </View>
+    )
+
+    return (
+        <View style={styles.root}>
+            {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
+            {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
+
+            <Pressable
+                onPress={() => setExpanded((prev) => !prev)}
+                style={styles.toggleButton}
+                hitSlop={8}
+                accessibilityRole="button"
+            >
+                <Icon
+                    size={pf(14)}
+                    className="text-[--color-text-subtle]"
+                    icon="&#xe62a;"
+                    style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
+                />
+            </Pressable>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    root: {
+        paddingHorizontal: ps(16),
+        paddingTop: pv(12),
+        paddingBottom: pv(4),
+    },
+    threeColumnRow: {
+        flexDirection: 'row',
+        width: '100%',
+    },
+    column: {
+        flex: 1,
+        minWidth: 0,
+    },
+    columnGap: {
+        marginRight: ps(12),
+    },
+    priceBlock: {
+        minWidth: 0,
+    },
+    enCollapsedPriceCol: {
+        width: ps(145),
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        marginRight: ps(12),
+    },
+    enCollapsedMiddleCol: {
+        flex: 1,
+        minWidth: 0,
+        justifyContent: 'center',
+        marginRight: ps(12),
+    },
+    enCollapsedRightCol: {
+        flex: 1,
+        minWidth: 0,
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'flex-end',
+        alignSelf: 'stretch',
+    },
+    enCollapsedInnerCol: {
+        justifyContent: 'center',
+        alignSelf: 'stretch',
+    },
+    enCollapsedRightInnerCol: {
+        justifyContent: 'center',
+        alignItems: 'flex-end',
+        alignSelf: 'stretch',
+    },
+    priceBlockCompact: {
+        height: pv(38),
+        justifyContent: 'space-between',
+    },
+    priceValue: {
+        fontSize: pf(28),
+        lineHeight: pf(32),
+        fontWeight: '500',
+        includeFontPadding: false,
+    },
+    priceValueCompact: {
+        fontSize: pf(20),
+        lineHeight: pf(22),
+        fontWeight: '500',
+        includeFontPadding: false,
+    },
+    priceMetaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        marginTop: pv(6),
+    },
+    priceMetaRowCompact: {
+        marginTop: 0,
+    },
+    priceMetaText: {
+        fontSize: pf(11),
+        color: COLORS.text,
+        fontWeight: '500',
+        includeFontPadding: false,
+        marginRight: ps(6),
+    },
+    priceMetaTextCompact: {
+        fontSize: pf(12),
+        lineHeight: pf(14),
+        color: COLORS.text,
+        fontWeight: '500',
+        includeFontPadding: false,
+        marginRight: ps(6),
+    },
+    zhTopRow: {
+        alignItems: 'stretch',
+    },
+    zhInlineColumn: {
+        width: '100%',
+    },
+    zhInlineColumnCompact: {
+        height: pv(38),
+        justifyContent: 'space-between',
+    },
+    zhInlineMetric: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        minWidth: 0,
+    },
+    zhInlineMetricCompact: {
+        minHeight: pv(16),
+    },
+    zhInlineMetricDetail: {
+        marginBottom: pv(6),
+    },
+    zhInlineLabel: {
+        fontSize: pf(12),
+        lineHeight: pf(16),
+        color: COLORS.subtleText,
+        includeFontPadding: false,
+        flexShrink: 1,
+        marginRight: ps(8),
+    },
+    zhInlineValue: {
+        fontSize: pf(12),
+        lineHeight: pf(16),
+        color: COLORS.text,
+        fontWeight: '500',
+        includeFontPadding: false,
+        textAlign: 'right',
+        flexShrink: 0,
+    },
+    zhExpandedGrid: {
+        marginTop: pv(6),
+        alignItems: 'flex-start',
+    },
+    enCollapsedRow: {
+        flexDirection: 'row',
+        width: '100%',
+        alignItems: 'center',
+    },
+    enExpandedRow: {
+        flexDirection: 'row',
+        width: '100%',
+        alignItems: 'flex-start',
+    },
+    enExpandedDetailsRow: {
+        flexDirection: 'row',
+        width: '100%',
+        alignItems: 'flex-start',
+    },
+    enExpandedDetailsRowGap: {
+        marginBottom: pv(6),
+    },
+    enExpandedDetailsGroup: {
+        marginTop: pv(6),
+    },
+    enExpandedMiddleCol: {
+        flex: 1,
+        minWidth: 0,
+        marginRight: ps(12),
+    },
+    enExpandedRightCol: {
+        flex: 1,
+        minWidth: 0,
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        alignSelf: 'stretch',
+    },
+    enExpandedRightDetailCol: {
+        alignItems: 'flex-end',
+        alignSelf: 'stretch',
+    },
+    enStackColumn: {
+        width: '100%',
+    },
+    enStackMetric: {
+        minWidth: 0,
+    },
+    enStackMetricRight: {
+        alignItems: 'flex-end',
+    },
+    enStackMetricCompact: {
+        marginBottom: pv(6),
+    },
+    enStackMetricDetail: {
+        marginBottom: pv(12),
+    },
+    enExpandedMetricFlat: {
+        marginBottom: 0,
+    },
+    enStackLabel: {
+        fontSize: pf(11),
+        lineHeight: pf(14),
+        color: COLORS.subtleText,
+        includeFontPadding: false,
+    },
+    enStackLabelRight: {
+        textAlign: 'right',
+    },
+    enStackValue: {
+        fontSize: pf(11),
+        color: COLORS.text,
+        fontWeight: '500',
+        includeFontPadding: false,
+        marginTop: pv(2),
+    },
+    enStackValueRight: {
+        textAlign: 'right',
+    },
+    toggleButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingTop: pv(6),
+        paddingBottom: pv(2),
+    },
+})
+
+export default memo(TradeQuoteStatsPanel)

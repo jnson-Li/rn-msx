@@ -23,9 +23,9 @@ import OverviewTab from '@/views/stonks100-details-v2/components/OverviewTab'
 import NewsTab from '@/views/stonks100-details-v2/components/NewsTab'
 import FinanceTab from '@/views/stonks100-details-v2/components/FinanceTab'
 import TradeContractOverviewTab from '@/views/trade/components/TradeContractOverviewTab'
+import TradeQuoteStatsPanel from '@/views/trade/components/TradeQuoteStatsPanel'
 import appNavigation from '@/navigation/navigation'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
-import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -73,8 +73,6 @@ const CONTRACT_TAB_LIST = [
     { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
 ]
 
-const hasValue = (value) => value !== undefined && value !== null && value !== ''
-
 const normalizeModeSymbol = (mode, value) => {
     if (mode === 'spot' || mode === 'rwaContract') {
         return normalizeRwaChartSymbol(value)
@@ -95,13 +93,6 @@ const resolveContractType = (mode) => (mode === 'cryptoContract' ? 3 : 1)
 
 const getTabsForMode = (mode) => (mode === 'cryptoContract' ? CONTRACT_TAB_LIST : FULL_TAB_LIST)
 
-const pickFirstValue = (source, keys = []) => {
-    for (const key of keys) {
-        if (hasValue(source?.[key])) return source[key]
-    }
-    return undefined
-}
-
 const isContractTypeMatchMode = (detail, mode) => {
     if (!detail?.type) return false
     return Number(detail.type) === resolveContractType(mode)
@@ -109,162 +100,21 @@ const isContractTypeMatchMode = (detail, mode) => {
 
 const isSameSymbol = (left, right) => String(left || '') === String(right || '')
 
-const getVolumeUnitLabel = (mode, symbol) => {
-    if (!symbol) return '--'
-    if (mode === 'spot') return `${symbol}.M`
-    if (mode === 'rwaContract') return `${symbol}USDT`
-    return String(symbol).replace(/USDT$/i, '') || symbol
-}
-
-function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, market }) {
+function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInfo, market }) {
     const { t } = useTranslation()
     const precision = activeMode === 'spot' ? 2 : Number(contractDetail?.pricePrecision ?? 2)
-    const price = market?.latestPrice ?? stockDetail?.price ?? contractDetail?.price
-    const changePercent =
-        market?.changePercent ??
-        stockDetail?.todaysChangePerc ??
-        contractDetail?.upDownsScope ??
-        contractDetail?.change_prec
-
-    // 默认优先使用接口数据  不使用实时数据
-    const high24 =
-        pickFirstValue(stockDetail, ['high']) ??
-        pickFirstValue(contractDetail, ['high24', 'high', 'maxPrice'])
-    // pickFirstValue(market?.raw, ['high24', 'high'])
-    const low24 =
-        pickFirstValue(stockDetail, ['low']) ??
-        pickFirstValue(contractDetail, ['low24', 'low', 'minPrice'])
-    // pickFirstValue(market?.raw, ['low24', 'low'])
-    const volume24 =
-        pickFirstValue(stockDetail, ['volume']) ??
-        pickFirstValue(contractDetail, ['volume24', 'volume', 'amount', 'vol'])
-    // pickFirstValue(market?.raw, ['volume24', 'volume'])
-    const turnover =
-        pickFirstValue(contractDetail, ['turnover24', 'turnover', 'amount24']) ??
-        Number(volume24) * Number(price) ??
-        pickFirstValue(market?.raw, ['turnover24', 'turnover', 'amount24'])
-    const isNegative = Number(changePercent) < 0
-
-    const priceText =
-        price === undefined || price === null
-            ? '--'
-            : formatNumberWithCommasFixed2(price, '--', precision)
-    const turnoverText =
-        Number.isFinite(Number(turnover)) && Number(turnover) > 0 ? formatNumber(turnover) : '--'
 
     return (
         <View style={styles.tabPanel}>
-            <View style={styles.tickerContainer} className="items-start">
-                <VStack style={styles.tickerLeft}>
-                    <AppText
-                        className="font-[500]"
-                        style={[
-                            styles.tickerPrice,
-                            {
-                                color: isNegative
-                                    ? FIXED_DARK_COLORS.downText
-                                    : FIXED_DARK_COLORS.upText,
-                            },
-                        ]}
-                        fontFamily="medium"
-                        useFontForAllLanguages
-                    >
-                        {priceText}
-                    </AppText>
-                    <HStack style={styles.tickerSubRow}>
-                        <AppText
-                            style={[styles.tickerSubText, { color: FIXED_DARK_COLORS.text }]}
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            ~{priceText}
-                        </AppText>
-                        {hasValue(changePercent) ? (
-                            <AppText
-                                style={[
-                                    styles.tickerSubText,
-                                    {
-                                        color: isNegative
-                                            ? FIXED_DARK_COLORS.downText
-                                            : FIXED_DARK_COLORS.upText,
-                                    },
-                                ]}
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                {Number(changePercent) > 0 ? '+' : ''}
-                                {truncateDecimals5(changePercent, 2)}%
-                            </AppText>
-                        ) : null}
-                    </HStack>
-                </VStack>
-                <VStack style={styles.tickerRight}>
-                    <HStack style={styles.tickerRow}>
-                        <AppText
-                            style={[styles.tickerLabel, { color: FIXED_DARK_COLORS.subtleText }]}
-                            fontFamily="regular"
-                            useFontForAllLanguages
-                        >
-                            {t('stonks_24h_high')}
-                        </AppText>
-                        <AppText
-                            style={[styles.tickerValue, { color: FIXED_DARK_COLORS.text }]}
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            ${formatNumberWithCommasFixed2(high24, '--', precision)}
-                        </AppText>
-                    </HStack>
-                    <HStack style={styles.tickerRow}>
-                        <AppText
-                            style={[styles.tickerLabel, { color: FIXED_DARK_COLORS.subtleText }]}
-                            fontFamily="regular"
-                            useFontForAllLanguages
-                        >
-                            {t('stonks_24h_low')}
-                        </AppText>
-                        <AppText
-                            style={[styles.tickerValue, { color: FIXED_DARK_COLORS.text }]}
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            ${formatNumberWithCommasFixed2(low24, '--', precision)}
-                        </AppText>
-                    </HStack>
-                    <HStack style={styles.tickerRow}>
-                        <AppText
-                            style={[styles.tickerLabel, { color: FIXED_DARK_COLORS.subtleText }]}
-                            fontFamily="regular"
-                            useFontForAllLanguages
-                        >
-                            {t('stonks_24h_vol')} ({getVolumeUnitLabel(activeMode, symbol)})
-                        </AppText>
-                        <AppText
-                            style={[styles.tickerValue, { color: FIXED_DARK_COLORS.text }]}
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            {hasValue(volume24) ? formatNumber(volume24) : '--'}
-                        </AppText>
-                    </HStack>
-                    <HStack style={styles.tickerRow}>
-                        <AppText
-                            style={[styles.tickerLabel, { color: FIXED_DARK_COLORS.subtleText }]}
-                            fontFamily="regular"
-                            useFontForAllLanguages
-                        >
-                            {t('stonks_24h_turnover')} (USDT)
-                        </AppText>
-                        <AppText
-                            style={[styles.tickerValue, { color: FIXED_DARK_COLORS.text }]}
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            {turnoverText}
-                        </AppText>
-                    </HStack>
-                </VStack>
-            </View>
+            <TradeQuoteStatsPanel
+                activeMode={activeMode}
+                symbol={symbol}
+                stockDetail={stockDetail}
+                contractDetail={contractDetail}
+                extInfo={extInfo}
+                market={market}
+                precision={precision}
+            />
 
             <View style={styles.chartContainer}>
                 <KLinePage
@@ -448,6 +298,7 @@ function TradeDetailsContent({
                     symbol={symbol}
                     stockDetail={stockDetail}
                     contractDetail={contractDetail}
+                    extInfo={extInfo}
                     market={market}
                 />
             )
@@ -707,56 +558,6 @@ const styles = StyleSheet.create({
     },
     tabPanel: {
         flex: 1,
-    },
-    tickerContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        paddingHorizontal: proportionalScale(16),
-        paddingVertical: proportionalVerticalScale(12),
-    },
-    tickerLeft: {
-        justifyContent: 'center',
-        flex: 1,
-        alignItems: 'flex-start',
-    },
-    tickerPrice: {
-        fontSize: proportionalFontScale(28),
-        lineHeight: proportionalFontScale(36),
-        textAlign: 'left',
-    },
-    tickerSubRow: {
-        gap: proportionalScale(8),
-        marginTop: proportionalVerticalScale(2),
-        alignSelf: 'flex-start',
-    },
-    tickerSubText: {
-        fontSize: proportionalFontScale(13),
-        lineHeight: proportionalFontScale(18),
-        fontWeight: '500',
-    },
-    tickerRight: {
-        flex: 1,
-        gap: proportionalVerticalScale(4),
-        alignItems: 'flex-start',
-    },
-    tickerRow: {
-        width: '100%',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: proportionalScale(8),
-        flexWrap: 'wrap',
-    },
-    tickerLabel: {
-        fontSize: proportionalFontScale(12),
-        lineHeight: proportionalFontScale(16),
-        flexShrink: 0,
-    },
-    tickerValue: {
-        fontSize: proportionalFontScale(12),
-        lineHeight: proportionalFontScale(16),
-        fontWeight: '500',
-        textAlign: 'left',
-        flexShrink: 0,
     },
     chartContainer: {
         flex: 1,
