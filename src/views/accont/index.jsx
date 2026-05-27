@@ -17,6 +17,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { View, FlatList, Pressable, StyleSheet, Dimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
+import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import {
@@ -26,7 +27,7 @@ import {
     HistoryIcon2,
 } from '@/assets/icon'
 import { useSelector } from 'react-redux'
-import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { formatNumber, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { RWAStock, RWAContract } from './components/PortfolioScreen'
 import UnrealizedPnlExplainModal from './components/UnrealizedPnlExplainModal'
 import CostPriceExplainModal from './components/CostPriceExplainModal'
@@ -44,6 +45,8 @@ import { proportStyles } from '@/styles/proportStyles'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { usePortfolioData } from './hooks/usePortfolioData'
 import { scale, verticalScale } from '@/utils/size-matters'
+import { getIpoMyAsset } from '@/api/ipo'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 
 // 屏幕高度：用于 contentContainerStyle minHeight，保证内容不足时可滚动
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
@@ -68,6 +71,19 @@ const flatListContentStyle = { paddingBottom: 20, minHeight: SCREEN_HEIGHT }
 const noop = () => {}
 
 const PORTFOLIO_SKELETON_ROWS = 5
+const IPO_PAGE_SIZE = 1000
+const IPO_STATUS_LABEL_KEYS = {
+    1: 'ipo_tab_pending',
+    2: 'ipo_card_subscribing',
+    3: 'ipo_tab_locked',
+    4: 'ipo_tab_redeemable',
+    5: 'ipo_tab_ended',
+}
+
+const formatIpoCurrency = (value) => {
+    if (value === null || value === undefined || value === '') return '--'
+    return `$${formatNumber(value)}`
+}
 
 /** 现货 / 合约持仓行骨架（与 RWA 卡片行高大致一致） */
 function HoldingsRowSkeleton() {
@@ -96,6 +112,103 @@ function HoldingsRowSkeleton() {
                 </View>
             </View>
         </SkeletonLoading>
+    )
+}
+
+function PreIpoCard({ item, t, isLast }) {
+    return (
+        <View
+            className={`${isLast ? '' : 'border-b border-[--color-border-header]'}`}
+            style={[proportStyles.pb20, isLast ? null : proportStyles.mb20]}
+        >
+            <View className="flex-row items-center justify-between" style={proportStyles.mb16}>
+                <View className="flex-row items-center flex-1 min-w-0" style={proportStyles.gap8}>
+                    <Blurred3DBadge
+                        src={null}
+                        symbol={item?.name || 'Pre-IPO'}
+                        containerSize={scale(38)}
+                        size={scale(30)}
+                        circular
+                    />
+                    <View className="flex-1 min-w-0">
+                        <AppText
+                            fontFamily="medium"
+                            className="text-[--color-text]"
+                            style={proportStyles.fs16}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {item?.name || '--'}
+                        </AppText>
+                        <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                            Pre-IPO
+                        </AppText>
+                    </View>
+                </View>
+                <AppText
+                    fontFamily="medium"
+                    className="text-[--color-text-green]"
+                    style={proportStyles.fs13}
+                >
+                    {t(IPO_STATUS_LABEL_KEYS[item?.status] || 'ipo_tab_pending')}
+                </AppText>
+            </View>
+
+            <View className="flex-row items-start justify-between" style={proportStyles.mb16}>
+                <View className="flex-col flex-1" style={proportStyles.gap4}>
+                    <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('ipo_detail_valuation')}
+                    </AppText>
+                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
+                        {formatIpoCurrency(item?.valuation)}
+                    </AppText>
+                </View>
+                <View className="flex-col items-end flex-1" style={proportStyles.gap4}>
+                    <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('ipo_detail_price')}
+                    </AppText>
+                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
+                        {item?.price === null || item?.price === undefined || item?.price === ''
+                            ? '--'
+                            : `$${item.price}`}
+                    </AppText>
+                </View>
+            </View>
+
+            <View className="flex-row items-start justify-between" style={proportStyles.mb16}>
+                <View className="flex-col flex-1" style={proportStyles.gap4}>
+                    <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('ipo_card_total_quota')}
+                    </AppText>
+                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
+                        {formatIpoCurrency(item?.amtTotal)}
+                    </AppText>
+                </View>
+                <View className="flex-col items-end flex-1" style={proportStyles.gap4}>
+                    <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('ipo_detail_my_quota')}
+                    </AppText>
+                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
+                        {formatIpoCurrency(item?.maxSubAmt)}
+                    </AppText>
+                </View>
+            </View>
+
+            <View className="flex-row items-start justify-between">
+                <View className="flex-col flex-1" style={proportStyles.gap4}>
+                    <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('ipo_detail_redemption_time')}
+                    </AppText>
+                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
+                        {item?.ransomTime
+                            ? `${dayjs(item.ransomTime).format('YYYY.M.D')} ${t(
+                                  'ipo_detail_or_after_ipo',
+                              )}`
+                            : '--'}
+                    </AppText>
+                </View>
+            </View>
+        </View>
     )
 }
 
@@ -207,7 +320,10 @@ const MarginBalanceCard = ({ navigation, snapshotData }) => {
 // ─────────────────────────────────────────────────────────────
 export default function AccountPage({ route, navigation }) {
     const [activeTab, setActiveTab] = useState(0)
-    const [activeInvestTab, setActiveInvestTab] = useState(0) // 0现货 1合约 2分红日历
+    const [activeInvestTab, setActiveInvestTab] = useState(0) // 0现货 1合约 2 Pre-IPO
+    const [ipoList, setIpoList] = useState([])
+    const [ipoLoading, setIpoLoading] = useState(false)
+    const [ipoInited, setIpoInited] = useState(false)
     const userInfo = useSelector((state) => state.user.userInfo)
 
     const isUserRechageRef = useRef(null)
@@ -238,12 +354,15 @@ export default function AccountPage({ route, navigation }) {
         contractHasFetched,
         // 头部资产卡和账户分布共用这里的快照数据。
         assetSnapshotData,
-    } = usePortfolioData(activeTab === 0)
+    } = usePortfolioData(activeTab === 0 && activeInvestTab <= 1)
 
     // Tab 标题
     const topTab = useMemo(() => [t('account_investment')], [t])
-    // 子 Tab 标题：现货 / 合约
-    const investTabLabels = useMemo(() => [t('dela_spot'), t('tab_bar_text_contract')], [t])
+    // 子 Tab 标题：现货 / 合约 / Pre-IPO
+    const investTabLabels = useMemo(
+        () => [t('dela_spot'), t('tab_bar_text_contract'), 'Pre-IPO'],
+        [t],
+    )
 
     const handleInvestmentTabChange = useCallback(
         (index) => {
@@ -254,6 +373,35 @@ export default function AccountPage({ route, navigation }) {
         },
         [setActiveSubTab],
     )
+
+    const fetchIpoList = useCallback(async () => {
+        setIpoLoading(true)
+        try {
+            const res = await getIpoMyAsset({
+                pageIndex: 1,
+                pageSize: IPO_PAGE_SIZE,
+            })
+            console.log('[ fetchIpoList ] >', res)
+            const successCode = res?.code ?? res?.extra?.code
+            if (successCode === 0) {
+                setIpoList(Array.isArray(res?.data?.list) ? res.data.list : [])
+            } else {
+                setIpoList([])
+            }
+        } catch (err) {
+            console.log('获取 Pre-IPO 列表失败', err)
+            setIpoList([])
+        } finally {
+            setIpoInited(true)
+            setIpoLoading(false)
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!isFocused || activeTab !== 0 || activeInvestTab !== 2) return
+        setIpoInited(false)
+        fetchIpoList()
+    }, [activeInvestTab, activeTab, fetchIpoList, isFocused])
 
     // 获取用户来源（老用户 / xcard 用户），用于控制充值入口逻辑
     useEffect(() => {
@@ -294,7 +442,7 @@ export default function AccountPage({ route, navigation }) {
         items.push({ type: 'tabBar', key: 'tabBar' })
 
         if (activeTab === 0) {
-            // ② 子 Tab 条（现货 / 合约切换）
+            // ② 子 Tab 条（现货 / 合约 / Pre-IPO 切换）
             items.push({ type: 'subTabs', key: 'subTabs' })
 
             if (activeInvestTab === 0 || activeInvestTab === 1) {
@@ -320,6 +468,23 @@ export default function AccountPage({ route, navigation }) {
                         }),
                     )
                 }
+            } else if (activeInvestTab === 2) {
+                if (!ipoInited && ipoList.length === 0) {
+                    for (let i = 0; i < PORTFOLIO_SKELETON_ROWS; i += 1) {
+                        items.push({ type: 'skeletonPortfolio', key: `sk-ipo-${i}` })
+                    }
+                } else if (!ipoLoading && ipoList.length === 0) {
+                    items.push({ type: 'empty', key: 'empty-ipo', customTextKey: 'ipo_no_data' })
+                } else {
+                    ipoList.forEach((item, i) =>
+                        items.push({
+                            type: 'preIpo',
+                            key: `pre-ipo-${item?.id || i}`,
+                            data: item,
+                            isLast: i === ipoList.length - 1,
+                        }),
+                    )
+                }
             }
         } else if (activeTab === 1) {
             // ② 交易历史（整块组件，单条数据）
@@ -334,6 +499,9 @@ export default function AccountPage({ route, navigation }) {
         contractPositions,
         spotHasFetched,
         contractHasFetched,
+        ipoInited,
+        ipoList,
+        ipoLoading,
     ])
 
     /**
@@ -425,13 +593,16 @@ export default function AccountPage({ route, navigation }) {
                             />
                         )
 
+                    case 'preIpo':
+                        return <PreIpoCard item={item.data} t={t} isLast={item.isLast} />
+
                     // ── 空状态（持仓列表为空时）
                     case 'empty':
                         return (
                             <View className="items-center justify-center">
                                 <EmptyDataComponent
                                     showEmpty={true}
-                                    customText={t('common_no_related_data')}
+                                    customText={t(item.customTextKey || 'common_no_related_data')}
                                 />
                             </View>
                         )
