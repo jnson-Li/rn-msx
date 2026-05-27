@@ -24,7 +24,11 @@ import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 import { useIsFocused } from '@react-navigation/native'
 import { checkAppVersion } from '@/api/app-version'
 import AppVersionUpdateModal from '@/components/AppVersionUpdateModal'
-import { APP_VERSION_MODAL_LAST_SHOWN_KEY, getTodayKey } from '@/utils/appVersion'
+import {
+    APP_VERSION_CHECK_CACHE_KEY,
+    APP_VERSION_MODAL_LAST_SHOWN_KEY,
+    getTodayKey,
+} from '@/utils/appVersion'
 
 const styles = StyleSheet.create({
     page: {
@@ -79,6 +83,10 @@ export default function HomePage() {
                 const res = await checkAppVersion()
                 console.log('[AppVersionCheck] >', res)
                 const versionInfo = res?.data
+                await AsyncStorage.setItem(
+                    APP_VERSION_CHECK_CACHE_KEY,
+                    JSON.stringify(versionInfo || null),
+                )
 
                 if (disposed || !versionInfo?.hasNewVersion) return
 
@@ -101,6 +109,7 @@ export default function HomePage() {
                 setAppVersionModalVisible(true)
             } catch (error) {
                 console.log('[AppVersionCheck] failed:', error?.message || error)
+                await AsyncStorage.removeItem(APP_VERSION_CHECK_CACHE_KEY)
             }
         }
 

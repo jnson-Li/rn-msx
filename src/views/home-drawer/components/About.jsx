@@ -17,10 +17,10 @@ import {
     shouldShowEasUpdateIndicator,
 } from '@/utils/easUpdate'
 import * as Linking from 'expo-linking'
-import { checkAppVersion } from '@/api/app-version'
 import AppVersionUpdateModal from '@/components/AppVersionUpdateModal'
 import { useToast } from '@/hooks/useToast.jsx'
-import { hasNewAppVersion } from '@/utils/appVersion'
+import { APP_VERSION_CHECK_CACHE_KEY, hasNewAppVersion } from '@/utils/appVersion'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -124,23 +124,23 @@ const About = () => {
         useCallback(() => {
             let disposed = false
 
-            const loadAppVersion = async () => {
+            const loadCachedAppVersion = async () => {
                 try {
-                    const res = await checkAppVersion()
-                    const versionInfo = res?.data
+                    const cachedValue = await AsyncStorage.getItem(APP_VERSION_CHECK_CACHE_KEY)
+                    const versionInfo = cachedValue ? JSON.parse(cachedValue) : null
 
                     if (disposed) return
 
                     setAppVersionInfo(versionInfo || null)
                 } catch (error) {
-                    console.log('[AboutAppVersionCheck] failed:', error?.message || error)
+                    console.log('[AboutAppVersionCache] failed:', error?.message || error)
                     if (!disposed) {
                         setAppVersionInfo(null)
                     }
                 }
             }
 
-            loadAppVersion()
+            loadCachedAppVersion()
 
             return () => {
                 disposed = true

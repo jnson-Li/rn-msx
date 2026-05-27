@@ -1,4 +1,5 @@
 export const APP_VERSION_MODAL_LAST_SHOWN_KEY = 'app_version_modal_last_shown'
+export const APP_VERSION_CHECK_CACHE_KEY = 'app_version_check_cache'
 
 export const getTodayKey = () => {
     const now = new Date()
