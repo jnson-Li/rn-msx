@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import * as Linking from 'expo-linking'
+import RenderHTML from 'react-native-render-html'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import UpdateVersionDarkIcon from '@/assets/icon/update-version/UpdateVersionDarkIcon'
 import UpdateVersionLightIcon from '@/assets/icon/update-version/UpdateVersionLightIcon'
+import { jsTheme } from '@/theme/jstheme'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -78,31 +80,19 @@ const styles = StyleSheet.create({
     },
 })
 
-const getLocalizedUpdateContent = (updateContent, language) => {
-    if (typeof updateContent === 'string') return updateContent
-
-    const normalizedLanguage = String(language || '')
-        .replace('_', '-')
-        .toLowerCase()
-    const languageKey = normalizedLanguage.split('-')[0]
-
-    return (
-        updateContent?.[normalizedLanguage] ||
-        updateContent?.[languageKey] ||
-        updateContent?.zh ||
-        updateContent?.en ||
-        ''
-    )
-}
-
 const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
     const { theme } = useSelector((state) => state.user)
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
+    const { width } = useWindowDimensions()
     const isForceUpgrade = !!versionInfo?.forceUpgrade
     const IconComponent = theme === 'light' ? UpdateVersionLightIcon : UpdateVersionDarkIcon
     const updateContent =
-        getLocalizedUpdateContent(versionInfo?.updateContent, i18n.language) ||
-        t('app_version_update_content_empty')
+        typeof versionInfo?.updateContent === 'string'
+            ? versionInfo.updateContent
+            : t('app_version_update_content_empty')
+    const htmlTextColor = jsTheme[theme]?.colorTextWeak || jsTheme.light.colorTextWeak
+    const strongTextColor = jsTheme[theme]?.colorText || jsTheme.light.colorText
+    const contentWidth = Math.min(width * 0.92, proportionalScale(320)) - proportionalScale(40)
 
     const handleUpgrade = async () => {
         if (!versionInfo?.downloadUrl) return
@@ -150,9 +140,29 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
                     >
                         {t('app_version_update_content_title')}
                     </AppText>
-                    <AppText className="text-[--color-text-weak]" style={styles.updateContentText}>
-                        {updateContent}
-                    </AppText>
+                    <RenderHTML
+                        contentWidth={contentWidth}
+                        source={{ html: updateContent }}
+                        baseStyle={{
+                            color: htmlTextColor,
+                            ...styles.updateContentText,
+                        }}
+                        tagsStyles={{
+                            p: {
+                                color: htmlTextColor,
+                                ...styles.updateContentText,
+                                marginTop: 0,
+                                marginBottom: 0,
+                            },
+                            u: {
+                                color: htmlTextColor,
+                            },
+                            strong: {
+                                color: strongTextColor,
+                                fontWeight: '600',
+                            },
+                        }}
+                    />
                 </ModalBody>
                 <ModalFooter style={styles.footer}>
                     {isForceUpgrade ? (

@@ -130,7 +130,7 @@ export default function PreferenceSettings() {
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
     const toast = useToast()
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, userInfo } = useSelector((state) => state.user)
     const language = useSelector((state) => state.user.language)
     const followTheSystem = useSelector((state) => state.user.followTheSystem)
     const oneClickCloseConfirm = useSelector((state) => {
@@ -163,7 +163,7 @@ export default function PreferenceSettings() {
     const themeCardRef = useRef(null)
     const [loading, setLoading] = useState(false)
     const [activeSheet, setActiveSheet] = useState(null)
-
+    console.log('[ PreferenceSettings ] >', userInfo)
     const themeOptions = useMemo(
         () => [
             {
