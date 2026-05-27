@@ -156,22 +156,15 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
                 </ModalBody>
                 <ModalFooter style={styles.footer}>
                     {isForceUpgrade ? (
-                        <Pressable
-                            style={styles.forceButton}
-                            className="flex-row justify-start"
+                        <AppButton
+                            type="green"
+                            className="rounded-full"
+                            style={styles.button}
+                            textStyle={styles.updateText}
                             onPress={handleUpgrade}
                         >
-                            <View style={styles.forceButtonPressed} />
-                            <View className="absolute flex-row items-center justify-center w-full ">
-                                <AppText
-                                    className="text-black"
-                                    style={styles.updateText}
-                                    fontFamily="medium"
-                                >
-                                    {t('app_version_upgrade_now')}
-                                </AppText>
-                            </View>
-                        </Pressable>
+                            {t('app_version_upgrade_now')}
+                        </AppButton>
                     ) : (
                         <>
                             <AppButton

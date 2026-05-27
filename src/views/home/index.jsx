@@ -1,4 +1,12 @@
-import { RefreshControl, ScrollView, StyleSheet, Pressable, View, Keyboard } from 'react-native'
+import {
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Pressable,
+    View,
+    Keyboard,
+    Platform,
+} from 'react-native'
 import { useState, useEffect } from 'react'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
@@ -50,6 +58,12 @@ const styles = StyleSheet.create({
         width: proportionalScale(30),
         height: proportionalScale(30),
     },
+    appVersionCheckBlocker: {
+        ...StyleSheet.absoluteFillObject,
+        zIndex: 1000,
+        elevation: 1000,
+        backgroundColor: 'transparent',
+    },
 })
 
 export default function HomePage() {
@@ -61,6 +75,7 @@ export default function HomePage() {
     const [hintText, setHintText] = useState('')
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const [appVersionModalVisible, setAppVersionModalVisible] = useState(false)
+    const [appVersionChecking, setAppVersionChecking] = useState(Platform.OS === 'android')
     const isFocused = useIsFocused()
 
     useEffect(() => {
@@ -222,6 +237,14 @@ export default function HomePage() {
                     queueMicrotask(() => setSearchVisible(false))
                 }}
             />
+            {appVersionChecking ? (
+                <Pressable
+                    style={styles.appVersionCheckBlocker}
+                    onPress={() => {}}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                />
+            ) : null}
             <AppVersionUpdateModal
                 visible={appVersionModalVisible}
                 versionInfo={appVersionInfo}
