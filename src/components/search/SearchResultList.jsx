@@ -229,7 +229,7 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                 style={{ width: 32, height: 32, borderRadius: 999, overflow: 'visible' }}
             >
                 <Blurred3DBadge
-                    src={item.icon}
+                    src={item.icons}
                     symbol={item.symbol}
                     product={product}
                     containerSize={30}

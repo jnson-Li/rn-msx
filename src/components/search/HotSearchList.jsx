@@ -125,7 +125,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                 }}
             >
                 <Blurred3DBadge
-                    src={item.icon}
+                    src={item.icons}
                     symbol={item.symbol}
                     product={product}
                     containerSize={30}

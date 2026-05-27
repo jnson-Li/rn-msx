@@ -262,7 +262,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                 <View className="flex-row items-center" style={styles.left}>
                     <View style={styles.iconWrap}>
                         <Blurred3DBadge
-                            src={item?.icon ?? item?.logo}
+                            src={item?.icons ?? item?.logo}
                             symbol={String(item?.symbol ?? '')}
                             product={Number(item?.product ?? item?.favoriteType ?? item?.type)}
                             size={proportionalScale(32)}

@@ -577,7 +577,7 @@ const MarketRow = memo(function MarketRow({
             >
                 <View className="items-center justify-center" style={styles.iconWrapper}>
                     <Blurred3DBadge
-                        src={item.icon}
+                        src={item.icons}
                         symbol={item.symbol}
                         product={item.product}
                         containerSize={scaleUp(30)}
