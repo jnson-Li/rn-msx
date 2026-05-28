@@ -850,6 +850,7 @@
     "ipo_detail_exited": "退出済み",
     "ipo_detail_price": "最新価格",
     "ipo_detail_valuation": "最新評価額",
+    "ipo_detail_investment_cost": "投資コスト",
     "ipo_detail_issuance_price": "発売価格",
     "ipo_detail_issuance_valuation": "発売評価額",
     "ipo_detail_management_fee": "管理費",

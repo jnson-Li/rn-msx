@@ -840,6 +840,7 @@
     "ipo_detail_exited": "탈퇴 완료",
     "ipo_detail_price": "최신 가격",
     "ipo_detail_valuation": "최신 평가액",
+    "ipo_detail_investment_cost": "투자 원가",
     "ipo_detail_issuance_price": "발행 가격",
     "ipo_detail_issuance_valuation": "발행 평가액",
     "ipo_detail_management_fee": "관리 수수료",

@@ -848,6 +848,7 @@
     "ipo_detail_exited": "Exited",
     "ipo_detail_price": "Latest Price",
     "ipo_detail_valuation": "Latest Valuation",
+    "ipo_detail_investment_cost": "Investment Cost",
     "ipo_detail_issuance_price": "Issue Price",
     "ipo_detail_issuance_valuation": "Issue Valuation",
     "ipo_detail_management_fee": "Management Fee",

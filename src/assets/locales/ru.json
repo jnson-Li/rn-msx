@@ -828,6 +828,7 @@
     "ipo_detail_exited": "Вышел",
     "ipo_detail_price": "Последняя цена",
     "ipo_detail_valuation": "Последняя оценка",
+    "ipo_detail_investment_cost": "Стоимость инвестиций",
     "ipo_detail_issuance_price": "Цена выпуска",
     "ipo_detail_issuance_valuation": "Оценка выпуска",
     "ipo_detail_management_fee": "Комиссия за управление",

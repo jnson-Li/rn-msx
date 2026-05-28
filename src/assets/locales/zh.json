@@ -860,6 +860,7 @@
     "ipo_detail_exited": "已退出",
     "ipo_detail_price": "最新价格",
     "ipo_detail_valuation": "最新估值",
+    "ipo_detail_investment_cost": "投资成本",
     "ipo_detail_issuance_price": "发售价格",
     "ipo_detail_issuance_valuation": "发售估值",
     "ipo_detail_management_fee": "管理费",

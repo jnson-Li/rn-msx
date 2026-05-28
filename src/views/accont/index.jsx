@@ -17,7 +17,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { View, FlatList, Pressable, StyleSheet, Dimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
-import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
 import {
@@ -80,9 +79,38 @@ const IPO_STATUS_LABEL_KEYS = {
     5: 'ipo_tab_ended',
 }
 
-const formatIpoCurrency = (value) => {
+const formatIpoUsd = (value) => {
     if (value === null || value === undefined || value === '') return '--'
-    return `$${formatNumber(value)}`
+    return `${formatNumber(value)} USD`
+}
+
+const formatIpoDollar = (value) => {
+    if (value === null || value === undefined || value === '') return '--'
+    return `$${formatNumberWithCommasFixed2(value, '--', 2)}`
+}
+
+const formatIpoUsdtPrice = (value) => {
+    if (value === null || value === undefined || value === '') return '--'
+    return `${formatNumberWithCommasFixed2(value, '--', 2)} (USDT)`
+}
+
+const formatIpoQuantity = (value) => {
+    if (value === null || value === undefined || value === '') return '--'
+    return formatNumber(value)
+}
+
+const formatIpoPnl = (pnl, pnlRate) => {
+    const pnlNumber = Number(pnl)
+    const pnlRateNumber = Number(pnlRate)
+
+    if (!Number.isFinite(pnlNumber) || !Number.isFinite(pnlRateNumber)) {
+        return '--'
+    }
+
+    const amountPrefix = pnlNumber > 0 ? '+' : pnlNumber < 0 ? '-' : ''
+    const ratePrefix = pnlRateNumber > 0 ? '+' : ''
+
+    return `${amountPrefix}${formatIpoUsd(Math.abs(pnlNumber))} (${ratePrefix}${formatNumber(pnlRateNumber)}%)`
 }
 
 /** 现货 / 合约持仓行骨架（与 RWA 卡片行高大致一致） */
@@ -116,6 +144,21 @@ function HoldingsRowSkeleton() {
 }
 
 function PreIpoCard({ item, t, isLast }) {
+    const { priceColorConfig } = useSelector((state) => state.user)
+    const pnlNumber = Number(item?.pnl)
+    const statusColorClassName =
+        item?.status === 4
+            ? 'text-[--color-text-up]'
+            : item?.status === 3
+              ? 'text-[#FEAE2B]'
+              : 'text-[--color-text-subtle]'
+    const pnlColor =
+        pnlNumber > 0
+            ? priceColorConfig?.upColor || '#00C805'
+            : pnlNumber < 0
+              ? priceColorConfig?.downColor || '#FF5000'
+              : undefined
+
     return (
         <View
             className={`${isLast ? '' : 'border-b border-[--color-border-header]'}`}
@@ -124,9 +167,9 @@ function PreIpoCard({ item, t, isLast }) {
             <View className="flex-row items-center justify-between" style={proportStyles.mb16}>
                 <View className="flex-row items-center flex-1 min-w-0" style={proportStyles.gap8}>
                     <Blurred3DBadge
-                        src={null}
+                        src={item?.icon || null}
                         symbol={item?.name || 'Pre-IPO'}
-                        containerSize={scale(38)}
+                        containerSize={scale(30)}
                         size={scale(30)}
                         circular
                     />
@@ -134,21 +177,18 @@ function PreIpoCard({ item, t, isLast }) {
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text]"
-                            style={proportStyles.fs16}
+                            style={proportStyles.fs14}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
                             {item?.name || '--'}
                         </AppText>
-                        <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                            Pre-IPO
-                        </AppText>
                     </View>
                 </View>
                 <AppText
                     fontFamily="medium"
-                    className="text-[--color-text-green]"
-                    style={proportStyles.fs13}
+                    className={statusColorClassName}
+                    style={proportStyles.fs12}
                 >
                     {t(IPO_STATUS_LABEL_KEYS[item?.status] || 'ipo_tab_pending')}
                 </AppText>
@@ -157,20 +197,28 @@ function PreIpoCard({ item, t, isLast }) {
             <View className="flex-row items-start justify-between" style={proportStyles.mb16}>
                 <View className="flex-col flex-1" style={proportStyles.gap4}>
                     <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                        {t('ipo_detail_valuation')}
+                        {t('commonall_colheader_title_amount')}
                     </AppText>
-                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                        {formatIpoCurrency(item?.valuation)}
+                    <AppText
+                        className="text-[--color-text]"
+                        fontFamily="medium"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
+                        {formatIpoQuantity(item?.buyVolTotal)}
                     </AppText>
                 </View>
                 <View className="flex-col items-end flex-1" style={proportStyles.gap4}>
                     <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                        {t('ipo_detail_price')}
+                        {t('stonks_unrealized_profit_loss')}
                     </AppText>
-                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                        {item?.price === null || item?.price === undefined || item?.price === ''
-                            ? '--'
-                            : `$${item.price}`}
+                    <AppText
+                        className={pnlColor ? '' : 'text-[--color-text]'}
+                        fontFamily="medium"
+                        style={[proportStyles.fs14, pnlColor ? { color: pnlColor } : null]}
+                        useFontForAllLanguages
+                    >
+                        {formatIpoPnl(item?.pnl, item?.pnlRate)}
                     </AppText>
                 </View>
             </View>
@@ -178,18 +226,28 @@ function PreIpoCard({ item, t, isLast }) {
             <View className="flex-row items-start justify-between" style={proportStyles.mb16}>
                 <View className="flex-col flex-1" style={proportStyles.gap4}>
                     <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                        {t('ipo_card_total_quota')}
+                        {t('ipo_ransom_latest_price')}
                     </AppText>
-                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                        {formatIpoCurrency(item?.amtTotal)}
+                    <AppText
+                        className="text-[--color-text]"
+                        fontFamily="medium"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
+                        {formatIpoUsdtPrice(item?.nowPrice)}
                     </AppText>
                 </View>
                 <View className="flex-col items-end flex-1" style={proportStyles.gap4}>
                     <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                        {t('ipo_detail_my_quota')}
+                        {t('stonks_cost_price')}
                     </AppText>
-                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                        {formatIpoCurrency(item?.maxSubAmt)}
+                    <AppText
+                        className="text-[--color-text]"
+                        fontFamily="medium"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
+                        {formatIpoDollar(item?.price)}
                     </AppText>
                 </View>
             </View>
@@ -197,14 +255,28 @@ function PreIpoCard({ item, t, isLast }) {
             <View className="flex-row items-start justify-between">
                 <View className="flex-col flex-1" style={proportStyles.gap4}>
                     <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
-                        {t('ipo_detail_redemption_time')}
+                        {t('ipo_ransom_valuation_fee')}
                     </AppText>
-                    <AppText className="text-[--color-text]" style={proportStyles.fs14}>
-                        {item?.ransomTime
-                            ? `${dayjs(item.ransomTime).format('YYYY.M.D')} ${t(
-                                  'ipo_detail_or_after_ipo',
-                              )}`
-                            : '--'}
+                    <AppText
+                        className="text-[--color-text]"
+                        fontFamily="medium"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
+                        {formatIpoQuantity(item?.nowValuation)}
+                    </AppText>
+                </View>
+                <View className="flex-col items-end flex-1" style={proportStyles.gap4}>
+                    <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
+                        {t('ipo_detail_investment_cost')}
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text]"
+                        fontFamily="medium"
+                        style={proportStyles.fs14}
+                        useFontForAllLanguages
+                    >
+                        {formatIpoUsd(item?.valuation)}
                     </AppText>
                 </View>
             </View>
