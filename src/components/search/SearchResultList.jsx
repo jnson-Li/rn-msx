@@ -196,7 +196,8 @@ const ContractTag = () => {
 }
 
 const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => {
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
+
     const colors = jsTheme[theme]
     const { i18n } = useTranslation()
     const language = i18n.resolvedLanguage ?? i18n.language

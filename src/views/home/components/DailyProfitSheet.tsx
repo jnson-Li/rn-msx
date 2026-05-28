@@ -308,7 +308,7 @@ export default function DailyProfitSheet({
                     <View style={styles.section}>
                         <RowItem
                             label={t_local.stonks_net_inflow_asset}
-                            value={depositAmount}
+                            value={netInflowAsset}
                             className="mb-2"
                         />
 
