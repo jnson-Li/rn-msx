@@ -32,6 +32,7 @@ export const webviewControl = {
     reload: () => {},
     goBack: () => false,
     canGoBack: () => false,
+    setAppearanceTheme: (_theme) => {},
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
@@ -52,12 +53,14 @@ export default function WebViewProvider({ children }) {
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const [webLoading, setWebLoading] = useState(false)
+    const [appearanceTheme, setAppearanceTheme] = useState(null)
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const keyboardHeight = useKeyboardHeight()
 
-    const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
+    const effectiveTheme = appearanceTheme === 'dark' ? 'dark' : theme === 'dark' ? 'dark' : 'light'
+    const palette = useMemo(() => jsTheme[effectiveTheme], [effectiveTheme])
 
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
@@ -253,6 +256,9 @@ export default function WebViewProvider({ children }) {
             return true
         }
         webviewControl.canGoBack = () => visible && canGoBackRef.current
+        webviewControl.setAppearanceTheme = (nextTheme) => {
+            setAppearanceTheme(nextTheme === 'dark' ? 'dark' : null)
+        }
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
             setLoadError(false)
@@ -492,7 +498,7 @@ export default function WebViewProvider({ children }) {
                                                     styles.retryBtnText,
                                                     {
                                                         color:
-                                                            theme === 'dark'
+                                                            effectiveTheme === 'dark'
                                                                 ? '#000000'
                                                                 : '#ffffff',
                                                     },
