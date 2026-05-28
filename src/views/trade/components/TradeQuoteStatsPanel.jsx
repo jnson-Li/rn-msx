@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
-import Icon from '@/components/Icon'
+import { ChevronDownIcon } from '@/assets/icon'
 import {
     fmtLocaleBigNumber,
     fmtNum,
@@ -580,12 +580,9 @@ function TradeQuoteStatsPanel({
                         hitSlop={8}
                         accessibilityRole="button"
                     >
-                        <Icon
-                            size={pf(14)}
-                            className="text-[--color-text-subtle]"
-                            icon="&#xe62a;"
-                            style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
-                        />
+                        <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+                            <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                        </View>
                     </Pressable>
                 </>
             )}

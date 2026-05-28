@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -161,36 +161,57 @@ const normalizeDetailResponse = (detail, symbol) => {
     }
 }
 
+const CHART_HEIGHT_SCREEN_RATIO = 0.7
+
 function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInfo, market }) {
     const { t } = useTranslation()
+    const { height: windowHeight } = useWindowDimensions()
     const precision = activeMode === 'spot' ? 2 : Number(contractDetail?.pricePrecision ?? 2)
-    // console.log('[ QuoteTabPanel ] >', contractDetail)
+    const chartHeight = useMemo(
+        () => Math.round(windowHeight * CHART_HEIGHT_SCREEN_RATIO),
+        [windowHeight],
+    )
+
+    const quoteStatsPanel = (
+        <TradeQuoteStatsPanel
+            activeMode={activeMode}
+            symbol={symbol}
+            stockDetail={stockDetail}
+            contractDetail={contractDetail}
+            extInfo={extInfo}
+            market={market}
+            precision={precision}
+        />
+    )
+
+    const chartPanel = (
+        <View style={[styles.chartContainer, { height: chartHeight, minHeight: chartHeight }]}>
+            <KLinePage
+                symbol={symbol}
+                type={resolveContractType(activeMode)}
+                isContract={activeMode !== 'spot'}
+                pricePrecision={contractDetail?.pricePrecision}
+            />
+            <View
+                pointerEvents="auto"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={styles.edgeBackGestureArea}
+            />
+        </View>
+    )
+
     return (
         <View style={styles.tabPanel}>
-            <TradeQuoteStatsPanel
-                activeMode={activeMode}
-                symbol={symbol}
-                stockDetail={stockDetail}
-                contractDetail={contractDetail}
-                extInfo={extInfo}
-                market={market}
-                precision={precision}
-            />
-
-            <View style={styles.chartContainer}>
-                <KLinePage
-                    symbol={symbol}
-                    type={resolveContractType(activeMode)}
-                    isContract={activeMode !== 'spot'}
-                    pricePrecision={contractDetail?.pricePrecision}
-                />
-                <View
-                    pointerEvents="auto"
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={styles.edgeBackGestureArea}
-                />
-            </View>
+            <ScrollView
+                style={styles.quoteScrollView}
+                contentContainerStyle={styles.quoteScrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+            >
+                {quoteStatsPanel}
+                {chartPanel}
+            </ScrollView>
 
             <AppButton
                 style={styles.tradeButton}
@@ -625,8 +646,14 @@ const styles = StyleSheet.create({
     tabPanel: {
         flex: 1,
     },
-    chartContainer: {
+    quoteScrollView: {
         flex: 1,
+    },
+    quoteScrollContent: {
+        paddingBottom: proportionalVerticalScale(12),
+    },
+    chartContainer: {
+        overflow: 'hidden',
     },
     edgeBackGestureArea: {
         position: 'absolute',
