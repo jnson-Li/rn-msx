@@ -60,6 +60,7 @@ function TradeQuoteStatsPanel({
     const [expanded, setExpanded] = useState(false)
 
     const isZh = isZhLayout(i18n.language)
+    const isContractMode = activeMode === 'rwaContract' || activeMode === 'cryptoContract'
     const detail = stockDetail || {}
     const contract = contractDetail || {}
 
@@ -241,6 +242,8 @@ function TradeQuoteStatsPanel({
     const changeText = hasValue(changePercent)
         ? `${Number(changePercent) > 0 ? '+' : ''}${truncateDecimals5(changePercent, 2)}%`
         : null
+    const shouldShowChangeMeta = hasValue(changePercent) || isContractMode
+    const changeMetaText = changeText || '--'
 
     const formatPriceValue = (value) => {
         if (!hasValue(value)) return '--'
@@ -330,7 +333,13 @@ function TradeQuoteStatsPanel({
     }))
 
     const renderPriceBlock = (compact = false) => (
-        <View style={[styles.priceBlock, compact && styles.priceBlockCompact]}>
+        <View
+            style={[
+                styles.priceBlock,
+                compact && styles.priceBlockCompact,
+                isContractMode && styles.priceBlockContractMode,
+            ]}
+        >
             <AppText
                 style={[
                     compact ? styles.priceValueCompact : styles.priceValue,
@@ -345,24 +354,27 @@ function TradeQuoteStatsPanel({
 
             <View style={[styles.priceMetaRow, compact && styles.priceMetaRowCompact]}>
                 <AppText
-                    style={compact ? styles.priceMetaTextCompact : styles.priceMetaText}
+                    style={[
+                        compact ? styles.priceMetaTextCompact : styles.priceMetaText,
+                        isContractMode && styles.priceMetaPrimaryTextNoWrap,
+                    ]}
                     fontFamily="medium"
                     useFontForAllLanguages
                     numberOfLines={1}
                 >
                     {`≈$${approxPriceText}`}
                 </AppText>
-                {changeText ? (
+                {shouldShowChangeMeta ? (
                     <AppText
                         style={[
                             compact ? styles.priceMetaTextCompact : styles.priceMetaText,
-                            { color: priceColor },
+                            hasValue(changePercent) ? { color: priceColor } : null,
                         ]}
                         fontFamily="medium"
                         useFontForAllLanguages
                         numberOfLines={1}
                     >
-                        {changeText}
+                        {changeMetaText}
                     </AppText>
                 ) : null}
             </View>
@@ -555,22 +567,28 @@ function TradeQuoteStatsPanel({
 
     return (
         <View style={styles.root}>
-            {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
-            {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
+            {isContractMode ? (
+                <View style={styles.contractOnlyPriceRow}>{renderPriceBlock(false)}</View>
+            ) : (
+                <>
+                    {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
+                    {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
 
-            <Pressable
-                onPress={() => setExpanded((prev) => !prev)}
-                style={styles.toggleButton}
-                hitSlop={8}
-                accessibilityRole="button"
-            >
-                <Icon
-                    size={pf(14)}
-                    className="text-[--color-text-subtle]"
-                    icon="&#xe62a;"
-                    style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
-                />
-            </Pressable>
+                    <Pressable
+                        onPress={() => setExpanded((prev) => !prev)}
+                        style={styles.toggleButton}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                    >
+                        <Icon
+                            size={pf(14)}
+                            className="text-[--color-text-subtle]"
+                            icon="&#xe62a;"
+                            style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
+                        />
+                    </Pressable>
+                </>
+            )}
         </View>
     )
 }
@@ -594,6 +612,14 @@ const styles = StyleSheet.create({
     },
     priceBlock: {
         minWidth: 0,
+    },
+    priceBlockContractMode: {
+        width: '100%',
+        alignSelf: 'stretch',
+    },
+    contractOnlyPriceRow: {
+        width: '100%',
+        alignItems: 'stretch',
     },
     enCollapsedPriceCol: {
         width: ps(145),
@@ -644,7 +670,7 @@ const styles = StyleSheet.create({
     priceMetaRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        flexWrap: 'wrap',
+        flexWrap: 'nowrap',
         marginTop: pv(6),
     },
     priceMetaRowCompact: {
@@ -664,6 +690,10 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         includeFontPadding: false,
         marginRight: ps(6),
+    },
+    priceMetaPrimaryTextNoWrap: {
+        flexShrink: 1,
+        minWidth: 0,
     },
     zhTopRow: {
         alignItems: 'stretch',

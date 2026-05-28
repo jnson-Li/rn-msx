@@ -70,7 +70,7 @@ const FULL_TAB_LIST = [
 
 const CONTRACT_TAB_LIST = [
     { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
-    { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
+    // { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
 ]
 
 const normalizeModeSymbol = (mode, value) => {
@@ -399,7 +399,7 @@ function TradeDetailsContent({
         if (activeTab === CHART_TABS.NEWS) {
             return (
                 <View style={styles.tabPanel}>
-                    <NewsTab currentUS={detailSummary} />
+                    <NewsTab currentUS={detailSummary} tradeTargetMode={activeMode} />
                 </View>
             )
         }
