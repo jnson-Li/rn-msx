@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -53,9 +53,15 @@ export default function ContractOrderPanel({
     const availableBottomSheetRef = useRef(null)
     const { setContractOrderQuantityUnit } = useTradeContractQuantityUnit()
 
-    useEffect(() => {
-        setContractOrderQuantityUnit?.(form.quantityUnit)
-    }, [form.quantityUnit, setContractOrderQuantityUnit])
+    const handleQuantityUnitChange = useCallback(
+        (nextUnit) => {
+            // 下单区切换时同时更新共享单位，驱动持仓区和其他合约页一起同步。
+            form.handleQuantityUnitChange?.(nextUnit)
+            setContractOrderQuantityUnit?.(nextUnit)
+            sliderRef.current?.reset?.()
+        },
+        [form.handleQuantityUnitChange, setContractOrderQuantityUnit],
+    )
 
     const calculations = useContractOrderCalculations({
         form,
@@ -257,7 +263,7 @@ export default function ContractOrderPanel({
                                 : t('rwa_currency_unit_qty')
                         }
                         onChangeText={form.handleQuantityChange}
-                        onUnitChange={form.handleQuantityUnitChange}
+                        onUnitChange={handleQuantityUnitChange}
                     />
 
                     <TradeAmountSlider

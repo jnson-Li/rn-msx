@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function useContractOrderForm({
@@ -7,6 +7,7 @@ export function useContractOrderForm({
     bestPriceIsFromMarket = false,
     initialMarginMode = 1,
     initialLeverage = 1,
+    initialQuantityUnit = 'USDT',
 } = {}) {
     const { t } = useTranslation()
     const prevSymbolRef = useRef(symbol)
@@ -14,7 +15,7 @@ export function useContractOrderForm({
     const [orderType, setOrderType] = useState('market')
     const [price, setPrice] = useState('')
     const [quantity, setQuantity] = useState('')
-    const [quantityUnit, setQuantityUnit] = useState('USDT')
+    const [quantityUnit, setQuantityUnit] = useState(initialQuantityUnit || 'USDT')
     const [amountPercent, setAmountPercent] = useState(0)
     const [marginMode, setMarginMode] = useState(initialMarginMode)
     const [leverage, setLeverage] = useState(Number(initialLeverage || 1))
@@ -116,6 +117,17 @@ export function useContractOrderForm({
     const handleStopLossPriceChange = useCallback((next) => {
         setStopLossPrice(next)
     }, [])
+
+    useLayoutEffect(() => {
+        // 在浏览器绘制前对齐共享单位，避免切页时先短暂显示默认 USDT 再跳到币种模式。
+        const nextUnit = initialQuantityUnit || 'USDT'
+        if (!nextUnit || nextUnit === quantityUnit) return
+
+        setQuantityInputSource('manual')
+        setQuantityUnit(nextUnit)
+        setQuantity('')
+        resetAmountSelection()
+    }, [initialQuantityUnit, quantityUnit, resetAmountSelection])
 
     useEffect(() => {
         if (initialMarginMode != null) {
