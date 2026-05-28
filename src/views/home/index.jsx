@@ -125,6 +125,10 @@ export default function HomePage() {
             } catch (error) {
                 console.log('[AppVersionCheck] failed:', error?.message || error)
                 await AsyncStorage.removeItem(APP_VERSION_CHECK_CACHE_KEY)
+            } finally {
+                if (!disposed) {
+                    setAppVersionChecking(false)
+                }
             }
         }
 

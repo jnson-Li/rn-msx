@@ -15,6 +15,7 @@ import {
     StyleSheet,
 } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import 'react-native-get-random-values'
 import { persistor } from '@/store'
@@ -91,6 +92,13 @@ const Login = ({ route }) => {
     const PrivacyProtectionClose = () => {
         setPrivacyProtectionModule(false)
     }
+
+    const handleClearAllLocalData = async () => {
+        await persistor.flush()
+        await persistor.purge()
+        await AsyncStorage.clear()
+    }
+
     return (
         <SafeAreaView
             edges={['top', 'bottom']}
@@ -118,7 +126,7 @@ const Login = ({ route }) => {
                         <TouchableOpacity
                             className="p-4 mt-12 border border-[--color-text-error]"
                             style={styles.debugButton}
-                            onPress={() => persistor.purge()}
+                            onPress={handleClearAllLocalData}
                         >
                             <AppText
                                 className="text-[--color-text] text-center text-[12px]"
