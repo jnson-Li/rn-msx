@@ -6,7 +6,7 @@ export const PRICE_COLOR_MODES = [
         labelKey: 'account_asset_price_color_brand',
         fallbackLabel: '品牌色',
         upColor: '#00C805',
-        downColor: '#00C805',
+        downColor: '#FF5000',
     },
     {
         id: 2,
