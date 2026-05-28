@@ -215,6 +215,14 @@ export default function Calendar({ navigation }) {
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const requestIdRef = useRef(0)
+    const loadMoreLockRef = useRef({
+        [FILTER_UNREGISTERED]: false,
+        [FILTER_REGISTERED]: false,
+    })
+    const hasMoreRef = useRef({
+        [FILTER_UNREGISTERED]: true,
+        [FILTER_REGISTERED]: true,
+    })
     const [filter, setFilter] = useState(FILTER_UNREGISTERED)
     const [dividendStateByFilter, setDividendStateByFilter] = useState(() => ({
         [FILTER_UNREGISTERED]: createInitialDividendState(),
@@ -272,6 +280,8 @@ export default function Calendar({ navigation }) {
 
                     setDividendStateByFilter((prev) => {
                         const previousState = prev[requestedFilter] || createInitialDividendState()
+                        const nextHasMore = pageIndex * DIVIDEND_PAGE_SIZE < total
+                        hasMoreRef.current[requestedFilter] = nextHasMore
                         return {
                             ...prev,
                             [requestedFilter]: {
@@ -280,7 +290,7 @@ export default function Calendar({ navigation }) {
                                     ? [...previousState.events, ...normalizedList]
                                     : normalizedList,
                                 pageIndex,
-                                hasMore: pageIndex * DIVIDEND_PAGE_SIZE < total,
+                                hasMore: nextHasMore,
                                 inited: true,
                             },
                         }
@@ -288,6 +298,7 @@ export default function Calendar({ navigation }) {
                 } else if (!append) {
                     setDividendStateByFilter((prev) => {
                         const previousState = prev[requestedFilter] || createInitialDividendState()
+                        hasMoreRef.current[requestedFilter] = false
                         return {
                             ...prev,
                             [requestedFilter]: {
@@ -305,6 +316,7 @@ export default function Calendar({ navigation }) {
                 if (!append) {
                     setDividendStateByFilter((prev) => {
                         const previousState = prev[requestedFilter] || createInitialDividendState()
+                        hasMoreRef.current[requestedFilter] = false
                         return {
                             ...prev,
                             [requestedFilter]: {
@@ -318,6 +330,7 @@ export default function Calendar({ navigation }) {
                 }
             } finally {
                 if (reqId !== requestIdRef.current) return
+                loadMoreLockRef.current[requestedFilter] = false
                 setDividendStateByFilter((prev) => {
                     const previousState = prev[requestedFilter] || createInitialDividendState()
                     return {
@@ -336,8 +349,9 @@ export default function Calendar({ navigation }) {
 
     useEffect(() => {
         if (!isFocused) return
+        if (currentDividendState.inited) return
         fetchDividendEvents({ pageIndex: 1, append: false, requestedFilter: filter })
-    }, [fetchDividendEvents, filter, isFocused])
+    }, [currentDividendState.inited, fetchDividendEvents, filter, isFocused])
 
     const handleFilterChange = useCallback(
         (nextFilter) => {
@@ -358,7 +372,17 @@ export default function Calendar({ navigation }) {
     )
 
     const handleLoadMore = useCallback(() => {
-        if (dividendLoading || dividendLoadingMore || !dividendHasMore) return
+        if (
+            dividendLoading ||
+            dividendLoadingMore ||
+            loadMoreLockRef.current[filter] ||
+            !hasMoreRef.current[filter] ||
+            dividendEvents.length < DIVIDEND_PAGE_SIZE
+        ) {
+            return
+        }
+
+        loadMoreLockRef.current[filter] = true
         fetchDividendEvents({
             pageIndex: dividendPageIndex + 1,
             append: true,
@@ -366,6 +390,7 @@ export default function Calendar({ navigation }) {
         })
     }, [
         dividendHasMore,
+        dividendEvents.length,
         dividendLoading,
         dividendLoadingMore,
         dividendPageIndex,

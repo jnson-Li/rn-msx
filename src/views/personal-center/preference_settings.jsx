@@ -151,8 +151,13 @@ export default function PreferenceSettings() {
     const language = useSelector((state) => state.user.language)
     const followTheSystem = useSelector((state) => state.user.followTheSystem)
     const oneClickCloseConfirm = useSelector((state) => {
-        const value = state.user.oneClickCloseConfirm
-        return typeof value === 'boolean' ? value : true
+        const preferenceValue = state.user.userInfo?.preference?.one_click_close
+        if (preferenceValue === 0 || preferenceValue === 1) {
+            return preferenceValue === 1
+        }
+
+        const cachedValue = state.user.oneClickCloseConfirm
+        return typeof cachedValue === 'boolean' ? cachedValue : true
     })
     const systemColorScheme = useColorScheme() ?? 'light'
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
@@ -326,10 +331,25 @@ export default function PreferenceSettings() {
     }, [activeSheet])
 
     const toggleOneClickCloseConfirm = useCallback(
-        (checked) => {
-            dispatch(setOneClickCloseConfirm(checked))
+        async (checked) => {
+            setLoading(true)
+            try {
+                await updateUserPreference({ one_click_close: checked ? 1 : 0 })
+                dispatch(setOneClickCloseConfirm(checked))
+            } catch (error) {
+                toast.show({
+                    message: 'Failed to update preference. Please try again.',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -20,
+                })
+                console.error('One click close preference change error:', error)
+            } finally {
+                setLoading(false)
+            }
         },
-        [dispatch],
+        [dispatch, toast],
     )
 
     const settingsRows = useMemo(
@@ -400,6 +420,7 @@ export default function PreferenceSettings() {
                     className="flex flex-row items-center justify-between"
                     style={styles.settingRow}
                     onPress={() => toggleOneClickCloseConfirm(!oneClickCloseConfirm)}
+                    disabled={loading}
                 >
                     <AppText
                         className="text-[--color-text]"

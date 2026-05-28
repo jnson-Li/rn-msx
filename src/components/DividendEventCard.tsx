@@ -149,14 +149,20 @@ export default function DividendEventCard({
             <View className="flex-row items-center justify-between" style={proportStyles.mt4}>
                 <AppText
                     fontFamily="medium"
-                    className="text-[--color-text-up]"
+                    className={
+                        dividendPerShareText === '--'
+                            ? 'text-[--color-text]'
+                            : 'text-[--color-text-up]'
+                    }
                     style={proportStyles.fs14}
                 >
                     {dividendPerShareText}
                 </AppText>
                 <AppText
                     fontFamily="medium"
-                    className="text-[--color-text-up]"
+                    className={
+                        splitRateText === '--' ? 'text-[--color-text]' : 'text-[--color-text-up]'
+                    }
                     style={proportStyles.fs14}
                 >
                     {splitRateText}

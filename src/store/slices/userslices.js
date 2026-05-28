@@ -42,6 +42,7 @@ const userSlice = createSlice({
         setUserInfo: (state, action) => {
             state.userInfo = action.payload
             const priceColorMode = action.payload?.preference?.price_color_mode
+            const oneClickClose = action.payload?.preference?.one_click_close
             if (priceColorMode) {
                 const config = getPriceColorModeConfig(priceColorMode)
                 state.priceColorMode = config.id
@@ -49,6 +50,9 @@ const userSlice = createSlice({
                     upColor: config.upColor,
                     downColor: config.downColor,
                 }
+            }
+            if (oneClickClose === 0 || oneClickClose === 1) {
+                state.oneClickCloseConfirm = oneClickClose === 1
             }
         },
         setIsLoggedIn: (state, action) => {
@@ -98,6 +102,13 @@ const userSlice = createSlice({
         },
         setOneClickCloseConfirm: (state, action) => {
             state.oneClickCloseConfirm = action.payload
+            state.userInfo = {
+                ...state.userInfo,
+                preference: {
+                    ...(state.userInfo?.preference || {}),
+                    one_click_close: action.payload ? 1 : 0,
+                },
+            }
         },
         setPriceColorMode: (state, action) => {
             const config = getPriceColorModeConfig(action.payload)

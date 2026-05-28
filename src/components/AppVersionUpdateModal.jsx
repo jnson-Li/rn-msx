@@ -157,6 +157,18 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
                             u: {
                                 color: htmlTextColor,
                             },
+                            span: {
+                                color: htmlTextColor,
+                                ...styles.updateContentText,
+                            },
+                            s: {
+                                color: htmlTextColor,
+                                ...styles.updateContentText,
+                            },
+                            code: {
+                                color: htmlTextColor,
+                                ...styles.updateContentText,
+                            },
                             strong: {
                                 color: strongTextColor,
                                 fontWeight: '600',
