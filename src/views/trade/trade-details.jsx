@@ -16,7 +16,7 @@ import { HStack, VStack } from '@/components/ui'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
-import { getStockContractDetailBySymbol } from '@/api/contract'
+import { queryContractDetail } from '@/api/contract'
 import { queryStockExtInfo, queryUsStocksDetail } from '@/api/us-trade'
 import { KLinePage } from '@/views/KLine'
 import OverviewTab from '@/views/stonks100-details-v2/components/OverviewTab'
@@ -93,6 +93,8 @@ const resolveContractType = (mode) => (mode === 'cryptoContract' ? 3 : 1)
 
 const getTabsForMode = (mode) => (mode === 'cryptoContract' ? CONTRACT_TAB_LIST : FULL_TAB_LIST)
 
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
 const isContractTypeMatchMode = (detail, mode) => {
     if (!detail?.type) return false
     return Number(detail.type) === resolveContractType(mode)
@@ -100,10 +102,69 @@ const isContractTypeMatchMode = (detail, mode) => {
 
 const isSameSymbol = (left, right) => String(left || '') === String(right || '')
 
+const normalizeDetailResponse = (detail, symbol) => {
+    if (!detail) return detail
+
+    const extInfo = detail.ext_info && typeof detail.ext_info === 'object' ? detail.ext_info : null
+    if (!extInfo) {
+        return symbol ? { ...detail, symbol } : detail
+    }
+
+    return {
+        ...detail,
+        symbol: symbol ?? detail.symbol,
+        open: hasValue(detail.open) ? detail.open : extInfo.open_price,
+        open_price: hasValue(detail.open_price) ? detail.open_price : extInfo.open_price,
+        preclose: hasValue(detail.preclose) ? detail.preclose : extInfo.prev_close_price,
+        preClose: hasValue(detail.preClose) ? detail.preClose : extInfo.prev_close_price,
+        high: hasValue(detail.high) ? detail.high : extInfo.high_price,
+        low: hasValue(detail.low) ? detail.low : extInfo.low_price,
+        volume: hasValue(detail.volume) ? detail.volume : extInfo.volume,
+        turnover: hasValue(detail.turnover) ? detail.turnover : extInfo.turnover,
+        turnover_rate: hasValue(detail.turnover_rate)
+            ? detail.turnover_rate
+            : extInfo.turnover_rate,
+        avg_price: hasValue(detail.avg_price) ? detail.avg_price : extInfo.avg_price,
+        amplitude: hasValue(detail.amplitude) ? detail.amplitude : extInfo.amplitude,
+        bid_ratio: hasValue(detail.bid_ratio) ? detail.bid_ratio : extInfo.bid_ask_ratio,
+        volume_ratio: hasValue(detail.volume_ratio) ? detail.volume_ratio : extInfo.volume_ratio,
+        week52_high: hasValue(detail.week52_high)
+            ? detail.week52_high
+            : extInfo.highest52weeks_price,
+        week52_low: hasValue(detail.week52_low) ? detail.week52_low : extInfo.lowest52weeks_price,
+        all_time_high: hasValue(detail.all_time_high)
+            ? detail.all_time_high
+            : extInfo.highest_history_price,
+        all_time_low: hasValue(detail.all_time_low)
+            ? detail.all_time_low
+            : extInfo.lowest_history_price,
+        pe: hasValue(detail.pe) ? detail.pe : extInfo.pe_ratio,
+        pe_static: hasValue(detail.pe_static) ? detail.pe_static : extInfo.pe_ratio,
+        pe_ttm: hasValue(detail.pe_ttm) ? detail.pe_ttm : extInfo.pe_ttm_ratio,
+        pb_ratio: hasValue(detail.pb_ratio) ? detail.pb_ratio : extInfo.pb_ratio,
+        beta: hasValue(detail.beta) ? detail.beta : extInfo.beta,
+        marketcap: hasValue(detail.marketcap) ? detail.marketcap : extInfo.total_market_val,
+        market_cap: hasValue(detail.market_cap) ? detail.market_cap : extInfo.total_market_val,
+        share: hasValue(detail.share) ? detail.share : extInfo.issued_shares,
+        total_shares: hasValue(detail.total_shares) ? detail.total_shares : extInfo.issued_shares,
+        float_market_cap: hasValue(detail.float_market_cap)
+            ? detail.float_market_cap
+            : extInfo.circular_market_val,
+        float_share: hasValue(detail.float_share) ? detail.float_share : extInfo.outstanding_shares,
+        float_shares: hasValue(detail.float_shares)
+            ? detail.float_shares
+            : extInfo.outstanding_shares,
+        dividend_ttm: hasValue(detail.dividend_ttm) ? detail.dividend_ttm : extInfo.dividend_ttm,
+        dividend_yield_ttm: hasValue(detail.dividend_yield_ttm)
+            ? detail.dividend_yield_ttm
+            : extInfo.dividend_ratio_ttm,
+    }
+}
+
 function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInfo, market }) {
     const { t } = useTranslation()
     const precision = activeMode === 'spot' ? 2 : Number(contractDetail?.pricePrecision ?? 2)
-
+    // console.log('[ QuoteTabPanel ] >', contractDetail)
     return (
         <View style={styles.tabPanel}>
             <TradeQuoteStatsPanel
@@ -179,7 +240,7 @@ function TradeDetailsContent({
     }, [activeTab, tabs])
 
     useEffect(() => {
-        if (isCryptoContractMode || !symbol) {
+        if (activeMode !== 'spot' || !symbol) {
             setStockDetail(null)
             setDetailLoading(false)
             return
@@ -198,9 +259,10 @@ function TradeDetailsContent({
         queryUsStocksDetail(symbol, { lang: i18n.language })
             .then((res) => {
                 if (cancelled || res?.extra?.code !== 0) return
+                const normalizedDetail = normalizeDetailResponse(res.data, symbol)
                 setStockDetail((prev) => ({
                     ...(isSameSymbol(prev?.symbol, symbol) ? prev : {}),
-                    ...res.data,
+                    ...normalizedDetail,
                     symbol,
                 }))
             })
@@ -218,7 +280,7 @@ function TradeDetailsContent({
         return () => {
             cancelled = true
         }
-    }, [i18n.language, isCryptoContractMode, spotPreview, symbol])
+    }, [activeMode, i18n.language, spotPreview, symbol])
 
     useEffect(() => {
         if (activeMode === 'spot' || !symbol) {
@@ -234,16 +296,17 @@ function TradeDetailsContent({
             isSameSymbol(contractPreview?.symbol, symbol) &&
             isContractTypeMatchMode(contractPreview, activeMode)
         ) {
-            setContractDetail(contractPreview)
+            setContractDetail(normalizeDetailResponse(contractPreview, symbol))
         } else {
             setContractDetail(null)
         }
 
-        getStockContractDetailBySymbol(symbol)
+        queryContractDetail(symbol, { lang: i18n.language })
             .then((res) => {
                 if (cancelled || requestId !== lastContractRequestRef.current) return
-                if (!res?.data) return
-                setContractDetail(res.data)
+                if (res?.extra?.code !== 0 || !res?.data) return
+                const normalizedDetail = normalizeDetailResponse(res.data, symbol)
+                setContractDetail(normalizedDetail)
             })
             .catch((error) => {
                 if (!cancelled && requestId === lastContractRequestRef.current) {
@@ -254,7 +317,7 @@ function TradeDetailsContent({
         return () => {
             cancelled = true
         }
-    }, [activeMode, contractPreview, symbol])
+    }, [activeMode, contractPreview, i18n.language, symbol])
 
     useEffect(() => {
         if (isCryptoContractMode || !symbol) {
@@ -291,6 +354,8 @@ function TradeDetailsContent({
     }, [i18n.language, isCryptoContractMode, symbol])
 
     const renderActiveTabPanel = () => {
+        const detailSummary = stockDetail ?? contractDetail ?? (symbol ? { symbol } : null)
+
         if (activeTab === CHART_TABS.QUOTE) {
             return (
                 <QuoteTabPanel
@@ -311,6 +376,7 @@ function TradeDetailsContent({
                         symbol={symbol}
                         activeMode={activeMode}
                         contractDetail={contractDetail}
+                        extInfo={extInfo}
                         market={market}
                     />
                 )
@@ -320,7 +386,7 @@ function TradeDetailsContent({
                 <View style={styles.tabPanel}>
                     <OverviewTab
                         symbol={symbol}
-                        currentUS={stockDetail}
+                        currentUS={detailSummary}
                         extInfo={extInfo}
                         loading={detailLoading}
                         extLoading={extLoading}
@@ -333,7 +399,7 @@ function TradeDetailsContent({
         if (activeTab === CHART_TABS.NEWS) {
             return (
                 <View style={styles.tabPanel}>
-                    <NewsTab currentUS={stockDetail} />
+                    <NewsTab currentUS={detailSummary} />
                 </View>
             )
         }

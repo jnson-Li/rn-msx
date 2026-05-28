@@ -62,6 +62,7 @@ function TradeQuoteStatsPanel({
     const isZh = isZhLayout(i18n.language)
     const detail = stockDetail || {}
     const contract = contractDetail || {}
+
     const overview = extInfo?.overview || {}
     const balanceItem = pickFirstItem(extInfo?.balance_sheets) || {}
 
@@ -84,91 +85,96 @@ function TradeQuoteStatsPanel({
 
     const metrics = useMemo(() => {
         const high =
-            pickFirstValue(detail, ['high']) ??
-            pickFirstValue(contract, ['high24', 'high', 'maxPrice'])
+            pickFirstValue(detail?.ext_info, ['high_price']) ??
+            pickFirstValue(contract?.ext_info, ['high_price'])
         const low =
-            pickFirstValue(detail, ['low']) ??
-            pickFirstValue(contract, ['low24', 'low', 'minPrice'])
+            pickFirstValue(detail?.ext_info, ['low_price']) ??
+            pickFirstValue(contract?.ext_info, ['low_price'])
         const open =
-            pickFirstValue(detail, ['open']) ??
-            pickFirstValue(contract, ['open', 'openPrice', 'open_price'])
+            pickFirstValue(detail?.ext_info, ['open_price']) ??
+            pickFirstValue(contract?.ext_info, ['open_price'])
         const preclose =
-            pickFirstValue(detail, ['preclose']) ??
-            pickFirstValue(contract, ['preclose', 'preClose', 'closePrice'])
+            pickFirstValue(detail?.ext_info, ['prev_close_price']) ??
+            pickFirstValue(contract?.ext_info, ['prev_close_price'])
         const volume =
-            pickFirstValue(detail, ['volume']) ??
-            pickFirstValue(contract, ['volume24', 'volume', 'vol'])
+            pickFirstValue(detail?.ext_info, ['volume']) ??
+            pickFirstValue(contract?.ext_info, ['volume'])
         const turnover =
-            pickFirstValue(detail, ['turnover', 'turnover24', 'amount24']) ??
-            pickFirstValue(contract, ['turnover24', 'turnover', 'amount24']) ??
+            pickFirstValue(detail?.ext_info, ['turnover']) ??
+            pickFirstValue(contract?.ext_info, ['turnover']) ??
             (hasValue(volume) && hasValue(price) ? Number(volume) * Number(price) : undefined)
 
-        const turnoverRate = pickFirstValue(detail, [
-            'turnover_rate',
-            'turnoverRate',
-            'turnover_ratio',
-        ])
-
+        const turnoverRate =
+            pickFirstValue(detail, ['turnover_rate']) ??
+            pickFirstValue(contract?.ext_info, ['turnover_rate'])
+        // 52周最高价
         const week52High =
-            pickFirstValue(overview, [
-                'fifty_two_week_high',
-                'week52_high',
-                'high52',
-                'w52_high',
-            ]) ?? pickFirstValue(detail, ['week52_high', 'high52', 'w52_high'])
-
+            pickFirstValue(detail?.ext_info, ['highest52weeks_price']) ??
+            pickFirstValue(contract?.ext_info, ['highest52weeks_price'])
+        // 52周最低价
         const week52Low =
-            pickFirstValue(overview, ['fifty_two_week_low', 'week52_low', 'low52', 'w52_low']) ??
-            pickFirstValue(detail, ['week52_low', 'low52', 'w52_low'])
+            pickFirstValue(detail?.ext_info, ['lowest52weeks_price']) ??
+            pickFirstValue(contract?.ext_info, ['lowest52weeks_price'])
+        // 历史最高价
+        const allTimeHigh =
+            pickFirstValue(detail?.ext_info, ['highest_history_price']) ??
+            pickFirstValue(contract?.ext_info, ['highest_history_price'])
+        // 历史最低价
+        const allTimeLow =
+            pickFirstValue(detail?.ext_info, ['lowest_history_price']) ??
+            pickFirstValue(contract?.ext_info, ['lowest_history_price'])
 
-        const allTimeHigh = pickFirstValue(detail, [
-            'all_time_high',
-            'historical_high',
-            'ath',
-            'history_high',
-        ])
-
-        const allTimeLow = pickFirstValue(detail, [
-            'all_time_low',
-            'historical_low',
-            'atl',
-            'history_low',
-        ])
-
-        const priceNum = toNumber(price)
-        const eps = toNumber(overview.earnings_per_share)
-        const bvps = toNumber(balanceItem.book_value_per_share)
-
+        // 市盈率（TTM）
         const peTtm =
-            pickFirstValue(overview, ['pe_ratio', 'peRatio', 'pe_ttm']) ??
-            (priceNum != null && eps != null && eps !== 0 ? priceNum / eps : null)
-
-        const peStatic = pickFirstValue(detail, ['pe', 'pe_static', 'peStatic'])
-
+            pickFirstValue(detail?.ext_info, ['pe_ttm_ratio']) ??
+            pickFirstValue(contract?.ext_info, ['pe_ttm_ratio'])
+        // 市盈率（静）
+        const peStatic =
+            pickFirstValue(detail?.ext_info, ['pe_ratio']) ??
+            pickFirstValue(contract?.ext_info, ['pe_ratio'])
+        // 市净率
         const pbRatio =
-            pickFirstValue(overview, ['pb_ratio', 'pbRatio']) ??
-            (priceNum != null && bvps != null && bvps !== 0 ? priceNum / bvps : null)
-
-        const bidRatio = pickFirstValue(detail, ['bid_ratio', 'entrust_ratio', 'committee_ratio'])
-        const volumeRatio = pickFirstValue(detail, ['volume_ratio', 'vol_ratio', 'relative_volume'])
-        const avgPrice = pickFirstValue(detail, ['avg_price', 'average_price', 'vwap'])
-        const beta = pickFirstValue(overview, ['beta']) ?? pickFirstValue(detail, ['beta'])
-        const marketCap = pickFirstValue(detail, ['marketcap', 'market_cap']) ?? overview.market_cap
+            pickFirstValue(detail?.ext_info, ['pb_ratio']) ??
+            pickFirstValue(contract?.ext_info, ['pb_ratio'])
+        // 委比
+        const bidRatio =
+            pickFirstValue(detail?.ext_info, ['bid_ask_ratio']) ??
+            pickFirstValue(contract?.ext_info, ['bid_ask_ratio'])
+        // 量比
+        const volumeRatio =
+            pickFirstValue(detail?.ext_info, ['volume_ratio']) ??
+            pickFirstValue(contract?.ext_info, ['volume_ratio'])
+        //平均价
+        const avgPrice =
+            pickFirstValue(detail?.ext_info, ['avg_price']) ??
+            pickFirstValue(contract?.ext_info, ['avg_price'])
+        // beta
+        const beta = (() => {
+            const v =
+                pickFirstValue(detail?.ext_info, ['beta']) ??
+                pickFirstValue(contract?.ext_info, ['beta'])
+            return Number(v) === 0 ? undefined : v
+        })()
+        // 总市值
+        const marketCap =
+            pickFirstValue(detail?.ext_info, ['total_market_val']) ??
+            pickFirstValue(contract?.ext_info, ['total_market_val'])
+        // 总股本
         const totalShares =
-            pickFirstValue(detail, ['share', 'total_shares']) ??
-            overview.share_class_shares_outstanding
-        const floatMarketCap = pickFirstValue(detail, [
-            'float_market_cap',
-            'circulating_market_cap',
-            'float_marketcap',
-        ])
-        const floatShares = pickFirstValue(detail, [
-            'float_share',
-            'float_shares',
-            'circulating_shares',
-        ])
-
-        let amplitude = pickFirstValue(detail, ['amplitude', 'swing', 'amplitude_rate'])
+            pickFirstValue(detail?.ext_info, ['issued_shares']) ??
+            pickFirstValue(contract?.ext_info, ['issued_shares'])
+        // 流通值
+        const floatMarketCap =
+            pickFirstValue(detail?.ext_info, ['circular_market_val']) ??
+            pickFirstValue(contract?.ext_info, ['circular_market_val'])
+        //流通股本
+        const floatShares =
+            pickFirstValue(detail?.ext_info, ['outstanding_shares']) ??
+            pickFirstValue(contract?.ext_info, ['outstanding_shares'])
+        // 振幅
+        let amplitude =
+            pickFirstValue(detail?.ext_info, ['amplitude']) ??
+            pickFirstValue(contract?.ext_info, ['amplitude'])
         const highNum = toNumber(high)
         const lowNum = toNumber(low)
         const precloseNum = toNumber(preclose)
@@ -184,12 +190,12 @@ function TradeQuoteStatsPanel({
         }
 
         const dividendTtm =
-            pickFirstValue(overview, ['dividend', 'dividend_ttm', 'dividend_per_share']) ??
-            pickFirstValue(detail, ['dividend', 'dividend_ttm'])
+            pickFirstValue(detail?.ext_info, ['dividend_ttm']) ??
+            pickFirstValue(contract?.ext_info, ['dividend_ttm'])
 
         const dividendYieldTtm =
-            pickFirstValue(overview, ['dividend_yield', 'dividend_yield_ttm']) ??
-            pickFirstValue(detail, ['dividend_yield', 'dividend_yield_ttm'])
+            pickFirstValue(detail?.ext_info, ['dividend_ratio_ttm']) ??
+            pickFirstValue(contract?.ext_info, ['dividend_ratio_ttm'])
 
         return {
             high,

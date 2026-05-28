@@ -48,9 +48,10 @@ const formatVolume = (value) => {
     return formatNumber(value)
 }
 
-function TradeContractOverviewTab({ symbol, activeMode, contractDetail, market }) {
+function TradeContractOverviewTab({ symbol, activeMode, contractDetail, extInfo, market }) {
     const { t } = useTranslation()
     const precision = Number(contractDetail?.pricePrecision ?? 2)
+    const ext = extInfo || {}
 
     // Contract detail fields are not fully aligned across products, so normalize here once.
     const summaryRows = useMemo(
@@ -58,35 +59,40 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail, market }
             {
                 label: t('stonks_opening_price'),
                 value: formatPrice(
-                    pickFirstValue(contractDetail, ['open', 'openPrice', 'open_price']),
+                    pickFirstValue(contractDetail, ['open', 'openPrice', 'open_price']) ??
+                        pickFirstValue(ext, ['open_price', 'open']),
                     precision,
                 ),
             },
             {
                 label: t('stonks_previous_closing_price'),
                 value: formatPrice(
-                    pickFirstValue(contractDetail, ['preclose', 'preClose', 'closePrice']),
+                    pickFirstValue(contractDetail, ['preclose', 'preClose', 'closePrice']) ??
+                        pickFirstValue(ext, ['prev_close_price', 'preclose']),
                     precision,
                 ),
             },
             {
                 label: t('stonks_24h_high'),
                 value: formatPrice(
-                    pickFirstValue(contractDetail, ['high24', 'high', 'maxPrice']),
+                    pickFirstValue(contractDetail, ['high24', 'high', 'maxPrice']) ??
+                        pickFirstValue(ext, ['high_price', 'high']),
                     precision,
                 ),
             },
             {
                 label: t('stonks_24h_low'),
                 value: formatPrice(
-                    pickFirstValue(contractDetail, ['low24', 'low', 'minPrice']),
+                    pickFirstValue(contractDetail, ['low24', 'low', 'minPrice']) ??
+                        pickFirstValue(ext, ['low_price', 'low']),
                     precision,
                 ),
             },
             {
                 label: t('commonall_filter_title_volume'),
                 value: formatVolume(
-                    pickFirstValue(contractDetail, ['volume24', 'volume', 'amount', 'vol']),
+                    pickFirstValue(contractDetail, ['volume24', 'volume', 'amount', 'vol']) ??
+                        pickFirstValue(ext, ['volume']),
                 ),
             },
             {
@@ -108,7 +114,7 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail, market }
                 ),
             },
         ],
-        [contractDetail, market?.changePercent, market?.latestPrice, precision, t],
+        [contractDetail, ext, market?.changePercent, market?.latestPrice, precision, t],
     )
 
     return (
