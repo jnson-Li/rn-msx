@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useCallback, useLayoutEffect } from 'react'
-import { View, TouchableOpacity, Image } from 'react-native'
+import { View, TouchableOpacity, Image, Pressable } from 'react-native'
 import AppText from '@/components/AppText'
 import { Tips, RightArrow, HistoryIcon } from '@/assets/icon'
 import { useSelector } from 'react-redux'
@@ -87,7 +87,7 @@ export default function selectNetworkScreen({ route, navigation }) {
     return (
         <>
             <View style={proportStyles.ph20}>
-                <TouchableOpacity
+                <Pressable
                     style={[proportStyles.mt16, proportStyles.mb24]}
                     onPress={() => {
                         selectNetWorkExplain.current?.open()
@@ -126,7 +126,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                             <RightArrow size={proportStyles.w22.width} />
                         </View>
                     </View>
-                </TouchableOpacity>
+                </Pressable>
                 <View className="flex-row items-center justify-between" style={proportStyles.mb20}>
                     <AppText
                         fontFamily="medium"
@@ -145,7 +145,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                 </View>
                 {slectNetWorkList.map((item, index) => {
                     return (
-                        <TouchableOpacity
+                        <Pressable
                             className="flex-row items-center"
                             style={[proportStyles.gap12, proportStyles.mb24]}
                             key={`network-${index}`}
@@ -180,7 +180,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                                     {item.time}
                                 </AppText>
                             </View>
-                        </TouchableOpacity>
+                        </Pressable>
                     )
                 })}
             </View>

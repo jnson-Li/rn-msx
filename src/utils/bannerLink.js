@@ -7,6 +7,13 @@ const INTERNAL_WEB_HOSTS = new Set([
     'app2.nexlyravortixlumora.tech',
     'app3.orbitexnovaraechoza.site',
 ])
+// 正式免翻墙
+const ACCESSIBLE_WEB_HOSTS = new Set([
+    'x.msx.com',
+    'app1.fluxarazenqiopulseva.mobi',
+    'app2.nexlyravortixlumora.tech',
+    'app3.orbitexnovaraechoza.site',
+])
 
 const addEnvHost = (value) => {
     try {
@@ -56,17 +63,25 @@ const mapToAccessibleWebUrl = async (url) => {
     const parsed = new URL(url)
 
     // 只有正式内部 H5 域名才做免翻墙转换；测试域名和第三方域名保持原样。
-    if (!INTERNAL_WEB_HOSTS.has(parsed.host)) {
+    if (!ACCESSIBLE_WEB_HOSTS.has(parsed.host)) {
         return url
     }
 
     const baseURL = await getProductionAccessibleWebViewBaseURL()
-    console.log('[mapToAccessibleWebUrl] baseURL:', baseURL)
+
     const normalizedBase = baseURL.replace(/\/+$/, '')
     // 运营后台下发的是正式 path 路径，这里统一转成免翻墙站点使用的 hash 路由。
-    const hashPath = parsed.pathname.replace(/^\/+/, '')
+    let route = ''
 
-    return `${normalizedBase}/#${hashPath}${parsed.search || ''}`
+    if (parsed.hash) {
+        route = parsed.hash.replace(/^#\/?/, '')
+    } else {
+        const path = parsed.pathname.replace(/^\/+/, '')
+        const search = parsed.search || ''
+        route = `${path}${search}`
+    }
+    console.log('parsed>>>>>>>>>>>>>>>>', parsed, `${normalizedBase}/#${route}`)
+    return `${normalizedBase}/#${route}`
 }
 
 const isInternalWebUrl = (url) => {
@@ -130,7 +145,7 @@ export const parseBannerLinkUrl = (linkUrl) => {
 
 export const openBannerLink = async ({ linkUrl, navigation, title }) => {
     const parsed = parseBannerLinkUrl(linkUrl)
-
+    console.log('[openBannerLink] parsed:', parsed)
     if (parsed.type === 'app') {
         navigation?.navigate?.(parsed.routeName, parsed.navigationParams)
         return parsed
