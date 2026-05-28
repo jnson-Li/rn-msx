@@ -1,12 +1,14 @@
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
 index 0000000..1111111 100644
-@@ -12,10 +12,19 @@
+@@ -12,10 +12,21 @@
  #import "KLineInfoView.h"
  #import <math.h>
  
 -@interface KLineChartView()
 +/// 超过该位移后才判定横/纵方向，避免轻微抖动误判。
-+static const CGFloat kKLinePanDirectionLockThreshold = 8.0;
++static const CGFloat kKLinePanDirectionLockThreshold = 6.0;
++/// 仅当纵向位移明显大于横向时才交给外层 ScrollView（避免左滑 K 线时误触发页面下滚）。
++static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
 +
 +@interface KLineChartView () <UIGestureRecognizerDelegate>
  @property(nonatomic,strong) KLinePainterView *painterView;
@@ -21,7 +23,7 @@ index 0000000..1111111 100644
  @property(nonatomic,assign) CGFloat maxScroll;
  @property(nonatomic,assign) CGFloat minScroll;
  
-@@ -256,16 +265,110 @@
+@@ -256,16 +267,113 @@
                  weakSelf.infoView.frame = CGRectMake(weakSelf.frame.size.width - weakSelf.infoView.frame.size.width - padding, 30,  weakSelf.infoView.frame.size.width,  weakSelf.infoView.frame.size.height);
              }
          };
@@ -33,7 +35,7 @@ index 0000000..1111111 100644
 -        [_painterView addGestureRecognizer:pinGesture];
 +        _panGesture = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragKlineEvent:)];
 +        _panGesture.delegate = self;
-+        _panGesture.cancelsTouchesInView = NO;
++        _panGesture.cancelsTouchesInView = YES;
 +        _longPressGesture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPressKlineEvent:)];
 +        _pinchGesture = [[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(secalXEvent:)];
 +        [_painterView addGestureRecognizer:_panGesture];
@@ -66,6 +68,10 @@ index 0000000..1111111 100644
 +    }
 +}
 +
++- (BOOL)isVerticalDominantPanWithAbsX:(CGFloat)absX absY:(CGFloat)absY {
++    return absY > absX * kKLinePanVerticalDominanceRatio;
++}
++
 +- (BOOL)lockPanGestureAxisIfNeeded:(UIPanGestureRecognizer *)gesture {
 +    if (self.panGestureAxisLocked) {
 +        return self.panGestureIsHorizontal;
@@ -80,7 +86,7 @@ index 0000000..1111111 100644
 +    }
 +
 +    self.panGestureAxisLocked = YES;
-+    if (absY > absX) {
++    if ([self isVerticalDominantPanWithAbsX:absX absY:absY]) {
 +        [self failPanGestureForParentScroll:gesture];
 +        return NO;
 +    }
@@ -105,8 +111,10 @@ index 0000000..1111111 100644
 +
 +        UIPanGestureRecognizer *pan = (UIPanGestureRecognizer *)gestureRecognizer;
 +        CGPoint velocity = [pan velocityInView:self.painterView];
-+        if (fabs(velocity.x) > 0.01 || fabs(velocity.y) > 0.01) {
-+            if (fabs(velocity.y) > fabs(velocity.x)) {
++        CGFloat absVelX = fabs(velocity.x);
++        CGFloat absVelY = fabs(velocity.y);
++        if (absVelX > 0.01 || absVelY > 0.01) {
++            if (absVelY > absVelX * kKLinePanVerticalDominanceRatio) {
 +                return NO;
 +            }
 +        }
@@ -116,29 +124,26 @@ index 0000000..1111111 100644
 +
 +- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
 +    shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
-+    if (gestureRecognizer != self.panGesture && otherGestureRecognizer != self.panGesture) {
++    // 不与父 ScrollView 同时识别，避免左滑 K 线时外层跟着上下滚。
++    return NO;
++}
++
++- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
++    shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
++    if (gestureRecognizer != self.panGesture) {
 +        return NO;
 +    }
-+
-+    UIGestureRecognizer *other =
-+        gestureRecognizer == self.panGesture ? otherGestureRecognizer : gestureRecognizer;
-+
-+    if (![other isKindOfClass:[UIPanGestureRecognizer class]]) {
++    if (![self isGestureFromScrollView:otherGestureRecognizer]) {
 +        return NO;
 +    }
-+
-+    if (![self isGestureFromScrollView:other]) {
-+        return NO;
-+    }
-+
-+    // 尚未锁定为横向拖动时，允许与外层 ScrollView 同时识别，便于纵向滚动。
-+    return !self.panGestureAxisLocked || !self.panGestureIsHorizontal;
++    // 已判定为横向拖动时，父 ScrollView 需等待图表 pan 结束，避免抢手势。
++    return self.panGestureAxisLocked && self.panGestureIsHorizontal;
 +}
 +
  
  -(void)initIndicatirs {
      [self updateScrollRange];
-@@ -306,29 +409,45 @@
+@@ -306,29 +414,45 @@
      switch (gesture.state) {
          case UIGestureRecognizerStateBegan:
          {
