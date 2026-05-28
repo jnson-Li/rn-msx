@@ -25,9 +25,25 @@
  */
 import React from 'react'
 import { View, Pressable } from 'react-native'
+import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 import { ps } from '@/utils/size-matters'
+import { jsTheme } from '@/theme/jstheme'
+
+const resolveThemeColorToken = (token, themeColors, fallback) => {
+    const tokenMap = {
+        '--color-text': themeColors.colorText,
+        '--color-text-up': themeColors.colorTextUp,
+        '--color-text-down': themeColors.colorTextDown,
+        '--color-text-green': themeColors.colorTextGreen,
+        '--color-text-subtle-weak': themeColors.colorTextSubtleWeak,
+        '--color-background-primary100': themeColors.colorBackgroundPrimary100,
+    }
+
+    return tokenMap[token] || fallback || token
+}
+
 export default function Button({
     onPress,
     isDisabled = false,
@@ -43,12 +59,14 @@ export default function Button({
     iconGap = 8, // 新增：图标与文字间距
     ...props
 }) {
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
+    const themeColors = jsTheme[theme]
     const bgColorMap = {
-        green: '--color-text-up',
-        red: '--color-text-down',
-        black: '--color-text',
-        disable: '--color-background-primary100',
-        yellow: '--color-text-green',
+        green: priceColorConfig?.upColor || '#00C805',
+        red: priceColorConfig?.downColor || '#FF5000',
+        black: themeColors.colorText,
+        disable: themeColors.colorBackgroundPrimary100,
+        yellow: themeColors.colorTextGreen,
     }
 
     const backgroundColor = bgColorMap[type]
@@ -56,21 +74,35 @@ export default function Button({
     // console.log('backgroundColor', backgroundColor)
 
     const borderColorMap = {
-        green: '--color-text-up',
-        red: '--color-text-down',
-        black: '--color-text',
-        disable: '--color-background-primary100',
-        yellow: '--color-text-green',
+        green: priceColorConfig?.upColor || '#00C805',
+        red: priceColorConfig?.downColor || '#FF5000',
+        black: themeColors.colorText,
+        disable: themeColors.colorBackgroundPrimary100,
+        yellow: themeColors.colorTextGreen,
     }
 
     const borderColor = borderColorMap[type]
 
     // 镂空按钮的文字颜色使用背景色
-    const textColor = isOutline ? backgroundColor : isDisabled ? '--color-text' : fontColor
+    const textColorToken = isOutline ? backgroundColor : isDisabled ? '--color-text' : fontColor
+    const textColor = resolveThemeColorToken(textColorToken, themeColors, fontColor)
+    const textClassName = 'font-[500]'
 
     // 禁用时去掉外部传入的 backgroundColor，让 className 的禁用色生效
     const { backgroundColor: _propBgColor, ...restStyle } = props.style || {}
-    const resolvedStyle = isDisabled ? restStyle : { backgroundColor: _propBgColor, ...restStyle }
+    const resolvedStyle = isDisabled
+        ? restStyle
+        : {
+              backgroundColor: isOutline ? 'transparent' : backgroundColor,
+              borderColor: isOutline ? borderColor : undefined,
+              ...restStyle,
+              backgroundColor: _propBgColor ?? (isOutline ? 'transparent' : backgroundColor),
+          }
+    const textStyle = {
+        lineHeight: ps(height),
+        ...proportStyles.fontSize16,
+        color: textColor,
+    }
 
     return (
         <Pressable
@@ -85,7 +117,7 @@ export default function Button({
                 },
                 proportStyles[`h${height}`],
             ]}
-            className={`w-full ${isDisabled ? 'bg-[--color-text-subtle-weak]' : isOutline ? `bg-transparent border-[${borderColor}]` : `bg-[${backgroundColor}]`} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
+            className={`w-full ${isDisabled ? 'bg-[--color-text-subtle-weak]' : isOutline ? 'bg-transparent' : ''} ${isRounded ? 'rounded-full' : ''} flex-row items-center justify-center`}
         >
             <View className="flex-row items-center justify-center">
                 {icon && iconPosition === 'left' && (
@@ -97,8 +129,8 @@ export default function Button({
                 {title && (
                     <AppText
                         fontFamily="medium"
-                        className={`text-[${textColor}] font-[500]`}
-                        style={{ lineHeight: ps(height), ...proportStyles.fontSize16 }}
+                        className={textClassName}
+                        style={textStyle}
                         useFontForAllLanguages={/\d/.test(String(title))}
                     >
                         {title}

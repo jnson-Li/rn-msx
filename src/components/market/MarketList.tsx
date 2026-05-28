@@ -741,7 +741,7 @@ const MarketRow = memo(function MarketRow({
                 >
                     <AppText
                         style={styles.changeText}
-                        className="font-[500] text-[--bg-color]"
+                        className="font-[500] text-[#FFF]"
                         fontFamily="medium"
                         useFontForAllLanguages
                     >

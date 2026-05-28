@@ -1,11 +1,13 @@
 import React, { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { truncateDecimalTrimZero } from '@/utils/utils.js'
+import { jsTheme } from '@/theme/jstheme'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -221,10 +223,17 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     forceDark = false,
 }) {
     const { t } = useTranslation()
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const isFavorite =
         item?.is_favorite === 1 || item?.isFavorite === 1 || item?.isFavorite === true
     const price = Number(item?.price ?? item?.lastPrice ?? 0)
     const changePct = Number(item?.todaysChangePerc ?? item?.changePct ?? 0)
+    const changeColor =
+        changePct > 0
+            ? priceColorConfig?.upColor || '#00C805'
+            : changePct < 0
+              ? priceColorConfig?.downColor || '#FF5000'
+              : jsTheme[theme].colorTextSubtle
     const pricePrecision = Number(item?.pricePrecision ?? 2)
     const product = getItemProduct(item)
     const rawDisplaySymbol = getDisplaySymbol(item, language, activeCategory)
@@ -382,16 +391,10 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                     </AppText>
                     <AppText
                         fontFamily="medium"
-                        className={
-                            changePct > 0
-                                ? 'text-[--color-text-up]'
-                                : changePct < 0
-                                  ? 'text-[--color-text-down]'
-                                  : 'text-[--color-text-subtle]'
-                        }
                         style={{
                             fontSize: proportionalFontScale(12),
                             lineHeight: proportionalFontScale(16),
+                            color: changeColor,
                         }}
                         useFontForAllLanguages
                     >

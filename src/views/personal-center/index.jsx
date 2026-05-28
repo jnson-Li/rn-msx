@@ -817,12 +817,14 @@ export default function PersonalCenter({ navigation }) {
 
             {isLogin && (
                 <Button
-                    // onClick={() => setIsPayPassword(true)}
                     onPress={() => setLogOutModal(true)}
                     isRounded
+                    fontColor="--color-text"
                     style={{
                         backgroundColor:
-                            theme == 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(248,248,248,1)',
+                            theme == 'dark'
+                                ? 'rgba(255, 255, 255, 0.08)'
+                                : 'rgba(248, 248, 248, 1)',
                         marginBottom: 24,
                     }}
                     title={t('log_out')}

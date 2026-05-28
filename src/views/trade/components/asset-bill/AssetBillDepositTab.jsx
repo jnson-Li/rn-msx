@@ -60,7 +60,7 @@ const calcFee = (fee, fixFee) =>
 export default function AssetBillDepositTab() {
     const { t } = useTranslation()
     const navigation = useNavigation()
-    const { theme } = useSelector((state) => state.user)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const [data, setData] = useState([])
     const [refreshing, setRefreshing] = useState(true)
     const [loadingMore, setLoadingMore] = useState(false)
@@ -128,8 +128,11 @@ export default function AssetBillDepositTab() {
                         </AppText>
                         <AppText
                             fontFamily="medium"
-                            className="font-[500] text-[--color-text-success]"
-                            style={proportStyles.fs16}
+                            className="font-[500]"
+                            style={[
+                                proportStyles.fs16,
+                                { color: priceColorConfig?.upColor || '#00C805' },
+                            ]}
                             useFontForAllLanguages
                         >
                             +{formatNumberWithCommasFixed2(item.amount, '0.00', 8, true)}

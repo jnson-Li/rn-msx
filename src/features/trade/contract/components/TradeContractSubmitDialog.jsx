@@ -129,7 +129,7 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
                     type={side === 'long' ? 'green' : 'red'}
                     style={{ backgroundColor: meta.buttonColor }}
                     isRounded
-                    fontColor="--bg-color"
+                    fontColor="#FFF"
                     onPress={async () => {
                         if (submitting) return
                         setSubmitting(true)

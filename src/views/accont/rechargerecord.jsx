@@ -46,7 +46,7 @@ function RecordDetailRow({ label, value, useFontForAllLanguages = false }) {
 export default function RechargeRecord() {
     const { t } = useTranslation()
     const navigation = useNavigation()
-    const { theme } = useSelector((state) => state.user)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const [recodeList, setRecodeList] = useState([])
     const [loading, setLoading] = useState(true)
     const [hasMore, setHasMore] = useState(true)
@@ -177,8 +177,11 @@ export default function RechargeRecord() {
                     </AppText>
                     <AppText
                         fontFamily="medium"
-                        className="font-[500] text-[--color-text-success]"
-                        style={proportStyles.fs16}
+                        className="font-[500]"
+                        style={[
+                            proportStyles.fs16,
+                            { color: priceColorConfig?.upColor || '#00C805' },
+                        ]}
                         useFontForAllLanguages
                     >
                         +{formatNumberWithCommasFixed2(item.amount, '0.00', 8, true)}

@@ -3,7 +3,7 @@ import { Rect, Svg } from 'react-native-svg'
 import { useSelector } from 'react-redux'
 
 const useOrderBookViewTheme = () => {
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const isDark = theme === 'dark'
 
     return {
@@ -11,11 +11,13 @@ const useOrderBookViewTheme = () => {
         backgroundFillOpacity: isDark ? 0.08 : 1,
         lineFill: isDark ? '#FFFFFF' : '#D9D9D9',
         lineFillOpacity: isDark ? 0.16 : 1,
+        downFill: priceColorConfig?.downColor || '#FF5000',
+        upFill: priceColorConfig?.upColor || '#00C805',
     }
 }
 
 const OrderBookViewBothIcon = ({ size = 24 }) => {
-    const { backgroundFill, backgroundFillOpacity, lineFill, lineFillOpacity } =
+    const { backgroundFill, backgroundFillOpacity, lineFill, lineFillOpacity, downFill, upFill } =
         useOrderBookViewTheme()
 
     return (
@@ -27,8 +29,8 @@ const OrderBookViewBothIcon = ({ size = 24 }) => {
             fill="none"
         >
             <Rect width="24" height="24" rx="4" fillOpacity={backgroundFillOpacity} />
-            <Rect x="4" y="4" width="4.57143" height="6.85714" fill="#FF5000" />
-            <Rect x="4" y="13.1445" width="4.57143" height="6.85714" fill="#00C805" />
+            <Rect x="4" y="4" width="4.57143" height="6.85714" fill={downFill} />
+            <Rect x="4" y="13.1445" width="4.57143" height="6.85714" fill={upFill} />
             <Rect
                 x="10.8572"
                 y="4"
@@ -59,7 +61,7 @@ const OrderBookViewBothIcon = ({ size = 24 }) => {
 }
 
 const OrderBookViewSellIcon = ({ size = 24 }) => {
-    const { backgroundFill, backgroundFillOpacity, lineFill, lineFillOpacity } =
+    const { backgroundFill, backgroundFillOpacity, lineFill, lineFillOpacity, downFill } =
         useOrderBookViewTheme()
 
     return (
@@ -71,7 +73,7 @@ const OrderBookViewSellIcon = ({ size = 24 }) => {
             fill="none"
         >
             <Rect width="24" height="24" rx="4" fillOpacity={backgroundFillOpacity} />
-            <Rect x="4" y="4" width="4.57143" height="16" fill="#FF5000" />
+            <Rect x="4" y="4" width="4.57143" height="16" fill={downFill} />
             <Rect
                 x="10.8572"
                 y="4"
@@ -102,7 +104,7 @@ const OrderBookViewSellIcon = ({ size = 24 }) => {
 }
 
 const OrderBookViewBuyIcon = ({ size = 24 }) => {
-    const { backgroundFill, backgroundFillOpacity, lineFill, lineFillOpacity } =
+    const { backgroundFill, backgroundFillOpacity, lineFill, lineFillOpacity, upFill } =
         useOrderBookViewTheme()
 
     return (
@@ -114,7 +116,7 @@ const OrderBookViewBuyIcon = ({ size = 24 }) => {
             fill="none"
         >
             <Rect width="24" height="24" rx="4" fillOpacity={backgroundFillOpacity} />
-            <Rect x="4" y="4" width="4.57143" height="16" fill="#00C805" />
+            <Rect x="4" y="4" width="4.57143" height="16" fill={upFill} />
             <Rect
                 x="10.8569"
                 y="4"

@@ -38,9 +38,7 @@ export default function TradeSubmitButton({
         >
             <AppText
                 style={styles.text}
-                className={
-                    theme === 'light' ? 'text-[--color-text-white]' : 'text-[--color-text-dark]'
-                }
+                className={'text-[--color-text-white]'}
                 fontFamily="medium"
             >
                 {title}
