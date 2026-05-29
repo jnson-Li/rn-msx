@@ -10,7 +10,7 @@ import navigation from '@/navigation/navigation'
 import { queryContractDetail, getStockContractDetailBySymbol } from '@/api/contract'
 import { queryStockExtInfo } from '@/api/us-trade'
 import { useTranslation } from 'react-i18next'
-import { useNavigation } from '@react-navigation/native'
+import { StackActions, useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
@@ -24,7 +24,7 @@ import FinanceTab from '@/views/stonks100-details-v2/components/FinanceTab'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { resolveContractDetailsMode } from '@/features/trade/shared/utils/contractDetailsRoute'
-import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
+import { buildStonks100ChartNavParams, normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
 import {
     proportionalFontScale,
@@ -304,29 +304,57 @@ export default function TradeContractDetails({ route }) {
         setActiveTab(CHART_TABS.QUOTE)
     }, [activeTab, tabs])
 
-    const handleContractSymbolSelect = useCallback((nextSymbol, selection) => {
-        if (!nextSymbol) return
-        const item = selection?.item
-        const nextMode = resolveContractDetailsMode({
-            ...(item ?? {}),
-            ...(selection ?? {}),
-            symbol: nextSymbol,
-            marketCategoryKey: selection?.category,
-        })
-        setSymbol(nextSymbol)
-        if (nextMode) {
-            setSelectedMode(nextMode)
-        }
-        setContractPreview(
-            item
-                ? {
-                      ...item,
-                      symbol: nextSymbol,
-                      selectionMode: selection?.selectionMode,
-                  }
-                : null,
-        )
-    }, [])
+    const handleContractSymbolSelect = useCallback(
+        (nextSymbol, selection) => {
+            if (!nextSymbol) return
+            const item = selection?.item
+            if (selection?.selectionMode === 'spot') {
+                const params = buildStonks100ChartNavParams(item ?? { symbol: nextSymbol }) ?? {
+                    symbol: normalizeRwaChartSymbol(nextSymbol),
+                }
+                nav.dispatch(StackActions.replace('Stonks100ChartDetailsV2', params))
+                return
+            }
+            const nextMode = resolveContractDetailsMode({
+                ...(item ?? {}),
+                ...(selection ?? {}),
+                symbol: nextSymbol,
+                marketCategoryKey: selection?.category,
+            })
+            // console.log('[TradeContractDetails] handleContractSymbolSelect', {
+            //     currentSymbol: symbol,
+            //     currentSelectedMode: selectedMode,
+            //     nextSymbol,
+            //     selection,
+            //     resolvedNextMode: nextMode,
+            //     item: item
+            //         ? {
+            //               symbol: item?.symbol,
+            //               name: item?.name,
+            //               nameZh: item?.nameZh,
+            //               product: item?.product,
+            //               favoriteType: item?.favoriteType,
+            //               type: item?.type,
+            //               coType: item?.coType,
+            //           }
+            //         : null,
+            // })
+            setSymbol(nextSymbol)
+            if (nextMode) {
+                setSelectedMode(nextMode)
+            }
+            setContractPreview(
+                item
+                    ? {
+                          ...item,
+                          symbol: nextSymbol,
+                          selectionMode: selection?.selectionMode,
+                      }
+                    : null,
+            )
+        },
+        [nav, selectedMode, symbol],
+    )
 
     const handleTradePress = useCallback(() => {
         if (!symbol) return

@@ -130,6 +130,21 @@ const ContractDialogV2 = forwardRef(
                     controller.primaryTab,
                     controller.activeCategory,
                 )
+                // console.log('[ContractDialogV2] handleSelectItem', {
+                //     primaryTab: controller.primaryTab,
+                //     activeCategory: controller.activeCategory,
+                //     activeTag: controller.activeTag,
+                //     item: {
+                //         symbol: item?.symbol,
+                //         name: item?.name,
+                //         nameZh: item?.nameZh,
+                //         product: item?.product,
+                //         favoriteType: item?.favoriteType,
+                //         type: item?.type,
+                //         coType: item?.coType,
+                //     },
+                //     selectionMeta,
+                // })
 
                 // 现货·数字货币：交易页无该分类，统一进详情（不走 onSelect 切合约模式）
                 if (selectionMeta.selectionMode === 'cryptoSpot') {
