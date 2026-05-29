@@ -161,10 +161,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         const requestSeq = ++requestSeqRef.current
 
         if (!symbol) {
-            setLoading(true)
+            kLineRef.current?.resetData([], true, Platform.OS !== 'android')
+            setLoading(false)
             return
         }
         setLoading(true)
+        kLineRef.current?.resetData([], true, Platform.OS !== 'android')
         try {
             // const res = await fetch_kline_list(period)
             const res = await getKLineData({
@@ -177,6 +179,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             if (requestSeq !== requestSeqRef.current) return
             // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
+                kLineRef.current?.resetData([], true, Platform.OS !== 'android')
                 return
             }
             const newData = klineDataFormatter(res)
