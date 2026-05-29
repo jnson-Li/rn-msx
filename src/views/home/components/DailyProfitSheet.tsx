@@ -142,7 +142,13 @@ const RowItem = ({
     )
 }
 
-const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+const SubRowItem = ({
+    label,
+    value,
+    valueClassName = '',
+    valueStyle,
+    className = '',
+}: RowItemProps) => {
     const resolvedValueClassName = valueClassName || 'text-[--color-text]'
 
     return (
@@ -150,12 +156,12 @@ const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowIt
             className={`flex-row items-center justify-between ${className}`}
             style={styles.subRowSpacing}
         >
-            <AppText className="text-[--color-text-subtle]" style={styles.secondaryText}>
+            <AppText className="text-[--color-text-weak]" style={styles.secondaryText}>
                 {label}
             </AppText>
             <AppText
                 className={resolvedValueClassName}
-                style={styles.secondaryText}
+                style={[styles.secondaryText, valueStyle]}
                 useFontForAllLanguages
                 fontFamily="medium"
             >
@@ -200,6 +206,7 @@ export default function DailyProfitSheet({
     const t_local = translations[currentLang] || translations.en
     const bottomCardRef = useRef<BottomCardRef>(null)
     const todayProfitColor = getProfitValueColor(todayProfit, priceColorConfig, theme)
+    const withdrawAmountColor = getProfitValueColor(withdrawAmount, priceColorConfig, theme)
 
     useEffect(() => {
         if (isOpen) {
@@ -268,6 +275,7 @@ export default function DailyProfitSheet({
                                 className="font-medium text-[--color-text]"
                                 style={styles.primaryText}
                                 useFontForAllLanguages
+                                fontFamily="medium"
                             >
                                 {startAsset}
                             </AppText>
@@ -296,6 +304,7 @@ export default function DailyProfitSheet({
                                 className="font-medium text-[--color-text]"
                                 style={styles.primaryText}
                                 useFontForAllLanguages
+                                fontFamily="medium"
                             >
                                 {endAsset}
                             </AppText>
@@ -321,6 +330,7 @@ export default function DailyProfitSheet({
                         <SubRowItem
                             label={t_local.stonks_withdraw}
                             value={withdrawAmount}
+                            valueStyle={{ color: withdrawAmountColor }}
                             className=""
                         />
 

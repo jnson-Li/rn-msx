@@ -99,18 +99,26 @@ const formatIpoQuantity = (value) => {
     return formatNumber(value)
 }
 
-const formatIpoPnl = (pnl, pnlRate) => {
+const formatIpoPnlAmount = (pnl) => {
     const pnlNumber = Number(pnl)
-    const pnlRateNumber = Number(pnlRate)
 
-    if (!Number.isFinite(pnlNumber) || !Number.isFinite(pnlRateNumber)) {
+    if (!Number.isFinite(pnlNumber)) {
         return '--'
     }
 
-    const amountPrefix = pnlNumber > 0 ? '+' : pnlNumber < 0 ? '-' : ''
+    return formatIpoUsd(Math.abs(pnlNumber))
+}
+
+const formatIpoPnlRate = (pnlRate) => {
+    const pnlRateNumber = Number(pnlRate)
+
+    if (!Number.isFinite(pnlRateNumber)) {
+        return '--'
+    }
+
     const ratePrefix = pnlRateNumber > 0 ? '+' : ''
 
-    return `${amountPrefix}${formatIpoUsd(Math.abs(pnlNumber))} (${ratePrefix}${formatNumber(pnlRateNumber)}%)`
+    return `${ratePrefix}${formatNumber(pnlRateNumber)}%`
 }
 
 /** 现货 / 合约持仓行骨架（与 RWA 卡片行高大致一致） */
@@ -145,7 +153,7 @@ function HoldingsRowSkeleton() {
 
 function PreIpoCard({ item, t, isLast }) {
     const { priceColorConfig } = useSelector((state) => state.user)
-    const pnlNumber = Number(item?.pnl)
+    const pnlRateNumber = Number(item?.pnlRate)
     const statusColorClassName =
         item?.status === 4
             ? 'text-[--color-bg-green-rh]'
@@ -154,10 +162,10 @@ function PreIpoCard({ item, t, isLast }) {
               : item?.status === 1
                 ? 'text-[--color-text]'
                 : 'text-[--color-text-subtle]'
-    const pnlColor =
-        pnlNumber > 0
+    const pnlRateColor =
+        pnlRateNumber > 0
             ? priceColorConfig?.upColor || '#00C805'
-            : pnlNumber < 0
+            : pnlRateNumber < 0
               ? priceColorConfig?.downColor || '#FF5000'
               : undefined
 
@@ -214,14 +222,27 @@ function PreIpoCard({ item, t, isLast }) {
                     <AppText className="text-[--color-text-subtle]" style={proportStyles.fs12}>
                         {t('stonks_unrealized_profit_loss')}
                     </AppText>
-                    <AppText
-                        className={pnlColor ? '' : 'text-[--color-text]'}
-                        fontFamily="medium"
-                        style={[proportStyles.fs14, pnlColor ? { color: pnlColor } : null]}
-                        useFontForAllLanguages
-                    >
-                        {formatIpoPnl(item?.pnl, item?.pnlRate)}
-                    </AppText>
+                    <View className="flex-row items-center" style={proportStyles.gap4}>
+                        <AppText
+                            className="text-[--color-text]"
+                            fontFamily="medium"
+                            style={proportStyles.fs14}
+                            useFontForAllLanguages
+                        >
+                            {formatIpoPnlAmount(item?.pnl)}
+                        </AppText>
+                        <AppText
+                            className={pnlRateColor ? '' : 'text-[--color-text]'}
+                            fontFamily="medium"
+                            style={[
+                                proportStyles.fs14,
+                                pnlRateColor ? { color: pnlRateColor } : null,
+                            ]}
+                            useFontForAllLanguages
+                        >
+                            ({formatIpoPnlRate(item?.pnlRate)})
+                        </AppText>
+                    </View>
                 </View>
             </View>
 
@@ -455,7 +476,7 @@ export default function AccountPage({ route, navigation }) {
                 pageIndex: 1,
                 pageSize: IPO_PAGE_SIZE,
             })
-            console.log('[ fetchIpoList ] >', res)
+            console.log('[ fetchIpoList ] >', res.data.list)
             const successCode = res?.code ?? res?.extra?.code
             if (successCode === 0) {
                 setIpoList(Array.isArray(res?.data?.list) ? res.data.list : [])

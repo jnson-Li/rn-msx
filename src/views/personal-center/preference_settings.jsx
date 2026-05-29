@@ -578,8 +578,8 @@ export default function PreferenceSettings() {
                                         {t(item.labelKey, { defaultValue: item.fallbackLabel })}
                                     </AppText>
                                     <BrandDarkIcon
-                                        upColor={previewConfig.upColor}
-                                        downColor={previewConfig.downColor}
+                                        downColor={previewConfig.upColor}
+                                        upColor={previewConfig.downColor}
                                     />
                                 </Pressable>
                             )

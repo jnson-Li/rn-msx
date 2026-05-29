@@ -50,17 +50,26 @@ const normalizeStockIconSrc = (src?: string | number | null) => {
     return matchedDomain ? `${STOCK_ICON_REPLACE_DOMAIN_TO}${src.slice(matchedDomain.length)}` : src
 }
 
-const resolveStockIconSrc = (src: Blurred3DBadgeProps['src'], effectiveTheme: 'light' | 'dark') => {
+const getUniqueSources = (sources: Array<string | number | null | undefined>) =>
+    sources.filter((source, index, list): source is string | number => {
+        if (source == null || source === '') return false
+        return list.indexOf(source) === index
+    })
+
+const resolveStockIconSources = (
+    src: Blurred3DBadgeProps['src'],
+    effectiveTheme: 'light' | 'dark',
+) => {
     if (src && typeof src === 'object') {
         const themedSrc =
             effectiveTheme === 'dark'
                 ? (src.dark ?? src.light ?? null)
                 : (src.light ?? src.dark ?? null)
 
-        return normalizeStockIconSrc(themedSrc)
+        return getUniqueSources([normalizeStockIconSrc(themedSrc), themedSrc])
     }
 
-    return normalizeStockIconSrc(src)
+    return getUniqueSources([normalizeStockIconSrc(src), src])
 }
 
 const Blurred3DBadge = memo(function Blurred3DBadge({
@@ -76,30 +85,34 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
+    const [sourceIndex, setSourceIndex] = useState(0)
     const { theme } = useSelector((state: any) => state.user)
     const effectiveTheme = forceDark ? 'dark' : theme === 'dark' ? 'dark' : 'light'
-    const normalizedSrc = useMemo(
-        () => resolveStockIconSrc(src, effectiveTheme),
+    const imageSources = useMemo(
+        () => resolveStockIconSources(src, effectiveTheme),
         [effectiveTheme, src],
     )
+    const imageSourcesKey = useMemo(() => imageSources.join('\u0000'), [imageSources])
+    const resolvedSrc = imageSources[sourceIndex] ?? null
 
     useEffect(() => {
         setImageError(false)
         setImageLoaded(false)
-    }, [normalizedSrc])
+        setSourceIndex(0)
+    }, [imageSourcesKey])
 
     useEffect(() => {
-        if (typeof normalizedSrc !== 'string' || !normalizedSrc) return
+        if (typeof resolvedSrc !== 'string' || !resolvedSrc) return
 
-        Image.prefetch(normalizedSrc, 'memory-disk').catch(() => {})
-    }, [normalizedSrc])
+        Image.prefetch(resolvedSrc, 'memory-disk').catch(() => {})
+    }, [resolvedSrc])
     const palette = useMemo(
         () => jsTheme[effectiveTheme === 'dark' ? 'dark' : 'light'],
         [effectiveTheme],
     )
 
     const fallbackText = useMemo(() => symbol?.charAt(0)?.toUpperCase() || 'A', [symbol])
-    const imageSrc = imageError ? null : (normalizedSrc ?? null)
+    const imageSrc = imageError ? null : resolvedSrc
     const isCryptoProduct = Number(product) === 3
 
     const expoImageSource = useMemo((): ImageSourcePropType | null => {
@@ -175,6 +188,10 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                     onLoad={() => setImageLoaded(true)}
                     onError={() => {
                         setImageLoaded(false)
+                        if (sourceIndex < imageSources.length - 1) {
+                            setSourceIndex((current) => current + 1)
+                            return
+                        }
                         setImageError(true)
                     }}
                 />

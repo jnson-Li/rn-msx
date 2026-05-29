@@ -214,7 +214,15 @@ function DividendRowSkeleton() {
 export default function Calendar({ navigation }) {
     const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
+    const listRef = useRef(null)
     const requestIdRef = useRef(0)
+    const currentScrollYRef = useRef(0)
+    const isRestoringScrollRef = useRef(false)
+    const pendingScrollOffsetRef = useRef(0)
+    const scrollOffsetByFilterRef = useRef({
+        [FILTER_UNREGISTERED]: 0,
+        [FILTER_REGISTERED]: 0,
+    })
     const loadMoreLockRef = useRef({
         [FILTER_UNREGISTERED]: false,
         [FILTER_REGISTERED]: false,
@@ -356,6 +364,11 @@ export default function Calendar({ navigation }) {
     const handleFilterChange = useCallback(
         (nextFilter) => {
             if (nextFilter === filter) return
+            scrollOffsetByFilterRef.current[filter] = currentScrollYRef.current
+            const nextOffset = scrollOffsetByFilterRef.current[nextFilter] || 0
+            pendingScrollOffsetRef.current = nextOffset
+            currentScrollYRef.current = nextOffset
+            isRestoringScrollRef.current = true
             setFilter(nextFilter)
             setDividendStateByFilter((prev) => {
                 const previousState = prev[nextFilter] || createInitialDividendState()
@@ -370,6 +383,39 @@ export default function Calendar({ navigation }) {
         },
         [filter],
     )
+
+    useEffect(() => {
+        const offset = scrollOffsetByFilterRef.current[filter] || 0
+        pendingScrollOffsetRef.current = offset
+        isRestoringScrollRef.current = true
+        requestAnimationFrame(() => {
+            listRef.current?.scrollToOffset({
+                offset,
+                animated: false,
+            })
+            requestAnimationFrame(() => {
+                isRestoringScrollRef.current = false
+            })
+        })
+    }, [filter])
+
+    const handleScroll = useCallback(
+        (event) => {
+            if (isRestoringScrollRef.current) return
+            const offsetY = event.nativeEvent.contentOffset.y
+            currentScrollYRef.current = offsetY
+            scrollOffsetByFilterRef.current[filter] = offsetY
+        },
+        [filter],
+    )
+
+    const handleContentSizeChange = useCallback(() => {
+        if (!isRestoringScrollRef.current) return
+        listRef.current?.scrollToOffset({
+            offset: pendingScrollOffsetRef.current || 0,
+            animated: false,
+        })
+    }, [])
 
     const handleLoadMore = useCallback(() => {
         if (
@@ -509,11 +555,16 @@ export default function Calendar({ navigation }) {
                 </Pressable>
             </View>
             <FlatList
+                key={filter}
+                ref={listRef}
                 data={data}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={proportStyles.ph20}
+                onScroll={handleScroll}
+                onContentSizeChange={handleContentSizeChange}
+                scrollEventThrottle={16}
                 onEndReachedThreshold={0.2}
                 onEndReached={handleLoadMore}
                 ListFooterComponent={

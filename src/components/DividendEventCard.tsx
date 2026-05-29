@@ -49,6 +49,7 @@ const spotIconStyles = StyleSheet.create({
         height: getScaledSize(38),
         borderRadius: getScaledSize(50),
         overflow: 'visible',
+        backgroundColor: 'red',
     },
 })
 
@@ -105,7 +106,7 @@ export default function DividendEventCard({
     return (
         <Pressable className={containerClassName} style={containerStyle} onPress={handlePress}>
             <View className="flex-row items-center" style={proportStyles.gap8}>
-                <View className="items-center justify-center" style={spotIconStyles.iconWrapper}>
+                <View className="items-center justify-center">
                     <Blurred3DBadge
                         src={stock.logo || null}
                         symbol={badgeSymbol}

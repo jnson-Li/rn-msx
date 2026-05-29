@@ -11,7 +11,7 @@ type UpdateVersionIconProps = {
 const BrandDarkIcon = ({
     width = 68,
     height = 28,
-    upColor = '#00C805',
+    upColor = '#FF5000',
     downColor = '#00C805',
 }: UpdateVersionIconProps) => {
     return (
