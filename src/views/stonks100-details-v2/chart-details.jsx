@@ -40,6 +40,7 @@ import Animated, {
     useSharedValue,
     withTiming,
 } from 'react-native-reanimated'
+import { getPriceColorModeConfig } from '@/utils/priceColorMode'
 
 const getFixedDarkTheme = (priceColorConfig = {}) =>
     vars({
@@ -271,9 +272,19 @@ const Stonks100ChartDetails = ({ route }) => {
     const routeSymbol = normalizeRwaChartSymbol(detailInfo?.symbol)
     // console.log('[ Stonks100ChartDetails ] >', detailInfo)
     const { i18n, t } = useTranslation()
-    const { period, priceColorConfig } = useSelector((state) => state.user)
-    const fixedDarkTheme = useMemo(() => getFixedDarkTheme(priceColorConfig), [priceColorConfig])
-    const fixedDarkColors = useMemo(() => getFixedDarkColors(priceColorConfig), [priceColorConfig])
+    const { period, priceColorMode } = useSelector((state) => state.user)
+    const fixedDarkPriceColorConfig = useMemo(
+        () => getPriceColorModeConfig(priceColorMode, 'dark'),
+        [priceColorMode],
+    )
+    const fixedDarkTheme = useMemo(
+        () => getFixedDarkTheme(fixedDarkPriceColorConfig),
+        [fixedDarkPriceColorConfig],
+    )
+    const fixedDarkColors = useMemo(
+        () => getFixedDarkColors(fixedDarkPriceColorConfig),
+        [fixedDarkPriceColorConfig],
+    )
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
     )
