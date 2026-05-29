@@ -11,13 +11,19 @@ import { ToastProvider } from '@/hooks/useToast.jsx'
 import * as SplashScreen from 'expo-splash-screen'
 import * as NavigationBar from 'expo-navigation-bar'
 import * as Notifications from 'expo-notifications'
-import { setTheme, setLanguage, setIsFirstOpenApp } from '@/store/slices/userslices'
+import {
+    setTheme,
+    setLanguage,
+    setIsFirstOpenApp,
+    setPriceColorMode,
+} from '@/store/slices/userslices'
 import { useLocales } from 'expo-localization'
 import { languageList } from '@/assets/locales/language'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
+import { getPriceColorModeConfig } from '@/utils/priceColorMode'
 
 /**
  * 把 expo-localization 返回的语种映射到 {@link languageList} 的项。
@@ -74,9 +80,8 @@ Notifications.setNotificationHandler({
     }),
 })
 export function GluestackUIProvider(props) {
-    const { theme, followTheSystem, language, isFirstOpenApp, priceColorConfig } = useSelector(
-        (state) => state.user,
-    )
+    const { theme, followTheSystem, language, isFirstOpenApp, priceColorMode, priceColorConfig } =
+        useSelector((state) => state.user)
     const dispatch = useDispatch()
     const { i18n } = useTranslation()
     const colorScheme = useColorScheme()
@@ -94,6 +99,18 @@ export function GluestackUIProvider(props) {
         if (theme === colorScheme) return
         dispatch(setTheme(colorScheme))
     }, [followTheSystem, colorScheme, theme, dispatch])
+
+    useEffect(() => {
+        const resolvedConfig = getPriceColorModeConfig(priceColorMode, theme)
+        if (
+            priceColorConfig?.upColor === resolvedConfig.upColor &&
+            priceColorConfig?.downColor === resolvedConfig.downColor
+        ) {
+            return
+        }
+
+        dispatch(setPriceColorMode(priceColorMode))
+    }, [dispatch, priceColorConfig?.downColor, priceColorConfig?.upColor, priceColorMode, theme])
 
     console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
     // console.log('[ locale ] >', isFirstOpenApp, language, locale)

@@ -227,7 +227,7 @@ export default function PreferenceSettings() {
     }, [followTheSystem, themeOptions, t])
 
     const currentPriceColorMode = Number(userInfo?.preference?.price_color_mode || priceColorMode)
-    const activePriceColorConfig = getPriceColorModeConfig(currentPriceColorMode)
+    const activePriceColorConfig = getPriceColorModeConfig(currentPriceColorMode, activeColorScheme)
     const colorStyleDisplayLabel = t(activePriceColorConfig.labelKey, {
         defaultValue: activePriceColorConfig.fallbackLabel,
     })
@@ -552,6 +552,10 @@ export default function PreferenceSettings() {
                     <VStack>
                         {PRICE_COLOR_MODES.map((item) => {
                             const selected = activePriceColorConfig.id === item.id
+                            const previewConfig = getPriceColorModeConfig(
+                                item.id,
+                                activeColorScheme,
+                            )
                             return (
                                 <Pressable
                                     key={item.id}
@@ -574,8 +578,8 @@ export default function PreferenceSettings() {
                                         {t(item.labelKey, { defaultValue: item.fallbackLabel })}
                                     </AppText>
                                     <BrandDarkIcon
-                                        upColor={item.upColor}
-                                        downColor={item.downColor}
+                                        upColor={previewConfig.upColor}
+                                        downColor={previewConfig.downColor}
                                     />
                                 </Pressable>
                             )

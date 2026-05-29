@@ -1,6 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { DEFAULT_PRICE_COLOR_MODE, getPriceColorModeConfig } from '@/utils/priceColorMode'
 
+const getResolvedPriceColorConfig = (mode, theme) => {
+    const config = getPriceColorModeConfig(mode, theme)
+    return {
+        upColor: config.upColor,
+        downColor: config.downColor,
+    }
+}
+
 const userSlice = createSlice({
     name: 'user',
     initialState: {
@@ -27,10 +35,7 @@ const userSlice = createSlice({
         /** 一键平仓是否需要二次确认；随 user slice 持久化 */
         oneClickCloseConfirm: true,
         priceColorMode: DEFAULT_PRICE_COLOR_MODE.id,
-        priceColorConfig: {
-            upColor: DEFAULT_PRICE_COLOR_MODE.upColor,
-            downColor: DEFAULT_PRICE_COLOR_MODE.downColor,
-        },
+        priceColorConfig: getResolvedPriceColorConfig(DEFAULT_PRICE_COLOR_MODE.id, 'dark'),
         showBalance: false,
         appType: '',
         userType: null,
@@ -44,12 +49,9 @@ const userSlice = createSlice({
             const priceColorMode = action.payload?.preference?.price_color_mode
             const oneClickClose = action.payload?.preference?.one_click_close
             if (priceColorMode) {
-                const config = getPriceColorModeConfig(priceColorMode)
+                const config = getPriceColorModeConfig(priceColorMode, state.theme)
                 state.priceColorMode = config.id
-                state.priceColorConfig = {
-                    upColor: config.upColor,
-                    downColor: config.downColor,
-                }
+                state.priceColorConfig = getResolvedPriceColorConfig(config.id, state.theme)
             }
             if (oneClickClose === 0 || oneClickClose === 1) {
                 state.oneClickCloseConfirm = oneClickClose === 1
@@ -60,6 +62,10 @@ const userSlice = createSlice({
         },
         setTheme(state, action) {
             state.theme = action.payload
+            state.priceColorConfig = getResolvedPriceColorConfig(
+                state.priceColorMode,
+                action.payload,
+            )
         },
         setFollowTheSystem(state, action) {
             state.followTheSystem = action.payload
@@ -111,12 +117,9 @@ const userSlice = createSlice({
             }
         },
         setPriceColorMode: (state, action) => {
-            const config = getPriceColorModeConfig(action.payload)
+            const config = getPriceColorModeConfig(action.payload, state.theme)
             state.priceColorMode = config.id
-            state.priceColorConfig = {
-                upColor: config.upColor,
-                downColor: config.downColor,
-            }
+            state.priceColorConfig = getResolvedPriceColorConfig(config.id, state.theme)
             state.userInfo = {
                 ...state.userInfo,
                 preference: {
