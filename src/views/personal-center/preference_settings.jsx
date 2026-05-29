@@ -169,7 +169,7 @@ export default function PreferenceSettings() {
                 activeColorScheme === 'dark'
                     ? switchPalette.colorBackgroundPrimary100
                     : switchPalette.colorBackgroundPrimary300,
-            true: switchPalette.colorTextGreen,
+            true: '#55B813',
         }),
         [activeColorScheme, switchPalette],
     )
