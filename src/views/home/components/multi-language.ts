@@ -13,9 +13,9 @@ const translations: Record<string, Record<string, string>> = {
     },
     en: {
         stonks_today_profit_title: 'Today’s Profit',
-        stonks_beginning_asset: 'Beginning Assets',
-        stonks_ending_asset: 'Ending Assets',
-        stonks_net_inflow_asset: 'Net Inflow Assets',
+        stonks_beginning_asset: 'Beginning assets',
+        stonks_ending_asset: 'Ending assets',
+        stonks_net_inflow_asset: 'Net Inflow assets',
         stonks_deposit: 'Deposit',
         stonks_withdraw: 'Withdraw',
         stonks_other: 'Other',

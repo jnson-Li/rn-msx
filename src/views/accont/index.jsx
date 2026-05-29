@@ -151,7 +151,9 @@ function PreIpoCard({ item, t, isLast }) {
             ? 'text-[--color-bg-green-rh]'
             : item?.status === 3
               ? 'text-[--color-text-warning]'
-              : 'text-[--color-text-subtle]'
+              : item?.status === 1
+                ? 'text-[--color-text]'
+                : 'text-[--color-text-subtle]'
     const pnlColor =
         pnlNumber > 0
             ? priceColorConfig?.upColor || '#00C805'
