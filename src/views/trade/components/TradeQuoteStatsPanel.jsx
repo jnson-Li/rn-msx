@@ -67,6 +67,8 @@ function TradeQuoteStatsPanel({
     const showCompactContractPrice = isCryptoContractMode
     const detail = stockDetail || {}
     const contract = contractDetail || {}
+    const isExtInfoValid =
+        detail?.ext_info?.is_valid === true || contract?.ext_info?.is_valid === true
 
     const overview = extInfo?.overview || {}
     const balanceItem = pickFirstItem(extInfo?.balance_sheets) || {}
@@ -250,21 +252,25 @@ function TradeQuoteStatsPanel({
     const changeMetaText = changeText || '--'
 
     const formatPriceValue = (value) => {
+        if (!isExtInfoValid) return '--'
         if (!hasValue(value)) return '--'
         return formatNumberWithCommasFixed2(value, '--', precision)
     }
 
     const formatBigValue = (value) => {
+        if (!isExtInfoValid) return '--'
         const formatted = fmtLocaleBigNumber(value, i18n.language)
         return formatted ?? '--'
     }
 
     const formatPlainValue = (value, digits = 2) => {
+        if (!isExtInfoValid) return '--'
         const formatted = fmtNum(digits)(value)
         return formatted ?? '--'
     }
 
     const formatPercentValue = (value) => {
+        if (!isExtInfoValid) return '--'
         if (!hasValue(value)) return '--'
         const numberValue = Number(value)
         if (!Number.isFinite(numberValue)) return '--'
@@ -275,6 +281,7 @@ function TradeQuoteStatsPanel({
     }
 
     const formatVolumeValue = (value) => {
+        if (!isExtInfoValid) return '--'
         if (!hasValue(value)) return '--'
         const formatted = formatNumber(value)
         if (activeMode === 'spot' && isZh) {

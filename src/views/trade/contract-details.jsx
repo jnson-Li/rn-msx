@@ -11,7 +11,7 @@ import { queryContractDetail, getStockContractDetailBySymbol } from '@/api/contr
 import { queryStockExtInfo } from '@/api/us-trade'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import { setCurrentContract } from '@/store/slices/contractslices'
@@ -654,6 +654,7 @@ export default function TradeContractDetails({ route }) {
 const styles = StyleSheet.create({
     root: {
         flex: 1,
+        paddingTop: proportionalVerticalScale(16),
     },
     headerRow: {
         paddingHorizontal: proportionalScale(16),
