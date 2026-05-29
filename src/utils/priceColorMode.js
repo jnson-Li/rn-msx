@@ -11,8 +11,8 @@ export const PRICE_COLOR_MODES = [
                 downColor: '#FF5000',
             },
             dark: {
-                upColor: '#00C805',
-                downColor: '#FF5000',
+                upColor: '#00B205',
+                downColor: '#EE4B00',
             },
         },
     },
