@@ -23,10 +23,17 @@ const styles = StyleSheet.create({
         width: '100%',
         height: proportionalVerticalScale(117),
         marginTop: proportionalVerticalScale(28),
-        borderRadius: proportionalScale(12),
-        overflow: 'hidden',
         paddingHorizontal: proportionalScale(16),
         position: 'relative',
+    },
+    pagerViewport: {
+        flex: 1,
+        borderRadius: proportionalScale(12),
+        overflow: 'hidden',
+        backgroundColor: 'transparent',
+    },
+    pagerView: {
+        flex: 1,
     },
     pageCard: {
         flex: 1,
@@ -302,16 +309,18 @@ const HomeSwiper = ({ navigation }) => {
 
     return (
         <View style={styles.pager}>
-            <PagerView
-                ref={pagerRef}
-                initialPage={0}
-                style={{ flex: 1, borderRadius: proportionalScale(12), overflow: 'hidden' }}
-                onPageSelected={onPageSelected}
-                onTouchStart={onPageTouchStart}
-                onTouchEnd={onPageTouchEnd}
-            >
-                {pages}
-            </PagerView>
+            <View style={styles.pagerViewport}>
+                <PagerView
+                    ref={pagerRef}
+                    initialPage={0}
+                    style={styles.pagerView}
+                    onPageSelected={onPageSelected}
+                    onTouchStart={onPageTouchStart}
+                    onTouchEnd={onPageTouchEnd}
+                >
+                    {pages}
+                </PagerView>
+            </View>
             <VStack style={styles.cardMedia}>
                 <AppText className="text-[--color-text]" style={styles.pageIndex}>
                     {activePage + 1}

@@ -396,6 +396,7 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                                             : dailyProfitColor,
                                     }}
                                     useFontForAllLanguages
+                                    fontFamily="medium"
                                 >
                                     {showBalance
                                         ? '****'
@@ -427,6 +428,7 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                                         },
                                     ]}
                                     useFontForAllLanguages
+                                    fontFamily="medium"
                                 >
                                     {showBalance
                                         ? '**'

@@ -36,11 +36,7 @@ export default function TradeSubmitButton({
             style={[styles.button, disabled && styles.disabled, style]}
             className={variantClassName[resolvedVariant] || variantClassName.buy}
         >
-            <AppText
-                style={styles.text}
-                className={'text-[--color-text-white]'}
-                fontFamily="medium"
-            >
+            <AppText style={styles.text} className={'text-[#FFF]'} fontFamily="medium">
                 {title}
             </AppText>
         </AppButton>
