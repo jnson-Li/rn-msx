@@ -74,8 +74,20 @@ export default function TradePageSymbolHeader({
         (value) => value !== undefined && value !== null && value !== '',
         [],
     )
-    const contractDetail =
-        activeMode !== 'spot' ? (contractDetailOverride ?? currentContractDetail) : null
+    const isSameContractSymbol = useCallback(
+        (left, right) => String(left || '').trim() === String(right || '').trim(),
+        [],
+    )
+    const contractDetail = useMemo(() => {
+        if (activeMode === 'spot') return null
+        if (contractDetailOverride) return contractDetailOverride
+        // 只有全局缓存里的 symbol 和当前页面一致时才复用，
+        // 否则头部会短暂闪出上一次打开过的合约。
+        if (!currentContractDetail || !isSameContractSymbol(currentContractDetail?.symbol, symbol)) {
+            return null
+        }
+        return currentContractDetail
+    }, [activeMode, contractDetailOverride, currentContractDetail, isSameContractSymbol, symbol])
 
     const spotSymbol = activeMode === 'spot' ? symbol : spotDetail?.symbol
 

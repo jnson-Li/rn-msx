@@ -71,6 +71,16 @@ const FULL_TAB_LIST = [
 const QUOTE_TAB_LIST = [{ key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' }]
 
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+const isCryptoContractSymbol = (value) => /USDT$/i.test(String(value || '').trim())
+// 详情接口的 type 是异步返回的，首屏先根据路由和预览数据推断模式，
+// 避免 RWA 合约进来时先按加密合约渲染一帧，导致头部和 tab 闪动。
+const resolveContractMode = ({ detailType, previewType, marketCategoryKey, symbol }) => {
+    if (Number(detailType) === 1 || Number(previewType) === 1) return 'rwaContract'
+    if (Number(detailType) === 3 || Number(previewType) === 3) return 'cryptoContract'
+    if (marketCategoryKey === 'crypto') return 'cryptoContract'
+    if (symbol && !isCryptoContractSymbol(symbol)) return 'rwaContract'
+    return 'cryptoContract'
+}
 
 const getMessageSymbol = (data) => {
     const messageSymbol = String(data?.symbol || '')
@@ -83,10 +93,6 @@ const getMessageSymbol = (data) => {
 
     return normalizeSymbol(messageSymbol)
 }
-
-const resolveActiveMode = (contractType) =>
-    Number(contractType) === 1 ? 'rwaContract' : 'cryptoContract'
-
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
 
 const normalizeDetailResponse = (detail, symbol) => {
@@ -177,8 +183,14 @@ export default function TradeContractDetails({ route }) {
     const [extLoading, setExtLoading] = useState(false)
 
     const activeMode = useMemo(
-        () => resolveActiveMode(detailContract?.type),
-        [detailContract?.type],
+        () =>
+            resolveContractMode({
+                detailType: detailContract?.type,
+                previewType: contractPreview?.type ?? routeContractInfo?.type,
+                marketCategoryKey,
+                symbol,
+            }),
+        [contractPreview?.type, detailContract?.type, marketCategoryKey, routeContractInfo?.type, symbol],
     )
     const isRwaContractMode = activeMode === 'rwaContract'
     const tabs = useMemo(
@@ -194,6 +206,7 @@ export default function TradeContractDetails({ route }) {
         [windowHeight],
     )
     const precision = Number(detailContract?.pricePrecision ?? 2)
+    const resolvedContractType = isRwaContractMode ? 1 : 3
 
     useSyncTradeRealtimeTarget({
         mode: activeMode,
@@ -223,15 +236,13 @@ export default function TradeContractDetails({ route }) {
     }, [])
 
     const handleTradePress = useCallback(() => {
-        const contractType = detailContract?.type
-        if (contractType == null) return
-
-        const mode = contractType === 1 ? 'rwaContract' : 'cryptoContract'
+        if (!symbol) return
+        const mode = resolvedContractType === 1 ? 'rwaContract' : 'cryptoContract'
         navigation.navigateToBottomTab('ContractPage', {
             mode,
             symbol,
         })
-    }, [detailContract?.type, symbol])
+    }, [resolvedContractType, symbol])
 
     useEffect(() => {
         if (!symbol) return
@@ -314,7 +325,7 @@ export default function TradeContractDetails({ route }) {
         () => marketCategoryKey === 'crypto',
         [marketCategoryKey],
     )
-    console.log('detailContract', detailContract?.type)
+
     const renderQuoteTab = () => (
         <View style={styles.tabPanel}>
             <ScrollView
@@ -330,7 +341,8 @@ export default function TradeContractDetails({ route }) {
                     market={market}
                     precision={precision}
                 />
-                {detailContract?.symbol && detailContract?.type ? (
+                {/* 图表优先使用路由 symbol 首帧渲染，避免先显示旧标的再切换。 */}
+                {symbol ? (
                     <View
                         style={[
                             styles.chartContainer,
@@ -338,9 +350,9 @@ export default function TradeContractDetails({ route }) {
                         ]}
                     >
                         <KLinePage
-                            key={`${detailContract.symbol}-${detailContract.type}`}
-                            symbol={detailContract.symbol}
-                            type={detailContract.type}
+                            key={`${symbol}-${resolvedContractType}`}
+                            symbol={symbol}
+                            type={resolvedContractType}
                             isContract={true}
                             pricePrecision={detailContract?.pricePrecision}
                         />
