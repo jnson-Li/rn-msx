@@ -7,14 +7,13 @@ import NoDataIcon from '@/assets/icon/NoDataIcon'
 import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
-import { getStockContractDetailBySymbol } from '@/api/contract'
+import { queryContractDetail, getStockContractDetailBySymbol } from '@/api/contract'
 import { queryStockExtInfo } from '@/api/us-trade'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
-import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import { vars } from 'nativewind'
 import { KLinePage } from '@/views/KLine'
@@ -88,6 +87,67 @@ const getMessageSymbol = (data) => {
 const resolveActiveMode = (contractType) =>
     Number(contractType) === 1 ? 'rwaContract' : 'cryptoContract'
 
+const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
+const normalizeDetailResponse = (detail, symbol) => {
+    if (!detail) return detail
+
+    const extInfo = detail.ext_info && typeof detail.ext_info === 'object' ? detail.ext_info : null
+    if (!extInfo) {
+        return symbol ? { ...detail, symbol } : detail
+    }
+
+    return {
+        ...detail,
+        symbol: symbol ?? detail.symbol,
+        open: hasValue(detail.open) ? detail.open : extInfo.open_price,
+        open_price: hasValue(detail.open_price) ? detail.open_price : extInfo.open_price,
+        preclose: hasValue(detail.preclose) ? detail.preclose : extInfo.prev_close_price,
+        preClose: hasValue(detail.preClose) ? detail.preClose : extInfo.prev_close_price,
+        high: hasValue(detail.high) ? detail.high : extInfo.high_price,
+        low: hasValue(detail.low) ? detail.low : extInfo.low_price,
+        volume: hasValue(detail.volume) ? detail.volume : extInfo.volume,
+        turnover: hasValue(detail.turnover) ? detail.turnover : extInfo.turnover,
+        turnover_rate: hasValue(detail.turnover_rate)
+            ? detail.turnover_rate
+            : extInfo.turnover_rate,
+        avg_price: hasValue(detail.avg_price) ? detail.avg_price : extInfo.avg_price,
+        amplitude: hasValue(detail.amplitude) ? detail.amplitude : extInfo.amplitude,
+        bid_ratio: hasValue(detail.bid_ratio) ? detail.bid_ratio : extInfo.bid_ask_ratio,
+        volume_ratio: hasValue(detail.volume_ratio) ? detail.volume_ratio : extInfo.volume_ratio,
+        week52_high: hasValue(detail.week52_high)
+            ? detail.week52_high
+            : extInfo.highest52weeks_price,
+        week52_low: hasValue(detail.week52_low) ? detail.week52_low : extInfo.lowest52weeks_price,
+        all_time_high: hasValue(detail.all_time_high)
+            ? detail.all_time_high
+            : extInfo.highest_history_price,
+        all_time_low: hasValue(detail.all_time_low)
+            ? detail.all_time_low
+            : extInfo.lowest_history_price,
+        pe: hasValue(detail.pe) ? detail.pe : extInfo.pe_ratio,
+        pe_static: hasValue(detail.pe_static) ? detail.pe_static : extInfo.pe_ratio,
+        pe_ttm: hasValue(detail.pe_ttm) ? detail.pe_ttm : extInfo.pe_ttm_ratio,
+        pb_ratio: hasValue(detail.pb_ratio) ? detail.pb_ratio : extInfo.pb_ratio,
+        beta: hasValue(detail.beta) ? detail.beta : extInfo.beta,
+        marketcap: hasValue(detail.marketcap) ? detail.marketcap : extInfo.total_market_val,
+        market_cap: hasValue(detail.market_cap) ? detail.market_cap : extInfo.total_market_val,
+        share: hasValue(detail.share) ? detail.share : extInfo.issued_shares,
+        total_shares: hasValue(detail.total_shares) ? detail.total_shares : extInfo.issued_shares,
+        float_market_cap: hasValue(detail.float_market_cap)
+            ? detail.float_market_cap
+            : extInfo.circular_market_val,
+        float_share: hasValue(detail.float_share) ? detail.float_share : extInfo.outstanding_shares,
+        float_shares: hasValue(detail.float_shares)
+            ? detail.float_shares
+            : extInfo.outstanding_shares,
+        dividend_ttm: hasValue(detail.dividend_ttm) ? detail.dividend_ttm : extInfo.dividend_ttm,
+        dividend_yield_ttm: hasValue(detail.dividend_yield_ttm)
+            ? detail.dividend_yield_ttm
+            : extInfo.dividend_ratio_ttm,
+    }
+}
+
 export default function TradeContractDetails({ route }) {
     const nav = useNavigation()
     const { t, i18n } = useTranslation()
@@ -97,13 +157,20 @@ export default function TradeContractDetails({ route }) {
     const { height: windowHeight } = useWindowDimensions()
     const { market } = useTradeMarketRealtime()
     const routeContractInfo = route.params?.contractInfo
-    const detailSymbol = route.params?.symbol
+    const routeSymbol = route.params?.symbol
     const marketCategoryKey = route.params?.marketCategoryKey
-    const [detailContract, setDetailContract] = useState(
-        routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(detailSymbol)
+    const [symbol, setSymbol] = useState(routeSymbol ?? '')
+    const [contractPreview, setContractPreview] = useState(() =>
+        routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(routeSymbol)
             ? routeContractInfo
             : null,
     )
+    const [detailContract, setDetailContract] = useState(() => {
+        if (routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(routeSymbol)) {
+            return normalizeDetailResponse(routeContractInfo, routeSymbol)
+        }
+        return null
+    })
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [detailLoading, setDetailLoading] = useState(false)
     const [extInfo, setExtInfo] = useState(null)
@@ -119,8 +186,8 @@ export default function TradeContractDetails({ route }) {
         [isRwaContractMode],
     )
     const extInfoSymbol = useMemo(
-        () => normalizeRwaChartSymbol(detailContract?.symbol || detailSymbol),
-        [detailContract?.symbol, detailSymbol],
+        () => normalizeRwaChartSymbol(detailContract?.symbol || symbol),
+        [detailContract?.symbol, symbol],
     )
     const chartHeight = useMemo(
         () => Math.round(windowHeight * CHART_HEIGHT_SCREEN_RATIO),
@@ -128,30 +195,32 @@ export default function TradeContractDetails({ route }) {
     )
     const precision = Number(detailContract?.pricePrecision ?? 2)
 
-    useTradingData([])
-
     useSyncTradeRealtimeTarget({
         mode: activeMode,
-        symbol: detailSymbol || '',
+        symbol: symbol || '',
     })
+
+    useEffect(() => {
+        if (!routeSymbol) return
+        setSymbol(routeSymbol)
+        if (routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(routeSymbol)) {
+            setContractPreview(routeContractInfo)
+        } else {
+            setContractPreview(null)
+        }
+    }, [routeContractInfo, routeSymbol])
 
     useEffect(() => {
         if (tabs.some((tab) => tab.key === activeTab)) return
         setActiveTab(CHART_TABS.QUOTE)
     }, [activeTab, tabs])
 
-    const handleContractSymbolSelect = useCallback(
-        (nextSymbol, selection) => {
-            if (!nextSymbol) return
-            const item = selection?.item
-            nav.replace('ContractDetails', {
-                symbol: nextSymbol,
-                contractInfo: item ? { ...item, symbol: nextSymbol } : undefined,
-                marketCategoryKey,
-            })
-        },
-        [marketCategoryKey, nav],
-    )
+    const handleContractSymbolSelect = useCallback((nextSymbol, selection) => {
+        if (!nextSymbol) return
+        const item = selection?.item
+        setSymbol(nextSymbol)
+        setContractPreview(item ? { ...item, symbol: nextSymbol } : null)
+    }, [])
 
     const handleTradePress = useCallback(() => {
         const contractType = detailContract?.type
@@ -160,39 +229,39 @@ export default function TradeContractDetails({ route }) {
         const mode = contractType === 1 ? 'rwaContract' : 'cryptoContract'
         navigation.navigateToBottomTab('ContractPage', {
             mode,
-            symbol: detailSymbol,
+            symbol,
         })
-    }, [detailContract?.type, detailSymbol])
+    }, [detailContract?.type, symbol])
 
     useEffect(() => {
-        if (!detailSymbol) return
+        if (!symbol) return
 
         const fetchSeq = ++fetchSeqRef.current
         let isActive = true
+        const canUsePreview =
+            contractPreview?.symbol && String(contractPreview.symbol) === String(symbol)
 
-        if (
-            routeContractInfo?.symbol &&
-            String(routeContractInfo.symbol) === String(detailSymbol)
-        ) {
-            setDetailContract(routeContractInfo)
-            dispatch(setCurrentContract({ ...routeContractInfo }))
-            return () => {
-                isActive = false
-            }
+        if (canUsePreview) {
+            const previewDetail = normalizeDetailResponse(contractPreview, symbol)
+            setDetailContract(previewDetail)
+            dispatch(setCurrentContract({ ...previewDetail }))
+        } else {
+            setDetailContract(null)
         }
 
         setDetailLoading(true)
-        setDetailContract(null)
 
-        getStockContractDetailBySymbol(detailSymbol)
+        getStockContractDetailBySymbol(symbol, { lang: i18n.language })
             .then((res) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                setDetailContract({ ...res.data })
-                dispatch(setCurrentContract({ ...res.data }))
+                if (res?.extra?.code !== 0 || !res?.data) return
+                const normalizedDetail = normalizeDetailResponse(res.data, symbol)
+                setDetailContract(normalizedDetail)
+                dispatch(setCurrentContract({ ...normalizedDetail }))
             })
             .catch((err) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                console.log('getStockContractDetailBySymbol error:', err)
+                console.warn('[ContractDetails] queryContractDetail error:', err)
             })
             .finally(() => {
                 if (isActive && fetchSeq === fetchSeqRef.current) {
@@ -203,7 +272,7 @@ export default function TradeContractDetails({ route }) {
         return () => {
             isActive = false
         }
-    }, [dispatch, detailSymbol, routeContractInfo])
+    }, [contractPreview, dispatch, i18n.language, symbol])
 
     useEffect(() => {
         if (!isRwaContractMode || !extInfoSymbol) {
@@ -245,7 +314,7 @@ export default function TradeContractDetails({ route }) {
         () => marketCategoryKey === 'crypto',
         [marketCategoryKey],
     )
-
+    console.log('detailContract', detailContract?.type)
     const renderQuoteTab = () => (
         <View style={styles.tabPanel}>
             <ScrollView
@@ -321,7 +390,7 @@ export default function TradeContractDetails({ route }) {
             return renderQuoteTab()
         }
 
-        const detailSummary = detailContract ?? (detailSymbol ? { symbol: detailSymbol } : null)
+        const detailSummary = detailContract ?? (symbol ? { symbol } : null)
 
         if (activeTab === CHART_TABS.OVERVIEW) {
             return (
@@ -397,7 +466,7 @@ export default function TradeContractDetails({ route }) {
                 <View style={styles.headerContent}>
                     <TradePageSymbolHeader
                         activeMode={activeMode}
-                        symbol={detailSymbol}
+                        symbol={symbol}
                         contractDetailOverride={detailContract}
                         onContractSymbolSelect={handleContractSymbolSelect}
                         forceContractDialogDark
