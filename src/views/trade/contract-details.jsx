@@ -23,6 +23,7 @@ import NewsTab from '@/views/stonks100-details-v2/components/NewsTab'
 import FinanceTab from '@/views/stonks100-details-v2/components/FinanceTab'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
+import { resolveContractDetailsMode } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
 import {
@@ -72,12 +73,52 @@ const QUOTE_TAB_LIST = [{ key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quo
 
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
 const isCryptoContractSymbol = (value) => /USDT$/i.test(String(value || '').trim())
+const getModeByMarketCategory = (marketCategoryKey) => {
+    if (marketCategoryKey === 'crypto' || marketCategoryKey === 'crypto_futures') {
+        return 'cryptoContract'
+    }
+    if (marketCategoryKey === 'rwa' || marketCategoryKey === 'rwa_futures') {
+        return 'rwaContract'
+    }
+    return null
+}
+
+const getModeHint = (value) => {
+    if (!value) return null
+
+    const rawMode = String(value?.selectionMode ?? value?.mode ?? '').trim()
+    if (rawMode === 'rwaContract' || rawMode === 'cryptoContract') return rawMode
+    if (rawMode === 'cryptoSpot') return 'cryptoContract'
+
+    const productType = Number(
+        value?.product ?? value?.coType ?? value?.favoriteType ?? value?.type,
+    )
+
+    if (productType === 1 || productType === 2) return 'rwaContract'
+    if (productType === 3) return 'cryptoContract'
+
+    return null
+}
 // 详情接口的 type 是异步返回的，首屏先根据路由和预览数据推断模式，
 // 避免 RWA 合约进来时先按加密合约渲染一帧，导致头部和 tab 闪动。
-const resolveContractMode = ({ detailType, previewType, marketCategoryKey, symbol }) => {
-    if (Number(detailType) === 1 || Number(previewType) === 1) return 'rwaContract'
-    if (Number(detailType) === 3 || Number(previewType) === 3) return 'cryptoContract'
-    if (marketCategoryKey === 'crypto') return 'cryptoContract'
+const resolveContractMode = ({
+    explicitMode,
+    detailContract,
+    previewContract,
+    marketCategoryKey,
+    symbol,
+}) => {
+    if (explicitMode === 'rwaContract' || explicitMode === 'cryptoContract') return explicitMode
+
+    const detailMode = getModeHint(detailContract)
+    if (detailMode) return detailMode
+
+    const previewMode = getModeHint(previewContract)
+    if (previewMode) return previewMode
+
+    const marketMode = getModeByMarketCategory(marketCategoryKey)
+    if (marketMode) return marketMode
+
     if (symbol && !isCryptoContractSymbol(symbol)) return 'rwaContract'
     return 'cryptoContract'
 }
@@ -165,7 +206,27 @@ export default function TradeContractDetails({ route }) {
     const routeContractInfo = route.params?.contractInfo
     const routeSymbol = route.params?.symbol
     const marketCategoryKey = route.params?.marketCategoryKey
+    const routeMode = route.params?.mode
+    const routeModeSource = useMemo(
+        () =>
+            routeContractInfo
+                ? {
+                      ...routeContractInfo,
+                      mode: routeMode,
+                      marketCategoryKey,
+                      symbol: routeSymbol,
+                  }
+                : {
+                      mode: routeMode,
+                      marketCategoryKey,
+                      symbol: routeSymbol,
+                  },
+        [marketCategoryKey, routeContractInfo, routeMode, routeSymbol],
+    )
     const [symbol, setSymbol] = useState(routeSymbol ?? '')
+    const [selectedMode, setSelectedMode] = useState(() =>
+        resolveContractDetailsMode(routeModeSource),
+    )
     const [contractPreview, setContractPreview] = useState(() =>
         routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(routeSymbol)
             ? routeContractInfo
@@ -182,15 +243,18 @@ export default function TradeContractDetails({ route }) {
     const [extInfo, setExtInfo] = useState(null)
     const [extLoading, setExtLoading] = useState(false)
 
+    // 详情页现在优先信任路由 mode / 选择器 selectionMode；
+    // 只有旧入口没传完整参数时，才退回到详情/预览数据做一次轻量兜底。
     const activeMode = useMemo(
         () =>
             resolveContractMode({
-                detailType: detailContract?.type,
-                previewType: contractPreview?.type ?? routeContractInfo?.type,
+                explicitMode: selectedMode,
+                detailContract,
+                previewContract: contractPreview ?? routeContractInfo,
                 marketCategoryKey,
                 symbol,
             }),
-        [contractPreview?.type, detailContract?.type, marketCategoryKey, routeContractInfo?.type, symbol],
+        [contractPreview, detailContract, marketCategoryKey, routeContractInfo, selectedMode, symbol],
     )
     const isRwaContractMode = activeMode === 'rwaContract'
     const tabs = useMemo(
@@ -216,12 +280,13 @@ export default function TradeContractDetails({ route }) {
     useEffect(() => {
         if (!routeSymbol) return
         setSymbol(routeSymbol)
+        setSelectedMode(resolveContractDetailsMode(routeModeSource))
         if (routeContractInfo?.symbol && String(routeContractInfo.symbol) === String(routeSymbol)) {
             setContractPreview(routeContractInfo)
         } else {
             setContractPreview(null)
         }
-    }, [routeContractInfo, routeSymbol])
+    }, [routeContractInfo, routeModeSource, routeSymbol])
 
     useEffect(() => {
         if (tabs.some((tab) => tab.key === activeTab)) return
@@ -231,8 +296,25 @@ export default function TradeContractDetails({ route }) {
     const handleContractSymbolSelect = useCallback((nextSymbol, selection) => {
         if (!nextSymbol) return
         const item = selection?.item
+        const nextMode = resolveContractDetailsMode({
+            ...(item ?? {}),
+            ...(selection ?? {}),
+            symbol: nextSymbol,
+            marketCategoryKey: selection?.category,
+        })
         setSymbol(nextSymbol)
-        setContractPreview(item ? { ...item, symbol: nextSymbol } : null)
+        if (nextMode) {
+            setSelectedMode(nextMode)
+        }
+        setContractPreview(
+            item
+                ? {
+                      ...item,
+                      symbol: nextSymbol,
+                      selectionMode: selection?.selectionMode,
+                  }
+                : null,
+        )
     }, [])
 
     const handleTradePress = useCallback(() => {
@@ -262,7 +344,11 @@ export default function TradeContractDetails({ route }) {
 
         setDetailLoading(true)
 
-        getStockContractDetailBySymbol(symbol, { lang: i18n.language })
+        const fetchDetail = isRwaContractMode
+            ? queryContractDetail(symbol, { lang: i18n.language })
+            : getStockContractDetailBySymbol(symbol)
+
+        fetchDetail
             .then((res) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
                 if (res?.extra?.code !== 0 || !res?.data) return
@@ -272,7 +358,10 @@ export default function TradeContractDetails({ route }) {
             })
             .catch((err) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                console.warn('[ContractDetails] queryContractDetail error:', err)
+                const apiName = isRwaContractMode
+                    ? 'queryContractDetail'
+                    : 'getStockContractDetailBySymbol'
+                console.warn(`[ContractDetails] ${apiName} error:`, err)
             })
             .finally(() => {
                 if (isActive && fetchSeq === fetchSeqRef.current) {
@@ -283,7 +372,7 @@ export default function TradeContractDetails({ route }) {
         return () => {
             isActive = false
         }
-    }, [contractPreview, dispatch, i18n.language, symbol])
+    }, [contractPreview, dispatch, i18n.language, isRwaContractMode, symbol])
 
     useEffect(() => {
         if (!isRwaContractMode || !extInfoSymbol) {

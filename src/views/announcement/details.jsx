@@ -14,6 +14,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
@@ -179,7 +180,10 @@ const AnnouncementDetails = ({ route }) => {
             }
 
             if (routeInfo.type === 'contract') {
-                navigation.navigate('ContractDetails', { symbol: routeInfo.symbol })
+                navigation.navigate(
+                    'ContractDetails',
+                    buildContractDetailsRouteParams(routeInfo),
+                )
                 return
             }
 

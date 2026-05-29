@@ -189,7 +189,7 @@ export default function TradePageSymbolHeader({
         if (!symbol) return
         // 进详情前同步路由，与交易页 Tab 一致
         nav.setParams({ mode: activeMode, symbol })
-        navigation.navigate('ContractDetails', { symbol })
+        navigation.navigate('ContractDetails', { symbol, mode: activeMode })
     }, [activeMode, nav, spotPreview, symbol])
 
     const displaySymbol = useMemo(() => {

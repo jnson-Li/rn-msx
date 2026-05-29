@@ -107,7 +107,7 @@ function TradeQuoteStatsPanel({
             (hasValue(volume) && hasValue(price) ? Number(volume) * Number(price) : undefined)
 
         const turnoverRate =
-            pickFirstValue(detail, ['turnover_rate']) ??
+            pickFirstValue(detail?.ext_info, ['turnover_rate']) ??
             pickFirstValue(contract?.ext_info, ['turnover_rate'])
         // 52周最高价
         const week52High =
@@ -292,7 +292,7 @@ function TradeQuoteStatsPanel({
 
     const expandedCol1 = [
         { label: t('trade_quote_turnover'), value: formatBigValue(metrics.turnover) },
-        { label: t('commonall_filter_title_volume'), value: formatVolumeValue(metrics.volume) },
+        { label: t('commonall_filter_title_volume'), value: formatBigValue(metrics.volume) },
         { label: t('trade_quote_turnover_rate'), value: formatPercentValue(metrics.turnoverRate) },
         { label: t('stonks_detail_52w_high'), value: formatPriceValue(metrics.week52High) },
         { label: t('stonks_detail_52w_low'), value: formatPriceValue(metrics.week52Low) },
@@ -309,7 +309,11 @@ function TradeQuoteStatsPanel({
         { label: t('trade_quote_bid_ratio'), value: formatPercentValue(metrics.bidRatio) },
         { label: t('trade_quote_volume_ratio'), value: formatPlainValue(metrics.volumeRatio) },
         { label: t('trade_quote_avg_price'), value: formatPriceValue(metrics.avgPrice) },
-        { label: t('trade_quote_beta'), value: formatPlainValue(metrics.beta) },
+        {
+            label: t('trade_quote_dividend_yield_ttm'),
+            value: formatPercentValue(metrics.dividendYieldTtm),
+        },
+        // { label: t('trade_quote_beta'), value: formatPlainValue(metrics.beta) },
     ]
 
     const expandedCol3 = [
@@ -321,10 +325,6 @@ function TradeQuoteStatsPanel({
         { label: t('trade_quote_float_shares'), value: formatBigValue(metrics.floatShares) },
         { label: t('trade_quote_amplitude'), value: formatPercentValue(metrics.amplitude) },
         { label: t('trade_quote_dividend_ttm'), value: formatPlainValue(metrics.dividendTtm) },
-        {
-            label: t('trade_quote_dividend_yield_ttm'),
-            value: formatPercentValue(metrics.dividendYieldTtm),
-        },
     ]
 
     const expandedEnRows = expandedCol1.map((leftItem, index) => ({

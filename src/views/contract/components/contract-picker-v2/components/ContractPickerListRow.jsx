@@ -116,10 +116,6 @@ function isCryptoSpotCategory(activeCategory) {
     return activeCategory === 'crypto'
 }
 
-function isRwaFuturesCategory(activeCategory) {
-    return activeCategory === 'rwa_futures'
-}
-
 /** 合约 RWA：NVDA → NVDAUSDT（已带 USDT 则不重复拼接） */
 function formatRwaFuturesDisplaySymbol(symbol) {
     const normalized = String(symbol ?? '')
@@ -144,7 +140,8 @@ function getDisplaySymbol(item, language, activeCategory) {
         }
     }
 
-    if (isRwaFuturesCategory(activeCategory) && product === 2) {
+    // 自选-全部 里的 RWA 合约同样需要显示为 NVDAUSDT，不能只在 rwa_futures 分类里补尾巴。
+    if (product === 2) {
         return formatRwaFuturesDisplaySymbol(symbol)
     }
 

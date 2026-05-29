@@ -27,6 +27,7 @@ import AppText from '@/components/AppText'
 import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -84,7 +85,10 @@ const DetailHeader = ({
             setContractPickerOpen(false)
             contractDialogRef.current?.close()
             if (!symbol) return
-            navigation.navigate('ContractDetails', { symbol })
+            navigation.navigate(
+                'ContractDetails',
+                buildContractDetailsRouteParams({ symbol, mode: 'rwaContract' }),
+            )
         },
         [navigation],
     )

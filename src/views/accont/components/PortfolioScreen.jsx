@@ -13,6 +13,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import ShareIcon from '@/assets/icon/trade/ShareIcon'
 import { proportionalScale } from '@/utils/size-matters'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 const screenHeight = Dimensions.get('window').height
 const scaleUp = (size) => proportionalScale(size)
 
@@ -495,9 +496,10 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
 
     const handleClickSymbol = (symbol, coType) => {
         const filterSymbol = coType === 1 ? String(symbol).replace('USDT', '') : symbol
-        navigation.navigate('ContractDetails', {
-            symbol: filterSymbol,
-        })
+        navigation.navigate(
+            'ContractDetails',
+            buildContractDetailsRouteParams({ symbol: filterSymbol, coType }),
+        )
     }
 
     return (
