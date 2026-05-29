@@ -38,6 +38,8 @@ import {
     getTodayKey,
 } from '@/utils/appVersion'
 
+const APP_VERSION_CHECK_TIMEOUT_MS = 3000
+
 const styles = StyleSheet.create({
     page: {
         flex: 1,
@@ -92,6 +94,10 @@ export default function HomePage() {
 
     useEffect(() => {
         let disposed = false
+        const closeCheckingOverlay = () => {
+            setAppVersionChecking(false)
+        }
+        const timeoutId = setTimeout(closeCheckingOverlay, APP_VERSION_CHECK_TIMEOUT_MS)
 
         const loadAppVersion = async () => {
             try {
@@ -126,9 +132,8 @@ export default function HomePage() {
                 console.log('[AppVersionCheck] failed:', error?.message || error)
                 await AsyncStorage.removeItem(APP_VERSION_CHECK_CACHE_KEY)
             } finally {
-                if (!disposed) {
-                    setAppVersionChecking(false)
-                }
+                clearTimeout(timeoutId)
+                closeCheckingOverlay()
             }
         }
 
@@ -136,6 +141,8 @@ export default function HomePage() {
 
         return () => {
             disposed = true
+            clearTimeout(timeoutId)
+            closeCheckingOverlay()
         }
     }, [])
 

@@ -1064,9 +1064,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? 'text-[--color-text-subtle-weak]'
                                     : !isLoggedIn && !isStatusDisabled
                                       ? 'text-[--color-text-high]'
-                                      : theme === 'light'
-                                        ? 'text-[--color-text-white]'
-                                        : 'text-[--color-text-dark]'
+                                      : 'text-[#FFF]'
                             }
                             fontFamily="medium"
                         >

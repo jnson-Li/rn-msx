@@ -159,7 +159,7 @@ function PreIpoCard({ item, t, isLast }) {
             ? 'text-[--color-bg-green-rh]'
             : item?.status === 3
               ? 'text-[--color-text-warning]'
-              : item?.status === 1
+              : item?.status !== 5
                 ? 'text-[--color-text]'
                 : 'text-[--color-text-subtle]'
     const pnlRateColor =
@@ -494,9 +494,9 @@ export default function AccountPage({ route, navigation }) {
 
     useEffect(() => {
         if (!isFocused || activeTab !== 0 || activeInvestTab !== 2) return
-        setIpoInited(false)
+        if (ipoInited) return
         fetchIpoList()
-    }, [activeInvestTab, activeTab, fetchIpoList, isFocused])
+    }, [activeInvestTab, activeTab, fetchIpoList, ipoInited, isFocused])
 
     // 获取用户来源（老用户 / xcard 用户），用于控制充值入口逻辑
     useEffect(() => {
