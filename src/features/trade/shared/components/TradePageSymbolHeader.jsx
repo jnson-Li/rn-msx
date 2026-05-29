@@ -13,6 +13,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
 import { getTradeHeaderDisplaySymbol } from '@/features/trade/shared/utils/tradeDisplaySymbol'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import {
     buildStonks100ChartNavParams,
     findRwaStockInList,
@@ -37,6 +38,8 @@ export default function TradePageSymbolHeader({
     showPriceBlock = true,
     showSymbolIcon = false,
     compact = false,
+    disableSymbolPicker = false,
+    spotCryptoDetailLayout = false,
 }) {
     const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
@@ -165,31 +168,29 @@ export default function TradePageSymbolHeader({
             if (!symbol) return
             const routeSymbol = normalizeRwaChartSymbol(symbol)
             const preview = spotPreview ?? { symbol }
+            const params = buildStonks100ChartNavParams(preview) ?? { symbol: routeSymbol }
             // 进详情前同步路由，与交易页 Tab 一致
             nav.setParams({ mode: activeMode, symbol: routeSymbol })
-            nav.navigate('TradeDetails', {
-                mode: activeMode,
-                symbol: routeSymbol,
-                spotDetail: buildStonks100ChartNavParams(preview) ?? preview,
-            })
+            nav.navigate('Stonks100ChartDetailsV2', params)
             return
         }
         if (!symbol) return
         // 进详情前同步路由，与交易页 Tab 一致
         nav.setParams({ mode: activeMode, symbol })
-        navigation.navigate('TradeDetails', {
-            mode: activeMode,
-            symbol,
-            contractInfo: contractDetail,
-        })
-    }, [activeMode, contractDetail, nav, spotPreview, symbol])
+        navigation.navigate('ContractDetails', { symbol })
+    }, [activeMode, nav, spotPreview, symbol])
 
-    const displaySymbol = getTradeHeaderDisplaySymbol(activeMode, symbol)
+    const displaySymbol = useMemo(() => {
+        if (spotCryptoDetailLayout && symbol) {
+            const base =
+                formatMarketCryptoSpotBaseSymbol(symbol) || String(symbol).trim()
+            return base ? `${base} / USDT` : undefined
+        }
+        return getTradeHeaderDisplaySymbol(activeMode, symbol)
+    }, [activeMode, spotCryptoDetailLayout, symbol])
 
     const symbolIconSrc =
-        activeMode === 'spot'
-            ? spotPreview?.icon ?? spotDetail?.icon
-            : contractDetail?.icon
+        activeMode === 'spot' ? (spotPreview?.icon ?? spotDetail?.icon) : contractDetail?.icon
 
     const displayPrice =
         activeMode === 'spot'
@@ -251,11 +252,11 @@ export default function TradePageSymbolHeader({
                 change={displayChange}
                 changePercent={displayChangePercent}
                 theme={theme}
-                badge={activeMode === 'spot' ? undefined : contractBadge}
+                badge={activeMode === 'spot' || spotCryptoDetailLayout ? undefined : contractBadge}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
                 onChartPress={handleChartPress}
-                onSymbolPress={handleSymbolPress}
+                onSymbolPress={disableSymbolPicker ? undefined : handleSymbolPress}
                 symbolArrowAnimatedStyle={symbolArrowAnimatedStyle}
                 activeMode={activeMode}
                 showChartButton={showChartButton}
@@ -283,21 +284,23 @@ export default function TradePageSymbolHeader({
             />
             */}
 
-            <ContractDialogV2
-                key={activeMode}
-                ref={contractDialogRef}
-                forceDark={forceContractDialogDark}
-                initialPrimaryTab={dialogInitialPrimaryTab}
-                initialCategory={dialogInitialCategory}
-                preferSelectionCallback
-                onContractPickerOpenChange={syncSymbolArrow}
-                onSelect={(nextSymbol, selection) => {
-                    const nextMode = selection?.selectionMode
-                    if (!nextSymbol) return
-                    if (nextSymbol === symbol && (!nextMode || nextMode === activeMode)) return
-                    onContractSymbolSelect?.(nextSymbol, selection)
-                }}
-            />
+            {!disableSymbolPicker ? (
+                <ContractDialogV2
+                    key={activeMode}
+                    ref={contractDialogRef}
+                    forceDark={forceContractDialogDark}
+                    initialPrimaryTab={dialogInitialPrimaryTab}
+                    initialCategory={dialogInitialCategory}
+                    preferSelectionCallback
+                    onContractPickerOpenChange={syncSymbolArrow}
+                    onSelect={(nextSymbol, selection) => {
+                        const nextMode = selection?.selectionMode
+                        if (!nextSymbol) return
+                        if (nextSymbol === symbol && (!nextMode || nextMode === activeMode)) return
+                        onContractSymbolSelect?.(nextSymbol, selection)
+                    }}
+                />
+            ) : null}
         </>
     )
 }

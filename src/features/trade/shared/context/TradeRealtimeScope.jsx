@@ -3,7 +3,12 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
 
 /** 需要保持交易 WebSocket 连接的路由（叶子节点 name） */
-const TRADE_REALTIME_ROUTE_NAMES = new Set(['ContractPage', 'TradeDetails'])
+const TRADE_REALTIME_ROUTE_NAMES = new Set([
+    'ContractPage',
+    'TradeDetails',
+    'Stonks100ChartDetailsV2',
+    'ContractDetails',
+])
 
 export function getFocusedRouteName(state) {
     if (!state?.routes?.length) return undefined

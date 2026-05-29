@@ -60,7 +60,8 @@ function TradeQuoteStatsPanel({
     const [expanded, setExpanded] = useState(false)
 
     const isZh = isZhLayout(i18n.language)
-    const isContractMode = activeMode === 'rwaContract' || activeMode === 'cryptoContract'
+    const isCryptoContractMode = activeMode === 'cryptoContract'
+    const showCompactContractPrice = isCryptoContractMode
     const detail = stockDetail || {}
     const contract = contractDetail || {}
 
@@ -242,7 +243,7 @@ function TradeQuoteStatsPanel({
     const changeText = hasValue(changePercent)
         ? `${Number(changePercent) > 0 ? '+' : ''}${truncateDecimals5(changePercent, 2)}%`
         : null
-    const shouldShowChangeMeta = hasValue(changePercent) || isContractMode
+    const shouldShowChangeMeta = hasValue(changePercent) || showCompactContractPrice
     const changeMetaText = changeText || '--'
 
     const formatPriceValue = (value) => {
@@ -337,7 +338,7 @@ function TradeQuoteStatsPanel({
             style={[
                 styles.priceBlock,
                 compact && styles.priceBlockCompact,
-                isContractMode && styles.priceBlockContractMode,
+                isCryptoContractMode && styles.priceBlockContractMode,
             ]}
         >
             <AppText
@@ -356,7 +357,7 @@ function TradeQuoteStatsPanel({
                 <AppText
                     style={[
                         compact ? styles.priceMetaTextCompact : styles.priceMetaText,
-                        isContractMode && styles.priceMetaPrimaryTextNoWrap,
+                        isCryptoContractMode && styles.priceMetaPrimaryTextNoWrap,
                     ]}
                     fontFamily="medium"
                     useFontForAllLanguages
@@ -567,24 +568,23 @@ function TradeQuoteStatsPanel({
 
     return (
         <View style={styles.root}>
-            {isContractMode ? (
+            {showCompactContractPrice ? (
                 <View style={styles.contractOnlyPriceRow}>{renderPriceBlock(false)}</View>
             ) : (
-                <>
+                <Pressable
+                    onPress={() => setExpanded((prev) => !prev)}
+                    style={styles.toggleArea}
+                    accessibilityRole="button"
+                >
                     {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
                     {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
 
-                    <Pressable
-                        onPress={() => setExpanded((prev) => !prev)}
-                        style={styles.toggleButton}
-                        hitSlop={8}
-                        accessibilityRole="button"
-                    >
+                    <View style={styles.toggleButton}>
                         <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
                             <ChevronDownIcon width={pf(9)} height={pf(6)} />
                         </View>
-                    </Pressable>
-                </>
+                    </View>
+                </Pressable>
             )}
         </View>
     )
@@ -808,6 +808,9 @@ const styles = StyleSheet.create({
     },
     enStackValueRight: {
         textAlign: 'right',
+    },
+    toggleArea: {
+        width: '100%',
     },
     toggleButton: {
         alignItems: 'center',

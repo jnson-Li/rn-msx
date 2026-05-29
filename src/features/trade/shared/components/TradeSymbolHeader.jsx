@@ -90,6 +90,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                     {hasDisplaySymbol ? (
                         <Pressable
                             onPress={onSymbolPress}
+                            disabled={!onSymbolPress}
                             style={[styles.symbolRow, { gap: badge ? 0 : scaleUp(4) }]}
                         >
                             <AppText
@@ -105,13 +106,15 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     {badge}
                                 </View>
                             )}
-                            <Animated.View style={symbolArrowAnimatedStyle}>
-                                <Icon
-                                    size={scaleUp(18)}
-                                    className="text-[--color-text]"
-                                    icon="&#xe62a;"
-                                />
-                            </Animated.View>
+                            {onSymbolPress ? (
+                                <Animated.View style={symbolArrowAnimatedStyle}>
+                                    <Icon
+                                        size={scaleUp(18)}
+                                        className="text-[--color-text]"
+                                        icon="&#xe62a;"
+                                    />
+                                </Animated.View>
+                            ) : null}
                         </Pressable>
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)
