@@ -119,7 +119,9 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
     const isMountedRef = useRef(true)
     const { t, i18n } = useTranslation()
 
-    const { theme, showBalance, isLoggedIn, userType } = useSelector((state) => state.user)
+    const { theme, showBalance, isLoggedIn, userType, priceColorConfig } = useSelector(
+        (state) => state.user,
+    )
     const [displayValue, setDisplayValue] = useState('0.00')
     const [visible, setVisible] = useState(false)
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
@@ -239,6 +241,19 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
     }, [guestAnimationLayoutReady, isFocused, isLoggedIn, playGuestAnimation, theme])
 
     const dailyChangeAmount = Number(currentAmount?.daily_change_amount) || 0
+    const dailyChangePercent = Number(currentAmount?.daily_change_percent) || 0
+    const dailyProfitColor =
+        dailyChangeAmount < 0
+            ? priceColorConfig?.downColor || '#FF5000'
+            : dailyChangeAmount > 0
+              ? priceColorConfig?.upColor || '#00C805'
+              : jsTheme[theme].colorTextWeak
+    const dailyProfitPercentColor =
+        dailyChangePercent < 0
+            ? priceColorConfig?.downColor || '#FF5000'
+            : dailyChangePercent > 0
+              ? priceColorConfig?.upColor || '#00C805'
+              : jsTheme[theme].colorTextWeak
     const dailyEarningsDetail = currentAmount?.dailyEarningsDetail || {}
     return (
         <VStack className="w-full">
@@ -374,15 +389,12 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                                     {t('stonks_assets_today_earnings')}
                                 </DashedUnderlineText>
                                 <AppText
-                                    className={`ml-2 ${
-                                        showBalance
-                                            ? 'text-[--color-text-weak]'
-                                            : dailyChangeAmount < 0
-                                              ? 'text-[#FF5000]'
-                                              : dailyChangeAmount > 0
-                                                ? 'text-[#00C805]'
-                                                : 'text-[--color-text-weak]'
-                                    }`}
+                                    className="ml-2"
+                                    style={{
+                                        color: showBalance
+                                            ? jsTheme[theme].colorTextWeak
+                                            : dailyProfitColor,
+                                    }}
                                     useFontForAllLanguages
                                 >
                                     {showBalance
@@ -406,16 +418,14 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                                               )}
                                 </AppText>
                                 <AppText
-                                    className={`${
-                                        showBalance
-                                            ? 'text-[--color-text-weak]'
-                                            : Number(currentAmount?.daily_change_percent) < 0
-                                              ? 'text-[#FF5000]'
-                                              : Number(currentAmount?.daily_change_percent) > 0
-                                                ? 'text-[#00C805]'
-                                                : 'text-[--color-text-weak]'
-                                    }`}
-                                    style={styles.profitRightSpace}
+                                    style={[
+                                        styles.profitRightSpace,
+                                        {
+                                            color: showBalance
+                                                ? jsTheme[theme].colorTextWeak
+                                                : dailyProfitPercentColor,
+                                        },
+                                    ]}
                                     useFontForAllLanguages
                                 >
                                     {showBalance

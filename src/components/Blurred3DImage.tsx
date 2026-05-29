@@ -6,8 +6,15 @@ import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
 
 type Blurred3DBadgeProps = {
-    /** 远程图用 http(s) URL 字符串；本地打包图用 `import x from '...png'`（Metro 为 number） */
-    src?: string | number | null
+    /** 远程图用 URL 字符串；本地图用 Metro number；也支持按主题区分的 { light, dark }。 */
+    src?:
+        | string
+        | number
+        | null
+        | {
+              light?: string | number | null
+              dark?: string | number | null
+          }
     symbol?: string
     product?: number | string | null
     containerSize?: number
@@ -43,6 +50,19 @@ const normalizeStockIconSrc = (src?: string | number | null) => {
     return matchedDomain ? `${STOCK_ICON_REPLACE_DOMAIN_TO}${src.slice(matchedDomain.length)}` : src
 }
 
+const resolveStockIconSrc = (src: Blurred3DBadgeProps['src'], effectiveTheme: 'light' | 'dark') => {
+    if (src && typeof src === 'object') {
+        const themedSrc =
+            effectiveTheme === 'dark'
+                ? (src.dark ?? src.light ?? null)
+                : (src.light ?? src.dark ?? null)
+
+        return normalizeStockIconSrc(themedSrc)
+    }
+
+    return normalizeStockIconSrc(src)
+}
+
 const Blurred3DBadge = memo(function Blurred3DBadge({
     src,
     symbol,
@@ -56,7 +76,12 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 }: Blurred3DBadgeProps) {
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
-    const normalizedSrc = useMemo(() => normalizeStockIconSrc(src), [src])
+    const { theme } = useSelector((state: any) => state.user)
+    const effectiveTheme = forceDark ? 'dark' : theme === 'dark' ? 'dark' : 'light'
+    const normalizedSrc = useMemo(
+        () => resolveStockIconSrc(src, effectiveTheme),
+        [effectiveTheme, src],
+    )
 
     useEffect(() => {
         setImageError(false)
@@ -68,8 +93,6 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 
         Image.prefetch(normalizedSrc, 'memory-disk').catch(() => {})
     }, [normalizedSrc])
-    const { theme } = useSelector((state: any) => state.user)
-    const effectiveTheme = forceDark ? 'dark' : theme
     const palette = useMemo(
         () => jsTheme[effectiveTheme === 'dark' ? 'dark' : 'light'],
         [effectiveTheme],
@@ -97,7 +120,13 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
                 : 'transparent',
             overflow: 'hidden',
         }),
-        [bgRadius, circular, containerSize, palette.colorBackgroundPrimary100, showFallbackBackground],
+        [
+            bgRadius,
+            circular,
+            containerSize,
+            palette.colorBackgroundPrimary100,
+            showFallbackBackground,
+        ],
     )
 
     const fallbackContainerStyle = useMemo(
@@ -131,11 +160,16 @@ const Blurred3DBadge = memo(function Blurred3DBadge({
 
     return (
         <View style={shouldRenderFallbackText ? fallbackContainerStyle : containerStyle}>
-            {shouldRenderFallbackText ? <Text style={fallbackTextStyle}>{fallbackText}</Text> : null}
+            {shouldRenderFallbackText ? (
+                <Text style={fallbackTextStyle}>{fallbackText}</Text>
+            ) : null}
             {expoImageSource ? (
                 <Image
                     source={expoImageSource}
-                    style={[imageStyle, shouldRenderFallbackText ? { position: 'absolute', opacity: 0 } : null]}
+                    style={[
+                        imageStyle,
+                        shouldRenderFallbackText ? { position: 'absolute', opacity: 0 } : null,
+                    ]}
                     contentFit="cover"
                     cachePolicy="memory-disk"
                     onLoad={() => setImageLoaded(true)}

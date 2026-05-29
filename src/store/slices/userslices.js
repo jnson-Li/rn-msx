@@ -1,4 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit'
+import { DEFAULT_PRICE_COLOR_MODE, getPriceColorModeConfig } from '@/utils/priceColorMode'
+
+const getResolvedPriceColorConfig = (mode, theme) => {
+    const config = getPriceColorModeConfig(mode, theme)
+    return {
+        upColor: config.upColor,
+        downColor: config.downColor,
+    }
+}
 
 const userSlice = createSlice({
     name: 'user',
@@ -25,6 +34,8 @@ const userSlice = createSlice({
         contractPortfolioFilterByCurrentSymbol: false,
         /** 一键平仓是否需要二次确认；随 user slice 持久化 */
         oneClickCloseConfirm: true,
+        priceColorMode: DEFAULT_PRICE_COLOR_MODE.id,
+        priceColorConfig: getResolvedPriceColorConfig(DEFAULT_PRICE_COLOR_MODE.id, 'dark'),
         showBalance: false,
         appType: '',
         userType: null,
@@ -35,12 +46,26 @@ const userSlice = createSlice({
         },
         setUserInfo: (state, action) => {
             state.userInfo = action.payload
+            const priceColorMode = action.payload?.preference?.price_color_mode
+            const oneClickClose = action.payload?.preference?.one_click_close
+            if (priceColorMode) {
+                const config = getPriceColorModeConfig(priceColorMode, state.theme)
+                state.priceColorMode = config.id
+                state.priceColorConfig = getResolvedPriceColorConfig(config.id, state.theme)
+            }
+            if (oneClickClose === 0 || oneClickClose === 1) {
+                state.oneClickCloseConfirm = oneClickClose === 1
+            }
         },
         setIsLoggedIn: (state, action) => {
             state.isLoggedIn = action.payload
         },
         setTheme(state, action) {
             state.theme = action.payload
+            state.priceColorConfig = getResolvedPriceColorConfig(
+                state.priceColorMode,
+                action.payload,
+            )
         },
         setFollowTheSystem(state, action) {
             state.followTheSystem = action.payload
@@ -83,6 +108,25 @@ const userSlice = createSlice({
         },
         setOneClickCloseConfirm: (state, action) => {
             state.oneClickCloseConfirm = action.payload
+            state.userInfo = {
+                ...state.userInfo,
+                preference: {
+                    ...(state.userInfo?.preference || {}),
+                    one_click_close: action.payload ? 1 : 0,
+                },
+            }
+        },
+        setPriceColorMode: (state, action) => {
+            const config = getPriceColorModeConfig(action.payload, state.theme)
+            state.priceColorMode = config.id
+            state.priceColorConfig = getResolvedPriceColorConfig(config.id, state.theme)
+            state.userInfo = {
+                ...state.userInfo,
+                preference: {
+                    ...(state.userInfo?.preference || {}),
+                    price_color_mode: config.id,
+                },
+            }
         },
         setFirstLaunch: (state, action) => {
             state.isFirstLaunch = action.payload
@@ -116,6 +160,7 @@ export const {
     setContractHeaderActiveTab,
     setContractPortfolioFilterByCurrentSymbol,
     setOneClickCloseConfirm,
+    setPriceColorMode,
     setShowBalance,
     setFirstLaunch,
     setLoginOrRegister,

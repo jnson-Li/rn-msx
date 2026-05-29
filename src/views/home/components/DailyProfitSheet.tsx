@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { View, ScrollView, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import translations from './multi-language'
 import BottomCard from '@/components/BottomCard'
 import {
@@ -9,6 +10,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import { jsTheme } from '@/theme/jstheme'
 
 type DailyProfitSheetProps = {
     isOpen: boolean
@@ -28,6 +30,7 @@ type RowItemProps = {
     label: string
     value: string
     valueClassName?: string
+    valueStyle?: object
     className?: string
 }
 
@@ -113,7 +116,13 @@ const styles = StyleSheet.create({
     },
 })
 
-const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+const RowItem = ({
+    label,
+    value,
+    valueClassName = '',
+    valueStyle,
+    className = '',
+}: RowItemProps) => {
     const resolvedValueClassName = valueClassName || 'text-[--color-text]'
 
     return (
@@ -123,8 +132,9 @@ const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemP
             </AppText>
             <AppText
                 className={`font-medium ${resolvedValueClassName}`}
-                style={styles.primaryText}
+                style={[styles.primaryText, valueStyle]}
                 useFontForAllLanguages
+                fontFamily="medium"
             >
                 {value}
             </AppText>
@@ -147,6 +157,7 @@ const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowIt
                 className={resolvedValueClassName}
                 style={styles.secondaryText}
                 useFontForAllLanguages
+                fontFamily="medium"
             >
                 {value}
             </AppText>
@@ -161,13 +172,13 @@ const getSignedNumberFromText = (value: string) => {
     return Number.isFinite(numericValue) ? numericValue : 0
 }
 
-const getProfitValueClassName = (value: string) => {
+const getProfitValueColor = (value: string, priceColorConfig: any, theme: string) => {
     const numericValue = getSignedNumberFromText(value)
 
-    if (numericValue < 0) return 'text-[#FF5000]'
-    if (numericValue > 0) return 'text-[#00C805]'
+    if (numericValue < 0) return priceColorConfig?.downColor || '#FF5000'
+    if (numericValue > 0) return priceColorConfig?.upColor || '#00C805'
 
-    return 'text-[--color-text]'
+    return jsTheme[theme]?.colorText || jsTheme.dark.colorText
 }
 
 export default function DailyProfitSheet({
@@ -184,10 +195,11 @@ export default function DailyProfitSheet({
     todayProfit = '--',
 }: DailyProfitSheetProps) {
     const { i18n } = useTranslation()
+    const { theme, priceColorConfig } = useSelector((state: any) => state.user)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const bottomCardRef = useRef<BottomCardRef>(null)
-    const todayProfitClassName = getProfitValueClassName(todayProfit)
+    const todayProfitColor = getProfitValueColor(todayProfit, priceColorConfig, theme)
 
     useEffect(() => {
         if (isOpen) {
@@ -322,7 +334,7 @@ export default function DailyProfitSheet({
                         <RowItem
                             label={t_local.stonks_today_profit_title}
                             value={todayProfit}
-                            valueClassName={todayProfitClassName}
+                            valueStyle={{ color: todayProfitColor }}
                         />
 
                         <AppText

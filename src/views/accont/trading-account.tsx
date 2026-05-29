@@ -84,7 +84,7 @@ function TradingAssetListSkeleton() {
                                 className="rounded-full bg-[--color-background-primary100]"
                                 style={SPOT_ICON_WRAPPER}
                             />
-                            <View className="min-w-0 flex-1 flex-col" style={proportStyles.gap4}>
+                            <View className="flex-col flex-1 min-w-0" style={proportStyles.gap4}>
                                 <View
                                     className="rounded bg-[--color-background-primary100]"
                                     style={{ height: verticalScale(15), width: '42%' }}
@@ -141,7 +141,7 @@ function AccountActionPill({
     return (
         <Pressable
             onPress={onPress}
-            className="flex-1 flex-col items-center"
+            className="flex-col items-center flex-1"
             style={proportStyles.gap4}
         >
             <View
@@ -175,6 +175,7 @@ type SpotPositionItem = {
     pnlAmt?: number | string
     pnlRatio?: number | string
     icon?: string | number | null
+    icons?: any
     product?: number | string | null
 }
 
@@ -365,7 +366,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     <View className="flex-row items-center flex-1" style={proportStyles.gap12}>
                         <View className="items-center justify-center" style={SPOT_ICON_WRAPPER}>
                             <Blurred3DBadge
-                                src={isUsdt ? USDTICON : item.icon}
+                                src={isUsdt ? USDTICON : item.icons}
                                 symbol={item.symbol}
                                 product={item.product}
                                 containerSize={getScaledSize(30)}

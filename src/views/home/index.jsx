@@ -1,4 +1,12 @@
-import { RefreshControl, ScrollView, StyleSheet, Pressable, View, Keyboard } from 'react-native'
+import {
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Pressable,
+    View,
+    Keyboard,
+    Platform,
+} from 'react-native'
 import { useState, useEffect } from 'react'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
@@ -24,7 +32,11 @@ import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 import { useIsFocused } from '@react-navigation/native'
 import { checkAppVersion } from '@/api/app-version'
 import AppVersionUpdateModal from '@/components/AppVersionUpdateModal'
-import { APP_VERSION_MODAL_LAST_SHOWN_KEY, getTodayKey } from '@/utils/appVersion'
+import {
+    APP_VERSION_CHECK_CACHE_KEY,
+    APP_VERSION_MODAL_LAST_SHOWN_KEY,
+    getTodayKey,
+} from '@/utils/appVersion'
 
 const styles = StyleSheet.create({
     page: {
@@ -46,6 +58,12 @@ const styles = StyleSheet.create({
         width: proportionalScale(30),
         height: proportionalScale(30),
     },
+    appVersionCheckBlocker: {
+        ...StyleSheet.absoluteFillObject,
+        zIndex: 1000,
+        elevation: 1000,
+        backgroundColor: 'transparent',
+    },
 })
 
 export default function HomePage() {
@@ -57,6 +75,7 @@ export default function HomePage() {
     const [hintText, setHintText] = useState('')
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const [appVersionModalVisible, setAppVersionModalVisible] = useState(false)
+    const [appVersionChecking, setAppVersionChecking] = useState(Platform.OS === 'android')
     const isFocused = useIsFocused()
 
     useEffect(() => {
@@ -79,6 +98,10 @@ export default function HomePage() {
                 const res = await checkAppVersion()
                 console.log('[AppVersionCheck] >', res)
                 const versionInfo = res?.data
+                await AsyncStorage.setItem(
+                    APP_VERSION_CHECK_CACHE_KEY,
+                    JSON.stringify(versionInfo || null),
+                )
 
                 if (disposed || !versionInfo?.hasNewVersion) return
 
@@ -101,6 +124,11 @@ export default function HomePage() {
                 setAppVersionModalVisible(true)
             } catch (error) {
                 console.log('[AppVersionCheck] failed:', error?.message || error)
+                await AsyncStorage.removeItem(APP_VERSION_CHECK_CACHE_KEY)
+            } finally {
+                if (!disposed) {
+                    setAppVersionChecking(false)
+                }
             }
         }
 
@@ -213,6 +241,14 @@ export default function HomePage() {
                     queueMicrotask(() => setSearchVisible(false))
                 }}
             />
+            {appVersionChecking ? (
+                <Pressable
+                    style={styles.appVersionCheckBlocker}
+                    onPress={() => {}}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                />
+            ) : null}
             <AppVersionUpdateModal
                 visible={appVersionModalVisible}
                 versionInfo={appVersionInfo}

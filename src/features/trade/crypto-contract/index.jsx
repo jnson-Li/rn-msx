@@ -12,13 +12,17 @@ import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContr
 import { useContractBestPrice } from '@/features/trade/shared/hooks/useContractBestPrice'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
 import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
-import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import {
+    useTradeContractQuantityUnit,
+    useTradeMarketRealtime,
+} from '@/features/trade/shared/context/TradeRealtimeContext'
 import { proportionalScale } from '@/utils/size-matters'
 
 const scaleUp = (size) => proportionalScale(size)
 
 function CryptoContractView({ symbol }) {
     const { market } = useTradeMarketRealtime()
+    const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const { t } = useTranslation()
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
     const quantityUnit = getContractQuantityUnit('cryptoContract', symbol)
@@ -49,6 +53,8 @@ function CryptoContractView({ symbol }) {
         bestPriceIsFromMarket,
         initialMarginMode: config?.marginMode ?? 1,
         initialLeverage: config?.leverage ?? 1,
+        // 让下单表单首帧就使用共享单位，和持仓区保持同一个切换结果。
+        initialQuantityUnit: contractOrderQuantityUnit,
     })
 
     return (

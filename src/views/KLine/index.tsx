@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
 import { KLineChart, KLineState } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
@@ -48,23 +48,24 @@ const isKlineMessageForSymbol = (message: any, symbol?: string) => {
     )
 }
 
-const FIXED_DARK_THEME = vars({
-    '--bg-color': '#000000',
-    '--color-text': '#ffffff',
-    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
-    '--color-text-up': '#00C805',
-    '--color-text-down': '#FF5000',
-    '--color-background-primary100': '#333333',
-    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
-})
+const getFixedDarkTheme = (priceColorConfig: any = {}) =>
+    vars({
+        '--bg-color': '#000000',
+        '--color-text': '#ffffff',
+        '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
+        '--color-text-up': priceColorConfig.upColor || '#00C805',
+        '--color-text-down': priceColorConfig.downColor || '#FF5000',
+        '--color-background-primary100': '#333333',
+        '--color-border-line': 'rgba(255, 255, 255, 0.12)',
+    })
 
-const FIXED_DARK_COLORS = {
+const getFixedDarkColors = (priceColorConfig: any = {}) => ({
     background: '#000000',
     text: '#ffffff',
     gridLine: '#3d3a3a',
-    upText: '#00C805',
-    downText: '#FF5000',
-}
+    upText: priceColorConfig.upColor || '#00C805',
+    downText: priceColorConfig.downColor || '#FF5000',
+})
 
 const IOS_CANDLE_WIDTH = 6
 const WEEK_START_UTC_MONDAY_SEC = 4 * 86400
@@ -74,7 +75,9 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const isFocused = useIsFocused()
     const [loading, setLoading] = useState(true)
     // const [period, setPeriod] = useState<IPeriod>('15m')
-    const { period } = useSelector((state) => state.user)
+    const { period, priceColorConfig } = useSelector((state) => state.user)
+    const fixedDarkTheme = useMemo(() => getFixedDarkTheme(priceColorConfig), [priceColorConfig])
+    const fixedDarkColors = useMemo(() => getFixedDarkColors(priceColorConfig), [priceColorConfig])
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
     const [goodsRWA, setGoodsRWA] = useState<any>({})
@@ -397,11 +400,11 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, period, loading, isFocused])
 
     if (!isFocused) {
-        return <View style={[FIXED_DARK_THEME as any, styles.page]} />
+        return <View style={[fixedDarkTheme as any, styles.page]} />
     }
 
     return (
-        <View style={[FIXED_DARK_THEME as any, styles.page]}>
+        <View style={[fixedDarkTheme as any, styles.page]}>
             <KLinePeriod period={period} loading={loading} />
             {!isContract && (
                 <View
@@ -421,7 +424,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         }}
                     >
                         <AppText
-                            style={{ fontSize: 12, color: FIXED_DARK_COLORS.downText }}
+                            style={{ fontSize: 12, color: fixedDarkColors.downText }}
                             useFontForAllLanguages
                         >
                             {formatNumberWithCommasFixed2(goodsRWA?.ask, '--')}
@@ -429,7 +432,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         <AppText
                             style={{
                                 fontSize: 12,
-                                color: FIXED_DARK_COLORS.downText,
+                                color: fixedDarkColors.downText,
                             }}
                         >
                             {t('swaptrade_home_txs_buy')}
@@ -445,7 +448,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         }}
                     >
                         <AppText
-                            style={{ fontSize: 12, color: FIXED_DARK_COLORS.upText }}
+                            style={{ fontSize: 12, color: fixedDarkColors.upText }}
                             useFontForAllLanguages
                         >
                             {formatNumberWithCommasFixed2(goodsRWA?.bid, '--')}
@@ -453,7 +456,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         <AppText
                             style={{
                                 fontSize: 12,
-                                color: FIXED_DARK_COLORS.upText,
+                                color: fixedDarkColors.upText,
                             }}
                         >
                             {t('swaptrade_home_txs_sell')}
@@ -474,13 +477,13 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
                     candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
-                    backgroundFillBottomColor={FIXED_DARK_COLORS.background}
-                    backgroundFillTopColor={FIXED_DARK_COLORS.background}
-                    gridLineColor={FIXED_DARK_COLORS.gridLine}
-                    priceLabelRightTextColor={FIXED_DARK_COLORS.text}
-                    priceLabelRightBackgroundColor={FIXED_DARK_COLORS.background}
-                    increaseColor={FIXED_DARK_COLORS.upText}
-                    decreaseColor={FIXED_DARK_COLORS.downText}
+                    backgroundFillBottomColor={fixedDarkColors.background}
+                    backgroundFillTopColor={fixedDarkColors.background}
+                    gridLineColor={fixedDarkColors.gridLine}
+                    priceLabelRightTextColor={fixedDarkColors.text}
+                    priceLabelRightBackgroundColor={fixedDarkColors.background}
+                    increaseColor={fixedDarkColors.upText}
+                    decreaseColor={fixedDarkColors.downText}
                     gridColumns={4}
                     ma1Color="#FF59C5"
                     ma2Color="#AB6EF5"
@@ -489,10 +492,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     volMa2Color="#AB6EF5"
                 />
                 {loading ? (
-                    <View
-                        style={[styles.loading, { backgroundColor: FIXED_DARK_COLORS.background }]}
-                    >
-                        <ActivityIndicator color={FIXED_DARK_COLORS.upText} size={40} />
+                    <View style={[styles.loading, { backgroundColor: fixedDarkColors.background }]}>
+                        <ActivityIndicator color={fixedDarkColors.upText} size={40} />
                     </View>
                 ) : null}
                 <>
@@ -501,7 +502,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         style={[
                             styles.sideBorderMask,
                             styles.leftBorderMask,
-                            { backgroundColor: FIXED_DARK_COLORS.background },
+                            { backgroundColor: fixedDarkColors.background },
                         ]}
                     />
                     <View
@@ -509,7 +510,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                         style={[
                             styles.sideBorderMask,
                             styles.rightBorderMask,
-                            { backgroundColor: FIXED_DARK_COLORS.background },
+                            { backgroundColor: fixedDarkColors.background },
                         ]}
                     />
                 </>
@@ -523,7 +524,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'flex-end',
         paddingTop: 50,
-        backgroundColor: FIXED_DARK_COLORS.background,
+        backgroundColor: '#000000',
     },
     kline: {
         height: '100%',

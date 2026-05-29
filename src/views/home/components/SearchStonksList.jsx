@@ -173,9 +173,7 @@ const SearchStonksList = ({
                                 return
                             }
                             if (useReplace) {
-                                navigation.dispatch(
-                                    StackActions.replace(detailsRouteName, item),
-                                )
+                                navigation.dispatch(StackActions.replace(detailsRouteName, item))
                             } else {
                                 navigation.navigate(detailsRouteName, item)
                             }
@@ -187,7 +185,7 @@ const SearchStonksList = ({
                                 style={styles.iconWrapper}
                             >
                                 <Blurred3DBadge
-                                    src={item.icon}
+                                    src={item.icons}
                                     symbol={item.symbol}
                                     product={item.product}
                                     containerSize={scaleUp(30)}

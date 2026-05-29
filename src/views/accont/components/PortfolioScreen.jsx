@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, StyleSheet, Dimensions, Pressable, Image } from 'react-native'
+import { View, StyleSheet, Dimensions, Pressable, Image, Platform } from 'react-native'
 import { useSelector } from 'react-redux'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import AppText from '@/components/AppText'
@@ -49,13 +49,11 @@ function ExplainableFieldLabel({ labelKey, onPress, theme, t }) {
             <DashedUnderlineText
                 dashColor={jsTheme[theme].colorTextSubtle}
                 style={{
-                    fontSize: proportStyles.fontSize13.fontSize,
-                    lineHeight: proportStyles.fontSize13.lineHeight,
-                    fontWeight: '400',
                     color: jsTheme[theme].colorTextSubtle,
+                    paddingBottom: Platform.OS === 'ios' ? 2 : 3,
                 }}
             >
-                {label}
+                {t(labelKey)}
             </DashedUnderlineText>
         </Pressable>
     )
@@ -275,7 +273,7 @@ export const RWAStock = React.memo(function RWAStock({
                     </View> */}
                     <View className="items-center justify-center" style={styles.iconWrapper}>
                         <Blurred3DBadge
-                            src={item.icon}
+                            src={item.icons}
                             symbol={item.symbol}
                             product={item.product}
                             containerSize={getScaledSize(28)}
@@ -484,15 +482,15 @@ export const RWAStock = React.memo(function RWAStock({
 
 export const RWAContract = React.memo(function RWAContract({ item, onSharePress, isLast = false }) {
     const { t } = useTranslation()
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const showBalance = useSelector((state) => state.user.showBalance)
 
     const formatPrice = (value) => {
         return value.toFixed(item?.pricePrecision)
     }
 
-    const upColor = jsTheme[theme].colorTextUp
-    const downColor = jsTheme[theme].colorTextDown
+    const upColor = priceColorConfig?.upColor || jsTheme[theme].colorTextUp
+    const downColor = priceColorConfig?.downColor || jsTheme[theme].colorTextDown
     const neutralColor = jsTheme[theme].colorText
 
     const handleClickSymbol = (symbol, coType) => {

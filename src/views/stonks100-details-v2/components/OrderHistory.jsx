@@ -17,6 +17,7 @@ import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import TradeOrdersListSkeleton from '@/views/trade/components/TradeOrdersListSkeleton'
+import { useSelector } from 'react-redux'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -27,6 +28,7 @@ const isBuySide = (side) => String(side || '').toUpperCase() === 'BUY'
 const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillContainer = false }) => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
+    const priceColorConfig = useSelector((state) => state.user.priceColorConfig)
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(true)
 
@@ -112,7 +114,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                     displayOrderHistoryList.length === 0
                         ? loading
                             ? styles.loadingListContent
-                            : [styles.emptyListContent, fillContainer && styles.emptyListContentFill]
+                            : [
+                                  styles.emptyListContent,
+                                  fillContainer && styles.emptyListContentFill,
+                              ]
                         : undefined
                 }
                 renderItem={({ item, index }) => (
@@ -124,14 +129,17 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                         <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
-                                    className={`flex-row items-center justify-center rounded-md ${
-                                        isBuySide(item.side) ? 'bg-[#00C805]' : 'bg-[#FF5000]'
-                                    }`}
+                                    className="flex-row items-center justify-center rounded-md"
                                     style={[
                                         styles.sideBadge,
                                         i18n.language !== 'en' && Platform.OS == 'android'
                                             ? styles.sideBadgeAndroid
                                             : styles.sideBadgeDefault,
+                                        {
+                                            backgroundColor: isBuySide(item.side)
+                                                ? priceColorConfig?.upColor || '#00C805'
+                                                : priceColorConfig?.downColor || '#FF5000',
+                                        },
                                     ]}
                                 >
                                     <AppText

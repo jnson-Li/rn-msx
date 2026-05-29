@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import {
-    View,
-    Image,
-    TouchableOpacity,
-    FlatList,
-    ActivityIndicator,
-    StyleSheet,
-} from 'react-native'
+import { View, Image, Pressable, FlatList, ActivityIndicator, StyleSheet } from 'react-native'
 import AppText from '@/components/AppText'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
@@ -22,11 +15,38 @@ import EmptyDataComponent from '@/components/EmptyDataComponent'
 
 import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
 import EmptyLight from '@/assets/images/assetselector/empy_light.png'
+import {
+    formatDetailValue,
+    getRechargeCategoryLabel,
+    isEmailRechargeCategory,
+} from '@/views/accont/utils/depositWithdrawCategory'
+
+function RecordDetailRow({ label, value, useFontForAllLanguages = false }) {
+    return (
+        <View className="flex-row items-center justify-between">
+            <AppText
+                fontFamily="regular"
+                className="font-[400] text-[--color-text-subtle]"
+                style={proportStyles.fs14}
+            >
+                {label}
+            </AppText>
+            <AppText
+                fontFamily="medium"
+                className="font-[500] text-[--color-text]"
+                style={proportStyles.fs14}
+                useFontForAllLanguages={useFontForAllLanguages}
+            >
+                {formatDetailValue(value)}
+            </AppText>
+        </View>
+    )
+}
 
 export default function RechargeRecord() {
     const { t } = useTranslation()
     const navigation = useNavigation()
-    const { theme } = useSelector((state) => state.user)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const [recodeList, setRecodeList] = useState([])
     const [loading, setLoading] = useState(true)
     const [hasMore, setHasMore] = useState(true)
@@ -134,7 +154,7 @@ export default function RechargeRecord() {
         const status = getStatusText(item.status)
 
         return (
-            <TouchableOpacity
+            <Pressable
                 className="bg-[--color-background] flex flex-col"
                 style={[proportStyles.mb20, proportStyles.br8, proportStyles.gap8]}
                 activeOpacity={0.8}
@@ -157,66 +177,51 @@ export default function RechargeRecord() {
                     </AppText>
                     <AppText
                         fontFamily="medium"
-                        className="font-[500] text-[--color-text-success]"
-                        style={proportStyles.fs16}
+                        className="font-[500]"
+                        style={[
+                            proportStyles.fs16,
+                            { color: priceColorConfig?.upColor || '#00C805' },
+                        ]}
                         useFontForAllLanguages
                     >
                         +{formatNumberWithCommasFixed2(item.amount, '0.00', 8, true)}
                     </AppText>
                 </View>
 
-                <View className="flex-row items-center justify-between">
-                    <AppText
-                        fontFamily="regular"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs14}
-                    >
-                        {t('xcard_recharge_rate')}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs14}
-                        useFontForAllLanguages
-                    >
-                        {formatFeeDisplay(item.feeRate, item.fixFee)}
-                    </AppText>
-                </View>
-
-                <View className="flex-row items-center justify-between">
-                    <AppText
-                        fontFamily="regular"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs14}
-                    >
-                        {t('xcard_actual_fee')}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs14}
-                        useFontForAllLanguages
-                    >
-                        {formatNumberWithCommasFixed2(calcFee(item.fee, item.fixFee), '0.00')}
-                    </AppText>
-                </View>
-
-                <View className="flex-row items-center justify-between">
-                    <AppText
-                        fontFamily="regular"
-                        className="font-[400] text-[--color-text-subtle]"
-                        style={proportStyles.fs14}
-                    >
-                        {t('commonall_enterfield_title_type')}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="font-[500] text-[--color-text]"
-                        style={proportStyles.fs14}
-                    >
-                        {item.memo ? item.memo : '--'}
-                    </AppText>
-                </View>
+                {isEmailRechargeCategory(item.category) ? (
+                    <>
+                        <RecordDetailRow
+                            label={t('recharge_payment_email')}
+                            value={item.from_email ?? item.fromEmail}
+                            useFontForAllLanguages
+                        />
+                        <RecordDetailRow
+                            label={t('commonall_enterfield_title_type')}
+                            value={getRechargeCategoryLabel(item.category, t)}
+                        />
+                        <RecordDetailRow label={t('recharge_remark')} value={item.memo} />
+                    </>
+                ) : (
+                    <>
+                        <RecordDetailRow
+                            label={t('xcard_recharge_rate')}
+                            value={formatFeeDisplay(item.feeRate, item.fixFee)}
+                            useFontForAllLanguages
+                        />
+                        <RecordDetailRow
+                            label={t('xcard_actual_fee')}
+                            value={formatNumberWithCommasFixed2(
+                                calcFee(item.fee, item.fixFee),
+                                '0.00',
+                            )}
+                            useFontForAllLanguages
+                        />
+                        <RecordDetailRow
+                            label={t('commonall_enterfield_title_type')}
+                            value={getRechargeCategoryLabel(item.category, t)}
+                        />
+                    </>
+                )}
 
                 <View className="flex-row items-center justify-between">
                     <AppText
@@ -287,7 +292,7 @@ export default function RechargeRecord() {
                 <View
                     style={[styles.divider, { backgroundColor: jsTheme[theme].colorBorderLine }]}
                 />
-            </TouchableOpacity>
+            </Pressable>
         )
     }
 

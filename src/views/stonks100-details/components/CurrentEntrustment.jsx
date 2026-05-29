@@ -33,7 +33,7 @@ const CurrentEntrustment = () => {
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(false)
-    const { theme, isLoggedIn } = useSelector((state) => state.user)
+    const { theme, isLoggedIn, priceColorConfig } = useSelector((state) => state.user)
     const toast = useToast()
 
     const getStockLimitOrders = useCallback(async () => {
@@ -96,14 +96,18 @@ const CurrentEntrustment = () => {
                         <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
-                                    className={`flex-row items-center justify-center rounded-md ${
-                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
-                                    }`}
+                                    className="flex-row items-center justify-center rounded-md"
                                     style={[
                                         styles.sideBadge,
                                         i18n.language !== 'en' && Platform.OS == 'android'
                                             ? styles.sideBadgeAndroid
                                             : styles.sideBadgeDefault,
+                                        {
+                                            backgroundColor:
+                                                item.side === 'BUY'
+                                                    ? priceColorConfig?.upColor || '#00C805'
+                                                    : priceColorConfig?.downColor || '#FF5000',
+                                        },
                                     ]}
                                 >
                                     <Text className="text-[#fff]" style={styles.sideBadgeText}>

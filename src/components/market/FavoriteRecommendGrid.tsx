@@ -166,7 +166,7 @@ export default function FavoriteRecommendGrid({
                                 <View className="flex-1">
                                     <View style={styles.symbolRow}>
                                         <Blurred3DBadge
-                                            src={item.icon}
+                                            src={item.icons}
                                             symbol={item.symbol}
                                             product={item.product}
                                             containerSize={proportionalScale(26)}

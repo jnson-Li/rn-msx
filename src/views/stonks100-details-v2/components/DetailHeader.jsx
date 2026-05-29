@@ -344,7 +344,7 @@ const DetailHeader = ({
                 {!showChartButton && (
                     <View className="flex-row items-center justify-center">
                         <Blurred3DBadge
-                            src={currentUS?.icon}
+                            src={currentUS?.icons}
                             containerSize={scaleUp(28)}
                             size={scaleUp(28)}
                             symbol={currentUS?.symbol}
