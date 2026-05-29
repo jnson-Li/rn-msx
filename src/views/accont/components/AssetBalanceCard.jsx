@@ -393,12 +393,14 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                                     <AppText
                                         className={`${displayConfig.colorClass} font-[500] text-[14px]`}
                                         useFontForAllLanguages
+                                        fontFamily="medium"
                                     >
                                         {` ${displayConfig.earnings} `}
                                     </AppText>
                                     <AppText
                                         className={`${displayConfig.percentColorClass} font-[500] text-[14px]`}
                                         useFontForAllLanguages
+                                        fontFamily="medium"
                                     >
                                         {`(${displayConfig.percent})`}
                                     </AppText>

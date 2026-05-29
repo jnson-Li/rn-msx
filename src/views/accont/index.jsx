@@ -156,7 +156,7 @@ function PreIpoCard({ item, t, isLast }) {
     const pnlRateNumber = Number(item?.pnlRate)
     const statusColorClassName =
         item?.status === 4
-            ? 'text-[--color-bg-green-rh]'
+            ? 'text-[#55B813]'
             : item?.status === 3
               ? 'text-[--color-text-warning]'
               : item?.status !== 5
