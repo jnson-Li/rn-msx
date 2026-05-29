@@ -435,6 +435,10 @@ export default function PreferenceSettings() {
                             trackColor={switchTrackColors}
                             thumbColor={switchThumbColor}
                             ios_backgroundColor={switchTrackOff}
+                            style={[
+                                styles.switch,
+                                { transform: [{ scale: Platform.OS === 'ios' ? 0.7 : 1 }] },
+                            ]}
                         />
                     </View>
                 </Pressable>

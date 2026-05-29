@@ -81,12 +81,23 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
     const [goodsRWA, setGoodsRWA] = useState<any>({})
+    const [chartData, setChartData] = useState<KLineItem[] | null>(null)
     const kLineRef = useRef<KLineChartRef>(null)
     const lastId = useRef<number>(null)
     const isLoadingHistory = useRef(false)
     const updateId = useRef(0)
     const requestSeqRef = useRef(0)
     const chartKey = `${normalizeSymbol(symbol)}-${String(type)}-${period}`
+    const shouldRenderKLineChart = Platform.OS === 'ios' || Boolean(chartData?.length)
+
+    const clearKLineData = () => {
+        if (Platform.OS === 'android') {
+            setChartData([])
+            return
+        }
+
+        kLineRef.current?.resetData([], true, true)
+    }
 
     const klineDataFormatter = (res: any) => {
         const arr = res.data
@@ -161,12 +172,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         const requestSeq = ++requestSeqRef.current
 
         if (!symbol) {
-            kLineRef.current?.resetData([], true, Platform.OS !== 'android')
+            clearKLineData()
             setLoading(false)
             return
         }
         setLoading(true)
-        kLineRef.current?.resetData([], true, Platform.OS !== 'android')
+        if (Platform.OS === 'android') {
+            setChartData(null)
+        } else {
+            kLineRef.current?.resetData([], true, true)
+        }
         try {
             // const res = await fetch_kline_list(period)
             const res = await getKLineData({
@@ -179,11 +194,11 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
             if (requestSeq !== requestSeqRef.current) return
             // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
-                kLineRef.current?.resetData([], true, Platform.OS !== 'android')
+                clearKLineData()
                 return
             }
             const newData = klineDataFormatter(res)
-            kLineRef.current?.resetData(newData, true, Platform.OS !== 'android')
+            setChartData(newData)
         } catch (err) {
             if (requestSeq !== requestSeqRef.current) return
             console.error('[ K线数据加载失败 ] >', err)
@@ -402,6 +417,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         goodsWebSocket()
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, period, loading, isFocused])
 
+    useEffect(() => {
+        if (!isFocused || !chartData?.length) return
+
+        const frameId = requestAnimationFrame(() => {
+            kLineRef.current?.resetData(chartData, true, Platform.OS !== 'android')
+        })
+
+        return () => cancelAnimationFrame(frameId)
+    }, [chartData, chartKey, isFocused])
+
     if (!isFocused) {
         return <View style={[fixedDarkTheme as any, styles.page]} />
     }
@@ -468,32 +493,34 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 </View>
             )}
             <View style={styles.kline}>
-                <KLineChart
-                    key={chartKey}
-                    ref={kLineRef}
-                    loading={loading}
-                    style={styles.kline}
-                    kLineState={kLineState}
-                    onSlidLeft={onSlidLeft}
-                    onSlidRight={onSlidRight}
-                    mainValueFormatter={getPriceFormatter()}
-                    dateTimeFormatter={dateTimeFormatter[period]}
-                    selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
-                    candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
-                    backgroundFillBottomColor={fixedDarkColors.background}
-                    backgroundFillTopColor={fixedDarkColors.background}
-                    gridLineColor={fixedDarkColors.gridLine}
-                    priceLabelRightTextColor={fixedDarkColors.text}
-                    priceLabelRightBackgroundColor={fixedDarkColors.background}
-                    increaseColor={fixedDarkColors.upText}
-                    decreaseColor={fixedDarkColors.downText}
-                    gridColumns={4}
-                    ma1Color="#FF59C5"
-                    ma2Color="#AB6EF5"
-                    ma3Color="#FAAD14"
-                    volMa1Color="#FAAD14"
-                    volMa2Color="#AB6EF5"
-                />
+                {shouldRenderKLineChart ? (
+                    <KLineChart
+                        key={chartKey}
+                        ref={kLineRef}
+                        loading={loading}
+                        style={styles.kline}
+                        kLineState={kLineState}
+                        onSlidLeft={onSlidLeft}
+                        onSlidRight={onSlidRight}
+                        mainValueFormatter={getPriceFormatter()}
+                        dateTimeFormatter={dateTimeFormatter[period]}
+                        selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
+                        candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
+                        backgroundFillBottomColor={fixedDarkColors.background}
+                        backgroundFillTopColor={fixedDarkColors.background}
+                        gridLineColor={fixedDarkColors.gridLine}
+                        priceLabelRightTextColor={fixedDarkColors.text}
+                        priceLabelRightBackgroundColor={fixedDarkColors.background}
+                        increaseColor={fixedDarkColors.upText}
+                        decreaseColor={fixedDarkColors.downText}
+                        gridColumns={4}
+                        ma1Color="#FF59C5"
+                        ma2Color="#AB6EF5"
+                        ma3Color="#FAAD14"
+                        volMa1Color="#FAAD14"
+                        volMa2Color="#AB6EF5"
+                    />
+                ) : null}
                 {loading ? (
                     <View style={[styles.loading, { backgroundColor: fixedDarkColors.background }]}>
                         <ActivityIndicator color={fixedDarkColors.upText} size={40} />

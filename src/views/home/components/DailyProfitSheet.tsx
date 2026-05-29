@@ -264,7 +264,7 @@ export default function DailyProfitSheet({
                                     {t_local.stonks_beginning_asset}
                                 </AppText>
                                 <AppText
-                                    className="text-[--color-text-subtle]"
+                                    className="text-[--color-text-weak]"
                                     style={styles.timeText}
                                     useFontForAllLanguages
                                 >
@@ -293,7 +293,7 @@ export default function DailyProfitSheet({
                                     {t_local.stonks_ending_asset}
                                 </AppText>
                                 <AppText
-                                    className="text-[--color-text-subtle]"
+                                    className="text-[--color-text-weak]"
                                     style={styles.timeText}
                                     useFontForAllLanguages
                                 >
@@ -348,12 +348,12 @@ export default function DailyProfitSheet({
                         />
 
                         <AppText
-                            className="text-[--color-text-subtle]"
+                            className="text-[--color-text-weak]"
                             style={[styles.formulaText, styles.formulaSpacing]}
                         >
                             {t_local.stonks_today_profit_formula_1}
                         </AppText>
-                        <AppText className="text-[--color-text-subtle]" style={styles.formulaText}>
+                        <AppText className="text-[--color-text-weak]" style={styles.formulaText}>
                             {t_local.stonks_today_profit_formula_2}
                         </AppText>
                     </View>
@@ -361,7 +361,7 @@ export default function DailyProfitSheet({
                     <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     <AppText
-                        className="text-[--color-text-subtle] opacity-80"
+                        className="text-[--color-text-weak] opacity-80"
                         style={styles.disclaimerText}
                     >
                         {t_local.stonks_today_profit_disclaimer}
