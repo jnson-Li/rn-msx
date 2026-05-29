@@ -1,6 +1,7 @@
 import React, { memo, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import AppText from '@/components/AppText'
 import { ChevronDownIcon } from '@/assets/icon'
@@ -25,8 +26,6 @@ const pf = (value) => proportionalFontScale(value)
 const COLORS = {
     text: '#ffffff',
     subtleText: 'rgba(255, 255, 255, 0.5)',
-    upText: '#00C805',
-    downText: '#FF5000',
 }
 
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
@@ -57,7 +56,11 @@ function TradeQuoteStatsPanel({
     precision = 2,
 }) {
     const { t, i18n } = useTranslation()
+    const { priceColorConfig } = useSelector((state) => state.user)
     const [expanded, setExpanded] = useState(false)
+
+    const upColor = priceColorConfig?.upColor
+    const downColor = priceColorConfig?.downColor
 
     const isZh = isZhLayout(i18n.language)
     const isCryptoContractMode = activeMode === 'cryptoContract'
@@ -228,7 +231,7 @@ function TradeQuoteStatsPanel({
         }
     }, [balanceItem.book_value_per_share, contract, detail, overview, price])
 
-    const priceColor = Number(changePercent) < 0 ? COLORS.downText : COLORS.upText
+    const priceColor = Number(changePercent) < 0 ? downColor : upColor
 
     const priceText =
         price === undefined || price === null
@@ -327,10 +330,11 @@ function TradeQuoteStatsPanel({
         { label: t('trade_quote_dividend_ttm'), value: formatPlainValue(metrics.dividendTtm) },
     ]
 
+    const expandedDetailOffset = 2
     const expandedEnRows = expandedCol1.map((leftItem, index) => ({
         left: leftItem,
-        middle: expandedCol2[index + 2],
-        right: expandedCol3[index + 2],
+        middle: expandedCol2[index + expandedDetailOffset],
+        right: expandedCol3[index + expandedDetailOffset],
     }))
 
     const renderPriceBlock = (compact = false) => (
@@ -344,11 +348,14 @@ function TradeQuoteStatsPanel({
             <AppText
                 style={[
                     compact ? styles.priceValueCompact : styles.priceValue,
+                    styles.priceValueAutoFit,
                     { color: priceColor },
                 ]}
                 fontFamily="medium"
                 useFontForAllLanguages
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
             >
                 {priceText}
             </AppText>
@@ -382,61 +389,69 @@ function TradeQuoteStatsPanel({
         </View>
     )
 
-    const renderZhInlineMetric = (item, index, compact = false) => (
-        <View
-            key={`${item.label}-${index}`}
-            style={[
-                styles.zhInlineMetric,
-                compact ? styles.zhInlineMetricCompact : styles.zhInlineMetricDetail,
-            ]}
-        >
-            <AppText
-                style={styles.zhInlineLabel}
-                fontFamily="regular"
-                useFontForAllLanguages
-                numberOfLines={1}
-            >
-                {formatZhLabel(item.label)}
-            </AppText>
-            <AppText
-                style={styles.zhInlineValue}
-                fontFamily="medium"
-                useFontForAllLanguages
-                numberOfLines={1}
-            >
-                {item.value}
-            </AppText>
-        </View>
-    )
+    const renderZhInlineMetric = (item, index, compact = false) => {
+        if (!item) return null
 
-    const renderEnStackMetric = (item, index, compact = false, align = 'left', customStyle) => (
-        <View
-            key={`${item.label}-${index}`}
-            style={[
-                styles.enStackMetric,
-                compact ? styles.enStackMetricCompact : styles.enStackMetricDetail,
-                align === 'right' && styles.enStackMetricRight,
-                customStyle,
-            ]}
-        >
-            <AppText
-                style={[styles.enStackLabel, align === 'right' && styles.enStackLabelRight]}
-                fontFamily="regular"
-                useFontForAllLanguages
-                numberOfLines={1}
+        return (
+            <View
+                key={`${item.label}-${index}`}
+                style={[
+                    styles.zhInlineMetric,
+                    compact ? styles.zhInlineMetricCompact : styles.zhInlineMetricDetail,
+                ]}
             >
-                {item.label}
-            </AppText>
-            <AppText
-                style={[styles.enStackValue, align === 'right' && styles.enStackValueRight]}
-                fontFamily="medium"
-                useFontForAllLanguages
-                numberOfLines={1}
+                <AppText
+                    style={styles.zhInlineLabel}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                    numberOfLines={1}
+                >
+                    {formatZhLabel(item.label)}
+                </AppText>
+                <AppText
+                    style={styles.zhInlineValue}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                    numberOfLines={1}
+                >
+                    {item.value}
+                </AppText>
+            </View>
+        )
+    }
+
+    const renderEnStackMetric = (item, index, compact = false, align = 'left', customStyle) => {
+        if (!item) return null
+
+        return (
+            <View
+                key={`${item.label}-${index}`}
+                style={[
+                    styles.enStackMetric,
+                    compact ? styles.enStackMetricCompact : styles.enStackMetricDetail,
+                    align === 'right' && styles.enStackMetricRight,
+                    customStyle,
+                ]}
             >
-                {item.value}
-            </AppText>
-        </View>
-    )
+                <AppText
+                    style={[styles.enStackLabel, align === 'right' && styles.enStackLabelRight]}
+                    fontFamily="regular"
+                    useFontForAllLanguages
+                    numberOfLines={1}
+                >
+                    {item.label}
+                </AppText>
+                <AppText
+                    style={[styles.enStackValue, align === 'right' && styles.enStackValueRight]}
+                    fontFamily="medium"
+                    useFontForAllLanguages
+                    numberOfLines={1}
+                >
+                    {item.value}
+                </AppText>
+            </View>
+        )
+    }
 
     const renderThreeColumns = (columns, rowStyle) => (
         <View style={[styles.threeColumnRow, rowStyle]}>
@@ -592,8 +607,8 @@ function TradeQuoteStatsPanel({
 
 const styles = StyleSheet.create({
     root: {
-        paddingHorizontal: ps(16),
-        paddingTop: pv(12),
+        paddingHorizontal: ps(20),
+        paddingTop: pv(8),
         paddingBottom: pv(4),
     },
     threeColumnRow: {
@@ -609,6 +624,8 @@ const styles = StyleSheet.create({
     },
     priceBlock: {
         minWidth: 0,
+        alignSelf: 'stretch',
+        width: '100%',
     },
     priceBlockContractMode: {
         width: '100%',
@@ -628,7 +645,7 @@ const styles = StyleSheet.create({
     enCollapsedMiddleCol: {
         flex: 1,
         minWidth: 0,
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         marginRight: ps(12),
     },
     enCollapsedRightCol: {
@@ -655,7 +672,7 @@ const styles = StyleSheet.create({
     priceValue: {
         fontSize: pf(28),
         lineHeight: pf(32),
-        fontWeight: '500',
+        fontWeight: '600',
         includeFontPadding: false,
     },
     priceValueCompact: {
@@ -663,6 +680,10 @@ const styles = StyleSheet.create({
         lineHeight: pf(22),
         fontWeight: '500',
         includeFontPadding: false,
+    },
+    priceValueAutoFit: {
+        flexShrink: 1,
+        width: '100%',
     },
     priceMetaRow: {
         flexDirection: 'row',
@@ -715,16 +736,14 @@ const styles = StyleSheet.create({
         marginBottom: pv(6),
     },
     zhInlineLabel: {
-        fontSize: pf(12),
-        lineHeight: pf(16),
+        fontSize: pf(11),
         color: COLORS.subtleText,
         includeFontPadding: false,
         flexShrink: 1,
         marginRight: ps(8),
     },
     zhInlineValue: {
-        fontSize: pf(12),
-        lineHeight: pf(16),
+        fontSize: pf(11),
         color: COLORS.text,
         fontWeight: '500',
         includeFontPadding: false,
@@ -738,7 +757,7 @@ const styles = StyleSheet.create({
     enCollapsedRow: {
         flexDirection: 'row',
         width: '100%',
-        alignItems: 'center',
+        alignItems: 'flex-start',
     },
     enExpandedRow: {
         flexDirection: 'row',

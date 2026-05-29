@@ -150,6 +150,10 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
         () => Math.max(pv(20), insets.bottom + pv(6)),
         [insets.bottom],
     )
+    const bottomActionMarginBottom = useMemo(
+        () => Math.max(insets.bottom, pv(12)),
+        [insets.bottom],
+    )
 
     useEffect(() => {
         setList([])
@@ -531,7 +535,10 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
                                 </View>
 
                                 <AppButton
-                                    style={styles.tradeButton}
+                                    style={[
+                                        styles.bottomAction,
+                                        { marginBottom: bottomActionMarginBottom },
+                                    ]}
                                     textStyle={styles.tradeButtonText}
                                     textClassName=""
                                     onPress={handleTradeFromDetail}
@@ -552,7 +559,7 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
             <View style={styles.listOuterFlex}>{renderListBody()}</View>
 
             <AppButton
-                style={styles.tradeButton}
+                style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}
                 textStyle={styles.tradeButtonText}
                 textClassName=""
                 onPress={goTrade}
@@ -635,10 +642,10 @@ const styles = StyleSheet.create({
         fontSize: pf(13),
         lineHeight: pf(18),
     },
-    tradeButton: {
+    bottomAction: {
         height: pv(44),
         marginHorizontal: ps(16),
-        marginVertical: pv(16),
+        marginTop: pv(16),
         borderRadius: pv(22),
     },
     tradeButtonText: {

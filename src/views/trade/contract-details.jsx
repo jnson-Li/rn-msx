@@ -254,7 +254,14 @@ export default function TradeContractDetails({ route }) {
                 marketCategoryKey,
                 symbol,
             }),
-        [contractPreview, detailContract, marketCategoryKey, routeContractInfo, selectedMode, symbol],
+        [
+            contractPreview,
+            detailContract,
+            marketCategoryKey,
+            routeContractInfo,
+            selectedMode,
+            symbol,
+        ],
     )
     const isRwaContractMode = activeMode === 'rwaContract'
     const tabs = useMemo(
@@ -268,6 +275,10 @@ export default function TradeContractDetails({ route }) {
     const chartHeight = useMemo(
         () => Math.round(windowHeight * CHART_HEIGHT_SCREEN_RATIO),
         [windowHeight],
+    )
+    const bottomActionMarginBottom = useMemo(
+        () => Math.max(insets.bottom, proportionalVerticalScale(12)),
+        [insets.bottom],
     )
     const precision = Number(detailContract?.pricePrecision ?? 2)
     const resolvedContractType = isRwaContractMode ? 1 : 3
@@ -459,7 +470,7 @@ export default function TradeContractDetails({ route }) {
 
             {!isSpotCryptoDetailLayout ? (
                 <AppButton
-                    style={styles.tradeButton}
+                    style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}
                     textStyle={styles.tradeButtonText}
                     textClassName=""
                     onPress={handleTradePress}
@@ -469,7 +480,11 @@ export default function TradeContractDetails({ route }) {
                 </AppButton>
             ) : (
                 <View
-                    style={styles.spotDisabledBar}
+                    style={[
+                        styles.bottomAction,
+                        styles.spotDisabledBar,
+                        { marginBottom: bottomActionMarginBottom },
+                    ]}
                     pointerEvents="none"
                     accessibilityRole="text"
                     accessibilityState={{ disabled: true }}
@@ -583,7 +598,7 @@ export default function TradeContractDetails({ route }) {
 
             <View
                 style={[
-                    styles.tabBarWrap,
+                    // styles.tabBarWrap,
                     {
                         borderBottomWidth: StyleSheet.hairlineWidth,
                         borderBottomColor: FIXED_DARK_COLORS.borderLine,
@@ -661,8 +676,10 @@ const styles = StyleSheet.create({
     },
     tabItem: {
         position: 'relative',
-        paddingTop: proportionalVerticalScale(12),
-        paddingBottom: proportionalVerticalScale(12),
+        // paddingTop: proportionalVerticalScale(12),
+        // paddingBottom: proportionalVerticalScale(12),
+        height: proportionalVerticalScale(44),
+        justifyContent: 'center',
         alignItems: 'center',
     },
     tabItemSpacing: {
@@ -701,10 +718,10 @@ const styles = StyleSheet.create({
         elevation: 10,
         backgroundColor: 'transparent',
     },
-    tradeButton: {
+    bottomAction: {
         height: proportionalVerticalScale(44),
         marginHorizontal: proportionalVerticalScale(16),
-        marginVertical: proportionalVerticalScale(16),
+        marginTop: proportionalVerticalScale(16),
         borderRadius: proportionalVerticalScale(22),
     },
     tradeButtonText: {
@@ -712,10 +729,6 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     spotDisabledBar: {
-        height: proportionalVerticalScale(44),
-        marginHorizontal: proportionalVerticalScale(16),
-        marginVertical: proportionalVerticalScale(16),
-        borderRadius: proportionalVerticalScale(22),
         backgroundColor: 'rgba(255, 255, 255, 0.12)',
         alignItems: 'center',
         justifyContent: 'center',

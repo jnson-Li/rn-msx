@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import { useNavigation } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import navigation from '@/navigation/navigation'
 import {
     proportionalFontScale,
@@ -47,9 +48,14 @@ const OverviewTab = memo(
         tradeTargetMode = 'spot',
     }) => {
         const { t, i18n } = useTranslation()
+        const insets = useSafeAreaInsets()
         // const navigation = useNavigation()
         const [introExpanded, setIntroExpanded] = useState(false)
         const detail = currentUS || {}
+        const bottomActionMarginBottom = useMemo(
+            () => Math.max(insets.bottom, pv(12)),
+            [insets.bottom],
+        )
 
         useEffect(() => {
             setIntroExpanded(false)
@@ -294,7 +300,7 @@ const OverviewTab = memo(
                 </ScrollView>
 
                 <AppButton
-                    style={styles.tradeButton}
+                    style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}
                     textStyle={styles.tradeButtonText}
                     textClassName=""
                     onPress={() => {
@@ -381,10 +387,10 @@ const styles = StyleSheet.create({
         fontSize: pf(14),
         lineHeight: pf(20),
     },
-    tradeButton: {
+    bottomAction: {
         height: pv(44),
-        marginHorizontal: pv(16),
-        marginVertical: pv(16),
+        marginHorizontal: ps(16),
+        marginTop: pv(16),
         borderRadius: pv(22),
     },
     tradeButtonText: {

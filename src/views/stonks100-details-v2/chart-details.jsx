@@ -1,6 +1,6 @@
 import { View, StyleSheet, Pressable, ScrollView, useWindowDimensions } from 'react-native'
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
 import { queryUsStocksDetail, queryUsStocksList, queryStockExtInfo } from '@/api/us-trade.js'
@@ -118,8 +118,10 @@ const styles = StyleSheet.create({
     },
     tabItem: {
         position: 'relative',
-        paddingTop: proportionalVerticalScale(12),
-        paddingBottom: proportionalVerticalScale(12),
+        // paddingTop: proportionalVerticalScale(12),
+        // paddingBottom: proportionalVerticalScale(12),
+        height: proportionalVerticalScale(44),
+        justifyContent: 'center',
         alignItems: 'center',
     },
     tabItemSpacing: {
@@ -142,10 +144,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    authButton: {
+    bottomAction: {
         height: proportionalVerticalScale(44),
-        marginHorizontal: proportionalVerticalScale(16),
-        marginVertical: proportionalVerticalScale(16),
+        marginHorizontal: proportionalScale(16),
+        marginTop: proportionalVerticalScale(16),
         borderRadius: proportionalVerticalScale(22),
     },
     authButtonText: {
@@ -188,6 +190,7 @@ const Stonks100ChartDetails = ({ route }) => {
     const routeSymbol = normalizeRwaChartSymbol(detailInfo?.symbol)
     const { i18n, t } = useTranslation()
     const { height: windowHeight } = useWindowDimensions()
+    const insets = useSafeAreaInsets()
     const { market } = useTradeMarketRealtime()
     const { priceColorConfig } = useSelector((state) => state.user)
     const fixedDarkTheme = useMemo(() => getFixedDarkTheme(priceColorConfig), [priceColorConfig])
@@ -209,6 +212,10 @@ const Stonks100ChartDetails = ({ route }) => {
     const chartHeight = useMemo(
         () => Math.round(windowHeight * CHART_HEIGHT_SCREEN_RATIO),
         [windowHeight],
+    )
+    const bottomActionMarginBottom = useMemo(
+        () => Math.max(insets.bottom, proportionalVerticalScale(12)),
+        [insets.bottom],
     )
 
     useSyncTradeRealtimeTarget({
@@ -407,7 +414,10 @@ const Stonks100ChartDetails = ({ route }) => {
                         <View
                             style={[
                                 styles.chartContainer,
-                                { height: chartHeight, minHeight: chartHeight },
+                                {
+                                    height: chartHeight,
+                                    minHeight: chartHeight,
+                                },
                             ]}
                         >
                             <KLinePage symbol={currentUS?.symbol} type={1} />
@@ -420,7 +430,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         </View>
                     </ScrollView>
                     <AppButton
-                        style={styles.authButton}
+                        style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}
                         textStyle={styles.authButtonText}
                         textClassName=""
                         onPress={() => {
@@ -489,7 +499,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
     return (
         <SafeAreaView
-            edges={['top', 'bottom']}
+            edges={['top']}
             className="flex-1"
             style={[
                 fixedDarkTheme,
@@ -506,7 +516,7 @@ const Stonks100ChartDetails = ({ route }) => {
             />
             <View
                 style={[
-                    styles.tabScrollContainer,
+                    // styles.tabScrollContainer,
                     {
                         borderBottomWidth: StyleSheet.hairlineWidth,
                         borderBottomColor: fixedDarkColors.borderLine,
