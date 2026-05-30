@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
         marginRight: ps(6),
     },
     priceMetaTextCompact: {
-        fontSize: pf(12),
+        fontSize: pf(11),
         lineHeight: pf(14),
         color: COLORS.text,
         fontWeight: '500',

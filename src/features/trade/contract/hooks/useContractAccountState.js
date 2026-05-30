@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 
 import { getStockContractPositions, getTrialFundSummary } from '@/api/contract'
 import { setTradeContractAccountState } from '@/store/slices/trade-contract-slice'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 function toSafeNumber(value) {
     const nextValue = Number(value)
@@ -11,13 +12,9 @@ function toSafeNumber(value) {
 }
 
 function formatUsdtAmount(value) {
-    const nextValue = toSafeNumber(value)
     // 余额保留两位 正常展示为0.00  等有需要时在展示为0
     // if (nextValue === 0) return '0'
-    return nextValue.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })
+    return formatNumberWithCommasFixed2(value, '0.00', 2)
 }
 
 // 拉取合约账户持仓/余额，写入 Redux。仅缺 symbol 或 contractType 时清零；页面失焦不刷空也不立刻重拉，回焦跳过首次请求后继续 4s 轮询。

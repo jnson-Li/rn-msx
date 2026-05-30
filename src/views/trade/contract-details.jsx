@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
     },
     tabRow: {
-        paddingHorizontal: proportionalScale(16),
+        paddingHorizontal: proportionalScale(20),
         alignItems: 'center',
     },
     tabItem: {
