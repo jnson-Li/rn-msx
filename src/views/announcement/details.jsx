@@ -16,6 +16,7 @@ import {
 } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
+import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
@@ -93,6 +94,10 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(16),
         fontWeight: 'bold',
     },
+    sectionDivider: {
+        height: 1,
+        marginVertical: proportionalVerticalScale(20),
+    },
 })
 
 const AnnouncementDetails = ({ route }) => {
@@ -105,6 +110,13 @@ const AnnouncementDetails = ({ route }) => {
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
+    const articleHtmlProps = createArticleRenderHtmlProps({
+        textColor: htmlTextColor,
+        weakTextColor: theme === 'dark' ? 'rgba(250, 250, 250, 0.72)' : '#666666',
+        linkColor: '#4a99e9',
+        borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#f2f2f2',
+        surfaceColor: theme === 'dark' ? '#333333' : '#f2f2f2',
+    })
 
     const formatAnnouncementTime = (timestamp) => {
         if (!timestamp) return ''
@@ -180,10 +192,7 @@ const AnnouncementDetails = ({ route }) => {
             }
 
             if (routeInfo.type === 'contract') {
-                navigation.navigate(
-                    'ContractDetails',
-                    buildContractDetailsRouteParams(routeInfo),
-                )
+                navigation.navigate('ContractDetails', buildContractDetailsRouteParams(routeInfo))
                 return
             }
 
@@ -211,7 +220,7 @@ const AnnouncementDetails = ({ route }) => {
                 classKey: 'system_msg',
                 langKey: i18n.language,
             })
-            console.log('[ res公告 ] >', res.data.actualContent)
+            console.log('[ res公告 ] >', res.data)
             if (res?.extra?.code === 0) {
                 setAnnouncementDetails(res.data ?? {})
             }
@@ -279,15 +288,8 @@ const AnnouncementDetails = ({ route }) => {
                     >
                         {formatAnnouncementTime(announcementDetails?.ctime)}
                     </AppText>
-                    {!!announcementDetails?.actualSmallTitle && (
-                        <AppText
-                            className="text-[--color-text]"
-                            fontFamily="regular"
-                            style={styles.subTitle}
-                        >
-                            {announcementDetails.actualSmallTitle}
-                        </AppText>
-                    )}
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
+
                     <RenderHTML
                         contentWidth={width}
                         source={{
@@ -300,57 +302,7 @@ const AnnouncementDetails = ({ route }) => {
                                 onPress: handleAnnouncementLinkPress,
                             },
                         }}
-                        baseStyle={{ color: htmlTextColor }}
-                        tagsStyles={{
-                            p: {
-                                color: htmlTextColor,
-                                ...styles.htmlParagraph,
-                            },
-                            li: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            ul: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            ol: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            h1: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeadingLarge,
-                            },
-                            h2: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeadingLarge,
-                            },
-                            h3: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h4: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            a: {
-                                color: '#4a99e9',
-                                textDecorationLine: 'underline',
-                            },
-                            h5: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h6: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            strong: {
-                                color: htmlTextColor,
-                                ...styles.htmlStrong,
-                            },
-                        }}
+                        {...articleHtmlProps}
                     />
                 </ScrollView>
             )}

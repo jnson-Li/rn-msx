@@ -451,7 +451,7 @@ const translations = {
         login_input_invite: 'Please enter your invitation code',
         login_password_rule:
             'The password must be 8–16 characters long and include letters and numbers',
-        login_send_code: 'Get verification code',
+        login_send_code: 'Get',
         login_resend_code: 'Resend',
         login_welcome_back: 'Welcome back!',
         login_welcome_MSX: 'Welcome to MSX!',

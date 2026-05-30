@@ -13,6 +13,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
@@ -95,6 +96,13 @@ const NewsDetails = ({ route }) => {
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
+    const articleHtmlProps = createArticleRenderHtmlProps({
+        textColor: htmlTextColor,
+        weakTextColor: theme === 'dark' ? 'rgba(250, 250, 250, 0.72)' : '#666666',
+        linkColor: '#4a99e9',
+        borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#f2f2f2',
+        surfaceColor: theme === 'dark' ? '#333333' : '#f2f2f2',
+    })
     // 时间格式化函数
     const formatArticleTime = (timestamp) => {
         if (!timestamp) return ''
@@ -228,49 +236,7 @@ const NewsDetails = ({ route }) => {
                                 newsDetails?.content?.[0]?.content ?? '',
                             ),
                         }}
-                        baseStyle={{ color: htmlTextColor }}
-                        tagsStyles={{
-                            p: {
-                                color: htmlTextColor,
-                                ...styles.htmlParagraph,
-                            },
-                            li: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            ul: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            ol: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            h1: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeadingLarge,
-                            },
-                            h2: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeadingLarge,
-                            },
-                            h3: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h6: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h5: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h4: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                        }}
+                        {...articleHtmlProps}
                     />
                 </ScrollView>
             )}

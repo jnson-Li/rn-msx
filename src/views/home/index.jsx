@@ -110,7 +110,7 @@ export default function HomePage() {
                     JSON.stringify(versionInfo || null),
                 )
 
-                if (disposed || !versionInfo?.hasNewVersion) return
+                // if (disposed || !versionInfo?.hasNewVersion) return
 
                 if (versionInfo.forceUpgrade) {
                     setAppVersionInfo(versionInfo)
@@ -121,7 +121,7 @@ export default function HomePage() {
                 const today = getTodayKey()
                 const lastShownDay = await AsyncStorage.getItem(APP_VERSION_MODAL_LAST_SHOWN_KEY)
 
-                if (disposed || lastShownDay === today) return
+                // if (disposed || lastShownDay === today) return
 
                 await AsyncStorage.setItem(APP_VERSION_MODAL_LAST_SHOWN_KEY, today)
 

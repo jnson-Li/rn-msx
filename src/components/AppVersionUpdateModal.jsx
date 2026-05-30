@@ -9,6 +9,7 @@ import AppText from '@/components/AppText'
 import UpdateVersionDarkIcon from '@/assets/icon/update-version/UpdateVersionDarkIcon'
 import UpdateVersionLightIcon from '@/assets/icon/update-version/UpdateVersionLightIcon'
 import { jsTheme } from '@/theme/jstheme'
+import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -104,6 +105,15 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal =
             : t('app_version_update_content_empty')
     const htmlTextColor = jsTheme[theme]?.colorTextWeak || jsTheme.light.colorTextWeak
     const strongTextColor = jsTheme[theme]?.colorText || jsTheme.light.colorText
+    const borderColor = jsTheme[theme]?.colorBorderLine || 'rgba(127, 127, 127, 0.24)'
+    const surfaceColor = jsTheme[theme]?.colorBackgroundPrimary100 || 'rgba(127, 127, 127, 0.12)'
+    const articleHtmlProps = createArticleRenderHtmlProps({
+        textColor: htmlTextColor,
+        weakTextColor: htmlTextColor,
+        borderColor,
+        surfaceColor,
+        baseFontSize: 14,
+    })
     const contentWidth = Math.min(width * 0.92, proportionalScale(320)) - proportionalScale(40)
 
     const handleUpgrade = async () => {
@@ -148,36 +158,12 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal =
                 <RenderHTML
                     contentWidth={contentWidth}
                     source={{ html: updateContent }}
-                    baseStyle={{
-                        color: htmlTextColor,
-                        ...styles.updateContentText,
-                    }}
+                    {...articleHtmlProps}
                     tagsStyles={{
-                        p: {
-                            color: htmlTextColor,
-                            ...styles.updateContentText,
-                            marginTop: 0,
-                            marginBottom: 0,
-                        },
-                        u: {
-                            color: htmlTextColor,
-                        },
-                        span: {
-                            color: htmlTextColor,
-                            ...styles.updateContentText,
-                        },
-                        s: {
-                            color: htmlTextColor,
-                            ...styles.updateContentText,
-                        },
-                        code: {
-                            color: htmlTextColor,
-                            ...styles.updateContentText,
-                        },
+                        ...articleHtmlProps.tagsStyles,
                         strong: {
+                            ...articleHtmlProps.tagsStyles.strong,
                             color: strongTextColor,
-                            fontWeight: '600',
-                            ...styles.updateContentText,
                         },
                     }}
                 />
