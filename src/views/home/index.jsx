@@ -150,7 +150,6 @@ export default function HomePage() {
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <EasUpdateBootstrap />
-            <GlobalIpRestrictionGuard enabled={isFocused} />
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <Pressable
                     style={styles.avatarButton}
@@ -213,7 +212,10 @@ export default function HomePage() {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {
-                        navigation.navigate('ContractDetails', buildContractDetailsRouteParams(item))
+                        navigation.navigate(
+                            'ContractDetails',
+                            buildContractDetailsRouteParams(item),
+                        )
                     } else if (category === 'crypto') {
                         navigation.navigate(
                             'ContractDetails',
@@ -247,7 +249,9 @@ export default function HomePage() {
                 visible={appVersionModalVisible}
                 versionInfo={appVersionInfo}
                 onClose={() => setAppVersionModalVisible(false)}
+                useNativeModal={false}
             />
+            <GlobalIpRestrictionGuard enabled={isFocused} />
         </View>
     )
 }

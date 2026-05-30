@@ -78,9 +78,21 @@ const styles = StyleSheet.create({
         width: '46%',
         height: '100%',
     },
+    inlineRoot: {
+        ...StyleSheet.absoluteFillObject,
+        zIndex: 900,
+        elevation: 900,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: proportionalScale(16),
+    },
+    inlineBackdrop: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(0,0,0,0.60)',
+    },
 })
 
-const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
+const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal = true }) => {
     const { theme } = useSelector((state) => state.user)
     const { t } = useTranslation()
     const { width } = useWindowDimensions()
@@ -104,81 +116,85 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
         onClose?.()
     }
 
-    return (
-        <Modal
-            isOpen={visible}
-            onClose={handleClose}
-            closeOnOverlayClick={!isForceUpgrade}
-            isKeyboardDismissable={!isForceUpgrade}
-        >
-            <ModalBackdrop />
-            <ModalContent className="bg-[--modal-bg-color] pt-0" style={styles.content}>
-                <ModalBody
-                    style={styles.body}
-                    contentContainerStyle={{ flexGrow: 0 }}
-                    showsVerticalScrollIndicator={false}
+    const renderContent = () => (
+        <ModalContent className="bg-[--modal-bg-color] pt-0" style={styles.content}>
+            <ModalBody
+                style={styles.body}
+                contentContainerStyle={{ flexGrow: 0 }}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.iconWrap}>
+                    <IconComponent />
+                </View>
+                <AppText className="text-[--color-text]" style={styles.title} fontFamily="bold">
+                    {isForceUpgrade
+                        ? t('app_version_force_update_title')
+                        : t('app_version_update_title')}
+                </AppText>
+                <AppText
+                    className="text-[--color-text-subtle]"
+                    style={styles.version}
+                    useFontForAllLanguages
                 >
-                    <View style={styles.iconWrap}>
-                        <IconComponent />
-                    </View>
-                    <AppText className="text-[--color-text]" style={styles.title} fontFamily="bold">
-                        {isForceUpgrade
-                            ? t('app_version_force_update_title')
-                            : t('app_version_update_title')}
-                    </AppText>
-                    <AppText
-                        className="text-[--color-text-subtle]"
-                        style={styles.version}
-                        useFontForAllLanguages
-                    >
-                        V{versionInfo?.latestVersion || ''}
-                    </AppText>
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.sectionTitle}
-                        fontFamily="medium"
-                    >
-                        {t('app_version_update_content_title')}
-                    </AppText>
-                    <RenderHTML
-                        contentWidth={contentWidth}
-                        source={{ html: updateContent }}
-                        baseStyle={{
+                    V{versionInfo?.latestVersion || ''}
+                </AppText>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.sectionTitle}
+                    fontFamily="medium"
+                >
+                    {t('app_version_update_content_title')}
+                </AppText>
+                <RenderHTML
+                    contentWidth={contentWidth}
+                    source={{ html: updateContent }}
+                    baseStyle={{
+                        color: htmlTextColor,
+                        ...styles.updateContentText,
+                    }}
+                    tagsStyles={{
+                        p: {
                             color: htmlTextColor,
                             ...styles.updateContentText,
-                        }}
-                        tagsStyles={{
-                            p: {
-                                color: htmlTextColor,
-                                ...styles.updateContentText,
-                                marginTop: 0,
-                                marginBottom: 0,
-                            },
-                            u: {
-                                color: htmlTextColor,
-                            },
-                            span: {
-                                color: htmlTextColor,
-                                ...styles.updateContentText,
-                            },
-                            s: {
-                                color: htmlTextColor,
-                                ...styles.updateContentText,
-                            },
-                            code: {
-                                color: htmlTextColor,
-                                ...styles.updateContentText,
-                            },
-                            strong: {
-                                color: strongTextColor,
-                                fontWeight: '600',
-                                ...styles.updateContentText,
-                            },
-                        }}
-                    />
-                </ModalBody>
-                <ModalFooter style={styles.footer}>
-                    {isForceUpgrade ? (
+                            marginTop: 0,
+                            marginBottom: 0,
+                        },
+                        u: {
+                            color: htmlTextColor,
+                        },
+                        span: {
+                            color: htmlTextColor,
+                            ...styles.updateContentText,
+                        },
+                        s: {
+                            color: htmlTextColor,
+                            ...styles.updateContentText,
+                        },
+                        code: {
+                            color: htmlTextColor,
+                            ...styles.updateContentText,
+                        },
+                        strong: {
+                            color: strongTextColor,
+                            fontWeight: '600',
+                            ...styles.updateContentText,
+                        },
+                    }}
+                />
+            </ModalBody>
+            <ModalFooter style={styles.footer}>
+                {isForceUpgrade ? (
+                    <AppButton
+                        type="green"
+                        className="rounded-full"
+                        style={styles.button}
+                        textStyle={styles.updateText}
+                        onPress={handleUpgrade}
+                    >
+                        {t('app_version_upgrade_now')}
+                    </AppButton>
+                ) : (
+                    <>
                         <AppButton
                             type="green"
                             className="rounded-full"
@@ -188,30 +204,44 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose }) => {
                         >
                             {t('app_version_upgrade_now')}
                         </AppButton>
-                    ) : (
-                        <>
-                            <AppButton
-                                type="green"
-                                className="rounded-full"
-                                style={styles.button}
-                                textStyle={styles.updateText}
-                                onPress={handleUpgrade}
-                            >
-                                {t('app_version_upgrade_now')}
-                            </AppButton>
-                            <AppButton
-                                type="gray"
-                                className="mt-3 rounded-full"
-                                style={styles.button}
-                                textStyle={styles.updateText}
-                                onPress={handleClose}
-                            >
-                                {t('app_version_skip_upgrade')}
-                            </AppButton>
-                        </>
-                    )}
-                </ModalFooter>
-            </ModalContent>
+                        <AppButton
+                            type="gray"
+                            className="mt-3 rounded-full"
+                            style={styles.button}
+                            textStyle={styles.updateText}
+                            onPress={handleClose}
+                        >
+                            {t('app_version_skip_upgrade')}
+                        </AppButton>
+                    </>
+                )}
+            </ModalFooter>
+        </ModalContent>
+    )
+
+    if (!visible) return null
+
+    if (!useNativeModal) {
+        return (
+            <View style={styles.inlineRoot} pointerEvents="box-none">
+                <Pressable
+                    style={styles.inlineBackdrop}
+                    onPress={!isForceUpgrade ? handleClose : undefined}
+                />
+                {renderContent()}
+            </View>
+        )
+    }
+
+    return (
+        <Modal
+            isOpen={visible}
+            onClose={handleClose}
+            closeOnOverlayClick={!isForceUpgrade}
+            isKeyboardDismissable={!isForceUpgrade}
+        >
+            <ModalBackdrop />
+            {renderContent()}
         </Modal>
     )
 }
