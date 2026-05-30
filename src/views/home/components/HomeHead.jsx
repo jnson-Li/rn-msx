@@ -378,16 +378,18 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                             <Pressable
                                 className="flex-row items-center w-full"
                                 style={styles.todayProfitRow}
-                                onPress={() => setVisible(true)}
                             >
-                                <DashedUnderlineText
-                                    // className="text-[--color-text]"
-                                    style={{
-                                        paddingBottom: Platform.OS === 'ios' ? 2 : 3,
-                                    }}
-                                >
-                                    {t('stonks_assets_today_earnings')}
-                                </DashedUnderlineText>
+                                <Pressable onPress={() => setVisible(true)}>
+                                    <DashedUnderlineText
+                                        // className="text-[--color-text]"
+                                        style={{
+                                            paddingBottom: Platform.OS === 'ios' ? 2 : 3,
+                                        }}
+                                    >
+                                        {t('stonks_assets_today_earnings')}
+                                    </DashedUnderlineText>
+                                </Pressable>
+
                                 <AppText
                                     className="ml-2"
                                     style={{

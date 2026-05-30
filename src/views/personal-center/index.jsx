@@ -287,7 +287,7 @@ const HELP_ITEMS = [
     {
         key: 'check',
         label: '检查更新',
-        labelKey: 'stonks_check_update',
+        labelKey: 'stonks_about_us',
         icon: <CheckVersionIcon size={22} />,
         needLogin: false,
     },

@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useState } from 'react'
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { Platform, View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { useAppFontStyle } from '@/components/AppText'
 
@@ -53,9 +53,15 @@ function FloatingTextInput(
     ref,
 ) {
     const [isFocused, setIsFocused] = useState(false)
+    const inputRef = useRef(null)
 
     useImperativeHandle(ref, () => ({
-        focus: () => setIsFocused(true),
+        focus: () => {
+            setIsFocused(true)
+            requestAnimationFrame(() => {
+                inputRef.current?.focus?.()
+            })
+        },
     }))
     const hasValue = value != null && value !== ''
     const showExpanded = isFocused || hasValue
@@ -120,6 +126,7 @@ function FloatingTextInput(
                             }}
                         >
                             <InputField
+                                ref={inputRef}
                                 autoFocus={isFocused}
                                 className="text-[--color-text] px-0"
                                 style={[

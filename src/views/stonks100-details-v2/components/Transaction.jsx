@@ -93,6 +93,8 @@ const Transaction = memo(({ currentUS }) => {
     const coAcctBalanceTimerRef = useRef(null)
 
     const timerAccectRef = useRef(null) // 定时器引用
+    const tradeAmountInputRef = useRef(null)
+    const tradeQuantityInputRef = useRef(null)
     /** Xcard 充值：是否已绑卡（与资产页 / 个人中心一致） */
     const xcardHasBindCardRef = useRef(null)
     const [depositUserType, setDepositUserType] = useState(null)
@@ -506,6 +508,7 @@ const Transaction = memo(({ currentUS }) => {
                     if (isSwapped) {
                         if (!usSharesInput || Number(usSharesInput) <= 0) {
                             setBuyLoading(false)
+                            tradeQuantityInputRef.current?.focus()
                             toast.show({
                                 message: t('stonks_trade_input_us_stock_quantity'),
                                 type: 'error',
@@ -514,6 +517,7 @@ const Transaction = memo(({ currentUS }) => {
                         }
                     } else if (!legalTenderInput || Number(legalTenderInput) <= 0) {
                         setBuyLoading(false)
+                        tradeAmountInputRef.current?.focus()
                         toast.show({
                             message: t('stonks_please_enter_amount'),
                             type: 'error',
@@ -674,6 +678,7 @@ const Transaction = memo(({ currentUS }) => {
     }, [searchListModelOpen, isScreenFocused])
 
     useEffect(() => {
+        setPriceLimitInput('')
         getIsTrade()
         getQueryUsStocksList()
         if (currentUS.symbol) {
@@ -817,6 +822,11 @@ const Transaction = memo(({ currentUS }) => {
                             </View>
                             {/* 成交金额/数量 */}
                             <FloatingTextInput
+                                ref={
+                                    marketInputMode === 'amount'
+                                        ? tradeAmountInputRef
+                                        : tradeQuantityInputRef
+                                }
                                 label={
                                     marketInputMode === 'amount'
                                         ? t('rwa_currency_unit_amt')
@@ -876,6 +886,7 @@ const Transaction = memo(({ currentUS }) => {
                             />
                             {/* 限价 - 数量 */}
                             <FloatingTextInput
+                                ref={tradeQuantityInputRef}
                                 label={t('rwa_currency_unit_qty')}
                                 value={usSharesInput}
                                 containerStyle={styles.floatInput}
@@ -918,6 +929,7 @@ const Transaction = memo(({ currentUS }) => {
                     {/* 限价模式下的成交金额 */}
                     {priceType === 1 && (
                         <FloatingTextInput
+                            ref={tradeAmountInputRef}
                             label={t('rwa_currency_unit_amt')}
                             value={legalTenderInput}
                             containerStyle={styles.floatInput}
