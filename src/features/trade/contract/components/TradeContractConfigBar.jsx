@@ -13,7 +13,7 @@ import { jsTheme } from '@/theme/jstheme'
 import TradeContractLeverageDialog from '@/features/trade/contract/components/TradeContractLeverageDialog'
 import TradeContractMoneyRateDialog from '@/features/trade/contract/components/TradeContractMoneyRateDialog'
 import TradeContractMarginModeDialog from '@/features/trade/contract/components/TradeContractMarginModeDialog'
-import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { useContractFundingRate } from '@/features/trade/contract/hooks/useContractFundingRate'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
@@ -22,7 +22,9 @@ const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 
 const configButtonBaseStyle = {
-    paddingHorizontal: scaleUp(14),
+    // paddingHorizontal: scaleUp(14),
+    paddingLeft: scaleUp(14),
+    paddingRight: scaleUp(7),
     paddingVertical: scaleUpVertical(5),
     minHeight: scaleUpVertical(30),
     flexShrink: 1,
@@ -89,11 +91,15 @@ export default function TradeContractConfigBar({
             <HStack className="items-center justify-between w-full" style={[proportStyles.gap12]}>
                 <View
                     className="flex-row items-center justify-between"
-                    style={[proportStyles.gap12, { width: '60%' }]}
+                    style={[proportStyles.gap6, { width: '60%' }]}
                 >
                     <Pressable
                         onPress={handleOpenMarginModeDialog}
-                        style={[proportStyles.br8, configButtonBaseStyle, { width: '60%' }]}
+                        style={[
+                            proportStyles.br8,
+                            configButtonBaseStyle,
+                            { width: '60%', flex: 1 },
+                        ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
@@ -114,7 +120,7 @@ export default function TradeContractConfigBar({
 
                     <Pressable
                         onPress={handleOpenLeverageDialog}
-                        style={[proportStyles.br8, configButtonBaseStyle, { width: '40%' }]}
+                        style={[proportStyles.br8, configButtonBaseStyle, { width: scaleUp(68) }]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
@@ -140,7 +146,7 @@ export default function TradeContractConfigBar({
                     className="flex-col items-end flex-1 flex-nowrap"
                     style={{ width: '40%' }}
                 >
-                    <DottedUnderlineText dotColor={jsTheme[theme].colorTextSubtle}>
+                    <DashedUnderlineText subtle style={{ marginBottom: scaleUpVertical(2) }}>
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text-subtle] whitespace-nowrap"
@@ -148,7 +154,7 @@ export default function TradeContractConfigBar({
                         >
                             {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
                         </AppText>
-                    </DottedUnderlineText>
+                    </DashedUnderlineText>
 
                     <AppText
                         fontFamily="medium"

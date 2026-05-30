@@ -21,6 +21,7 @@ import { getStockContractProducts, favoriteAdd, favoriteDelete } from '@/api/con
 import SortIcon from '@/assets/icon/SortIcon'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useSelector, useDispatch } from 'react-redux'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
@@ -232,7 +233,10 @@ const ContractNewstList = ({
                             <TouchableOpacity
                                 onPress={() => {
                                     close && close()
-                                    navigation.navigate('ContractDetails', item)
+                                    navigation.navigate(
+                                        'ContractDetails',
+                                        buildContractDetailsRouteParams(item),
+                                    )
                                 }}
                                 className="flex-row items-center justify-between flex-1"
                             >

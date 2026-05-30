@@ -1,7 +1,7 @@
 import { View, StyleSheet, Pressable, ScrollView } from 'react-native'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { stockLimitOrders } from '@/api/us-trade.js'
@@ -87,6 +87,7 @@ export default function TradeOrdersPage() {
     const [showMarketTypeSheet, setShowMarketTypeSheet] = useState(false)
     const marketTypeSheetRef = useRef(null)
     const downloadSheetRef = useRef(null)
+    const tabScrollRef = useRef(null)
     const marketTypeArrowRotate = useSharedValue(0)
     const { downloadLang, setDownloadLang, downloading, handleDownload } = useSpotExport()
     const {
@@ -205,6 +206,14 @@ export default function TradeOrdersPage() {
         (isSpot && activeTab === SPOT_TABS.TRADE_HISTORY) ||
         (isContract && activeTab === CONTRACT_TABS.TRADE_HISTORY)
 
+    useEffect(() => {
+        const frameId = requestAnimationFrame(() => {
+            tabScrollRef.current?.scrollTo?.({ x: 0, animated: false })
+        })
+
+        return () => cancelAnimationFrame(frameId)
+    }, [marketType, tabs.length])
+
     return (
         <SafeAreaView
             edges={['top', 'bottom']}
@@ -238,6 +247,8 @@ export default function TradeOrdersPage() {
             </View>
 
             <ScrollView
+                ref={tabScrollRef}
+                key={marketType}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={styles.tabScroll}
@@ -284,8 +295,23 @@ export default function TradeOrdersPage() {
                     style={styles.sheetTitle}
                     fontFamily="medium"
                 >
-                    {t('account_asset_bill')}
+                    {t('commonall_filter_title_history')}
                 </AppText>
+                <Pressable
+                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
+                    onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {t('account_asset_bill')}
+                    </AppText>
+                    {marketType === MARKET_TYPE.ASSET_BILL && (
+                        <ChooseIcon size={proportionalScale(16)} />
+                    )}
+                </Pressable>
                 <Pressable
                     style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
                     onPress={() => handleSelectMarketType(MARKET_TYPE.SPOT)}
@@ -311,21 +337,6 @@ export default function TradeOrdersPage() {
                         {`${t('tab_bar_text_contract')}${t('account_asset_records')}`}
                     </AppText>
                     {marketType === MARKET_TYPE.CONTRACT && (
-                        <ChooseIcon size={proportionalScale(16)} />
-                    )}
-                </Pressable>
-                <Pressable
-                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
-                    onPress={() => handleSelectMarketType(MARKET_TYPE.ASSET_BILL)}
-                >
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.sheetOptionText}
-                        fontFamily="medium"
-                    >
-                        {t('account_asset_bill')}
-                    </AppText>
-                    {marketType === MARKET_TYPE.ASSET_BILL && (
                         <ChooseIcon size={proportionalScale(16)} />
                     )}
                 </Pressable>

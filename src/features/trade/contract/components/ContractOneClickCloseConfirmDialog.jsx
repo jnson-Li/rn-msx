@@ -1,22 +1,16 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Keyboard, Pressable, TouchableWithoutFeedback, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useDispatch } from 'react-redux'
 
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import { Checkbox, CheckboxIcon, CheckboxIndicator } from '@/components/ui/checkbox'
 import { CheckIcon } from '@/components/ui/icon'
-import { setOneClickCloseConfirm } from '@/store/slices/userslices'
 import { proportStyles } from '@/styles/proportStyles'
 
-const ONE_CLICK_CLOSE_CONFIRM_STORAGE_KEY = 'oneClickCloseConfirm'
-
-function ContractOneClickCloseConfirmDialog(_, ref) {
+function ContractOneClickCloseConfirmDialog({ onDisableConfirm }, ref) {
     const { t } = useTranslation()
-    const dispatch = useDispatch()
     const bottomSheetRef = useRef(null)
     const onConfirmRef = useRef(null)
     const [dontShowAgain, setDontShowAgain] = useState(false)
@@ -28,18 +22,13 @@ function ContractOneClickCloseConfirmDialog(_, ref) {
         }
     }, [])
 
-    const handleConfirm = useCallback(async () => {
+    const handleConfirm = useCallback(() => {
         if (dontShowAgain) {
-            dispatch(setOneClickCloseConfirm(false))
-            try {
-                await AsyncStorage.setItem(ONE_CLICK_CLOSE_CONFIRM_STORAGE_KEY, 'false')
-            } catch (error) {
-                console.error('Persist oneClickCloseConfirm error:', error)
-            }
+            void onDisableConfirm?.()
         }
         onConfirmRef.current?.()
         bottomSheetRef.current?.close()
-    }, [dispatch, dontShowAgain])
+    }, [dontShowAgain, onDisableConfirm])
 
     useImperativeHandle(ref, () => ({
         open: (onConfirm) => {
@@ -101,7 +90,7 @@ function ContractOneClickCloseConfirmDialog(_, ref) {
                                     className="text-[--color-text]"
                                     style={proportStyles.fs14}
                                 >
-                                    {'\u4e0d\u518d\u63d0\u793a'}
+                                    {t('account_asset_one_click_close_confirm_dont_show_again')}
                                 </AppText>
                             </Pressable>
                         </View>

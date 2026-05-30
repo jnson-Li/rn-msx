@@ -1,22 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { useFocusEffect } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
 import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
-import { TRADE_MODES } from '@/features/trade/shared/constants/tradeModes'
+import { TRADE_MODES, getTradeModeConfig } from '@/features/trade/shared/constants/tradeModes'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
-import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeRealtimeContext'
-
+import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
 
 export default function TradePage({ route }) {
+    const navigation = useNavigation()
     const { mode: initialMode, symbol: initialSymbol } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
     const [spotDetail, setSpotDetail] = useState(null)
@@ -32,7 +32,7 @@ export default function TradePage({ route }) {
                 : TRADE_MODES,
         [hideRwaForRegion],
     )
-    const { symbol, setSymbolForMode } = useTradePageSymbol({
+    const { symbol, setSymbolForMode, symbolsByMode } = useTradePageSymbol({
         mode: activeMode,
         initialSymbol,
     })
@@ -47,6 +47,19 @@ export default function TradePage({ route }) {
             return mode
         },
         [hideRwaForRegion],
+    )
+
+    // 切 Tab / 换品种时写回 route.params，避免从详情返回后被旧的 mode 覆盖
+    const syncTradeRouteParams = useCallback(
+        (mode, nextSymbol) => {
+            if (!mode || !nextSymbol) return
+            const resolvedMode = resolveActiveMode(mode)
+            navigation.setParams({
+                mode: resolvedMode,
+                symbol: nextSymbol,
+            })
+        },
+        [navigation, resolveActiveMode],
     )
 
     const isRegionBlockedRouteMode =
@@ -96,6 +109,18 @@ export default function TradePage({ route }) {
         enforceRegionMode()
     }, [enforceRegionMode, activeMode])
 
+    const handleModeChange = useCallback(
+        (nextMode) => {
+            const resolvedMode = resolveActiveMode(nextMode)
+            const nextSymbol =
+                symbolsByMode[resolvedMode] || getTradeModeConfig(resolvedMode).defaultSymbol
+
+            setActiveMode(resolvedMode)
+            syncTradeRouteParams(resolvedMode, nextSymbol)
+        },
+        [resolveActiveMode, symbolsByMode, syncTradeRouteParams],
+    )
+
     const handleContractSymbolSelect = useCallback(
         (nextSymbol, selection) => {
             if (!nextSymbol) return
@@ -107,8 +132,9 @@ export default function TradePage({ route }) {
             if (nextMode !== activeMode) {
                 setActiveMode(nextMode)
             }
+            syncTradeRouteParams(nextMode, nextSymbol)
         },
-        [activeMode, resolveActiveMode, setSymbolForMode],
+        [activeMode, resolveActiveMode, setSymbolForMode, syncTradeRouteParams],
     )
     // 用字符串做内容比较：contractPositions 每次轮询都是新引用，但 symbol 列表不变时
     // marklistKey 是同一个字符串，marklist 引用保持稳定，避免 WebSocket 重新订阅
@@ -119,6 +145,8 @@ export default function TradePage({ route }) {
                   new Set(contractPositions.map((item) => item?.symbol).filter(Boolean)),
               ).join(',')
     const marklist = useMemo(() => (marklistKey ? marklistKey.split(',') : []), [marklistKey])
+
+    useSyncTradeRealtimeTarget({ mode: activeMode, symbol, marklist })
 
     // 离开 spot 模式时清掉现货详情缓存
     useEffect(() => {
@@ -146,26 +174,24 @@ export default function TradePage({ route }) {
         ) : null
 
     return (
-        <TradeRealtimeProvider mode={activeMode} symbol={symbol} marklist={marklist}>
-            <TradePageShell
-                modeTabs={
-                    <TradeModeTabs
-                        activeMode={activeMode}
-                        onChange={setActiveMode}
-                        modes={visibleModes}
-                    />
-                }
-                symbolHeader={
-                    <TradePageSymbolHeader
-                        activeMode={activeMode}
-                        symbol={symbol}
-                        spotDetail={spotDetail}
-                        onContractSymbolSelect={handleContractSymbolSelect}
-                    />
-                }
-                content={content}
-                bottomArea={contractBottom}
-            />
-        </TradeRealtimeProvider>
+        <TradePageShell
+            modeTabs={
+                <TradeModeTabs
+                    activeMode={activeMode}
+                    onChange={handleModeChange}
+                    modes={visibleModes}
+                />
+            }
+            symbolHeader={
+                <TradePageSymbolHeader
+                    activeMode={activeMode}
+                    symbol={symbol}
+                    spotDetail={spotDetail}
+                    onContractSymbolSelect={handleContractSymbolSelect}
+                />
+            }
+            content={content}
+            bottomArea={contractBottom}
+        />
     )
 }

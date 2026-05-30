@@ -23,6 +23,7 @@ import { getStockContractProducts, favoriteAdd, favoriteDelete } from '@/api/con
 import { useSelector, useDispatch } from 'react-redux'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
@@ -260,7 +261,10 @@ const HKStockContractsList = ({ navigation, close }) => {
                             <TouchableOpacity
                                 onPress={() => {
                                     close && close()
-                                    navigation.navigate('ContractDetails', item)
+                                    navigation.navigate(
+                                        'ContractDetails',
+                                        buildContractDetailsRouteParams(item),
+                                    )
                                 }}
                                 className="flex-row items-center justify-between flex-1"
                             >

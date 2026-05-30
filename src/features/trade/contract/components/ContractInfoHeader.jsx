@@ -7,6 +7,7 @@ import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -42,11 +43,16 @@ export function ContractInfoHeader({
     const defaultDirectionClass = isLong ? 'bg-[--color-text-up]' : 'bg-[--color-text-down]'
     const space = i18n.language === 'en' ? ' ' : ''
     return (
-        <Pressable
-            style={[styles.cardHeader, style]}
-            onPress={() => navigation?.navigate('ContractDetails', { symbol: position.symbol })}
-        >
-            <View style={styles.headerLeft}>
+        <View style={[styles.cardHeader, style]}>
+            <Pressable
+                style={styles.headerLeft}
+                onPress={() =>
+                    navigation?.navigate(
+                        'ContractDetails',
+                        buildContractDetailsRouteParams(position),
+                    )
+                }
+            >
                 <ContractInfoTag
                     text={
                         label ??
@@ -69,9 +75,9 @@ export function ContractInfoHeader({
                     className={isLong ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}
                     textClassName={isLong ? 'text-[--color-text-up]' : 'text-[--color-text-down]'}
                 />
-            </View>
+            </Pressable>
             <View style={styles.headerRight}>{rightContent}</View>
-        </Pressable>
+        </View>
     )
 }
 
@@ -86,14 +92,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: scaleUp(8),
-        flex: 1,
+        flexShrink: 1,
         flexWrap: 'wrap',
     },
     headerRight: {
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        // paddingHorizontal: scaleUp(4),
     },
     tag: {
         borderRadius: scaleUp(4),

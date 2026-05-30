@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 
-import { getStockContractPositions } from '@/api/contract'
+import { getStockContractPositions, getTrialFundSummary } from '@/api/contract'
 import { setTradeContractAccountState } from '@/store/slices/trade-contract-slice'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 function toSafeNumber(value) {
     const nextValue = Number(value)
@@ -11,13 +12,9 @@ function toSafeNumber(value) {
 }
 
 function formatUsdtAmount(value) {
-    const nextValue = toSafeNumber(value)
     // 余额保留两位 正常展示为0.00  等有需要时在展示为0
     // if (nextValue === 0) return '0'
-    return nextValue.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })
+    return formatNumberWithCommasFixed2(value, '0.00', 2)
 }
 
 // 拉取合约账户持仓/余额，写入 Redux。仅缺 symbol 或 contractType 时清零；页面失焦不刷空也不立刻重拉，回焦跳过首次请求后继续 4s 轮询。
@@ -34,18 +31,31 @@ export function useContractAccountState({ symbol, contractType }) {
 
         setLoading(true)
         try {
-            const res = await getStockContractPositions({ page: 1, pageSize: 100 })
-            const data = res?.data || {}
-            const balance = toSafeNumber(data.balance)
-            const pnlTotal = toSafeNumber(data.pnlTotal)
-            const positions = Array.isArray(data.posList) ? data.posList : []
-            const availableBalance = balance
+            const [positionsResult, trialFundResult] = await Promise.allSettled([
+                getStockContractPositions({ page: 1, pageSize: 100 }),
+                getTrialFundSummary(),
+            ])
+
+            const positionsData =
+                positionsResult.status === 'fulfilled' ? positionsResult.value?.data || {} : {}
+            const trialFundData =
+                trialFundResult.status === 'fulfilled' ? trialFundResult.value?.data || {} : {}
+
+            const balance = toSafeNumber(positionsData.balance)
+            const pnlTotal = toSafeNumber(positionsData.pnlTotal)
+            const positions = Array.isArray(positionsData.posList) ? positionsData.posList : []
+            // availableTrialFund  剩余可用体验金
+            const remainingTrialFund = toSafeNumber(trialFundData.availableTrialFund)
+            const availableBalance = balance + remainingTrialFund
+
             dispatch(
                 setTradeContractAccountState({
                     loading: false,
                     balance,
                     pnlTotal,
                     positions,
+                    remainingTrialFund,
+                    remainingTrialFundText: `${formatUsdtAmount(remainingTrialFund)} USDT`,
                     availableBalance,
                     availableBalanceText: `${formatUsdtAmount(availableBalance)} USDT`,
                 }),
@@ -77,6 +87,8 @@ export function useContractAccountState({ symbol, contractType }) {
                     balance: 0,
                     pnlTotal: 0,
                     positions: [],
+                    remainingTrialFund: 0,
+                    remainingTrialFundText: '0.00 USDT',
                     availableBalance: 0,
                     availableBalanceText: '0.00 USDT',
                 }),
@@ -118,6 +130,8 @@ export function useContractAccountState({ symbol, contractType }) {
         balance: accountState.balance,
         pnlTotal: accountState.pnlTotal,
         positions: accountState.positions,
+        remainingTrialFund: accountState.remainingTrialFund,
+        remainingTrialFundText: accountState.remainingTrialFundText,
         availableBalance: accountState.availableBalance,
         availableBalanceText: accountState.availableBalanceText,
         refresh,

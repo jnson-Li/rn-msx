@@ -60,6 +60,7 @@ export const themes = {
         '--color-border-header3': jsTheme.light.colorBorderHeader3,
         '--color-border-header4': jsTheme.light.colorBorderHeader4,
         '--color-border-line': jsTheme.light.colorBorderLine,
+        '--color-border-line04': '#f2f2f2',
         '--color-border-window': jsTheme.light.colorBorderWindow,
         '--wui-color-accent-100': jsTheme.light.wuiColorAccent100,
         '--wui-color-inverse-100': jsTheme.light.wuiColorInverse100,
@@ -143,6 +144,7 @@ export const themes = {
         '--color-border-header3': jsTheme.dark.colorBorderHeader3,
         '--color-border-header4': jsTheme.dark.colorBorderHeader4,
         '--color-border-line': jsTheme.dark.colorBorderLine,
+        '--color-border-line04': 'rgba(255, 255, 255, 0.04)',
         '--color-border-window': jsTheme.dark.colorBorderWindow,
         '--wui-color-accent-100': jsTheme.dark.wuiColorAccent100,
         '--wui-color-inverse-100': jsTheme.dark.wuiColorInverse100,
@@ -168,4 +170,20 @@ export const themes = {
         '--color-text-perpetual': jsTheme.dark.colorTextPerpetual,
         '--color-bg-perpetual-t16': jsTheme.dark.colorBgPerpetualT16,
     }),
+}
+
+export const getPriceThemeVars = (priceColorConfig = {}) => {
+    const upColor = priceColorConfig.upColor
+    const downColor = priceColorConfig.downColor
+
+    if (!upColor || !downColor) return null
+
+    return vars({
+        '--color-text-up': upColor,
+        '--color-text-up-rn': upColor,
+        '--color-text-down': downColor,
+        '--color-text-down-rn': downColor,
+        '--color-bg-up-rh': upColor,
+        '--color-bg-down-rh': downColor,
+    })
 }

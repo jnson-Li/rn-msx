@@ -83,7 +83,7 @@ export const RWAStock = ({ item, isLast = false }) => {
                         style={styles.iconWrapper}
                     >
                         <Blurred3DBadge
-                            src={item.symbol == 'USDT' ? USDTICON : item.icon}
+                            src={item.symbol == 'USDT' ? USDTICON : item.icons}
                             symbol={item.symbol}
                             product={item.product}
                             containerSize={getScaledSize(30)}

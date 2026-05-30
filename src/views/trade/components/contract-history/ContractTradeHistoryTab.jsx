@@ -90,7 +90,7 @@ const TradeHistoryCard = React.memo(({ item }) => {
                 }
             />
             <View style={styles.cardGap}>
-                <OrderInfoRow label={t('xcard_order_id')} value={item?.id ?? '--'} />
+                <OrderInfoRow label={t('xcard_order_id')} value={item?.orderNo ?? '--'} />
                 <OrderInfoRow
                     label={`${t('stonks_entrust_price')} (USDT)`}
                     value={item?.price ?? '--'}

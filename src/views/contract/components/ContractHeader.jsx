@@ -22,6 +22,7 @@ import AppText from '@/components/AppText'
 import KLineIcon from '@/assets/icon/share/KLineIcon'
 import FundIcon from '@/assets/icon/share/FundIcon'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
+import { jsTheme } from '@/theme/jstheme'
 
 const ContractHeader = ({
     onPressOpen,
@@ -41,7 +42,7 @@ const ContractHeader = ({
 }) => {
     const previewContractAssetsRef = useRef(null)
     const [isCollection, setIsCollection] = useState(false)
-    const themeFromStore = useSelector((state) => state.user.theme)
+    const { theme: themeFromStore, priceColorConfig } = useSelector((state) => state.user)
     const theme = themeProp ?? themeFromStore
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const favoriteClickAtRef = useRef(0)
@@ -52,8 +53,11 @@ const ContractHeader = ({
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const dispatch = useDispatch()
-    const { animatedStyle: pickerArrowAnimatedStyle, openArrow, syncArrow } =
-        useBottomSheetArrowAnimation()
+    const {
+        animatedStyle: pickerArrowAnimatedStyle,
+        openArrow,
+        syncArrow,
+    } = useBottomSheetArrowAnimation()
 
     useEffect(() => {
         syncArrow(contractPickerOpen)
@@ -124,6 +128,12 @@ const ContractHeader = ({
         RealTimeData?.change ?? (useFallback ? currentContract?.diffValue : undefined)
     const currentChangePercent =
         RealTimeData?.change_prec ?? (useFallback ? currentContract?.upDownsScope : undefined)
+    const changeColor =
+        currentChange < 0
+            ? priceColorConfig?.downColor || '#FF5000'
+            : currentChange > 0
+              ? priceColorConfig?.upColor || '#00C805'
+              : jsTheme[theme].colorTextWeak
 
     // 处理收藏/取消收藏
     const handleToggleFavorite = useCallback(() => {
@@ -351,8 +361,7 @@ const ContractHeader = ({
                             </AppText>
                             <AppText
                                 fontFamily="medium"
-                                className={`text-[${currentChange > 0 ? '--color-text-up' : '--color-text-down'}]`}
-                                style={proportStyles.fs12}
+                                style={[proportStyles.fs12, { color: changeColor }]}
                                 useFontForAllLanguages
                             >
                                 {changeDisplay}

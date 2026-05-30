@@ -23,14 +23,21 @@ import {
     setTheme,
     setFollowTheSystem,
     setOneClickCloseConfirm,
+    setPriceColorMode,
 } from '@/store/slices/userslices'
 import { jsTheme } from '@/theme/jstheme'
 import { Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useRequireLogin } from '@/hooks/useRequireLogin'
+import { updateUserPreference } from '@/api/user-preference'
+import {
+    PRICE_COLOR_MODES,
+    PRICE_COLOR_MODE_STORAGE_KEY,
+    getPriceColorModeConfig,
+} from '@/utils/priceColorMode'
 import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
-import { RightArrow3, SelectIcon } from '@/assets/icon'
+import { RightArrow3 } from '@/assets/icon'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
+import BrandDarkIcon from '@/assets/icon/up-and-down-colors/BrandDarkIcon'
 import darkNightBlackSelectNo from '@/assets/images/theme/dark_night/dark_night_black_select_no.png'
 import darkNightBlackSelectYes from '@/assets/images/theme/dark_night/dark_night_black_select_yes.png'
 import darkNightWhiteSelectNo from '@/assets/images/theme/dark_night/dark_night_white_select_no.png'
@@ -91,7 +98,7 @@ const styles = StyleSheet.create({
         paddingTop: proportionalVerticalScale(4),
     },
     bottomCardTitle: {
-        fontSize: adaptiveFont(18),
+        fontSize: adaptiveFont(16),
         marginBottom: moderateVerticalScale(32, 0.9),
     },
     languageRow: {
@@ -110,6 +117,16 @@ const styles = StyleSheet.create({
     },
     themeText: {
         fontSize: adaptiveFont(15),
+    },
+    colorStyleRow: {
+        borderWidth: 1,
+        borderRadius: moderateScale(8, 0.9),
+        paddingHorizontal: moderateScale(16, 0.9),
+        paddingVertical: moderateScale(16, 0.9),
+        marginBottom: moderateVerticalScale(20, 0.9),
+    },
+    colorStyleText: {
+        fontSize: adaptiveFont(14),
     },
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
@@ -130,16 +147,19 @@ export default function PreferenceSettings() {
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
     const toast = useToast()
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, userInfo, priceColorMode } = useSelector((state) => state.user)
     const language = useSelector((state) => state.user.language)
     const followTheSystem = useSelector((state) => state.user.followTheSystem)
     const oneClickCloseConfirm = useSelector((state) => {
-        const value = state.user.oneClickCloseConfirm
-        return typeof value === 'boolean' ? value : true
+        const preferenceValue = state.user.userInfo?.preference?.one_click_close
+        if (preferenceValue === 0 || preferenceValue === 1) {
+            return preferenceValue === 1
+        }
+
+        const cachedValue = state.user.oneClickCloseConfirm
+        return typeof cachedValue === 'boolean' ? cachedValue : true
     })
     const systemColorScheme = useColorScheme() ?? 'light'
-    const { requireLogin } = useRequireLogin()
-
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
     const colors = jsTheme[theme]
     const switchPalette = jsTheme[activeColorScheme === 'dark' ? 'dark' : 'light']
@@ -149,7 +169,7 @@ export default function PreferenceSettings() {
                 activeColorScheme === 'dark'
                     ? switchPalette.colorBackgroundPrimary100
                     : switchPalette.colorBackgroundPrimary300,
-            true: switchPalette.colorTextGreen,
+            true: activeColorScheme === 'dark' ? '#BCFF2F' : '#55B813',
         }),
         [activeColorScheme, switchPalette],
     )
@@ -161,9 +181,10 @@ export default function PreferenceSettings() {
 
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
+    const colorStyleCardRef = useRef(null)
     const [loading, setLoading] = useState(false)
     const [activeSheet, setActiveSheet] = useState(null)
-
+    console.log('[ PreferenceSettings ] >', userInfo)
     const themeOptions = useMemo(
         () => [
             {
@@ -204,6 +225,12 @@ export default function PreferenceSettings() {
         const opt = themeOptions.find((o) => o.id === followTheSystem)
         return opt?.title ?? t('follow_the_system')
     }, [followTheSystem, themeOptions, t])
+
+    const currentPriceColorMode = Number(userInfo?.preference?.price_color_mode || priceColorMode)
+    const activePriceColorConfig = getPriceColorModeConfig(currentPriceColorMode, activeColorScheme)
+    const colorStyleDisplayLabel = t(activePriceColorConfig.labelKey, {
+        defaultValue: activePriceColorConfig.fallbackLabel,
+    })
 
     const changeLanguageHandler = useCallback(
         async (item) => {
@@ -259,11 +286,35 @@ export default function PreferenceSettings() {
         },
         [dispatch, theme, toast],
     )
-    const handleFollow = async () => {
-        if (activeSheet) return
-        themeCardRef.current?.open()
-    }
 
+    const changePriceColorModeHandler = useCallback(
+        async (item) => {
+            if (item.id === activePriceColorConfig.id) {
+                colorStyleCardRef.current?.close()
+                return
+            }
+
+            setLoading(true)
+            try {
+                await updateUserPreference({ price_color_mode: item.id })
+                dispatch(setPriceColorMode(item.id))
+                await AsyncStorage.setItem(PRICE_COLOR_MODE_STORAGE_KEY, JSON.stringify(item))
+                colorStyleCardRef.current?.close()
+            } catch (error) {
+                toast.show({
+                    message: 'Failed to change color style. Please try again.',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -20,
+                })
+                console.error('Price color mode change error:', error)
+            } finally {
+                setLoading(false)
+            }
+        },
+        [activePriceColorConfig.id, dispatch, toast],
+    )
     const openLanguageSheet = useCallback(() => {
         if (activeSheet) return
         langCardRef.current?.open()
@@ -274,11 +325,31 @@ export default function PreferenceSettings() {
         themeCardRef.current?.open()
     }, [activeSheet])
 
+    const openColorStyleSheet = useCallback(() => {
+        if (activeSheet) return
+        colorStyleCardRef.current?.open()
+    }, [activeSheet])
+
     const toggleOneClickCloseConfirm = useCallback(
-        (checked) => {
-            dispatch(setOneClickCloseConfirm(checked))
+        async (checked) => {
+            setLoading(true)
+            try {
+                await updateUserPreference({ one_click_close: checked ? 1 : 0 })
+                dispatch(setOneClickCloseConfirm(checked))
+            } catch (error) {
+                toast.show({
+                    message: 'Failed to update preference. Please try again.',
+                    type: 'error',
+                    duration: 2000,
+                    position: 'top',
+                    offset: -20,
+                })
+                console.error('One click close preference change error:', error)
+            } finally {
+                setLoading(false)
+            }
         },
-        [dispatch],
+        [dispatch, toast],
     )
 
     const settingsRows = useMemo(
@@ -295,8 +366,22 @@ export default function PreferenceSettings() {
                 value: themeDisplayLabel,
                 onPress: openThemeSheet,
             },
+            {
+                key: 'colorStyle',
+                label: t('account_asset_price_color_style', { defaultValue: '色彩风格' }),
+                value: colorStyleDisplayLabel,
+                onPress: openColorStyleSheet,
+            },
         ],
-        [t, language?.title, themeDisplayLabel, openLanguageSheet, openThemeSheet],
+        [
+            t,
+            language?.title,
+            themeDisplayLabel,
+            colorStyleDisplayLabel,
+            openLanguageSheet,
+            openThemeSheet,
+            openColorStyleSheet,
+        ],
     )
 
     return (
@@ -335,6 +420,7 @@ export default function PreferenceSettings() {
                     className="flex flex-row items-center justify-between"
                     style={styles.settingRow}
                     onPress={() => toggleOneClickCloseConfirm(!oneClickCloseConfirm)}
+                    disabled={loading}
                 >
                     <AppText
                         className="text-[--color-text]"
@@ -349,6 +435,10 @@ export default function PreferenceSettings() {
                             trackColor={switchTrackColors}
                             thumbColor={switchThumbColor}
                             ios_backgroundColor={switchTrackOff}
+                            style={[
+                                styles.switch,
+                                { transform: [{ scale: Platform.OS === 'ios' ? 0.7 : 1 }] },
+                            ]}
                         />
                     </View>
                 </Pressable>
@@ -443,6 +533,61 @@ export default function PreferenceSettings() {
                                 </AppText>
                             </Pressable>
                         ))}
+                    </VStack>
+                </View>
+            </BottomCard>
+
+            <BottomCard
+                ref={colorStyleCardRef}
+                handleChanges={(isOpen) => {
+                    setActiveSheet((prev) =>
+                        isOpen ? 'colorStyle' : prev === 'colorStyle' ? null : prev,
+                    )
+                }}
+            >
+                <View style={styles.bottomCardContent}>
+                    <AppText
+                        className="font-[500] leading-normal text-center text-[--color-text]"
+                        style={styles.bottomCardTitle}
+                        fontFamily="medium"
+                    >
+                        {t('account_asset_price_color_style', { defaultValue: '色彩风格' })}
+                    </AppText>
+                    <VStack>
+                        {PRICE_COLOR_MODES.map((item) => {
+                            const selected = activePriceColorConfig.id === item.id
+                            const previewConfig = getPriceColorModeConfig(
+                                item.id,
+                                activeColorScheme,
+                            )
+                            return (
+                                <Pressable
+                                    key={item.id}
+                                    className="flex flex-row items-center justify-between"
+                                    style={[
+                                        styles.colorStyleRow,
+                                        {
+                                            borderColor: selected
+                                                ? colors.colorText
+                                                : colors.colorBorderLine,
+                                        },
+                                    ]}
+                                    onPress={() => changePriceColorModeHandler(item)}
+                                    disabled={loading}
+                                >
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.colorStyleText}
+                                    >
+                                        {t(item.labelKey, { defaultValue: item.fallbackLabel })}
+                                    </AppText>
+                                    <BrandDarkIcon
+                                        downColor={previewConfig.upColor}
+                                        upColor={previewConfig.downColor}
+                                    />
+                                </Pressable>
+                            )
+                        })}
                     </VStack>
                 </View>
             </BottomCard>

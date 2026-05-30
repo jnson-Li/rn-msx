@@ -17,6 +17,7 @@ import HistoryIcon, { HistoryIcon2 } from './HistoryIcon'
 import CloseIcon from './CloseIcon'
 import LogoIcon from './LogoIcon'
 import DownArrow from './DownArrow'
+import ChevronDownIcon from './ChevronDownIcon'
 import ScanIcon from './ScanIcon'
 import TopUp from './TopUp'
 import RechargeRecordIcon from './accont/RechargeRecordIcon'
@@ -44,6 +45,8 @@ import LightningIcon from './LightningIcon'
 import FailedIcon from './FailedIcon'
 import OrderBookViewBothIcon from './OrderBookViewIcons'
 import { OrderBookViewSellIcon, OrderBookViewBuyIcon } from './OrderBookViewIcons'
+import CalendarIcon from './accont/CalendarIcon'
+import SwapIcon from './SwapIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -70,6 +73,7 @@ export {
     CloseIcon,
     LogoIcon,
     DownArrow,
+    ChevronDownIcon,
     ScanIcon,
     TopUp,
     RechargeRecordIcon,
@@ -99,4 +103,6 @@ export {
     OrderBookViewBothIcon,
     OrderBookViewSellIcon,
     OrderBookViewBuyIcon,
+    CalendarIcon,
+    SwapIcon,
 }

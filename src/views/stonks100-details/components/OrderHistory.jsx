@@ -26,7 +26,7 @@ const OrderHistory = ({ compact = false }) => {
     const { t, i18n } = useTranslation()
     const [orderHistoryList, setOrderHistoryList] = useState([])
     const [loading, setLoading] = useState(false)
-    const { theme } = useSelector((state) => state.user)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
 
     const getStockHisOrders = async () => {
         setLoading(true)
@@ -76,14 +76,18 @@ const OrderHistory = ({ compact = false }) => {
                         <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
-                                    className={`flex-row items-center justify-center rounded-md ${
-                                        item.side === 'BUY' ? 'bg-[#00C805]' : 'bg-[#FF5000]'
-                                    }`}
+                                    className="flex-row items-center justify-center rounded-md"
                                     style={[
                                         styles.sideBadge,
                                         i18n.language !== 'en' && Platform.OS == 'android'
                                             ? styles.sideBadgeAndroid
                                             : styles.sideBadgeDefault,
+                                        {
+                                            backgroundColor:
+                                                item.side === 'BUY'
+                                                    ? priceColorConfig?.upColor || '#00C805'
+                                                    : priceColorConfig?.downColor || '#FF5000',
+                                        },
                                     ]}
                                 >
                                     <Text className="text-[#fff]" style={styles.sideBadgeText}>

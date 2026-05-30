@@ -14,6 +14,8 @@ import '@/utils/easUpdate.js'
 import WebViewProvider from '@/views/webview/WebViewProvider'
 import WebViewSync from '@/views/webview/WebViewSync'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
+import AppVersionGateProvider from '@/components/AppVersionGate'
+import ModalStackProvider from '@/components/ModalStackProvider'
 // import { bootstrapApiDomain } from '@/api/api-domain-selector'
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
 // bootstrapApiDomain()
@@ -27,8 +29,12 @@ export default function App() {
                     <GestureHandlerRootView>
                         <GluestackUIProvider>
                             <WebViewProvider>
-                                <WebViewSync />
-                                <RootRouter />
+                                <ModalStackProvider>
+                                    <AppVersionGateProvider>
+                                        <WebViewSync />
+                                        <RootRouter />
+                                    </AppVersionGateProvider>
+                                </ModalStackProvider>
                             </WebViewProvider>
                         </GluestackUIProvider>
                     </GestureHandlerRootView>

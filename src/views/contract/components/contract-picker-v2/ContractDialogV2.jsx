@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 import { scale } from '@/utils/size-matters'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { CONTRACT_DIALOG_DARK_THEME } from '../contract-dialog/contractDialogDarkTheme'
 import {
     getContractPickerTags,
@@ -129,14 +130,34 @@ const ContractDialogV2 = forwardRef(
                     controller.primaryTab,
                     controller.activeCategory,
                 )
+                // console.log('[ContractDialogV2] handleSelectItem', {
+                //     primaryTab: controller.primaryTab,
+                //     activeCategory: controller.activeCategory,
+                //     activeTag: controller.activeTag,
+                //     item: {
+                //         symbol: item?.symbol,
+                //         name: item?.name,
+                //         nameZh: item?.nameZh,
+                //         product: item?.product,
+                //         favoriteType: item?.favoriteType,
+                //         type: item?.type,
+                //         coType: item?.coType,
+                //     },
+                //     selectionMeta,
+                // })
 
                 // 现货·数字货币：交易页无该分类，统一进详情（不走 onSelect 切合约模式）
                 if (selectionMeta.selectionMode === 'cryptoSpot') {
                     ref.current?.close()
-                    navigation.navigate('ContractDetails', {
-                        symbol: selectionMeta.symbol,
-                        marketCategoryKey: 'crypto',
-                    })
+                    navigation.navigate(
+                        'ContractDetails',
+                        buildContractDetailsRouteParams({
+                            ...item,
+                            symbol: selectionMeta.symbol,
+                            selectionMode: selectionMeta.selectionMode,
+                            marketCategoryKey: 'crypto',
+                        }),
+                    )
                     return
                 }
 
@@ -170,10 +191,15 @@ const ContractDialogV2 = forwardRef(
                     return
                 }
 
-                navigation.navigate('ContractDetails', {
-                    symbol: selectionMeta.symbol,
-                    marketCategoryKey: controller.activeCategory,
-                })
+                navigation.navigate(
+                    'ContractDetails',
+                    buildContractDetailsRouteParams({
+                        ...item,
+                        symbol: selectionMeta.symbol,
+                        selectionMode: selectionMeta.selectionMode,
+                        marketCategoryKey: controller.activeCategory,
+                    }),
+                )
             },
             [
                 controller.activeCategory,

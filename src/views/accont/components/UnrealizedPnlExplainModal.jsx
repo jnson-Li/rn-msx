@@ -79,12 +79,8 @@ export default function UnrealizedPnlExplainModal({ visible, onClose, variant = 
                             {t('account_wallet_value_pnl_modal_p3')}
                         </AppText>
                     </ScrollView>
-                    <View className="bg-[--color-border-header]" style={styles.divider} />
-                    <Pressable
-                        onPress={onClose}
-                        style={styles.okBtn}
-                        accessibilityRole="button"
-                    >
+                    <View className="bg-[--color-border-line04]" style={styles.divider} />
+                    <Pressable onPress={onClose} style={styles.okBtn} accessibilityRole="button">
                         <AppText
                             fontFamily="medium"
                             className="font-[500] text-[--color-text]"
@@ -134,7 +130,7 @@ const styles = StyleSheet.create({
         marginTop: verticalScale(12),
     },
     divider: {
-        height: StyleSheet.hairlineWidth,
+        height: 1,
         marginTop: verticalScale(16),
         marginHorizontal: scale(-20),
     },

@@ -40,6 +40,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
 import SortToggle from '@/components/SortToggle'
@@ -517,6 +518,7 @@ const MarketRow = memo(function MarketRow({
     disableFavoriteLongPress?: boolean
     favoriteLongPressDelay?: number
 }) {
+    const priceColorConfig = useSelector((state: any) => state.user.priceColorConfig)
     const suppressPressRef = useRef(false)
     const isFavorite = getItemFavoriteValue(item)
     const price = Number(quote?.price ?? quote?.lastPrice ?? item.price ?? item.lastPrice ?? 0)
@@ -537,7 +539,11 @@ const MarketRow = memo(function MarketRow({
     //           : item.symbol
     const displaySymbol =
         activeCategoryKey === 'crypto' ? formatMarketCryptoSpotBaseSymbol(item.symbol) : item.symbol
-    const badgeClass = isFlat ? 'bg-[#A3A3A3]' : isUp ? 'bg-[#00C805]' : 'bg-[#FF5000]'
+    const badgeColor = isFlat
+        ? '#A3A3A3'
+        : isUp
+          ? priceColorConfig?.upColor || '#00C805'
+          : priceColorConfig?.downColor || '#FF5000'
 
     const priceText = `$${formatNumberWithCommasFixed2(
         price,
@@ -568,16 +574,19 @@ const MarketRow = memo(function MarketRow({
                     if (item.product === 1) {
                         navigation.navigate('Stonks100ChartDetailsV2', item)
                     } else {
-                        navigation.navigate('ContractDetails', {
-                            symbol: item.symbol,
-                            marketCategoryKey: activeCategoryKey,
-                        })
+                        navigation.navigate(
+                            'ContractDetails',
+                            buildContractDetailsRouteParams({
+                                ...item,
+                                marketCategoryKey: activeCategoryKey,
+                            }),
+                        )
                     }
                 }}
             >
                 <View className="items-center justify-center" style={styles.iconWrapper}>
                     <Blurred3DBadge
-                        src={item.icon}
+                        src={item.icons}
                         symbol={item.symbol}
                         product={item.product}
                         containerSize={scaleUp(30)}
@@ -730,10 +739,13 @@ const MarketRow = memo(function MarketRow({
                     {priceText}
                 </AppText>
 
-                <View className={`items-center ${badgeClass}`} style={styles.changeBadge}>
+                <View
+                    className="items-center"
+                    style={[styles.changeBadge, { backgroundColor: badgeColor }]}
+                >
                     <AppText
                         style={styles.changeText}
-                        className="font-[500] text-[--bg-color]"
+                        className="font-[500] text-[#FFF]"
                         fontFamily="medium"
                         useFontForAllLanguages
                     >

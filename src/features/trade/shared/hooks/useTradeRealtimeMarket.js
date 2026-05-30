@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 import { markPriceStore } from '@/features/trade/contract/utils/markPriceStore'
 import { emitter } from '@/utils/bus'
@@ -7,8 +6,6 @@ import tradingSocketService from '@/features/trade/shared/services/socketservice
 import tradeSocketGateway, {
     isQuoteMessageForSubscriptionKey,
 } from '@/features/trade/shared/services/tradeSocketGateway'
-import { pubSub } from '@/views/contract/utils/pubsub'
-
 const ORDER_BOOK_MAX_LEVELS = 30
 
 /** 设为 false 时不再订阅 depth / 不处理 order_book_update，订单簿无实时推送（排查性能或 WS 时可临时关） */
@@ -116,10 +113,10 @@ function createSymbolMatcher(symbols = []) {
 }
 
 // 向交易实时上下文提供行情数据和轻量订单簿增量数据。
-export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
+export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = true }) {
     // 当前订单簿 step 过滤值，由外部调用 setOrderBookStepFilter 设置
     const orderBookStepFilterRef = useRef(null)
-    const isFocused = useIsFocused()
+    const active = enabled
     const period = useSelector((state) => state.user.period)
     const resolution = normalizeResolution(period)
 
@@ -249,7 +246,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
     )
 
     useEffect(() => {
-        if (!isFocused) return
+        if (!active) return
 
         const unsubscribeStatus = tradingSocketService.subscribeStatus(setIsConnected)
 
@@ -260,25 +257,25 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
 
         return () => {
             unsubscribeStatus?.()
-            tradingSocketService.disconnect(1000, 'Trade page blurred')
+            tradingSocketService.disconnect(1000, 'Trade realtime inactive')
             setIsConnected(false)
         }
-    }, [isFocused])
+    }, [active])
 
     // 记录上一次的订阅目标，用于区分「切换交易对」和「持仓 marklist 变化」
     const prevQuoteSubscriptionRef = useRef(null)
 
     useEffect(() => {
-        if (!isFocused) {
+        if (!active) {
             markPriceStore.reset()
             return
         }
 
         markPriceStore.setAllowedSymbols(activeSymbols)
-    }, [activeSymbols, isFocused])
+    }, [activeSymbols, active])
 
     useEffect(() => {
-        if (!isFocused || !quoteSubscription) {
+        if (!active || !quoteSubscription) {
             setMarket(null)
             setMarkPricesMap({})
             markPriceStore.reset()
@@ -311,7 +308,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         return () => {
             unsubscribe?.()
         }
-    }, [handleQuoteData, isFocused, marklist, quoteSubscription])
+    }, [handleQuoteData, active, marklist, quoteSubscription])
 
     useEffect(() => {
         if (!ENABLE_ORDER_BOOK_DEPTH_PUSH) {
@@ -326,7 +323,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
             return
         }
 
-        if (!isFocused) return
+        if (!active) return
 
         if (activeDepthStreamRef.current !== depthStream) {
             activeDepthStreamRef.current = depthStream
@@ -338,7 +335,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [] }) {
         return () => {
             unsubscribe?.()
         }
-    }, [depthStream, handleDepthData, isFocused, resetOrderBook])
+    }, [depthStream, handleDepthData, active, resetOrderBook])
 
     return {
         market,

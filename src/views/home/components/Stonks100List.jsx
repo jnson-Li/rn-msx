@@ -8,7 +8,11 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
-import Animated, { useAnimatedScrollHandler, scrollTo, useSharedValue } from 'react-native-reanimated'
+import Animated, {
+    useAnimatedScrollHandler,
+    scrollTo,
+    useSharedValue,
+} from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { formatNumber, addressAbbreviationOther } from '@/utils/utils.js'
@@ -287,7 +291,7 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
                             }}
                         >
                             <View className="flex-row items-center w-1/2 gap-3 ">
-                                <Blurred3DBadge src={item.icon} symbol={item.symbol} />
+                                <Blurred3DBadge src={item.icons} symbol={item.symbol} />
                                 <View className="flex-col gap-2 ">
                                     <Text className="text-[14px] font-medium  text-[--color-text]">
                                         {(i18n.language == 'zh' ? item.name_zh : item.name) +

@@ -32,6 +32,7 @@ export const webviewControl = {
     reload: () => {},
     goBack: () => false,
     canGoBack: () => false,
+    setAppearanceTheme: (_theme) => {},
     setTabBarHeight: (h) => {},
     setInsetsTop: (h) => {},
     setInseTsBottom: (h) => {},
@@ -52,12 +53,14 @@ export default function WebViewProvider({ children }) {
     const [loadError, setLoadError] = useState(false)
     const [retrying, setRetrying] = useState(false)
     const [webLoading, setWebLoading] = useState(false)
+    const [appearanceTheme, setAppearanceTheme] = useState(null)
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const keyboardHeight = useKeyboardHeight()
 
-    const palette = useMemo(() => jsTheme[theme === 'dark' ? 'dark' : 'light'], [theme])
+    const effectiveTheme = appearanceTheme === 'dark' ? 'dark' : theme === 'dark' ? 'dark' : 'light'
+    const palette = useMemo(() => jsTheme[effectiveTheme], [effectiveTheme])
 
     const [visible, setVisible] = useState(false)
     const [tabBarHeight, setTabBarHeight] = useState(0)
@@ -77,7 +80,7 @@ export default function WebViewProvider({ children }) {
     }, [])
 
     const logWebViewState = useCallback((label, extra = {}) => {
-        console.log(`[WebViewProvider] ${label}`, extra)
+        // console.log(`[WebViewProvider] ${label}`, extra)
     }, [])
 
     const injectedJavaScriptBeforeContentLoaded = useMemo(
@@ -253,6 +256,9 @@ export default function WebViewProvider({ children }) {
             return true
         }
         webviewControl.canGoBack = () => visible && canGoBackRef.current
+        webviewControl.setAppearanceTheme = (nextTheme) => {
+            setAppearanceTheme(nextTheme === 'dark' ? 'dark' : null)
+        }
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
             setLoadError(false)
@@ -287,8 +293,7 @@ export default function WebViewProvider({ children }) {
 
     const effectiveTabBarHeight =
         tabBarHeight > 0 ? tabBarHeight : getScaledTabBarBaseHeight() + insetsBottom
-    const webviewBottomOffset =
-        effectiveTabBarHeight + getScaledTabBarProtrusionHeight()
+    const webviewBottomOffset = effectiveTabBarHeight + getScaledTabBarProtrusionHeight()
     /** 仅小米系/一加 Android + WebView 展示时抬高底部（该类机型易挡 H5 弹窗输入） */
     const keyboardBottomPad =
         visible && isAndroidXiaomiOrOnePlusWebViewKeyboardPad() ? keyboardHeight : 0
@@ -367,7 +372,7 @@ export default function WebViewProvider({ children }) {
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
-                            key={`webview-${webKey}-${webApi}`}
+                            key={`webview-${webKey}-${webApi}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {
@@ -429,6 +434,14 @@ export default function WebViewProvider({ children }) {
                                     emitter.emit('NAVIGATE', data.payload)
                                 }
 
+                                if (data.type === 'GO_BACK') {
+                                    if (webviewControl.canGoBack()) {
+                                        webviewControl.goBack()
+                                    } else {
+                                        emitter.emit('GO_BACK')
+                                    }
+                                }
+
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()
                                 }
@@ -485,7 +498,7 @@ export default function WebViewProvider({ children }) {
                                                     styles.retryBtnText,
                                                     {
                                                         color:
-                                                            theme === 'dark'
+                                                            effectiveTheme === 'dark'
                                                                 ? '#000000'
                                                                 : '#ffffff',
                                                     },

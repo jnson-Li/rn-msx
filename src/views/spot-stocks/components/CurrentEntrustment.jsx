@@ -18,7 +18,7 @@ const CurrentEntrustment = ({ outerScrollY, headerHeight, outerRef, scrollEnable
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(false)
-    const { theme, isLoggedIn } = useSelector((state) => state.user)
+    const { theme, isLoggedIn, priceColorConfig } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const toast = useToast()
     const { scrollHandler, listRef } = useNestedScrolling(outerScrollY, headerHeight, outerRef)
@@ -89,8 +89,12 @@ const CurrentEntrustment = ({ outerScrollY, headerHeight, outerRef, scrollEnable
                                             i18n.language !== 'en' && Platform.OS == 'android'
                                                 ? 4
                                                 : 2,
+                                        backgroundColor:
+                                            item.side === 'BUY'
+                                                ? priceColorConfig?.upColor || '#00C805'
+                                                : priceColorConfig?.downColor || '#FF5000',
                                     }}
-                                    className={` rounded-md px-2 flex-row items-center justify-center ${item.side === 'BUY' ? 'bg-[#3b8356]' : 'bg-[#be3437]'}`}
+                                    className="rounded-md px-2 flex-row items-center justify-center"
                                 >
                                     <Text
                                         className={`text-[#fff]`}

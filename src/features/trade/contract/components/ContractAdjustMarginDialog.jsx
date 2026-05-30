@@ -18,7 +18,12 @@ import { Input, InputField } from '@/components/ui'
 import AppText, { useAppFontStyle } from '@/components/AppText'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
-import { subtractAbsInOrder, truncateDecimals, formatDecimalInput } from '@/utils/utils'
+import {
+    subtractAbsInOrder,
+    truncateDecimals,
+    formatDecimalInput,
+    formatNumberWithCommasFixed2,
+} from '@/utils/utils'
 import { ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
@@ -130,7 +135,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                 ? avgPrice * (1 - availableMargin / positionValue)
                 : avgPrice * (1 + availableMargin / positionValue)
 
-        if (!Number.isFinite(liquidationPrice) || liquidationPrice < 0) return fallbackLiq
+        if (!Number.isFinite(liquidationPrice) || liquidationPrice <= 0)
+            return formatNumberWithCommasFixed2(0, '0.00')
         return truncateDecimals(liquidationPrice, 2)
     }
 

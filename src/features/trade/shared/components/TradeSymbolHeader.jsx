@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated'
 import SkeletonLoading from 'expo-skeleton-loading'
 
 import AppText from '@/components/AppText'
+import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import Icon from '@/components/Icon'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
@@ -30,8 +31,14 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     changePercent,
     isFavorite = false,
     theme = 'dark',
+    showPriceBlock = true,
     showChartButton = true,
     showFavoriteButton = true,
+    showSymbolIcon = false,
+    symbolIconSrc,
+    symbolIconBadge,
+    compact = false,
+    forceFavoriteDark = false,
     badge,
     onSymbolPress,
     symbolArrowAnimatedStyle,
@@ -45,8 +52,15 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     const hasDisplayPrice = hasValue(price)
     const hasDisplayChange = hasValue(change) && hasValue(changePercent)
     const isNegativeChange = Number(change) < 0
-
-    console.log('[ activeMode ] >', activeMode)
+    const favoriteIconProps = forceFavoriteDark
+        ? {
+              fill: isFavorite ? '#FEAE2B' : '#000000',
+              borderColor: isFavorite ? '#FEAE2B' : '#ffffff',
+          }
+        : {
+              borderColor: isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon,
+              fill: isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff',
+          }
 
     const renderSkeleton = (style) => (
         <SkeletonLoading background={skeletonBackground} highlight={skeletonHighlight}>
@@ -55,18 +69,34 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     )
 
     return (
-        <HStack className="items-center justify-between w-full" style={styles.container}>
+        <HStack
+            className="items-center justify-between w-full"
+            style={[styles.container, compact && styles.containerCompact]}
+        >
+            {showSymbolIcon ? (
+                <View style={styles.symbolIconWrap}>
+                    <Blurred3DBadge
+                        src={symbolIconSrc}
+                        containerSize={scaleUp(28)}
+                        size={scaleUp(28)}
+                        symbol={symbolIconBadge}
+                        forceDark
+                        circular
+                    />
+                </View>
+            ) : null}
             <HStack className="items-center justify-between flex-1" style={styles.leftContent}>
                 <VStack style={styles.headerInfo}>
                     {hasDisplaySymbol ? (
                         <Pressable
                             onPress={onSymbolPress}
+                            disabled={!onSymbolPress}
                             style={[styles.symbolRow, { gap: badge ? 0 : scaleUp(4) }]}
                         >
                             <AppText
-                                className="font-[500] text-[--color-text]"
+                                className="font-[600] text-[--color-text]"
                                 style={styles.symbolText}
-                                fontFamily="medium"
+                                fontFamily="semibold"
                                 useFontForAllLanguages
                             >
                                 {displaySymbol}
@@ -76,18 +106,20 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     {badge}
                                 </View>
                             )}
-                            <Animated.View style={symbolArrowAnimatedStyle}>
-                                <Icon
-                                    size={scaleUp(18)}
-                                    className="text-[--color-text]"
-                                    icon="&#xe62a;"
-                                />
-                            </Animated.View>
+                            {onSymbolPress ? (
+                                <Animated.View style={symbolArrowAnimatedStyle}>
+                                    <Icon
+                                        size={scaleUp(18)}
+                                        className="text-[--color-text]"
+                                        icon="&#xe62a;"
+                                    />
+                                </Animated.View>
+                            ) : null}
                         </Pressable>
                     ) : (
                         renderSkeleton(styles.headerTitleSkeleton)
                     )}
-                    {showChartButton && (
+                    {showPriceBlock && (
                         <HStack className="" style={styles.priceBlock}>
                             {hasDisplayPrice ? (
                                 <AppText
@@ -107,10 +139,13 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                 renderSkeleton(styles.priceSkeleton)
                             )}
                             {hasDisplayChange ? (
-                                <HStack className="flex-row items-center">
+                                <HStack
+                                    className="flex-row items-center"
+                                    // style={{ backgroundColor: 'blue' }}
+                                >
                                     <Icon
-                                        size={scaleUp(18)}
-                                        className={`font-[500] mt-0.5 ${
+                                        size={scaleUp(16)}
+                                        className={`font-[500]  ${
                                             isNegativeChange
                                                 ? 'text-[--color-text-down]'
                                                 : 'rotate-180 text-[--color-text-up]'
@@ -143,10 +178,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                             className="flex-row items-center justify-center"
                             style={styles.favoriteButton}
                         >
-                            <FavoriteIcon
-                                borderColor={isFavorite ? '#FEAE2B' : jsTheme[theme].colorIcon}
-                                fill={isFavorite ? '#FEAE2B' : theme === 'dark' ? '#000' : '#fff'}
-                            />
+                            <FavoriteIcon {...favoriteIconProps} />
                         </Pressable>
                     ) : null}
                     {showChartButton ? (
@@ -170,6 +202,13 @@ const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
         paddingTop: scaleUp(16),
+    },
+    containerCompact: {
+        paddingHorizontal: 0,
+        paddingTop: 0,
+    },
+    symbolIconWrap: {
+        marginRight: scaleUp(8),
     },
     leftContent: {
         gap: scaleUp(4),
@@ -199,8 +238,8 @@ const styles = StyleSheet.create({
         gap: scaleUpVertical(4),
     },
     changeText: {
-        fontSize: scaleUpFont(14),
-        lineHeight: scaleUpFont(20),
+        fontSize: scaleUpFont(12),
+        lineHeight: 'normal',
     },
     priceSkeleton: {
         width: scaleUp(88),

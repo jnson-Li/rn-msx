@@ -195,6 +195,14 @@ export const getStockContractOrderPriceScale = (params) => {
         params,
     })
 }
+// 获取体验金汇总
+export const getTrialFundSummary = () => {
+    return service({
+        url: '/api/v1/welfare/trial-fund/summary',
+        method: 'post',
+    })
+}
+
 // 获取订单簿价格精度快照
 export const getStockContractOrderPriceScaleSnapshot = (params) => {
     return service({

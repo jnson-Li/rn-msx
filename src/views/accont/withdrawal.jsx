@@ -21,12 +21,11 @@ import BottomCard from '@/components/BottomCard'
 import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
-import Button from '@/components/Button'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
-import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
@@ -547,7 +546,6 @@ export default function withdrawalScreen({ route, navigation }) {
                                 width: ps(72),
                                 height: ps(72),
                             },
-                            proportStyles.mb24,
                         ]}
                         resizeMode="contain"
                         autoPlay={false}
@@ -569,16 +567,16 @@ export default function withdrawalScreen({ route, navigation }) {
                     </AppText>
                 </View>
                 <View className="w-full">
-                    <Button
-                        title={t('account_asset_ok')}
+                    <AppButton
+                        className="rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-semibold"
                         onPress={handleSuccessConfirm}
-                        style={{
-                            backgroundColor: jsTheme[theme].btnBgColor,
-                        }}
-                        isRounded
-                        fontColor="--bg-color"
-                        borderRadius={proportStyles.br8.borderRadius}
-                    />
+                        type="withdraw"
+                    >
+                        {t('account_asset_ok')}
+                    </AppButton>
                 </View>
             </View>
         )
@@ -781,7 +779,7 @@ export default function withdrawalScreen({ route, navigation }) {
                         <View className="flex-col w-full" style={proportStyles.gap20}>
                             <View className="flex-row items-center justify-between">
                                 <Pressable onPress={handleNetworkFee}>
-                                    <DottedUnderlineText
+                                    <DashedUnderlineText
                                         dotColor={jsTheme[theme].colorText}
                                         style={[
                                             proportStyles.fs14,
@@ -792,7 +790,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         ]}
                                     >
                                         {t('commonall_column_tab_network_fee')}
-                                    </DottedUnderlineText>
+                                    </DashedUnderlineText>
                                 </Pressable>
                                 <AppText
                                     fontFamily="medium"
@@ -871,14 +869,19 @@ export default function withdrawalScreen({ route, navigation }) {
                         </AppText>
                     </View>
                     <View
-                        className="flex-row items-center bg-[--color-background-primary100]"
+                        className="flex-row items-center"
                         style={[
                             proportStyles.gap4,
                             proportStyles.br8,
                             proportStyles.ph16,
                             proportStyles.pv12,
+                            {
+                                backgroundColor:
+                                    theme === 'dark' ? 'rgba(225,225,225,0.12)' : '#f2f2f2',
+                            },
                         ]}
                     >
+                        ,
                         <Tips size={proportStyles.w14.width} fill={fillColor} />
                         <AppText
                             fontFamily="medium"

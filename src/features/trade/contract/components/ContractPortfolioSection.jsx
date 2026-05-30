@@ -9,7 +9,7 @@ import { Checkbox, CheckboxIndicator, CheckboxIcon } from '@/components/ui/check
 import { CheckIcon } from '@/components/ui/icon'
 import { cancelStockContractOrder, createStockContractOrder } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
-import { formatTimestamp } from '@/utils/utils.js'
+import { formatTimestamp, truncateDecimals } from '@/utils/utils.js'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
@@ -22,11 +22,14 @@ import ContractStopProfitDialog from '@/features/trade/contract/components/Contr
 import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
 import ContractAdjustMarginDialog from '@/features/trade/contract/components/ContractAdjustMarginDialog'
 import ContractOneClickCloseConfirmDialog from '@/features/trade/contract/components/ContractOneClickCloseConfirmDialog'
+import { useContractOneClickCloseConfirm } from '@/features/trade/contract/hooks/useContractOneClickCloseConfirm'
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
 import { getContractOrderRowQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
+import { useTradeContractQuantityUnit } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
+import SwapIcon from '@/assets/icon/SwapIcon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -42,18 +45,18 @@ export default function ContractPortfolioSection({
     const dispatch = useDispatch()
     const navigation = useNavigation()
     const toast = useToast()
+    const { setContractOrderQuantityUnit } = useTradeContractQuantityUnit()
     const stopProfitDialogRef = useRef(null)
     const closePositionDialogRef = useRef(null)
     const adjustMarginDialogRef = useRef(null)
     const shareDialogRef = useRef(null)
     const oneClickCloseConfirmDialogRef = useRef(null)
+    const cancelOrderClickRef = useRef({})
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
     )
-    const oneClickCloseConfirm = useSelector((state) => {
-        const value = state.user.oneClickCloseConfirm
-        return typeof value === 'boolean' ? value : true
-    })
+    const { disableOneClickCloseConfirm, shouldConfirmOneClickClose } =
+        useContractOneClickCloseConfirm()
 
     const goOrderHistory = useCallback(() => {
         navigation.navigate('TradeOrders', { marketType: 'contract' })
@@ -166,8 +169,19 @@ export default function ContractPortfolioSection({
 
     const handleCancelOrder = useCallback(
         async (item) => {
+            const orderId = item?.id
+            const now = Date.now()
+
+            if (orderId && now - (cancelOrderClickRef.current[orderId] ?? 0) < 2000) {
+                return
+            }
+
+            if (orderId) {
+                cancelOrderClickRef.current[orderId] = now
+            }
+
             try {
-                const res = await cancelStockContractOrder({ orderId: item.id })
+                const res = await cancelStockContractOrder({ orderId })
                 if (res?.extra?.code !== 0) {
                     toast.show({
                         message: res?.extra?.msg,
@@ -216,9 +230,10 @@ export default function ContractPortfolioSection({
     )
 
     const handleOneClickClosePosition = useCallback(
-        (item) => {
-            if (!oneClickCloseConfirm) {
-                void executeOneClickClosePosition(item)
+        async (item) => {
+            const shouldConfirm = await shouldConfirmOneClickClose()
+            if (!shouldConfirm) {
+                await executeOneClickClosePosition(item)
                 return
             }
 
@@ -226,8 +241,15 @@ export default function ContractPortfolioSection({
                 void executeOneClickClosePosition(item)
             })
         },
-        [executeOneClickClosePosition, oneClickCloseConfirm],
+        [executeOneClickClosePosition, shouldConfirmOneClickClose],
     )
+
+    const handleTogglePositionQtyUnit = useCallback(() => {
+        // 持仓区只切换“模式”，具体币种单位由当前页面和各持仓自身决定。
+        const nextUnit = orderFormQuantityUnit === 'USDT' ? quantityUnit : 'USDT'
+        if (!nextUnit || nextUnit === orderFormQuantityUnit) return
+        setContractOrderQuantityUnit?.(nextUnit)
+    }, [orderFormQuantityUnit, quantityUnit, setContractOrderQuantityUnit])
 
     return (
         <>
@@ -266,8 +288,9 @@ export default function ContractPortfolioSection({
                                         key={item.posNo || item.id || index}
                                         item={item}
                                         isLastChildern={index === visiblePositions.length - 1}
-                                        quantityUnit={quantityUnit}
+                                        orderFormQuantityUnit={orderFormQuantityUnit}
                                         displaySymbol={displaySymbol}
+                                        onTogglePositionQtyUnit={handleTogglePositionQtyUnit}
                                         onOpenStopProfit={handleOpenStopProfit}
                                         onOpenClosePosition={handleOpenClosePosition}
                                         onOneClickClosePosition={handleOneClickClosePosition}
@@ -288,7 +311,10 @@ export default function ContractPortfolioSection({
                 ref={adjustMarginDialogRef}
                 availableBalance={availableBalance}
             />
-            <ContractOneClickCloseConfirmDialog ref={oneClickCloseConfirmDialogRef} />
+            <ContractOneClickCloseConfirmDialog
+                ref={oneClickCloseConfirmDialogRef}
+                onDisableConfirm={disableOneClickCloseConfirm}
+            />
             <ShareModal ref={shareDialogRef} />
         </>
     )
@@ -325,8 +351,9 @@ function formatRate(value) {
 const PositionCard = React.memo(
     function PositionCard({
         item,
-        quantityUnit,
+        orderFormQuantityUnit,
         isLastChildern,
+        onTogglePositionQtyUnit,
         onOpenStopProfit,
         onOpenClosePosition,
         onOneClickClosePosition,
@@ -334,6 +361,14 @@ const PositionCard = React.memo(
         onShare,
     }) {
         const { t } = useTranslation()
+        // 进入币种模式后，每条持仓都按自己的 coType/symbol 展示单位，而不是复用当前交易对。
+        const positionQtyUnit = getContractOrderRowQuantityUnit(orderFormQuantityUnit, item)
+        const positionQtyValue =
+            orderFormQuantityUnit === 'USDT'
+                ? item.nowAmtTotal != null && item.nowAmtTotal !== ''
+                    ? truncateDecimals(item.nowAmtTotal, 2)
+                    : '--'
+                : item.nowVolTotal || '--'
 
         return (
             <View>
@@ -361,8 +396,23 @@ const PositionCard = React.memo(
                     </View>
                     <View>
                         <TwoColRow
-                            leftLabel={`${t('trade_contract_position_quantity')}(${item.symbol?.replace(/USDT$/, '') || '--'})`}
-                            leftValue={item.nowVolTotal || '--'}
+                            leftLabelNode={
+                                <View style={styles.metaLabelRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.metaText}
+                                    >
+                                        {`${t('trade_contract_position_quantity')}(${positionQtyUnit})`}
+                                    </AppText>
+                                    <Pressable
+                                        hitSlop={6}
+                                        onPress={onTogglePositionQtyUnit}
+                                    >
+                                        <SwapIcon size={scaleUp(16)} />
+                                    </Pressable>
+                                </View>
+                            }
+                            leftValue={positionQtyValue}
                             rightLabel={t('stonks_margin')}
                             rightValueNode={
                                 <View style={styles.marginValueWrap}>
@@ -467,7 +517,8 @@ const PositionCard = React.memo(
         prev.item.pnl === next.item.pnl &&
         prev.item.rateReturn === next.item.rateReturn &&
         prev.item.nowVolTotal === next.item.nowVolTotal &&
-        prev.quantityUnit === next.quantityUnit,
+        prev.item.nowAmtTotal === next.item.nowAmtTotal &&
+        prev.orderFormQuantityUnit === next.orderFormQuantityUnit,
 )
 
 function OrderInfoRow({ label, value }) {
@@ -559,8 +610,10 @@ const OrderCard = React.memo(function OrderCard({
 
 function TwoColRow({
     leftLabel,
+    leftLabelNode,
     leftValue,
     rightLabel,
+    rightLabelNode,
     rightValue,
     leftValueNode,
     rightValueNode,
@@ -574,12 +627,22 @@ function TwoColRow({
     return (
         <>
             <View style={styles.metaRow}>
-                <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
-                    {leftLabel}
-                </AppText>
-                <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
-                    {rightLabel}
-                </AppText>
+                <View style={styles.metaColLeft}>
+                    {leftLabelNode ||
+                        (leftLabel != null && (
+                            <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
+                                {leftLabel}
+                            </AppText>
+                        ))}
+                </View>
+                <View style={styles.metaColRight}>
+                    {rightLabelNode ||
+                        (rightLabel != null && (
+                            <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
+                                {rightLabel}
+                            </AppText>
+                        ))}
+                </View>
             </View>
             <View style={styles.valueRow}>
                 {leftValueNode || (
@@ -700,6 +763,20 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         paddingTop: scaleUp(4),
+    },
+    metaColLeft: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    metaColRight: {
+        flex: 1,
+        alignItems: 'flex-end',
+    },
+    metaLabelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: scaleUp(4),
     },
     valueRow: {
         flexDirection: 'row',

@@ -110,7 +110,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
         daily_change_amount: 0,
         total_asset: 0,
     })
-    const theme = useSelector((state) => state.user.theme)
+    const { theme, priceColorConfig } = useSelector((state) => state.user)
     const showBalance = useSelector((state) => state.user.showBalance)
     const dispatch = useDispatch()
     const isFocused = useIsFocused()
@@ -284,15 +284,17 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
 
         let chartLineColor
         if (isNegative) {
-            chartLineColor = palette.colorTextDown
+            chartLineColor = priceColorConfig?.downColor || palette.colorTextDown
         } else if (!isZero) {
-            chartLineColor = palette.colorTextUp
+            chartLineColor = priceColorConfig?.upColor || palette.colorTextUp
         } else {
             const firstAmount = chartData[0]?.amount
             const lastAmount = chartData[chartData.length - 1]?.amount
             if (firstAmount != null && lastAmount != null && lastAmount !== firstAmount) {
                 chartLineColor =
-                    lastAmount > firstAmount ? palette.colorTextUp : palette.colorTextDown
+                    lastAmount > firstAmount
+                        ? priceColorConfig?.upColor || palette.colorTextUp
+                        : priceColorConfig?.downColor || palette.colorTextDown
             } else {
                 chartLineColor = palette.colorTextWeak
             }
@@ -309,7 +311,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
             percentColorClass,
             chartLineColor,
         }
-    }, [todayEarnings, todayEarningsPercent, theme, chartData])
+    }, [todayEarnings, todayEarningsPercent, theme, chartData, priceColorConfig])
 
     const formatBalance = (value, maxLen = 13) => {
         const s = String(value ?? '')
@@ -391,12 +393,14 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                                     <AppText
                                         className={`${displayConfig.colorClass} font-[500] text-[14px]`}
                                         useFontForAllLanguages
+                                        fontFamily="medium"
                                     >
                                         {` ${displayConfig.earnings} `}
                                     </AppText>
                                     <AppText
                                         className={`${displayConfig.percentColorClass} font-[500] text-[14px]`}
                                         useFontForAllLanguages
+                                        fontFamily="medium"
                                     >
                                         {`(${displayConfig.percent})`}
                                     </AppText>

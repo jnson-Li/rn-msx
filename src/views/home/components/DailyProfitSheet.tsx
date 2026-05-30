@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { View, ScrollView, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import translations from './multi-language'
 import BottomCard from '@/components/BottomCard'
 import {
@@ -9,6 +10,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import AppText from '@/components/AppText'
+import { jsTheme } from '@/theme/jstheme'
 
 type DailyProfitSheetProps = {
     isOpen: boolean
@@ -28,6 +30,7 @@ type RowItemProps = {
     label: string
     value: string
     valueClassName?: string
+    valueStyle?: object
     className?: string
 }
 
@@ -42,6 +45,7 @@ const TypedBottomCard = BottomCard as React.ComponentType<
         snapPoints?: string[]
         handleDismiss?: () => void
         handleChanges?: (opened: boolean) => void
+        enableContentPanningGesture?: boolean
     }>
 >
 
@@ -112,7 +116,13 @@ const styles = StyleSheet.create({
     },
 })
 
-const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+const RowItem = ({
+    label,
+    value,
+    valueClassName = '',
+    valueStyle,
+    className = '',
+}: RowItemProps) => {
     const resolvedValueClassName = valueClassName || 'text-[--color-text]'
 
     return (
@@ -122,8 +132,9 @@ const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemP
             </AppText>
             <AppText
                 className={`font-medium ${resolvedValueClassName}`}
-                style={styles.primaryText}
+                style={[styles.primaryText, valueStyle]}
                 useFontForAllLanguages
+                fontFamily="medium"
             >
                 {value}
             </AppText>
@@ -131,7 +142,13 @@ const RowItem = ({ label, value, valueClassName = '', className = '' }: RowItemP
     )
 }
 
-const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowItemProps) => {
+const SubRowItem = ({
+    label,
+    value,
+    valueClassName = '',
+    valueStyle,
+    className = '',
+}: RowItemProps) => {
     const resolvedValueClassName = valueClassName || 'text-[--color-text]'
 
     return (
@@ -139,13 +156,14 @@ const SubRowItem = ({ label, value, valueClassName = '', className = '' }: RowIt
             className={`flex-row items-center justify-between ${className}`}
             style={styles.subRowSpacing}
         >
-            <AppText className="text-[--color-text-subtle]" style={styles.secondaryText}>
+            <AppText className="text-[--color-text-weak]" style={styles.secondaryText}>
                 {label}
             </AppText>
             <AppText
                 className={resolvedValueClassName}
-                style={styles.secondaryText}
+                style={[styles.secondaryText, valueStyle]}
                 useFontForAllLanguages
+                fontFamily="medium"
             >
                 {value}
             </AppText>
@@ -160,13 +178,13 @@ const getSignedNumberFromText = (value: string) => {
     return Number.isFinite(numericValue) ? numericValue : 0
 }
 
-const getProfitValueClassName = (value: string) => {
+const getProfitValueColor = (value: string, priceColorConfig: any, theme: string) => {
     const numericValue = getSignedNumberFromText(value)
 
-    if (numericValue < 0) return 'text-[#FF5000]'
-    if (numericValue > 0) return 'text-[#00C805]'
+    if (numericValue < 0) return priceColorConfig?.downColor || '#FF5000'
+    if (numericValue > 0) return priceColorConfig?.upColor || '#00C805'
 
-    return 'text-[--color-text]'
+    return jsTheme[theme]?.colorText || jsTheme.dark.colorText
 }
 
 export default function DailyProfitSheet({
@@ -183,10 +201,12 @@ export default function DailyProfitSheet({
     todayProfit = '--',
 }: DailyProfitSheetProps) {
     const { i18n } = useTranslation()
+    const { theme, priceColorConfig } = useSelector((state: any) => state.user)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const bottomCardRef = useRef<BottomCardRef>(null)
-    const todayProfitClassName = getProfitValueClassName(todayProfit)
+    const todayProfitColor = getProfitValueColor(todayProfit, priceColorConfig, theme)
+    const withdrawAmountColor = getProfitValueColor(withdrawAmount, priceColorConfig, theme)
 
     useEffect(() => {
         if (isOpen) {
@@ -217,6 +237,7 @@ export default function DailyProfitSheet({
                     onClose()
                 }
             }}
+            enableContentPanningGesture={false}
         >
             <View className="flex-1 px-0">
                 <ScrollView
@@ -243,7 +264,7 @@ export default function DailyProfitSheet({
                                     {t_local.stonks_beginning_asset}
                                 </AppText>
                                 <AppText
-                                    className="text-[--color-text-subtle]"
+                                    className="text-[--color-text-weak]"
                                     style={styles.timeText}
                                     useFontForAllLanguages
                                 >
@@ -254,6 +275,7 @@ export default function DailyProfitSheet({
                                 className="font-medium text-[--color-text]"
                                 style={styles.primaryText}
                                 useFontForAllLanguages
+                                fontFamily="medium"
                             >
                                 {startAsset}
                             </AppText>
@@ -271,7 +293,7 @@ export default function DailyProfitSheet({
                                     {t_local.stonks_ending_asset}
                                 </AppText>
                                 <AppText
-                                    className="text-[--color-text-subtle]"
+                                    className="text-[--color-text-weak]"
                                     style={styles.timeText}
                                     useFontForAllLanguages
                                 >
@@ -282,6 +304,7 @@ export default function DailyProfitSheet({
                                 className="font-medium text-[--color-text]"
                                 style={styles.primaryText}
                                 useFontForAllLanguages
+                                fontFamily="medium"
                             >
                                 {endAsset}
                             </AppText>
@@ -307,6 +330,7 @@ export default function DailyProfitSheet({
                         <SubRowItem
                             label={t_local.stonks_withdraw}
                             value={withdrawAmount}
+                            valueStyle={{ color: withdrawAmountColor }}
                             className=""
                         />
 
@@ -320,16 +344,16 @@ export default function DailyProfitSheet({
                         <RowItem
                             label={t_local.stonks_today_profit_title}
                             value={todayProfit}
-                            valueClassName={todayProfitClassName}
+                            valueStyle={{ color: todayProfitColor }}
                         />
 
                         <AppText
-                            className="text-[--color-text-subtle]"
+                            className="text-[--color-text-weak]"
                             style={[styles.formulaText, styles.formulaSpacing]}
                         >
                             {t_local.stonks_today_profit_formula_1}
                         </AppText>
-                        <AppText className="text-[--color-text-subtle]" style={styles.formulaText}>
+                        <AppText className="text-[--color-text-weak]" style={styles.formulaText}>
                             {t_local.stonks_today_profit_formula_2}
                         </AppText>
                     </View>
@@ -337,7 +361,7 @@ export default function DailyProfitSheet({
                     <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     <AppText
-                        className="text-[--color-text-subtle] opacity-80"
+                        className="text-[--color-text-weak] opacity-80"
                         style={styles.disclaimerText}
                     >
                         {t_local.stonks_today_profit_disclaimer}

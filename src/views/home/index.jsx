@@ -1,4 +1,11 @@
-import { RefreshControl, ScrollView, StyleSheet, Pressable, View, Keyboard } from 'react-native'
+import {
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Pressable,
+    View,
+    Keyboard,
+} from 'react-native'
 import { useState, useEffect } from 'react'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
@@ -9,16 +16,16 @@ import HomeScreenMarketBlock from './components/HomeScreenMarketBlock'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { showCustomerService } from '@/utils/intercom'
 import HomeService from '@/assets/icon/HomeService'
-import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 import { useIsFocused } from '@react-navigation/native'
 
@@ -68,7 +75,6 @@ export default function HomePage() {
     return (
         <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
             <EasUpdateBootstrap />
-            <GlobalIpRestrictionGuard enabled={isFocused} />
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <Pressable
                     style={styles.avatarButton}
@@ -131,28 +137,17 @@ export default function HomePage() {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {
-                        const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractDetails',
-                            isRwaContract
-                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
-                                : { ...item, symbol: item.symbol + item.sub_symbol },
+                            buildContractDetailsRouteParams(item),
                         )
                     } else if (category === 'crypto') {
-                        const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractDetails',
-                            isRwaContract
-                                ? {
-                                      ...item,
-                                      symbol: item.symbol.replace(/\.M$/i, ''),
-                                      marketCategoryKey: 'crypto',
-                                  }
-                                : {
-                                      ...item,
-                                      symbol: item.symbol + item.sub_symbol,
-                                      marketCategoryKey: 'crypto',
-                                  },
+                            buildContractDetailsRouteParams({
+                                ...item,
+                                marketCategoryKey: 'crypto',
+                            }),
                         )
                     }
                     queueMicrotask(() => setSearchVisible(false))
@@ -167,6 +162,7 @@ export default function HomePage() {
                     queueMicrotask(() => setSearchVisible(false))
                 }}
             />
+            <GlobalIpRestrictionGuard enabled={isFocused} />
         </View>
     )
 }

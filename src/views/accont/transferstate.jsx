@@ -78,7 +78,7 @@ export default function TransferState({ route, navigation }) {
                     <AppText
                         fontFamily="medium"
                         className="font-[500] text-[--color-text]"
-                        style={[proportStyles.mb16, proportStyles.fs18, proportStyles.lh20]}
+                        style={[proportStyles.mb16, proportStyles.fs18]}
                         useFontForAllLanguages
                     >
                         {t('account_asset_transferred') +

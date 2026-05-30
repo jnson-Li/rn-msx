@@ -395,7 +395,7 @@ function ContractClosePositionDialog(_, ref) {
                     <View style={proportStyles.pb20}>
                         <AppText
                             fontFamily="medium"
-                            className="text-[--color-text] text-center"
+                            className="text-[--color-text]"
                             style={[proportStyles.fs18, { fontWeight: '500' }]}
                         >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}
@@ -412,14 +412,14 @@ function ContractClosePositionDialog(_, ref) {
                             <InfoRow
                                 label={`${t('stonks_mark_price')} (USDT)`}
                                 value={truncateDecimals(
-                                    currentPosition.avgPrice,
+                                    liveMarkPrice,
                                     currentPosition?.pricePrecision ?? 2,
                                 )}
                             />
                             <InfoRow
-                                label={`${t('swaptrade_modal_dialog_option_market')} (USDT)`}
+                                label={`${t('stonks_opening_prices')} (USDT)`}
                                 value={truncateDecimals(
-                                    liveMarkPrice,
+                                    currentPosition.avgPrice,
                                     currentPosition?.pricePrecision ?? 2,
                                 )}
                             />

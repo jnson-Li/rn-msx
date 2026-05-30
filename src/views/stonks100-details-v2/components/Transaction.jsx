@@ -37,7 +37,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { formatNumberMany } from '@/utils/utils.js'
+import { formatNumberMany, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import StageSliderReanimated from '@/components/StageSliderReanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
@@ -93,6 +93,8 @@ const Transaction = memo(({ currentUS }) => {
     const coAcctBalanceTimerRef = useRef(null)
 
     const timerAccectRef = useRef(null) // 定时器引用
+    const tradeAmountInputRef = useRef(null)
+    const tradeQuantityInputRef = useRef(null)
     /** Xcard 充值：是否已绑卡（与资产页 / 个人中心一致） */
     const xcardHasBindCardRef = useRef(null)
     const [depositUserType, setDepositUserType] = useState(null)
@@ -506,6 +508,7 @@ const Transaction = memo(({ currentUS }) => {
                     if (isSwapped) {
                         if (!usSharesInput || Number(usSharesInput) <= 0) {
                             setBuyLoading(false)
+                            tradeQuantityInputRef.current?.focus()
                             toast.show({
                                 message: t('stonks_trade_input_us_stock_quantity'),
                                 type: 'error',
@@ -514,6 +517,7 @@ const Transaction = memo(({ currentUS }) => {
                         }
                     } else if (!legalTenderInput || Number(legalTenderInput) <= 0) {
                         setBuyLoading(false)
+                        tradeAmountInputRef.current?.focus()
                         toast.show({
                             message: t('stonks_please_enter_amount'),
                             type: 'error',
@@ -674,6 +678,7 @@ const Transaction = memo(({ currentUS }) => {
     }, [searchListModelOpen, isScreenFocused])
 
     useEffect(() => {
+        setPriceLimitInput('')
         getIsTrade()
         getQueryUsStocksList()
         if (currentUS.symbol) {
@@ -817,12 +822,18 @@ const Transaction = memo(({ currentUS }) => {
                             </View>
                             {/* 成交金额/数量 */}
                             <FloatingTextInput
+                                ref={
+                                    marketInputMode === 'amount'
+                                        ? tradeAmountInputRef
+                                        : tradeQuantityInputRef
+                                }
                                 label={
                                     marketInputMode === 'amount'
                                         ? t('rwa_currency_unit_amt')
                                         : t('rwa_currency_unit_qty')
                                 }
                                 containerStyle={styles.floatInput}
+                                labelStyle={styles.labelStyle}
                                 value={
                                     marketInputMode === 'amount' ? legalTenderInput : usSharesInput
                                 }
@@ -868,15 +879,18 @@ const Transaction = memo(({ currentUS }) => {
                                 label={`${t('rwa_price_label')} (USDT)`}
                                 value={priceLimitInput}
                                 containerStyle={styles.floatInput}
+                                labelStyle={styles.labelStyle}
                                 onChangeText={(val) => handlepriceLimitInput(val)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
                             />
                             {/* 限价 - 数量 */}
                             <FloatingTextInput
+                                ref={tradeQuantityInputRef}
                                 label={t('rwa_currency_unit_qty')}
                                 value={usSharesInput}
                                 containerStyle={styles.floatInput}
+                                labelStyle={styles.labelStyle}
                                 onChangeText={(text) => handleUsSharesInput(text)}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
@@ -915,9 +929,11 @@ const Transaction = memo(({ currentUS }) => {
                     {/* 限价模式下的成交金额 */}
                     {priceType === 1 && (
                         <FloatingTextInput
+                            ref={tradeAmountInputRef}
                             label={t('rwa_currency_unit_amt')}
                             value={legalTenderInput}
                             containerStyle={styles.floatInput}
+                            labelStyle={styles.labelStyle}
                             onChangeText={(text) => handleLegalTenderInput(text)}
                             className="!bg-[--background-color-bg-rh] !mb-4"
                             rightElement={
@@ -951,7 +967,7 @@ const Transaction = memo(({ currentUS }) => {
                             >
                                 {isSwapped
                                     ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
-                                    : formatNumberMany(buyAvailable) || '0'}
+                                    : formatNumberWithCommasFixed2(buyAvailable) || '0.00'}
                                 {isSwapped && usSharesObj.symbol
                                     ? ` ${usSharesObj.symbol}.M`
                                     : ' USDT'}
@@ -1060,9 +1076,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? 'text-[--color-text-subtle-weak]'
                                     : !isLoggedIn && !isStatusDisabled
                                       ? 'text-[--color-text-high]'
-                                      : theme === 'light'
-                                        ? 'text-[--color-text-white]'
-                                        : 'text-[--color-text-dark]'
+                                      : 'text-[#FFF]'
                             }
                             fontFamily="medium"
                         >
@@ -1331,10 +1345,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         borderRadius: scaleUp(8),
         padding: scaleUp(3),
+        height: scaleUpVertical(36),
     },
     buySellSide: {
         flex: 1,
-        height: scaleUpVertical(36),
+        // height: scaleUpVertical(36),
         borderRadius: scaleUp(6),
         alignItems: 'center',
         justifyContent: 'center',
@@ -1347,9 +1362,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        minHeight: scaleUpVertical(44),
+        minHeight: scaleUpVertical(40),
         borderRadius: scaleUp(8),
-        paddingHorizontal: scaleUp(14),
+        paddingLeft: scaleUp(14),
+        paddingRight: scaleUp(7),
         paddingVertical: scaleUpVertical(10),
         marginTop: scaleUpVertical(8),
     },
@@ -1518,7 +1534,15 @@ const styles = StyleSheet.create({
         marginTop: scaleUpVertical(20),
     },
     floatInput: {
+        height: scaleUpVertical(40),
+        borderRadius: scaleUp(8),
+        // paddingHorizontal: scaleUp(14),
+        paddingLeft: scaleUp(14),
+        paddingRight: scaleUp(7),
         marginTop: scaleUp(8),
+    },
+    labelStyle: {
+        fontSize: scaleUpFont(14),
     },
 })
 

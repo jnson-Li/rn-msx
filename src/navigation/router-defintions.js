@@ -35,6 +35,7 @@ import TransactionDetail from '@/views/accont/transaction_detail'
 import TransferRecord from '@/views/accont/transferrecord'
 import FundingAccount from '@/views/accont/funding-account'
 import TradingAccount from '@/views/accont/trading-account'
+import Calendar from '@/views/accont/calendar'
 import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import SafetyCenter from '@/views/safety-center'
@@ -50,6 +51,7 @@ import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
 import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
 import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
 import TradeOrdersPage from '@/views/trade/trade-orders'
+import TradeDetailsPage from '@/views/trade/trade-details'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 
 function withSafeArea(Component, safeAreaProps) {
@@ -155,6 +157,13 @@ export const publicRoutes = [
     {
         routeName: 'TradeOrders',
         component: TradeOrdersPage,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'TradeDetails',
+        component: TradeDetailsPage,
         headerShown: false,
         presentation: 'card',
         title: '',
@@ -383,6 +392,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'account_asset_trading_account',
+    },
+    {
+        routeName: 'Calendar',
+        component: Calendar,
+        headerShown: true,
+        presentation: 'card',
+        title: 'stonks_dividend',
     },
     {
         routeName: 'PersonalCenter',

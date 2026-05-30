@@ -8,16 +8,20 @@ import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 
-export default function TradeInfoRow({ label, value, rightElement, style }) {
+export default function TradeInfoRow({ label, labelElement, value, rightElement, style }) {
     return (
         <HStack className="items-center justify-between w-full" style={[styles.container, style]}>
-            <AppText
-                className="text-[--color-text-subtle]"
-                style={styles.metaLabel}
-                fontFamily="regular"
-            >
-                {label}
-            </AppText>
+            {labelElement != null ? (
+                labelElement
+            ) : (
+                <AppText
+                    className="text-[--color-text-subtle]"
+                    style={styles.metaLabel}
+                    fontFamily="regular"
+                >
+                    {label}
+                </AppText>
+            )}
             <HStack className="items-center" style={styles.right}>
                 {value != null ? (
                     <AppText

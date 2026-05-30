@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState } from 'react'
-import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
@@ -14,7 +14,10 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
+import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
+import { openBannerLink } from '@/utils/bannerLink'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
@@ -92,7 +95,86 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(16),
         fontWeight: 'bold',
     },
+    sectionDivider: {
+        height: 1,
+        marginVertical: proportionalVerticalScale(20),
+    },
+    htmlTableScroll: {
+        marginTop: proportionalVerticalScale(16),
+        marginBottom: proportionalVerticalScale(16),
+    },
+    htmlTable: {
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+    },
+    htmlTableRow: {
+        flexDirection: 'row',
+    },
+    htmlTableCell: {
+        minWidth: proportionalScale(88),
+        borderRightWidth: 1,
+        borderBottomWidth: 1,
+        paddingHorizontal: proportionalScale(10),
+        paddingVertical: proportionalVerticalScale(8),
+        justifyContent: 'center',
+    },
+    htmlTableCellText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    htmlTableHeaderText: {
+        fontWeight: '600',
+    },
 })
+
+const getHtmlNodeTagName = (node) =>
+    String(node?.tagName || node?.domNode?.name || '').toLowerCase()
+
+const getHtmlNodeAttribute = (node, name) => {
+    const attrs = node?.attributes || node?.domNode?.attribs || {}
+    const camelName = name.replace(/span$/i, 'Span')
+
+    return attrs[name] ?? attrs[name.toLowerCase()] ?? attrs[camelName]
+}
+
+const getHtmlNodeText = (node) => {
+    if (!node) return ''
+
+    if (typeof node.data === 'string') return node.data
+    if (typeof node.domNode?.data === 'string') return node.domNode.data
+
+    return (node.children || []).map(getHtmlNodeText).join('')
+}
+
+const collectHtmlNodesByTagName = (node, tagName) => {
+    const children = node?.children || []
+
+    return children.flatMap((child) => {
+        const childTagName = getHtmlNodeTagName(child)
+        const nested = collectHtmlNodesByTagName(child, tagName)
+
+        return childTagName === tagName ? [child, ...nested] : nested
+    })
+}
+
+const getTableCellSpan = (cell) => {
+    const parsedColSpan = Number(getHtmlNodeAttribute(cell, 'colspan') || 1)
+
+    return Number.isFinite(parsedColSpan) && parsedColSpan > 0 ? parsedColSpan : 1
+}
+
+const extractTableRows = (tableNode) =>
+    collectHtmlNodesByTagName(tableNode, 'tr')
+        .map((row) =>
+            (row.children || [])
+                .filter((cell) => ['td', 'th'].includes(getHtmlNodeTagName(cell)))
+                .map((cell) => ({
+                    text: getHtmlNodeText(cell).trim(),
+                    isHeader: getHtmlNodeTagName(cell) === 'th',
+                    colSpan: getTableCellSpan(cell),
+                })),
+        )
+        .filter((row) => row.length > 0)
 
 const AnnouncementDetails = ({ route }) => {
     const [announcementDetails, setAnnouncementDetails] = useState({})
@@ -104,6 +186,84 @@ const AnnouncementDetails = ({ route }) => {
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
+    const htmlBorderColor = theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#f2f2f2'
+    const htmlSurfaceColor = theme === 'dark' ? '#333333' : '#f2f2f2'
+    const articleHtmlProps = createArticleRenderHtmlProps({
+        textColor: htmlTextColor,
+        weakTextColor: theme === 'dark' ? 'rgba(250, 250, 250, 0.72)' : '#666666',
+        linkColor: '#4a99e9',
+        borderColor: htmlBorderColor,
+        surfaceColor: htmlSurfaceColor,
+    })
+    const renderers = useMemo(
+        () => ({
+            table: ({ tnode }) => {
+                const rows = extractTableRows(tnode)
+                const columnCount = Math.max(
+                    1,
+                    ...rows.map((row) =>
+                        row.reduce((total, cell) => total + (cell.colSpan || 1), 0),
+                    ),
+                )
+                const tableWidth = Math.max(
+                    width - proportionalScale(32),
+                    proportionalScale(columnCount * 88),
+                )
+
+                if (rows.length === 0) return null
+
+                return (
+                    <ScrollView
+                        horizontal
+                        nestedScrollEnabled
+                        showsHorizontalScrollIndicator
+                        style={styles.htmlTableScroll}
+                    >
+                        <View
+                            style={[
+                                styles.htmlTable,
+                                {
+                                    width: tableWidth,
+                                    borderColor: htmlBorderColor,
+                                },
+                            ]}
+                        >
+                            {rows.map((row, rowIndex) => (
+                                <View key={rowIndex} style={styles.htmlTableRow}>
+                                    {row.map((cell, cellIndex) => (
+                                        <View
+                                            key={cellIndex}
+                                            style={[
+                                                styles.htmlTableCell,
+                                                {
+                                                    flex: cell.colSpan,
+                                                    borderColor: htmlBorderColor,
+                                                    backgroundColor: cell.isHeader
+                                                        ? htmlSurfaceColor
+                                                        : 'transparent',
+                                                },
+                                            ]}
+                                        >
+                                            <Text
+                                                style={[
+                                                    styles.htmlTableCellText,
+                                                    { color: htmlTextColor },
+                                                    cell.isHeader && styles.htmlTableHeaderText,
+                                                ]}
+                                            >
+                                                {cell.text}
+                                            </Text>
+                                        </View>
+                                    ))}
+                                </View>
+                            ))}
+                        </View>
+                    </ScrollView>
+                )
+            },
+        }),
+        [htmlBorderColor, htmlSurfaceColor, htmlTextColor, width],
+    )
 
     const formatAnnouncementTime = (timestamp) => {
         if (!timestamp) return ''
@@ -171,6 +331,7 @@ const AnnouncementDetails = ({ route }) => {
     }
 
     const handleAnnouncementLinkPress = async (_, href) => {
+        // 兼容之前写法
         const routeInfo = extractInternalRoute(href)
         if (routeInfo?.symbol) {
             if (routeInfo.type === 'spot') {
@@ -179,23 +340,35 @@ const AnnouncementDetails = ({ route }) => {
             }
 
             if (routeInfo.type === 'contract') {
-                navigation.navigate('ContractDetails', { symbol: routeInfo.symbol })
+                navigation.navigate('ContractDetails', buildContractDetailsRouteParams(routeInfo))
                 return
             }
 
             return
         }
-
-        if (!href) return
-
         try {
-            const canOpen = await Linking.canOpenURL(href)
-            if (canOpen) {
-                await Linking.openURL(href)
+            const parsed = await openBannerLink({
+                linkUrl: href,
+                navigation,
+                title: announcementDetails?.actualTitle || t('account_asset_announcement_details'),
+            })
+
+            if (parsed?.type === 'invalid' || parsed?.type === 'unknown') {
+                console.warn('[AnnouncementDetails] unsupported link:', href, parsed)
             }
         } catch (error) {
             console.error('Failed to open announcement link:', error)
         }
+
+        // if (!href) return
+        // try {
+        //     const canOpen = await Linking.canOpenURL(href)
+        //     if (canOpen) {
+        //         await Linking.openURL(href)
+        //     }
+        // } catch (error) {
+        //     console.error('Failed to open announcement link:', error)
+        // }
     }
 
     const loadAnnouncementDetails = async () => {
@@ -207,7 +380,7 @@ const AnnouncementDetails = ({ route }) => {
                 classKey: 'system_msg',
                 langKey: i18n.language,
             })
-            console.log('[ res公告 ] >', res.data.actualContent)
+            console.log('[ res公告 ] >', res.data)
             if (res?.extra?.code === 0) {
                 setAnnouncementDetails(res.data ?? {})
             }
@@ -275,15 +448,8 @@ const AnnouncementDetails = ({ route }) => {
                     >
                         {formatAnnouncementTime(announcementDetails?.ctime)}
                     </AppText>
-                    {!!announcementDetails?.actualSmallTitle && (
-                        <AppText
-                            className="text-[--color-text]"
-                            fontFamily="regular"
-                            style={styles.subTitle}
-                        >
-                            {announcementDetails.actualSmallTitle}
-                        </AppText>
-                    )}
+                    <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
+
                     <RenderHTML
                         contentWidth={width}
                         source={{
@@ -296,57 +462,8 @@ const AnnouncementDetails = ({ route }) => {
                                 onPress: handleAnnouncementLinkPress,
                             },
                         }}
-                        baseStyle={{ color: htmlTextColor }}
-                        tagsStyles={{
-                            p: {
-                                color: htmlTextColor,
-                                ...styles.htmlParagraph,
-                            },
-                            li: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            ul: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            ol: {
-                                color: htmlTextColor,
-                                ...styles.htmlList,
-                            },
-                            h1: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeadingLarge,
-                            },
-                            h2: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeadingLarge,
-                            },
-                            h3: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h4: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            a: {
-                                color: '#4a99e9',
-                                textDecorationLine: 'underline',
-                            },
-                            h5: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            h6: {
-                                color: htmlTextColor,
-                                ...styles.htmlHeading,
-                            },
-                            strong: {
-                                color: htmlTextColor,
-                                ...styles.htmlStrong,
-                            },
-                        }}
+                        renderers={renderers}
+                        {...articleHtmlProps}
                     />
                 </ScrollView>
             )}
