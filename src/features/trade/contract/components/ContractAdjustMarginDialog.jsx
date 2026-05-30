@@ -97,7 +97,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
     const handleAllBtn = () => {
         const maxValue = getMaxAdjustableMargin()
         if (maxValue > 0) {
-            setMarginNumber(maxValue.toString())
+            setMarginNumber(truncateDecimals(maxValue, 2))
         }
     }
 
@@ -159,18 +159,24 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
             optType: changeSelected.key === 'addMargin' ? 1 : 2,
         }
         addMarginToIsolatedPosition(params)
-            .then(() => {
-                toast.show({
-                    message:
-                        t('a11y_web_icon_success_universal_default') +
-                        changeSelected.label +
-                        t('stonks_margin') +
-                        marginNumber +
-                        'USDT',
-                    type: 'success',
-                })
-                onSuccessRef.current?.()
-                bottomSheetRef.current?.close()
+            .then((res) => {
+                if (res.extra.code === 0) {
+                    toast.show({
+                        message:
+                            t('a11y_web_icon_success_universal_default') +
+                            changeSelected.label +
+                            t('stonks_margin') +
+                            marginNumber +
+                            'USDT',
+                        type: 'success',
+                    })
+                    onSuccessRef.current?.()
+                    bottomSheetRef.current?.close()
+                } else {
+                    toast.show({
+                        message: res.extra.msg,
+                    })
+                }
             })
             .catch(() => {
                 toast.show({
@@ -355,7 +361,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                                     className="text-[--color-text] font-[600]"
                                     style={proportStyles.fs12}
                                 >
-                                    {getMaxAdjustableMargin() + ' USDT'}
+                                    {truncateDecimals(getMaxAdjustableMargin(), 2) + ' USDT'}
                                 </AppText>
                             </View>
                             <View className="flex-row items-center justify-between py-1">
