@@ -21,7 +21,6 @@ import BottomCard from '@/components/BottomCard'
 import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
-import Button from '@/components/Button'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth'
@@ -569,16 +568,16 @@ export default function withdrawalScreen({ route, navigation }) {
                     </AppText>
                 </View>
                 <View className="w-full">
-                    <Button
-                        title={t('account_asset_ok')}
+                    <AppButton
+                        className="rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-semibold"
                         onPress={handleSuccessConfirm}
-                        style={{
-                            backgroundColor: jsTheme[theme].btnBgColor,
-                        }}
-                        isRounded
-                        fontColor="--bg-color"
-                        borderRadius={proportStyles.br8.borderRadius}
-                    />
+                        type="withdraw"
+                    >
+                        {t('account_asset_ok')}
+                    </AppButton>
                 </View>
             </View>
         )
