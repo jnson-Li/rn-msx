@@ -142,6 +142,13 @@ const BottomCard = forwardRef(
             }
         }, [handleDismiss])
 
+        const handleBackdropPress = useCallback(() => {
+            Keyboard.dismiss()
+            requestAnimationFrame(() => {
+                bottomSheetRef.current?.dismiss()
+            })
+        }, [])
+
         const renderBackdrop = useCallback(
             (props) => (
                 <BottomSheetBackdrop
@@ -152,10 +159,11 @@ const BottomCard = forwardRef(
                     disappearsOnIndex={-1}
                     appearsOnIndex={0}
                     pressBehavior={clickisable ? 'close' : 'none'}
+                    onPress={clickisable ? handleBackdropPress : undefined}
                     opacity={theme === 'dark' ? 1 : 0.3}
                 />
             ),
-            [clickisable],
+            [clickisable, handleBackdropPress, theme],
         )
 
         return (

@@ -40,9 +40,15 @@ export const buildStonks100ChartNavParams = (item) => {
     return payload
 }
 
-export const navigateToStonks100Chart = (navigation, item) => {
+export const navigateToStonks100Chart = (navigation, item, options = {}) => {
     const params = buildStonks100ChartNavParams(item)
     if (!params) return
+    const navigationMode = options?.mode || 'replace'
+
+    if (navigationMode === 'navigate') {
+        navigation.navigate(STONKS100_CHART_ROUTE, params)
+        return
+    }
 
     // 如果栈里已经存在 K 线页，先把它上面的页面都 pop 掉再替换成新标的，
     // 保证栈里始终只有一个 K 线页，避免返回时回到旧标的的 K 线页

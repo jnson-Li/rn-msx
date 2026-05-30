@@ -412,14 +412,14 @@ function ContractClosePositionDialog(_, ref) {
                             <InfoRow
                                 label={`${t('stonks_mark_price')} (USDT)`}
                                 value={truncateDecimals(
-                                    currentPosition.avgPrice,
+                                    liveMarkPrice,
                                     currentPosition?.pricePrecision ?? 2,
                                 )}
                             />
                             <InfoRow
-                                label={`${t('swaptrade_modal_dialog_option_market')} (USDT)`}
+                                label={`${t('stonks_opening_prices')} (USDT)`}
                                 value={truncateDecimals(
-                                    liveMarkPrice,
+                                    currentPosition.avgPrice,
                                     currentPosition?.pricePrecision ?? 2,
                                 )}
                             />

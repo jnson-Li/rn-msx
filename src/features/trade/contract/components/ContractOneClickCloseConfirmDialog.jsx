@@ -90,7 +90,7 @@ function ContractOneClickCloseConfirmDialog({ onDisableConfirm }, ref) {
                                     className="text-[--color-text]"
                                     style={proportStyles.fs14}
                                 >
-                                    {'\u4e0d\u518d\u63d0\u793a'}
+                                    {t('account_asset_one_click_close_confirm_dont_show_again')}
                                 </AppText>
                             </Pressable>
                         </View>
