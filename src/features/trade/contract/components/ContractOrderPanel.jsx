@@ -289,7 +289,10 @@ export default function ContractOrderPanel({
 
                     <AvailableBalanceBottomSheet
                         ref={availableBottomSheetRef}
+                        availableBalance={accountState?.availableBalance}
                         availableBalanceText={accountState?.availableBalanceText}
+                        remainingTrialFund={accountState?.remainingTrialFund}
+                        remainingTrialFundText={accountState?.remainingTrialFundText}
                     />
 
                     <ContractTakeProfitStopLossSection

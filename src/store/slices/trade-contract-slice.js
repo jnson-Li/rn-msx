@@ -8,6 +8,8 @@ const initialState = {
         balance: 0,
         pnlTotal: 0,
         positions: [],
+        remainingTrialFund: 0,
+        remainingTrialFundText: '0.00 USDT',
         availableBalance: 0,
         availableBalanceText: '0.00 USDT',
     },
@@ -43,6 +45,8 @@ const tradeContractSlice = createSlice({
                 balance: 0,
                 pnlTotal: 0,
                 positions: [],
+                remainingTrialFund: 0,
+                remainingTrialFundText: '0.00 USDT',
                 availableBalance: 0,
                 availableBalanceText: '0.00 USDT',
             }
