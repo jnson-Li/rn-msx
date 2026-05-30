@@ -44,7 +44,8 @@ export function useContractAccountState({ symbol, contractType }) {
             const balance = toSafeNumber(positionsData.balance)
             const pnlTotal = toSafeNumber(positionsData.pnlTotal)
             const positions = Array.isArray(positionsData.posList) ? positionsData.posList : []
-            const remainingTrialFund = toSafeNumber(trialFundData.remainingTrialFund)
+            // availableTrialFund  剩余可用体验金
+            const remainingTrialFund = toSafeNumber(trialFundData.availableTrialFund)
             const availableBalance = balance + remainingTrialFund
 
             dispatch(
