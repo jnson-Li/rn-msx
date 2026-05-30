@@ -172,7 +172,7 @@ const About = () => {
     return (
         <View className="flex-1  bg-[--bg-color]">
             <VStack
-                className="items-center justify-center w-full border-b border-[--color-border-line]"
+                className="items-center justify-center w-full border-b border-[--color-border-header]"
                 style={styles.headerSection}
             >
                 <Image source={iconbg} style={styles.logo} contentFit="contain" />
