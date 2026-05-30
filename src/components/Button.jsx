@@ -83,9 +83,10 @@ export default function Button({
 
     const borderColor = borderColorMap[type]
 
-    // 镂空按钮的文字颜色使用背景色
-    const textColorToken = isOutline ? backgroundColor : isDisabled ? '--color-text' : fontColor
-    const textColor = resolveThemeColorToken(textColorToken, themeColors, fontColor)
+    // 镂空按钮的文字颜色直接使用已解析的背景色（hex），避免 token 解析失败
+    const textColor = isOutline
+        ? backgroundColor
+        : resolveThemeColorToken(isDisabled ? '--color-text' : fontColor, themeColors, fontColor)
     const textClassName = 'font-[500]'
 
     // 禁用时去掉外部传入的 backgroundColor，让 className 的禁用色生效

@@ -269,11 +269,14 @@ function TradeQuoteStatsPanel({
         return formatted ?? '--'
     }
 
-    const formatPercentValue = (value) => {
+    const formatPercentValue = (value, alreadyPercent = false) => {
         if (!isExtInfoValid) return '--'
         if (!hasValue(value)) return '--'
         const numberValue = Number(value)
         if (!Number.isFinite(numberValue)) return '--'
+        if (alreadyPercent) {
+            return fmtPercentRaw(numberValue) ?? '--'
+        }
         if (Math.abs(numberValue) <= 1 && numberValue !== 0) {
             return fmtPercentRaw(numberValue * 100) ?? '--'
         }
@@ -303,7 +306,10 @@ function TradeQuoteStatsPanel({
     const expandedCol1 = [
         { label: t('trade_quote_turnover'), value: formatBigValue(metrics.turnover) },
         { label: t('commonall_filter_title_volume'), value: formatBigValue(metrics.volume) },
-        { label: t('trade_quote_turnover_rate'), value: formatPercentValue(metrics.turnoverRate) },
+        {
+            label: t('trade_quote_turnover_rate'),
+            value: formatPercentValue(metrics.turnoverRate, true),
+        },
         { label: t('stonks_detail_52w_high'), value: formatPriceValue(metrics.week52High) },
         { label: t('stonks_detail_52w_low'), value: formatPriceValue(metrics.week52Low) },
         { label: t('trade_quote_all_time_high'), value: formatPriceValue(metrics.allTimeHigh) },
@@ -321,7 +327,7 @@ function TradeQuoteStatsPanel({
         { label: t('trade_quote_avg_price'), value: formatPriceValue(metrics.avgPrice) },
         {
             label: t('trade_quote_dividend_yield_ttm'),
-            value: formatPercentValue(metrics.dividendYieldTtm),
+            value: formatPercentValue(metrics.dividendYieldTtm, true),
         },
         // { label: t('trade_quote_beta'), value: formatPlainValue(metrics.beta) },
     ]

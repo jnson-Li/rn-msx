@@ -118,7 +118,7 @@ function SpotTradeView({ symbol, onSpotDetailSync }) {
             return <CurrentHoldings shareDialogRef={shareModalRef} />
         }
 
-        return <CurrentEntrustment fillContainer />
+        return <CurrentEntrustment fillContainer chartNavigationMode="navigate" />
     }, [])
 
     return (
