@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { checkAppVersion } from '@/api/app-version'
@@ -21,12 +21,6 @@ const styles = StyleSheet.create({
     root: {
         flex: 1,
     },
-    blocker: {
-        ...StyleSheet.absoluteFillObject,
-        zIndex: 1000,
-        elevation: 1000,
-        backgroundColor: 'transparent',
-    },
 })
 
 export const useAppVersionGate = () => useContext(AppVersionGateContext)
@@ -34,7 +28,6 @@ export const useAppVersionGate = () => useContext(AppVersionGateContext)
 export default function AppVersionGateProvider({ children }) {
     const [versionInfo, setVersionInfo] = useState(null)
     const [modalVisible, setModalVisible] = useState(false)
-    const [checking, setChecking] = useState(true)
     const { showModal, hideModal } = useModalStack()
     const forceUpgradeVisible = modalVisible && !!versionInfo?.forceUpgrade
 
@@ -73,10 +66,6 @@ export default function AppVersionGateProvider({ children }) {
             } catch (error) {
                 console.log('[AppVersionCheck] failed:', error?.message || error)
                 await AsyncStorage.removeItem(APP_VERSION_CHECK_CACHE_KEY)
-            } finally {
-                if (!disposed) {
-                    setChecking(false)
-                }
             }
         }
 
@@ -124,14 +113,6 @@ export default function AppVersionGateProvider({ children }) {
         <AppVersionGateContext.Provider value={contextValue}>
             <View style={styles.root}>
                 {children}
-                {checking ? (
-                    <Pressable
-                        style={styles.blocker}
-                        onPress={() => {}}
-                        accessibilityElementsHidden
-                        importantForAccessibility="no-hide-descendants"
-                    />
-                ) : null}
             </View>
         </AppVersionGateContext.Provider>
     )
