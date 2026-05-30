@@ -80,6 +80,7 @@ export default function HomePage() {
     const [appVersionModalVisible, setAppVersionModalVisible] = useState(false)
     const [appVersionChecking, setAppVersionChecking] = useState(Platform.OS === 'android')
     const isFocused = useIsFocused()
+    const isForceUpgradeModalVisible = appVersionModalVisible && !!appVersionInfo?.forceUpgrade
 
     useEffect(() => {
         getSearchHint()
@@ -249,9 +250,9 @@ export default function HomePage() {
                 visible={appVersionModalVisible}
                 versionInfo={appVersionInfo}
                 onClose={() => setAppVersionModalVisible(false)}
-                useNativeModal={false}
+                useNativeModal={!!appVersionInfo?.forceUpgrade}
             />
-            <GlobalIpRestrictionGuard enabled={isFocused} />
+            <GlobalIpRestrictionGuard enabled={isFocused && !isForceUpgradeModalVisible} />
         </View>
     )
 }

@@ -14,6 +14,12 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
     const { regionLocationDetail, regionLocationFetchedAt } = useSelector((state) => state.appFlags)
 
     useEffect(() => {
+        if (!enabled) {
+            setIsOpen(false)
+        }
+    }, [enabled])
+
+    useEffect(() => {
         if (!enabled) return
         if (hasShownThisSession || hasShownThisMountRef.current) return
         if (regionLocationFetchedAt == null || regionLocationFetchedAt < SESSION_STARTED_AT) {
