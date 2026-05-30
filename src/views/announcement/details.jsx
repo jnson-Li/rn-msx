@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
-import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
@@ -17,6 +17,7 @@ import {
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
+import { openBannerLink } from '@/utils/bannerLink'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
@@ -184,6 +185,7 @@ const AnnouncementDetails = ({ route }) => {
     }
 
     const handleAnnouncementLinkPress = async (_, href) => {
+        // 兼容之前写法
         const routeInfo = extractInternalRoute(href)
         if (routeInfo?.symbol) {
             if (routeInfo.type === 'spot') {
@@ -198,17 +200,29 @@ const AnnouncementDetails = ({ route }) => {
 
             return
         }
-
-        if (!href) return
-
         try {
-            const canOpen = await Linking.canOpenURL(href)
-            if (canOpen) {
-                await Linking.openURL(href)
+            const parsed = await openBannerLink({
+                linkUrl: href,
+                navigation,
+                title: announcementDetails?.actualTitle || t('account_asset_announcement_details'),
+            })
+
+            if (parsed?.type === 'invalid' || parsed?.type === 'unknown') {
+                console.warn('[AnnouncementDetails] unsupported link:', href, parsed)
             }
         } catch (error) {
             console.error('Failed to open announcement link:', error)
         }
+
+        // if (!href) return
+        // try {
+        //     const canOpen = await Linking.canOpenURL(href)
+        //     if (canOpen) {
+        //         await Linking.openURL(href)
+        //     }
+        // } catch (error) {
+        //     console.error('Failed to open announcement link:', error)
+        // }
     }
 
     const loadAnnouncementDetails = async () => {
