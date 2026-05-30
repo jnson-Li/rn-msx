@@ -290,14 +290,14 @@ function ContractStopProfitDialog(_, ref) {
                     >
                         <InfoRow
                             label={`${t('stonks_mark_price')} (USDT)`}
+                            value={truncateDecimals(liveMarkPrice, position?.pricePrecision ?? 2)}
+                        />
+                        <InfoRow
+                            label={`${t('stonks_opening_prices')} (USDT)`}
                             value={truncateDecimals(
                                 position.avgPrice,
                                 position?.pricePrecision ?? 2,
                             )}
-                        />
-                        <InfoRow
-                            label={`${t('swaptrade_modal_dialog_option_market')} (USDT)`}
-                            value={truncateDecimals(liveMarkPrice, position?.pricePrecision ?? 2)}
                         />
                         <InfoRow
                             label={`${t('contract_est_liq_price')} (USDT)`}

@@ -625,6 +625,7 @@
     "account_asset_preference_settings": "偏好设置",
     "account_asset_one_click_close_confirm": "一键平仓二次确认",
     "account_asset_one_click_close_confirm_message": "确认要一键平仓该持仓吗？",
+    "account_asset_one_click_close_confirm_dont_show_again": "不再提示",
     "account_asset_announcement": "公告",
     "account_asset_announcement_center": "公告中心",
     "account_asset_announcement_details": "公告详情",

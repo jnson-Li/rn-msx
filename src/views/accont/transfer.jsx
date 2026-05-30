@@ -246,16 +246,10 @@ export default function Transfer({ route, navigation }) {
 
     const onClickAll = useCallback(() => {
         if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
-            setValue(
-                'transferAmount',
-                truncateDecimals2(Number(transferInfo?.tradeAcctBal), 2),
-            )
+            setValue('transferAmount', truncateDecimals2(Number(transferInfo?.tradeAcctBal), 2))
         }
         if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
-            setValue(
-                'transferAmount',
-                truncateDecimals2(Number(transferInfo?.fundAcctBal), 2),
-            )
+            setValue('transferAmount', truncateDecimals2(Number(transferInfo?.fundAcctBal), 2))
         }
     }, [fromAccount, transferInfo, setValue])
 
@@ -417,10 +411,7 @@ export default function Transfer({ route, navigation }) {
                                                 /^\d{0,12}(\.\d{0,2})?$/.test(v) ||
                                                 t(
                                                     'account_asset_transfer_amount_decimal_limit',
-                                                ).replace(
-                                                    '{num}',
-                                                    '2',
-                                                )
+                                                ).replace('{num}', '2')
                                             )
                                         },
                                     }}
@@ -482,29 +473,34 @@ export default function Transfer({ route, navigation }) {
                                 {t('available')}: {showBanlance} USDT
                             </AppText>
 
-                            {/* 免费额度 */}
-                            <View className="flex flex-row items-center justify-between">
-                                <AppText
-                                    fontFamily="medium"
-                                    className="font-[400] text-[--color-text-weak]"
-                                    style={proportStyles.fs12}
-                                    useFontForAllLanguages
-                                >
-                                    {t('fee_free_quota')}
-                                </AppText>
-                                <AppText
-                                    fontFamily="medium"
-                                    className="font-[400] text-[--color-text-weak]"
-                                    style={proportStyles.fs12}
-                                    useFontForAllLanguages
-                                >
-                                    {formatNumberWithCommasFixed2(
-                                        transferInfo?.freeTransferQuota,
-                                        '0.00',
-                                    )}{' '}
-                                    USDT
-                                </AppText>
-                            </View>
+                            {/* 免费额度：资金账户→交易账户不展示 */}
+                            {!(
+                                fromAccount.value === ACCOUNT_TYPES.FUNDING &&
+                                toAccount.value === ACCOUNT_TYPES.TRADING
+                            ) && (
+                                <View className="flex flex-row items-center justify-between">
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="font-[400] text-[--color-text-weak]"
+                                        style={proportStyles.fs12}
+                                        useFontForAllLanguages
+                                    >
+                                        {t('fee_free_quota')}
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="font-[400] text-[--color-text-weak]"
+                                        style={proportStyles.fs12}
+                                        useFontForAllLanguages
+                                    >
+                                        {formatNumberWithCommasFixed2(
+                                            transferInfo?.freeTransferQuota,
+                                            '0.00',
+                                        )}{' '}
+                                        USDT
+                                    </AppText>
+                                </View>
+                            )}
 
                             {/* 手续费 */}
                             <View className="flex flex-row items-center justify-between">
