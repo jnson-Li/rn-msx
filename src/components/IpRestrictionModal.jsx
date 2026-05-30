@@ -74,12 +74,3 @@ export function IpRestrictionContent({ onClose, ip }) {
         </ModalContent>
     )
 }
-
-export default function IpRestrictionModal({ isOpen, onClose, ip }) {
-    return (
-        <Modal isOpen={isOpen} onClose={onClose}>
-            <ModalBackdrop />
-            <IpRestrictionContent onClose={onClose} ip={ip} />
-        </Modal>
-    )
-}

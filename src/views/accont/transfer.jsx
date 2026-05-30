@@ -244,24 +244,34 @@ export default function Transfer({ route, navigation }) {
         setValue('transferAmount', '')
     }, [fromAccount, toAccount, setValue])
 
-    const onClickAll = useCallback(() => {
+    const availableTransferBalance = useMemo(() => {
+        let rawBalance
+
         if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
-            setValue('transferAmount', truncateDecimals2(Number(transferInfo?.tradeAcctBal), 2))
+            rawBalance = transferInfo?.tradeAcctBal
         }
+
         if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
-            setValue('transferAmount', truncateDecimals2(Number(transferInfo?.fundAcctBal), 2))
+            rawBalance = transferInfo?.fundAcctBal
         }
-    }, [fromAccount, transferInfo, setValue])
+
+        const numericBalance = Number(rawBalance)
+        return Number.isFinite(numericBalance) ? numericBalance : null
+    }, [fromAccount, transferInfo])
+
+    const onClickAll = useCallback(() => {
+        if (availableTransferBalance === null) {
+            setValue('transferAmount', '')
+            return
+        }
+
+        setValue('transferAmount', truncateDecimals2(availableTransferBalance, 2))
+    }, [availableTransferBalance, setValue])
 
     // 显示余额
     const showBanlance = useMemo(() => {
-        if (fromAccount.value === ACCOUNT_TYPES.TRADING) {
-            return formatNumberWithCommasFixed2(Number(transferInfo?.tradeAcctBal), '0.00')
-        }
-        if (fromAccount.value === ACCOUNT_TYPES.FUNDING) {
-            return formatNumberWithCommasFixed2(Number(transferInfo?.fundAcctBal), '0.00')
-        }
-    }, [fromAccount, transferInfo])
+        return formatNumberWithCommasFixed2(availableTransferBalance, '0.00')
+    }, [availableTransferBalance])
 
     const onSubmit = useCallback(
         ({ twoFACode, tradePwd }) => {

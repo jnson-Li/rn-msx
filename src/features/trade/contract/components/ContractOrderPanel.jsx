@@ -262,6 +262,7 @@ export default function ContractOrderPanel({
                                 ? t('rwa_currency_unit_amt')
                                 : t('rwa_currency_unit_qty')
                         }
+                        title={t('rwa_currency_unit_title')}
                         onChangeText={form.handleQuantityChange}
                         onUnitChange={handleQuantityUnitChange}
                     />
@@ -276,7 +277,10 @@ export default function ContractOrderPanel({
                         <TradeBalanceRow
                             labelElement={
                                 <Pressable onPress={() => availableBottomSheetRef.current?.open()}>
-                                    <DashedUnderlineText subtle>
+                                    <DashedUnderlineText
+                                        subtle
+                                        style={{ marginBottom: scaleUp(2) }}
+                                    >
                                         {t('account_asset_available')}
                                     </DashedUnderlineText>
                                 </Pressable>

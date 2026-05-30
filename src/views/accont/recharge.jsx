@@ -305,31 +305,24 @@ export default function rechargeScreen({ route, navigation }) {
                                 source={netWorkChain[rechargeInfo.netWork]}
                                 style={styles.chainIcon}
                             />
-                            <View className="flex-row items-end" style={[proportStyles.gap4]}>
+                            <View className="flex-row items-center" style={[proportStyles.gap4]}>
                                 <View
                                     style={{
-                                        height: iconSize14,
-                                        justifyContent: 'flex-end',
+                                        justifyContent: 'flex-start',
                                     }}
                                 >
                                     <AppText
                                         fontFamily="medium"
                                         className="font-[500] text-[--color-text]"
-                                        style={[
-                                            proportStyles.fs14,
-                                            {
-                                                lineHeight: iconSize14,
-                                                transform: [
-                                                    { translateY: proportStyles.mt2.marginTop },
-                                                ],
-                                            },
-                                        ]}
+                                        style={[proportStyles.fs14]}
                                         useFontForAllLanguages
                                     >
                                         {rechargeInfo.netWork}
                                     </AppText>
                                 </View>
-                                <RightArrow2 size={iconSize14} />
+                                <View style={[{ marginTop: 1 }]}>
+                                    <RightArrow2 size={iconSize14} />
+                                </View>
                             </View>
                         </Pressable>
                     </View>

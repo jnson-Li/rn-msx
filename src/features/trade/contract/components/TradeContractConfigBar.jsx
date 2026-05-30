@@ -13,7 +13,7 @@ import { jsTheme } from '@/theme/jstheme'
 import TradeContractLeverageDialog from '@/features/trade/contract/components/TradeContractLeverageDialog'
 import TradeContractMoneyRateDialog from '@/features/trade/contract/components/TradeContractMoneyRateDialog'
 import TradeContractMarginModeDialog from '@/features/trade/contract/components/TradeContractMarginModeDialog'
-import DottedUnderlineText from '@/views/home/components/DottedUnderlineTextNew'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { useContractFundingRate } from '@/features/trade/contract/hooks/useContractFundingRate'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
@@ -146,7 +146,7 @@ export default function TradeContractConfigBar({
                     className="flex-col items-end flex-1 flex-nowrap"
                     style={{ width: '40%' }}
                 >
-                    <DottedUnderlineText dotColor={jsTheme[theme].colorTextSubtle}>
+                    <DashedUnderlineText subtle style={{ marginBottom: scaleUpVertical(2) }}>
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text-subtle] whitespace-nowrap"
@@ -154,7 +154,7 @@ export default function TradeContractConfigBar({
                         >
                             {t('stonks_funding_rate') + '/' + t('stonks_coundown')}
                         </AppText>
-                    </DottedUnderlineText>
+                    </DashedUnderlineText>
 
                     <AppText
                         fontFamily="medium"

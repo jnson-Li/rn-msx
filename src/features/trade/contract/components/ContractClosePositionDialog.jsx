@@ -395,7 +395,7 @@ function ContractClosePositionDialog(_, ref) {
                     <View style={proportStyles.pb20}>
                         <AppText
                             fontFamily="medium"
-                            className="text-[--color-text] text-center"
+                            className="text-[--color-text]"
                             style={[proportStyles.fs18, { fontWeight: '500' }]}
                         >
                             {t('trade_stop_order_chart_tp_sl_hover_close')}

@@ -37,7 +37,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { formatNumberMany } from '@/utils/utils.js'
+import { formatNumberMany, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import StageSliderReanimated from '@/components/StageSliderReanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
@@ -967,7 +967,7 @@ const Transaction = memo(({ currentUS }) => {
                             >
                                 {isSwapped
                                     ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
-                                    : formatNumberMany(buyAvailable) || '0'}
+                                    : formatNumberWithCommasFixed2(buyAvailable) || '0.00'}
                                 {isSwapped && usSharesObj.symbol
                                     ? ` ${usSharesObj.symbol}.M`
                                     : ' USDT'}
