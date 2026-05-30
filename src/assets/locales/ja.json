@@ -596,6 +596,7 @@
     "account_asset_preference_settings": "環境設定",
     "account_asset_one_click_close_confirm": "ワンクリ決済の再確認",
     "account_asset_one_click_close_confirm_message": "このポジションをワンクリ決済しますか？",
+    "account_asset_one_click_close_confirm_dont_show_again": "今後表示しない",
     "account_asset_announcement": "お知らせ",
     "account_asset_announcement_center": "お知らせセンター",
     "account_asset_announcement_details": "お知らせ詳細",

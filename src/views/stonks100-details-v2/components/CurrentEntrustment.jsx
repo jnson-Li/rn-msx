@@ -37,6 +37,7 @@ const CurrentEntrustment = ({
     fillContainer = false,
     nestedInScrollView = true,
     removeBottomPadding = false,
+    chartNavigationMode = 'replace',
 }) => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
@@ -260,7 +261,11 @@ const CurrentEntrustment = ({
                                     </AppText>
                                 </View>
                                 <Pressable
-                                    onPress={() => navigateToStonks100Chart(navigation, item)}
+                                    onPress={() =>
+                                        navigateToStonks100Chart(navigation, item, {
+                                            mode: chartNavigationMode,
+                                        })
+                                    }
                                     hitSlop={6}
                                 >
                                     <HStack className="items-center">

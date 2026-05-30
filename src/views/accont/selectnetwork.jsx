@@ -94,7 +94,7 @@ export default function selectNetworkScreen({ route, navigation }) {
                     }}
                 >
                     <View
-                        className="border bg-[--color-border-header]"
+                        className="bg-[--color-border-header]"
                         style={[proportStyles.ph20, proportStyles.pv12, proportStyles.br12]}
                     >
                         <View

@@ -574,6 +574,7 @@
     "account_asset_preference_settings": "Настройки предпочтений",
     "account_asset_one_click_close_confirm": "Подтверждение быстрого закрытия",
     "account_asset_one_click_close_confirm_message": "Подтвердить быстрое закрытие этой позиции?",
+    "account_asset_one_click_close_confirm_dont_show_again": "Больше не показывать",
     "account_asset_announcement": "Объявления",
     "account_asset_announcement_center": "Центр объявлений",
     "account_asset_announcement_details": "Детали объявления",
