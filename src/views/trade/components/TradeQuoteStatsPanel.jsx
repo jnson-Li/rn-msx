@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
     },
     priceValueCompact: {
         fontSize: pf(20),
-        lineHeight: pf(22),
+        lineHeight: pf(26),
         fontWeight: '500',
         includeFontPadding: false,
     },
