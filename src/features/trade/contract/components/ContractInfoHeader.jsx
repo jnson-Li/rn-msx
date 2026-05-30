@@ -7,6 +7,7 @@ import AppText from '@/components/AppText'
 import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -45,7 +46,12 @@ export function ContractInfoHeader({
         <View style={[styles.cardHeader, style]}>
             <Pressable
                 style={styles.headerLeft}
-                onPress={() => navigation?.navigate('ContractDetails', { symbol: position.symbol })}
+                onPress={() =>
+                    navigation?.navigate(
+                        'ContractDetails',
+                        buildContractDetailsRouteParams(position),
+                    )
+                }
             >
                 <ContractInfoTag
                     text={

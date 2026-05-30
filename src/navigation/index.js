@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { publicRoutes } from './router-defintions'
 import { jsTheme as navigateTheme } from '@/theme/jstheme'
-import { useMemo, useEffect, useRef } from 'react'
+import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
 import SafeArealayout from '@/layout/safe-area-layout'
 import { navigationRef } from './navigation'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
@@ -17,12 +17,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { webviewControl } from '@/views/webview/WebViewProvider'
 
 import BackIcon from '@/assets/icon/BackIcon'
+import TradeRealtimeScope, {
+    isTradeRealtimeRouteActive,
+} from '@/features/trade/shared/context/TradeRealtimeScope'
 
-const HOME_TAB_ROUTE = 'HomePage'
 const BOTTOM_TAB_ROUTES = new Set([
     'HomePage',
     'MarketPage',
     'ContractPage',
+    'Wallet',
     'WalletH5Page',
     'AccontPage',
 ])
@@ -134,6 +137,12 @@ export default function RootRouter() {
     const { t } = useTranslation()
     const { theme } = useSelector((state) => state.user)
     const lastBackPressTimeRef = useRef(0)
+    const [tradeRoutesActive, setTradeRoutesActive] = useState(false)
+
+    const syncTradeRoutesActive = useCallback(() => {
+        if (!navigationRef.isReady()) return
+        setTradeRoutesActive(isTradeRealtimeRouteActive(navigationRef.getRootState()))
+    }, [])
 
     useFavoriteMarketCacheRefresh()
 
@@ -170,22 +179,20 @@ export default function RootRouter() {
         const onBackPress = () => {
             if (!navigationRef.isReady()) return false
 
-            if (webviewControl.canGoBack()) {
-                webviewControl.goBack()
-                return true
-            }
-
             const rootState = navigationRef.getRootState()
             const currentRootRoute = rootState?.routes?.[rootState.index ?? 0]
             const currentLeafRoute = navigationRef.getCurrentRoute()
             const isOnBottomTabsRoot = currentRootRoute?.name === 'BottomTabs'
-            const isOnNonHomeBottomTab =
-                isOnBottomTabsRoot &&
-                BOTTOM_TAB_ROUTES.has(currentLeafRoute?.name) &&
-                currentLeafRoute?.name !== HOME_TAB_ROUTE
+            const isOnBottomTabRoute =
+                isOnBottomTabsRoot && BOTTOM_TAB_ROUTES.has(currentLeafRoute?.name)
 
-            if (isOnNonHomeBottomTab) {
-                navigationRef.navigate('BottomTabs', { screen: HOME_TAB_ROUTE })
+            // 位于导航栏下  安卓不可以返回
+            if (isOnBottomTabRoute) {
+                return true
+            }
+
+            if (webviewControl.canGoBack()) {
+                webviewControl.goBack()
                 return true
             }
 
@@ -213,69 +220,76 @@ export default function RootRouter() {
 
     return (
         <View className="flex-1">
-            <NavigationContainer ref={navigationRef} theme={themeLay}>
-                <RootNavigator.Navigator
-                    screenOptions={{
-                        headerShown: false,
-                    }}
-                    // initialRouteName='Other'
-                >
-                    {publicRoutes.map((router) => {
-                        return (
-                            <RootNavigator.Screen
-                                options={{
-                                    header: ({ navigation, options, back }) => (
-                                        <CustomHeader
-                                            navigation={navigation}
-                                            options={options}
-                                            back={back}
-                                            themeVars={themeVars}
-                                        />
-                                    ),
-                                    headerBackVisible: false,
-                                    headerBackButtonMenuEnabled: false,
-                                    headerShadowVisible: false,
-                                    headerShown: router.headerShown,
-                                    headerLargeTitle: router.headerLargeTitle,
-                                    headerBackTitle: '',
-                                    headerBackButtonDisplayMode: 'minimal',
-                                    headerTransparent: false,
-                                    title: router.title !== undefined ? t(router.title) : '',
-                                    headerStyle: {
-                                        backgroundColor: themeVars.bgColor,
-                                    },
-                                    headerRight: router.headerRight,
-                                    headerLeft: router.headerLeft
-                                        ? router.headerLeft
-                                        : ({ tintColor } = {}) => (
-                                              <Pressable
-                                                  onPress={() => navigationRef.current.goBack()}
-                                                  style={{
-                                                      paddingTop: 5,
-                                                      paddingRight: 8,
-                                                      justifyContent: 'center',
-                                                      alignItems: 'center',
-                                                      //   backgroundColor: 'red',
-                                                  }}
-                                              >
-                                                  <BackIcon fill={tintColor} />
-                                              </Pressable>
-                                          ),
-                                    headerTitleAlign: 'center',
-                                    presentation: router.presentation,
-                                    animation: router.animation,
-                                }}
-                                key={router.routeName}
-                                name={router.routeName}
-                                // component={withNavigationThrottle(router.component)}
-                            >
-                                {(props) => {
-                                    return <RouteContent router={router} props={props} />
-                                }}
-                            </RootNavigator.Screen>
-                        )
-                    })}
-                </RootNavigator.Navigator>
+            <NavigationContainer
+                ref={navigationRef}
+                theme={themeLay}
+                onReady={syncTradeRoutesActive}
+                onStateChange={syncTradeRoutesActive}
+            >
+                <TradeRealtimeScope routesActive={tradeRoutesActive}>
+                    <RootNavigator.Navigator
+                        screenOptions={{
+                            headerShown: false,
+                        }}
+                        // initialRouteName='Other'
+                    >
+                        {publicRoutes.map((router) => {
+                            return (
+                                <RootNavigator.Screen
+                                    options={{
+                                        header: ({ navigation, options, back }) => (
+                                            <CustomHeader
+                                                navigation={navigation}
+                                                options={options}
+                                                back={back}
+                                                themeVars={themeVars}
+                                            />
+                                        ),
+                                        headerBackVisible: false,
+                                        headerBackButtonMenuEnabled: false,
+                                        headerShadowVisible: false,
+                                        headerShown: router.headerShown,
+                                        headerLargeTitle: router.headerLargeTitle,
+                                        headerBackTitle: '',
+                                        headerBackButtonDisplayMode: 'minimal',
+                                        headerTransparent: false,
+                                        title: router.title !== undefined ? t(router.title) : '',
+                                        headerStyle: {
+                                            backgroundColor: themeVars.bgColor,
+                                        },
+                                        headerRight: router.headerRight,
+                                        headerLeft: router.headerLeft
+                                            ? router.headerLeft
+                                            : ({ tintColor } = {}) => (
+                                                  <Pressable
+                                                      onPress={() => navigationRef.current.goBack()}
+                                                      style={{
+                                                          paddingTop: 5,
+                                                          paddingRight: 8,
+                                                          justifyContent: 'center',
+                                                          alignItems: 'center',
+                                                          //   backgroundColor: 'red',
+                                                      }}
+                                                  >
+                                                      <BackIcon fill={tintColor} />
+                                                  </Pressable>
+                                              ),
+                                        headerTitleAlign: 'center',
+                                        presentation: router.presentation,
+                                        animation: router.animation,
+                                    }}
+                                    key={router.routeName}
+                                    name={router.routeName}
+                                    // component={withNavigationThrottle(router.component)}
+                                >
+                                    {(props) => {
+                                        return <RouteContent router={router} props={props} />
+                                    }}
+                                </RootNavigator.Screen>
+                            )
+                        })}
+                    </RootNavigator.Navigator>
+                </TradeRealtimeScope>
             </NavigationContainer>
         </View>
     )

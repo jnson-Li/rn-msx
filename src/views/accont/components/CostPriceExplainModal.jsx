@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, ScrollView, Pressable, Modal, StyleSheet } from 'react-native'
+import { View, ScrollView, Pressable, Modal, StyleSheet, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
@@ -11,6 +11,9 @@ import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
  */
 export default function CostPriceExplainModal({ visible, onClose }) {
     const { t } = useTranslation()
+    const { height: windowHeight } = useWindowDimensions()
+    const maxCardHeight = Math.max(verticalScale(320), windowHeight - verticalScale(72))
+    const maxScrollHeight = Math.max(verticalScale(160), maxCardHeight - verticalScale(132))
 
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -23,7 +26,7 @@ export default function CostPriceExplainModal({ visible, onClose }) {
                 />
                 <View
                     className="bg-[--modal-bg-color]"
-                    style={styles.card}
+                    style={[styles.card, { maxHeight: maxCardHeight }]}
                     onStartShouldSetResponder={() => true}
                 >
                     <AppText
@@ -35,8 +38,9 @@ export default function CostPriceExplainModal({ visible, onClose }) {
                         {t('stonks_cost_price')}
                     </AppText>
                     <ScrollView
-                        style={styles.scroll}
-                        showsVerticalScrollIndicator={false}
+                        style={[styles.scroll, { maxHeight: maxScrollHeight }]}
+                        contentContainerStyle={styles.scrollContent}
+                        showsVerticalScrollIndicator={true}
                         bounces={false}
                     >
                         <AppText
@@ -103,6 +107,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: scale(20),
         overflow: 'hidden',
         zIndex: 1,
+        flexShrink: 1,
     },
     title: {
         fontSize: proportionalScale(16),
@@ -111,6 +116,9 @@ const styles = StyleSheet.create({
     },
     scroll: {
         maxHeight: verticalScale(320),
+    },
+    scrollContent: {
+        paddingBottom: verticalScale(4),
     },
     body: {
         fontSize: proportionalScale(14),

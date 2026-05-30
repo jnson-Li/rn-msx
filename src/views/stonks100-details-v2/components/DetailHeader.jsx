@@ -4,12 +4,12 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { HStack, VStack } from '@/components/ui'
 import { useTranslation } from 'react-i18next'
-import { useIsFocused } from '@react-navigation/native'
+// import { useIsFocused } from '@react-navigation/native'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { formatNumber, truncateDecimals } from '@/utils/utils.js'
-import { emitter } from '@/utils/bus'
+import { truncateDecimals } from '@/utils/utils.js'
 import { useSelector } from 'react-redux'
-import { useWebSocket } from '@/hooks/useWebSocket'
+// import { emitter } from '@/utils/bus'
+// import { useWebSocket } from '@/hooks/useWebSocket'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -27,24 +27,25 @@ import AppText from '@/components/AppText'
 import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/ContractDialogV2'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
-const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
-const isKlineMessageForSymbol = (message, symbol) => {
-    const targetSymbol = normalizeSymbol(symbol)
-    const messageSymbol = String(message?.symbol || '')
+// const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
+// const isKlineMessageForSymbol = (message, symbol) => {
+//     const targetSymbol = normalizeSymbol(symbol)
+//     const messageSymbol = String(message?.symbol || '')
 
-    if (!targetSymbol || !messageSymbol) return false
+//     if (!targetSymbol || !messageSymbol) return false
 
-    return (
-        messageSymbol.includes(`_${targetSymbol}_`) ||
-        normalizeSymbol(messageSymbol) === targetSymbol ||
-        messageSymbol.includes(targetSymbol)
-    )
-}
+//     return (
+//         messageSymbol.includes(`_${targetSymbol}_`) ||
+//         normalizeSymbol(messageSymbol) === targetSymbol ||
+//         messageSymbol.includes(targetSymbol)
+//     )
+// }
 
 const DetailHeader = ({
     currentUS,
@@ -53,8 +54,8 @@ const DetailHeader = ({
     forceFavoriteDark = false,
 }) => {
     const [goodsRWA, setGoodsRWA] = useState({})
-    const isFocused = useIsFocused()
-    const { period, theme, isLoggedIn } = useSelector((state) => state.user)
+    // const isFocused = useIsFocused()
+    const { theme, isLoggedIn } = useSelector((state) => state.user)
     const navigation = useNavigation()
 
     const { t } = useTranslation()
@@ -62,7 +63,7 @@ const DetailHeader = ({
     const toast = useToast()
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
     const [contractPickerOpen, setContractPickerOpen] = useState(false)
-    const currentSymbolRef = useRef('')
+    // const currentSymbolRef = useRef('')
     const contractDialogRef = useRef(null)
     const {
         animatedStyle: pickerArrowAnimatedStyle,
@@ -84,14 +85,17 @@ const DetailHeader = ({
             setContractPickerOpen(false)
             contractDialogRef.current?.close()
             if (!symbol) return
-            navigation.navigate('ContractDetails', { symbol })
+            navigation.navigate(
+                'ContractDetails',
+                buildContractDetailsRouteParams({ symbol, mode: 'rwaContract' }),
+            )
         },
         [navigation],
     )
 
-    useEffect(() => {
-        currentSymbolRef.current = currentUS?.symbol || ''
-    }, [currentUS?.symbol])
+    // useEffect(() => {
+    //     currentSymbolRef.current = currentUS?.symbol || ''
+    // }, [currentUS?.symbol])
 
     useEffect(() => {
         setIsFavorite(currentUS?.is_favorite || false)
@@ -183,111 +187,112 @@ const DetailHeader = ({
         navigation.dispatch(StackActions.replace('Stonks100ChartDetailsV2', payload))
     }
 
-    const { isConnected, connect, disconnect, send, resetReconnectAttempts } = useWebSocket({
-        onMessage: (message) => {
-            if (!isKlineMessageForSymbol(message, currentSymbolRef.current)) return
-
-            const hasQuoteFields =
-                hasValue(message?.close) ||
-                hasValue(message?.change) ||
-                hasValue(message?.change_prec)
-
-            if (hasQuoteFields) {
-                setGoodsRWA((prev) => {
-                    const next = {
-                        ...prev,
-                        ...message,
-                    }
-                    const hasChanged =
-                        prev?.close !== next.close ||
-                        prev?.change !== next.change ||
-                        prev?.change_prec !== next.change_prec ||
-                        prev?.high !== next.high ||
-                        prev?.low !== next.low ||
-                        prev?.volume !== next.volume ||
-                        prev?.timestamp !== next.timestamp
-
-                    return hasChanged ? next : prev
-                })
-            }
-            emitter.emit('kline', message)
-        },
-        onError: (error) => {
-            console.error('WebSocket error:', error)
-        },
-        autoReconnect: true,
-        reconnectInterval: 10000,
-    })
-
-    const handleSendSubscribe = () => {
-        if (isConnected && currentUS?.symbol) {
-            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
-            send({
-                action: 'subscribe',
-                symbol: `${
-                    (currentUS?.symbol || '').includes('.HK')
-                        ? 2
-                        : (currentUS?.symbol || '').includes('USDT')
-                          ? 3
-                          : 1
-                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
-                marklist: [],
-            })
-        }
-    }
-    const handleSendUnsubscribe = () => {
-        if (isConnected && currentUS?.symbol) {
-            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
-            send({
-                action: 'unsubscribe',
-                symbol: `${
-                    (currentUS?.symbol || '').includes('.HK')
-                        ? 2
-                        : (currentUS?.symbol || '').includes('USDT')
-                          ? 3
-                          : 1
-                }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
-            })
-        }
-    }
-
-    useEffect(() => {
-        if (!currentUS?.symbol) return
-
-        if (!isFocused) {
-            handleSendUnsubscribe()
-            disconnect(1000, 'Screen unfocused')
-            return
-        }
-
-        if (!isConnected) {
-            resetReconnectAttempts()
-            connect()
-        }
-
-        let timerId = null
-
-        if (isConnected) {
-            timerId = setTimeout(() => {
-                handleSendSubscribe()
-            }, 100)
-        }
-
-        return () => {
-            if (timerId) {
-                clearTimeout(timerId)
-            }
-            handleSendUnsubscribe()
-        }
-    }, [
-        currentUS?.symbol,
-        isConnected,
-        isFocused,
-        period,
-        connect,
-        disconnect,
-        resetReconnectAttempts,
-    ])
+    // K 线/行情订阅已统一由 chart-details 的 TradeRealtime（useTradeRealtimeMarket）处理，避免重复 WebSocket。
+    // const { isConnected, connect, disconnect, send, resetReconnectAttempts } = useWebSocket({
+    //     onMessage: (message) => {
+    //         if (!isKlineMessageForSymbol(message, currentSymbolRef.current)) return
+    //
+    //         const hasQuoteFields =
+    //             hasValue(message?.close) ||
+    //             hasValue(message?.change) ||
+    //             hasValue(message?.change_prec)
+    //
+    //         if (hasQuoteFields) {
+    //             setGoodsRWA((prev) => {
+    //                 const next = {
+    //                     ...prev,
+    //                     ...message,
+    //                 }
+    //                 const hasChanged =
+    //                     prev?.close !== next.close ||
+    //                     prev?.change !== next.change ||
+    //                     prev?.change_prec !== next.change_prec ||
+    //                     prev?.high !== next.high ||
+    //                     prev?.low !== next.low ||
+    //                     prev?.volume !== next.volume ||
+    //                     prev?.timestamp !== next.timestamp
+    //
+    //                 return hasChanged ? next : prev
+    //             })
+    //         }
+    //         emitter.emit('kline', message)
+    //     },
+    //     onError: (error) => {
+    //         console.error('WebSocket error:', error)
+    //     },
+    //     autoReconnect: true,
+    //     reconnectInterval: 10000,
+    // })
+    //
+    // const handleSendSubscribe = () => {
+    //     if (isConnected && currentUS?.symbol) {
+    //         console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
+    //         send({
+    //             action: 'subscribe',
+    //             symbol: `${
+    //                 (currentUS?.symbol || '').includes('.HK')
+    //                     ? 2
+    //                     : (currentUS?.symbol || '').includes('USDT')
+    //                       ? 3
+    //                       : 1
+    //             }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
+    //             marklist: [],
+    //         })
+    //     }
+    // }
+    // const handleSendUnsubscribe = () => {
+    //     if (isConnected && currentUS?.symbol) {
+    //         console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
+    //         send({
+    //             action: 'unsubscribe',
+    //             symbol: `${
+    //                 (currentUS?.symbol || '').includes('.HK')
+    //                     ? 2
+    //                     : (currentUS?.symbol || '').includes('USDT')
+    //                       ? 3
+    //                       : 1
+    //             }_${currentUS.symbol}_${period == 'time' ? '1m' : period}`,
+    //         })
+    //     }
+    // }
+    //
+    // useEffect(() => {
+    //     if (!currentUS?.symbol) return
+    //
+    //     if (!isFocused) {
+    //         handleSendUnsubscribe()
+    //         disconnect(1000, 'Screen unfocused')
+    //         return
+    //     }
+    //
+    //     if (!isConnected) {
+    //         resetReconnectAttempts()
+    //         connect()
+    //     }
+    //
+    //     let timerId = null
+    //
+    //     if (isConnected) {
+    //         timerId = setTimeout(() => {
+    //             handleSendSubscribe()
+    //         }, 100)
+    //     }
+    //
+    //     return () => {
+    //         if (timerId) {
+    //             clearTimeout(timerId)
+    //         }
+    //         handleSendUnsubscribe()
+    //     }
+    // }, [
+    //     currentUS?.symbol,
+    //     isConnected,
+    //     isFocused,
+    //     period,
+    //     connect,
+    //     disconnect,
+    //     resetReconnectAttempts,
+    // ])
 
     useEffect(() => {
         if (!currentUS?.symbol) {
@@ -300,7 +305,12 @@ const DetailHeader = ({
             change: currentUS?.todaysChange,
             change_prec: currentUS?.todaysChangePerc,
         })
-    }, [currentUS?.symbol])
+    }, [
+        currentUS?.symbol,
+        currentUS?.price,
+        currentUS?.todaysChange,
+        currentUS?.todaysChangePerc,
+    ])
 
     const displayPrice = hasValue(goodsRWA?.close) ? goodsRWA.close : currentUS?.price
     const displayChange = hasValue(goodsRWA?.change) ? goodsRWA.change : currentUS?.todaysChange

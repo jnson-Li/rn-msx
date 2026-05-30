@@ -28,6 +28,7 @@ import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 import { useIsFocused } from '@react-navigation/native'
 import { checkAppVersion } from '@/api/app-version'
@@ -212,28 +213,14 @@ export default function HomePage() {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {
-                        const isRwaContract = /\.M$/i.test(item.symbol)
-                        navigation.navigate(
-                            'ContractDetails',
-                            isRwaContract
-                                ? { ...item, symbol: item.symbol.replace(/\.M$/i, '') }
-                                : { ...item, symbol: item.symbol + item.sub_symbol },
-                        )
+                        navigation.navigate('ContractDetails', buildContractDetailsRouteParams(item))
                     } else if (category === 'crypto') {
-                        const isRwaContract = /\.M$/i.test(item.symbol)
                         navigation.navigate(
                             'ContractDetails',
-                            isRwaContract
-                                ? {
-                                      ...item,
-                                      symbol: item.symbol.replace(/\.M$/i, ''),
-                                      marketCategoryKey: 'crypto',
-                                  }
-                                : {
-                                      ...item,
-                                      symbol: item.symbol + item.sub_symbol,
-                                      marketCategoryKey: 'crypto',
-                                  },
+                            buildContractDetailsRouteParams({
+                                ...item,
+                                marketCategoryKey: 'crypto',
+                            }),
                         )
                     }
                     queueMicrotask(() => setSearchVisible(false))

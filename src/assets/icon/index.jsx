@@ -17,6 +17,7 @@ import HistoryIcon, { HistoryIcon2 } from './HistoryIcon'
 import CloseIcon from './CloseIcon'
 import LogoIcon from './LogoIcon'
 import DownArrow from './DownArrow'
+import ChevronDownIcon from './ChevronDownIcon'
 import ScanIcon from './ScanIcon'
 import TopUp from './TopUp'
 import RechargeRecordIcon from './accont/RechargeRecordIcon'
@@ -72,6 +73,7 @@ export {
     CloseIcon,
     LogoIcon,
     DownArrow,
+    ChevronDownIcon,
     ScanIcon,
     TopUp,
     RechargeRecordIcon,

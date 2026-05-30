@@ -316,3 +316,21 @@ export const queryStockNewsDetail = (data) => {
         data,
     })
 }
+
+// 合约新闻列表
+export const queryContractStockNewsList = (data) => {
+    return service({
+        url: `/api/v1/stonks_ext/co/stock/news/list`,
+        method: 'post',
+        data,
+    })
+}
+
+// 合约新闻详情
+export const queryContractStockNewsDetail = (data) => {
+    return service({
+        url: `/api/v1/stonks_ext/co/stock/news/detail`,
+        method: 'post',
+        data,
+    })
+}

@@ -31,7 +31,12 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { queryStockNewsList, queryStockNewsDetail } from '@/api/us-trade.js'
+import {
+    queryContractStockNewsDetail,
+    queryContractStockNewsList,
+    queryStockNewsDetail,
+    queryStockNewsList,
+} from '@/api/us-trade.js'
 
 const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
@@ -66,12 +71,13 @@ const SkBlock = ({ width, height = pv(16) }) => (
     <Skeleton variant="rounded" startColor={SKELETON_COLOR} style={{ width, height }} />
 )
 
-const NewsTab = memo(({ currentUS }) => {
+const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
     const { t, i18n } = useTranslation()
     // const navigation = useNavigation()
     const insets = useSafeAreaInsets()
 
     const symbol = currentUS?.symbol
+    const isRwaContractMode = tradeTargetMode === 'rwaContract'
 
     const [list, setList] = useState([])
     const [page, setPage] = useState(1)
@@ -86,6 +92,8 @@ const NewsTab = memo(({ currentUS }) => {
     const [detailLoading, setDetailLoading] = useState(false)
 
     const fetchSeqRef = useRef(0)
+    const newsListQuery = isRwaContractMode ? queryContractStockNewsList : queryStockNewsList
+    const newsDetailQuery = isRwaContractMode ? queryContractStockNewsDetail : queryStockNewsDetail
 
     const fetchList = useCallback(
         async (targetPage = 1, append = false) => {
@@ -100,7 +108,7 @@ const NewsTab = memo(({ currentUS }) => {
             }
 
             try {
-                const res = await queryStockNewsList({
+                const res = await newsListQuery({
                     symbol,
                     page: targetPage,
                     page_size: PAGE_SIZE,
@@ -134,12 +142,16 @@ const NewsTab = memo(({ currentUS }) => {
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [symbol],
+        [newsListQuery, symbol],
     )
 
     /** 详情滚到底留白：略大于 Home 条即可，收窄后仍保留少量呼吸边 */
     const detailFooterSpacerHeight = useMemo(
         () => Math.max(pv(20), insets.bottom + pv(6)),
+        [insets.bottom],
+    )
+    const bottomActionMarginBottom = useMemo(
+        () => Math.max(insets.bottom, pv(12)),
         [insets.bottom],
     )
 
@@ -170,7 +182,7 @@ const NewsTab = memo(({ currentUS }) => {
             setDetail(null)
             setDetailLoading(true)
             try {
-                const res = await queryStockNewsDetail({ symbol, item_id: itemId })
+                const res = await newsDetailQuery({ symbol, item_id: itemId })
                 const ok = res?.code === 0 || res?.extra?.code === 0
                 if (ok) {
                     setDetail(res?.data || null)
@@ -184,7 +196,7 @@ const NewsTab = memo(({ currentUS }) => {
                 setDetailLoading(false)
             }
         },
-        [symbol],
+        [newsDetailQuery, symbol],
     )
 
     const closeDetail = useCallback(() => {
@@ -196,10 +208,10 @@ const NewsTab = memo(({ currentUS }) => {
     const goTrade = useCallback(() => {
         if (!currentUS?.symbol) return
         navigation.navigateToBottomTab('ContractPage', {
-            mode: 'spot',
+            mode: tradeTargetMode,
             symbol: currentUS.symbol,
         })
-    }, [navigation, currentUS])
+    }, [currentUS, tradeTargetMode])
 
     const handleTradeFromDetail = useCallback(() => {
         closeDetail()
@@ -523,7 +535,10 @@ const NewsTab = memo(({ currentUS }) => {
                                 </View>
 
                                 <AppButton
-                                    style={styles.tradeButton}
+                                    style={[
+                                        styles.bottomAction,
+                                        { marginBottom: bottomActionMarginBottom },
+                                    ]}
                                     textStyle={styles.tradeButtonText}
                                     textClassName=""
                                     onPress={handleTradeFromDetail}
@@ -544,7 +559,7 @@ const NewsTab = memo(({ currentUS }) => {
             <View style={styles.listOuterFlex}>{renderListBody()}</View>
 
             <AppButton
-                style={styles.tradeButton}
+                style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}
                 textStyle={styles.tradeButtonText}
                 textClassName=""
                 onPress={goTrade}
@@ -627,10 +642,10 @@ const styles = StyleSheet.create({
         fontSize: pf(13),
         lineHeight: pf(18),
     },
-    tradeButton: {
+    bottomAction: {
         height: pv(44),
         marginHorizontal: ps(16),
-        marginVertical: pv(16),
+        marginTop: pv(16),
         borderRadius: pv(22),
     },
     tradeButtonText: {
