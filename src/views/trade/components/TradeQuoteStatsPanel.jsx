@@ -367,8 +367,6 @@ function TradeQuoteStatsPanel({
                 fontFamily="medium"
                 useFontForAllLanguages
                 numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
             >
                 {priceText}
             </AppText>
