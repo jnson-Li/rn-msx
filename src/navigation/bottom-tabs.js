@@ -7,7 +7,7 @@ import ContractPage from '@/views/contract'
 import AccontPage from '@/views/accont'
 import Wallet from '@/views/wallet'
 // import SpotStocks from '@/views/spot-stocks'
-import { useEffect, useRef, useMemo } from 'react'
+import { useEffect, useRef, useMemo, useState } from 'react'
 import { Text, Pressable, View } from 'react-native'
 import LottieView from 'lottie-react-native'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -263,17 +263,28 @@ function TabBarItem({
     const isContractTab = route.name === 'ContractPage'
     const previousFocusedRef = useRef(focused)
     const previousThemeRef = useRef(theme)
+    const [playContractNormalAnimation, setPlayContractNormalAnimation] = useState(false)
     const animationSource = TAB_HOVER_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
     const normalAnimationSource =
         TAB_NORMAL_ANIMATIONS[route.name]?.[theme === 'light' ? 'light' : 'dark']
     const isThemeChanged = previousThemeRef.current !== theme
-    const shouldPlayNormalAnimation =
-        isContractTab && !isThemeChanged && previousFocusedRef.current && !focused
+    const shouldPlayNormalAnimation = isContractTab && playContractNormalAnimation
 
     useEffect(() => {
+        const wasFocused = previousFocusedRef.current
+        const themeChanged = previousThemeRef.current !== theme
+
+        if (isContractTab) {
+            if (!themeChanged && wasFocused && !focused) {
+                setPlayContractNormalAnimation(true)
+            } else if (focused || themeChanged) {
+                setPlayContractNormalAnimation(false)
+            }
+        }
+
         previousFocusedRef.current = focused
         previousThemeRef.current = theme
-    }, [focused, theme])
+    }, [focused, isContractTab, theme])
 
     const handlePress = () => {
         const event = navigation.emit({
@@ -337,6 +348,7 @@ function TabBarItem({
                             animationSource={animationSource}
                             normalAnimationSource={normalAnimationSource}
                             playNormalAnimation={shouldPlayNormalAnimation}
+                            onNormalAnimationFinish={() => setPlayContractNormalAnimation(false)}
                             initialNormalProgress={1}
                             resetKey={theme}
                             width={contractBubbleSize}
@@ -366,6 +378,7 @@ function TabBarItem({
                         animationSource={animationSource}
                         normalAnimationSource={normalAnimationSource}
                         playNormalAnimation={false}
+                        onNormalAnimationFinish={undefined}
                         initialNormalProgress={0}
                         resetKey={theme}
                         width="100%"
@@ -399,6 +412,7 @@ function TabIcon({
     animationSource,
     normalAnimationSource,
     playNormalAnimation,
+    onNormalAnimationFinish,
     initialNormalProgress = 0,
     resetKey,
     width,
@@ -465,6 +479,7 @@ function TabIcon({
                 autoPlay={false}
                 loop={false}
                 speed={1.4}
+                onAnimationFinish={onNormalAnimationFinish}
                 {...(!playNormalAnimation
                     ? {
                           progress: isInitialNormalFrame ? initialNormalProgress : 0,
