@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { useNavigation } from '@react-navigation/native'
 
 import { IpRestrictionContent } from '@/components/IpRestrictionModal'
 import { useModalStack } from '@/components/ModalStackProvider'
+import { clearSessionAndLogout } from '@/utils/logout'
+import { clearServiceToken } from '@/utils/intercom'
+import { resetMarketUiState } from '@/store/slices/market-slice'
+import { clearAllMarketData } from '@/store/slices/market-data-slice'
 
 const IP_RESTRICTED_COUNTRY_CODES = ['US', 'HK']
 const SESSION_STARTED_AT = Date.now()
@@ -12,18 +17,38 @@ let hasShownThisSession = false
 
 export default function GlobalIpRestrictionGuard({ enabled = true }) {
     const hasShownThisMountRef = useRef(false)
+    const hasForcedLogoutRef = useRef(false)
     const [isOpen, setIsOpen] = useState(false)
+    const [restrictedCountryCode, setRestrictedCountryCode] = useState('')
     const { regionLocationDetail, regionLocationFetchedAt } = useSelector((state) => state.appFlags)
+    const dispatch = useDispatch()
+    const navigation = useNavigation()
     const { showModal, hideModal } = useModalStack()
     const isEnabled = enabled
+    const isForceRestricted = restrictedCountryCode === 'US'
     const ip =
         typeof regionLocationDetail?.ip === 'string' && regionLocationDetail.ip
             ? regionLocationDetail.ip
             : undefined
 
+    const forceLogout = async () => {
+        if (hasForcedLogoutRef.current) return
+
+        hasForcedLogoutRef.current = true
+        await clearServiceToken()
+        dispatch(resetMarketUiState())
+        dispatch(clearAllMarketData())
+        await clearSessionAndLogout()
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        })
+    }
+
     useEffect(() => {
         if (!isEnabled) {
             setIsOpen(false)
+            setRestrictedCountryCode('')
         }
     }, [isEnabled])
 
@@ -45,7 +70,14 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
 
         hasShownThisMountRef.current = true
         hasShownThisSession = true
+        setRestrictedCountryCode(normalizedRegionCountryCode)
         setIsOpen(true)
+
+        if (normalizedRegionCountryCode === 'US') {
+            forceLogout().catch((error) => {
+                console.error('[GlobalIpRestrictionGuard] force logout failed:', error)
+            })
+        }
     }, [isEnabled, regionLocationDetail, regionLocationFetchedAt])
 
     useEffect(() => {
@@ -57,7 +89,7 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
         showModal({
             id: IP_RESTRICTION_MODAL_ID,
             priority: 10,
-            closable: true,
+            closable: !isForceRestricted,
             onClose: () => setIsOpen(false),
             content: (
                 <IpRestrictionContent
@@ -65,14 +97,17 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
                         setIsOpen(false)
                     }}
                     ip={ip}
+                    showConfirmButton={!isForceRestricted}
                 />
             ),
         })
 
         return () => {
-            hideModal(IP_RESTRICTION_MODAL_ID)
+            if (!isForceRestricted) {
+                hideModal(IP_RESTRICTION_MODAL_ID)
+            }
         }
-    }, [hideModal, ip, isOpen, showModal])
+    }, [hideModal, ip, isForceRestricted, isOpen, showModal])
 
     return null
 }

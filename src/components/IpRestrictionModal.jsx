@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     },
 })
 
-export function IpRestrictionContent({ onClose, ip }) {
+export function IpRestrictionContent({ onClose, ip, showConfirmButton = true }) {
     const { t } = useTranslation()
 
     return (
@@ -57,20 +57,31 @@ export function IpRestrictionContent({ onClose, ip }) {
                     </Text>
                 </View>
             </ModalBody>
-            <ModalFooter>
-                <Button
-                    className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
-                    style={styles.modalButton}
-                    onPress={onClose}
-                >
-                    <ButtonText
-                        className="text-[--color-text] font-[500]"
-                        style={styles.modalButtonText}
+            {showConfirmButton ? (
+                <ModalFooter>
+                    <Button
+                        className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
+                        style={styles.modalButton}
+                        onPress={onClose}
                     >
-                        {t('ip_restriction_confirm')}
-                    </ButtonText>
-                </Button>
-            </ModalFooter>
+                        <ButtonText
+                            className="text-[--color-text] font-[500]"
+                            style={styles.modalButtonText}
+                        >
+                            {t('ip_restriction_confirm')}
+                        </ButtonText>
+                    </Button>
+                </ModalFooter>
+            ) : null}
         </ModalContent>
+    )
+}
+
+export default function IpRestrictionModal({ isOpen, onClose, ip }) {
+    return (
+        <Modal isOpen={isOpen} onClose={onClose}>
+            <ModalBackdrop />
+            <IpRestrictionContent onClose={onClose} ip={ip} />
+        </Modal>
     )
 }
