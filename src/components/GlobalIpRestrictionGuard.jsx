@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 
-import IpRestrictionModal from '@/components/IpRestrictionModal'
+import { IpRestrictionContent } from '@/components/IpRestrictionModal'
+import { useModalStack } from '@/components/ModalStackProvider'
 
 const IP_RESTRICTED_COUNTRY_CODES = ['US', 'HK']
 const SESSION_STARTED_AT = Date.now()
+const IP_RESTRICTION_MODAL_ID = 'ip-restriction'
 
 let hasShownThisSession = false
 
@@ -12,15 +14,21 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
     const hasShownThisMountRef = useRef(false)
     const [isOpen, setIsOpen] = useState(false)
     const { regionLocationDetail, regionLocationFetchedAt } = useSelector((state) => state.appFlags)
+    const { showModal, hideModal } = useModalStack()
+    const isEnabled = enabled
+    const ip =
+        typeof regionLocationDetail?.ip === 'string' && regionLocationDetail.ip
+            ? regionLocationDetail.ip
+            : undefined
 
     useEffect(() => {
-        if (!enabled) {
+        if (!isEnabled) {
             setIsOpen(false)
         }
-    }, [enabled])
+    }, [isEnabled])
 
     useEffect(() => {
-        if (!enabled) return
+        if (!isEnabled) return
         if (hasShownThisSession || hasShownThisMountRef.current) return
         if (regionLocationFetchedAt == null || regionLocationFetchedAt < SESSION_STARTED_AT) {
             return
@@ -38,17 +46,33 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
         hasShownThisMountRef.current = true
         hasShownThisSession = true
         setIsOpen(true)
-    }, [enabled, regionLocationDetail, regionLocationFetchedAt])
+    }, [isEnabled, regionLocationDetail, regionLocationFetchedAt])
 
-    return (
-        <IpRestrictionModal
-            isOpen={isOpen}
-            onClose={() => setIsOpen(false)}
-            ip={
-                typeof regionLocationDetail?.ip === 'string' && regionLocationDetail.ip
-                    ? regionLocationDetail.ip
-                    : undefined
-            }
-        />
-    )
+    useEffect(() => {
+        if (!isOpen) {
+            hideModal(IP_RESTRICTION_MODAL_ID)
+            return
+        }
+
+        showModal({
+            id: IP_RESTRICTION_MODAL_ID,
+            priority: 10,
+            closable: true,
+            onClose: () => setIsOpen(false),
+            content: (
+                <IpRestrictionContent
+                    onClose={() => {
+                        setIsOpen(false)
+                    }}
+                    ip={ip}
+                />
+            ),
+        })
+
+        return () => {
+            hideModal(IP_RESTRICTION_MODAL_ID)
+        }
+    }, [hideModal, ip, isOpen, showModal])
+
+    return null
 }

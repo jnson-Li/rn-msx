@@ -34,46 +34,52 @@ const styles = StyleSheet.create({
     },
 })
 
-export default function IpRestrictionModal({ isOpen, onClose, ip }) {
+export function IpRestrictionContent({ onClose, ip }) {
     const { t } = useTranslation()
 
     return (
+        <ModalContent>
+            <ModalBody className="px-[24px]">
+                <View>
+                    <Text
+                        className="text-[--color-text] text-center text-[16px] font-[500]"
+                        style={styles.modalTitle}
+                    >
+                        {t('ip_restriction_title')}
+                    </Text>
+                    <Text
+                        className="text-[--color-text] mt-4 leading-normal font-[400]"
+                        style={styles.modalParagraph}
+                    >
+                        {ip
+                            ? t('ip_restriction_body_with_ip', { ip })
+                            : t('ip_restriction_body_no_ip')}
+                    </Text>
+                </View>
+            </ModalBody>
+            <ModalFooter>
+                <Button
+                    className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
+                    style={styles.modalButton}
+                    onPress={onClose}
+                >
+                    <ButtonText
+                        className="text-[--color-text] font-[500]"
+                        style={styles.modalButtonText}
+                    >
+                        {t('ip_restriction_confirm')}
+                    </ButtonText>
+                </Button>
+            </ModalFooter>
+        </ModalContent>
+    )
+}
+
+export default function IpRestrictionModal({ isOpen, onClose, ip }) {
+    return (
         <Modal isOpen={isOpen} onClose={onClose}>
             <ModalBackdrop />
-            <ModalContent>
-                <ModalBody className="px-[24px]">
-                    <View>
-                        <Text
-                            className="text-[--color-text] text-center text-[16px] font-[500]"
-                            style={styles.modalTitle}
-                        >
-                            {t('ip_restriction_title')}
-                        </Text>
-                        <Text
-                            className="text-[--color-text] mt-4 leading-normal font-[400]"
-                            style={styles.modalParagraph}
-                        >
-                            {ip
-                                ? t('ip_restriction_body_with_ip', { ip })
-                                : t('ip_restriction_body_no_ip')}
-                        </Text>
-                    </View>
-                </ModalBody>
-                <ModalFooter>
-                    <Button
-                        className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
-                        style={styles.modalButton}
-                        onPress={onClose}
-                    >
-                        <ButtonText
-                            className="text-[--color-text] font-[500]"
-                            style={styles.modalButtonText}
-                        >
-                            {t('ip_restriction_confirm')}
-                        </ButtonText>
-                    </Button>
-                </ModalFooter>
-            </ModalContent>
+            <IpRestrictionContent onClose={onClose} ip={ip} />
         </Modal>
     )
 }

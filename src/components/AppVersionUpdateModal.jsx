@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal = true }) => {
+export const AppVersionUpdateContent = ({ versionInfo, onClose }) => {
     const { theme } = useSelector((state) => state.user)
     const { t } = useTranslation()
     const { width } = useWindowDimensions()
@@ -126,7 +126,7 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal =
         onClose?.()
     }
 
-    const renderContent = () => (
+    return (
         <ModalContent className="bg-[--modal-bg-color] pt-0" style={styles.content}>
             <ModalBody
                 style={styles.body}
@@ -204,6 +204,15 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal =
             </ModalFooter>
         </ModalContent>
     )
+}
+
+const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal = true }) => {
+    const isForceUpgrade = !!versionInfo?.forceUpgrade
+
+    const handleClose = () => {
+        if (isForceUpgrade) return
+        onClose?.()
+    }
 
     if (!visible) return null
 
@@ -214,7 +223,7 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal =
                     style={styles.inlineBackdrop}
                     onPress={!isForceUpgrade ? handleClose : undefined}
                 />
-                {renderContent()}
+                <AppVersionUpdateContent versionInfo={versionInfo} onClose={onClose} />
             </View>
         )
     }
@@ -227,7 +236,7 @@ const AppVersionUpdateModal = ({ visible, versionInfo, onClose, useNativeModal =
             isKeyboardDismissable={!isForceUpgrade}
         >
             <ModalBackdrop />
-            {renderContent()}
+            <AppVersionUpdateContent versionInfo={versionInfo} onClose={onClose} />
         </Modal>
     )
 }

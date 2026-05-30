@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState } from 'react'
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML from 'react-native-render-html'
@@ -99,7 +99,82 @@ const styles = StyleSheet.create({
         height: 1,
         marginVertical: proportionalVerticalScale(20),
     },
+    htmlTableScroll: {
+        marginTop: proportionalVerticalScale(16),
+        marginBottom: proportionalVerticalScale(16),
+    },
+    htmlTable: {
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+    },
+    htmlTableRow: {
+        flexDirection: 'row',
+    },
+    htmlTableCell: {
+        minWidth: proportionalScale(88),
+        borderRightWidth: 1,
+        borderBottomWidth: 1,
+        paddingHorizontal: proportionalScale(10),
+        paddingVertical: proportionalVerticalScale(8),
+        justifyContent: 'center',
+    },
+    htmlTableCellText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    htmlTableHeaderText: {
+        fontWeight: '600',
+    },
 })
+
+const getHtmlNodeTagName = (node) =>
+    String(node?.tagName || node?.domNode?.name || '').toLowerCase()
+
+const getHtmlNodeAttribute = (node, name) => {
+    const attrs = node?.attributes || node?.domNode?.attribs || {}
+    const camelName = name.replace(/span$/i, 'Span')
+
+    return attrs[name] ?? attrs[name.toLowerCase()] ?? attrs[camelName]
+}
+
+const getHtmlNodeText = (node) => {
+    if (!node) return ''
+
+    if (typeof node.data === 'string') return node.data
+    if (typeof node.domNode?.data === 'string') return node.domNode.data
+
+    return (node.children || []).map(getHtmlNodeText).join('')
+}
+
+const collectHtmlNodesByTagName = (node, tagName) => {
+    const children = node?.children || []
+
+    return children.flatMap((child) => {
+        const childTagName = getHtmlNodeTagName(child)
+        const nested = collectHtmlNodesByTagName(child, tagName)
+
+        return childTagName === tagName ? [child, ...nested] : nested
+    })
+}
+
+const getTableCellSpan = (cell) => {
+    const parsedColSpan = Number(getHtmlNodeAttribute(cell, 'colspan') || 1)
+
+    return Number.isFinite(parsedColSpan) && parsedColSpan > 0 ? parsedColSpan : 1
+}
+
+const extractTableRows = (tableNode) =>
+    collectHtmlNodesByTagName(tableNode, 'tr')
+        .map((row) =>
+            (row.children || [])
+                .filter((cell) => ['td', 'th'].includes(getHtmlNodeTagName(cell)))
+                .map((cell) => ({
+                    text: getHtmlNodeText(cell).trim(),
+                    isHeader: getHtmlNodeTagName(cell) === 'th',
+                    colSpan: getTableCellSpan(cell),
+                })),
+        )
+        .filter((row) => row.length > 0)
 
 const AnnouncementDetails = ({ route }) => {
     const [announcementDetails, setAnnouncementDetails] = useState({})
@@ -111,13 +186,84 @@ const AnnouncementDetails = ({ route }) => {
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
+    const htmlBorderColor = theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#f2f2f2'
+    const htmlSurfaceColor = theme === 'dark' ? '#333333' : '#f2f2f2'
     const articleHtmlProps = createArticleRenderHtmlProps({
         textColor: htmlTextColor,
         weakTextColor: theme === 'dark' ? 'rgba(250, 250, 250, 0.72)' : '#666666',
         linkColor: '#4a99e9',
-        borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#f2f2f2',
-        surfaceColor: theme === 'dark' ? '#333333' : '#f2f2f2',
+        borderColor: htmlBorderColor,
+        surfaceColor: htmlSurfaceColor,
     })
+    const renderers = useMemo(
+        () => ({
+            table: ({ tnode }) => {
+                const rows = extractTableRows(tnode)
+                const columnCount = Math.max(
+                    1,
+                    ...rows.map((row) =>
+                        row.reduce((total, cell) => total + (cell.colSpan || 1), 0),
+                    ),
+                )
+                const tableWidth = Math.max(
+                    width - proportionalScale(32),
+                    proportionalScale(columnCount * 88),
+                )
+
+                if (rows.length === 0) return null
+
+                return (
+                    <ScrollView
+                        horizontal
+                        nestedScrollEnabled
+                        showsHorizontalScrollIndicator
+                        style={styles.htmlTableScroll}
+                    >
+                        <View
+                            style={[
+                                styles.htmlTable,
+                                {
+                                    width: tableWidth,
+                                    borderColor: htmlBorderColor,
+                                },
+                            ]}
+                        >
+                            {rows.map((row, rowIndex) => (
+                                <View key={rowIndex} style={styles.htmlTableRow}>
+                                    {row.map((cell, cellIndex) => (
+                                        <View
+                                            key={cellIndex}
+                                            style={[
+                                                styles.htmlTableCell,
+                                                {
+                                                    flex: cell.colSpan,
+                                                    borderColor: htmlBorderColor,
+                                                    backgroundColor: cell.isHeader
+                                                        ? htmlSurfaceColor
+                                                        : 'transparent',
+                                                },
+                                            ]}
+                                        >
+                                            <Text
+                                                style={[
+                                                    styles.htmlTableCellText,
+                                                    { color: htmlTextColor },
+                                                    cell.isHeader && styles.htmlTableHeaderText,
+                                                ]}
+                                            >
+                                                {cell.text}
+                                            </Text>
+                                        </View>
+                                    ))}
+                                </View>
+                            ))}
+                        </View>
+                    </ScrollView>
+                )
+            },
+        }),
+        [htmlBorderColor, htmlSurfaceColor, htmlTextColor, width],
+    )
 
     const formatAnnouncementTime = (timestamp) => {
         if (!timestamp) return ''
@@ -316,6 +462,7 @@ const AnnouncementDetails = ({ route }) => {
                                 onPress: handleAnnouncementLinkPress,
                             },
                         }}
+                        renderers={renderers}
                         {...articleHtmlProps}
                     />
                 </ScrollView>
