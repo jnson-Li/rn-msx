@@ -128,14 +128,20 @@ const HomeSwiper = ({ navigation }) => {
     const pagerTimerRef = useRef(null)
     const resumeTimerRef = useRef(null)
     const currentIndexRef = useRef(0)
+    const pendingLoopJumpRef = useRef(null)
 
     const [activePage, setActivePage] = useState(0)
     const bannerList = useMemo(() => normalizeBannerList(homeBannerConfig), [homeBannerConfig])
     const pageCount = bannerList.length
 
     useEffect(() => {
-        currentIndexRef.current = Math.min(currentIndexRef.current, Math.max(pageCount - 1, 0))
+        const nextIndex = Math.min(currentIndexRef.current, Math.max(pageCount - 1, 0))
+        currentIndexRef.current = nextIndex
         setActivePage((prev) => Math.min(prev, Math.max(pageCount - 1, 0)))
+
+        requestAnimationFrame(() => {
+            pagerRef.current?.setPageWithoutAnimation?.(pageCount > 1 ? nextIndex + 1 : 0)
+        })
 
         if (pageCount <= 1 && pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
@@ -146,17 +152,17 @@ const HomeSwiper = ({ navigation }) => {
     const goToNextPage = useCallback(() => {
         if (pageCount <= 1) return
 
-        const next = (currentIndexRef.current + 1) % pageCount
+        const nextVirtualPage =
+            currentIndexRef.current >= pageCount - 1 ? pageCount + 1 : currentIndexRef.current + 2
         if (pagerRef.current && typeof pagerRef.current.setPage === 'function') {
             try {
-                pagerRef.current.setPage(next)
+                pagerRef.current.setPage(nextVirtualPage)
             } catch (error) {
-                pagerRef.current?.setPageWithoutAnimation?.(next)
+                pagerRef.current?.setPageWithoutAnimation?.(
+                    currentIndexRef.current >= pageCount - 1 ? 1 : nextVirtualPage,
+                )
             }
         }
-
-        currentIndexRef.current = next
-        setActivePage(next)
     }, [pageCount])
 
     const startAutoPlay = useCallback(() => {
@@ -223,10 +229,41 @@ const HomeSwiper = ({ navigation }) => {
         [navigation, requireLogin],
     )
 
-    const onPageSelected = useCallback((event) => {
-        const nextIndex = event?.nativeEvent?.position ?? 0
-        currentIndexRef.current = nextIndex
-        setActivePage(nextIndex)
+    const onPageSelected = useCallback(
+        (event) => {
+            const nextIndex = event?.nativeEvent?.position ?? 0
+
+            if (pageCount > 1 && nextIndex === 0) {
+                const lastIndex = pageCount - 1
+                currentIndexRef.current = lastIndex
+                setActivePage(lastIndex)
+                pendingLoopJumpRef.current = pageCount
+                return
+            }
+
+            if (pageCount > 1 && nextIndex === pageCount + 1) {
+                currentIndexRef.current = 0
+                setActivePage(0)
+                pendingLoopJumpRef.current = 1
+                return
+            }
+
+            pendingLoopJumpRef.current = null
+            const realIndex = pageCount > 1 ? nextIndex - 1 : nextIndex
+            currentIndexRef.current = realIndex
+            setActivePage(realIndex)
+        },
+        [pageCount],
+    )
+
+    const onPageScrollStateChanged = useCallback((event) => {
+        const pageScrollState = event?.nativeEvent?.pageScrollState
+        if (pageScrollState !== 'idle') return
+        if (pendingLoopJumpRef.current == null) return
+
+        const targetPage = pendingLoopJumpRef.current
+        pendingLoopJumpRef.current = null
+        pagerRef.current?.setPageWithoutAnimation?.(targetPage)
     }, [])
 
     const onPageTouchStart = useCallback(() => {
@@ -252,56 +289,68 @@ const HomeSwiper = ({ navigation }) => {
         }, PAUSE_AFTER_INTERACTION_MS)
     }, [startAutoPlay])
 
-    const pages = useMemo(
-        () =>
-            bannerList.map((banner) => {
-                const useDarkImage =
-                    theme === 'dark' &&
-                    typeof banner?.dark_img_url === 'string' &&
-                    banner.dark_img_url.trim()
-                const imageUri = normalizeBannerImageUrl(
-                    useDarkImage ? banner.dark_img_url : banner.img_url,
-                )
+    const pages = useMemo(() => {
+        const renderBanner = (banner, index, isLoopClone = false) => {
+            const useDarkImage =
+                theme === 'dark' &&
+                typeof banner?.dark_img_url === 'string' &&
+                banner.dark_img_url.trim()
+            const imageUri = normalizeBannerImageUrl(
+                useDarkImage ? banner.dark_img_url : banner.img_url,
+            )
 
-                return (
-                    <Pressable
-                        key={banner.id || `${banner.link_url}-${banner.sort}`}
-                        onPress={() => handleBannerPress(banner)}
-                        className="bg-[--background-color-bg-rh]"
-                        style={styles.pageCard}
-                    >
-                        <View style={styles.overlay} />
-                        <View style={styles.content}>
-                            <AppText
-                                className="text-[--color-text] font-medium"
-                                style={styles.title}
-                                fontFamily="medium"
-                                numberOfLines={1}
-                            >
-                                {banner.title}
-                            </AppText>
-                            <AppText
-                                className="text-[--color-text-primary]"
-                                style={styles.desc}
-                                fontFamily="regular"
-                                numberOfLines={2}
-                                ellipsizeMode="tail"
-                            >
-                                {banner.content}
-                            </AppText>
-                        </View>
-                        <View style={styles.media}>
-                            <Image
-                                source={{ uri: imageUri }}
-                                style={styles.image}
-                                contentFit="contain"
-                            />
-                        </View>
-                    </Pressable>
-                )
-            }),
-        [bannerList, handleBannerPress, theme],
-    )
+            return (
+                <Pressable
+                    key={`${isLoopClone ? 'loop-clone-' : ''}${
+                        banner.id || `${banner.link_url}-${banner.sort}` || index
+                    }`}
+                    onPress={() => handleBannerPress(banner)}
+                    className="bg-[--background-color-bg-rh]"
+                    style={styles.pageCard}
+                >
+                    <View style={styles.overlay} />
+                    <View style={styles.content}>
+                        <AppText
+                            className="text-[--color-text] font-medium"
+                            style={styles.title}
+                            fontFamily="medium"
+                            numberOfLines={1}
+                        >
+                            {banner.title}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-primary]"
+                            style={styles.desc}
+                            fontFamily="regular"
+                            numberOfLines={2}
+                            ellipsizeMode="tail"
+                        >
+                            {banner.content}
+                        </AppText>
+                    </View>
+                    <View style={styles.media}>
+                        <Image
+                            source={{ uri: imageUri }}
+                            style={styles.image}
+                            contentFit="contain"
+                        />
+                    </View>
+                </Pressable>
+            )
+        }
+
+        if (bannerList.length <= 1) {
+            return bannerList.map((banner, index) => renderBanner(banner, index))
+        }
+
+        const renderedPages = [
+            renderBanner(bannerList[bannerList.length - 1], -1, true),
+            ...bannerList.map((banner, index) => renderBanner(banner, index)),
+            renderBanner(bannerList[0], bannerList.length, true),
+        ]
+
+        return renderedPages
+    }, [bannerList, handleBannerPress, theme])
 
     if (pageCount === 0) {
         return null
@@ -312,9 +361,10 @@ const HomeSwiper = ({ navigation }) => {
             <View style={styles.pagerViewport}>
                 <PagerView
                     ref={pagerRef}
-                    initialPage={0}
+                    initialPage={pageCount > 1 ? 1 : 0}
                     style={styles.pagerView}
                     onPageSelected={onPageSelected}
+                    onPageScrollStateChanged={onPageScrollStateChanged}
                     onTouchStart={onPageTouchStart}
                     onTouchEnd={onPageTouchEnd}
                 >
