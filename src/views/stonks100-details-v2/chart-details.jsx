@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     tabRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: proportionalScale(16),
+        paddingHorizontal: proportionalScale(20),
         alignSelf: 'flex-start',
     },
     tabItem: {

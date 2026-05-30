@@ -1,15 +1,19 @@
 import { getProductionAccessibleWebViewBaseURL } from '@/api/api-domain-selector'
 
 const APP_NAVIGATE_PREFIX = 'app://navigate/'
+
+// 是否自家地址
 const INTERNAL_WEB_HOSTS = new Set([
     'x.msx.com',
     'app1.fluxarazenqiopulseva.mobi',
     'app2.nexlyravortixlumora.tech',
     'app3.orbitexnovaraechoza.site',
 ])
+
 // 正式免翻墙
 const ACCESSIBLE_WEB_HOSTS = new Set([
     'x.msx.com',
+    'msx.com',
     'app1.fluxarazenqiopulseva.mobi',
     'app2.nexlyravortixlumora.tech',
     'app3.orbitexnovaraechoza.site',
