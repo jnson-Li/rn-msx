@@ -39,8 +39,10 @@ function OrderInfoRow({ label, value, valueClassName }) {
 }
 
 const FundingRateCard = React.memo(({ item }) => {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const amount = Number(item?.fundAmt || 0)
+    const isEnglish = /^en\b/i.test(i18n.language || '')
+    const perpetualLabel = t('commonall_filter_dropdown_perpetual')
     return (
         <View style={styles.card}>
             <AppText
@@ -56,7 +58,8 @@ const FundingRateCard = React.memo(({ item }) => {
                     label={t('trade_chart_function_filter_options_futures')}
                     value={
                         formatFundingRateSymbol(item?.symbol) +
-                        t('commonall_filter_dropdown_perpetual')
+                        (isEnglish ? ' ' : '') +
+                        perpetualLabel
                     }
                 />
                 <OrderInfoRow
