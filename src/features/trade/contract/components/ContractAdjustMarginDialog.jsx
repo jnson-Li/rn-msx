@@ -23,6 +23,7 @@ import {
     truncateDecimals,
     formatDecimalInput,
     formatNumberWithCommasFixed2,
+    truncateDecimalTrimZero,
 } from '@/utils/utils'
 import { ps } from '@/utils/size-matters'
 import { proportStyles } from '@/styles/proportStyles'
@@ -51,6 +52,15 @@ const formatDisplayLiq = (raw) => {
     return truncateDecimals(n, 2)
 }
 
+function toSafeNumber(value) {
+    const nextValue = Number(value)
+    return Number.isFinite(nextValue) ? nextValue : 0
+}
+
+function formatUsdtAmount(value) {
+    return formatNumberWithCommasFixed2(value, '0.00', 2)
+}
+
 const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const { t } = useTranslation()
@@ -72,6 +82,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
         useFontForAllLanguages: true,
     })
     const toast = useToast()
+    const isConfirmDisabled = toSafeNumber(marginNumber) <= 0
     const isReduceMarginDisabled =
         subtractAbsInOrder(currentPosition.posMargin, currentPosition.useMargin) <= 0
 
@@ -81,12 +92,14 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
 
     const getMaxAdjustableMargin = useCallback(() => {
         if (changeSelected.key === 'addMargin') {
-            return Number(maxAdjustableMargin)
+            return toSafeNumber(maxAdjustableMargin)
         }
-        if (Number(currentPosition.posMargin) <= Number(currentPosition.useMargin)) {
+        if (toSafeNumber(currentPosition.posMargin) <= toSafeNumber(currentPosition.useMargin)) {
             return 0
         }
-        return Number(subtractAbsInOrder(currentPosition.posMargin, currentPosition.useMargin))
+        return toSafeNumber(
+            subtractAbsInOrder(currentPosition.posMargin, currentPosition.useMargin),
+        )
     }, [
         changeSelected.key,
         maxAdjustableMargin,
@@ -97,7 +110,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
     const handleAllBtn = () => {
         const maxValue = getMaxAdjustableMargin()
         if (maxValue > 0) {
-            setMarginNumber(truncateDecimals(maxValue, 2))
+            setMarginNumber(truncateDecimalTrimZero(maxValue, 2))
         }
     }
 
@@ -107,31 +120,31 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
             return fallbackLiq
         }
 
-        const amount = Number(adjustedAmount) || 0
+        const amount = toSafeNumber(adjustedAmount)
         if (amount === 0) return fallbackLiq
 
         let totalMargin
         if (changeSelected.key === 'addMargin') {
-            totalMargin = Number(currentPosition.posMargin) + amount
+            totalMargin = toSafeNumber(currentPosition.posMargin) + amount
         } else {
-            totalMargin = Number(currentPosition.posMargin) - amount
-            if (totalMargin < Number(currentPosition.useMargin)) {
-                totalMargin = Number(currentPosition.useMargin)
+            totalMargin = toSafeNumber(currentPosition.posMargin) - amount
+            if (totalMargin < toSafeNumber(currentPosition.useMargin)) {
+                totalMargin = toSafeNumber(currentPosition.useMargin)
             }
         }
 
-        const positionValue = Number(currentPosition.nowAmtTotal)
+        const positionValue = toSafeNumber(currentPosition.nowAmtTotal)
         if (!Number.isFinite(positionValue) || positionValue <= 0) return fallbackLiq
 
         const maintenanceMargin = resolveMaintenanceMargin(currentPosition, positionValue)
         if (maintenanceMargin == null) return fallbackLiq
 
         const availableMargin = totalMargin - maintenanceMargin
-        const avgPrice = Number(currentPosition.avgPrice)
+        const avgPrice = toSafeNumber(currentPosition.avgPrice)
         if (!Number.isFinite(avgPrice) || avgPrice <= 0) return fallbackLiq
 
         const liquidationPrice =
-            Number(currentPosition.longFlag) === 1
+            toSafeNumber(currentPosition.longFlag) === 1
                 ? avgPrice * (1 - availableMargin / positionValue)
                 : avgPrice * (1 + availableMargin / positionValue)
 
@@ -143,7 +156,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
     const handleBottomChanges = (visible) => {
         if (visible) {
             setChangeSelected(adjustOpctions[0])
-            setMaxAdjustableMargin(Number(availableBalance) || 0)
+            setMaxAdjustableMargin(toSafeNumber(availableBalance))
             setIsAdjustTypeMenuOpen(false)
             return
         }
@@ -153,6 +166,10 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
     }
 
     const handleCorfirm = () => {
+        if (isConfirmDisabled) {
+            return
+        }
+
         const params = {
             posId: currentPosition.id,
             amt: marginNumber,
@@ -310,8 +327,13 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                                     value={marginNumber}
                                     placeholderTextColor="#afafaf"
                                     onChangeText={(number) => {
-                                        if (Number(number) > getMaxAdjustableMargin()) {
-                                            setMarginNumber(getMaxAdjustableMargin().toString())
+                                        if (toSafeNumber(number) > getMaxAdjustableMargin()) {
+                                            setMarginNumber(
+                                                truncateDecimalTrimZero(
+                                                    getMaxAdjustableMargin(),
+                                                    2,
+                                                ),
+                                            )
                                             return
                                         }
                                         setMarginNumber(formatDecimalInput(number, 2).toString())
@@ -344,7 +366,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                                     className="text-[--color-text] font-[600]"
                                     style={proportStyles.fs12}
                                 >
-                                    {currentPosition.posMargin + ' USDT'}
+                                    {formatUsdtAmount(currentPosition.posMargin) + ' USDT'}
                                 </AppText>
                             </View>
                             <View className="flex-row items-center justify-between py-3">
@@ -361,7 +383,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                                     className="text-[--color-text] font-[600]"
                                     style={proportStyles.fs12}
                                 >
-                                    {truncateDecimals(getMaxAdjustableMargin(), 2) + ' USDT'}
+                                    {formatUsdtAmount(getMaxAdjustableMargin()) + ' USDT'}
                                 </AppText>
                             </View>
                             <View className="flex-row items-center justify-between py-1">
@@ -385,7 +407,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
                         <View style={proportStyles.pt20}>
                             <AppButton
                                 type="contrast"
-                                disabled={!marginNumber}
+                                disabled={isConfirmDisabled}
                                 className="rounded-full"
                                 style={proportStyles.h44}
                                 onPress={handleCorfirm}

@@ -1,12 +1,12 @@
 import { getMointArticleDetail } from '@/api/news.js'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState, useRef } from 'react'
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
-import RenderHTML from 'react-native-render-html'
+import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
 import AppText from '@/components/AppText'
 import {
     proportionalFontScale,
@@ -17,11 +17,43 @@ import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
+
+const ArticleImgRenderer = (props) => {
+    const imgProps = useIMGElementProps(props)
+    const imageWidth = imgProps.contentWidth
+    const [imageHeight, setImageHeight] = useState(imageWidth)
+
+    useEffect(() => {
+        const uri = imgProps.source?.uri
+        if (!uri || !imageWidth) return
+
+        Image.getSize(uri, (width, naturalHeight) => {
+            if (width > 0 && naturalHeight > 0) {
+                setImageHeight((naturalHeight / width) * imageWidth)
+            }
+        })
+    }, [imgProps.source?.uri, imageWidth])
+
+    if (!imgProps.source?.uri) return null
+
+    return (
+        <Image
+            source={imgProps.source}
+            resizeMode="contain"
+            style={[imgProps.style, { width: imageWidth, height: imageHeight }]}
+        />
+    )
+}
+
+const articleRenderers = {
+    img: ArticleImgRenderer,
+}
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
+        paddingHorizontal: CONTENT_HORIZONTAL_PADDING,
         paddingTop: proportionalVerticalScale(16),
     },
     skeletonColumn: {
@@ -63,36 +95,15 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(24),
     },
-    htmlParagraph: {
-        lineHeight: proportionalVerticalScale(24),
-        fontSize: proportionalFontScale(16),
-    },
-    htmlHeading: {
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalVerticalScale(24),
-        marginTop: proportionalVerticalScale(20),
-        marginBottom: proportionalVerticalScale(12),
-    },
-    htmlHeadingLarge: {
-        fontSize: proportionalFontScale(18),
-        lineHeight: proportionalVerticalScale(28),
-        marginTop: proportionalVerticalScale(24),
-        marginBottom: proportionalVerticalScale(12),
-    },
-    htmlList: {
-        lineHeight: proportionalVerticalScale(24),
-        fontSize: proportionalFontScale(16),
-        marginBottom: proportionalVerticalScale(8),
-    },
 })
 
 const NewsDetails = ({ route }) => {
-    const newsDetailsRef = useRef({})
     const [newsDetails, setNewsDetails] = useState({})
     const [loading, setLoading] = useState(true)
     const { t, i18n } = useTranslation()
     const { id } = route?.params
     const { width } = useWindowDimensions()
+    const contentWidth = Math.max(width - CONTENT_HORIZONTAL_PADDING * 2, 0)
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
@@ -151,8 +162,6 @@ const NewsDetails = ({ route }) => {
             })
             console.log('[ 新闻详情 ] >', res.data.abstract?.[0]?.content)
             if (res.extra.code == 0) {
-                newsDetailsRef.current = res.data
-                // getArticleRelated()
                 setNewsDetails(res.data)
             }
         } catch (error) {
@@ -165,6 +174,7 @@ const NewsDetails = ({ route }) => {
     useEffect(() => {
         getNewsDetails()
     }, [id, i18n.language])
+
     return (
         <View style={[styles.container, { paddingBottom: insets.bottom }]}>
             {loading ? (
@@ -230,12 +240,13 @@ const NewsDetails = ({ route }) => {
                         {t('stonks_summary')}: {newsDetails?.abstract?.[0]?.content ?? ''}
                     </AppText>
                     <RenderHTML
-                        contentWidth={width}
+                        contentWidth={contentWidth}
                         source={{
                             html: normalizeNewsContentHtml(
                                 newsDetails?.content?.[0]?.content ?? '',
                             ),
                         }}
+                        renderers={articleRenderers}
                         {...articleHtmlProps}
                     />
                 </ScrollView>

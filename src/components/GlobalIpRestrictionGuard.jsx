@@ -15,6 +15,10 @@ const IP_RESTRICTION_MODAL_ID = 'ip-restriction'
 
 let hasShownThisSession = false
 
+function isIpv6Address(value) {
+    return typeof value === 'string' && value.trim().includes(':')
+}
+
 export default function GlobalIpRestrictionGuard({ enabled = true }) {
     const hasShownThisMountRef = useRef(false)
     const hasForcedLogoutRef = useRef(false)
@@ -65,8 +69,9 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
         const shouldBlockByIpRestriction =
             regionLocationDetail?.isOpen === true &&
             IP_RESTRICTED_COUNTRY_CODES.includes(normalizedRegionCountryCode)
+        const shouldSkipRestrictionModal = isIpv6Address(ip)
 
-        if (!shouldBlockByIpRestriction) return
+        if (!shouldBlockByIpRestriction || shouldSkipRestrictionModal) return
 
         hasShownThisMountRef.current = true
         hasShownThisSession = true
