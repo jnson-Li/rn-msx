@@ -1914,6 +1914,35 @@ export default function MarketList({
         ],
     )
 
+    const handleNativeItemPress = useCallback(
+        (event: NativeSortableScrollDragEvent) => {
+            if (shouldDisableItemPress?.()) return
+
+            const nativeEvent = event.nativeEvent
+            const targetKey = nativeEvent.order[nativeEvent.fromIndex]
+            const item =
+                renderedItems.find(
+                    (candidate, index) => getMarketListItemKey(candidate, index) === targetKey,
+                ) ?? renderedItems[nativeEvent.fromIndex]
+
+            if (!item) return
+
+            if (item.product === 1) {
+                navigation.navigate('Stonks100ChartDetailsV2', item)
+                return
+            }
+
+            navigation.navigate(
+                'ContractDetails',
+                buildContractDetailsRouteParams({
+                    ...item,
+                    marketCategoryKey: activeCategoryKey,
+                }),
+            )
+        },
+        [activeCategoryKey, renderedItems, shouldDisableItemPress],
+    )
+
     const shouldSuppressRowPress = useCallback(() => {
         if (!suppressNextPressRef.current) return false
 
@@ -2229,6 +2258,9 @@ export default function MarketList({
                                 autoScrollEdgeDistance={DRAG_AUTO_SCROLL_EDGE_DISTANCE}
                                 autoScrollStep={DRAG_AUTO_SCROLL_STEP}
                                 dragActiveBackgroundColor={dragActiveBackgroundColor}
+                                onItemPress={
+                                    Platform.OS === 'android' ? handleNativeItemPress : undefined
+                                }
                                 onDragStart={handleNativeDragSortStart}
                                 onDragEnd={handleNativeDragSortEnd}
                                 onFavoriteLongPress={handleNativeFavoriteLongPress}
@@ -2242,7 +2274,11 @@ export default function MarketList({
                                         activeCategoryKey={activeCategoryKey}
                                         language={currentLanguage}
                                         shouldDisableItemPress={shouldDisableItemPress}
-                                        shouldSuppressItemPress={shouldSuppressRowPress}
+                                        shouldSuppressItemPress={
+                                            Platform.OS === 'android'
+                                                ? () => true
+                                                : shouldSuppressRowPress
+                                        }
                                         onOpenPopover={openFavoritePopoverAtItem}
                                         disableFavoriteLongPress
                                         favoriteLongPressDelay={FAVORITE_LONG_PRESS_DELAY_MS}
