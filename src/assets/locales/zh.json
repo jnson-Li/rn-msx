@@ -62,6 +62,7 @@
     "webview_xcard_load_failed": "页面加载失败，请检查网络后重试",
     "webview_xcard_tap_refresh": "点击刷新",
     "recharge_refresh": "刷新",
+    "commonall_btn_reload": "重新加载",
     "market_list_error_title": "加载失败",
     "market_list_error_network_retry": "网络异常，请稍后重试",
     "ranking_screen_title": "排行榜",

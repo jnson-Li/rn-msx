@@ -75,6 +75,7 @@
     "webview_xcard_load_failed": "No se pudo cargar la página. Comprueba tu conexión e inténtalo de nuevo.",
     "webview_xcard_tap_refresh": "Toca para actualizar",
     "recharge_refresh": "Actualizar",
+    "commonall_btn_reload": "Volver a cargar",
     "stonks_brand_slogan": "Impulsamos la libre circulación de activos de alta calidad",
     "account_asset_staking": "Staking de STONKS",
     "account_asset_staking_more_rewards": "Más staking, más recompensas",
