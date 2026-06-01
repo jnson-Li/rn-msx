@@ -78,6 +78,7 @@ interface Props {
     activeCategoryKey?: string
     sortUnlockKey?: string
     onPressMore?: () => void
+    onRetry?: () => void
     showEmptyActionButton?: boolean
     shouldDisableItemPress?: () => boolean
     isFavoritesList?: boolean
@@ -1176,6 +1177,7 @@ export default function MarketList({
     activeCategoryKey,
     sortUnlockKey,
     onPressMore,
+    onRetry,
     showEmptyActionButton = false,
     shouldDisableItemPress,
     isFavoritesList = false,
@@ -2194,6 +2196,15 @@ export default function MarketList({
                     >
                         {t('market_list_error_network_retry')}
                     </AppText>
+                    <AppButton
+                        className="rounded-full"
+                        style={styles.moreButton}
+                        textStyle={styles.moreButtonText}
+                        onPress={onRetry}
+                        type="gray"
+                    >
+                        重新加载
+                    </AppButton>
                 </View>
             </View>
         )
