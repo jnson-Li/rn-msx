@@ -129,6 +129,7 @@ const HomeSwiper = ({ navigation }) => {
     const resumeTimerRef = useRef(null)
     const currentIndexRef = useRef(0)
     const pendingLoopJumpRef = useRef(null)
+    const userInteractingRef = useRef(false)
 
     const [activePage, setActivePage] = useState(0)
     const bannerList = useMemo(() => normalizeBannerList(homeBannerConfig), [homeBannerConfig])
@@ -256,17 +257,9 @@ const HomeSwiper = ({ navigation }) => {
         [pageCount],
     )
 
-    const onPageScrollStateChanged = useCallback((event) => {
-        const pageScrollState = event?.nativeEvent?.pageScrollState
-        if (pageScrollState !== 'idle') return
-        if (pendingLoopJumpRef.current == null) return
+    const pauseAutoPlayForInteraction = useCallback(() => {
+        userInteractingRef.current = true
 
-        const targetPage = pendingLoopJumpRef.current
-        pendingLoopJumpRef.current = null
-        pagerRef.current?.setPageWithoutAnimation?.(targetPage)
-    }, [])
-
-    const onPageTouchStart = useCallback(() => {
         if (pagerTimerRef.current) {
             clearInterval(pagerTimerRef.current)
             pagerTimerRef.current = null
@@ -278,7 +271,11 @@ const HomeSwiper = ({ navigation }) => {
         }
     }, [])
 
-    const onPageTouchEnd = useCallback(() => {
+    const resumeAutoPlayAfterInteraction = useCallback(() => {
+        if (!userInteractingRef.current) return
+
+        userInteractingRef.current = false
+
         if (resumeTimerRef.current) {
             clearTimeout(resumeTimerRef.current)
         }
@@ -288,6 +285,28 @@ const HomeSwiper = ({ navigation }) => {
             resumeTimerRef.current = null
         }, PAUSE_AFTER_INTERACTION_MS)
     }, [startAutoPlay])
+
+    const onPageScrollStateChanged = useCallback(
+        (event) => {
+            const pageScrollState = event?.nativeEvent?.pageScrollState
+
+            if (pageScrollState === 'dragging') {
+                pauseAutoPlayForInteraction()
+                return
+            }
+
+            if (pageScrollState !== 'idle') return
+
+            if (pendingLoopJumpRef.current != null) {
+                const targetPage = pendingLoopJumpRef.current
+                pendingLoopJumpRef.current = null
+                pagerRef.current?.setPageWithoutAnimation?.(targetPage)
+            }
+
+            resumeAutoPlayAfterInteraction()
+        },
+        [pauseAutoPlayForInteraction, resumeAutoPlayAfterInteraction],
+    )
 
     const pages = useMemo(() => {
         const renderBanner = (banner, index, isLoopClone = false) => {
@@ -365,8 +384,6 @@ const HomeSwiper = ({ navigation }) => {
                     style={styles.pagerView}
                     onPageSelected={onPageSelected}
                     onPageScrollStateChanged={onPageScrollStateChanged}
-                    onTouchStart={onPageTouchStart}
-                    onTouchEnd={onPageTouchEnd}
                 >
                     {pages}
                 </PagerView>

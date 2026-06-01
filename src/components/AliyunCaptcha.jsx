@@ -89,6 +89,7 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => {
       height: 100%;
       margin: 0;
       background: transparent;
+      font-size: 14px;
     }
     #captcha-button {
       position: fixed;
@@ -97,6 +98,10 @@ const createCaptchaHtml = ({ prefix, sceneId, region, lang, nativeVerify }) => {
       width: 1px;
       height: 1px;
       opacity: 0;
+       font-size: 14px;
+    }
+    #aliyunCaptcha-sliding-body #aliyunCaptcha-sliding-text-box .aliyunCaptcha-sliding-text {
+      font-size: 14px;
     }
   </style>
   <script>

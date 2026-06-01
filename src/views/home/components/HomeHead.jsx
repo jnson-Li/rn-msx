@@ -25,6 +25,7 @@ import {
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
+import EyeCloseIcon from '@/assets/icon/home/EyeCloseIcon'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const styles = StyleSheet.create({
@@ -349,11 +350,7 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                             style={styles.eyeIcon}
                         >
                             {showBalance ? (
-                                <Icon
-                                    size={proportionalScale(16)}
-                                    className="text-[--color-icon-subtle]"
-                                    icon="&#xe6b6;"
-                                />
+                                <EyeCloseIcon size={proportionalScale(16)} />
                             ) : (
                                 <EyeIcon size={proportionalScale(16)} />
                             )}

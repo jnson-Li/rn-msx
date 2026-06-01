@@ -10,6 +10,7 @@ import {
     APP_VERSION_MODAL_LAST_SHOWN_KEY,
     getTodayKey,
 } from '@/utils/appVersion'
+import { useTranslation } from 'react-i18next'
 
 const AppVersionGateContext = createContext({
     forceUpgradeVisible: false,
@@ -30,6 +31,7 @@ export default function AppVersionGateProvider({ children }) {
     const [modalVisible, setModalVisible] = useState(false)
     const { showModal, hideModal } = useModalStack()
     const forceUpgradeVisible = modalVisible && !!versionInfo?.forceUpgrade
+    const { t, i18n } = useTranslation()
 
     useEffect(() => {
         let disposed = false
@@ -74,7 +76,7 @@ export default function AppVersionGateProvider({ children }) {
         return () => {
             disposed = true
         }
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         if (!modalVisible || !versionInfo) {
@@ -111,9 +113,7 @@ export default function AppVersionGateProvider({ children }) {
 
     return (
         <AppVersionGateContext.Provider value={contextValue}>
-            <View style={styles.root}>
-                {children}
-            </View>
+            <View style={styles.root}>{children}</View>
         </AppVersionGateContext.Provider>
     )
 }
