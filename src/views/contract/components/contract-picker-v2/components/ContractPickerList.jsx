@@ -80,6 +80,7 @@ const ContractPickerList = memo(function ContractPickerList({
     onToggleSort,
     onPressItem,
     onToggleFavorite,
+    favoritePendingMap = {},
     onRetry,
     forceDark = false,
 }) {
@@ -124,6 +125,13 @@ const ContractPickerList = memo(function ContractPickerList({
                 activeCategory={activeCategory}
                 onPressItem={onPressItem}
                 onToggleFavorite={onToggleFavorite}
+                isFavoritePending={
+                    !!favoritePendingMap[
+                        `${String(item?.symbol ?? '').replace(/\.M$/i, '')}:${Number(
+                            item?.product ?? item?.favoriteType ?? item?.type ?? 0,
+                        )}`
+                    ]
+                }
                 forceDark={forceDark}
             />
         ),
@@ -134,6 +142,7 @@ const ContractPickerList = memo(function ContractPickerList({
             language,
             onPressItem,
             onToggleFavorite,
+            favoritePendingMap,
             searchHighlightColor,
         ],
     )
