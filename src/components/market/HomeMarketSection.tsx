@@ -56,6 +56,7 @@ export default function HomeMarketSection({
     const resumeFavoritePollingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const [favoriteDragPollingPaused, setFavoriteDragPollingPaused] = useState(false)
     const [favoritePollingResumeVersion, setFavoritePollingResumeVersion] = useState(0)
+    const [manualRefreshKey, setManualRefreshKey] = useState(0)
     const {
         activeTab,
         activeCategory,
@@ -150,7 +151,8 @@ export default function HomeMarketSection({
         enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
         silentRefreshKey: activeTab === 'favorites' ? favoriteSilentRefreshVersion : undefined,
-        refreshKey: refreshKey + (activeTab === 'favorites' ? favoritesVersion : 0),
+        refreshKey:
+            refreshKey + manualRefreshKey + (activeTab === 'favorites' ? favoritesVersion : 0),
         initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 
@@ -181,6 +183,10 @@ export default function HomeMarketSection({
         isPagerSwipingRef.current = swiping
     }, [])
 
+    const handleRetry = useCallback(() => {
+        setManualRefreshKey((prev) => prev + 1)
+    }, [])
+
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
         const sceneTab = route.key as HomeMainTabKey
         const tabState = getTabState(sceneTab)
@@ -205,6 +211,7 @@ export default function HomeMarketSection({
                         onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                         contentContainerStyle={styles.favoritesContentContainer}
                         onPressMore={onPressOpenSearch}
+                        onRetry={handleRetry}
                         onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                         onDragSortingChange={handleFavoriteDragSortingChange}
                         shouldDisableItemPress={shouldDisableMarketItemPress}
@@ -234,6 +241,7 @@ export default function HomeMarketSection({
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     onPressMore={onPressOpenSearch}
+                    onRetry={handleRetry}
                     shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             </View>

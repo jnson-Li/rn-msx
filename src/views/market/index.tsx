@@ -192,6 +192,7 @@ export default function MarketScreen({ route }: Props) {
     const [searchVisible, setSearchVisible] = useState(false)
     const [favoriteDragPollingPaused, setFavoriteDragPollingPaused] = useState(false)
     const [favoritePollingResumeVersion, setFavoritePollingResumeVersion] = useState(0)
+    const [manualRefreshKey, setManualRefreshKey] = useState(0)
     const [hintText, setHintText] = useState('')
     const [thirdLevelTagsByCategory, setThirdLevelTagsByCategory] = useState<
         Record<string, string>
@@ -379,7 +380,7 @@ export default function MarketScreen({ route }: Props) {
         sort: activeSort,
         enabled: isFocused && !shouldPausePollingForRecommendGrid && !favoriteDragPollingPaused,
         refreshInterval: 5000,
-        refreshKey: activeTab === 'favorites' ? favoritesVersion : undefined,
+        refreshKey: manualRefreshKey + (activeTab === 'favorites' ? favoritesVersion : 0),
         silentRefreshKey: activeTab === 'favorites' ? favoriteSilentRefreshVersion : undefined,
         initialFetchSilent:
             (activeTab === 'favorites' && favoritePollingResumeVersion > 0) ||
@@ -396,6 +397,10 @@ export default function MarketScreen({ route }: Props) {
 
     const handlePagerSwipeStateChange = useCallback((swiping: boolean) => {
         isPagerSwipingRef.current = swiping
+    }, [])
+
+    const handleRetry = useCallback(() => {
+        setManualRefreshKey((prev) => prev + 1)
     }, [])
 
     const renderScene = ({ route }: { route: { key: string; title: string } }) => {
@@ -421,6 +426,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     contentContainerStyle={styles.favoritesContentContainer}
                     onPressMore={() => setSearchVisible(true)}
+                    onRetry={handleRetry}
                     onCategoryTabsInteractionChange={handleCategoryTabsInteractionChange}
                     onDragSortingChange={handleFavoriteDragSortingChange}
                     shouldDisableItemPress={shouldDisableMarketItemPress}
@@ -459,6 +465,7 @@ export default function MarketScreen({ route }: Props) {
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
                     onPressSortChange={() => toggleSortField(sceneTab, 'changePct')}
                     onPressMore={() => setSearchVisible(true)}
+                    onRetry={handleRetry}
                     shouldDisableItemPress={shouldDisableMarketItemPress}
                 />
             </View>

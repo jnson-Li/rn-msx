@@ -34,6 +34,7 @@ interface Props {
     onPressSortChange: () => void
     contentContainerStyle?: any
     onPressMore?: () => void
+    onRetry?: () => void
     onCategoryTabsInteractionChange?: (interacting: boolean) => void
     onDragSortingChange?: (sorting: boolean) => void
     showCategoryTabs?: boolean
@@ -171,6 +172,7 @@ export default function FavoritesContent({
     onPressSortChange,
     contentContainerStyle,
     onPressMore,
+    onRetry,
     onCategoryTabsInteractionChange,
     onDragSortingChange,
     showCategoryTabs = true,
@@ -432,6 +434,7 @@ export default function FavoritesContent({
                 onPressSortChange={onPressSortChange}
                 contentContainerStyle={contentContainerStyle}
                 onPressMore={onPressMore}
+                onRetry={onRetry}
                 showEmptyActionButton
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
