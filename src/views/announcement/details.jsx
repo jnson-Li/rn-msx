@@ -1,10 +1,10 @@
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo, useState } from 'react'
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
-import RenderHTML from 'react-native-render-html'
+import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
 import { getAnnouncementDetail } from '@/api/announcement'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -22,11 +22,39 @@ import { openBannerLink } from '@/utils/bannerLink'
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
 const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com'])
+const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
+
+const ArticleImgRenderer = (props) => {
+    const imgProps = useIMGElementProps(props)
+    const imageWidth = imgProps.contentWidth
+    const [imageHeight, setImageHeight] = useState(imageWidth)
+
+    useEffect(() => {
+        const uri = imgProps.source?.uri
+        if (!uri || !imageWidth) return
+
+        Image.getSize(uri, (width, naturalHeight) => {
+            if (width > 0 && naturalHeight > 0) {
+                setImageHeight((naturalHeight / width) * imageWidth)
+            }
+        })
+    }, [imgProps.source?.uri, imageWidth])
+
+    if (!imgProps.source?.uri) return null
+
+    return (
+        <Image
+            source={imgProps.source}
+            resizeMode="contain"
+            style={[imgProps.style, { width: imageWidth, height: imageHeight }]}
+        />
+    )
+}
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingHorizontal: proportionalScale(16),
+        paddingHorizontal: CONTENT_HORIZONTAL_PADDING,
         paddingTop: proportionalVerticalScale(16),
     },
     skeletonColumn: {
@@ -182,6 +210,7 @@ const AnnouncementDetails = ({ route }) => {
     const { t, i18n } = useTranslation()
     const { id } = route?.params ?? {}
     const { width } = useWindowDimensions()
+    const contentWidth = width - CONTENT_HORIZONTAL_PADDING * 2
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
@@ -197,6 +226,7 @@ const AnnouncementDetails = ({ route }) => {
     })
     const renderers = useMemo(
         () => ({
+            img: ArticleImgRenderer,
             table: ({ tnode }) => {
                 const rows = extractTableRows(tnode)
                 const columnCount = Math.max(
@@ -206,7 +236,7 @@ const AnnouncementDetails = ({ route }) => {
                     ),
                 )
                 const tableWidth = Math.max(
-                    width - proportionalScale(32),
+                    contentWidth,
                     proportionalScale(columnCount * 88),
                 )
 
@@ -262,7 +292,7 @@ const AnnouncementDetails = ({ route }) => {
                 )
             },
         }),
-        [htmlBorderColor, htmlSurfaceColor, htmlTextColor, width],
+        [contentWidth, htmlBorderColor, htmlSurfaceColor, htmlTextColor],
     )
 
     const formatAnnouncementTime = (timestamp) => {
@@ -451,7 +481,7 @@ const AnnouncementDetails = ({ route }) => {
                     <View className="bg-[--color-border-line]" style={styles.sectionDivider} />
 
                     <RenderHTML
-                        contentWidth={width}
+                        contentWidth={contentWidth}
                         source={{
                             html: normalizeAnnouncementHtml(
                                 announcementDetails?.actualContent ?? '',
