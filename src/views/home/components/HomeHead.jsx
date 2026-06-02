@@ -350,9 +350,9 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                             style={styles.eyeIcon}
                         >
                             {showBalance ? (
-                                <EyeCloseIcon size={proportionalScale(16)} />
+                                <EyeCloseIcon size={proportionalScale(18)} />
                             ) : (
-                                <EyeIcon size={proportionalScale(16)} />
+                                <EyeIcon size={proportionalScale(18)} />
                             )}
                         </Pressable>
                     </HStack>

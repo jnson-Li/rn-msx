@@ -67,8 +67,16 @@ export default function WebViewProvider({ children }) {
     const [insetsTop, setInsetsTop] = useState(0)
     const [insetsBottom, setInsetsBottom] = useState(0)
     const canGoBackRef = useRef(false)
+    const loadErrorRef = useRef(false)
 
     const shouldLoadWebView = Boolean(token && webApi)
+
+    const markLoadFailed = useCallback(() => {
+        loadErrorRef.current = true
+        setLoadError(true)
+        setRetrying(false)
+        setWebLoading(false)
+    }, [])
 
     const handleEdgeSwipeBack = useCallback(() => {
         if (webviewControl.canGoBack()) {
@@ -127,6 +135,7 @@ export default function WebViewProvider({ children }) {
     }, [isLoggedIn])
 
     useEffect(() => {
+        loadErrorRef.current = false
         setLoadError(false)
         setRetrying(false)
         if (token) setWebLoading(true)
@@ -154,11 +163,9 @@ export default function WebViewProvider({ children }) {
                 description: nativeEvent.description,
                 domain: nativeEvent.domain,
             })
-            setLoadError(true)
-            setRetrying(false)
-            setWebLoading(false)
+            markLoadFailed()
         },
-        [logWebViewState, webSource?.uri],
+        [logWebViewState, markLoadFailed, webSource?.uri],
     )
 
     const handleHttpError = useCallback(
@@ -170,13 +177,27 @@ export default function WebViewProvider({ children }) {
                 statusCode: code,
                 description: nativeEvent.description,
             })
-            if (code != null && code >= 400) {
-                setLoadError(true)
-                setRetrying(false)
-                setWebLoading(false)
+            if (code == null || code >= 400) {
+                markLoadFailed()
             }
         },
-        [logWebViewState, webSource?.uri],
+        [logWebViewState, markLoadFailed, webSource?.uri],
+    )
+
+    const renderWebViewError = useCallback(
+        (errorDomain, errorCode, errorDesc) => {
+            logWebViewState('renderError', {
+                uri: webSource?.uri,
+                domain: errorDomain,
+                code: errorCode,
+                description: errorDesc,
+            })
+            setTimeout(() => {
+                markLoadFailed()
+            }, 0)
+            return <View style={{ flex: 1, backgroundColor: palette.bgColor }} />
+        },
+        [logWebViewState, markLoadFailed, palette.bgColor, webSource?.uri],
     )
 
     const handleLoadStart = useCallback(
@@ -195,7 +216,9 @@ export default function WebViewProvider({ children }) {
                 uri: event?.nativeEvent?.url ?? webSource?.uri,
             })
             setRetrying(false)
-            setWebLoading(false)
+            if (!loadErrorRef.current) {
+                setWebLoading(false)
+            }
         },
         [logWebViewState, webSource?.uri],
     )
@@ -205,6 +228,7 @@ export default function WebViewProvider({ children }) {
             logWebViewState('onLoad', {
                 uri: event?.nativeEvent?.url ?? webSource?.uri,
             })
+            loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             setWebLoading(false)
@@ -214,10 +238,34 @@ export default function WebViewProvider({ children }) {
 
     const handleRetry = useCallback(() => {
         logWebViewState('retry', { uri: webSource?.uri })
+        loadErrorRef.current = false
         setLoadError(false)
         setRetrying(true)
         ref.current?.reload?.()
     }, [logWebViewState, webSource?.uri])
+
+    const renderLoadFailedPanel = () => (
+        <>
+            <Text style={[styles.overlayMessage, { color: palette.colorText }]}>
+                {t('webview_xcard_load_failed')}
+            </Text>
+            <Pressable
+                onPress={handleRetry}
+                style={[styles.retryBtn, { backgroundColor: palette.btnBgColor }]}
+            >
+                <Text
+                    style={[
+                        styles.retryBtnText,
+                        {
+                            color: effectiveTheme === 'dark' ? '#000000' : '#ffffff',
+                        },
+                    ]}
+                >
+                    {t('webview_xcard_tap_refresh')}
+                </Text>
+            </Pressable>
+        </>
+    )
 
     useEffect(() => {
         logWebViewState('source changed', {
@@ -241,6 +289,7 @@ export default function WebViewProvider({ children }) {
         }
         webviewControl.reload = () => {
             logWebViewState('control.reload', { uri: webSource?.uri })
+            loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             setWebLoading(true)
@@ -261,6 +310,7 @@ export default function WebViewProvider({ children }) {
         }
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
+            loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             // setWebLoading(true)
@@ -270,6 +320,7 @@ export default function WebViewProvider({ children }) {
         }
         webviewControl.setWebUri = (uri) => {
             logWebViewState('control.setWebUri', { uri })
+            loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
@@ -280,6 +331,7 @@ export default function WebViewProvider({ children }) {
             if (visible) return
 
             logWebViewState('control.preload', { key })
+            loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
@@ -392,6 +444,7 @@ export default function WebViewProvider({ children }) {
                                 injectedJavaScriptBeforeContentLoaded
                             }
                             onError={handleWebViewError}
+                            renderError={renderWebViewError}
                             onHttpError={handleHttpError}
                             onLoadStart={handleLoadStart}
                             onLoad={handleLoad}
@@ -478,37 +531,7 @@ export default function WebViewProvider({ children }) {
                                         color={palette.colorBackgroundPrimary300}
                                     />
                                 ) : (
-                                    <>
-                                        <Text
-                                            style={[
-                                                styles.overlayMessage,
-                                                { color: palette.colorText },
-                                            ]}
-                                        >
-                                            {t('webview_xcard_load_failed')}
-                                        </Text>
-                                        <Pressable
-                                            onPress={handleRetry}
-                                            style={[
-                                                styles.retryBtn,
-                                                { backgroundColor: palette.btnBgColor },
-                                            ]}
-                                        >
-                                            <Text
-                                                style={[
-                                                    styles.retryBtnText,
-                                                    {
-                                                        color:
-                                                            effectiveTheme === 'dark'
-                                                                ? '#000000'
-                                                                : '#ffffff',
-                                                    },
-                                                ]}
-                                            >
-                                                {t('webview_xcard_tap_refresh')}
-                                            </Text>
-                                        </Pressable>
-                                    </>
+                                    renderLoadFailedPanel()
                                 )}
                             </View>
                         )}

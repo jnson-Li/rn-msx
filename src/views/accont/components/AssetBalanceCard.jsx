@@ -339,9 +339,9 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                     </AlignAndroidText>
                     <Pressable onPress={handleShowBalance} hitSlop={10}>
                         {showBalance ? (
-                            <EyeCloseIcon size={proportionalScale(16)} />
+                            <EyeCloseIcon size={proportionalScale(18)} />
                         ) : (
-                            <EyeIcon size={proportionalScale(16)} />
+                            <EyeIcon size={proportionalScale(18)} />
                         )}
                     </Pressable>
                 </View>

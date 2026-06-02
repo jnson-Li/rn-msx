@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
-import { KLineChart, KLineState, IndexdDrawType } from 'rn-kline'
+import { KLineChart, KLineState, IndexdDrawType, VolChartType } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
 import { getKLineData } from '@/api/us-trade'
@@ -481,11 +481,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     loading={loading}
                     style={styles.kline}
                     kLineState={kLineState}
-                    indexdDrawType={
-                        kLineState === KLineState.TIME_LINE
-                            ? IndexdDrawType.NONE
-                            : IndexdDrawType.MACD
-                    }
+                    indexdDrawType={IndexdDrawType.MACD}
+                    volChartStatues={VolChartType.BAR_CHART}
                     onSlidLeft={onSlidLeft}
                     onSlidRight={onSlidRight}
                     mainValueFormatter={getPriceFormatter()}
