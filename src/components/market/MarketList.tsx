@@ -2203,7 +2203,7 @@ export default function MarketList({
                         onPress={onRetry}
                         type="gray"
                     >
-                        重新加载
+                        {t('commonall_btn_reload')}
                     </AppButton>
                 </View>
             </View>
