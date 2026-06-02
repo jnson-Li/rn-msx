@@ -477,7 +477,7 @@ index 2706667..1947c96 100644
 --- a/node_modules/rn-kline/ios/KlineView.mm
 +++ b/node_modules/rn-kline/ios/KlineView.mm
 @@ -317,9 +317,12 @@ using namespace facebook::react;
-   // 选中十字线X轴坐标连框纵向内边距 ⚠️暂时忽略 selectedDateBoxVerticalPadding
+   // 选中十字线X轴坐标连框纵向内边距 ⚠️暂时忽略 selectedDateBoxVerticalPadding 
    // 选中十字线X轴坐标连框横向内边距 ⚠️暂时忽略 selectedDateBoxHorizontalPadding
    // 设置主实图图例距离视图上边缘的距离 ⚠️暂时忽略 mainLegendMarginTop
 -  // 设置图例距离视图左边缘的距离
