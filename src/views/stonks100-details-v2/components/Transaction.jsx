@@ -1448,6 +1448,7 @@ const styles = StyleSheet.create({
     tradeTimeBanner: {
         gap: scaleUp(8),
         marginTop: scaleUpVertical(12),
+        marginBottom: scaleUpVertical(12),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(12),
         paddingVertical: scaleUpVertical(8),
