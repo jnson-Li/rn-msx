@@ -1198,25 +1198,6 @@ const Transaction = memo(({ currentUS }) => {
                 </AppText>
                 <Pressable
                     onPress={() => {
-                        setMarketInputMode('quantity')
-                        currencySheetRef.current?.close()
-                        setLegalTenderInput('')
-                        setUsSharesInput('')
-                        lastSliderPctRef.current = -1
-                    }}
-                    style={styles.sheetOptionRow}
-                >
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.sheetOptionTitle}
-                        fontFamily="regular"
-                    >
-                        {t('rwa_currency_unit_qty')} ({symbolLabel})
-                    </AppText>
-                    {marketInputMode === 'quantity' && <ChooseIcon size={scaleUp(16)} />}
-                </Pressable>
-                <Pressable
-                    onPress={() => {
                         setMarketInputMode('amount')
                         currencySheetRef.current?.close()
                         setLegalTenderInput('')
@@ -1233,6 +1214,25 @@ const Transaction = memo(({ currentUS }) => {
                         {t('rwa_currency_unit_amt')} (USDT)
                     </AppText>
                     {marketInputMode === 'amount' && <ChooseIcon size={scaleUp(16)} />}
+                </Pressable>
+                <Pressable
+                    onPress={() => {
+                        setMarketInputMode('quantity')
+                        currencySheetRef.current?.close()
+                        setLegalTenderInput('')
+                        setUsSharesInput('')
+                        lastSliderPctRef.current = -1
+                    }}
+                    style={styles.sheetOptionRow}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionTitle}
+                        fontFamily="regular"
+                    >
+                        {t('rwa_currency_unit_qty')} ({symbolLabel})
+                    </AppText>
+                    {marketInputMode === 'quantity' && <ChooseIcon size={scaleUp(16)} />}
                 </Pressable>
             </BottomCard>
             <Actionsheet
@@ -1330,7 +1330,7 @@ const Transaction = memo(({ currentUS }) => {
 const styles = StyleSheet.create({
     root: {
         paddingHorizontal: scaleUp(16),
-        paddingTop: scaleUpVertical(8),
+        // paddingTop: scaleUpVertical(8),
     },
     columnsRow: {
         flexDirection: 'row',
@@ -1448,6 +1448,7 @@ const styles = StyleSheet.create({
     tradeTimeBanner: {
         gap: scaleUp(8),
         marginTop: scaleUpVertical(12),
+        marginBottom: scaleUpVertical(12),
         borderRadius: scaleUp(8),
         paddingHorizontal: scaleUp(12),
         paddingVertical: scaleUpVertical(8),

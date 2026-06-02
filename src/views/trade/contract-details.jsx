@@ -4,6 +4,7 @@ import { HStack } from '@/components/ui'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import NetworkError from '@/assets/icon/NetworkError'
 import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
@@ -242,6 +243,9 @@ export default function TradeContractDetails({ route }) {
     const [detailLoading, setDetailLoading] = useState(false)
     const [extInfo, setExtInfo] = useState(null)
     const [extLoading, setExtLoading] = useState(false)
+    const [detailRequestFailed, setDetailRequestFailed] = useState(false)
+    const [refreshNonce, setRefreshNonce] = useState(0)
+    const [retryingError, setRetryingError] = useState(false)
 
     // 详情页现在优先信任路由 mode / 选择器 selectionMode；
     // 只有旧入口没传完整参数时，才退回到详情/预览数据做一次轻量兜底。
@@ -381,6 +385,7 @@ export default function TradeContractDetails({ route }) {
             setDetailContract(null)
         }
 
+        setDetailRequestFailed(false)
         setDetailLoading(true)
 
         const fetchDetail = isRwaContractMode
@@ -390,8 +395,12 @@ export default function TradeContractDetails({ route }) {
         fetchDetail
             .then((res) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                if (res?.extra?.code !== 0 || !res?.data) return
+                if (res?.extra?.code !== 0 || !res?.data) {
+                    setDetailRequestFailed(true)
+                    return
+                }
                 const normalizedDetail = normalizeDetailResponse(res.data, symbol)
+                setDetailRequestFailed(false)
                 setDetailContract(normalizedDetail)
                 dispatch(setCurrentContract({ ...normalizedDetail }))
             })
@@ -401,6 +410,7 @@ export default function TradeContractDetails({ route }) {
                     ? 'queryContractDetail'
                     : 'getStockContractDetailBySymbol'
                 console.warn(`[ContractDetails] ${apiName} error:`, err)
+                setDetailRequestFailed(true)
             })
             .finally(() => {
                 if (isActive && fetchSeq === fetchSeqRef.current) {
@@ -411,7 +421,7 @@ export default function TradeContractDetails({ route }) {
         return () => {
             isActive = false
         }
-    }, [contractPreview, dispatch, i18n.language, isRwaContractMode, symbol])
+    }, [contractPreview, dispatch, i18n.language, isRwaContractMode, refreshNonce, symbol])
 
     useEffect(() => {
         if (!isRwaContractMode || !extInfoSymbol) {
@@ -447,7 +457,19 @@ export default function TradeContractDetails({ route }) {
         return () => {
             cancelled = true
         }
-    }, [extInfoSymbol, i18n.language, isRwaContractMode])
+    }, [extInfoSymbol, i18n.language, isRwaContractMode, refreshNonce])
+
+    const handleDetailRetry = useCallback(() => {
+        setRetryingError(true)
+        setDetailRequestFailed(false)
+        setRefreshNonce((prev) => prev + 1)
+    }, [])
+
+    useEffect(() => {
+        if (detailLoading) {
+            setRetryingError(false)
+        }
+    }, [detailLoading])
 
     const isSpotCryptoDetailLayout = useMemo(
         () => marketCategoryKey === 'crypto',
@@ -586,6 +608,8 @@ export default function TradeContractDetails({ route }) {
         )
     }
 
+    const showLoadErrorState = detailRequestFailed && !detailLoading // && !detailContract
+
     return (
         <View
             style={[
@@ -624,57 +648,88 @@ export default function TradeContractDetails({ route }) {
                 </View>
             </HStack>
 
-            <View
-                style={[
-                    // styles.tabBarWrap,
-                    {
-                        borderBottomWidth: StyleSheet.hairlineWidth,
-                        borderBottomColor: FIXED_DARK_COLORS.borderLine,
-                    },
-                ]}
-            >
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.tabRow}
-                >
-                    {tabs.map((tab, index) => (
-                        <Pressable
-                            key={tab.key}
-                            onPress={() => setActiveTab(tab.key)}
-                            style={[
-                                styles.tabItem,
-                                index < tabs.length - 1 && styles.tabItemSpacing,
-                            ]}
+            {showLoadErrorState ? (
+                <View style={styles.errorStateWrap}>
+                    <NetworkError size={112} />
+                    <AppText
+                        style={styles.errorStateTitle}
+                        className="text-center"
+                        fontFamily="regular"
+                    >
+                        {t('market_list_error_title')}
+                    </AppText>
+                    <AppText
+                        style={[styles.errorStateDesc, { color: FIXED_DARK_COLORS.subtleText }]}
+                        className="text-center"
+                        fontFamily="regular"
+                    >
+                        {t('market_list_error_network_retry')}
+                    </AppText>
+                    <AppButton
+                        type="gray"
+                        disabled={retryingError}
+                        style={styles.errorRetryButton}
+                        textStyle={styles.errorRetryButtonText}
+                        onPress={handleDetailRetry}
+                    >
+                        {retryingError ? '...' : t('commonall_btn_reload')}
+                    </AppButton>
+                </View>
+            ) : (
+                <>
+                    <View
+                        style={[
+                            // styles.tabBarWrap,
+                            {
+                                borderBottomWidth: StyleSheet.hairlineWidth,
+                                borderBottomColor: FIXED_DARK_COLORS.borderLine,
+                            },
+                        ]}
+                    >
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.tabRow}
                         >
-                            <AppText
-                                style={[
-                                    styles.tabText,
-                                    {
-                                        color:
-                                            activeTab === tab.key
-                                                ? FIXED_DARK_COLORS.text
-                                                : FIXED_DARK_COLORS.subtleText,
-                                    },
-                                ]}
-                                fontFamily="medium"
-                            >
-                                {t(tab.labelKey)}
-                            </AppText>
-                            {activeTab === tab.key ? (
-                                <View
+                            {tabs.map((tab, index) => (
+                                <Pressable
+                                    key={tab.key}
+                                    onPress={() => setActiveTab(tab.key)}
                                     style={[
-                                        styles.tabActiveDash,
-                                        { backgroundColor: FIXED_DARK_COLORS.text },
+                                        styles.tabItem,
+                                        index < tabs.length - 1 && styles.tabItemSpacing,
                                     ]}
-                                />
-                            ) : null}
-                        </Pressable>
-                    ))}
-                </ScrollView>
-            </View>
+                                >
+                                    <AppText
+                                        style={[
+                                            styles.tabText,
+                                            {
+                                                color:
+                                                    activeTab === tab.key
+                                                        ? FIXED_DARK_COLORS.text
+                                                        : FIXED_DARK_COLORS.subtleText,
+                                            },
+                                        ]}
+                                        fontFamily="medium"
+                                    >
+                                        {t(tab.labelKey)}
+                                    </AppText>
+                                    {activeTab === tab.key ? (
+                                        <View
+                                            style={[
+                                                styles.tabActiveDash,
+                                                { backgroundColor: FIXED_DARK_COLORS.text },
+                                            ]}
+                                        />
+                                    ) : null}
+                                </Pressable>
+                            ))}
+                        </ScrollView>
+                    </View>
 
-            {renderActiveTabPanel()}
+                    {renderActiveTabPanel()}
+                </>
+            )}
         </View>
     )
 }
@@ -770,6 +825,34 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    errorStateWrap: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: proportionalScale(32),
+    },
+    errorStateTitle: {
+        marginTop: proportionalVerticalScale(20),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        color: FIXED_DARK_COLORS.text,
+    },
+    errorStateDesc: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalFontScale(18),
+    },
+    errorRetryButton: {
+        minWidth: proportionalScale(132),
+        height: proportionalVerticalScale(40),
+        marginTop: proportionalVerticalScale(24),
+        borderRadius: proportionalVerticalScale(20),
+        justifyContent: 'center',
+    },
+    errorRetryButtonText: {
+        fontSize: proportionalFontScale(14),
+        fontWeight: '500',
     },
     emptyText: {
         fontSize: proportionalFontScale(13),

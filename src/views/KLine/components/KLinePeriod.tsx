@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux'
 import { setPeriod } from '@/store/slices/userslices'
 import { setResolution } from '@/store/slices/contractslices'
 import AppText from '@/components/AppText'
+import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 interface Props {
     period: IPeriod
@@ -89,7 +90,7 @@ export function KLinePeriod(props: Props) {
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: 16,
+        paddingHorizontal: proportionalVerticalScale(20),
         height: 42,
     },
     btns: {

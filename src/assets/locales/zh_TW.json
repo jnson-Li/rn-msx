@@ -7,6 +7,7 @@
     "webview_xcard_load_failed": "頁面載入失敗，請檢查網絡後重試",
     "webview_xcard_tap_refresh": "點擊重新整理",
     "recharge_refresh": "刷新",
+    "commonall_btn_reload": "重新載入",
     "market_list_error_title": "載入失敗",
     "market_list_error_network_retry": "網絡異常，請稍後重試",
     "ranking_screen_title": "排行榜",

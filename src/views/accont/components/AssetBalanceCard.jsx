@@ -75,6 +75,13 @@ const styles = StyleSheet.create({
     },
 })
 
+const CHART_CURVE_PADDING = {
+    top: verticalScale(10),
+    bottom: verticalScale(10),
+    left: scale(6),
+    right: scale(6),
+}
+
 const formatCurrencyValue = (value, fallback = '$0.00') => {
     if (value === undefined || value === null || value === '') return fallback
 
@@ -423,7 +430,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                                 lineWidth: 0,
                                 strokeColor: 'transparent',
                             }}
-                            domainPadding={5}
+                            domainPadding={CHART_CURVE_PADDING}
                         >
                             {({ points }) => (
                                 <>
@@ -431,6 +438,9 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                                         points={points.amount}
                                         color={displayConfig.chartLineColor}
                                         strokeWidth={scale(1.5)}
+                                        strokeCap="round"
+                                        strokeJoin="round"
+                                        curveType="natural"
                                     />
                                     {isActive && (
                                         <Circle

@@ -202,6 +202,7 @@ const styles = StyleSheet.create({
     container: {
         paddingHorizontal: scaleUp(16),
         paddingTop: scaleUp(16),
+        paddingBottom: scaleUp(12),
     },
     containerCompact: {
         paddingHorizontal: 0,
