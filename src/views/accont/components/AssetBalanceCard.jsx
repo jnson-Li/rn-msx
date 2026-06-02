@@ -3,6 +3,7 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
+import EyeCloseIcon from '@/assets/icon/home/EyeCloseIcon'
 import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
 import { getStockhomeAssets } from '@/api/us-trade'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
@@ -331,11 +332,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                     </AlignAndroidText>
                     <Pressable onPress={handleShowBalance} hitSlop={10}>
                         {showBalance ? (
-                            <Icon
-                                size={proportionalScale(16)}
-                                className="text-[--color-icon-subtle]"
-                                icon="&#xe6b6;"
-                            />
+                            <EyeCloseIcon size={proportionalScale(16)} />
                         ) : (
                             <EyeIcon size={proportionalScale(16)} />
                         )}
