@@ -20,24 +20,27 @@ import {
 
 const PAGE_SIZE = 10
 
-function RecordDetailRow({ label, value, useFontForAllLanguages = false }) {
+function RecordDetailRow({ label, value, useFontForAllLanguages = false, numberOfLines }) {
     return (
-        <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center" style={proportStyles.gap12}>
             <AppText
                 fontFamily="regular"
                 className="font-[400] text-[--color-text-subtle]"
-                style={proportStyles.fs14}
+                style={[proportStyles.fs14, styles.detailLabel]}
             >
                 {label}
             </AppText>
-            <AppText
-                fontFamily="medium"
-                className="font-[500] text-[--color-text]"
-                style={proportStyles.fs14}
-                useFontForAllLanguages={useFontForAllLanguages}
-            >
-                {formatDetailValue(value)}
-            </AppText>
+            <View style={styles.detailValueWrap}>
+                <AppText
+                    fontFamily="medium"
+                    className="font-[500] text-[--color-text] text-right"
+                    style={[proportStyles.fs14, styles.detailValueText]}
+                    useFontForAllLanguages={useFontForAllLanguages}
+                    numberOfLines={numberOfLines}
+                >
+                    {formatDetailValue(value)}
+                </AppText>
+            </View>
         </View>
     )
 }
@@ -247,5 +250,16 @@ const styles = StyleSheet.create({
     divider: {
         height: StyleSheet.hairlineWidth,
         ...proportStyles.mt16,
+    },
+    detailLabel: {
+        width: '32%',
+        flexShrink: 0,
+    },
+    detailValueWrap: {
+        flex: 1,
+        minWidth: 0,
+    },
+    detailValueText: {
+        flexShrink: 1,
     },
 })

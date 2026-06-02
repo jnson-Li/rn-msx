@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
-import { KLineChart, KLineState } from 'rn-kline'
+import { KLineChart, KLineState, IndexdDrawType } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
 import { getKLineData } from '@/api/us-trade'
@@ -68,6 +68,8 @@ const getFixedDarkColors = (priceColorConfig: any = {}) => ({
 })
 
 const IOS_CANDLE_WIDTH = 6
+/** 成交量轴/图例格式，与 iOS 默认 volFormatter 语义一致（大数显示 K/M） */
+const VOL_FORMATTER = '%.2f'
 const WEEK_START_UTC_MONDAY_SEC = 4 * 86400
 /** MA/BOLL 图例距主图区域上边缘（rn-kline: mainLegendMarginTop） */
 const KLINE_MAIN_LEGEND_MARGIN_TOP = proportionalVerticalScale(8)
@@ -475,9 +477,15 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     loading={loading}
                     style={styles.kline}
                     kLineState={kLineState}
+                    indexdDrawType={
+                        kLineState === KLineState.TIME_LINE
+                            ? IndexdDrawType.NONE
+                            : IndexdDrawType.MACD
+                    }
                     onSlidLeft={onSlidLeft}
                     onSlidRight={onSlidRight}
                     mainValueFormatter={getPriceFormatter()}
+                    volFormatter={VOL_FORMATTER}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
                     candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}

@@ -1,0 +1,245 @@
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
+index c3c4344..3c606b3 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
+@@ -21,6 +21,7 @@ import com.kline.adapter.KLineChartAdapter
+ import com.kline.callback.SlidListener
+ import com.kline.formatter.DateFormatter
+ import com.kline.formatter.ValueFormatter
++import com.kline.formatter.VolValueFormatter
+ import com.kline.model.KLineEntity
+ import com.kline.utils.DpUtil
+ import com.kline.view.KChartView
+@@ -54,6 +55,7 @@ class KlineViewManager : ViewGroupManager<LinearLayout>(),
+     _container = layout.findViewById(R.id.kLineContainer)
+     _container?.visibility = View.VISIBLE;
+     _chartView = _container?.findViewById(R.id.kLineChart)
++    _chartView?.setVolFormatter(VolValueFormatter("%.2f"))
+     _chartView?.setAdapter(adapter)
+     _chartView?.setSlidListener(object : SlidListener {
+       override fun onSlidLeft() {
+@@ -174,12 +176,7 @@ class KlineViewManager : ViewGroupManager<LinearLayout>(),
+ 
+   @ReactProp(name = "volFormatter")
+   override fun setVolFormatter(view: LinearLayout?, format: String?) {
+-    if (format == null) return
+-    _chartView?.setVolFormatter(object : ValueFormatter() {
+-      override fun format(value: Double): String {
+-        return String.format(format, value)
+-      }
+-    })
++    _chartView?.setVolFormatter(VolValueFormatter(format ?: "%.2f"))
+   }
+ 
+   @ReactProp(name = "dateTimeFormatter")
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java b/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java
+new file mode 100644
+index 0000000..18c0313
+--- /dev/null
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java
+@@ -0,0 +1,26 @@
++package com.kline.formatter;
++
++import java.util.Locale;
++
++/**
++ * 成交量格式化，与 iOS BaseChartRenderer.volFormat 规则一致。
++ */
++public class VolValueFormatter implements IValueFormatter {
++
++    private final String baseFormat;
++
++    public VolValueFormatter(String baseFormat) {
++        this.baseFormat = (baseFormat == null || baseFormat.isEmpty()) ? "%.2f" : baseFormat;
++    }
++
++    @Override
++    public String format(double value) {
++        if (value > 10000 && value < 999999) {
++            return String.format(Locale.US, baseFormat + "K", value / 1000);
++        }
++        if (value > 1000000) {
++            return String.format(Locale.US, baseFormat + "M", value / 1000000);
++        }
++        return String.format(Locale.US, baseFormat, value);
++    }
++}
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
+index 779a813..9ff7758 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
+@@ -91,6 +91,10 @@ NS_ASSUME_NONNULL_BEGIN
+ 
+ @property(nonatomic,assign) CGFloat legendMarginLeft;
+ 
++@property(nonatomic, copy) NSArray<NSString *> *selectedInfoLabels;
++
++@property(nonatomic, assign) BOOL hideMarketInfoBox;
++
+ @end
+ 
+ NS_ASSUME_NONNULL_END
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+index 72f387b..28689c4 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+@@ -241,6 +241,16 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+   self.painterView.mainValueFormatter = mainValueFormatter;
+ }
+ 
++-(void)setSelectedInfoLabels:(NSArray<NSString *> *)selectedInfoLabels {
++  _selectedInfoLabels = [selectedInfoLabels copy];
++  self.painterView.selectedInfoLabels = _selectedInfoLabels;
++}
++
++-(void)setHideMarketInfoBox:(BOOL)hideMarketInfoBox {
++  _hideMarketInfoBox = hideMarketInfoBox;
++  self.painterView.hideMarketInfoBox = hideMarketInfoBox;
++}
++
+ - (instancetype)initWithFrame:(CGRect)frame
+ {
+     self = [super initWithFrame:frame];
+@@ -255,6 +265,8 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+         _painterView = [[KLinePainterView alloc] initWithFrame:self.bounds datas:_datas scrollX:_scrollX isLine:_isLine scaleX:_scaleX isLongPress:_isLongPress mainState:_mainState secondaryState:_secondaryState];
+         _painterView.baseCandleWidth = [self effectiveBaseCandleWidth];
+         _painterView.legendMarginLeft = _legendMarginLeft;
++        _painterView.selectedInfoLabels = _selectedInfoLabels;
++        _painterView.hideMarketInfoBox = _hideMarketInfoBox;
+         [self addSubview:_painterView];
+          __weak typeof(self) weakSelf = self;
+         _painterView.showInfoBlock = ^(KLineModel * _Nonnull model, BOOL isLeft) {
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
+index 02942e8..c662d78 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
+@@ -80,6 +80,12 @@ NS_ASSUME_NONNULL_BEGIN
+ 
+ @property(nonatomic,assign) CGFloat legendMarginLeft;
+ 
++/** 长按信息框标签，需 8 项：时间/开/高/低/收/涨跌额/涨跌幅/成交量 */
++@property(nonatomic, copy) NSArray<NSString *> *selectedInfoLabels;
++
++/** 是否隐藏长按信息框，默认 NO */
++@property(nonatomic, assign) BOOL hideMarketInfoBox;
++
+ @property(nonatomic,copy) void(^showInfoBlock)(KLineModel *model, BOOL isLeft);
+ 
+ - (instancetype)initWithFrame:(CGRect)frame
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+index d6dffbe..e57cf2f 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+@@ -619,10 +619,79 @@
+     CGContextAddRect(context, CGRectMake(curX - dateRect.size.width / 2 - datepadding, CGRectGetMinY(self.dateRect), dateRect.size.width + datepadding * 2, dateRect.size.height + datepadding * 2));
+     CGContextDrawPath(context, kCGPathFillStroke);
+     [self.mainRenderer drawText:dateText atPoint:CGPointMake(curX - dateRect.size.width  / 2, CGRectGetMinY(self.dateRect) + datepadding) fontSize:ChartStyle_defaultTextSize textColor: [UIColor whiteColor]];
+-    self.showInfoBlock(curPoint, isLeft);
++    [self drawMarketInfoBox:context curPoint:curPoint isLeft:isLeft];
+     [self drawTopText:context curPoint:curPoint];
+ }
+ 
++-(void)drawMarketInfoBox:(CGContextRef)context curPoint:(KLineModel *)curPoint isLeft:(BOOL)isLeft {
++    if (self.hideMarketInfoBox) {
++        return;
++    }
++    if (self.selectedInfoLabels.count < 8) {
++        return;
++    }
++
++    NSString *priceFormat = self.mainValueFormatter.length > 0 ? self.mainValueFormatter : @"%.2f";
++    NSString *volFormat = self.volFormatter.length > 0 ? self.volFormatter : @"%.2f";
++    CGFloat diff = curPoint.close - curPoint.open;
++    NSString *sign = diff >= 0 ? @"+" : @"-";
++    UIColor *changeColor = diff >= 0 ? (self.increaseColor ?: ChartColors_upColor) : (self.decreaseColor ?: ChartColors_dnColor);
++
++    NSString *timeStr = [self calculateDateText:curPoint.id];
++    NSString *openStr = [NSString stringWithFormat:priceFormat, curPoint.open];
++    NSString *highStr = [NSString stringWithFormat:priceFormat, curPoint.high];
++    NSString *lowStr = [NSString stringWithFormat:priceFormat, curPoint.low];
++    NSString *closeStr = [NSString stringWithFormat:priceFormat, curPoint.close];
++    NSString *changeStr = [NSString stringWithFormat:@"%@%@", sign, [NSString stringWithFormat:priceFormat, fabs(diff)]];
++    CGFloat changePercent = curPoint.open != 0 ? (diff * 100.0) / curPoint.open : 0;
++    NSString *changeRateStr = [NSString stringWithFormat:@"%@%.2f%%", sign, fabs(changePercent)];
++    NSString *volStr = [_mainRenderer volFormat:curPoint.vol volFormatter:volFormat];
++
++    NSArray<NSString *> *values = @[timeStr, openStr, highStr, lowStr, closeStr, changeStr, changeRateStr, volStr];
++
++    CGFloat fontSize = ChartStyle_defaultTextSize;
++    CGFloat padding = 4;
++    CGFloat margin = 5;
++    CGFloat top = ChartStyle_topPadding;
++    CGFloat lineHeight = fontSize + 4;
++    CGFloat maxWidth = 0;
++
++    NSMutableArray<NSString *> *lines = [NSMutableArray arrayWithCapacity:8];
++    for (NSInteger i = 0; i < 8; i++) {
++        NSString *line = [NSString stringWithFormat:@"%@%@", self.selectedInfoLabels[i], values[i]];
++        [lines addObject:line];
++        CGRect rect = [line getRectWithFontSize:fontSize];
++        maxWidth = MAX(maxWidth, rect.size.width);
++    }
++
++    maxWidth += padding * 2;
++    CGFloat height = padding * 2 + lineHeight * 8;
++    CGFloat left = isLeft ? margin : (self.frame.size.width - maxWidth - margin);
++    CGRect boxRect = CGRectMake(left, top, maxWidth, height);
++
++    UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:boxRect cornerRadius:padding / 2.0];
++    CGContextAddPath(context, path.CGPath);
++    CGContextSetFillColorWithColor(context, ChartColors_markerBgColor.CGColor);
++    CGContextFillPath(context);
++    CGContextAddPath(context, path.CGPath);
++    CGContextSetStrokeColorWithColor(context, ChartColors_markerBorderColor.CGColor);
++    CGContextSetLineWidth(context, 0.5);
++    CGContextStrokePath(context);
++
++    CGFloat y = top + padding;
++    for (NSInteger i = 0; i < 8; i++) {
++        UIColor *textColor = [UIColor whiteColor];
++        if (i == 5 || i == 6) {
++            textColor = changeColor;
++        }
++        [self.mainRenderer drawText:lines[i]
++                            atPoint:CGPointMake(left + padding, y)
++                           fontSize:fontSize
++                          textColor:textColor];
++        y += lineHeight;
++    }
++}
++
+ -(void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint {
+     [_mainRenderer drawTopText:context curPoint:curPoint mainValueFormatter:_mainValueFormatter volFormatter:_volFormatter];
+     if(_volRenderer != nil) {
+diff --git a/node_modules/rn-kline/ios/KlineView.mm b/node_modules/rn-kline/ios/KlineView.mm
+index 1947c96..b3838e3 100644
+--- a/node_modules/rn-kline/ios/KlineView.mm
++++ b/node_modules/rn-kline/ios/KlineView.mm
+@@ -127,7 +127,10 @@ using namespace facebook::react;
+     }
+   }
+   // 设置交易量绘制 BarChart/LineChart ⚠️暂时忽略 volChartStatues
+-  // 是否隐藏信息框 默认false ⚠️暂时忽略 hideMarketInfoBox
++  // 是否隐藏信息框 默认false
++  if (oldViewProps.hideMarketInfoBox != newViewProps.hideMarketInfoBox) {
++    _klineCharView.hideMarketInfoBox = newViewProps.hideMarketInfoBox;
++  }
+   // 网格列
+   if (oldViewProps.gridColumns != newViewProps.gridColumns) {
+     _klineCharView.gridColumns = newViewProps.gridColumns;
+@@ -210,7 +213,14 @@ using namespace facebook::react;
+   // 设置选择器弹出框 ⚠️暂时忽略 selectedInfoBox
+   // 选中时X坐标边框线宽 ⚠️暂时忽略 selectedLabelBorderWidth
+   // 选中时X坐标边框线颜色 ⚠️暂时忽略 selectedLabelBorderColor
+-  // 设置选中框的文本 ⚠️暂时忽略 selectedInfoLabels
++  // 设置选中框的文本
++  if (oldViewProps.selectedInfoLabels != newViewProps.selectedInfoLabels) {
++    NSMutableArray<NSString *> *labels = [NSMutableArray arrayWithCapacity:newViewProps.selectedInfoLabels.size()];
++    for (const auto &label : newViewProps.selectedInfoLabels) {
++      [labels addObject:[[NSString alloc] initWithUTF8String:label.c_str()]];
++    }
++    _klineCharView.selectedInfoLabels = labels;
++  }
+   // 设置十字线跟随手势移动/显示收盘价 ⚠️暂时忽略 crossFollowTouch
+   // 设置y轴上Label与视图右边距 ⚠️暂时忽略 yLabelMarginBorder
+   // 设置背景色顶部颜色
