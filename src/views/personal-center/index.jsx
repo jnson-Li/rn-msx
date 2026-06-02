@@ -13,12 +13,12 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { obfuscateEmail } from '@/utils/utils'
-import { clearSessionAndLogout } from '@/utils/logout'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { clearUser, setLoginOrRegister } from '@/store/slices/userslices'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import { getUserType } from '@/api/auth'
 import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
+import pkg from '../../../package.json'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import {
@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/button'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import BackuconV2 from '@/assets/icon/BackuconV2' // 个人中心返回
-import Button from '@/components/Button'
+import HomeService from '@/assets/icon/HomeService'
 import { useToast } from '@/hooks/useToast.jsx'
 import {
     PersonalTransferIcon,
@@ -41,10 +41,8 @@ import {
     AnnouncementCenterIcon,
     WelfareCenterIcon,
     MaiPointIcon,
-    SecurityCenterIcon,
     OnlineServiceIcon,
     PreferenceSettingIcon,
-    CheckVersionIcon,
     RechargeRecordIcon,
     WithdrawalRecordIcon,
     TransferRecordIcon,
@@ -55,22 +53,12 @@ import {
 } from '@/assets/icon'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Heading } from '@/components/ui/heading'
-import {
-    Modal,
-    ModalBackdrop,
-    ModalContent,
-    ModalCloseButton,
-    ModalHeader,
-    ModalBody,
-    ModalFooter,
-} from '@/components/ui/modal'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
-import { showCustomerService, clearServiceToken } from '@/utils/intercom'
+import { showCustomerService } from '@/utils/intercom'
 import { proportStyles } from '@/styles/proportStyles'
-import { resetMarketUiState } from '@/store/slices/market-slice'
-import { clearAllMarketData } from '@/store/slices/market-data-slice'
+import { APP_VERSION_CHECK_CACHE_KEY, hasNewAppVersion } from '@/utils/appVersion'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import {
@@ -111,6 +99,21 @@ const styles = StyleSheet.create({
         fontSize: adaptiveFont(12),
         lineHeight: adaptiveFont(12),
         marginBottom: moderateVerticalScale(6, 0.9),
+    },
+    kycBadge: {
+        alignSelf: 'flex-start',
+        borderWidth: 1,
+        borderRadius: moderateScale(5, 0.9),
+        paddingHorizontal: moderateScale(8, 0.9),
+        paddingVertical: moderateVerticalScale(2, 0.9),
+    },
+    kycBadgeText: {
+        fontSize: adaptiveFont(12),
+        lineHeight: adaptiveFont(16),
+    },
+    profileArrow: {
+        marginLeft: moderateScale(12, 0.9),
+        transform: [{ rotate: '180deg' }],
     },
     guestTitle: {
         fontSize: adaptiveFont(18),
@@ -157,6 +160,30 @@ const styles = StyleSheet.create({
     },
     logoutBtn: {
         fontSize: adaptiveFont(16),
+    },
+    aboutCard: {
+        minHeight: proportionalVerticalScale(64),
+        borderRadius: moderateScale(16, 0.9),
+        borderWidth: 1,
+        paddingHorizontal: moderateScale(20, 0.9),
+        marginTop: moderateVerticalScale(20, 0.9),
+        marginBottom: moderateVerticalScale(24, 0.9),
+    },
+    aboutTitle: {
+        fontSize: adaptiveFont(18),
+        lineHeight: adaptiveFont(24),
+        fontWeight: '600',
+    },
+    aboutValue: {
+        fontSize: adaptiveFont(16),
+        lineHeight: adaptiveFont(22),
+    },
+    updateDot: {
+        width: moderateScale(6, 0.9),
+        height: moderateScale(6, 0.9),
+        borderRadius: moderateScale(3, 0.9),
+        backgroundColor: '#EB4D55',
+        marginRight: moderateScale(8, 0.9),
     },
 })
 
@@ -264,31 +291,10 @@ const MORE_ITEMS = [
 // 帮助
 const HELP_ITEMS = [
     {
-        key: 'security',
-        label: '安全中心',
-        labelKey: 'account_asset_security_center',
-        icon: <SecurityCenterIcon size={22} />,
-        needLogin: true,
-    },
-    {
         key: 'online',
         label: '在线客服',
         labelKey: 'account_asset_online_support',
         icon: <OnlineServiceIcon size={22} />,
-        needLogin: false,
-    },
-    {
-        key: 'preference',
-        label: '偏好设置',
-        labelKey: 'account_asset_preference_settings',
-        icon: <PreferenceSettingIcon size={22} />,
-        needLogin: false,
-    },
-    {
-        key: 'check',
-        label: '检查更新',
-        labelKey: 'stonks_about_us',
-        icon: <CheckVersionIcon size={22} />,
         needLogin: false,
     },
 ]
@@ -309,11 +315,19 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
-    // const { navigateToWalletH5 } = useWalletH5Access()
-
+    console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
     const { t } = useTranslation()
-    const [logOutModal, setLogOutModal] = useState(false)
+    const [appVersionInfo, setAppVersionInfo] = useState(null)
+    const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
+    const displayName =
+        userInfo?.preference?.nickname || obfuscateEmail(userInfo?.email || '') || 'MSX'
+    const avatarSource = userInfo?.preference?.avatar
+        ? { uri: userInfo.preference.avatar }
+        : theme === 'light'
+          ? avatarLight
+          : avatarDark
+    const isKyc = userInfo?.kyc === true
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -324,8 +338,46 @@ export default function PersonalCenter({ navigation }) {
                     </Pressable>
                 )
             },
+            headerRight: () => (
+                <View className="flex-row items-center" style={{ gap: proportionalScale(20) }}>
+                    <Pressable onPress={showCustomerService}>
+                        <HomeService size={proportionalScale(24)} />
+                    </Pressable>
+                    <Pressable onPress={() => navigation.navigate('PreferenceSettings')}>
+                        <PreferenceSettingIcon size={proportionalScale(24)} />
+                    </Pressable>
+                </View>
+            ),
         })
     }, [navigation])
+
+    useFocusEffect(
+        useCallback(() => {
+            let disposed = false
+
+            const loadCachedAppVersion = async () => {
+                try {
+                    const cachedValue = await AsyncStorage.getItem(APP_VERSION_CHECK_CACHE_KEY)
+                    const versionInfo = cachedValue ? JSON.parse(cachedValue) : null
+
+                    if (!disposed) {
+                        setAppVersionInfo(versionInfo || null)
+                    }
+                } catch (error) {
+                    console.log('[PersonalCenterAppVersionCache] failed:', error?.message || error)
+                    if (!disposed) {
+                        setAppVersionInfo(null)
+                    }
+                }
+            }
+
+            loadCachedAppVersion()
+
+            return () => {
+                disposed = true
+            }
+        }, []),
+    )
 
     useEffect(() => {
         if (!userInfo?.email) return
@@ -494,18 +546,6 @@ export default function PersonalCenter({ navigation }) {
         }
     }
 
-    const logOut = async () => {
-        setLogOutModal(false)
-        await clearServiceToken()
-        dispatch(resetMarketUiState())
-        dispatch(clearAllMarketData())
-        await clearSessionAndLogout()
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
-    }
-
     const handleCopyUid = useCallback(() => {
         const now = Date.now()
         if (now < uidCopyCooldownUntilRef.current) return
@@ -672,11 +712,11 @@ export default function PersonalCenter({ navigation }) {
                     // activeOpacity={0.8}
                     className="flex-row items-center"
                     style={styles.profileCard}
+                    onPress={() => {
+                        if (isLogin) navigation.navigate('UserCenter')
+                    }}
                 >
-                    <Image
-                        source={theme === 'light' ? avatarLight : avatarDark}
-                        style={styles.avatar}
-                    />
+                    <Image source={avatarSource} style={styles.avatar} />
                     {isLogin ? (
                         <View className="flex-col flex-1" style={[proportStyles.gap8]}>
                             <AppText
@@ -686,7 +726,7 @@ export default function PersonalCenter({ navigation }) {
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
-                                {obfuscateEmail(userInfo.email)}
+                                {displayName}
                             </AppText>
                             {/* <CopyIcon size={16}  /> */}
                             <Pressable
@@ -710,25 +750,32 @@ export default function PersonalCenter({ navigation }) {
                                     <CopyIcon size={20} />
                                 </View>
                             </Pressable>
-
-                            {/* <View
-                                className="flex-row items-center justify-center border"
-                                style={{
-                                    borderColor: colors.colorTextGreen,
-                                    paddingHorizontal: 8,
-                                    paddingVertical: 2,
-                                    borderRadius: 4,
-                                    alignSelf: 'flex-start',
-                                }}
+                            <View
+                                className="flex-row items-center justify-center"
+                                style={[
+                                    styles.kycBadge,
+                                    {
+                                        borderColor: isKyc
+                                            ? colors.colorText
+                                            : colors.colorBorderLine,
+                                    },
+                                ]}
                             >
                                 <AppText
-                                    className="text-[10px] font-[400] leading-normal"
-                                    style={{ color: colors.colorTextGreenDeep }}
+                                    className="font-[400] leading-normal"
+                                    style={[
+                                        styles.kycBadgeText,
+                                        {
+                                            color: isKyc
+                                                ? colors.colorText
+                                                : colors.colorTextSubtleWeak,
+                                        },
+                                    ]}
                                     fontFamily="regular"
                                 >
-                                    {userInfo.email_verified ? '已认证' : '未认证'}
+                                    {isKyc ? '已认证' : '未认证'}
                                 </AppText>
-                            </View> */}
+                            </View>
                         </View>
                     ) : (
                         <View
@@ -761,7 +808,14 @@ export default function PersonalCenter({ navigation }) {
                         </View>
                     )}
 
-                    {/* <Icon icon={'\ue613'} size={16} style={{ color: colors.colorIconSubtle }} /> */}
+                    {isLogin && (
+                        <View style={styles.profileArrow}>
+                            <BackuconV2
+                                size={proportionalScale(28)}
+                                fill={colors.colorTextPrimary}
+                            />
+                        </View>
+                    )}
                 </Pressable>
 
                 {!isLogin && (
@@ -813,80 +867,48 @@ export default function PersonalCenter({ navigation }) {
                 {/* 帮助 */}
 
                 {getAvailableHelpEntries()}
+
+                <Pressable
+                    className="flex-row items-center justify-between"
+                    style={[
+                        styles.aboutCard,
+                        {
+                            borderColor: colors.colorBorderLine,
+                            backgroundColor:
+                                theme === 'dark'
+                                    ? 'rgba(255, 255, 255, 0.04)'
+                                    : 'rgba(255, 255, 255, 1)',
+                        },
+                    ]}
+                    onPress={() => navigation.navigate('About')}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.aboutTitle}
+                        fontFamily="semibold"
+                    >
+                        关于 MSX
+                    </AppText>
+                    <View className="flex-row items-center">
+                        {hasNewVersion && <View style={styles.updateDot} />}
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.aboutValue}
+                            fontFamily="regular"
+                            useFontForAllLanguages
+                        >
+                            {hasNewVersion ? '新版本更新' : `v${pkg.version}`}
+                        </AppText>
+                        <View style={styles.profileArrow}>
+                            <BackuconV2
+                                size={proportionalScale(20)}
+                                fill={colors.colorTextPrimary}
+                            />
+                        </View>
+                    </View>
+                </Pressable>
             </ScrollView>
 
-            {isLogin && (
-                <Button
-                    onPress={() => setLogOutModal(true)}
-                    isRounded
-                    fontColor="--color-text"
-                    style={{
-                        backgroundColor:
-                            theme == 'dark'
-                                ? 'rgba(255, 255, 255, 0.08)'
-                                : 'rgba(248, 248, 248, 1)',
-                        marginBottom: 24,
-                    }}
-                    title={t('log_out')}
-                ></Button>
-            )}
-
-            <Modal
-                isOpen={logOutModal}
-                onClose={() => {
-                    setLogOutModal(false)
-                }}
-            >
-                <ModalBackdrop />
-                <ModalContent>
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[--color-text] font-medium text-center"
-                        style={styles.logoutTitle}
-                    >
-                        {t('log_out')}
-                    </AppText>
-                    <ModalBody className="p-6">
-                        <View className="flex-row items-center justify-center">
-                            <AppText
-                                className="text-[--color-text] text-center "
-                                style={styles.logoutTip}
-                            >
-                                {t('log_out_tip')}
-                            </AppText>
-                        </View>
-                    </ModalBody>
-                    <ModalFooter className="flex-row items-center justify-center h-16 border-t border-[--color-border-line]">
-                        <Pressable
-                            className="items-center justify-center flex-1"
-                            onPress={() => {
-                                setLogOutModal(false)
-                            }}
-                        >
-                            <AppText
-                                className="text-[--color-text] font-medium"
-                                style={styles.logoutBtn}
-                            >
-                                {t('colisting_general_btn_cancel')}
-                            </AppText>
-                        </Pressable>
-                        <View className="border-r border-[--color-border-line] h-full" />
-                        <Pressable
-                            className="items-center justify-center flex-1"
-                            onPress={() => {
-                                logOut()
-                            }}
-                        >
-                            <AppText
-                                className="text-[--color-text-error] font-medium"
-                                style={styles.logoutBtn}
-                            >
-                                {t('log_out_confirm')}
-                            </AppText>
-                        </Pressable>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
             {/*  */}
             <CardBindingPop
                 open={bindCardPopVisible}

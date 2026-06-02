@@ -38,6 +38,8 @@ import TradingAccount from '@/views/accont/trading-account'
 import Calendar from '@/views/accont/calendar'
 import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
+import UserCenter from '@/views/personal-center/UserCenter'
+import EditAvatar from '@/views/personal-center/EditAvatar'
 import SafetyCenter from '@/views/safety-center'
 import GoogleVerification from '@/views/safety-center/components/GoogleVerification'
 import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
@@ -413,6 +415,20 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'account_asset_preference_settings',
+    },
+    {
+        routeName: 'UserCenter',
+        component: UserCenter,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'EditAvatar',
+        component: EditAvatar,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
     },
     {
         routeName: 'News',
