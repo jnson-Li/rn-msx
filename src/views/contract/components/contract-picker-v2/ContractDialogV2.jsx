@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 'react'
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet'
 import { ActivityIndicator, Keyboard, Platform, View } from 'react-native'
 import { useSelector } from 'react-redux'
@@ -30,7 +30,14 @@ import useContractPickerFavoriteRecommend from './hooks/useContractPickerFavorit
 
 const FIXED_DARK_THEME_NAME = 'dark'
 
-/** 合约/市场品种选择弹窗：编排 controller + data + 子组件 */
+function buildFavoriteMutationKey(item) {
+    const symbol = String(item?.symbol ?? '').replace(/\.M$/i, '')
+    const type = Number(item?.product ?? item?.favoriteType ?? item?.type ?? 0)
+
+    return `${symbol}:${type}`
+}
+
+/** 合约/市场品种选择弹窗：编�?controller + data + 子组�?*/
 const ContractDialogV2 = forwardRef(
     (
         {
@@ -38,8 +45,8 @@ const ContractDialogV2 = forwardRef(
             initialPrimaryTab = 'favorites',
             initialCategory,
             forceDark = false,
-            onContractPickerOpenChange, // 弹窗开闭通知父组件
-            preferSelectionCallback = true, // 有 onSelect 时优先回调，否则默认导航
+            onContractPickerOpenChange,
+            preferSelectionCallback = true,
         } = {},
         ref, // BottomSheetModal ref，父组件 present/close
     ) => {
@@ -56,6 +63,9 @@ const ContractDialogV2 = forwardRef(
         const [sheetIndex, setSheetIndex] = useState(-1)
         const isVisible = sheetIndex >= 0 // 控制 data hook 是否请求/轮询
         const [searchHintText, setSearchHintText] = useState('')
+        const [favoriteOptimisticMap, setFavoriteOptimisticMap] = useState({})
+        const [favoritePendingMap, setFavoritePendingMap] = useState({})
+        const favoritePendingRef = useRef(new Set())
 
         useEffect(() => {
             if (!isVisible) return undefined
@@ -108,7 +118,25 @@ const ContractDialogV2 = forwardRef(
             onCloseBeforeLogin: closePicker,
         })
 
-        // 自选 Tab 不展示三级标签
+        const displayList = useMemo(
+            () =>
+                dataState.list.map((item) => {
+                    const mutationKey = buildFavoriteMutationKey(item)
+
+                    if (!(mutationKey in favoriteOptimisticMap)) {
+                        return item
+                    }
+
+                    const nextFavorite = favoriteOptimisticMap[mutationKey]
+                    return {
+                        ...item,
+                        is_favorite: nextFavorite ? 1 : 0,
+                        isFavorite: nextFavorite ? 1 : 0,
+                    }
+                }),
+            [dataState.list, favoriteOptimisticMap],
+        )
+
         const tagOptions = useMemo(() => {
             if (controller.primaryTab === 'favorites') {
                 return []
@@ -120,6 +148,9 @@ const ContractDialogV2 = forwardRef(
         const handleDismiss = useCallback(() => {
             Keyboard.dismiss()
             controller.resetKeyword()
+            favoritePendingRef.current.clear()
+            setFavoritePendingMap({})
+            setFavoriteOptimisticMap({})
             onContractPickerOpenChange?.(false)
         }, [controller.resetKeyword, onContractPickerOpenChange])
 
@@ -215,11 +246,23 @@ const ContractDialogV2 = forwardRef(
                 requireLogin(
                     async () => {
                         const nextFavorite = !isFavorite
+                        const mutationKey = buildFavoriteMutationKey(item)
+
+                        if (favoritePendingRef.current.has(mutationKey)) {
+                            return
+                        }
+
                         const favoriteType = Number(
                             item?.product ?? item?.favoriteType ?? item?.type,
                         )
                         const favoriteSymbol = String(item?.symbol ?? '').replace(/\.M$/i, '')
 
+                        favoritePendingRef.current.add(mutationKey)
+                        setFavoritePendingMap((prev) => ({ ...prev, [mutationKey]: true }))
+                        setFavoriteOptimisticMap((prev) => ({
+                            ...prev,
+                            [mutationKey]: nextFavorite,
+                        }))
                         dataState.mutateFavorite(item, nextFavorite)
 
                         try {
@@ -245,7 +288,19 @@ const ContractDialogV2 = forwardRef(
                                 })
                             }
                         } catch (error) {
-                            dataState.refetch() // 接口失败，以服务端数据为准
+                            setFavoriteOptimisticMap((prev) => {
+                                const nextState = { ...prev }
+                                delete nextState[mutationKey]
+                                return nextState
+                            })
+                            dataState.refetch()
+                        } finally {
+                            favoritePendingRef.current.delete(mutationKey)
+                            setFavoritePendingMap((prev) => {
+                                const nextState = { ...prev }
+                                delete nextState[mutationKey]
+                                return nextState
+                            })
                         }
                     },
                     { stack: 'ContractPage' },
@@ -362,7 +417,7 @@ const ContractDialogV2 = forwardRef(
                                 </View>
                             ) : (
                                 <ContractPickerList
-                                    list={dataState.list}
+                                    list={displayList}
                                     loading={dataState.loading}
                                     error={dataState.error}
                                     keyword={controller.keywordInput}
@@ -374,6 +429,7 @@ const ContractDialogV2 = forwardRef(
                                     onToggleSort={controller.toggleSortField}
                                     onPressItem={handleSelectItem}
                                     onToggleFavorite={handleToggleFavorite}
+                                    favoritePendingMap={favoritePendingMap}
                                     onRetry={dataState.refetch}
                                     forceDark={forceDark}
                                 />
