@@ -71,8 +71,9 @@ export default function ContractOrderPanel({
     })
 
     const hasQuantity = !!form.quantity && Number(form.quantity) > 0
-    const isInsufficientBalance =
-        hasQuantity && calculations.requiredMargin > (accountState?.availableBalance || 0)
+    const availableBalance = accountState?.availableBalance || 0
+    const requiredMarginForComparison = calculations.displayRequiredMargin
+    const isInsufficientBalance = hasQuantity && requiredMarginForComparison > availableBalance
     const isSubmitDisabled = isLoggedIn && isInsufficientBalance
     const shouldShowLiquidationPrice = isLoggedIn && calculations.shouldShowLiquidation
 
@@ -139,7 +140,7 @@ export default function ContractOrderPanel({
                 return false
             }
 
-            if (calculations.requiredMargin > (accountState?.availableBalance || 0)) {
+            if (requiredMarginForComparison > availableBalance) {
                 toast.show({
                     message: `${form.quantityUnit} ${t('stonks_insufficient_balance')}`,
                     type: 'warning',
