@@ -243,3 +243,46 @@ index 1947c96..b3838e3 100644
    // 设置十字线跟随手势移动/显示收盘价 ⚠️暂时忽略 crossFollowTouch
    // 设置y轴上Label与视图右边距 ⚠️暂时忽略 yLabelMarginBorder
    // 设置背景色顶部颜色
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
+index 1111111..2222222 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
+@@ -51,6 +51,8 @@ import java.util.Set;
+ public class KChartView extends BaseKChartView {
+ 
+     private View progressBar;
++    private int macdIncreaseColor = Color.parseColor("#03C087");
++    private int macdDecreaseColor = Color.parseColor("#FF605A");
+ 
+     public KChartView(Context context) {
+         this(context, null);
+@@ -198,8 +200,9 @@ public class KChartView extends BaseKChartView {
+ 
+ 
+                 //macd
+-                setMacdChartColor(array.getColor(R.styleable.KChartView_macdIncreaseColor, Color.parseColor("#03C087")),
+-                        array.getColor(R.styleable.KChartView_macdDecreaseColor, Color.parseColor("#FF605A")));
++                macdIncreaseColor = array.getColor(R.styleable.KChartView_macdIncreaseColor, Color.parseColor("#03C087"));
++                macdDecreaseColor = array.getColor(R.styleable.KChartView_macdDecreaseColor, Color.parseColor("#FF605A"));
++                setMacdChartColor(macdIncreaseColor, macdDecreaseColor);
+                 setMACDWidth(array.getDimension(R.styleable.KChartView_macdWidth, 10));
+                 setDIFColor(array.getColor(R.styleable.KChartView_difColor, Color.parseColor("#F6DC93")));
+                 setDEAColor(array.getColor(R.styleable.KChartView_deaColor, Color.parseColor("#61D1C0")));
+@@ -1134,6 +1137,8 @@ public class KChartView extends BaseKChartView {
+     public KChartView setIncreaseColor(int color) {
+         mainRenderer.setIncreaseColor(color);
+         volumeRenderer.setIncreaseColor(color);
++        macdIncreaseColor = color;
++        setMacdChartColor(macdIncreaseColor, macdDecreaseColor);
+         return this;
+     }
+ 
+@@ -1146,6 +1151,8 @@ public class KChartView extends BaseKChartView {
+     public KChartView setDecreaseColor(int color) {
+         mainRenderer.setDecreaseColor(color);
+         volumeRenderer.setDecreaseColor(color);
++        macdDecreaseColor = color;
++        setMacdChartColor(macdIncreaseColor, macdDecreaseColor);
+         return this;
+     }
+ 

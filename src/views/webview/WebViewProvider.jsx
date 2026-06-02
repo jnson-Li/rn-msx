@@ -350,6 +350,7 @@ export default function WebViewProvider({ children }) {
         webSource?.uri,
     ])
 
+    console.log('webSource', webSource?.uri)
     return (
         <View style={{ flex: 1 }}>
             <View style={{ flex: 1 }}>{children}</View>
