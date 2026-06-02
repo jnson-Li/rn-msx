@@ -69,9 +69,7 @@ const getFixedDarkColors = (priceColorConfig: any = {}) => ({
 
 const IOS_CANDLE_WIDTH = 6
 const WEEK_START_UTC_MONDAY_SEC = 4 * 86400
-/** MA/BOLL 图例距图表左边缘（rn-kline: legendMarginLeft，单位 px） */
-const KLINE_LEGEND_MARGIN_LEFT = proportionalScale(20)
-/** MA/BOLL 图例距主图区域上边缘（rn-kline: mainLegendMarginTop；iOS 侧部分版本可能不生效） */
+/** MA/BOLL 图例距主图区域上边缘（rn-kline: mainLegendMarginTop） */
 const KLINE_MAIN_LEGEND_MARGIN_TOP = proportionalVerticalScale(8)
 
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
@@ -82,6 +80,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const { period, priceColorConfig } = useSelector((state) => state.user)
     const fixedDarkTheme = useMemo(() => getFixedDarkTheme(priceColorConfig), [priceColorConfig])
     const fixedDarkColors = useMemo(() => getFixedDarkColors(priceColorConfig), [priceColorConfig])
+    /** MA/BOLL 图例距图表左边缘（rn-kline: legendMarginLeft，逻辑 dp/pt） */
+    const legendMarginLeft = useMemo(() => proportionalScale(20), [])
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
     const [goodsRWA, setGoodsRWA] = useState<any>({})
@@ -494,8 +494,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     ma3Color="#FAAD14"
                     volMa1Color="#FAAD14"
                     volMa2Color="#AB6EF5"
-                    legendMarginLeft={KLINE_LEGEND_MARGIN_LEFT}
-                    mainLegendMarginTop={KLINE_MAIN_LEGEND_MARGIN_TOP}
+                    legendMarginLeft={legendMarginLeft}
+                    // mainLegendMarginTop={KLINE_MAIN_LEGEND_MARGIN_TOP}
                 />
                 {loading ? (
                     <View style={[styles.loading, { backgroundColor: fixedDarkColors.background }]}>

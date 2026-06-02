@@ -1,5 +1,257 @@
+diff --git a/node_modules/rn-kline/android/.classpath b/node_modules/rn-kline/android/.classpath
+new file mode 100644
+index 0000000..bbe97e5
+--- /dev/null
++++ b/node_modules/rn-kline/android/.classpath
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<classpath>
++	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-17/"/>
++	<classpathentry kind="con" path="org.eclipse.buildship.core.gradleclasspathcontainer"/>
++	<classpathentry kind="output" path="bin/default"/>
++</classpath>
+diff --git a/node_modules/rn-kline/android/.gradle/8.9/checksums/checksums.lock b/node_modules/rn-kline/android/.gradle/8.9/checksums/checksums.lock
+new file mode 100644
+index 0000000..0d510b4
+Binary files /dev/null and b/node_modules/rn-kline/android/.gradle/8.9/checksums/checksums.lock differ
+diff --git a/node_modules/rn-kline/android/.gradle/8.9/dependencies-accessors/gc.properties b/node_modules/rn-kline/android/.gradle/8.9/dependencies-accessors/gc.properties
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/rn-kline/android/.gradle/8.9/fileChanges/last-build.bin b/node_modules/rn-kline/android/.gradle/8.9/fileChanges/last-build.bin
+new file mode 100644
+index 0000000..f76dd23
+Binary files /dev/null and b/node_modules/rn-kline/android/.gradle/8.9/fileChanges/last-build.bin differ
+diff --git a/node_modules/rn-kline/android/.gradle/8.9/fileHashes/fileHashes.lock b/node_modules/rn-kline/android/.gradle/8.9/fileHashes/fileHashes.lock
+new file mode 100644
+index 0000000..1a463ed
+Binary files /dev/null and b/node_modules/rn-kline/android/.gradle/8.9/fileHashes/fileHashes.lock differ
+diff --git a/node_modules/rn-kline/android/.gradle/8.9/gc.properties b/node_modules/rn-kline/android/.gradle/8.9/gc.properties
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/rn-kline/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock b/node_modules/rn-kline/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock
+new file mode 100644
+index 0000000..7fc1562
+Binary files /dev/null and b/node_modules/rn-kline/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock differ
+diff --git a/node_modules/rn-kline/android/.gradle/buildOutputCleanup/cache.properties b/node_modules/rn-kline/android/.gradle/buildOutputCleanup/cache.properties
+new file mode 100644
+index 0000000..8bf75c7
+--- /dev/null
++++ b/node_modules/rn-kline/android/.gradle/buildOutputCleanup/cache.properties
+@@ -0,0 +1,2 @@
++#Tue Jun 02 09:50:40 CST 2026
++gradle.version=8.9
+diff --git a/node_modules/rn-kline/android/.gradle/vcs-1/gc.properties b/node_modules/rn-kline/android/.gradle/vcs-1/gc.properties
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/rn-kline/android/.settings/org.eclipse.buildship.core.prefs b/node_modules/rn-kline/android/.settings/org.eclipse.buildship.core.prefs
+new file mode 100644
+index 0000000..1675490
+--- /dev/null
++++ b/node_modules/rn-kline/android/.settings/org.eclipse.buildship.core.prefs
+@@ -0,0 +1,2 @@
++connection.project.dir=../../../android
++eclipse.preferences.version=1
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
+index fa564a9..c3c4344 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
+@@ -22,6 +22,7 @@ import com.kline.callback.SlidListener
+ import com.kline.formatter.DateFormatter
+ import com.kline.formatter.ValueFormatter
+ import com.kline.model.KLineEntity
++import com.kline.utils.DpUtil
+ import com.kline.view.KChartView
+ import java.text.SimpleDateFormat
+ import java.util.Date
+@@ -505,7 +506,12 @@ class KlineViewManager : ViewGroupManager<LinearLayout>(),
+ 
+   @ReactProp(name = "legendMarginLeft")
+   override fun setLegendMarginLeft(view: LinearLayout?, value: Float) {
+-    _chartView?.setLegendMarginLeft(value)
++    val chartView = _chartView ?: return
++    if (value <= 0f) {
++      return
++    }
++    val context = view?.context ?: chartView.context
++    chartView.setLegendMarginLeft(DpUtil.Dp2Px(context, value).toFloat())
+   }
+ 
+   @ReactProp(name = "increaseColor")
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java
+index 5cff5b0..d3b8576 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java
+@@ -5,6 +5,7 @@ import android.util.AttributeSet;
+ import android.view.GestureDetector;
+ import android.view.MotionEvent;
+ import android.view.ScaleGestureDetector;
++import android.view.ViewParent;
+ import android.widget.OverScroller;
+ import android.widget.RelativeLayout;
+ 
+@@ -51,6 +52,18 @@ public abstract class ScrollAndScaleView extends RelativeLayout implements
+ 
+     private boolean isScaleEnable = true;
+ 
++    private static final int PAN_AXIS_UNDETERMINED = 0;
++    private static final int PAN_AXIS_HORIZONTAL = 1;
++    private static final int PAN_AXIS_VERTICAL = 2;
++    private static final float PAN_DIRECTION_LOCK_THRESHOLD_DP = 6f;
++    /** 仅当纵向位移明显大于横向时才交给外层 ScrollView。 */
++    private static final float PAN_VERTICAL_DOMINANCE_RATIO = 2f;
++
++    private int panAxisLocked = PAN_AXIS_UNDETERMINED;
++    private float touchStartX;
++    private float touchStartY;
++    private float panDirectionLockThresholdPx;
++
+     public ScrollAndScaleView(Context context) {
+         super(context);
+         init();
+@@ -71,6 +84,77 @@ public abstract class ScrollAndScaleView extends RelativeLayout implements
+         gestureDetector = new GestureDetectorCompat(getContext(), this);
+         scaleDetector = new ScaleGestureDetector(getContext(), this);
+         overScroller = new OverScroller(getContext());
++        panDirectionLockThresholdPx =
++                PAN_DIRECTION_LOCK_THRESHOLD_DP * getResources().getDisplayMetrics().density;
++    }
++
++    private void resetPanAxisLock() {
++        panAxisLocked = PAN_AXIS_UNDETERMINED;
++    }
++
++    private boolean isVerticalDominantPan(float absX, float absY) {
++        return absY > absX * PAN_VERTICAL_DOMINANCE_RATIO;
++    }
++
++    private void lockPanAxisIfNeeded(MotionEvent event) {
++        if (panAxisLocked != PAN_AXIS_UNDETERMINED) {
++            return;
++        }
++        float absX = Math.abs(event.getX() - touchStartX);
++        float absY = Math.abs(event.getY() - touchStartY);
++        if (absX < panDirectionLockThresholdPx && absY < panDirectionLockThresholdPx) {
++            return;
++        }
++        if (isVerticalDominantPan(absX, absY)) {
++            panAxisLocked = PAN_AXIS_VERTICAL;
++        } else {
++            panAxisLocked = PAN_AXIS_HORIZONTAL;
++        }
++    }
++
++    private void requestAncestorsDisallowIntercept(boolean disallow) {
++        ViewParent parent = getParent();
++        while (parent != null) {
++            parent.requestDisallowInterceptTouchEvent(disallow);
++            parent = parent.getParent();
++        }
++    }
++
++    private void applyNestedScrollConflictPolicy() {
++        if (isMultipleTouch || showSelected) {
++            return;
++        }
++        if (panAxisLocked == PAN_AXIS_VERTICAL) {
++            requestAncestorsDisallowIntercept(false);
++            return;
++        }
++        // 未判定或已判定横向：先阻止外层 ScrollView 抢事件，避免 K 线左右拖中断。
++        requestAncestorsDisallowIntercept(true);
++    }
++
++    private void handleNestedScrollConflict(MotionEvent event) {
++        if (drawShapeEnable || showSelected) {
++            return;
++        }
++        switch (event.getAction() & MotionEvent.ACTION_MASK) {
++            case MotionEvent.ACTION_DOWN:
++                resetPanAxisLock();
++                touchStartX = event.getX();
++                touchStartY = event.getY();
++                requestAncestorsDisallowIntercept(true);
++                break;
++            case MotionEvent.ACTION_MOVE:
++                lockPanAxisIfNeeded(event);
++                applyNestedScrollConflictPolicy();
++                break;
++            case MotionEvent.ACTION_UP:
++            case MotionEvent.ACTION_CANCEL:
++                resetPanAxisLock();
++                requestAncestorsDisallowIntercept(false);
++                break;
++            default:
++                break;
++        }
+     }
+ 
+     @Override
+@@ -129,7 +213,26 @@ public abstract class ScrollAndScaleView extends RelativeLayout implements
+                 showSelected = false;
+                 isTapShow = false;
+             }
++            if (panAxisLocked == PAN_AXIS_VERTICAL) {
++                return false;
++            }
++            if (panAxisLocked == PAN_AXIS_UNDETERMINED) {
++                float absDistanceX = Math.abs(distanceX);
++                float absDistanceY = Math.abs(distanceY);
++                if (absDistanceX > 0f || absDistanceY > 0f) {
++                    if (absDistanceY > absDistanceX * PAN_VERTICAL_DOMINANCE_RATIO) {
++                        panAxisLocked = PAN_AXIS_VERTICAL;
++                        requestAncestorsDisallowIntercept(false);
++                        return false;
++                    }
++                    panAxisLocked = PAN_AXIS_HORIZONTAL;
++                    requestAncestorsDisallowIntercept(true);
++                } else {
++                    return false;
++                }
++            }
+             if (!showSelected && !isMultipleTouch() && isScrollEnable()) {
++                requestAncestorsDisallowIntercept(true);
+                 scrollBy(Math.round(distanceX), 0);
+                 return true;
+             }
+@@ -153,6 +256,9 @@ public abstract class ScrollAndScaleView extends RelativeLayout implements
+     @Override
+     public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
+ 
++        if (panAxisLocked == PAN_AXIS_VERTICAL) {
++            return false;
++        }
+         if (!showSelected && !isTouch() && isScrollEnable()) {
+             overScroller.fling(scrollX, 0
+                     , Math.round(velocityX / scaleX / 2), 0,
+@@ -233,6 +339,12 @@ public abstract class ScrollAndScaleView extends RelativeLayout implements
+ 
+     }
+ 
++    @Override
++    public boolean dispatchTouchEvent(MotionEvent event) {
++        handleNestedScrollConflict(event);
++        return super.dispatchTouchEvent(event);
++    }
++
+     @Override
+     public boolean onTouchEvent(MotionEvent event) {
+         if (event.getPointerCount() > 1) {
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
+index 915350b..271b296 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
+@@ -1201,6 +1201,7 @@ public class KChartView extends BaseKChartView {
+      */
+     public KChartView setLegendMarginLeft(float legendMarginLeft) {
+         this.legendMarginLeft = legendMarginLeft;
++        invalidate();
+         return this;
+     }
+ 
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-index 0000000..1111111 100644
+index bdc6e57..72f387b 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
 @@ -12,10 +12,21 @@
  #import "KLineInfoView.h"
  #import <math.h>
@@ -194,3 +446,49 @@ index 0000000..1111111 100644
          default:
              break;
      }
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+index 5a1a7b0..d6dffbe 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+@@ -207,6 +207,21 @@
+   [self setNeedsDisplay];
+ }
+ 
++- (void)setLegendMarginLeft:(CGFloat)legendMarginLeft {
++    _legendMarginLeft = legendMarginLeft;
++    CGFloat resolved = legendMarginLeft > 0 ? legendMarginLeft : ChartStyle_legendMarginLeft;
++    if (_mainRenderer != nil) {
++        _mainRenderer.legendMarginLeft = resolved;
++    }
++    if (_volRenderer != nil) {
++        _volRenderer.legendMarginLeft = resolved;
++    }
++    if (_seconderyRender != nil) {
++        _seconderyRender.legendMarginLeft = resolved;
++    }
++    [self setNeedsDisplay];
++}
++
+ - (instancetype)initWithFrame:(CGRect)frame
+                         datas:(NSArray<KLineModel *> *)datas
+                       scrollX:(CGFloat)scrollX
+diff --git a/node_modules/rn-kline/ios/KlineView.mm b/node_modules/rn-kline/ios/KlineView.mm
+index 2706667..1947c96 100644
+--- a/node_modules/rn-kline/ios/KlineView.mm
++++ b/node_modules/rn-kline/ios/KlineView.mm
+@@ -317,9 +317,12 @@ using namespace facebook::react;
+   // 选中十字线X轴坐标连框纵向内边距 ⚠️暂时忽略 selectedDateBoxVerticalPadding
+   // 选中十字线X轴坐标连框横向内边距 ⚠️暂时忽略 selectedDateBoxHorizontalPadding
+   // 设置主实图图例距离视图上边缘的距离 ⚠️暂时忽略 mainLegendMarginTop
+-  // 设置图例距离视图左边缘的距离
+-  if (oldViewProps.legendMarginLeft != newViewProps.legendMarginLeft && newViewProps.legendMarginLeft > 0) {
+-    _klineCharView.legendMarginLeft = newViewProps.legendMarginLeft;
++  // 设置图例距离视图左边缘的距离（JS 传入为 pt，与 iOS 坐标一致）
++  if (oldViewProps.legendMarginLeft != newViewProps.legendMarginLeft) {
++    CGFloat margin = newViewProps.legendMarginLeft;
++    if (margin > 0) {
++      _klineCharView.legendMarginLeft = margin;
++    }
+   }
+   // 设置涨的颜色
+   if (oldViewProps.increaseColor != newViewProps.increaseColor) {
