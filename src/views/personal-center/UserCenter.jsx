@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
-import { Image } from 'expo-image'
+import { Pressable, StyleSheet, TextInput, View, Image } from 'react-native'
+// import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
 })
 
 const getDisplayName = (userInfo) =>
-    userInfo?.preference?.nickname || obfuscateEmail(userInfo?.email || '') || 'MSX'
+    userInfo?.preference?.nickname || obfuscateEmail(userInfo?.email || '') || '--'
 
 const getAvatarSource = (userInfo, theme) => {
     const avatar = userInfo?.preference?.avatar
@@ -206,10 +206,10 @@ export default function UserCenter() {
 
     const routes = useMemo(
         () => [
-            { key: 'profile', title: '个人资料' },
-            { key: 'security', title: '安全中心' },
+            { key: 'profile', title: t('personal_center_profile_tab') },
+            { key: 'security', title: t('security_center_title') },
         ],
-        [],
+        [t],
     )
 
     const loadUserProfile = useCallback(async () => {
@@ -232,7 +232,7 @@ export default function UserCenter() {
         useCopyToClipboard(String(userInfo?.id || ''))
             .then(() => {
                 toast.show({
-                    message: '用户 ID 已复制',
+                    message: t('personal_center_user_id_copied'),
                 })
             })
             .catch(() => {
@@ -254,21 +254,29 @@ export default function UserCenter() {
 
         setSavingNickname(true)
         try {
-            await updateUserProfile({ nickname: nextNickname })
-            dispatch(
-                setUserInfo({
-                    ...userInfo,
-                    preference: {
-                        ...(userInfo?.preference || {}),
-                        nickname: nextNickname,
-                    },
-                }),
-            )
-            nicknameSheetRef.current?.close()
-            toast.show({
-                message: t('commonall_resultpage_tag_success'),
-                type: 'success',
-            })
+            const result = await updateUserProfile({ nickname: nextNickname })
+            console.log('[UserCenter] saveNickname >', result)
+            if (result.extra.code == 0) {
+                dispatch(
+                    setUserInfo({
+                        ...userInfo,
+                        preference: {
+                            ...(userInfo?.preference || {}),
+                            nickname: nextNickname,
+                        },
+                    }),
+                )
+
+                toast.show({
+                    message: t('commonall_resultpage_tag_success'),
+                    type: 'success',
+                })
+            } else {
+                toast.show({
+                    message: result.extra.msg || t('commonall_resultpage_tag_failed'),
+                    type: 'error',
+                })
+            }
         } catch (error) {
             toast.show({
                 message: t('commonall_resultpage_tag_failed'),
@@ -276,6 +284,7 @@ export default function UserCenter() {
             })
         } finally {
             setSavingNickname(false)
+            nicknameSheetRef.current?.close()
         }
     }, [dispatch, nickname, savingNickname, t, toast, userInfo])
 
@@ -344,18 +353,18 @@ export default function UserCenter() {
         () => (
             <VStack style={styles.tabContent}>
                 {renderRow({
-                    title: '用户 ID',
+                    title: t('personal_center_user_id'),
                     value: userInfo?.id || '--',
                     onPress: handleCopyUid,
                 })}
                 {renderRow({
-                    title: '展示名',
+                    title: t('personal_center_display_name'),
                     value: getDisplayName(userInfo),
                     onPress: openNicknameSheet,
                 })}
                 {renderRow({
-                    title: '身份认证',
-                    value: isKyc ? '已认证' : '未认证',
+                    title: t('stonks_identity_verification'),
+                    value: isKyc ? t('verified') : t('unverified'),
                     right: (
                         <HStack className="items-center">
                             {!isKyc && <View style={styles.kycDot} />}
@@ -364,20 +373,20 @@ export default function UserCenter() {
                                 style={styles.rowValue}
                                 fontFamily="regular"
                             >
-                                {isKyc ? '已认证' : '未认证'}
+                                {isKyc ? t('verified') : t('unverified')}
                             </AppText>
                         </HStack>
                     ),
                 })}
                 {renderRow({
-                    title: '登出',
+                    title: t('logout'),
                     danger: true,
                     onPress: () => setLogOutModal(true),
                     right: <View />,
                 })}
             </VStack>
         ),
-        [handleCopyUid, isKyc, openNicknameSheet, renderRow, userInfo],
+        [handleCopyUid, isKyc, openNicknameSheet, renderRow, t, userInfo],
     )
 
     const SecurityScene = useCallback(
@@ -431,7 +440,7 @@ export default function UserCenter() {
                     <BackuconV2 size={proportionalScale(26)} />
                 </Pressable>
                 <AppText className="text-[--color-text]" style={styles.title} fontFamily="medium">
-                    用户中心
+                    {t('personal_center_user_center_title')}
                 </AppText>
             </View>
 
@@ -440,7 +449,11 @@ export default function UserCenter() {
                     style={styles.avatarWrap}
                     onPress={() => navigation.navigate('EditAvatar')}
                 >
-                    <Image source={getAvatarSource(userInfo, theme)} style={styles.avatar} />
+                    <Image
+                        key={userInfo?.preference?.avatar || theme}
+                        source={getAvatarSource(userInfo, theme)}
+                        style={styles.avatar}
+                    />
                     <View
                         style={styles.editAvatar}
                         className="bg-[--bg-color] border border-[--color-border-icon]"
@@ -482,13 +495,13 @@ export default function UserCenter() {
                         style={styles.sheetTitle}
                         fontFamily="medium"
                     >
-                        编辑昵称
+                        {t('personal_center_edit_nickname')}
                     </AppText>
                     <TextInput
                         value={nickname}
                         onChangeText={setNickname}
                         maxLength={20}
-                        placeholder="请输入昵称"
+                        placeholder={t('personal_center_nickname_placeholder')}
                         placeholderTextColor="#999"
                         style={[
                             styles.nicknameInput,
@@ -506,9 +519,7 @@ export default function UserCenter() {
                         style={styles.nicknameTip}
                         fontFamily="regular"
                     >
-                        *您的昵称将用于简介页面、跟单交易页面、交易机器人页面以及观点页面。
-                        {'\n'}*不超过20字符。支持大小写字母、数字、符号以及多种语言。
-                        {'\n'}*您一周只能修改一次昵称。
+                        {t('personal_center_nickname_tip')}
                     </AppText>
 
                     <AppButton
@@ -525,7 +536,7 @@ export default function UserCenter() {
                 </View>
             </BottomCard>
 
-            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)}>
+            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)} size="xl">
                 <ModalBackdrop />
                 <ModalContent>
                     <AppText

@@ -1,13 +1,7 @@
 import React, { useCallback, useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react'
-import {
-    View,
-    TouchableOpacity,
-    ScrollView,
-    Image,
-    StyleSheet,
-    Dimensions,
-    Pressable,
-} from 'react-native'
+import { View, Image, ScrollView, StyleSheet, Dimensions, Pressable } from 'react-native'
+// import { Image } from 'expo-image'
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -716,7 +710,12 @@ export default function PersonalCenter({ navigation }) {
                         if (isLogin) navigation.navigate('UserCenter')
                     }}
                 >
-                    <Image source={avatarSource} style={styles.avatar} />
+                    <Image
+                        key={userInfo?.preference?.avatar || theme}
+                        source={avatarSource}
+                        style={styles.avatar}
+                    />
+
                     {isLogin ? (
                         <View className="flex-col flex-1">
                             <AppText
@@ -741,9 +740,9 @@ export default function PersonalCenter({ navigation }) {
                                 >
                                     UID: {userInfo.id}
                                 </AppText>
-                                <View>
+                                {/* <View>
                                     <CopyIcon size={20} />
-                                </View>
+                                </View> */}
                             </Pressable>
                             <View
                                 className="flex-row items-center justify-center"
@@ -862,42 +861,42 @@ export default function PersonalCenter({ navigation }) {
                 {/* 帮助 */}
 
                 {getAvailableHelpEntries()}
+            </ScrollView>
 
-                <Pressable
-                    className="flex-row items-center justify-between"
-                    style={[
-                        styles.aboutCard,
-                        {
-                            borderColor: colors.colorBorderLine,
-                        },
-                    ]}
-                    onPress={() => navigation.navigate('About')}
+            <Pressable
+                className="flex-row items-center justify-between"
+                style={[
+                    styles.aboutCard,
+                    {
+                        borderColor: colors.colorBorderLine,
+                    },
+                ]}
+                onPress={() => navigation.navigate('About')}
+            >
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.aboutTitle}
+                    fontFamily="medium"
                 >
+                    {t('personal_center_about_msx')}
+                </AppText>
+                <View className="flex-row items-center">
+                    {hasNewVersion && <View style={styles.updateDot} />}
                     <AppText
                         className="text-[--color-text]"
-                        style={styles.aboutTitle}
-                        fontFamily="medium"
+                        style={styles.aboutValue}
+                        useFontForAllLanguages
                     >
-                        关于 MSX
+                        {hasNewVersion ? t('personal_center_new_version_update') : `v${pkg.version}`}
                     </AppText>
-                    <View className="flex-row items-center">
-                        {hasNewVersion && <View style={styles.updateDot} />}
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.aboutValue}
-                            useFontForAllLanguages
-                        >
-                            {hasNewVersion ? '新版本更新' : `v${pkg.version}`}
-                        </AppText>
-                        <Icon
-                            size={proportionalScale(20)}
-                            className="text-[--color-text-weak]"
-                            style={{ marginLeft: proportionalScale(8) }}
-                            icon="&#xe657;"
-                        />
-                    </View>
-                </Pressable>
-            </ScrollView>
+                    <Icon
+                        size={proportionalScale(20)}
+                        className="text-[--color-text-weak]"
+                        style={{ marginLeft: proportionalScale(8) }}
+                        icon="&#xe657;"
+                    />
+                </View>
+            </Pressable>
 
             {/*  */}
             <CardBindingPop

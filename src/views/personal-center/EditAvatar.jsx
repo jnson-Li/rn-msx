@@ -24,20 +24,12 @@ import {
 import AppButton from '@/components/AppButton'
 import { useTranslation } from 'react-i18next'
 
+const MAX_AVATAR_FILE_SIZE = 10 * 1024 * 1024
+
 const styles = StyleSheet.create({
     page: {
         flex: 1,
         backgroundColor: '#000',
-        paddingHorizontal: proportionalScale(16),
-    },
-    avatar: {
-        flex: 1,
-        width: proportionalScale(390),
-        height: proportionalScale(390),
-        borderRadius: proportionalScale(195),
-        alignSelf: 'center',
-        marginTop: proportionalVerticalScale(20),
-        overflow: 'hidden',
     },
     backButton: {
         position: 'absolute',
@@ -99,12 +91,18 @@ const styles = StyleSheet.create({
     authButtonText: {
         fontSize: proportionalFontScale(14),
     },
+    avatar: {
+        width: '100%',
+        aspectRatio: 1,
+        borderRadius: proportionalScale(195),
+        alignSelf: 'center',
+        overflow: 'hidden',
+    },
+    avatarImg: {
+        width: '100%',
+        aspectRatio: 1,
+    },
 })
-
-const getAvatarSource = (userInfo) => {
-    const avatar = userInfo?.preference?.avatar
-    return avatar ? { uri: avatar } : avatarDark
-}
 
 const getAssetName = (asset) => {
     if (asset?.fileName) return asset.fileName
@@ -114,16 +112,21 @@ const getAssetName = (asset) => {
 
 const getAssetContentType = (asset) => asset?.mimeType || 'image/png'
 
+const isOversizedAsset = (asset) =>
+    typeof asset?.fileSize === 'number' && asset.fileSize > MAX_AVATAR_FILE_SIZE
+
 export default function EditAvatar() {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
     const toast = useToast()
-    const { userInfo, theme } = useSelector((state) => state.user.userInfo)
+    const { userInfo, theme } = useSelector((state) => state.user)
     const actionSheetRef = useRef(null)
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [uploading, setUploading] = useState(false)
-    const { t, i18n } = useTranslation()
+    const [avatarReloadKey, setAvatarReloadKey] = useState(0)
+    const { t } = useTranslation()
+    const avatarUrl = userInfo?.preference?.avatar
     const openActions = useCallback(() => {
         setConfirmOpen(false)
         requestAnimationFrame(() => actionSheetRef.current?.open())
@@ -132,6 +135,18 @@ export default function EditAvatar() {
     const uploadSelectedAsset = useCallback(
         async (asset) => {
             if (!asset?.uri || uploading) return
+
+            if (isOversizedAsset(asset)) {
+                const message = t('stonks_picture_limite')
+                toast.show({
+                    message:
+                        message && message !== 'stonks_picture_limite'
+                            ? message.replace('{num}', '10')
+                            : t('avatar_image_too_large'),
+                    type: 'error',
+                })
+                return
+            }
 
             setUploading(true)
             actionSheetRef.current?.close()
@@ -143,6 +158,14 @@ export default function EditAvatar() {
                     content_type: contentType,
                 })
                 const data = presignRes?.data
+                console.log('[EditAvatar] presignRes >', presignRes)
+                if (presignRes.extra.code !== 0) {
+                    toast.show({
+                        message: presignRes.extra.msg || t('avatar_upload_failed'),
+                        type: 'error',
+                    })
+                    return
+                }
 
                 const fileResponse = await fetch(asset.uri)
                 const blob = await fileResponse.blob()
@@ -168,27 +191,28 @@ export default function EditAvatar() {
                         },
                     }),
                 )
+                setAvatarReloadKey(Date.now())
                 toast.show({
-                    message: '头像已更新',
+                    message: t('avatar_updated'),
                     type: 'success',
                 })
             } catch (error) {
                 console.log('[EditAvatar] upload failed:', error?.message || error)
                 toast.show({
-                    message: '头像上传失败',
+                    message: t('avatar_upload_failed'),
                     type: 'error',
                 })
             } finally {
                 setUploading(false)
             }
         },
-        [dispatch, toast, uploading, userInfo],
+        [dispatch, t, toast, uploading, userInfo],
     )
 
     const pickFromLibrary = useCallback(async () => {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
         if (!permission.granted) {
-            toast.show({ message: '请开启相册权限', type: 'error' })
+            toast.show({ message: t('avatar_album_permission'), type: 'error' })
             return
         }
 
@@ -202,12 +226,12 @@ export default function EditAvatar() {
         if (!result.canceled) {
             uploadSelectedAsset(result.assets?.[0])
         }
-    }, [toast, uploadSelectedAsset])
+    }, [t, toast, uploadSelectedAsset])
 
     const takePhoto = useCallback(async () => {
         const permission = await ImagePicker.requestCameraPermissionsAsync()
         if (!permission.granted) {
-            toast.show({ message: '请开启相机权限', type: 'error' })
+            toast.show({ message: t('avatar_camera_permission'), type: 'error' })
             return
         }
 
@@ -220,33 +244,54 @@ export default function EditAvatar() {
         if (!result.canceled) {
             uploadSelectedAsset(result.assets?.[0])
         }
-    }, [toast, uploadSelectedAsset])
+    }, [t, toast, uploadSelectedAsset])
 
     return (
         <View style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-            <View style={styles.avatar}>
-                {theme === 'light' ? <AvatarLight size="100%" /> : <AvatarDark size="100%" />}
+            <View className="items-center justify-center flex-1">
+                <View style={styles.avatar}>
+                    {avatarUrl ? (
+                        <Image
+                            key={`${avatarUrl}-${avatarReloadKey}`}
+                            source={{ uri: avatarUrl }}
+                            style={styles.avatarImg}
+                            contentFit="cover"
+                            cachePolicy="none"
+                            onError={(error) => {
+                                console.log(
+                                    '[EditAvatar] avatar image load failed:',
+                                    avatarUrl,
+                                    error,
+                                )
+                            }}
+                        />
+                    ) : theme === 'light' ? (
+                        <AvatarLight size="100%" />
+                    ) : (
+                        <AvatarDark size="100%" />
+                    )}
+                </View>
             </View>
 
             <AppButton
-                className=" rounded-full border border-[--color-text] "
+                className="mx-4 rounded-full border border-[--color-text] "
                 style={styles.authButton}
                 textStyle={styles.authButtonText}
                 textClassName="font-medium"
                 onPress={() => setConfirmOpen(true)}
                 type="hollowout"
             >
-                编辑头像
+                {t('avatar_edit_avatar')}
             </AppButton>
             <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} size="xl">
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody className="px-6">
                         <AppText className="text-[--color-text]" style={styles.modalTitle}>
-                            修改头像
+                            {t('avatar_change_avatar')}
                         </AppText>
                         <AppText className="text-[--color-text]" style={styles.modalText}>
-                            您的头像将用于资料页面、跟单交易页面、交易机器人页面以及观点页面，每7天可以更换一次。
+                            {t('avatar_change_description')}
                         </AppText>
                     </ModalBody>
                     <ModalFooter className="flex-row items-center justify-between gap-5 px-6 pb-6">
@@ -277,14 +322,14 @@ export default function EditAvatar() {
             <BottomCard ref={actionSheetRef}>
                 <Pressable style={styles.sheetItem} onPress={takePhoto}>
                     <AppText className="text-[--color-text] " style={styles.sheetText}>
-                        拍照
+                        {t('avatar_take_photo')}
                     </AppText>
                 </Pressable>
                 <View className="text-[--color-text] border-b border-[--color-border-window]" />
 
                 <Pressable style={styles.sheetItem} onPress={pickFromLibrary}>
                     <AppText className="text-[--color-text]" style={styles.sheetText}>
-                        从相册中选择
+                        {t('avatar_choose_from_album')}
                     </AppText>
                 </Pressable>
                 <View className="text-[--color-text] h-1 bg-[--color-border-window]" />
@@ -298,7 +343,7 @@ export default function EditAvatar() {
                         style={styles.sheetText}
                         fontFamily="semibold"
                     >
-                        取消
+                        {t('colisting_general_btn_cancel')}
                     </AppText>
                 </Pressable>
             </BottomCard>
