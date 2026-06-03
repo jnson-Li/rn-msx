@@ -20,8 +20,8 @@ import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
 import { obfuscateEmail } from '@/utils/utils'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { updateUserProfile } from '@/api/user-profile'
-import { getUserProfile } from '@/api/auth'
 import { clearServiceToken } from '@/utils/intercom'
 import { clearSessionAndLogout } from '@/utils/logout'
 import { setUserInfo } from '@/store/slices/userslices'
@@ -202,6 +202,7 @@ export default function UserCenter() {
     const [logOutModal, setLogOutModal] = useState(false)
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
+    const refreshUserProfile = useRefreshUserProfile()
 
     const routes = useMemo(
         () => [
@@ -211,18 +212,17 @@ export default function UserCenter() {
         [],
     )
 
-    const refreshUserProfile = useCallback(async () => {
+    const loadUserProfile = useCallback(async () => {
         try {
-            const res = await getUserProfile()
-            if (res?.data) dispatch(setUserInfo(res.data))
+            await refreshUserProfile()
         } catch (error) {
             console.log('[UserCenter] refresh profile failed:', error?.message || error)
         }
-    }, [dispatch])
+    }, [refreshUserProfile])
 
     useEffect(() => {
-        refreshUserProfile()
-    }, [refreshUserProfile])
+        loadUserProfile()
+    }, [loadUserProfile])
 
     const handleCopyUid = useCallback(() => {
         const now = Date.now()

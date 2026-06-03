@@ -22,7 +22,7 @@ import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/co
 import { Input, InputField, HStack, VStack } from '@/components/ui'
 import useCopyText from '@/hooks/useCopyText'
 import Icon from '@/components/Icon'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
@@ -31,13 +31,13 @@ import QRCode from 'react-native-qrcode-svg'
 import LottieView from 'lottie-react-native'
 import iconbg from '../../../../assets/iconbg.png'
 import VerificationCodeInput from '@/components/VerificationCodeInput'
-import { sendEmailCode, enable2FA, disable2FA, setup2FA, getUserProfile } from '@/api/auth'
+import { sendEmailCode, enable2FA, disable2FA, setup2FA } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { obfuscateEmail } from '@/utils/utils'
-import { setUserInfo } from '@/store/slices/userslices'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
 import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 
 const codeRegex = /^\d{6}$/
 
@@ -48,7 +48,7 @@ const Bind2FA = () => {
     const [secret, setSecret] = useState()
     const navigation = useNavigation()
     const { copyToClipboard } = useCopyText()
-    const dispatch = useDispatch()
+    const refreshUserProfile = useRefreshUserProfile()
 
     const [step, setStep] = useState(1)
     const [show2FAModal, setShow2FAModal] = useState(false)
@@ -171,10 +171,7 @@ const Bind2FA = () => {
 
     const fetchUserInfo = async () => {
         try {
-            const response = await getUserProfile()
-            if (response.code === 0 && response.data) {
-                dispatch(setUserInfo(res.data))
-            }
+            await refreshUserProfile()
         } catch (error) {
             console.error('获取用户信息失败:', error)
         }
