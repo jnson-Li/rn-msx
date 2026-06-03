@@ -207,6 +207,7 @@ const styles = StyleSheet.create({
     containerCompact: {
         paddingHorizontal: 0,
         paddingTop: 0,
+        paddingBottom: 0,
     },
     symbolIconWrap: {
         marginRight: scaleUp(8),
