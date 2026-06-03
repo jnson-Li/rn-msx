@@ -86,6 +86,12 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#EAEAEA]',
             disabledText: 'text-[#AFAFAF]',
         },
+        hollowout: {
+            bg: 'bg-transparent',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[#EAEAEA]',
+            disabledText: 'text-[#AFAFAF]',
+        },
     },
     dark: {
         primary: {
@@ -135,6 +141,12 @@ const BUTTON_THEME_MAP = {
             text: 'text-[#000000]',
             disabledBg: 'bg-[rgba(255,255,255,0.2)]',
             disabledText: 'text-[rgba(255,255,255,0.4)]',
+        },
+        hollowout: {
+            bg: 'bg-transparent',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[#EAEAEA]',
+            disabledText: 'text-[#AFAFAF]',
         },
     },
 } as const

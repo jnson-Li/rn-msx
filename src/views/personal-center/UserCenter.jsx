@@ -33,6 +33,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import AppButton from '@/components/AppButton'
 
 const styles = StyleSheet.create({
     page: {
@@ -40,27 +41,27 @@ const styles = StyleSheet.create({
     },
     header: {
         height: proportionalVerticalScale(56),
-        paddingHorizontal: proportionalScale(40),
+        paddingHorizontal: proportionalScale(16),
         alignItems: 'center',
         justifyContent: 'center',
     },
     backButton: {
         position: 'absolute',
-        left: proportionalScale(40),
+        left: proportionalScale(16),
         top: proportionalVerticalScale(14),
     },
     title: {
-        fontSize: proportionalFontScale(22),
-        lineHeight: proportionalFontScale(30),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
     },
     profileHeader: {
         alignItems: 'center',
         marginTop: proportionalVerticalScale(24),
     },
     avatarWrap: {
-        width: proportionalScale(112),
-        height: proportionalScale(112),
+        width: proportionalScale(74),
+        height: proportionalScale(74),
     },
     avatar: {
         width: '100%',
@@ -70,48 +71,48 @@ const styles = StyleSheet.create({
     editAvatar: {
         position: 'absolute',
         right: 0,
-        bottom: proportionalScale(8),
-        width: proportionalScale(34),
-        height: proportionalScale(34),
-        borderRadius: proportionalScale(17),
+        bottom: proportionalScale(0),
+        width: proportionalScale(26),
+        height: proportionalScale(26),
+        borderRadius: proportionalScale(14),
+        overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#fff',
     },
     name: {
         marginTop: proportionalVerticalScale(18),
-        fontSize: proportionalFontScale(22),
-        lineHeight: proportionalFontScale(30),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
     },
     email: {
         marginTop: proportionalVerticalScale(8),
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalFontScale(22),
+        fontSize: proportionalFontScale(12),
     },
     tabContent: {
-        paddingHorizontal: proportionalScale(40),
+        paddingHorizontal: proportionalScale(16),
     },
     row: {
-        minHeight: proportionalVerticalScale(76),
+        minHeight: proportionalVerticalScale(44),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        marginBottom: proportionalVerticalScale(8),
     },
     rowTitle: {
-        fontSize: proportionalFontScale(18),
-        lineHeight: proportionalFontScale(26),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+        fontWeight: '500',
     },
     rowValue: {
         flex: 1,
         marginLeft: proportionalScale(20),
         textAlign: 'right',
-        fontSize: proportionalFontScale(18),
-        lineHeight: proportionalFontScale(26),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
     },
     rowArrow: {
-        marginLeft: proportionalScale(8),
+        marginLeft: proportionalScale(4),
     },
     dangerText: {
         color: '#F05A5A',
@@ -124,24 +125,24 @@ const styles = StyleSheet.create({
         marginRight: proportionalScale(8),
     },
     sheetContent: {
-        paddingTop: proportionalVerticalScale(24),
+        paddingTop: proportionalVerticalScale(4),
     },
     sheetTitle: {
-        fontSize: proportionalFontScale(22),
-        lineHeight: proportionalFontScale(30),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(18),
+        fontWeight: '500',
         marginBottom: proportionalVerticalScale(28),
     },
     nicknameInput: {
-        minHeight: proportionalVerticalScale(80),
-        borderRadius: proportionalScale(16),
-        paddingHorizontal: proportionalScale(24),
-        fontSize: proportionalFontScale(18),
+        borderRadius: proportionalScale(10),
+        paddingHorizontal: proportionalScale(20),
+        paddingVertical: proportionalScale(16),
+        fontSize: proportionalFontScale(14),
+        fontWeight: '500',
     },
     nicknameTip: {
         marginTop: proportionalVerticalScale(20),
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalFontScale(28),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(22),
     },
     confirmButton: {
         marginTop: proportionalVerticalScale(28),
@@ -153,6 +154,15 @@ const styles = StyleSheet.create({
     logoutModalText: {
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(22),
+    },
+    rowIcon: {
+        marginLeft: proportionalScale(8),
+    },
+    authButton: {
+        height: proportionalVerticalScale(40),
+    },
+    authButtonText: {
+        fontSize: proportionalFontScale(14),
     },
 })
 
@@ -166,8 +176,13 @@ const getAvatarSource = (userInfo, theme) => {
 }
 
 const Arrow = () => (
-    <View style={[styles.rowArrow, { transform: [{ rotate: '180deg' }] }]}>
-        <BackuconV2 size={proportionalScale(18)} fill="#A6A6A6" />
+    <View>
+        <Icon
+            size={proportionalScale(20)}
+            className="text-[--color-text-weak]"
+            style={styles.rowIcon}
+            icon="&#xe657;"
+        />
     </View>
 )
 
@@ -218,7 +233,6 @@ export default function UserCenter() {
             .then(() => {
                 toast.show({
                     message: '用户 ID 已复制',
-                    type: 'success',
                 })
             })
             .catch(() => {
@@ -304,7 +318,7 @@ export default function UserCenter() {
                 >
                     {title}
                 </AppText>
-                <HStack className="items-center flex-1 justify-end">
+                <HStack className="items-center justify-end flex-1">
                     {right || (
                         <AppText
                             className="text-[--color-text-weak]"
@@ -409,14 +423,14 @@ export default function UserCenter() {
 
     return (
         <View
-            className="bg-[--color-bg]"
+            className="bg-[--bg-color]"
             style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
         >
             <View style={styles.header}>
                 <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
                     <BackuconV2 size={proportionalScale(26)} />
                 </Pressable>
-                <AppText className="text-[--color-text]" style={styles.title} fontFamily="semibold">
+                <AppText className="text-[--color-text]" style={styles.title} fontFamily="medium">
                     用户中心
                 </AppText>
             </View>
@@ -427,20 +441,17 @@ export default function UserCenter() {
                     onPress={() => navigation.navigate('EditAvatar')}
                 >
                     <Image source={getAvatarSource(userInfo, theme)} style={styles.avatar} />
-                    <View style={styles.editAvatar}>
-                        <ModifyIcon size={proportionalScale(30)} />
-                        <Icon
-                            size={proportionalScale(16)}
-                            className="text-black"
-                            icon="&#xe657;"
-                            style={{ position: 'absolute', transform: [{ rotate: '-45deg' }] }}
-                        />
+                    <View
+                        style={styles.editAvatar}
+                        className="bg-[--bg-color] border border-[--color-border-icon]"
+                    >
+                        <ModifyIcon size={proportionalScale(20)} />
                     </View>
                 </Pressable>
                 <AppText
                     className="text-[--color-text]"
                     style={styles.name}
-                    fontFamily="semibold"
+                    fontFamily="medium"
                     numberOfLines={1}
                     useFontForAllLanguages
                 >
@@ -469,7 +480,7 @@ export default function UserCenter() {
                     <AppText
                         className="text-[--color-text]"
                         style={styles.sheetTitle}
-                        fontFamily="semibold"
+                        fontFamily="medium"
                     >
                         编辑昵称
                     </AppText>
@@ -499,15 +510,18 @@ export default function UserCenter() {
                         {'\n'}*不超过20字符。支持大小写字母、数字、符号以及多种语言。
                         {'\n'}*您一周只能修改一次昵称。
                     </AppText>
-                    <Button
-                        title="确定"
-                        type="black"
-                        isRounded
-                        height={56}
-                        style={styles.confirmButton}
+
+                    <AppButton
+                        className="flex-1 mt-5 rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-medium"
                         onPress={saveNickname}
-                        isDisabled={savingNickname}
-                    />
+                        disabled={savingNickname}
+                        type="darkdeal"
+                    >
+                        {t('ok_component_okline_common_confirm')}
+                    </AppButton>
                 </View>
             </BottomCard>
 

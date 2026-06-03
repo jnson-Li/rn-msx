@@ -21,13 +21,6 @@ import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
 import pkg from '../../../package.json'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
-import {
-    Button as UIButton,
-    ButtonText,
-    ButtonSpinner,
-    ButtonIcon,
-    ButtonGroup,
-} from '@/components/ui/button'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import BackuconV2 from '@/assets/icon/BackuconV2' // 个人中心返回
 import HomeService from '@/assets/icon/HomeService'
@@ -47,12 +40,12 @@ import {
     WithdrawalRecordIcon,
     TransferRecordIcon,
     GlobalRemitIcon,
+    CheckVersionIcon,
     WalletIcon,
     CopyIcon,
     CalendarIcon,
 } from '@/assets/icon'
-import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
-import { Heading } from '@/components/ui/heading'
+import Icon from '@/components/Icon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
@@ -93,7 +86,6 @@ const styles = StyleSheet.create({
     },
     userName: {
         fontSize: adaptiveFont(18),
-        marginBottom: moderateVerticalScale(2, 0.9),
     },
     uidText: {
         fontSize: adaptiveFont(12),
@@ -106,6 +98,7 @@ const styles = StyleSheet.create({
         borderRadius: moderateScale(5, 0.9),
         paddingHorizontal: moderateScale(8, 0.9),
         paddingVertical: moderateVerticalScale(2, 0.9),
+        marginTop: moderateVerticalScale(6, 0.9),
     },
     kycBadgeText: {
         fontSize: adaptiveFont(12),
@@ -162,21 +155,21 @@ const styles = StyleSheet.create({
         fontSize: adaptiveFont(16),
     },
     aboutCard: {
-        minHeight: proportionalVerticalScale(64),
-        borderRadius: moderateScale(16, 0.9),
+        borderRadius: moderateScale(10, 0.9),
         borderWidth: 1,
         paddingHorizontal: moderateScale(20, 0.9),
+        paddingVertical: moderateVerticalScale(14, 0.9),
         marginTop: moderateVerticalScale(20, 0.9),
         marginBottom: moderateVerticalScale(24, 0.9),
     },
     aboutTitle: {
-        fontSize: adaptiveFont(18),
-        lineHeight: adaptiveFont(24),
-        fontWeight: '600',
-    },
-    aboutValue: {
         fontSize: adaptiveFont(16),
         lineHeight: adaptiveFont(22),
+        fontWeight: '500',
+    },
+    aboutValue: {
+        fontSize: adaptiveFont(14),
+        lineHeight: adaptiveFont(20),
     },
     updateDot: {
         width: moderateScale(6, 0.9),
@@ -295,6 +288,13 @@ const HELP_ITEMS = [
         label: '在线客服',
         labelKey: 'account_asset_online_support',
         icon: <OnlineServiceIcon size={22} />,
+        needLogin: false,
+    },
+    {
+        key: 'check',
+        label: '检查更新',
+        labelKey: 'stonks_about_us',
+        icon: <CheckVersionIcon size={22} />,
         needLogin: false,
     },
 ]
@@ -718,7 +718,7 @@ export default function PersonalCenter({ navigation }) {
                 >
                     <Image source={avatarSource} style={styles.avatar} />
                     {isLogin ? (
-                        <View className="flex-col flex-1" style={[proportStyles.gap8]}>
+                        <View className="flex-col flex-1">
                             <AppText
                                 className="font-[600] leading-normal"
                                 style={[styles.userName, { color: colors.colorTextPrimary }]}
@@ -728,25 +728,20 @@ export default function PersonalCenter({ navigation }) {
                             >
                                 {displayName}
                             </AppText>
-                            {/* <CopyIcon size={16}  /> */}
                             <Pressable
                                 activeOpacity={0.8}
-                                className="flex-row items-start gap-[4px]"
+                                className="flex-row items-center gap-[4px]"
                                 onPress={() => handleCopyUid(userInfo.id)}
                             >
                                 <AppText
-                                    className="font-[400] leading-normal text-[--color-text-weak]"
-                                    style={[
-                                        proportStyles.fs14,
-                                        proportStyles.lh16,
-                                        { includeFontPadding: false },
-                                    ]}
+                                    className="font-[400]  text-[--color-text-weak]"
+                                    style={[proportStyles.fs14]}
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
                                     UID: {userInfo.id}
                                 </AppText>
-                                <View style={{ marginTop: -2 }}>
+                                <View>
                                     <CopyIcon size={20} />
                                 </View>
                             </Pressable>
@@ -811,7 +806,7 @@ export default function PersonalCenter({ navigation }) {
                     {isLogin && (
                         <View style={styles.profileArrow}>
                             <BackuconV2
-                                size={proportionalScale(28)}
+                                size={proportionalScale(26)}
                                 fill={colors.colorTextPrimary}
                             />
                         </View>
@@ -874,10 +869,6 @@ export default function PersonalCenter({ navigation }) {
                         styles.aboutCard,
                         {
                             borderColor: colors.colorBorderLine,
-                            backgroundColor:
-                                theme === 'dark'
-                                    ? 'rgba(255, 255, 255, 0.04)'
-                                    : 'rgba(255, 255, 255, 1)',
                         },
                     ]}
                     onPress={() => navigation.navigate('About')}
@@ -885,7 +876,7 @@ export default function PersonalCenter({ navigation }) {
                     <AppText
                         className="text-[--color-text]"
                         style={styles.aboutTitle}
-                        fontFamily="semibold"
+                        fontFamily="medium"
                     >
                         关于 MSX
                     </AppText>
@@ -894,17 +885,16 @@ export default function PersonalCenter({ navigation }) {
                         <AppText
                             className="text-[--color-text]"
                             style={styles.aboutValue}
-                            fontFamily="regular"
                             useFontForAllLanguages
                         >
                             {hasNewVersion ? '新版本更新' : `v${pkg.version}`}
                         </AppText>
-                        <View style={styles.profileArrow}>
-                            <BackuconV2
-                                size={proportionalScale(20)}
-                                fill={colors.colorTextPrimary}
-                            />
-                        </View>
+                        <Icon
+                            size={proportionalScale(20)}
+                            className="text-[--color-text-weak]"
+                            style={{ marginLeft: proportionalScale(8) }}
+                            icon="&#xe657;"
+                        />
                     </View>
                 </Pressable>
             </ScrollView>

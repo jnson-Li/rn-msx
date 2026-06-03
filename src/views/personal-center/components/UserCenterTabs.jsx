@@ -11,8 +11,8 @@ import {
 const styles = StyleSheet.create({
     tabBar: {
         flexDirection: 'row',
-        paddingHorizontal: proportionalScale(40),
-        marginTop: proportionalVerticalScale(44),
+        paddingHorizontal: proportionalScale(16),
+        marginTop: proportionalVerticalScale(20),
         marginBottom: proportionalVerticalScale(24),
         gap: proportionalScale(40),
     },
@@ -21,14 +21,14 @@ const styles = StyleSheet.create({
         paddingBottom: proportionalVerticalScale(10),
     },
     tabTitle: {
-        fontSize: proportionalFontScale(22),
-        lineHeight: proportionalFontScale(30),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
     },
     indicator: {
         position: 'absolute',
         bottom: 0,
-        width: proportionalScale(40),
+        width: proportionalScale(20),
         height: proportionalVerticalScale(4),
         borderRadius: proportionalVerticalScale(2),
     },
@@ -53,7 +53,7 @@ export default function UserCenterTabs({ index, routes, renderScene, onIndexChan
                                     focused ? 'text-[--color-text]' : 'text-[--color-text-weak]'
                                 }
                                 style={styles.tabTitle}
-                                fontFamily="semibold"
+                                fontFamily="medium"
                             >
                                 {route.title}
                             </AppText>

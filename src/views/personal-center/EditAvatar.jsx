@@ -14,25 +14,30 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { confirmAvatar, uploadAvatar } from '@/api/user-profile'
 import { setUserInfo } from '@/store/slices/userslices'
 import BackuconV2 from '@/assets/icon/BackuconV2'
-import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
+import AvatarDark from '@/assets/icon/avatar/AvatarDark'
+import AvatarLight from '@/assets/icon/avatar/AvatarLight'
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import AppButton from '@/components/AppButton'
+import { useTranslation } from 'react-i18next'
 
 const styles = StyleSheet.create({
     page: {
         flex: 1,
         backgroundColor: '#000',
-        paddingHorizontal: proportionalScale(40),
+        paddingHorizontal: proportionalScale(16),
     },
     avatar: {
+        flex: 1,
         width: proportionalScale(390),
         height: proportionalScale(390),
         borderRadius: proportionalScale(195),
         alignSelf: 'center',
-        marginTop: proportionalVerticalScale(320),
+        marginTop: proportionalVerticalScale(20),
+        overflow: 'hidden',
     },
     backButton: {
         position: 'absolute',
@@ -43,27 +48,26 @@ const styles = StyleSheet.create({
     },
     editButton: {
         position: 'absolute',
-        left: proportionalScale(40),
-        right: proportionalScale(40),
+        left: 0,
+        right: 0,
         bottom: proportionalVerticalScale(70),
         borderColor: '#fff',
         borderWidth: 1,
         backgroundColor: 'transparent',
     },
     modalTitle: {
-        fontSize: proportionalFontScale(20),
-        lineHeight: proportionalFontScale(28),
-        fontWeight: '600',
+        fontSize: proportionalFontScale(18),
+        fontWeight: '500',
         textAlign: 'center',
     },
     modalText: {
         marginTop: proportionalVerticalScale(24),
-        fontSize: proportionalFontScale(17),
-        lineHeight: proportionalFontScale(30),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(24),
     },
     modalButton: {
         flex: 1,
-        height: proportionalVerticalScale(56),
+        height: proportionalVerticalScale(40),
         borderRadius: proportionalScale(10),
         alignItems: 'center',
         justifyContent: 'center',
@@ -72,24 +76,28 @@ const styles = StyleSheet.create({
         height: proportionalVerticalScale(64),
         alignItems: 'center',
         justifyContent: 'center',
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderColor: '#E5E5E5',
     },
     sheetCancel: {
         marginTop: proportionalVerticalScale(8),
-        borderTopWidth: proportionalVerticalScale(6),
-        borderColor: '#F2F2F2',
+
         height: proportionalVerticalScale(76),
     },
     sheetText: {
-        fontSize: proportionalFontScale(20),
-        lineHeight: proportionalFontScale(28),
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalFontScale(26),
     },
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: 'rgba(0,0,0,0.3)',
+    },
+    authButton: {
+        height: proportionalVerticalScale(44),
+        marginBottom: proportionalVerticalScale(20),
+    },
+    authButtonText: {
+        fontSize: proportionalFontScale(14),
     },
 })
 
@@ -111,11 +119,11 @@ export default function EditAvatar() {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
     const toast = useToast()
-    const userInfo = useSelector((state) => state.user.userInfo)
+    const { userInfo, theme } = useSelector((state) => state.user.userInfo)
     const actionSheetRef = useRef(null)
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [uploading, setUploading] = useState(false)
-
+    const { t, i18n } = useTranslation()
     const openActions = useCallback(() => {
         setConfirmOpen(false)
         requestAnimationFrame(() => actionSheetRef.current?.open())
@@ -216,22 +224,21 @@ export default function EditAvatar() {
 
     return (
         <View style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-            <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
-                <BackuconV2 size={proportionalScale(28)} fill="#fff" />
-            </Pressable>
-            <Image source={getAvatarSource(userInfo)} style={styles.avatar} contentFit="cover" />
-            <Button
-                title="编辑头像"
-                type="black"
-                isRounded
-                height={56}
-                fontColor="#fff"
-                style={styles.editButton}
-                onPress={() => setConfirmOpen(true)}
-                isDisabled={uploading}
-            />
+            <View style={styles.avatar}>
+                {theme === 'light' ? <AvatarLight size="100%" /> : <AvatarDark size="100%" />}
+            </View>
 
-            <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} size="md">
+            <AppButton
+                className=" rounded-full border border-[--color-text] "
+                style={styles.authButton}
+                textStyle={styles.authButtonText}
+                textClassName="font-medium"
+                onPress={() => setConfirmOpen(true)}
+                type="hollowout"
+            >
+                编辑头像
+            </AppButton>
+            <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} size="xl">
                 <ModalBackdrop />
                 <ModalContent>
                     <ModalBody className="px-6">
@@ -242,49 +249,46 @@ export default function EditAvatar() {
                             您的头像将用于资料页面、跟单交易页面、交易机器人页面以及观点页面，每7天可以更换一次。
                         </AppText>
                     </ModalBody>
-                    <ModalFooter className="flex-row items-center justify-between px-6 pb-6">
-                        <Pressable
-                            style={[
-                                styles.modalButton,
-                                { backgroundColor: '#F2F2F2', marginRight: proportionalScale(20) },
-                            ]}
+                    <ModalFooter className="flex-row items-center justify-between gap-5 px-6 pb-6">
+                        <AppButton
+                            className="flex-1 rounded-full"
+                            style={styles.modalButton}
+                            textStyle={styles.sheetText}
+                            textClassName="font-medium"
                             onPress={() => setConfirmOpen(false)}
+                            type="gray"
                         >
-                            <AppText
-                                className="text-black"
-                                style={styles.sheetText}
-                                fontFamily="semibold"
-                            >
-                                取消
-                            </AppText>
-                        </Pressable>
-                        <Pressable
-                            style={[styles.modalButton, { backgroundColor: '#000' }]}
+                            {t('colisting_general_btn_cancel')}
+                        </AppButton>
+                        <AppButton
+                            className="flex-1 rounded-full"
+                            style={styles.modalButton}
+                            textStyle={styles.sheetText}
+                            textClassName="font-medium"
                             onPress={openActions}
+                            type="contrast"
                         >
-                            <AppText
-                                className="text-white"
-                                style={styles.sheetText}
-                                fontFamily="semibold"
-                            >
-                                确定
-                            </AppText>
-                        </Pressable>
+                            {t('ok_component_okline_common_confirm')}
+                        </AppButton>
                     </ModalFooter>
                 </ModalContent>
             </Modal>
 
             <BottomCard ref={actionSheetRef}>
                 <Pressable style={styles.sheetItem} onPress={takePhoto}>
-                    <AppText className="text-[--color-text]" style={styles.sheetText}>
+                    <AppText className="text-[--color-text] " style={styles.sheetText}>
                         拍照
                     </AppText>
                 </Pressable>
+                <View className="text-[--color-text] border-b border-[--color-border-window]" />
+
                 <Pressable style={styles.sheetItem} onPress={pickFromLibrary}>
                     <AppText className="text-[--color-text]" style={styles.sheetText}>
                         从相册中选择
                     </AppText>
                 </Pressable>
+                <View className="text-[--color-text] h-1 bg-[--color-border-window]" />
+
                 <Pressable
                     style={[styles.sheetItem, styles.sheetCancel]}
                     onPress={() => actionSheetRef.current?.close()}
