@@ -10,7 +10,7 @@ type CloseIconProps = {
 const ModifyIcon = ({ size = 16, fill }: CloseIconProps) => {
     const theme = useSelector((state: any) => state.user.theme)
 
-    const fillColor = fill ?? (theme === 'light' ? '#0000000' : '#FFFFFF')
+    const fillColor = fill ?? (theme === 'light' ? '#000' : '#FFF')
     const bgColor = theme === 'light' ? '#FFF' : '#000'
     const borderColor = fill ?? (theme === 'light' ? '#EEE' : 'rgba(255, 255, 255, 0.16)')
 
