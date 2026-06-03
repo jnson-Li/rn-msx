@@ -1088,5 +1088,17 @@
     "trade_contract_tp_sl": "Take Profit/Stop Loss",
     "trade_contract_position_tp_sl": "Posición TP/SL",
     "trade_contract_close_failed": "Error al cerrar la posición",
-    "trade_contract_trade_failed": "Operación de contrato fallida"
+    "trade_contract_trade_failed": "Operación de contrato fallida",
+    "trade_contract_overview_heat_rank": "Ranking de popularidad",
+    "trade_contract_overview_market_cap_rank": "Ranking de capitalización",
+    "trade_contract_overview_circulating_supply": "Suministro circulante",
+    "trade_contract_overview_favorite_ratio": "Proporción en favoritos",
+    "trade_contract_overview_circulation_rate": "Tasa de circulación",
+    "trade_contract_overview_all_time_high": "Máximo histórico",
+    "trade_contract_overview_all_time_low": "Mínimo histórico",
+    "trade_contract_overview_issue_date": "Fecha de emisión",
+    "trade_contract_overview_volume_market_cap": "Volumen / capitalización",
+    "trade_contract_overview_max_supply": "Suministro máximo",
+    "trade_contract_overview_max_supply_market_cap": "Cap. de mercado del suministro máximo",
+    "trade_contract_overview_about": "Acerca de {{symbol}}"
 }

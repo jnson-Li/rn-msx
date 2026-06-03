@@ -233,7 +233,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
                 asks: data.a || [],
                 bids: data.b || [],
                 midPrice: data.currentPrice ?? null,
-                midPriceSub: data.currentPrice ?? null,
+                midPriceSub: data.markPrice ?? null,
                 step: data.step ?? null,
                 symbol: data.s ?? null,
                 lastUpdateIdStart: data.U ?? null,

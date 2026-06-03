@@ -1093,5 +1093,17 @@
     "trade_contract_tp_sl": "止盈止損",
     "trade_contract_position_tp_sl": "倉位止盈/止損",
     "trade_contract_close_failed": "平倉失敗",
-    "trade_contract_trade_failed": "合約交易失敗"
+    "trade_contract_trade_failed": "合約交易失敗",
+    "trade_contract_overview_heat_rank": "熱度排名",
+    "trade_contract_overview_market_cap_rank": "市值排名",
+    "trade_contract_overview_circulating_supply": "流通量",
+    "trade_contract_overview_favorite_ratio": "添加自選比例",
+    "trade_contract_overview_circulation_rate": "流通率",
+    "trade_contract_overview_all_time_high": "歷史最高價",
+    "trade_contract_overview_all_time_low": "歷史最低價",
+    "trade_contract_overview_issue_date": "發行日期",
+    "trade_contract_overview_volume_market_cap": "交易量/市值",
+    "trade_contract_overview_max_supply": "最大供應量",
+    "trade_contract_overview_max_supply_market_cap": "最大供應市值",
+    "trade_contract_overview_about": "關於{{symbol}}"
 }

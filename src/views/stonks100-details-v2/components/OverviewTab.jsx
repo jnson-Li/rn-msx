@@ -262,15 +262,15 @@ const OverviewTab = memo(
                                 fmtBigNumber,
                                 isOverviewLoaded,
                             )}
-                            {/* {renderKeyIndicatorRow(
+                            {renderKeyIndicatorRow(
                                 t('stonks_detail_52w_high'),
-                                null,
-                                () => null,
+                                overview.highest52weeks_price,
+                                fmtNum(2),
                                 t('stonks_detail_52w_low'),
-                                null,
-                                () => null,
+                                overview.lowest52weeks_price,
+                                fmtNum(2),
                                 isOverviewLoaded,
-                            )} */}
+                            )}
                         </VStack>
                     </VStack>
 

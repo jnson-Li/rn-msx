@@ -1103,5 +1103,17 @@
     "trade_contract_tp_sl": "利確損切り",
     "trade_contract_position_tp_sl": "ポジション利確/損切り",
     "trade_contract_close_failed": "決済に失敗しました",
-    "trade_contract_trade_failed": "契約取引に失敗しました"
+    "trade_contract_trade_failed": "契約取引に失敗しました",
+    "trade_contract_overview_heat_rank": "人気ランキング",
+    "trade_contract_overview_market_cap_rank": "時価総額ランキング",
+    "trade_contract_overview_circulating_supply": "流通供給量",
+    "trade_contract_overview_favorite_ratio": "ウォッチリスト比率",
+    "trade_contract_overview_circulation_rate": "流通率",
+    "trade_contract_overview_all_time_high": "史上最高価",
+    "trade_contract_overview_all_time_low": "史上最低価",
+    "trade_contract_overview_issue_date": "発行日",
+    "trade_contract_overview_volume_market_cap": "出来高/時価総額",
+    "trade_contract_overview_max_supply": "最大供給量",
+    "trade_contract_overview_max_supply_market_cap": "最大供給時価総額",
+    "trade_contract_overview_about": "{{symbol}}について"
 }

@@ -1097,6 +1097,18 @@
     "trade_contract_position_tp_sl": "Position TP/SL",
     "trade_contract_close_failed": "Failed to close position",
     "trade_contract_trade_failed": "Contract trade failed",
+    "trade_contract_overview_heat_rank": "Popularity Rank",
+    "trade_contract_overview_market_cap_rank": "Market Cap Rank",
+    "trade_contract_overview_circulating_supply": "Circulating Supply",
+    "trade_contract_overview_favorite_ratio": "Watchlist Ratio",
+    "trade_contract_overview_circulation_rate": "Circulation Rate",
+    "trade_contract_overview_all_time_high": "All-time High Price",
+    "trade_contract_overview_all_time_low": "All-time Low Price",
+    "trade_contract_overview_issue_date": "Issue Date",
+    "trade_contract_overview_volume_market_cap": "Volume / Market Cap",
+    "trade_contract_overview_max_supply": "Max Supply",
+    "trade_contract_overview_max_supply_market_cap": "Max Supply Market Cap",
+    "trade_contract_overview_about": "About {{symbol}}",
     "welfare_trial_fund_remaining": "Remaining Trial Fund",
     "welfare_available_balance_desc": "\"Available\" refers to the asset balance available for trading, including remaining trial funds"
 }

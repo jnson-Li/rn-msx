@@ -13,6 +13,7 @@ import {
     toNumber,
 } from '@/views/stonks100-details-v2/components/financeFormatters'
 import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -204,6 +205,11 @@ function TradeQuoteStatsPanel({
             pickFirstValue(detail?.ext_info, ['dividend_ratio_ttm']) ??
             pickFirstValue(contract?.ext_info, ['dividend_ratio_ttm'])
 
+        // 24小时成交额 contract_market_24h_info
+        const highPrice = pickFirstValue(contract?.contract_market_24h_info, ['highPrice'])
+        const lowPrice = pickFirstValue(contract?.contract_market_24h_info, ['lowPrice'])
+        const turnover_24 = pickFirstValue(contract?.contract_market_24h_info, ['turnover'])
+        const volume_24 = pickFirstValue(contract?.contract_market_24h_info, ['volume'])
         return {
             high,
             low,
@@ -230,11 +236,15 @@ function TradeQuoteStatsPanel({
             amplitude,
             dividendTtm,
             dividendYieldTtm,
+            highPrice,
+            lowPrice,
+            turnover_24,
+            volume_24,
         }
     }, [balanceItem.book_value_per_share, contract, detail, overview, price])
 
     const priceColor = Number(changePercent) < 0 ? downColor : upColor
-
+    console.log('contract', metrics.highPrice)
     const priceText =
         price === undefined || price === null
             ? '--'
@@ -283,15 +293,33 @@ function TradeQuoteStatsPanel({
         return fmtPercentRaw(numberValue) ?? '--'
     }
 
-    const formatVolumeValue = (value) => {
-        if (!isExtInfoValid) return '--'
+    const formatContract24hBigValue = (value) => {
         if (!hasValue(value)) return '--'
-        const formatted = formatNumber(value)
-        if (activeMode === 'spot' && isZh) {
-            return `${formatted}${t('trade_quote_volume_unit_wan')}`
-        }
-        return formatted
+        return fmtLocaleBigNumber(value, i18n.language) ?? '--'
     }
+
+    const contractBaseSymbol = formatMarketCryptoSpotBaseSymbol(contract?.symbol ?? detail?.symbol)
+
+    const contractCompactStatsItems = [
+        {
+            label: t('stonks_detail_24h_high'),
+            value: formatNumberWithCommasFixed2(metrics.highPrice, '--'),
+        },
+        {
+            label: t('stonks_detail_24h_low'),
+            value: formatNumberWithCommasFixed2(metrics.lowPrice, '--'),
+        },
+        {
+            label: contractBaseSymbol
+                ? `${t('stonks_detail_24h_volume')} (${contractBaseSymbol})`
+                : t('stonks_detail_24h_volume'),
+            value: formatContract24hBigValue(metrics.turnover_24),
+        },
+        {
+            label: `${t('stonks_detail_24h_turnover')} (USDT)`,
+            value: formatContract24hBigValue(metrics.turnover_24),
+        },
+    ]
 
     const topMiddleItems = [
         { label: t('trade_quote_high'), value: formatPriceValue(metrics.high) },
@@ -400,7 +428,7 @@ function TradeQuoteStatsPanel({
         </View>
     )
 
-    const renderZhInlineMetric = (item, index, compact = false) => {
+    const renderZhInlineMetric = (item, index, compact = false, customMetricStyle) => {
         if (!item) return null
 
         return (
@@ -408,7 +436,9 @@ function TradeQuoteStatsPanel({
                 key={`${item.label}-${index}`}
                 style={[
                     styles.zhInlineMetric,
-                    compact ? styles.zhInlineMetricCompact : styles.zhInlineMetricDetail,
+                    compact && styles.zhInlineMetricCompact,
+                    !compact && !customMetricStyle && styles.zhInlineMetricDetail,
+                    customMetricStyle,
                 ]}
             >
                 <AppText
@@ -477,9 +507,9 @@ function TradeQuoteStatsPanel({
         </View>
     )
 
-    const renderZhInlineColumn = (items, compact = false) => (
-        <View style={[styles.zhInlineColumn, compact && styles.zhInlineColumnCompact]}>
-            {items.map((item, index) => renderZhInlineMetric(item, index, compact))}
+    const renderZhInlineColumn = (items, compact = false, columnStyle, metricStyle) => (
+        <View style={[styles.zhInlineColumn, compact && styles.zhInlineColumnCompact, columnStyle]}>
+            {items.map((item, index) => renderZhInlineMetric(item, index, compact, metricStyle))}
         </View>
     )
 
@@ -595,7 +625,17 @@ function TradeQuoteStatsPanel({
     return (
         <View style={styles.root}>
             {showCompactContractPrice ? (
-                <View style={styles.contractOnlyPriceRow}>{renderPriceBlock(false)}</View>
+                <View style={styles.contractOnlyPriceRow}>
+                    <View style={styles.contractPriceCol}>{renderPriceBlock(false)}</View>
+                    <View style={styles.contractStatsCol}>
+                        {renderZhInlineColumn(
+                            contractCompactStatsItems,
+                            false,
+                            styles.contractStatsColumn,
+                            styles.contractStatsMetric,
+                        )}
+                    </View>
+                </View>
             ) : (
                 <Pressable
                     onPress={() => setExpanded((prev) => !prev)}
@@ -643,8 +683,26 @@ const styles = StyleSheet.create({
         alignSelf: 'stretch',
     },
     contractOnlyPriceRow: {
+        flexDirection: 'row',
         width: '100%',
+        justifyContent: 'space-between',
         alignItems: 'stretch',
+    },
+    contractPriceCol: {
+        width: ps(145),
+        marginRight: ps(12),
+        justifyContent: 'center',
+    },
+    contractStatsCol: {
+        width: ps(147),
+        justifyContent: 'center',
+    },
+    contractStatsColumn: {
+        justifyContent: 'space-between',
+        // gap: pv(4),
+    },
+    contractStatsMetric: {
+        minHeight: pv(14),
     },
     enCollapsedPriceCol: {
         width: ps(145),

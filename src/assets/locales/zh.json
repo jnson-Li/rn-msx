@@ -1094,6 +1094,18 @@
     "trade_contract_position_tp_sl": "仓位止盈/止损",
     "trade_contract_close_failed": "平仓失败",
     "trade_contract_trade_failed": "合约交易失败",
+    "trade_contract_overview_heat_rank": "热度排名",
+    "trade_contract_overview_market_cap_rank": "市值排名",
+    "trade_contract_overview_circulating_supply": "流通量",
+    "trade_contract_overview_favorite_ratio": "添加自选比例",
+    "trade_contract_overview_circulation_rate": "流通率",
+    "trade_contract_overview_all_time_high": "历史最高价",
+    "trade_contract_overview_all_time_low": "历史最低价",
+    "trade_contract_overview_issue_date": "发行日期",
+    "trade_contract_overview_volume_market_cap": "交易量/市值",
+    "trade_contract_overview_max_supply": "最大供应量",
+    "trade_contract_overview_max_supply_market_cap": "最大供应市值",
+    "trade_contract_overview_about": "关于{{symbol}}",
     "welfare_trial_fund_remaining": "剩余体验金",
     "welfare_available_balance_desc": "\"可用\"表示可用于交易的资产余额，其中包括剩余体验金"
 }

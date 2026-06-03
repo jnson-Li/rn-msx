@@ -25,6 +25,14 @@ export const queryUsStocksDetail = (data, params) => {
         params: params,
     })
 }
+// 获取美股加密货币详情数据
+export const queryUsCryptoDetail = (data, params) => {
+    return service({
+        url: `/api/v1/crypto_coin/spot/product/detail/${data}`,
+        method: 'get',
+        params: params,
+    })
+}
 // 美股交易
 export const stockTrade = (data) => {
     return service({

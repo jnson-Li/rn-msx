@@ -1093,5 +1093,17 @@
     "trade_contract_tp_sl": "익절손절",
     "trade_contract_position_tp_sl": "포지션 익절/손절",
     "trade_contract_close_failed": "포지션 청산에 실패했습니다",
-    "trade_contract_trade_failed": "계약 거래에 실패했습니다"
+    "trade_contract_trade_failed": "계약 거래에 실패했습니다",
+    "trade_contract_overview_heat_rank": "인기 순위",
+    "trade_contract_overview_market_cap_rank": "시가총액 순위",
+    "trade_contract_overview_circulating_supply": "유통량",
+    "trade_contract_overview_favorite_ratio": "관심종목 비율",
+    "trade_contract_overview_circulation_rate": "유통률",
+    "trade_contract_overview_all_time_high": "사상 최고가",
+    "trade_contract_overview_all_time_low": "사상 최저가",
+    "trade_contract_overview_issue_date": "발행일",
+    "trade_contract_overview_volume_market_cap": "거래량/시가총액",
+    "trade_contract_overview_max_supply": "최대 공급량",
+    "trade_contract_overview_max_supply_market_cap": "최대 공급 시가총액",
+    "trade_contract_overview_about": "{{symbol}} 정보"
 }

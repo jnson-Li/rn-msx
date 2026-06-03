@@ -1081,5 +1081,17 @@
     "trade_contract_tp_sl": "Тейк-профит/стоп-лосс",
     "trade_contract_position_tp_sl": "Позиция TP/SL",
     "trade_contract_close_failed": "Не удалось закрыть позицию",
-    "trade_contract_trade_failed": "Ошибка контрактной сделки"
+    "trade_contract_trade_failed": "Ошибка контрактной сделки",
+    "trade_contract_overview_heat_rank": "Рейтинг популярности",
+    "trade_contract_overview_market_cap_rank": "Рейтинг по капитализации",
+    "trade_contract_overview_circulating_supply": "Объём в обращении",
+    "trade_contract_overview_favorite_ratio": "Доля в избранном",
+    "trade_contract_overview_circulation_rate": "Коэффициент обращения",
+    "trade_contract_overview_all_time_high": "Исторический максимум",
+    "trade_contract_overview_all_time_low": "Исторический минимум",
+    "trade_contract_overview_issue_date": "Дата выпуска",
+    "trade_contract_overview_volume_market_cap": "Объём / капитализация",
+    "trade_contract_overview_max_supply": "Максимальное предложение",
+    "trade_contract_overview_max_supply_market_cap": "Рыночная кап. макс. предложения",
+    "trade_contract_overview_about": "О {{symbol}}"
 }
