@@ -274,7 +274,7 @@ export default function EditAvatar() {
             </View>
 
             <AppButton
-                className="mx-4 rounded-full border border-[--color-text] "
+                className="mx-4 rounded-full border border-[#FFF]"
                 style={styles.authButton}
                 textStyle={styles.authButtonText}
                 textClassName="font-medium"
