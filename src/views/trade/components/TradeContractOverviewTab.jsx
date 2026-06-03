@@ -109,8 +109,8 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail }) {
                 <HStack style={styles.assetHeader}>
                     <Blurred3DBadge
                         src={viewModel.iconSrc}
-                        containerSize={ps(40)}
-                        size={ps(40)}
+                        containerSize={ps(32)}
+                        size={ps(32)}
                         symbol={viewModel.baseSymbol}
                         forceDark
                         circular
@@ -213,14 +213,14 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingHorizontal: ps(16),
-        paddingTop: pv(8),
+        paddingHorizontal: ps(20),
+        paddingTop: pv(16),
         paddingBottom: pv(16),
-        gap: pv(24),
+        gap: pv(20),
     },
     assetHeader: {
         alignItems: 'center',
-        gap: ps(12),
+        gap: ps(8),
     },
     assetTitleRow: {
         flex: 1,
@@ -229,22 +229,22 @@ const styles = StyleSheet.create({
         flexWrap: 'wrap',
     },
     assetSymbol: {
-        fontSize: pf(24),
-        lineHeight: pf(32),
+        fontSize: pf(16),
+        lineHeight: 'normal',
     },
     assetName: {
         fontSize: pf(14),
         lineHeight: pf(20),
     },
     metricList: {
-        gap: pv(20),
+        gap: pv(14),
     },
     metricRow: {
         alignItems: 'flex-start',
     },
     metricCell: {
         flex: 1,
-        gap: pv(6),
+        gap: pv(4),
         alignItems: 'flex-start',
     },
     metricCellRight: {
