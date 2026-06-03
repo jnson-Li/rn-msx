@@ -2,21 +2,21 @@ import { useState, useEffect, useRef } from 'react'
 import { Button, ButtonText, ButtonSpinner, ButtonIcon, ButtonGroup } from '@/components/ui/button'
 import { Input, InputField, HStack, VStack, InputSlot } from '@/components/ui'
 import { jsTheme } from '@/theme/jstheme'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { Text, TouchableOpacity, View } from 'react-native'
-import { sendEmailCode, changeEmail, getUserProfile } from '@/api/auth'
+import { sendEmailCode, changeEmail } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
 import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
-import { setUserInfo } from '@/store/slices/userslices'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 
 // 简单的邮箱格式验证
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const codeRegex = /^\d{6}$/
 const EmailEdit = () => {
-    const dispatch = useDispatch()
     const navigation = useNavigation()
+    const refreshUserProfile = useRefreshUserProfile()
 
     const { theme, userInfo } = useSelector((state) => state.user)
     const toast = useToast()
@@ -179,8 +179,7 @@ const EmailEdit = () => {
                     position: 'top',
                     offset: -20,
                 })
-                const res = await getUserProfile()
-                dispatch(setUserInfo(res.data))
+                await refreshUserProfile()
                 navigation.goBack()
             }
         } catch (error) {

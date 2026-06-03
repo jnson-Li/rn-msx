@@ -5,9 +5,9 @@ import {
     Pressable,
     View,
     Keyboard,
+    Image,
 } from 'react-native'
 import { useState, useEffect } from 'react'
-import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import HomeHead from './components/HomeHead'
 import HomeSwiper from './components/HomeSwiper'
@@ -40,10 +40,11 @@ const styles = StyleSheet.create({
     },
     avatarButton: {
         borderRadius: proportionalScale(999),
-        minWidth: proportionalScale(32),
-        minHeight: proportionalScale(32),
+        width: proportionalScale(32),
+        height: proportionalScale(32),
         alignItems: 'center',
         justifyContent: 'center',
+        overflow: 'hidden',
     },
     avatar: {
         width: proportionalScale(30),
@@ -54,11 +55,16 @@ const styles = StyleSheet.create({
 export default function HomePage() {
     const navigation = useNavigation()
     const { refreshKey, refreshControlProps } = useRemountRefresh()
-    const { theme } = useSelector((state) => state.user)
+    const { theme, userInfo } = useSelector((state) => state.user)
     const { t, i18n } = useTranslation()
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
     const isFocused = useIsFocused()
+    const avatarSource = userInfo?.preference?.avatar
+        ? { uri: userInfo.preference.avatar }
+        : theme === 'light'
+          ? avatarLight
+          : avatarDark
 
     useEffect(() => {
         getSearchHint()
@@ -81,8 +87,10 @@ export default function HomePage() {
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
                     <Image
-                        source={theme === 'light' ? avatarLight : avatarDark}
+                        key={userInfo?.preference?.avatar || theme}
+                        source={avatarSource}
                         style={styles.avatar}
+                        cachePolicy="none"
                     />
                 </Pressable>
 

@@ -6,7 +6,6 @@ import { useSelector, useDispatch } from 'react-redux'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useTranslation } from 'react-i18next'
-import { getUserProfile } from '@/api/auth'
 
 import { setBiometricIdentification, setValidatorApp, clearUser } from '@/store/slices/userslices'
 import Icon from '@/components/Icon'
@@ -30,7 +29,7 @@ import NotIcon from '@/assets/icon/NotIcon'
 import BottomDrawer from '../../../components/BottomDrawer'
 import { obfuscateEmail } from '@/utils/utils'
 import AlignAndroidText from '@/components/AlignAndroidText'
-import { setUserInfo } from '@/store/slices/userslices'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 
 const AccountSecurity = ({ showPageTitle = true, loginStack = 'AccountSecurity' }) => {
     const { t, i18n } = useTranslation()
@@ -41,6 +40,7 @@ const AccountSecurity = ({ showPageTitle = true, loginStack = 'AccountSecurity' 
     const [showModal, setShowModal] = useState(false)
     const [emailModal, setEmailModal] = useState(false)
     const { requireLogin } = useRequireLogin()
+    const refreshUserProfile = useRefreshUserProfile()
 
     const aonfirmActivation = () => {
         setShowModal(false)
@@ -49,9 +49,7 @@ const AccountSecurity = ({ showPageTitle = true, loginStack = 'AccountSecurity' 
 
     const getUserInfo = async () => {
         try {
-            const res = await getUserProfile()
-            console.log('[ data ] >', res)
-            dispatch(setUserInfo(res.data))
+            await refreshUserProfile()
         } catch (error) {
             console.error('获取用户信息失败:', error)
         }
