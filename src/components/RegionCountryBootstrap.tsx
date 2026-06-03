@@ -47,9 +47,9 @@ export default function RegionCountryBootstrap() {
 
                 console.log('获取地区成功', data)
             })
-            .catch(() => {
+            .catch((e) => {
                 // 失败时保留 persist 里的上次 regionCountryCode / regionLocationDetail，不清空
-                console.error('获取地区失败')
+                console.error('获取地区失败', e)
             })
     }, [dispatch])
 

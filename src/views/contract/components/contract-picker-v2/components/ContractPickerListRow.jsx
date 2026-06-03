@@ -217,6 +217,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     activeCategory,
     onPressItem,
     onToggleFavorite,
+    isFavoritePending = false,
     forceDark = false,
 }) {
     const { t } = useTranslation()
@@ -256,6 +257,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
         <View style={styles.row}>
             <Pressable
                 style={styles.favoriteWrap}
+                disabled={isFavoritePending}
                 onPress={() => onToggleFavorite(item, isFavorite)}
             >
                 <FavoriteIcon

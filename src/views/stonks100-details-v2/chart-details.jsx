@@ -30,6 +30,7 @@ import {
     ActionsheetBackdrop,
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
+import NetworkError from '@/assets/icon/NetworkError'
 import OverviewTab from './components/OverviewTab'
 import NewsTab from './components/NewsTab'
 import FinanceTab from './components/FinanceTab'
@@ -169,6 +170,34 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
     },
+    errorStateWrap: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: proportionalScale(32),
+    },
+    errorStateTitle: {
+        marginTop: proportionalVerticalScale(20),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        color: '#ffffff',
+    },
+    errorStateDesc: {
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(18),
+    },
+    errorRetryButton: {
+        minWidth: proportionalScale(132),
+        height: proportionalVerticalScale(40),
+        marginTop: proportionalVerticalScale(24),
+        borderRadius: proportionalVerticalScale(20),
+        justifyContent: 'center',
+    },
+    errorRetryButtonText: {
+        fontSize: proportionalFontScale(14),
+        fontWeight: '500',
+    },
 })
 
 const CHART_TABS = {
@@ -213,8 +242,11 @@ const Stonks100ChartDetails = ({ route }) => {
     const [searchListModel, setSearchListModel] = useState(false)
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [detailLoading, setDetailLoading] = useState(true)
+    const [detailRequestFailed, setDetailRequestFailed] = useState(false)
     const [extInfo, setExtInfo] = useState(null)
     const [extLoading, setExtLoading] = useState(false)
+    const [refreshNonce, setRefreshNonce] = useState(0)
+    const [retryingError, setRetryingError] = useState(false)
     const [tabLayouts, setTabLayouts] = useState({})
     const [tabViewportWidth, setTabViewportWidth] = useState(0)
     const [tabContentWidth, setTabContentWidth] = useState(0)
@@ -310,6 +342,7 @@ const Stonks100ChartDetails = ({ route }) => {
 
         const fetchCurrentStock = async () => {
             setDetailLoading(true)
+            setDetailRequestFailed(false)
 
             try {
                 let baseData = {}
@@ -350,19 +383,21 @@ const Stonks100ChartDetails = ({ route }) => {
 
                 const detailRes = await queryUsStocksDetail(symbol, { lang: i18n.language })
                 console.log('[ detailRes?.extra?.code ] >', detailRes?.data)
-                if (!cancelled && detailRes?.extra?.code == 0) {
+                if (detailRes?.extra?.code == 0) {
+                    setDetailRequestFailed(false)
                     setCurrentUS((prev) => ({
                         ...(prev?.symbol === symbol ? prev : {}),
                         ...baseData,
                         ...detailRes.data,
                     }))
+                } else {
+                    setDetailRequestFailed(true)
                 }
             } catch (error) {
                 console.error('Error fetching stock details:', error)
+                setDetailRequestFailed(true)
             } finally {
-                if (!cancelled) {
-                    setDetailLoading(false)
-                }
+                setDetailLoading(false)
             }
         }
 
@@ -370,7 +405,7 @@ const Stonks100ChartDetails = ({ route }) => {
         return () => {
             cancelled = true
         }
-    }, [routeSymbol, i18n.language])
+    }, [routeSymbol, i18n.language, refreshNonce])
 
     useEffect(() => {
         let cancelled = false
@@ -403,7 +438,19 @@ const Stonks100ChartDetails = ({ route }) => {
         return () => {
             cancelled = true
         }
-    }, [currentUS?.symbol, i18n.language])
+    }, [currentUS?.symbol, i18n.language, refreshNonce])
+
+    const handleDetailRetry = useCallback(() => {
+        setRetryingError(true)
+        setDetailRequestFailed(false)
+        setRefreshNonce((prev) => prev + 1)
+    }, [])
+
+    useEffect(() => {
+        if (detailLoading) {
+            setRetryingError(false)
+        }
+    }, [detailLoading])
 
     const renderActiveTabPanel = () => {
         if (activeTab === CHART_TABS.QUOTE) {
@@ -508,6 +555,16 @@ const Stonks100ChartDetails = ({ route }) => {
         )
     }
 
+    const hasRenderableCurrentUS = useMemo(() => {
+        if (!currentUS || typeof currentUS !== 'object') return false
+
+        return Object.keys(currentUS).some(
+            (key) => key !== 'symbol' && currentUS[key] !== undefined && currentUS[key] !== null,
+        )
+    }, [currentUS])
+
+    const showLoadErrorState = detailRequestFailed && !detailLoading
+
     return (
         <SafeAreaView
             edges={['top']}
@@ -525,73 +582,107 @@ const Stonks100ChartDetails = ({ route }) => {
                 forceContractDialogDark
                 forceFavoriteDark
             />
-            <View
-                style={[
-                    // styles.tabScrollContainer,
-                    {
-                        borderBottomWidth: StyleSheet.hairlineWidth,
-                        borderBottomColor: fixedDarkColors.borderLine,
-                    },
-                ]}
-            >
-                <View
-                    style={styles.tabViewport}
-                    onLayout={(event) => {
-                        setTabViewportWidth(event.nativeEvent.layout.width)
-                    }}
-                >
-                    <Animated.View style={[styles.tabContent, animatedTabContentStyle]}>
+            {showLoadErrorState ? (
+                <View style={styles.errorStateWrap}>
+                    <NetworkError size={112} />
+                    <AppText
+                        style={styles.errorStateTitle}
+                        className="text-center"
+                        fontFamily="regular"
+                    >
+                        {t('market_list_error_title')}
+                    </AppText>
+                    <AppText
+                        style={[styles.errorStateDesc, { color: fixedDarkColors.subtleText }]}
+                        className="text-center"
+                        fontFamily="regular"
+                    >
+                        {t('market_list_error_network_retry')}
+                    </AppText>
+                    <AppButton
+                        type="gray"
+                        disabled={retryingError}
+                        style={styles.errorRetryButton}
+                        textStyle={styles.errorRetryButtonText}
+                        onPress={handleDetailRetry}
+                    >
+                        {retryingError ? '...' : t('commonall_btn_reload')}
+                    </AppButton>
+                </View>
+            ) : (
+                <>
+                    <View
+                        style={[
+                            // styles.tabScrollContainer,
+                            {
+                                borderBottomWidth: StyleSheet.hairlineWidth,
+                                borderBottomColor: fixedDarkColors.borderLine,
+                            },
+                        ]}
+                    >
                         <View
-                            style={styles.tabRow}
+                            style={styles.tabViewport}
                             onLayout={(event) => {
-                                setTabContentWidth(event.nativeEvent.layout.width)
+                                setTabViewportWidth(event.nativeEvent.layout.width)
                             }}
                         >
-                            {TAB_LIST.map((tab, index) => (
-                                <Pressable
-                                    key={tab.key}
-                                    onPress={() => setActiveTab(tab.key)}
+                            <Animated.View style={[styles.tabContent, animatedTabContentStyle]}>
+                                <View
+                                    style={styles.tabRow}
                                     onLayout={(event) => {
-                                        const { x, width } = event.nativeEvent.layout
-                                        setTabLayouts((prev) => ({
-                                            ...prev,
-                                            [tab.key]: { x, width },
-                                        }))
+                                        setTabContentWidth(event.nativeEvent.layout.width)
                                     }}
-                                    style={[
-                                        styles.tabItem,
-                                        index < TAB_LIST.length - 1 && styles.tabItemSpacing,
-                                    ]}
                                 >
-                                    <AppText
-                                        style={[
-                                            styles.tabText,
-                                            {
-                                                color:
-                                                    activeTab === tab.key
-                                                        ? fixedDarkColors.text
-                                                        : fixedDarkColors.subtleText,
-                                            },
-                                        ]}
-                                        fontFamily="medium"
-                                    >
-                                        {t(tab.labelKey)}
-                                    </AppText>
-                                    {activeTab === tab.key ? (
-                                        <View
+                                    {TAB_LIST.map((tab, index) => (
+                                        <Pressable
+                                            key={tab.key}
+                                            onPress={() => setActiveTab(tab.key)}
+                                            onLayout={(event) => {
+                                                const { x, width } = event.nativeEvent.layout
+                                                setTabLayouts((prev) => ({
+                                                    ...prev,
+                                                    [tab.key]: { x, width },
+                                                }))
+                                            }}
                                             style={[
-                                                styles.tabActiveDash,
-                                                { backgroundColor: fixedDarkColors.text },
+                                                styles.tabItem,
+                                                index < TAB_LIST.length - 1 &&
+                                                    styles.tabItemSpacing,
                                             ]}
-                                        />
-                                    ) : null}
-                                </Pressable>
-                            ))}
+                                        >
+                                            <AppText
+                                                style={[
+                                                    styles.tabText,
+                                                    {
+                                                        color:
+                                                            activeTab === tab.key
+                                                                ? fixedDarkColors.text
+                                                                : fixedDarkColors.subtleText,
+                                                    },
+                                                ]}
+                                                fontFamily="medium"
+                                            >
+                                                {t(tab.labelKey)}
+                                            </AppText>
+                                            {activeTab === tab.key ? (
+                                                <View
+                                                    style={[
+                                                        styles.tabActiveDash,
+                                                        {
+                                                            backgroundColor: fixedDarkColors.text,
+                                                        },
+                                                    ]}
+                                                />
+                                            ) : null}
+                                        </Pressable>
+                                    ))}
+                                </View>
+                            </Animated.View>
                         </View>
-                    </Animated.View>
-                </View>
-            </View>
-            {renderActiveTabPanel()}
+                    </View>
+                    {renderActiveTabPanel()}
+                </>
+            )}
 
             <Actionsheet
                 isOpen={searchListModel}

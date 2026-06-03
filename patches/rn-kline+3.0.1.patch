@@ -1,196 +1,301 @@
-diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-index 0000000..1111111 100644
-@@ -12,10 +12,21 @@
- #import "KLineInfoView.h"
- #import <math.h>
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
+index c3c4344..3c606b3 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
+@@ -21,6 +21,7 @@ import com.kline.adapter.KLineChartAdapter
+ import com.kline.callback.SlidListener
+ import com.kline.formatter.DateFormatter
+ import com.kline.formatter.ValueFormatter
++import com.kline.formatter.VolValueFormatter
+ import com.kline.model.KLineEntity
+ import com.kline.utils.DpUtil
+ import com.kline.view.KChartView
+@@ -54,6 +55,7 @@ class KlineViewManager : ViewGroupManager<LinearLayout>(),
+     _container = layout.findViewById(R.id.kLineContainer)
+     _container?.visibility = View.VISIBLE;
+     _chartView = _container?.findViewById(R.id.kLineChart)
++    _chartView?.setVolFormatter(VolValueFormatter("%.2f"))
+     _chartView?.setAdapter(adapter)
+     _chartView?.setSlidListener(object : SlidListener {
+       override fun onSlidLeft() {
+@@ -174,12 +176,7 @@ class KlineViewManager : ViewGroupManager<LinearLayout>(),
  
--@interface KLineChartView()
-+/// 超过该位移后才判定横/纵方向，避免轻微抖动误判。
-+static const CGFloat kKLinePanDirectionLockThreshold = 6.0;
-+/// 仅当纵向位移明显大于横向时才交给外层 ScrollView（避免左滑 K 线时误触发页面下滚）。
-+static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+   @ReactProp(name = "volFormatter")
+   override fun setVolFormatter(view: LinearLayout?, format: String?) {
+-    if (format == null) return
+-    _chartView?.setVolFormatter(object : ValueFormatter() {
+-      override fun format(value: Double): String {
+-        return String.format(format, value)
+-      }
+-    })
++    _chartView?.setVolFormatter(VolValueFormatter(format ?: "%.2f"))
+   }
+ 
+   @ReactProp(name = "dateTimeFormatter")
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java b/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java
+new file mode 100644
+index 0000000..18c0313
+--- /dev/null
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java
+@@ -0,0 +1,26 @@
++package com.kline.formatter;
 +
-+@interface KLineChartView () <UIGestureRecognizerDelegate>
- @property(nonatomic,strong) KLinePainterView *painterView;
- @property(nonatomic,strong) KLineInfoView *infoView;
- 
-+@property(nonatomic,strong) UIPanGestureRecognizer *panGesture;
-+@property(nonatomic,strong) UILongPressGestureRecognizer *longPressGesture;
-+@property(nonatomic,strong) UIPinchGestureRecognizer *pinchGesture;
-+@property(nonatomic,assign) BOOL panGestureAxisLocked;
-+@property(nonatomic,assign) BOOL panGestureIsHorizontal;
++import java.util.Locale;
 +
- @property(nonatomic,assign) CGFloat maxScroll;
- @property(nonatomic,assign) CGFloat minScroll;
++/**
++ * 成交量格式化，与 iOS BaseChartRenderer.volFormat 规则一致。
++ */
++public class VolValueFormatter implements IValueFormatter {
++
++    private final String baseFormat;
++
++    public VolValueFormatter(String baseFormat) {
++        this.baseFormat = (baseFormat == null || baseFormat.isEmpty()) ? "%.2f" : baseFormat;
++    }
++
++    @Override
++    public String format(double value) {
++        if (value > 10000 && value < 999999) {
++            return String.format(Locale.US, baseFormat + "K", value / 1000);
++        }
++        if (value > 1000000) {
++            return String.format(Locale.US, baseFormat + "M", value / 1000000);
++        }
++        return String.format(Locale.US, baseFormat, value);
++    }
++}
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java
+index 1977f7f..48f815d 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java
+@@ -94,7 +94,7 @@ public class VolumeRenderer extends BaseRenderer {
+         if (0 != vol && top > bottom - 2) {
+             top = bottom - 2;
+         }
+-        if ((view.getKlineStatus() == Status.KLINE_SHOW_TIME_LINE) || view.getVolChartStatus() == Status.VOL_SHOW_VERTICAL_BAR) {
++        if (view.getVolChartStatus() == Status.VOL_SHOW_VERTICAL_BAR) {
+             canvas.drawRect(curX - lineVolWidth, top, curX + lineVolWidth, bottom, linePaint);
+         } else if (close >= open) {//涨
+             canvas.drawRect(curX - r, top, curX + r, bottom, increasePaint);
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
+index 915350b..d42a65b 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
+@@ -52,6 +52,8 @@ import java.util.Set;
+ public class KChartView extends BaseKChartView {
  
-@@ -256,16 +267,113 @@
-                 weakSelf.infoView.frame = CGRectMake(weakSelf.frame.size.width - weakSelf.infoView.frame.size.width - padding, 30,  weakSelf.infoView.frame.size.width,  weakSelf.infoView.frame.size.height);
-             }
-         };
--        UIPanGestureRecognizer *panGesture = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragKlineEvent:)];
--        UILongPressGestureRecognizer *longGresture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPressKlineEvent:)];
--        UIPinchGestureRecognizer *pinGesture = [[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(secalXEvent:)];
--        [_painterView addGestureRecognizer:panGesture];
--        [_painterView addGestureRecognizer:longGresture];
--        [_painterView addGestureRecognizer:pinGesture];
-+        _panGesture = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragKlineEvent:)];
-+        _panGesture.delegate = self;
-+        _panGesture.cancelsTouchesInView = YES;
-+        _longPressGesture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPressKlineEvent:)];
-+        _pinchGesture = [[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(secalXEvent:)];
-+        [_painterView addGestureRecognizer:_panGesture];
-+        [_painterView addGestureRecognizer:_longPressGesture];
-+        [_painterView addGestureRecognizer:_pinchGesture];
+     private View progressBar;
++    private int macdIncreaseColor = Color.parseColor("#03C087");
++    private int macdDecreaseColor = Color.parseColor("#FF605A");
+ 
+     public KChartView(Context context) {
+         this(context, null);
+@@ -198,8 +200,9 @@ public class KChartView extends BaseKChartView {
+ 
+ 
+                 //macd
+-                setMacdChartColor(array.getColor(R.styleable.KChartView_macdIncreaseColor, Color.parseColor("#03C087")),
+-                        array.getColor(R.styleable.KChartView_macdDecreaseColor, Color.parseColor("#FF605A")));
++                macdIncreaseColor = array.getColor(R.styleable.KChartView_macdIncreaseColor, Color.parseColor("#03C087"));
++                macdDecreaseColor = array.getColor(R.styleable.KChartView_macdDecreaseColor, Color.parseColor("#FF605A"));
++                setMacdChartColor(macdIncreaseColor, macdDecreaseColor);
+                 setMACDWidth(array.getDimension(R.styleable.KChartView_macdWidth, 10));
+                 setDIFColor(array.getColor(R.styleable.KChartView_difColor, Color.parseColor("#F6DC93")));
+                 setDEAColor(array.getColor(R.styleable.KChartView_deaColor, Color.parseColor("#61D1C0")));
+@@ -1134,6 +1137,8 @@ public class KChartView extends BaseKChartView {
+     public KChartView setIncreaseColor(int color) {
+         mainRenderer.setIncreaseColor(color);
+         volumeRenderer.setIncreaseColor(color);
++        macdIncreaseColor = color;
++        setMacdChartColor(macdIncreaseColor, macdDecreaseColor);
+         return this;
      }
-     return self;
+ 
+@@ -1146,6 +1151,8 @@ public class KChartView extends BaseKChartView {
+     public KChartView setDecreaseColor(int color) {
+         mainRenderer.setDecreaseColor(color);
+         volumeRenderer.setDecreaseColor(color);
++        macdDecreaseColor = color;
++        setMacdChartColor(macdIncreaseColor, macdDecreaseColor);
+         return this;
+     }
+ 
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
+index 779a813..9ff7758 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
+@@ -91,6 +91,10 @@ NS_ASSUME_NONNULL_BEGIN
+ 
+ @property(nonatomic,assign) CGFloat legendMarginLeft;
+ 
++@property(nonatomic, copy) NSArray<NSString *> *selectedInfoLabels;
++
++@property(nonatomic, assign) BOOL hideMarketInfoBox;
++
+ @end
+ 
+ NS_ASSUME_NONNULL_END
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+index 72f387b..28689c4 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+@@ -241,6 +241,16 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+   self.painterView.mainValueFormatter = mainValueFormatter;
  }
  
-+- (BOOL)isGestureFromScrollView:(UIGestureRecognizer *)gesture {
-+    UIView *view = gesture.view;
-+    while (view != nil) {
-+        if ([view isKindOfClass:[UIScrollView class]]) {
-+            return YES;
-+        }
-+        view = view.superview;
-+    }
-+    return NO;
++-(void)setSelectedInfoLabels:(NSArray<NSString *> *)selectedInfoLabels {
++  _selectedInfoLabels = [selectedInfoLabels copy];
++  self.painterView.selectedInfoLabels = _selectedInfoLabels;
 +}
 +
-+- (void)failPanGestureForParentScroll:(UIPanGestureRecognizer *)gesture {
-+    self.panGestureAxisLocked = YES;
-+    self.panGestureIsHorizontal = NO;
-+    _isDrag = NO;
-+    if (gesture.state == UIGestureRecognizerStatePossible
-+        || gesture.state == UIGestureRecognizerStateBegan
-+        || gesture.state == UIGestureRecognizerStateChanged) {
-+        gesture.enabled = NO;
-+        gesture.enabled = YES;
-+    }
++-(void)setHideMarketInfoBox:(BOOL)hideMarketInfoBox {
++  _hideMarketInfoBox = hideMarketInfoBox;
++  self.painterView.hideMarketInfoBox = hideMarketInfoBox;
 +}
 +
-+- (BOOL)isVerticalDominantPanWithAbsX:(CGFloat)absX absY:(CGFloat)absY {
-+    return absY > absX * kKLinePanVerticalDominanceRatio;
-+}
-+
-+- (BOOL)lockPanGestureAxisIfNeeded:(UIPanGestureRecognizer *)gesture {
-+    if (self.panGestureAxisLocked) {
-+        return self.panGestureIsHorizontal;
-+    }
-+
-+    CGPoint translation = [gesture translationInView:self.painterView];
-+    CGFloat absX = fabs(translation.x);
-+    CGFloat absY = fabs(translation.y);
-+
-+    if (absX < kKLinePanDirectionLockThreshold && absY < kKLinePanDirectionLockThreshold) {
-+        return NO;
-+    }
-+
-+    self.panGestureAxisLocked = YES;
-+    if ([self isVerticalDominantPanWithAbsX:absX absY:absY]) {
-+        [self failPanGestureForParentScroll:gesture];
-+        return NO;
-+    }
-+
-+    self.panGestureIsHorizontal = YES;
-+    CGPoint point = [gesture locationInView:self.painterView];
-+    self.rightBlankFactor = 2.0;
-+    [self initIndicatirs];
-+    _dragbeginX = point.x;
-+    _isDrag = YES;
-+    _lastScrollX = self.scrollX;
-+    return YES;
-+}
-+
-+#pragma mark - UIGestureRecognizerDelegate
-+
-+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer {
-+    if (gestureRecognizer == self.panGesture) {
-+        self.panGestureAxisLocked = NO;
-+        self.panGestureIsHorizontal = NO;
-+        _isDrag = NO;
-+
-+        UIPanGestureRecognizer *pan = (UIPanGestureRecognizer *)gestureRecognizer;
-+        CGPoint velocity = [pan velocityInView:self.painterView];
-+        CGFloat absVelX = fabs(velocity.x);
-+        CGFloat absVelY = fabs(velocity.y);
-+        if (absVelX > 0.01 || absVelY > 0.01) {
-+            if (absVelY > absVelX * kKLinePanVerticalDominanceRatio) {
-+                return NO;
-+            }
-+        }
-+    }
-+    return YES;
-+}
-+
-+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
-+    shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
-+    // 不与父 ScrollView 同时识别，避免左滑 K 线时外层跟着上下滚。
-+    return NO;
-+}
-+
-+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
-+    shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
-+    if (gestureRecognizer != self.panGesture) {
-+        return NO;
-+    }
-+    if (![self isGestureFromScrollView:otherGestureRecognizer]) {
-+        return NO;
-+    }
-+    // 已判定为横向拖动时，父 ScrollView 需等待图表 pan 结束，避免抢手势。
-+    return self.panGestureAxisLocked && self.panGestureIsHorizontal;
-+}
-+
+ - (instancetype)initWithFrame:(CGRect)frame
+ {
+     self = [super initWithFrame:frame];
+@@ -255,6 +265,8 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+         _painterView = [[KLinePainterView alloc] initWithFrame:self.bounds datas:_datas scrollX:_scrollX isLine:_isLine scaleX:_scaleX isLongPress:_isLongPress mainState:_mainState secondaryState:_secondaryState];
+         _painterView.baseCandleWidth = [self effectiveBaseCandleWidth];
+         _painterView.legendMarginLeft = _legendMarginLeft;
++        _painterView.selectedInfoLabels = _selectedInfoLabels;
++        _painterView.hideMarketInfoBox = _hideMarketInfoBox;
+         [self addSubview:_painterView];
+          __weak typeof(self) weakSelf = self;
+         _painterView.showInfoBlock = ^(KLineModel * _Nonnull model, BOOL isLeft) {
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
+index 02942e8..c662d78 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
+@@ -80,6 +80,12 @@ NS_ASSUME_NONNULL_BEGIN
  
- -(void)initIndicatirs {
-     [self updateScrollRange];
-@@ -306,29 +414,45 @@
-     switch (gesture.state) {
-         case UIGestureRecognizerStateBegan:
-         {
--            CGPoint point = [gesture locationInView:self.painterView];
--            self.rightBlankFactor = 2.0;
--            [self initIndicatirs];
--            _dragbeginX = point.x;
--            _isDrag = true;
-+            self.panGestureAxisLocked = NO;
-+            self.panGestureIsHorizontal = NO;
-+            _isDrag = NO;
-         } break;
-         case UIGestureRecognizerStateChanged:
-         {
-+            if (![self lockPanGestureAxisIfNeeded:gesture]) {
-+                return;
-+            }
-             CGPoint point = [gesture locationInView:self.painterView];
-             CGFloat dragX = point.x - _dragbeginX;
-             self.scrollX = [self clamp:_lastScrollX + dragX min:_minScroll max:_maxScroll];
-         } break;
-         case UIGestureRecognizerStateEnded:
-         {
-+            if (!self.panGestureIsHorizontal) {
-+                self.panGestureAxisLocked = NO;
-+                self.panGestureIsHorizontal = NO;
-+                _isDrag = NO;
-+                break;
-+            }
-             CGPoint speed = [gesture velocityInView:self.painterView];
-             self.speedX = speed.x;
-             _isDrag = false;
-             self.lastScrollX = self.scrollX;
-+            self.panGestureAxisLocked = NO;
-+            self.panGestureIsHorizontal = NO;
-             if(speed.x != 0) {
-                 _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(refreshEvent:)];
-                 [_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
-             }
-         }break;
-+        case UIGestureRecognizerStateCancelled:
-+        case UIGestureRecognizerStateFailed:
-+        {
-+            _isDrag = NO;
-+            self.panGestureAxisLocked = NO;
-+            self.panGestureIsHorizontal = NO;
-+        } break;
-         default:
-             break;
+ @property(nonatomic,assign) CGFloat legendMarginLeft;
+ 
++/** 长按信息框标签，需 8 项：时间/开/高/低/收/涨跌额/涨跌幅/成交量 */
++@property(nonatomic, copy) NSArray<NSString *> *selectedInfoLabels;
++
++/** 是否隐藏长按信息框，默认 NO */
++@property(nonatomic, assign) BOOL hideMarketInfoBox;
++
+ @property(nonatomic,copy) void(^showInfoBlock)(KLineModel *model, BOOL isLeft);
+ 
+ - (instancetype)initWithFrame:(CGRect)frame
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+index d6dffbe..e57cf2f 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
+@@ -619,10 +619,79 @@
+     CGContextAddRect(context, CGRectMake(curX - dateRect.size.width / 2 - datepadding, CGRectGetMinY(self.dateRect), dateRect.size.width + datepadding * 2, dateRect.size.height + datepadding * 2));
+     CGContextDrawPath(context, kCGPathFillStroke);
+     [self.mainRenderer drawText:dateText atPoint:CGPointMake(curX - dateRect.size.width  / 2, CGRectGetMinY(self.dateRect) + datepadding) fontSize:ChartStyle_defaultTextSize textColor: [UIColor whiteColor]];
+-    self.showInfoBlock(curPoint, isLeft);
++    [self drawMarketInfoBox:context curPoint:curPoint isLeft:isLeft];
+     [self drawTopText:context curPoint:curPoint];
+ }
+ 
++-(void)drawMarketInfoBox:(CGContextRef)context curPoint:(KLineModel *)curPoint isLeft:(BOOL)isLeft {
++    if (self.hideMarketInfoBox) {
++        return;
++    }
++    if (self.selectedInfoLabels.count < 8) {
++        return;
++    }
++
++    NSString *priceFormat = self.mainValueFormatter.length > 0 ? self.mainValueFormatter : @"%.2f";
++    NSString *volFormat = self.volFormatter.length > 0 ? self.volFormatter : @"%.2f";
++    CGFloat diff = curPoint.close - curPoint.open;
++    NSString *sign = diff >= 0 ? @"+" : @"-";
++    UIColor *changeColor = diff >= 0 ? (self.increaseColor ?: ChartColors_upColor) : (self.decreaseColor ?: ChartColors_dnColor);
++
++    NSString *timeStr = [self calculateDateText:curPoint.id];
++    NSString *openStr = [NSString stringWithFormat:priceFormat, curPoint.open];
++    NSString *highStr = [NSString stringWithFormat:priceFormat, curPoint.high];
++    NSString *lowStr = [NSString stringWithFormat:priceFormat, curPoint.low];
++    NSString *closeStr = [NSString stringWithFormat:priceFormat, curPoint.close];
++    NSString *changeStr = [NSString stringWithFormat:@"%@%@", sign, [NSString stringWithFormat:priceFormat, fabs(diff)]];
++    CGFloat changePercent = curPoint.open != 0 ? (diff * 100.0) / curPoint.open : 0;
++    NSString *changeRateStr = [NSString stringWithFormat:@"%@%.2f%%", sign, fabs(changePercent)];
++    NSString *volStr = [_mainRenderer volFormat:curPoint.vol volFormatter:volFormat];
++
++    NSArray<NSString *> *values = @[timeStr, openStr, highStr, lowStr, closeStr, changeStr, changeRateStr, volStr];
++
++    CGFloat fontSize = ChartStyle_defaultTextSize;
++    CGFloat padding = 4;
++    CGFloat margin = 5;
++    CGFloat top = ChartStyle_topPadding;
++    CGFloat lineHeight = fontSize + 4;
++    CGFloat maxWidth = 0;
++
++    NSMutableArray<NSString *> *lines = [NSMutableArray arrayWithCapacity:8];
++    for (NSInteger i = 0; i < 8; i++) {
++        NSString *line = [NSString stringWithFormat:@"%@%@", self.selectedInfoLabels[i], values[i]];
++        [lines addObject:line];
++        CGRect rect = [line getRectWithFontSize:fontSize];
++        maxWidth = MAX(maxWidth, rect.size.width);
++    }
++
++    maxWidth += padding * 2;
++    CGFloat height = padding * 2 + lineHeight * 8;
++    CGFloat left = isLeft ? margin : (self.frame.size.width - maxWidth - margin);
++    CGRect boxRect = CGRectMake(left, top, maxWidth, height);
++
++    UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:boxRect cornerRadius:padding / 2.0];
++    CGContextAddPath(context, path.CGPath);
++    CGContextSetFillColorWithColor(context, ChartColors_markerBgColor.CGColor);
++    CGContextFillPath(context);
++    CGContextAddPath(context, path.CGPath);
++    CGContextSetStrokeColorWithColor(context, ChartColors_markerBorderColor.CGColor);
++    CGContextSetLineWidth(context, 0.5);
++    CGContextStrokePath(context);
++
++    CGFloat y = top + padding;
++    for (NSInteger i = 0; i < 8; i++) {
++        UIColor *textColor = [UIColor whiteColor];
++        if (i == 5 || i == 6) {
++            textColor = changeColor;
++        }
++        [self.mainRenderer drawText:lines[i]
++                            atPoint:CGPointMake(left + padding, y)
++                           fontSize:fontSize
++                          textColor:textColor];
++        y += lineHeight;
++    }
++}
++
+ -(void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint {
+     [_mainRenderer drawTopText:context curPoint:curPoint mainValueFormatter:_mainValueFormatter volFormatter:_volFormatter];
+     if(_volRenderer != nil) {
+diff --git a/node_modules/rn-kline/ios/KlineView.mm b/node_modules/rn-kline/ios/KlineView.mm
+index 1947c96..b3838e3 100644
+--- a/node_modules/rn-kline/ios/KlineView.mm
++++ b/node_modules/rn-kline/ios/KlineView.mm
+@@ -127,7 +127,10 @@ using namespace facebook::react;
      }
+   }
+   // 设置交易量绘制 BarChart/LineChart ⚠️暂时忽略 volChartStatues
+-  // 是否隐藏信息框 默认false ⚠️暂时忽略 hideMarketInfoBox
++  // 是否隐藏信息框 默认false
++  if (oldViewProps.hideMarketInfoBox != newViewProps.hideMarketInfoBox) {
++    _klineCharView.hideMarketInfoBox = newViewProps.hideMarketInfoBox;
++  }
+   // 网格列
+   if (oldViewProps.gridColumns != newViewProps.gridColumns) {
+     _klineCharView.gridColumns = newViewProps.gridColumns;
+@@ -210,7 +213,14 @@ using namespace facebook::react;
+   // 设置选择器弹出框 ⚠️暂时忽略 selectedInfoBox
+   // 选中时X坐标边框线宽 ⚠️暂时忽略 selectedLabelBorderWidth
+   // 选中时X坐标边框线颜色 ⚠️暂时忽略 selectedLabelBorderColor
+-  // 设置选中框的文本 ⚠️暂时忽略 selectedInfoLabels
++  // 设置选中框的文本
++  if (oldViewProps.selectedInfoLabels != newViewProps.selectedInfoLabels) {
++    NSMutableArray<NSString *> *labels = [NSMutableArray arrayWithCapacity:newViewProps.selectedInfoLabels.size()];
++    for (const auto &label : newViewProps.selectedInfoLabels) {
++      [labels addObject:[[NSString alloc] initWithUTF8String:label.c_str()]];
++    }
++    _klineCharView.selectedInfoLabels = labels;
++  }
+   // 设置十字线跟随手势移动/显示收盘价 ⚠️暂时忽略 crossFollowTouch
+   // 设置y轴上Label与视图右边距 ⚠️暂时忽略 yLabelMarginBorder
+   // 设置背景色顶部颜色

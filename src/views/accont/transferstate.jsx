@@ -62,7 +62,7 @@ export default function TransferState({ route, navigation }) {
     return (
         <View className="flex-col justify-between flex-1" style={proportStyles.ph20}>
             <View
-                style={[proportStyles.gap32, { height: '60%' }]}
+                style={[proportStyles.gap16, { height: '60%' }]}
                 className="flex flex-col items-center justify-center w-full"
             >
                 <View className="flex flex-col items-center">

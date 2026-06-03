@@ -3,6 +3,7 @@ import AppText from '@/components/AppText'
 import { memo, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
+import EyeCloseIcon from '@/assets/icon/home/EyeCloseIcon'
 import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
 import { getStockhomeAssets } from '@/api/us-trade'
 import { CartesianChart, Line, useChartPressState } from 'victory-native'
@@ -73,6 +74,13 @@ const styles = StyleSheet.create({
         flex: 1,
     },
 })
+
+const CHART_CURVE_PADDING = {
+    top: verticalScale(10),
+    bottom: verticalScale(10),
+    left: scale(6),
+    right: scale(6),
+}
 
 const formatCurrencyValue = (value, fallback = '$0.00') => {
     if (value === undefined || value === null || value === '') return fallback
@@ -331,13 +339,9 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                     </AlignAndroidText>
                     <Pressable onPress={handleShowBalance} hitSlop={10}>
                         {showBalance ? (
-                            <Icon
-                                size={proportionalScale(16)}
-                                className="text-[--color-icon-subtle]"
-                                icon="&#xe6b6;"
-                            />
+                            <EyeCloseIcon size={proportionalScale(18)} />
                         ) : (
-                            <EyeIcon size={proportionalScale(16)} />
+                            <EyeIcon size={proportionalScale(18)} />
                         )}
                     </Pressable>
                 </View>
@@ -426,7 +430,7 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                                 lineWidth: 0,
                                 strokeColor: 'transparent',
                             }}
-                            domainPadding={5}
+                            domainPadding={CHART_CURVE_PADDING}
                         >
                             {({ points }) => (
                                 <>
@@ -434,6 +438,9 @@ function AssetBalanceCard({ onTodayEarningsPress = () => {}, snapshotData }) {
                                         points={points.amount}
                                         color={displayConfig.chartLineColor}
                                         strokeWidth={scale(1.5)}
+                                        strokeCap="round"
+                                        strokeJoin="round"
+                                        curveType="natural"
                                     />
                                     {isActive && (
                                         <Circle

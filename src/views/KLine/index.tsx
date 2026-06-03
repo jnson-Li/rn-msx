@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
-import { KLineChart, KLineState } from 'rn-kline'
+import { KLineChart, KLineState, IndexdDrawType, VolChartType } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
 import { getKLineData } from '@/api/us-trade'
@@ -68,7 +68,15 @@ const getFixedDarkColors = (priceColorConfig: any = {}) => ({
 })
 
 const IOS_CANDLE_WIDTH = 6
+/** 成交量轴/图例格式，与 iOS 默认 volFormatter 语义一致（大数显示 K/M） */
+const VOL_FORMATTER = '%.2f'
+/** 主图 MA / MACD 副图图例配色（与页面统一，避免 Android 使用 rn-kline 内置默认色） */
+const KLINE_MA1_COLOR = '#FF59C5'
+const KLINE_MA2_COLOR = '#AB6EF5'
+const KLINE_MA3_COLOR = '#FAAD14'
 const WEEK_START_UTC_MONDAY_SEC = 4 * 86400
+/** MA/BOLL 图例距主图区域上边缘（rn-kline: mainLegendMarginTop） */
+const KLINE_MAIN_LEGEND_MARGIN_TOP = proportionalVerticalScale(8)
 
 export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
     const { t, i18n } = useTranslation()
@@ -78,6 +86,8 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
     const { period, priceColorConfig } = useSelector((state) => state.user)
     const fixedDarkTheme = useMemo(() => getFixedDarkTheme(priceColorConfig), [priceColorConfig])
     const fixedDarkColors = useMemo(() => getFixedDarkColors(priceColorConfig), [priceColorConfig])
+    /** MA/BOLL 图例距图表左边缘（rn-kline: legendMarginLeft，逻辑 dp/pt） */
+    const legendMarginLeft = useMemo(() => proportionalScale(20), [])
 
     const [kLineState, setKLineState] = useState(KLineState.K_LINE)
     const [goodsRWA, setGoodsRWA] = useState<any>({})
@@ -411,7 +421,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     style={{
                         display: 'flex',
                         flexDirection: 'row',
-                        marginHorizontal: proportionalScale(16),
+                        marginHorizontal: proportionalScale(20),
                     }}
                 >
                     <View
@@ -471,9 +481,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     loading={loading}
                     style={styles.kline}
                     kLineState={kLineState}
+                    indexdDrawType={IndexdDrawType.MACD}
+                    volChartStatues={VolChartType.BAR_CHART}
                     onSlidLeft={onSlidLeft}
                     onSlidRight={onSlidRight}
                     mainValueFormatter={getPriceFormatter()}
+                    volFormatter={VOL_FORMATTER}
                     dateTimeFormatter={dateTimeFormatter[period]}
                     selectedInfoLabels={labels.map((str) => `${t(str)}   `)}
                     candleWidth={Platform.OS === 'ios' ? IOS_CANDLE_WIDTH : undefined}
@@ -485,11 +498,16 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                     increaseColor={fixedDarkColors.upText}
                     decreaseColor={fixedDarkColors.downText}
                     gridColumns={4}
-                    ma1Color="#FF59C5"
-                    ma2Color="#AB6EF5"
-                    ma3Color="#FAAD14"
-                    volMa1Color="#FAAD14"
-                    volMa2Color="#AB6EF5"
+                    ma1Color={KLINE_MA1_COLOR}
+                    ma2Color={KLINE_MA2_COLOR}
+                    ma3Color={KLINE_MA3_COLOR}
+                    difColor={KLINE_MA1_COLOR}
+                    deaColor={KLINE_MA2_COLOR}
+                    macdColor={KLINE_MA3_COLOR}
+                    volMa1Color={KLINE_MA3_COLOR}
+                    volMa2Color={KLINE_MA2_COLOR}
+                    legendMarginLeft={legendMarginLeft}
+                    // mainLegendMarginTop={KLINE_MAIN_LEGEND_MARGIN_TOP}
                 />
                 {loading ? (
                     <View style={[styles.loading, { backgroundColor: fixedDarkColors.background }]}>
