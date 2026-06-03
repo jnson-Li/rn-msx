@@ -1,0 +1,321 @@
+/**
+ * GameWebView — 小游戏 H5 容器
+ *
+ * 通过 JSBridge 串联 OAuth 授权与资金划转授权流程。
+ * - OAuth 直连开放平台 /oauth/authorize
+ * - 资金划转走开放平台 native precheck/confirm
+ */
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import WebView, { WebViewMessageEvent } from 'react-native-webview'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useTranslation } from 'react-i18next'
+
+import { INJECT_SCRIPT, parseBridgeMessage } from './sdk/OAuthBridge'
+import { OAuthModal } from './sdk/OAuthModal'
+import { TransferAuthModal } from './sdk/TransferAuthModal'
+import { useOAuth } from './sdk/useOAuth'
+import { useTransferAuth } from './sdk/useTransferAuth'
+import { fetchAppDetail } from './sdk/openPlatformClient'
+import {
+    confirmTransferViaOpenPlatform,
+    fetchTransferPrecheckViaOpenPlatform,
+} from './sdk/transferClient'
+import {
+    getWebAuthDomain,
+    validateUrlAgainstWebAuthDomain,
+    type WebAuthDomainErrorCode,
+} from './sdk/webAuthDomain'
+import type {
+    AppDisplayInfo,
+    OpenPlatformConfig,
+    TransferAuthModalThemeMode,
+    TransferAuthRequest,
+    TransferAuthResult,
+    TransferPrecheckResult,
+} from './sdk/types'
+
+const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
+
+const OPEN_PLATFORM_CONFIG: OpenPlatformConfig = {
+    baseUrl: `${BASE_API_URL}/open-api`,
+    authorizePath: '/oauth/authorize',
+    appDetailPath: '/apps',
+    nativeTransferPrecheckPath: '/transfer/native/precheck',
+    nativeTransferConfirmPath: '/transfer/native/confirm',
+}
+
+async function getSession(): Promise<string> {
+    const token = await AsyncStorage.getItem('token')
+    return token ?? ''
+}
+
+async function precheckTransfer(request: TransferAuthRequest): Promise<TransferPrecheckResult> {
+    return fetchTransferPrecheckViaOpenPlatform(
+        { config: OPEN_PLATFORM_CONFIG, getSession },
+        request,
+    )
+}
+
+async function confirmTransfer(
+    request: TransferAuthRequest,
+    verificationCode?: string,
+): Promise<TransferAuthResult> {
+    return confirmTransferViaOpenPlatform(
+        { config: OPEN_PLATFORM_CONFIG, getSession },
+        request,
+        verificationCode,
+    )
+}
+
+type LoadState = 'checking' | 'ready' | 'blocked'
+
+interface GameWebViewProps {
+    appId: string
+    uri: string
+    title?: string
+    onBack?: () => void
+    /** 划转弹窗主题，默认 dark */
+    theme?: TransferAuthModalThemeMode
+}
+
+type DomainBlockError = {
+    code: WebAuthDomainErrorCode
+    hostname?: string
+}
+
+export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewProps) {
+    const { t } = useTranslation()
+    const webViewRef = useRef<WebView>(null)
+    const [loadState, setLoadState] = useState<LoadState>('checking')
+    const [blockError, setBlockError] = useState<DomainBlockError | null>(null)
+    const [appInfo, setAppInfo] = useState<AppDisplayInfo | null>(null)
+
+    const blockMessage = useMemo(() => {
+        if (!blockError) return ''
+        if (blockError.code === 'invalid_url') {
+            return t('web_game_invalid_url')
+        }
+        return t('web_game_domain_unauthorized', { hostname: blockError.hostname ?? '' })
+    }, [blockError, t])
+
+    useEffect(() => {
+        let cancelled = false
+
+        async function checkDomain() {
+            setLoadState('checking')
+            setBlockError(null)
+
+            try {
+                const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, appId)
+                if (cancelled) return
+                setAppInfo(detail)
+
+                const check = validateUrlAgainstWebAuthDomain(
+                    uri,
+                    getWebAuthDomain(detail.extraInfo),
+                )
+                if (!check.ok) {
+                    setBlockError({ code: check.code, hostname: check.hostname })
+                    setLoadState('blocked')
+                    return
+                }
+
+                setLoadState('ready')
+            } catch (err) {
+                if (cancelled) return
+                // 若获取 App 详情失败（如网络问题）直接放行，由 WebView 自身处理
+                console.warn(
+                    '[GameWebView] fetchAppDetail failed, proceeding without domain check:',
+                    err,
+                )
+                setLoadState('ready')
+            }
+        }
+
+        void checkDomain()
+        return () => {
+            cancelled = true
+        }
+    }, [appId, uri])
+
+    const getAppInfo = useCallback(
+        async (requestAppId: string) => {
+            const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, requestAppId)
+            setAppInfo(detail)
+            return {
+                ...detail,
+                permissions: [
+                    t('web_game_oauth_perm_openid'),
+                    t('web_game_oauth_perm_privacy'),
+                ],
+            }
+        },
+        [t],
+    )
+
+    const getTransferDisplayInfo = useCallback(
+        async (request: TransferAuthRequest) => {
+            const displayName = appInfo?.extraInfo?.displayName
+            const appName = displayName || appInfo?.name || request.appId
+            const isDeposit = request.type === 'deposit'
+            return {
+                title: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
+                subtitle: appName ?? t('web_game_transfer_subtitle'),
+                confirmText: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
+                riskTips: isDeposit
+                    ? [
+                          t('web_game_deposit_risk_1', { appName }),
+                          t('web_game_deposit_risk_2'),
+                      ]
+                    : [
+                          t('web_game_withdraw_risk_1', { appName }),
+                          t('web_game_withdraw_risk_2'),
+                      ],
+            }
+        },
+        [appInfo?.extraInfo?.displayName, appInfo?.name, t],
+    )
+
+    const { handleBridgeMessage: handleOAuthMessage, modalProps: oauthModalProps } = useOAuth({
+        config: OPEN_PLATFORM_CONFIG,
+        getSession,
+        getAppInfo,
+    })
+
+    const { handleBridgeMessage: handleTransferMessage, modalProps: transferModalProps } =
+        useTransferAuth({
+            appInfo,
+            precheckTransfer,
+            confirmTransfer,
+            getTransferDisplayInfo,
+            theme,
+        })
+
+    function onMessage(event: WebViewMessageEvent) {
+        const rawData = event.nativeEvent.data
+        const bridgeMessage = parseBridgeMessage(rawData)
+
+        console.log('[GameWebView] WebView onMessage raw data:', rawData)
+
+        if (!bridgeMessage) {
+            console.log('[GameWebView] ignored non-bridge message:', rawData)
+        }
+
+        if (bridgeMessage?.type === 'requestTransferAuth') {
+            console.log('[GameWebView] received transfer bridge message:', {
+                type: bridgeMessage.payload.type,
+                appId: bridgeMessage.payload.appId,
+                openId: bridgeMessage.payload.openId,
+                outOrderNo: bridgeMessage.payload.outOrderNo,
+                amount: bridgeMessage.payload.amount,
+                asset: bridgeMessage.payload.asset,
+            })
+        }
+
+        handleOAuthMessage(rawData, webViewRef)
+        handleTransferMessage(rawData, webViewRef)
+
+        if (bridgeMessage?.type === 'requestTransferAuth') {
+            console.log('[GameWebView] transfer bridge message dispatched:', {
+                outOrderNo: bridgeMessage.payload.outOrderNo,
+            })
+        }
+    }
+
+    if (loadState === 'checking') {
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator size="large" color="#4F46E5" />
+                <Text style={styles.stateText}>{t('web_game_loading')}</Text>
+            </View>
+        )
+    }
+
+    if (loadState === 'blocked') {
+        return (
+            <View style={styles.center}>
+                <Text style={styles.blockedTitle}>{t('web_game_cannot_open_page')}</Text>
+                <Text style={styles.blockedMessage}>{blockMessage}</Text>
+                <Text style={styles.blockedHint}>{t('web_game_auth_domain_hint')}</Text>
+                {onBack ? (
+                    <TouchableOpacity style={styles.backBtn} onPress={onBack}>
+                        <Text style={styles.backBtnText}>{t('web_game_back')}</Text>
+                    </TouchableOpacity>
+                ) : null}
+            </View>
+        )
+    }
+
+    return (
+        <View style={styles.container}>
+            <WebView
+                ref={webViewRef}
+                source={{ uri }}
+                injectedJavaScriptBeforeContentLoaded={INJECT_SCRIPT}
+                onMessage={onMessage}
+                domStorageEnabled
+                javaScriptEnabled
+                renderLoading={() => (
+                    <View style={styles.center}>
+                        <ActivityIndicator size="large" color="#4F46E5" />
+                        <Text style={styles.stateText}>{t('web_game_loading')}</Text>
+                    </View>
+                )}
+                startInLoadingState
+            />
+
+            <OAuthModal {...oauthModalProps} />
+            <TransferAuthModal {...transferModalProps} />
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    center: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 24,
+        backgroundColor: '#fff',
+    },
+    stateText: {
+        marginTop: 12,
+        fontSize: 14,
+        color: '#999',
+    },
+    blockedTitle: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: '#111',
+        marginBottom: 12,
+    },
+    blockedMessage: {
+        fontSize: 14,
+        color: '#666',
+        textAlign: 'center',
+        marginBottom: 8,
+    },
+    blockedHint: {
+        fontSize: 12,
+        color: '#999',
+        textAlign: 'center',
+        lineHeight: 18,
+        marginBottom: 20,
+    },
+    backBtn: {
+        paddingHorizontal: 24,
+        paddingVertical: 10,
+        borderRadius: 8,
+        backgroundColor: '#4F46E5',
+    },
+    backBtnText: {
+        color: '#fff',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+})

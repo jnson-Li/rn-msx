@@ -1,0 +1,119 @@
+import type {
+  AppDisplayInfo,
+  AuthorizeRequest,
+  AuthorizeResponse,
+  OpenPlatformConfig,
+} from './types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { getDeviceInfo } from '@/utils/device-info';
+
+export class OpenPlatformError extends Error {
+  constructor(
+    public readonly statusCode: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'OpenPlatformError';
+  }
+}
+
+type OpenPlatformHeaders = Record<string, string>;
+
+async function getLanguageId(): Promise<string> {
+  try {
+    const rawLanguage = await AsyncStorage.getItem('language');
+    const language = rawLanguage ? JSON.parse(rawLanguage) : { id: 'en' };
+    return language?.id || 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+export async function buildOpenPlatformHeaders(
+  headers: OpenPlatformHeaders = {},
+): Promise<OpenPlatformHeaders> {
+  return {
+    ...getDeviceInfo(),
+    'my-stonks-lang': await getLanguageId(),
+    ...headers,
+  };
+}
+
+export async function fetchAuthorizeCode(
+  config: OpenPlatformConfig,
+  request: AuthorizeRequest,
+): Promise<AuthorizeResponse> {
+  const path = config.authorizePath ?? '/oauth/authorize';
+  const url = `${config.baseUrl}${path}`;
+
+  const body: AuthorizeRequest = {
+    appId: request.appId,
+    session: request.session,
+    ...(request.redirectUri ? { redirectUri: request.redirectUri } : {}),
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: await buildOpenPlatformHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    throw new OpenPlatformError(0, `网络请求失败: ${(err as Error).message}`);
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = data?.message ?? `HTTP ${response.status}`;
+    throw new OpenPlatformError(response.status, message);
+  }
+
+  if (!data?.code) {
+    throw new OpenPlatformError(500, '开放平台响应缺少 code 字段');
+  }
+
+  return {
+    code: data.code,
+    ...(typeof data.autoLogin === 'boolean' ? { autoLogin: data.autoLogin } : {}),
+  };
+}
+
+export async function fetchAppDetail(
+  config: OpenPlatformConfig,
+  appId: string,
+): Promise<AppDisplayInfo> {
+  const path = config.appDetailPath ?? '/apps';
+  const url = `${config.baseUrl}${path}/${encodeURIComponent(appId)}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      headers: await buildOpenPlatformHeaders({ Accept: 'application/json' }),
+    });
+  } catch (err) {
+    throw new OpenPlatformError(0, `网络请求失败: ${(err as Error).message}`);
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = data?.message ?? `HTTP ${response.status}`;
+    throw new OpenPlatformError(response.status, message);
+  }
+
+  if (!data?.appId || !data?.name) {
+    throw new OpenPlatformError(500, '开放平台响应缺少 App 详情字段');
+  }
+
+  return {
+    appId: data.appId,
+    name: data.name,
+    iconUrl: data.iconUrl ?? undefined,
+    description: data.description ?? undefined,
+    extraInfo: data.extraInfo ?? null,
+  };
+}
