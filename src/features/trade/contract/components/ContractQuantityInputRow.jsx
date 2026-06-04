@@ -34,6 +34,15 @@ function ContractQuantityInputRow(
 
     const canSelectUnit = options.length > 1
 
+    const getOptionLabel = (optionUnit) => {
+        if (optionUnit === 'USDT') {
+            return `${t('rwa_currency_unit_amt')} (USDT)`
+        }
+
+        /* 和 RWA 的单位弹窗保持一致：非 USDT 选项直接按“数量(标的单位)”展示。 */
+        return `${t('rwa_currency_unit_qty')} (${optionUnit})`
+    }
+
     const handleSelect = (nextUnit) => {
         onUnitChange?.(nextUnit)
         sheetRef.current?.close()
@@ -143,12 +152,12 @@ function ContractQuantityInputRow(
                             style={styles.sheetOptionRow}
                         >
                             <AppText
-                                className="text-[--color-text] font-[500]"
+                                className="text-[--color-text]"
                                 style={styles.sheetOptionTitle}
-                                fontFamily="medium"
+                                fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                {item}
+                                {getOptionLabel(item)}
                             </AppText>
                             {isSelected ? <ChooseIcon size={scaleUp(16)} /> : null}
                         </Pressable>
