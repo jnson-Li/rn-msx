@@ -48,6 +48,16 @@ const formatZhLabel = (label) => {
     return text.length === 2 ? `${text[0]} ${text[1]}` : text
 }
 
+function isEmptyObject(obj) {
+    if (obj == null) {
+        return true
+    }
+    if (typeof obj !== 'object') {
+        return true
+    }
+    return Object.keys(obj).length === 0
+}
+
 function TradeQuoteStatsPanel({
     activeMode,
     stockDetail,
@@ -68,6 +78,22 @@ function TradeQuoteStatsPanel({
     const showCompactContractPrice = isCryptoContractMode
     const detail = stockDetail || {}
     const contract = contractDetail || {}
+    // Mock数据
+    // const contract = {
+    //     after_market_data: {
+    //         change_amount: 2.35,
+    //         change_percent: 0.543,
+    //         high: 435.2,
+    //         low: 430.5,
+    //         open_price: 432.0,
+    //         session: 'post_market',
+    //         symbol: 'TSLA',
+    //         trade_date: '2026-06-03',
+    //         turnover: 150000000,
+    //         update_time: 1780512000000,
+    //         volume: 350000,
+    //     },
+    // }
     const isExtInfoValid =
         detail?.ext_info?.is_valid === true || contract?.ext_info?.is_valid === true
 
@@ -244,7 +270,57 @@ function TradeQuoteStatsPanel({
     }, [balanceItem.book_value_per_share, contract, detail, overview, price])
 
     const priceColor = Number(changePercent) < 0 ? downColor : upColor
-    console.log('contract', metrics.highPrice)
+    // 盘前盘后数据
+    const afterMarket = useMemo(() => {
+        const data = contract.after_market_data ?? detail.after_market_data
+        if (isEmptyObject(data)) return null
+
+        return {
+            changeAmount: data.change_amount,
+            changePercent: data.change_percent,
+            openPrice: data.open_price,
+            tradeDate: data.trade_date,
+            sessionLabel:
+                data.session === 'pre_market'
+                    ? t('trade_quote_pre_market')
+                    : t('trade_quote_post_market'),
+        }
+    }, [contract.after_market_data, detail.after_market_data, t])
+
+    const hasAfterMarketData = afterMarket != null
+    const change_amount = afterMarket?.changeAmount
+    const change_percent = afterMarket?.changePercent
+    const open_price = afterMarket?.openPrice
+    const trade_date = afterMarket?.tradeDate
+    const showAfterMarketText = afterMarket?.sessionLabel ?? ''
+
+    const afterMarketColor =
+        afterMarket && hasValue(change_percent)
+            ? Number(change_percent) < 0
+                ? downColor
+                : upColor
+            : afterMarket && hasValue(change_amount)
+              ? Number(change_amount) < 0
+                  ? downColor
+                  : upColor
+              : upColor
+
+    const afterMarketPriceText = hasValue(open_price)
+        ? `${formatNumberWithCommasFixed2(open_price, '--', precision)}USD`
+        : null
+
+    const afterMarketChangeText = hasValue(change_amount)
+        ? `${Number(change_amount) > 0 ? '+' : ''}${truncateDecimals5(change_amount, 2)}`
+        : null
+
+    const afterMarketChangePercentText = hasValue(change_percent)
+        ? `${Number(change_percent) > 0 ? '+' : ''}${truncateDecimals5(change_percent, 2)}%`
+        : null
+
+    const afterMarketTimeText = hasValue(trade_date)
+        ? `${trade_date} ${t('trade_quote_eastern_time')}`
+        : null
+
     const priceText =
         price === undefined || price === null
             ? '--'
@@ -637,20 +713,75 @@ function TradeQuoteStatsPanel({
                     </View>
                 </View>
             ) : (
-                <Pressable
-                    onPress={() => setExpanded((prev) => !prev)}
-                    style={styles.toggleArea}
-                    accessibilityRole="button"
-                >
-                    {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
-                    {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
+                <View>
+                    <Pressable
+                        onPress={() => setExpanded((prev) => !prev)}
+                        style={styles.toggleArea}
+                        accessibilityRole="button"
+                    >
+                        {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
+                        {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
 
-                    <View style={styles.toggleButton}>
-                        <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
-                            <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                        <View style={styles.toggleButton}>
+                            <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+                                <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                            </View>
                         </View>
-                    </View>
-                </Pressable>
+                    </Pressable>
+                    {hasAfterMarketData && (
+                        <View style={styles.afterMarketRow}>
+                            <View style={styles.afterMarketLeft}>
+                                <AppText style={styles.afterMarketLabel} numberOfLines={1}>
+                                    {showAfterMarketText}
+                                </AppText>
+                                {afterMarketPriceText ? (
+                                    <AppText
+                                        style={[
+                                            styles.afterMarketValue,
+                                            { color: afterMarketColor },
+                                        ]}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        numberOfLines={1}
+                                    >
+                                        {afterMarketPriceText}
+                                    </AppText>
+                                ) : null}
+                                {afterMarketChangeText ? (
+                                    <AppText
+                                        style={[
+                                            styles.afterMarketValue,
+                                            { color: afterMarketColor },
+                                        ]}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        numberOfLines={1}
+                                    >
+                                        {afterMarketChangeText}
+                                    </AppText>
+                                ) : null}
+                                {afterMarketChangePercentText ? (
+                                    <AppText
+                                        style={[
+                                            styles.afterMarketValue,
+                                            { color: afterMarketColor },
+                                        ]}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        numberOfLines={1}
+                                    >
+                                        {afterMarketChangePercentText}
+                                    </AppText>
+                                ) : null}
+                            </View>
+                            {afterMarketTimeText ? (
+                                <AppText style={styles.afterMarketTime} numberOfLines={1}>
+                                    {afterMarketTimeText}
+                                </AppText>
+                            ) : null}
+                        </View>
+                    )}
+                </View>
             )}
         </View>
     )
@@ -905,6 +1036,39 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingTop: pv(6),
         paddingBottom: pv(2),
+    },
+    afterMarketRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingTop: pv(18),
+    },
+    afterMarketLeft: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginRight: ps(8),
+    },
+    afterMarketLabel: {
+        fontSize: pf(11),
+        color: COLORS.text,
+        includeFontPadding: false,
+        marginRight: ps(6),
+        flexShrink: 0,
+    },
+    afterMarketValue: {
+        fontSize: pf(11),
+        fontWeight: '500',
+        includeFontPadding: false,
+        marginRight: ps(6),
+        flexShrink: 0,
+    },
+    afterMarketTime: {
+        fontSize: pf(11),
+        color: COLORS.text,
+        includeFontPadding: false,
+        flexShrink: 0,
+        textAlign: 'right',
     },
 })
 
