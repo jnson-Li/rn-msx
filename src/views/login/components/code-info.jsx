@@ -503,7 +503,7 @@ const translations = {
         security_withdraw_limit_tip:
             'Withdrawals and transfers are disabled within 24 hours after security changes',
         security_old_password: 'Old Password',
-        security_input_old_password: 'old password',
+        security_input_old_password: 'Old password',
         security_new_password: 'New Password',
         security_confirm_new_password: 'Confirm New Password',
         security_verification: 'Security Verification',

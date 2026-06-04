@@ -536,7 +536,7 @@ export default function UserCenter() {
                 </View>
             </BottomCard>
 
-            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)} size="xl">
+            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)} size="lg">
                 <ModalBackdrop />
                 <ModalContent>
                     <AppText
@@ -546,7 +546,7 @@ export default function UserCenter() {
                     >
                         {t('log_out')}
                     </AppText>
-                    <ModalBody className="p-6">
+                    <ModalBody className="px-6 pt-2">
                         <AppText
                             className="text-[--color-text] text-center"
                             style={styles.logoutModalText}
