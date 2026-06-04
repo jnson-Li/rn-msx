@@ -31,6 +31,13 @@ import { t } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import {
+    getMarketRowPrimarySymbol,
+    getMarketRowSubtitle,
+    shouldShowMarketRowPerpetualTag,
+    shouldShowMarketRowUsdtSuffix,
+    usesMarketRowStackedSymbolLayout,
+} from '@/utils/marketRowSymbolDisplay'
 import Blurred3DBadge from '../Blurred3DImage'
 import navigation from '@/navigation/navigation'
 import NetworkError from '@/assets/icon/NetworkError'
@@ -230,50 +237,6 @@ const getMarketListVisualOrderKey = (items: MarketRowItem[], positions: Position
         .map((item, index) => getMarketListItemKey(item, index))
         .join('|')
 
-const CHINESE_NAME_MAX_WIDTH = 7
-
-const getCharacterDisplayWidth = (character: string) => {
-    const codePoint = character.codePointAt(0) ?? 0
-
-    if (
-        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
-        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
-        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
-        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
-        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
-        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
-        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
-        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
-    ) {
-        return 1
-    }
-
-    return 0.5
-}
-
-const truncateByChineseCharacterWidth = (
-    value: string | null | undefined,
-    maxWidth = CHINESE_NAME_MAX_WIDTH,
-) => {
-    if (!value) return value
-
-    let width = 0
-    let result = ''
-
-    for (const character of Array.from(value)) {
-        const nextWidth = width + getCharacterDisplayWidth(character)
-
-        if (nextWidth > maxWidth) {
-            return `${result}...`
-        }
-
-        width = nextWidth
-        result += character
-    }
-
-    return value
-}
-
 type OpenFavoritePopover = {
     key: string
     item: MarketRowItem
@@ -335,15 +298,26 @@ const styles = StyleSheet.create({
     symbolContainer: {
         flex: 1,
         paddingRight: scaleUp(14),
+        alignItems: 'flex-start',
     },
     symbolRow: {
         flexDirection: 'row',
         alignItems: 'center',
     },
+    symbolStack: {
+        alignSelf: 'stretch',
+        width: '100%',
+    },
     symbolNameRow: {
         flexDirection: 'row',
-        alignItems: 'baseline',
-        justifyContent: 'center',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        alignSelf: 'stretch',
+        width: '100%',
+    },
+    symbolPrimaryText: {
+        flexShrink: 1,
+        minWidth: 0,
     },
     symbolText: {
         fontSize: scaleUpFont(14),
@@ -528,18 +502,13 @@ const MarketRow = memo(function MarketRow({
     )
     const isUp = todaysChangePerc > 0
     const isFlat = todaysChangePerc === 0
-    const hideContractTag =
-        activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures'
-    const nameZhDisplay = truncateByChineseCharacterWidth(item.nameZh)
-    // const displaySymbol =
-    //     item.product === 1 && language === 'zh' && nameZhDisplay
-    //         ?
-    //         nameZhDisplay
-    //         : activeCategoryKey === 'crypto'
-    //           ? item.symbol.replace(/USDT$/i, '')
-    //           : item.symbol
     const displaySymbol =
         activeCategoryKey === 'crypto' ? formatMarketCryptoSpotBaseSymbol(item.symbol) : item.symbol
+    const primarySymbol = getMarketRowPrimarySymbol(item, activeCategoryKey)
+    const subtitleText = getMarketRowSubtitle(item, language)
+    const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(item, activeCategoryKey)
+    const showPerpetualTag = shouldShowMarketRowPerpetualTag(item, activeCategoryKey)
+    const useStackedSymbolLayout = usesMarketRowStackedSymbolLayout(item)
     const badgeColor = isFlat
         ? '#A3A3A3'
         : isUp
@@ -597,8 +566,64 @@ const MarketRow = memo(function MarketRow({
                 </View>
 
                 <View style={styles.symbolContainer}>
-                    <View style={styles.symbolRow}>
-                        {item.product !== 1 && (
+                    {useStackedSymbolLayout ? (
+                        <View
+                            style={styles.symbolStack}
+                            className="flex flex-col justify-start gap-1"
+                        >
+                            <View style={styles.symbolNameRow}>
+                                <AppText
+                                    style={[styles.symbolText, styles.symbolPrimaryText]}
+                                    className="font-medium text-[--color-text]"
+                                    fontFamily="medium"
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                    useFontForAllLanguages
+                                >
+                                    {primarySymbol}
+                                </AppText>
+                                {showUsdtSuffix ? (
+                                    <AppText
+                                        style={styles.contractTagText}
+                                        className="font-[500] ml-1 text-[--color-text-subtle]"
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        / USDT
+                                    </AppText>
+                                ) : null}
+                                {showPerpetualTag ? (
+                                    <View
+                                        style={[
+                                            styles.contractTag,
+                                            { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
+                                        ]}
+                                    >
+                                        <AppText
+                                            style={styles.contractTagText}
+                                            className="text-center font-[400] text-[#EC980E]"
+                                            fontFamily="regular"
+                                        >
+                                            {t('trade_pricelist_subtab_perpetual')}
+                                        </AppText>
+                                    </View>
+                                ) : null}
+                            </View>
+                            {subtitleText ? (
+                                <AppText
+                                    style={[styles.symbolText12, styles.symbolPrimaryText]}
+                                    className="font-medium text-[--color-text-subtle]"
+                                    fontFamily="medium"
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                    useFontForAllLanguages
+                                >
+                                    {subtitleText}
+                                </AppText>
+                            ) : null}
+                        </View>
+                    ) : (
+                        <View style={styles.symbolRow}>
                             <AppText
                                 style={styles.symbolText}
                                 className="font-medium text-[--color-text]"
@@ -607,128 +632,8 @@ const MarketRow = memo(function MarketRow({
                             >
                                 {displaySymbol}
                             </AppText>
-                        )}
-                        {item.product === 1 && language !== 'zh' && (
-                            <View className="flex flex-row items-center justify-center">
-                                <AppText
-                                    style={styles.symbolText}
-                                    className="font-medium text-[--color-text]"
-                                    fontFamily="medium"
-                                    useFontForAllLanguages
-                                >
-                                    {displaySymbol}.M
-                                </AppText>
-                                <AppText
-                                    style={styles.contractTagText}
-                                    className="text-center font-[500] ml-1 text-[--color-text-subtle]"
-                                    fontFamily="medium"
-                                    useFontForAllLanguages
-                                >
-                                    / USDT
-                                </AppText>
-                            </View>
-                        )}
-                        {item.product === 1 && language === 'zh' && (
-                            <View className="flex flex-col justify-start gap-1">
-                                <View style={styles.symbolNameRow}>
-                                    <AppText
-                                        style={styles.symbolText}
-                                        className="font-medium text-[--color-text]"
-                                        fontFamily="medium"
-                                        useFontForAllLanguages
-                                    >
-                                        {nameZhDisplay}
-                                    </AppText>
-                                    <AppText
-                                        style={styles.contractTagText}
-                                        className="text-center font-[500] ml-1 text-[--color-text-subtle]"
-                                        fontFamily="medium"
-                                        useFontForAllLanguages
-                                    >
-                                        / USDT
-                                    </AppText>
-                                </View>
-                                <View className="flex flex-row items-start justify-start">
-                                    <AppText
-                                        style={styles.symbolText12}
-                                        className="font-medium text-[--color-text-subtle]"
-                                        fontFamily="medium"
-                                        useFontForAllLanguages
-                                    >
-                                        {displaySymbol}.M
-                                    </AppText>
-                                </View>
-                            </View>
-                        )}
-                        {item.product === 3 && activeCategoryKey === 'crypto' && (
-                            <AppText
-                                style={styles.contractTagText}
-                                className="text-center font-[500] ml-1 text-[--color-text-subtle]"
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                / USDT
-                            </AppText>
-                        )}
-                        {item.product === 3 && activeCategoryKey === 'all' && (
-                            <View
-                                style={[
-                                    styles.contractTag,
-                                    { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
-                                ]}
-                            >
-                                <AppText
-                                    style={styles.contractTagText}
-                                    className="text-center font-[400] text-[#EC980E]"
-                                    fontFamily="regular"
-                                >
-                                    {t('trade_pricelist_subtab_perpetual')}
-                                </AppText>
-                            </View>
-                        )}
-                        {item.product === 2 && (
-                            <View className="flex flex-row items-center justify-center">
-                                <AppText
-                                    style={styles.symbolText}
-                                    className="font-medium text-[--color-text]"
-                                    fontFamily="medium"
-                                    useFontForAllLanguages
-                                >
-                                    USDT
-                                </AppText>
-                                <View
-                                    style={[
-                                        styles.contractTag,
-                                        { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
-                                    ]}
-                                >
-                                    <AppText
-                                        style={styles.contractTagText}
-                                        className="text-center font-[400] text-[#EC980E]"
-                                        fontFamily="regular"
-                                    >
-                                        {t('trade_pricelist_subtab_perpetual')}
-                                    </AppText>
-                                </View>
-                            </View>
-                        )}
-                        {item.product === 3 && activeCategoryKey === 'crypto_futures' && (
-                            <View
-                                style={[
-                                    styles.contractTag,
-                                    { backgroundColor: 'rgba(254, 174, 43, 0.16)' },
-                                ]}
-                            >
-                                <AppText
-                                    style={styles.contractTagText}
-                                    className="text-center font-[400] text-[#EC980E]"
-                                    fontFamily="regular"
-                                >
-                                    {t('trade_pricelist_subtab_perpetual')}
-                                </AppText>
-                            </View>
-                        )}
-                    </View>
+                        </View>
+                    )}
                 </View>
 
                 <AppText

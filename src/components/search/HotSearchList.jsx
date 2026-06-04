@@ -5,60 +5,43 @@ import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
-import FavoriteCheck from '@/assets/icon/search/FavoriteCheck'
-import FavoriteUnCheck from '@/assets/icon/search/FavoriteUnCheck'
-import { proportionalFontScale } from '@/utils/size-matters'
+import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
+import {
+    getItemProduct,
+    getMarketRowPrimarySymbol,
+    getMarketRowSubtitle,
+    shouldShowMarketRowPerpetualTag,
+    shouldShowMarketRowUsdtSuffix,
+    usesMarketRowStackedSymbolLayout,
+} from '@/utils/marketRowSymbolDisplay'
 
 const RANK_COLORS = ['#FF5000', '#FF8C00', '#FFB800']
-const CHINESE_NAME_MAX_WIDTH = 7
 
 const scaleUpFont = (size) => proportionalFontScale(size)
+const scaleUp = (size) => proportionalScale(size)
 
-const getCharacterDisplayWidth = (character) => {
-    const codePoint = character.codePointAt(0) ?? 0
-
-    if (
-        (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
-        (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
-        (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
-        (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
-        (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
-        (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
-        (codePoint >= 0xff00 && codePoint <= 0xff60) ||
-        (codePoint >= 0xffe0 && codePoint <= 0xffe6)
-    ) {
-        return 1
-    }
-
-    return 0.5
-}
-
-const truncateByChineseCharacterWidth = (value, maxWidth = CHINESE_NAME_MAX_WIDTH) => {
-    if (!value) return value
-
-    let width = 0
-    let result = ''
-
-    for (const character of Array.from(value)) {
-        const nextWidth = width + getCharacterDisplayWidth(character)
-
-        if (nextWidth > maxWidth) {
-            return `${result}...`
-        }
-
-        width = nextWidth
-        result += character
-    }
-
-    return value
+const resolveHotActiveCategoryKey = (item) => {
+    if (item?.__hotCategory === 'crypto') return 'crypto'
+    return 'all'
 }
 
 const styles = StyleSheet.create({
+    symbolStack: {
+        alignSelf: 'stretch',
+        width: '100%',
+    },
     symbolNameRow: {
         flexDirection: 'row',
-        alignItems: 'baseline',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        alignSelf: 'stretch',
+        width: '100%',
+    },
+    symbolPrimaryText: {
+        flexShrink: 1,
+        minWidth: 0,
     },
     symbolText: {
         fontSize: scaleUpFont(14),
@@ -68,15 +51,21 @@ const styles = StyleSheet.create({
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
     },
-    contractTagText: {
+    suffixText: {
         fontSize: scaleUpFont(12),
-        lineHeight: scaleUpFont(16),
+        lineHeight: scaleUpFont(20),
+    },
+    badge: {
+        marginLeft: scaleUp(6),
+        paddingHorizontal: scaleUp(5),
+        paddingVertical: scaleUp(2),
+        borderRadius: scaleUp(4),
     },
 })
 
 const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = true }) => {
     const { theme, priceColorConfig } = useSelector((state) => state.user)
-    const { i18n } = useTranslation()
+    const { i18n, t } = useTranslation()
     const language = i18n.resolvedLanguage ?? i18n.language
     const colors = jsTheme[theme]
     const rankNum = index + 1
@@ -90,10 +79,84 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
               : colors.colorTextSubtle
     const changeText =
         change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
-    const quote = 'USDT'
-    const product = item.product ?? 1
-    const displaySymbol = item.symbol
-    const nameZhDisplay = truncateByChineseCharacterWidth(item.nameZh ?? item.name_zh ?? item.name)
+    const product = getItemProduct({ ...item, product: item.product ?? 1 })
+    const symbolItem = { ...item, product }
+    const activeCategoryKey = resolveHotActiveCategoryKey(item)
+    const primarySymbol = getMarketRowPrimarySymbol(symbolItem, activeCategoryKey)
+    const subtitleText = getMarketRowSubtitle(symbolItem, language)
+    const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
+    const showPerpetualTag = shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
+    const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem)
+
+    const renderSymbolBlock = () => {
+        if (!useStackedLayout) {
+            return (
+                <AppText
+                    style={[styles.symbolText, styles.symbolPrimaryText]}
+                    className="font-medium text-[--color-text]"
+                    fontFamily="medium"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    useFontForAllLanguages
+                >
+                    {String(item.symbol ?? '')}
+                </AppText>
+            )
+        }
+
+        return (
+            <View style={styles.symbolStack} className="flex flex-col justify-start gap-1">
+                <View style={styles.symbolNameRow}>
+                    <AppText
+                        style={[styles.symbolText, styles.symbolPrimaryText]}
+                        className="font-medium text-[--color-text]"
+                        fontFamily="medium"
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        useFontForAllLanguages
+                    >
+                        {primarySymbol}
+                    </AppText>
+                    {showUsdtSuffix ? (
+                        <AppText
+                            style={styles.suffixText}
+                            className="font-[500] ml-1 text-[--color-text-subtle]"
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                        >
+                            / USDT
+                        </AppText>
+                    ) : null}
+                    {showPerpetualTag ? (
+                        <View style={styles.badge} className="bg-[--color-bg-perpetual-t16]">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text-perpetual]"
+                                style={{
+                                    fontSize: scaleUpFont(11),
+                                    lineHeight: scaleUpFont(14),
+                                }}
+                            >
+                                {t('trade_pricelist_subtab_perpetual')}
+                            </AppText>
+                        </View>
+                    ) : null}
+                </View>
+                {subtitleText ? (
+                    <AppText
+                        style={[styles.symbolText12, styles.symbolPrimaryText]}
+                        className="font-medium text-[--color-text-subtle]"
+                        fontFamily="medium"
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        useFontForAllLanguages
+                    >
+                        {subtitleText}
+                    </AppText>
+                ) : null}
+            </View>
+        )
+    }
 
     return (
         <Pressable
@@ -101,7 +164,8 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
             style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                height: 60,
+                minHeight: 60,
+                paddingVertical: 8,
                 paddingHorizontal: 16,
             }}
         >
@@ -119,7 +183,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
             </AppText>
 
             <View
-                className="items-center justify-center "
+                className="items-center justify-center"
                 style={{
                     width: 32,
                     height: 32,
@@ -138,60 +202,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                 />
             </View>
 
-            <View style={{ flex: 1, marginLeft: 12 }}>
-                {language !== 'zh' && (
-                    <View className="flex flex-row items-center justify-start">
-                        <AppText
-                            style={styles.symbolText}
-                            className="font-medium text-[--color-text]"
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            {displaySymbol}
-                        </AppText>
-                        <AppText
-                            style={styles.contractTagText}
-                            className="text-center font-[500] ml-1 text-[--color-text-subtle]"
-                            fontFamily="medium"
-                            useFontForAllLanguages
-                        >
-                            / {quote}
-                        </AppText>
-                    </View>
-                )}
-                {language === 'zh' && (
-                    <View className="flex flex-col justify-start gap-1">
-                        <View style={styles.symbolNameRow}>
-                            <AppText
-                                style={styles.symbolText}
-                                className="font-medium text-[--color-text]"
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                {nameZhDisplay}
-                            </AppText>
-                            <AppText
-                                style={styles.contractTagText}
-                                className="text-center font-[500] ml-1 text-[--color-text-subtle]"
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                / {quote}
-                            </AppText>
-                        </View>
-                        <View className="flex flex-row items-start justify-start">
-                            <AppText
-                                style={styles.symbolText12}
-                                className="font-medium text-[--color-text-subtle]"
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                {displaySymbol}
-                            </AppText>
-                        </View>
-                    </View>
-                )}
-            </View>
+            <View style={{ flex: 1, marginLeft: 12, minWidth: 0 }}>{renderSymbolBlock()}</View>
 
             <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
                 <AppText
