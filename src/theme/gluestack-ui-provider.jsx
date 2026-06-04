@@ -24,7 +24,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { setKeyboardHeight } from '@/store/slices/globleslices'
 import { getPriceColorModeConfig } from '@/utils/priceColorMode'
-
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 /**
  * 把 expo-localization 返回的语种映射到 {@link languageList} 的项。
  *
@@ -80,8 +80,15 @@ Notifications.setNotificationHandler({
     }),
 })
 export function GluestackUIProvider(props) {
-    const { theme, followTheSystem, language, isFirstOpenApp, priceColorMode, priceColorConfig } =
-        useSelector((state) => state.user)
+    const {
+        theme,
+        followTheSystem,
+        language,
+        isFirstOpenApp,
+        priceColorMode,
+        priceColorConfig,
+        isLoggedIn,
+    } = useSelector((state) => state.user)
     const dispatch = useDispatch()
     const { i18n } = useTranslation()
     const colorScheme = useColorScheme()
@@ -91,7 +98,7 @@ export function GluestackUIProvider(props) {
             dispatch(setTheme('dark'))
         }
     }, [])
-
+    const refreshUserProfile = useRefreshUserProfile()
     // 跟随系统：当用户选择“跟随系统”时，把 Redux 的 theme 同步到系统亮/暗，
     useEffect(() => {
         if (followTheSystem !== 'auto') return
@@ -161,6 +168,15 @@ export function GluestackUIProvider(props) {
     useEffect(() => {
         dispatch(setKeyboardHeight(keyboardHeight))
     }, [keyboardHeight])
+
+    const getUserProfile = async () => {
+        if (!isLoggedIn) return
+        await refreshUserProfile()
+    }
+
+    useEffect(() => {
+        getUserProfile()
+    }, [isLoggedIn])
 
     return (
         <View

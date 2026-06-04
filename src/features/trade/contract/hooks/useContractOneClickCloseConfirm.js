@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
-import { getUserProfile } from '@/api/auth'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { updateUserPreference } from '@/api/user-preference'
-import { setOneClickCloseConfirm, setUserInfo } from '@/store/slices/userslices.js'
+import { setOneClickCloseConfirm } from '@/store/slices/userslices.js'
 
 export function useContractOneClickCloseConfirm() {
     const dispatch = useDispatch()
+    const refreshUserProfile = useRefreshUserProfile()
     // 进入交易页后只复用同一个请求，避免重复拉取 profile。
     const fetchPromiseRef = useRef(null)
     // 标记当前页是否已经完成过首次偏好拉取；首次点击一键平仓时会用它兜底等待。
@@ -33,10 +34,7 @@ export function useContractOneClickCloseConfirm() {
 
         const request = (async () => {
             try {
-                const res = await getUserProfile()
-                if (res?.extra?.code === 0 && res?.data) {
-                    dispatch(setUserInfo(res.data))
-                }
+                await refreshUserProfile()
             } catch (error) {
                 console.error(
                     '[useContractOneClickCloseConfirm] fetch preference failed:',
@@ -49,7 +47,7 @@ export function useContractOneClickCloseConfirm() {
 
         fetchPromiseRef.current = request
         return request
-    }, [dispatch])
+    }, [refreshUserProfile])
 
     useEffect(() => {
         // 进入页面后预拉一次，后续同页内不重复请求。

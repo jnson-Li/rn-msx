@@ -29,6 +29,7 @@ const modalContentStyle = tva({
             sm: 'w-[70%] max-w-[420px]',
             md: 'w-[80%] max-w-[510px]',
             lg: 'w-[90%] max-w-[640px]',
+            xl: 'w-[100%] max-w-[640px]',
             full: 'w-full h-full rounded-none',
         },
     },
