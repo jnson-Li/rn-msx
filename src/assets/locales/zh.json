@@ -13,6 +13,7 @@
     "app_version_skip_upgrade": "暂不升级",
     "app_version_new_version_found": "发现新版本",
     "app_version_already_latest": "当前已是最新版本",
+    "app_network_required_title": "App需要联网使用",
     "about_email": "电子邮件",
     "about_official_website": "官网",
     "about_privacy_policy": "隐私协议",

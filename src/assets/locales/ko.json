@@ -83,6 +83,7 @@
     "app_version_skip_upgrade": "나중에",
     "app_version_new_version_found": "새 버전 발견",
     "app_version_already_latest": "최신 버전입니다",
+    "app_network_required_title": "앱을 사용하려면 네트워크 연결이 필요합니다",
     "about_email": "이메일",
     "about_official_website": "공식 웹사이트",
     "about_privacy_policy": "개인정보 처리방침",

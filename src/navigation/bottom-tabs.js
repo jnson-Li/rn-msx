@@ -25,6 +25,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 
 const TAB_HOVER_ANIMATIONS = {
     HomePage: {
@@ -138,37 +139,40 @@ export default function BottomTabs() {
     console.log('[ insets.bottom ] >', insets.bottom)
 
     return (
-        <Tab.Navigator
-            lazy={true} // 启用懒加载
-            lazyPreloadDistance={1} // 预加载距离
-            tabBar={(props) => (
-                <CustomTabBar
-                    {...props}
-                    tabs={tabs}
-                    theme={theme}
-                    requireLogin={requireLogin}
-                    hidden={walletH5TabBarHidden}
-                    insetsBottom={insets.bottom}
-                    tabBarHeight={tabBarHeight}
-                    tabLabelFontSize={tabLabelFontSize}
-                    tabLabelLineHeight={tabLabelLineHeight}
-                    regularTabIconHeight={regularTabIconHeight}
-                    contractBubbleSize={contractBubbleSize}
-                    contractProtrusionHeight={contractProtrusionHeight}
-                />
-            )}
-        >
-            {tabs.map((tab) => (
-                <Tab.Screen
-                    key={tab.routename}
-                    name={tab.routename}
-                    component={tab.component}
-                    options={{
-                        headerShown: tab.headerShown,
-                    }}
-                />
-            ))}
-        </Tab.Navigator>
+        <>
+            <GlobalIpRestrictionGuard />
+            <Tab.Navigator
+                lazy={true} // 启用懒加载
+                lazyPreloadDistance={1} // 预加载距离
+                tabBar={(props) => (
+                    <CustomTabBar
+                        {...props}
+                        tabs={tabs}
+                        theme={theme}
+                        requireLogin={requireLogin}
+                        hidden={walletH5TabBarHidden}
+                        insetsBottom={insets.bottom}
+                        tabBarHeight={tabBarHeight}
+                        tabLabelFontSize={tabLabelFontSize}
+                        tabLabelLineHeight={tabLabelLineHeight}
+                        regularTabIconHeight={regularTabIconHeight}
+                        contractBubbleSize={contractBubbleSize}
+                        contractProtrusionHeight={contractProtrusionHeight}
+                    />
+                )}
+            >
+                {tabs.map((tab) => (
+                    <Tab.Screen
+                        key={tab.routename}
+                        name={tab.routename}
+                        component={tab.component}
+                        options={{
+                            headerShown: tab.headerShown,
+                        }}
+                    />
+                ))}
+            </Tab.Navigator>
+        </>
     )
 }
 

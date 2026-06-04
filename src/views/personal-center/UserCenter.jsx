@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
         marginLeft: proportionalScale(8),
     },
     authButton: {
-        height: proportionalVerticalScale(40),
+        height: proportionalVerticalScale(44),
     },
     authButtonText: {
         fontSize: proportionalFontScale(14),
@@ -529,14 +529,14 @@ export default function UserCenter() {
                         textClassName="font-medium"
                         onPress={saveNickname}
                         disabled={savingNickname}
-                        type="darkdeal"
+                        type="contrast"
                     >
                         {t('ok_component_okline_common_confirm')}
                     </AppButton>
                 </View>
             </BottomCard>
 
-            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)} size="xl">
+            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)} size="lg">
                 <ModalBackdrop />
                 <ModalContent>
                     <AppText
@@ -546,7 +546,7 @@ export default function UserCenter() {
                     >
                         {t('log_out')}
                     </AppText>
-                    <ModalBody className="p-6">
+                    <ModalBody className="px-6 pt-2">
                         <AppText
                             className="text-[--color-text] text-center"
                             style={styles.logoutModalText}

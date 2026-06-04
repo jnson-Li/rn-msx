@@ -11,7 +11,6 @@ import Animated, {
     withTiming,
     runOnUI,
 } from 'react-native-reanimated'
-import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { HStack, VStack } from '@/components/ui'
@@ -58,11 +57,9 @@ import HotSpotStock from './components/HotSpotStock'
 import FilterIcon from '@/assets/icon/FilterIcon'
 import { debounce } from 'lodash-es'
 import CryptocurrencyList from '@/views/market/components/CryptocurrencyList'
-import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
 
 export default function HomePage() {
     const dispatch = useDispatch()
-    const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const { theme, showBalance, isLoggedIn } = useSelector((state) => state.user)
@@ -252,7 +249,6 @@ export default function HomePage() {
             className="flex-1 bg-[--bg-color] pt-4 px-4"
             // style={{ paddingBottom: insets.bottom }}
         >
-            <GlobalIpRestrictionGuard enabled={isFocused} />
             <View className="flex-row items-center justify-between h-12 gap-3 ">
                 <TouchableOpacity onPress={() => navigation.push('PersonalCenter')}>
                     <HomeMore />

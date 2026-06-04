@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
     },
     modalButton: {
         height: proportionalVerticalScale(48),
-        borderRadius: proportionalScale(8),
         paddingHorizontal: proportionalScale(16),
     },
     modalButtonText: {
@@ -39,7 +38,7 @@ export function IpRestrictionContent({ onClose, ip, showConfirmButton = true }) 
 
     return (
         <ModalContent>
-            <ModalBody className="px-[24px]">
+            <ModalBody className="px-[24px] pb-2">
                 <View>
                     <Text
                         className="text-[--color-text] text-center text-[16px] font-[500]"
@@ -60,7 +59,7 @@ export function IpRestrictionContent({ onClose, ip, showConfirmButton = true }) 
             {showConfirmButton ? (
                 <ModalFooter>
                     <Button
-                        className="w-full h-12 rounded-lg border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
+                        className="w-full h-12 border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
                         style={styles.modalButton}
                         onPress={onClose}
                     >

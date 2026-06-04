@@ -12,6 +12,7 @@
     "app_version_skip_upgrade": "Ahora no",
     "app_version_new_version_found": "Nueva versión disponible",
     "app_version_already_latest": "Ya tienes la última versión",
+    "app_network_required_title": "La app requiere conexión a internet",
     "market_list_error_title": "Error al cargar",
     "market_list_error_network_retry": "Error de red, inténtelo de nuevo más tarde",
     "ranking_screen_title": "Clasificación",

@@ -32,10 +32,6 @@ const styles = StyleSheet.create({
         backgroundColor: '#000',
     },
     backButton: {
-        position: 'absolute',
-        left: proportionalScale(28),
-        top: proportionalVerticalScale(52),
-        zIndex: 2,
         padding: proportionalScale(12),
     },
     editButton: {
@@ -248,6 +244,11 @@ export default function EditAvatar() {
 
     return (
         <View style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+            <View>
+                <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
+                    <BackuconV2 size={proportionalScale(26)} />
+                </Pressable>
+            </View>
             <View className="items-center justify-center flex-1">
                 <View style={styles.avatar}>
                     {avatarUrl ? (

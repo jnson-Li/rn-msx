@@ -13,6 +13,7 @@
     "app_version_skip_upgrade": "Not now",
     "app_version_new_version_found": "New version available",
     "app_version_already_latest": "You're on the latest version",
+    "app_network_required_title": "App requires network connection",
     "about_email": "Email",
     "about_official_website": "Official website",
     "about_privacy_policy": "Privacy Policy",

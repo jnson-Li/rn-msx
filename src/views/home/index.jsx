@@ -26,8 +26,6 @@ import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
-import { useIsFocused } from '@react-navigation/native'
 
 const styles = StyleSheet.create({
     page: {
@@ -59,7 +57,6 @@ export default function HomePage() {
     const { t, i18n } = useTranslation()
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
-    const isFocused = useIsFocused()
     const avatarSource = userInfo?.preference?.avatar
         ? { uri: userInfo.preference.avatar }
         : theme === 'light'
@@ -170,7 +167,6 @@ export default function HomePage() {
                     queueMicrotask(() => setSearchVisible(false))
                 }}
             />
-            <GlobalIpRestrictionGuard enabled={isFocused} />
         </View>
     )
 }
