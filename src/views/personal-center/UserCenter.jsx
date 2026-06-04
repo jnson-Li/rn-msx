@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View, Image } from 'react-native'
-// import { Image } from 'expo-image'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
