@@ -119,7 +119,8 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         const openValue = toSafeNumber(totalAmount)
         const maintainRate = toSafeNumber(holdMarginRate)
 
-        if (openPrice <= 0 || openValue <= 0 || maintainRate <= 0) {
+        //  if (openPrice <= 0 || openValue <= 0 || maintainRate <= 0)
+        if (openPrice <= 0 || openValue <= 0) {
             return {
                 longPrice: '--',
                 shortPrice: '--',
@@ -176,7 +177,10 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
     }, [form?.quantityUnit, maxOpenAmount, maxOpenQuantity])
 
     // 与 UI 展示一致的两位小数保证金，用于强平价等“跟展示走”的判断。
-    const displayRequiredMargin = useMemo(() => toDisplayAmount(requiredMargin, 2), [requiredMargin])
+    const displayRequiredMargin = useMemo(
+        () => toDisplayAmount(requiredMargin, 2),
+        [requiredMargin],
+    )
 
     // 保证金展示统一为 USDT。
     const marginDisplayText = useMemo(

@@ -310,6 +310,27 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         {formatNumberWithCommasFixed2(item?.filledAmt, '0.00')}
                                     </AppText>
                                 </HStack>
+                                <HStack className="items-center justify-between">
+                                    <AppText
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                        fontFamily="regular"
+                                    >
+                                        {`${t('swaptrade_home_txs_time')}`}
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {item?.createTime
+                                            ? getFormatTimeStr(item.createTime)
+                                            : isTradeHistoryMode
+                                              ? '--'
+                                              : ''}
+                                    </AppText>
+                                </HStack>
                             </>
                         ) : (
                             <>
@@ -363,29 +384,49 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         {formatOrderType(item.type)}
                                     </AppText>
                                 </HStack>
+                                <HStack className="items-center justify-between">
+                                    <AppText
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                        fontFamily="regular"
+                                    >
+                                        {`${t('swaptrade_home_txs_time')}`}
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {item?.createTime
+                                            ? getFormatTimeStr(item.createTime)
+                                            : isTradeHistoryMode
+                                              ? '--'
+                                              : ''}
+                                    </AppText>
+                                </HStack>
+                                {item.status == 4 && (
+                                    <HStack className="items-center justify-between">
+                                        <AppText
+                                            className="text-[--color-text-weak]"
+                                            style={styles.metaText}
+                                            fontFamily="regular"
+                                        >
+                                            {t('stonks_cancel_time')}
+                                        </AppText>
+                                        <AppText
+                                            className="font-[500] text-[--color-text]"
+                                            style={styles.valueText}
+                                            fontFamily="medium"
+                                        >
+                                            {item?.cancelTime != 0
+                                                ? getFormatTimeStr(item.cancelTime)
+                                                : '--'}
+                                        </AppText>
+                                    </HStack>
+                                )}
                             </>
                         )}
-                        <HStack className="items-center justify-between">
-                            <AppText
-                                className="text-[--color-text-weak]"
-                                style={styles.metaText}
-                                fontFamily="regular"
-                            >
-                                {`${t('swaptrade_home_txs_time')}`}
-                            </AppText>
-                            <AppText
-                                className="text-[--color-text]"
-                                style={styles.valueText}
-                                fontFamily="medium"
-                                useFontForAllLanguages
-                            >
-                                {item?.createTime
-                                    ? getFormatTimeStr(item.createTime)
-                                    : isTradeHistoryMode
-                                      ? '--'
-                                      : ''}
-                            </AppText>
-                        </HStack>
                     </View>
                 )}
                 ListEmptyComponent={

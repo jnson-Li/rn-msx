@@ -91,7 +91,7 @@ export function KLinePeriod(props: Props) {
 const styles = StyleSheet.create({
     container: {
         paddingHorizontal: proportionalVerticalScale(20),
-        height: 42,
+        height: 32,
     },
     btns: {
         flexDirection: 'row',

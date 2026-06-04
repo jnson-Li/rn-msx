@@ -2,6 +2,7 @@ import React, { memo, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
+import dayjs from 'dayjs'
 
 import AppText from '@/components/AppText'
 import { ChevronDownIcon } from '@/assets/icon'
@@ -12,7 +13,13 @@ import {
     pickFirstItem,
     toNumber,
 } from '@/views/stonks100-details-v2/components/financeFormatters'
-import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils'
+import {
+    formatNumber,
+    formatNumberWithCommasFixed2,
+    truncateDecimals5,
+    formatUpdateTime,
+} from '@/utils/utils'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -47,6 +54,16 @@ const formatZhLabel = (label) => {
     return text.length === 2 ? `${text[0]} ${text[1]}` : text
 }
 
+function isEmptyObject(obj) {
+    if (obj == null) {
+        return true
+    }
+    if (typeof obj !== 'object') {
+        return true
+    }
+    return Object.keys(obj).length === 0
+}
+
 function TradeQuoteStatsPanel({
     activeMode,
     stockDetail,
@@ -67,6 +84,22 @@ function TradeQuoteStatsPanel({
     const showCompactContractPrice = isCryptoContractMode
     const detail = stockDetail || {}
     const contract = contractDetail || {}
+    // Mock数据
+    // const contract = {
+    //     after_market_data: {
+    //         change_amount: 2.35,
+    //         change_percent: 0.543,
+    //         high: 435.2,
+    //         low: 430.5,
+    //         open_price: 432.0,
+    //         session: 'post_market',
+    //         symbol: 'TSLA',
+    //         trade_date: '2026-06-03',
+    //         turnover: 150000000,
+    //         update_time: 1780512000000,
+    //         volume: 350000,
+    //     },
+    // }
     const isExtInfoValid =
         detail?.ext_info?.is_valid === true || contract?.ext_info?.is_valid === true
 
@@ -204,6 +237,11 @@ function TradeQuoteStatsPanel({
             pickFirstValue(detail?.ext_info, ['dividend_ratio_ttm']) ??
             pickFirstValue(contract?.ext_info, ['dividend_ratio_ttm'])
 
+        // 24小时成交额 contract_market_24h_info
+        const highPrice = pickFirstValue(contract?.contract_market_24h_info, ['highPrice'])
+        const lowPrice = pickFirstValue(contract?.contract_market_24h_info, ['lowPrice'])
+        const turnover_24 = pickFirstValue(contract?.contract_market_24h_info, ['turnover'])
+        const volume_24 = pickFirstValue(contract?.contract_market_24h_info, ['volume'])
         return {
             high,
             low,
@@ -230,10 +268,92 @@ function TradeQuoteStatsPanel({
             amplitude,
             dividendTtm,
             dividendYieldTtm,
+            highPrice,
+            lowPrice,
+            turnover_24,
+            volume_24,
         }
     }, [balanceItem.book_value_per_share, contract, detail, overview, price])
 
     const priceColor = Number(changePercent) < 0 ? downColor : upColor
+    // 盘前盘后数据
+    const afterMarket = useMemo(() => {
+        const preData = contract.pre_market_data ?? detail.pre_market_data
+        const postData = contract.after_market_data ?? detail.after_market_data
+        const preEmpty = isEmptyObject(preData)
+        const postEmpty = isEmptyObject(postData)
+        if (preEmpty && postEmpty) return null
+
+        let data
+        let sessionLabel
+        if (!preEmpty && !postEmpty) {
+            const preTime = Number(preData.update_time) || 0
+            const postTime = Number(postData.update_time) || 0
+            if (postTime >= preTime) {
+                data = postData
+                sessionLabel = t('trade_quote_post_market')
+            } else {
+                data = preData
+                sessionLabel = t('trade_quote_pre_market')
+            }
+        } else if (!preEmpty) {
+            data = preData
+            sessionLabel = t('trade_quote_pre_market')
+        } else {
+            data = postData
+            sessionLabel = t('trade_quote_post_market')
+        }
+
+        return {
+            changeAmount: data.change_amount,
+            changePercent: data.change_percent,
+            openPrice: data.open_price,
+            tradeDate: hasValue(data.update_time)
+                ? dayjs(data.update_time).format('HH:mm')
+                : undefined,
+            sessionLabel,
+        }
+    }, [
+        contract.pre_market_data,
+        contract.after_market_data,
+        detail.pre_market_data,
+        detail.after_market_data,
+        t,
+    ])
+
+    const hasAfterMarketData = afterMarket != null
+    const change_amount = afterMarket?.changeAmount
+    const change_percent = afterMarket?.changePercent
+    const open_price = afterMarket?.openPrice
+    const trade_date = afterMarket?.tradeDate
+    const showAfterMarketText = afterMarket?.sessionLabel ?? ''
+
+    const afterMarketColor =
+        afterMarket && hasValue(change_percent)
+            ? Number(change_percent) < 0
+                ? downColor
+                : upColor
+            : afterMarket && hasValue(change_amount)
+              ? Number(change_amount) < 0
+                  ? downColor
+                  : upColor
+              : upColor
+
+    const afterMarketPriceText = hasValue(open_price)
+        ? `${formatNumberWithCommasFixed2(open_price, '--', precision)}USD`
+        : null
+
+    const afterMarketChangeText = hasValue(change_amount)
+        ? `${Number(change_amount) > 0 ? '+' : ''}${truncateDecimals5(change_amount, 2)}`
+        : null
+
+    const afterMarketChangePercentText = hasValue(change_percent)
+        ? `${Number(change_percent) > 0 ? '+' : ''}${truncateDecimals5(change_percent, 2)}%`
+        : null
+
+    const afterMarketTimeText = hasValue(trade_date)
+        ? `${trade_date} ${t('trade_quote_eastern_time')}`
+        : null
 
     const priceText =
         price === undefined || price === null
@@ -283,15 +403,33 @@ function TradeQuoteStatsPanel({
         return fmtPercentRaw(numberValue) ?? '--'
     }
 
-    const formatVolumeValue = (value) => {
-        if (!isExtInfoValid) return '--'
+    const formatContract24hBigValue = (value) => {
         if (!hasValue(value)) return '--'
-        const formatted = formatNumber(value)
-        if (activeMode === 'spot' && isZh) {
-            return `${formatted}${t('trade_quote_volume_unit_wan')}`
-        }
-        return formatted
+        return fmtLocaleBigNumber(value, i18n.language) ?? '--'
     }
+
+    const contractBaseSymbol = formatMarketCryptoSpotBaseSymbol(contract?.symbol ?? detail?.symbol)
+
+    const contractCompactStatsItems = [
+        {
+            label: t('stonks_detail_24h_high'),
+            value: '$' + formatNumberWithCommasFixed2(metrics.highPrice, '--'),
+        },
+        {
+            label: t('stonks_detail_24h_low'),
+            value: '$' + formatNumberWithCommasFixed2(metrics.lowPrice, '--'),
+        },
+        {
+            label: contractBaseSymbol
+                ? `${t('stonks_detail_24h_volume')} (${contractBaseSymbol})`
+                : t('stonks_detail_24h_volume'),
+            value: '$' + formatContract24hBigValue(metrics.volume_24),
+        },
+        {
+            label: `${t('stonks_detail_24h_turnover')} (USDT)`,
+            value: formatContract24hBigValue(metrics.turnover_24),
+        },
+    ]
 
     const topMiddleItems = [
         { label: t('trade_quote_high'), value: formatPriceValue(metrics.high) },
@@ -400,7 +538,7 @@ function TradeQuoteStatsPanel({
         </View>
     )
 
-    const renderZhInlineMetric = (item, index, compact = false) => {
+    const renderZhInlineMetric = (item, index, compact = false, customMetricStyle) => {
         if (!item) return null
 
         return (
@@ -408,7 +546,9 @@ function TradeQuoteStatsPanel({
                 key={`${item.label}-${index}`}
                 style={[
                     styles.zhInlineMetric,
-                    compact ? styles.zhInlineMetricCompact : styles.zhInlineMetricDetail,
+                    compact && styles.zhInlineMetricCompact,
+                    !compact && !customMetricStyle && styles.zhInlineMetricDetail,
+                    customMetricStyle,
                 ]}
             >
                 <AppText
@@ -477,9 +617,9 @@ function TradeQuoteStatsPanel({
         </View>
     )
 
-    const renderZhInlineColumn = (items, compact = false) => (
-        <View style={[styles.zhInlineColumn, compact && styles.zhInlineColumnCompact]}>
-            {items.map((item, index) => renderZhInlineMetric(item, index, compact))}
+    const renderZhInlineColumn = (items, compact = false, columnStyle, metricStyle) => (
+        <View style={[styles.zhInlineColumn, compact && styles.zhInlineColumnCompact, columnStyle]}>
+            {items.map((item, index) => renderZhInlineMetric(item, index, compact, metricStyle))}
         </View>
     )
 
@@ -595,22 +735,87 @@ function TradeQuoteStatsPanel({
     return (
         <View style={styles.root}>
             {showCompactContractPrice ? (
-                <View style={styles.contractOnlyPriceRow}>{renderPriceBlock(false)}</View>
-            ) : (
-                <Pressable
-                    onPress={() => setExpanded((prev) => !prev)}
-                    style={styles.toggleArea}
-                    accessibilityRole="button"
-                >
-                    {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
-                    {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
-
-                    <View style={styles.toggleButton}>
-                        <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
-                            <ChevronDownIcon width={pf(9)} height={pf(6)} />
-                        </View>
+                <View style={styles.contractOnlyPriceRow}>
+                    <View style={styles.contractPriceCol}>{renderPriceBlock(false)}</View>
+                    <View style={styles.contractStatsCol}>
+                        {renderZhInlineColumn(
+                            contractCompactStatsItems,
+                            false,
+                            styles.contractStatsColumn,
+                            styles.contractStatsMetric,
+                        )}
                     </View>
-                </Pressable>
+                </View>
+            ) : (
+                <View>
+                    <Pressable
+                        onPress={() => setExpanded((prev) => !prev)}
+                        style={styles.toggleArea}
+                        accessibilityRole="button"
+                    >
+                        {!expanded ? (isZh ? renderCollapsedZh() : renderCollapsedEn()) : null}
+                        {expanded ? (isZh ? renderExpandedZh() : renderExpandedEn()) : null}
+
+                        <View style={styles.toggleButton}>
+                            <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+                                <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                            </View>
+                        </View>
+                    </Pressable>
+                    {hasAfterMarketData && (
+                        <View style={styles.afterMarketRow}>
+                            <View style={styles.afterMarketLeft}>
+                                <AppText style={styles.afterMarketLabel} numberOfLines={1}>
+                                    {showAfterMarketText}
+                                </AppText>
+                                {afterMarketPriceText ? (
+                                    <AppText
+                                        style={[
+                                            styles.afterMarketValue,
+                                            { color: afterMarketColor },
+                                        ]}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        numberOfLines={1}
+                                    >
+                                        {afterMarketPriceText}
+                                    </AppText>
+                                ) : null}
+                                {afterMarketChangeText ? (
+                                    <AppText
+                                        style={[
+                                            styles.afterMarketValue,
+                                            { color: afterMarketColor },
+                                        ]}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        numberOfLines={1}
+                                    >
+                                        {afterMarketChangeText}
+                                    </AppText>
+                                ) : null}
+                                {afterMarketChangePercentText ? (
+                                    <AppText
+                                        style={[
+                                            styles.afterMarketValue,
+                                            { color: afterMarketColor },
+                                        ]}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                        numberOfLines={1}
+                                    >
+                                        {afterMarketChangePercentText}
+                                    </AppText>
+                                ) : null}
+                            </View>
+                            {afterMarketTimeText ? (
+                                <AppText style={styles.afterMarketTime} numberOfLines={1}>
+                                    {afterMarketTimeText}
+                                </AppText>
+                            ) : null}
+                        </View>
+                    )}
+                </View>
             )}
         </View>
     )
@@ -643,8 +848,26 @@ const styles = StyleSheet.create({
         alignSelf: 'stretch',
     },
     contractOnlyPriceRow: {
+        flexDirection: 'row',
         width: '100%',
+        justifyContent: 'space-between',
         alignItems: 'stretch',
+    },
+    contractPriceCol: {
+        width: ps(145),
+        marginRight: ps(12),
+        justifyContent: 'center',
+    },
+    contractStatsCol: {
+        width: ps(147),
+        justifyContent: 'center',
+    },
+    contractStatsColumn: {
+        justifyContent: 'space-between',
+        // gap: pv(4),
+    },
+    contractStatsMetric: {
+        minHeight: pv(14),
     },
     enCollapsedPriceCol: {
         width: ps(145),
@@ -847,6 +1070,39 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingTop: pv(6),
         paddingBottom: pv(2),
+    },
+    afterMarketRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingTop: pv(18),
+    },
+    afterMarketLeft: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginRight: ps(8),
+    },
+    afterMarketLabel: {
+        fontSize: pf(11),
+        color: COLORS.text,
+        includeFontPadding: false,
+        marginRight: ps(6),
+        flexShrink: 0,
+    },
+    afterMarketValue: {
+        fontSize: pf(11),
+        fontWeight: '500',
+        includeFontPadding: false,
+        marginRight: ps(6),
+        flexShrink: 0,
+    },
+    afterMarketTime: {
+        fontSize: pf(11),
+        color: COLORS.text,
+        includeFontPadding: false,
+        flexShrink: 0,
+        textAlign: 'right',
     },
 })
 

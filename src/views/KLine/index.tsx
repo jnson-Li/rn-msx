@@ -540,12 +540,12 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
 const styles = StyleSheet.create({
     page: {
         flex: 1,
-        justifyContent: 'flex-end',
-        paddingTop: 50,
+        justifyContent: 'flex-start',
+        // paddingTop: proportionalVerticalScale(8),
         backgroundColor: '#000000',
     },
     kline: {
-        height: '100%',
+        flex: 1,
         width: '100%',
     },
     loading: {

@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useMemo, useState } from 'react'
 import { useTradeRealtimeMarket } from '@/features/trade/shared/hooks/useTradeRealtimeMarket'
-import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
+import {
+    CONTRACT_QUANTITY_DISPLAY_MODES,
+    getContractQuantityDisplayModeFromUnit,
+    resolveContractQuantityDisplayUnit,
+} from '@/features/trade/contract/utils/quantityUnit'
 
 const TradeRealtimeContext = createContext(null)
 const TradeMarketContext = createContext(null)
@@ -21,13 +25,23 @@ export function TradeRealtimeProvider({
         marklist,
         enabled,
     })
-    const [contractOrderQuantityUnit, setContractOrderQuantityUnit] = useState('USDT')
+    const [contractOrderQuantityMode, setContractOrderQuantityMode] = useState(
+        CONTRACT_QUANTITY_DISPLAY_MODES.USDT,
+    )
     const resolvedContractOrderQuantityUnit = useMemo(() => {
-        // 共享状态只保存“是否为 USDT 模式”，币种模式下始终按当前页面重新映射实际单位，
-        // 避免跨合约/跨交易对后残留上一个页面的币种。
-        if (contractOrderQuantityUnit === 'USDT') return 'USDT'
-        return getContractQuantityUnit(mode, symbol) || 'USDT'
-    }, [contractOrderQuantityUnit, mode, symbol])
+        /*
+         * 共享状态只存“显示模式”，具体单位按当前页面 target 再派生。
+         * 这样切出当前 symbol 后，不会把上一个页面的 BTC / AAPL.M 残留给别的列表。
+         */
+        return resolveContractQuantityDisplayUnit(contractOrderQuantityMode, mode, symbol)
+    }, [contractOrderQuantityMode, mode, symbol])
+    const setContractOrderQuantityUnit = useMemo(
+        () => (nextUnit) => {
+            /* 兼容旧调用方：把具体单位统一折叠回 USDT / NATIVE 两种模式。 */
+            setContractOrderQuantityMode(getContractQuantityDisplayModeFromUnit(nextUnit))
+        },
+        [],
+    )
 
     const marketValue = useMemo(
         () => ({
@@ -50,10 +64,16 @@ export function TradeRealtimeProvider({
     )
     const quantityUnitValue = useMemo(
         () => ({
+            contractOrderQuantityMode,
             contractOrderQuantityUnit: resolvedContractOrderQuantityUnit,
+            setContractOrderQuantityMode,
             setContractOrderQuantityUnit,
         }),
-        [resolvedContractOrderQuantityUnit],
+        [
+            contractOrderQuantityMode,
+            resolvedContractOrderQuantityUnit,
+            setContractOrderQuantityUnit,
+        ],
     )
     const value = useMemo(
         () => ({
@@ -61,14 +81,18 @@ export function TradeRealtimeProvider({
             orderBook,
             markPricesMap,
             setOrderBookStepFilter,
+            contractOrderQuantityMode,
             contractOrderQuantityUnit: resolvedContractOrderQuantityUnit,
+            setContractOrderQuantityMode,
             setContractOrderQuantityUnit,
         }),
         [
+            contractOrderQuantityMode,
             market,
             orderBook,
             markPricesMap,
             resolvedContractOrderQuantityUnit,
+            setContractOrderQuantityUnit,
             setOrderBookStepFilter,
         ],
     )
