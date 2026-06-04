@@ -222,7 +222,7 @@ export default function TransactionDetail({ route, navigation }) {
                     />
                     <Row
                         label={t('stonks_network_fee')}
-                        value={`${truncateDecimalTrimZero(calcFee(record.fee, record.fixFee), 6, true)} ${
+                        value={`${truncateDecimalTrimZero(record.fee, 6, true)} ${
                             record.coin || ''
                         }`}
                     />
