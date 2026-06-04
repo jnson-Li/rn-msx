@@ -408,6 +408,7 @@
     "login_tip1": "Доступны сделки по 178 парам RWA и 62 контрактам.",
     "login_tip2": "Регистрация не требуется — войдите по коду из письма",
     "stonks_order_cancelled_successfully": "Ордер отменён",
+    "stonks_cancel_time": "Время отмены",
     "security_authenticator_protection_desc": "Используйте Google Authenticator для защиты вашего аккаунта и транзакций.",
     "swaptrade_extension_wallet_address_receive_address": "Адрес для получения",
     "stonks_minimum_receiving_amount": "Минимальная сумма получения",

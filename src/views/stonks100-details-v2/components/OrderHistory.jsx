@@ -412,7 +412,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             style={styles.metaText}
                                             fontFamily="regular"
                                         >
-                                            {t('取消时间')}
+                                            {t('stonks_cancel_time')}
                                         </AppText>
                                         <AppText
                                             className="font-[500] text-[--color-text]"

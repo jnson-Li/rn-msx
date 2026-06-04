@@ -419,6 +419,7 @@
     "login_tip1": "최대 178 rwa & 62 계약",
     "login_tip2": "등록하지 않고 메일박스 인증 코드를 사용하여 즉시 로그인",
     "stonks_order_cancelled_successfully": "주문이 취소되었습니다",
+    "stonks_cancel_time": "취소 시간",
     "security_authenticator_protection_desc": "Google 인증기를 사용하여 계정과 거래를 보호하세요.",
     "swaptrade_extension_wallet_address_receive_address": "수신 주소",
     "stonks_minimum_receiving_amount": "최소 수신 금액",

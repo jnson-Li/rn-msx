@@ -413,17 +413,17 @@ function TradeQuoteStatsPanel({
     const contractCompactStatsItems = [
         {
             label: t('stonks_detail_24h_high'),
-            value: formatNumberWithCommasFixed2(metrics.highPrice, '--'),
+            value: '$' + formatNumberWithCommasFixed2(metrics.highPrice, '--'),
         },
         {
             label: t('stonks_detail_24h_low'),
-            value: formatNumberWithCommasFixed2(metrics.lowPrice, '--'),
+            value: '$' + formatNumberWithCommasFixed2(metrics.lowPrice, '--'),
         },
         {
             label: contractBaseSymbol
                 ? `${t('stonks_detail_24h_volume')} (${contractBaseSymbol})`
                 : t('stonks_detail_24h_volume'),
-            value: formatContract24hBigValue(metrics.turnover_24),
+            value: '$' + formatContract24hBigValue(metrics.volume_24),
         },
         {
             label: `${t('stonks_detail_24h_turnover')} (USDT)`,

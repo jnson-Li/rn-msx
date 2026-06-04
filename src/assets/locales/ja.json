@@ -411,6 +411,7 @@
     "change_email_error": "交換に失敗しました,後で再試行してください'",
     "login_tip1": "取引は178 RWA & 62契約にも及びます",
     "stonks_order_cancelled_successfully": "注文がキャンセルされました",
+    "stonks_cancel_time": "キャンセル時間",
     "security_authenticator_protection_desc": "Google認証システムを使用してアカウントと取引を保護します。",
     "swaptrade_extension_wallet_address_receive_address": "受取アドレス",
     "stonks_minimum_receiving_amount": "最低受け取り金額",
