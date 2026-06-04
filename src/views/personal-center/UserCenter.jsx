@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
         marginLeft: proportionalScale(8),
     },
     authButton: {
-        height: proportionalVerticalScale(40),
+        height: proportionalVerticalScale(44),
     },
     authButtonText: {
         fontSize: proportionalFontScale(14),
@@ -529,7 +529,7 @@ export default function UserCenter() {
                         textClassName="font-medium"
                         onPress={saveNickname}
                         disabled={savingNickname}
-                        type="darkdeal"
+                        type="contrast"
                     >
                         {t('ok_component_okline_common_confirm')}
                     </AppButton>

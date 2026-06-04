@@ -83,6 +83,7 @@
     "app_version_skip_upgrade": "Не сейчас",
     "app_version_new_version_found": "Доступна новая версия",
     "app_version_already_latest": "У вас последняя версия",
+    "app_network_required_title": "Для работы приложения требуется подключение к сети",
     "about_email": "Электронная почта",
     "about_official_website": "Официальный сайт",
     "about_privacy_policy": "Политика конфиденциальности",
