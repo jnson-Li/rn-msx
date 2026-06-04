@@ -2,6 +2,7 @@ import React, { memo, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
+import dayjs from 'dayjs'
 
 import AppText from '@/components/AppText'
 import { ChevronDownIcon } from '@/assets/icon'
@@ -12,7 +13,12 @@ import {
     pickFirstItem,
     toNumber,
 } from '@/views/stonks100-details-v2/components/financeFormatters'
-import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals5 } from '@/utils/utils'
+import {
+    formatNumber,
+    formatNumberWithCommasFixed2,
+    truncateDecimals5,
+    formatUpdateTime,
+} from '@/utils/utils'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import {
     proportionalFontScale,
@@ -272,20 +278,48 @@ function TradeQuoteStatsPanel({
     const priceColor = Number(changePercent) < 0 ? downColor : upColor
     // 盘前盘后数据
     const afterMarket = useMemo(() => {
-        const data = contract.after_market_data ?? detail.after_market_data
-        if (isEmptyObject(data)) return null
+        const preData = contract.pre_market_data ?? detail.pre_market_data
+        const postData = contract.after_market_data ?? detail.after_market_data
+        const preEmpty = isEmptyObject(preData)
+        const postEmpty = isEmptyObject(postData)
+        if (preEmpty && postEmpty) return null
+
+        let data
+        let sessionLabel
+        if (!preEmpty && !postEmpty) {
+            const preTime = Number(preData.update_time) || 0
+            const postTime = Number(postData.update_time) || 0
+            if (postTime >= preTime) {
+                data = postData
+                sessionLabel = t('trade_quote_post_market')
+            } else {
+                data = preData
+                sessionLabel = t('trade_quote_pre_market')
+            }
+        } else if (!preEmpty) {
+            data = preData
+            sessionLabel = t('trade_quote_pre_market')
+        } else {
+            data = postData
+            sessionLabel = t('trade_quote_post_market')
+        }
 
         return {
             changeAmount: data.change_amount,
             changePercent: data.change_percent,
             openPrice: data.open_price,
-            tradeDate: data.trade_date,
-            sessionLabel:
-                data.session === 'pre_market'
-                    ? t('trade_quote_pre_market')
-                    : t('trade_quote_post_market'),
+            tradeDate: hasValue(data.update_time)
+                ? dayjs(data.update_time).format('HH:mm')
+                : undefined,
+            sessionLabel,
         }
-    }, [contract.after_market_data, detail.after_market_data, t])
+    }, [
+        contract.pre_market_data,
+        contract.after_market_data,
+        detail.pre_market_data,
+        detail.after_market_data,
+        t,
+    ])
 
     const hasAfterMarketData = afterMarket != null
     const change_amount = afterMarket?.changeAmount
