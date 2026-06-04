@@ -1,3 +1,8 @@
+export const CONTRACT_QUANTITY_DISPLAY_MODES = Object.freeze({
+    USDT: 'USDT',
+    NATIVE: 'NATIVE',
+})
+
 export function getContractQuantityUnit(mode, symbol) {
     if (!symbol) return undefined
 
@@ -13,11 +18,29 @@ export function getContractQuantityUnit(mode, symbol) {
 }
 
 /**
+ * 共享状态只存“显示模式”，具体单位按当前页面或每条持仓再派生。
+ * 这样能避免把某个 symbol 的单位字符串残留到别的合约列表里。
+ */
+export function resolveContractQuantityDisplayUnit(quantityDisplayMode, mode, symbol) {
+    if (quantityDisplayMode === CONTRACT_QUANTITY_DISPLAY_MODES.USDT) {
+        return CONTRACT_QUANTITY_DISPLAY_MODES.USDT
+    }
+
+    return getContractQuantityUnit(mode, symbol) || CONTRACT_QUANTITY_DISPLAY_MODES.USDT
+}
+
+export function getContractQuantityDisplayModeFromUnit(unit) {
+    return unit === CONTRACT_QUANTITY_DISPLAY_MODES.USDT
+        ? CONTRACT_QUANTITY_DISPLAY_MODES.USDT
+        : CONTRACT_QUANTITY_DISPLAY_MODES.NATIVE
+}
+
+/**
  * 当前委托「成交/委托数量」展示单位：与下单区数量单位选择一致；非 USDT 时按订单 coType 区分。
  */
-export function getContractOrderRowQuantityUnit(orderFormQuantityUnit, item) {
+export function getContractOrderRowQuantityUnit(quantityDisplayModeOrUnit, item) {
     if (!item) return 'USDT'
-    if (orderFormQuantityUnit === 'USDT') return 'USDT'
+    if (quantityDisplayModeOrUnit === CONTRACT_QUANTITY_DISPLAY_MODES.USDT) return 'USDT'
     if (item.coType === 1) return `${item.symbol || ''}.M`
     if (item.coType === 3) return String(item.symbol || '').replace(/USDT$/, '')
     return item.symbol || '--'
