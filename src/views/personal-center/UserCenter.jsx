@@ -269,13 +269,14 @@ export default function UserCenter() {
     }, [userInfo])
     const getKyc = useCallback(async () => {
         if (userType?.userType === 1) return
-        const kycPassed = await ensureKycPassed()
-        console.log('[UserCenter] getKyc >', kycPassed)
-        if (kycPassed) {
+        if (userInfo?.kyc) {
             toast.show({
                 message: t('verified'),
             })
         }
+        const kycPassed = await ensureKycPassed()
+        console.log('[UserCenter] getKyc >', kycPassed)
+        await loadUserProfile()
     }, [userInfo?.kyc])
 
     const saveNickname = useCallback(async () => {
