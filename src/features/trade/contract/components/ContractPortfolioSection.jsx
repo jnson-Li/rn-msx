@@ -40,6 +40,7 @@ export default function ContractPortfolioSection({
     orderFormQuantityUnit = 'USDT',
     displaySymbol,
     availableBalance,
+    balance,
 }) {
     const { t } = useTranslation()
     const dispatch = useDispatch()
@@ -310,6 +311,7 @@ export default function ContractPortfolioSection({
             <ContractAdjustMarginDialog
                 ref={adjustMarginDialogRef}
                 availableBalance={availableBalance}
+                balance={balance}
             />
             <ContractOneClickCloseConfirmDialog
                 ref={oneClickCloseConfirmDialogRef}
@@ -404,10 +406,7 @@ const PositionCard = React.memo(
                                     >
                                         {`${t('trade_contract_position_quantity')}(${positionQtyUnit})`}
                                     </AppText>
-                                    <Pressable
-                                        hitSlop={6}
-                                        onPress={onTogglePositionQtyUnit}
-                                    >
+                                    <Pressable hitSlop={6} onPress={onTogglePositionQtyUnit}>
                                         <SwapIcon size={scaleUp(16)} />
                                     </Pressable>
                                 </View>
