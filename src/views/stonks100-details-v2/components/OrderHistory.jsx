@@ -415,9 +415,10 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             {t('stonks_cancel_time')}
                                         </AppText>
                                         <AppText
-                                            className="font-[500] text-[--color-text]"
+                                            className="text-[--color-text]"
                                             style={styles.valueText}
                                             fontFamily="medium"
+                                            useFontForAllLanguages
                                         >
                                             {item?.cancelTime != 0
                                                 ? getFormatTimeStr(item.cancelTime)

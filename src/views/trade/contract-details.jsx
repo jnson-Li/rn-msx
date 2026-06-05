@@ -78,7 +78,7 @@ const FULL_TAB_LIST = [
 
 const QUOTE_TAB_LIST = [
     { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
-    { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
+    // { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
 ]
 
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
