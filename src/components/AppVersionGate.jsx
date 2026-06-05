@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import NetInfo from '@react-native-community/netinfo'
 
 import { checkAppVersion } from '@/api/app-version'
 import { AppVersionUpdateContent } from '@/components/AppVersionUpdateModal'
@@ -10,7 +11,6 @@ import {
     APP_VERSION_MODAL_LAST_SHOWN_KEY,
     getTodayKey,
 } from '@/utils/appVersion'
-import { useTranslation } from 'react-i18next'
 
 const AppVersionGateContext = createContext({
     forceUpgradeVisible: false,
@@ -31,52 +31,102 @@ export default function AppVersionGateProvider({ children }) {
     const [modalVisible, setModalVisible] = useState(false)
     const { showModal, hideModal } = useModalStack()
     const forceUpgradeVisible = modalVisible && !!versionInfo?.forceUpgrade
-    const { t, i18n } = useTranslation()
+    const mountedRef = useRef(true)
+    const lastNetworkAvailableRef = useRef(null)
+    const triedReachabilityUnknownRef = useRef(false)
 
-    useEffect(() => {
-        let disposed = false
+    const loadAppVersion = useCallback(async () => {
+        try {
+            const res = await checkAppVersion()
+            console.log('[AppVersionCheck] >', res)
+            const nextVersionInfo = res?.data
+            await AsyncStorage.setItem(
+                APP_VERSION_CHECK_CACHE_KEY,
+                JSON.stringify(nextVersionInfo || null),
+            )
 
-        const loadAppVersion = async () => {
-            try {
-                const res = await checkAppVersion()
-                console.log('[AppVersionCheck] >', res)
-                const nextVersionInfo = res?.data
-                await AsyncStorage.setItem(
-                    APP_VERSION_CHECK_CACHE_KEY,
-                    JSON.stringify(nextVersionInfo || null),
-                )
+            if (!mountedRef.current) return
 
-                if (disposed || !nextVersionInfo?.hasNewVersion) return
+            if (!nextVersionInfo?.hasNewVersion) {
+                setVersionInfo(null)
+                setModalVisible(false)
+                return
+            }
 
-                if (nextVersionInfo.forceUpgrade) {
-                    setVersionInfo(nextVersionInfo)
-                    setModalVisible(true)
-                    return
-                }
-
-                const today = getTodayKey()
-                const lastShownDay = await AsyncStorage.getItem(APP_VERSION_MODAL_LAST_SHOWN_KEY)
-
-                if (disposed || lastShownDay === today) return
-
-                await AsyncStorage.setItem(APP_VERSION_MODAL_LAST_SHOWN_KEY, today)
-
-                if (disposed) return
-
+            if (nextVersionInfo.forceUpgrade) {
                 setVersionInfo(nextVersionInfo)
                 setModalVisible(true)
-            } catch (error) {
-                console.log('[AppVersionCheck] failed:', error?.message || error)
-                await AsyncStorage.removeItem(APP_VERSION_CHECK_CACHE_KEY)
+                return
             }
+
+            const today = getTodayKey()
+            const lastShownDay = await AsyncStorage.getItem(APP_VERSION_MODAL_LAST_SHOWN_KEY)
+
+            if (!mountedRef.current || lastShownDay === today) return
+
+            await AsyncStorage.setItem(APP_VERSION_MODAL_LAST_SHOWN_KEY, today)
+
+            if (!mountedRef.current) return
+
+            setVersionInfo(nextVersionInfo)
+            setModalVisible(true)
+        } catch (error) {
+            console.log('[AppVersionCheck] failed:', error?.message || error)
+        }
+    }, [])
+
+    useEffect(() => {
+        mountedRef.current = true
+
+        const syncNetworkState = (state) => {
+            console.log('[NetworkState] >', state)
+            const isConnected = state?.isConnected === true
+            const isReachable = state?.isInternetReachable
+            const isNetworkAvailable = isConnected && isReachable === true
+            const canTryBeforeReachabilitySettles = isConnected && isReachable == null
+
+            if (!isConnected || isReachable === false) {
+                lastNetworkAvailableRef.current = false
+                triedReachabilityUnknownRef.current = false
+                return
+            }
+
+            if (isNetworkAvailable) {
+                const wasNetworkAvailable = lastNetworkAvailableRef.current
+                lastNetworkAvailableRef.current = true
+                triedReachabilityUnknownRef.current = false
+
+                if (wasNetworkAvailable !== true) {
+                    loadAppVersion()
+                }
+                return
+            }
+
+            if (
+                canTryBeforeReachabilitySettles &&
+                lastNetworkAvailableRef.current !== true &&
+                !triedReachabilityUnknownRef.current
+            ) {
+                triedReachabilityUnknownRef.current = true
+                loadAppVersion()
+            }
+
+            lastNetworkAvailableRef.current = false
         }
 
-        loadAppVersion()
+        NetInfo.fetch().then((state) => {
+            syncNetworkState(state)
+        })
+
+        const unsubscribe = NetInfo.addEventListener((state) => {
+            syncNetworkState(state)
+        })
 
         return () => {
-            disposed = true
+            mountedRef.current = false
+            unsubscribe()
         }
-    }, [i18n.language])
+    }, [loadAppVersion])
 
     useEffect(() => {
         if (!modalVisible || !versionInfo) {

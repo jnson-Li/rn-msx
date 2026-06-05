@@ -23,6 +23,7 @@ import {
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
 import { useTranslation } from 'react-i18next'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 
 const MAX_AVATAR_FILE_SIZE = 10 * 1024 * 1024
 
@@ -140,6 +141,7 @@ export default function EditAvatar() {
         setConfirmOpen(false)
         requestAnimationFrame(() => actionSheetRef.current?.open())
     }, [])
+    const refreshUserProfile = useRefreshUserProfile()
 
     const uploadSelectedAsset = useCallback(
         async (asset) => {
@@ -189,15 +191,7 @@ export default function EditAvatar() {
 
                 const confirmRes = await confirmAvatar({ file_url: data.file_url })
                 console.log('[EditAvatar] uploadResponse >', confirmRes)
-                dispatch(
-                    setUserInfo({
-                        ...userInfo,
-                        preference: {
-                            ...(userInfo?.preference || {}),
-                            avatar: data.file_url,
-                        },
-                    }),
-                )
+                await refreshUserProfile()
                 setAvatarReloadKey(Date.now())
                 toast.show({
                     message: t('avatar_updated'),
@@ -264,7 +258,7 @@ export default function EditAvatar() {
                 <View style={styles.avatar}>
                     {avatarUrl ? (
                         <Image
-                            key={`${avatarUrl}-${avatarReloadKey}`}
+                            key={`${avatarUrl}-${userInfo?.preference?.ut}`}
                             source={{ uri: avatarUrl }}
                             style={styles.avatarImg}
                             contentFit="cover"

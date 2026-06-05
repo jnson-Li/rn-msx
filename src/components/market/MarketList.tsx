@@ -405,14 +405,15 @@ const styles = StyleSheet.create({
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: scaleUpVertical(10),
         paddingVertical: scaleUpVertical(36),
     },
     errorTitle: {
+        marginTop: scaleUp(4),
         fontSize: scaleUpFont(17),
         lineHeight: scaleUpFont(24),
     },
     errorDesc: {
+        marginTop: scaleUp(8),
         fontSize: scaleUpFont(13),
         lineHeight: scaleUpFont(19),
     },
