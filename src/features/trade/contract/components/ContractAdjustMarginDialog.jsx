@@ -61,7 +61,7 @@ function formatUsdtAmount(value) {
     return formatNumberWithCommasFixed2(value, '0.00', 2)
 }
 
-const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) => {
+const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }, ref) => {
     const [currentPosition, setCurrentPosition] = useState({})
     const { t } = useTranslation()
     const { theme } = useSelector((state) => state.user)
@@ -156,7 +156,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0 }, ref) =>
     const handleBottomChanges = (visible) => {
         if (visible) {
             setChangeSelected(adjustOpctions[0])
-            setMaxAdjustableMargin(toSafeNumber(availableBalance))
+            // 计算最大调整保证金 直接使用账户余额
+            setMaxAdjustableMargin(toSafeNumber(balance))
             setIsAdjustTypeMenuOpen(false)
             return
         }
