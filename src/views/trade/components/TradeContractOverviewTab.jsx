@@ -213,8 +213,8 @@ function resolveOverviewLanguage(descriptions, language) {
 
     const shortLanguage = language.split('-')[0]
     if (descriptions?.[shortLanguage]) return shortLanguage
-    if (descriptions?.zh) return 'zh'
-    if (descriptions?.en) return 'en'
+    // if (descriptions?.zh) return 'zh'
+    // if (descriptions?.en) return 'en'
 
     return 'en'
 }
@@ -258,7 +258,7 @@ function buildOverviewViewModel({ symbol, cryptoProductDetail, contractDetail, l
     return {
         baseSymbol,
         displayName: detail.baseCoin || '',
-        zhName: detail.nameZh || '',
+        zhName: detail.nameZh || detail.name_zh || '',
         iconSrc: detail.icon ?? contractDetail?.icon ?? null,
         intro: descriptions?.[introLanguage] || '',
         metricRows: buildOverviewMetricRows(detail, rawFlags, t, {
