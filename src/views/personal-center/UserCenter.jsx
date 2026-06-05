@@ -194,7 +194,7 @@ export default function UserCenter() {
     const insets = useSafeAreaInsets()
     const { t, i18n } = useTranslation()
     const toast = useToast()
-    const { userInfo, theme } = useSelector((state) => state.user)
+    const { userInfo, theme, userType } = useSelector((state) => state.user)
     const tLocal = translations[i18n.language] || translations.en
     const nicknameSheetRef = useRef(null)
     const uidCopyCooldownUntilRef = useRef(0)
@@ -268,8 +268,14 @@ export default function UserCenter() {
         nicknameSheetRef.current?.open()
     }, [userInfo])
     const getKyc = useCallback(async () => {
+        if (userType?.userType === 1) return
         const kycPassed = await ensureKycPassed()
         console.log('[UserCenter] getKyc >', kycPassed)
+        if (kycPassed) {
+            toast.show({
+                message: t('verified'),
+            })
+        }
     }, [userInfo?.kyc])
 
     const saveNickname = useCallback(async () => {
@@ -389,6 +395,7 @@ export default function UserCenter() {
                 {renderRow({
                     title: t('stonks_identity_verification'),
                     value: isKyc ? t('verified') : t('unverified'),
+                    onPress: getKyc,
                     right: (
                         <HStack className="items-center">
                             {!isKyc && <View style={styles.kycDot} />}
