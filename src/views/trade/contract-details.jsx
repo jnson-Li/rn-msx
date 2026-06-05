@@ -697,7 +697,7 @@ export default function TradeContractDetails({ route }) {
                         {t('market_list_error_network_retry')}
                     </AppText>
                     <AppButton
-                        type="gray"
+                        type="black"
                         disabled={retryingError}
                         style={styles.errorRetryButton}
                         textStyle={styles.errorRetryButtonText}

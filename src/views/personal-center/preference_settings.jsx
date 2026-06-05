@@ -1,13 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef } from 'react'
-import {
-    Dimensions,
-    Platform,
-    StyleSheet,
-    Pressable,
-    Switch,
-    View,
-    useColorScheme,
-} from 'react-native'
+import { Dimensions, Platform, StyleSheet, Pressable, View, useColorScheme } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -34,6 +26,9 @@ import {
     PRICE_COLOR_MODE_STORAGE_KEY,
     getPriceColorModeConfig,
 } from '@/utils/priceColorMode'
+import TouchableSwitch from '@/components/TouchableSwitch'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
+
 import { moderateScale, moderateVerticalScale } from '@/utils/size-matters'
 import { RightArrow3 } from '@/assets/icon'
 import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
@@ -138,7 +133,7 @@ const styles = StyleSheet.create({
         paddingRight: moderateScale(12, 0.9),
     },
     switchWrap: {
-        flexShrink: 0,
+        paddingRight: moderateScale(6, 0.9),
     },
 })
 
@@ -159,26 +154,12 @@ export default function PreferenceSettings() {
         const cachedValue = state.user.oneClickCloseConfirm
         return typeof cachedValue === 'boolean' ? cachedValue : true
     })
-    const systemColorScheme = useColorScheme() ?? 'light'
-    const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
-    const colors = jsTheme[theme]
-    const switchPalette = jsTheme[activeColorScheme === 'dark' ? 'dark' : 'light']
-    const switchTrackColors = useMemo(
-        () => ({
-            false:
-                activeColorScheme === 'dark'
-                    ? switchPalette.colorBackgroundPrimary100
-                    : switchPalette.colorBackgroundPrimary300,
-            true: activeColorScheme === 'dark' ? '#BCFF2F' : '#55B813',
-        }),
-        [activeColorScheme, switchPalette],
-    )
-    const switchThumbColor = switchPalette.colorIconWhite
-    const switchTrackOff =
-        activeColorScheme === 'dark'
-            ? switchPalette.colorBackgroundPrimary100
-            : switchPalette.colorBackgroundPrimary300
+    const refreshUserProfile = useRefreshUserProfile()
 
+    const systemColorScheme = useColorScheme()
+    const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
+    const colors = jsTheme[activeColorScheme]
+    console.log('[ 当前主题 ] >', systemColorScheme, followTheSystem, theme)
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
     const colorStyleCardRef = useRef(null)
@@ -330,27 +311,30 @@ export default function PreferenceSettings() {
         colorStyleCardRef.current?.open()
     }, [activeSheet])
 
-    const toggleOneClickCloseConfirm = useCallback(
-        async (checked) => {
-            setLoading(true)
-            try {
-                await updateUserPreference({ one_click_close: checked ? 1 : 0 })
-                dispatch(setOneClickCloseConfirm(checked))
-            } catch (error) {
+    const toggleOneClickCloseConfirm = useCallback(async () => {
+        setLoading(true)
+        try {
+            const res = await updateUserPreference({
+                one_click_close: userInfo?.preference?.one_click_close == 1 ? 0 : 1,
+            })
+            if (res.extra.code == 0) {
+                await refreshUserProfile()
+            } else {
                 toast.show({
                     message: 'Failed to update preference. Please try again.',
                     type: 'error',
-                    duration: 2000,
-                    position: 'top',
-                    offset: -20,
                 })
-                console.error('One click close preference change error:', error)
-            } finally {
-                setLoading(false)
             }
-        },
-        [dispatch, toast],
-    )
+        } catch (error) {
+            toast.show({
+                message: 'Failed to update preference. Please try again.',
+                type: 'error',
+            })
+            console.error('One click close preference change error:', error)
+        } finally {
+            setLoading(false)
+        }
+    }, [dispatch, toast])
 
     const settingsRows = useMemo(
         () => [
@@ -414,12 +398,8 @@ export default function PreferenceSettings() {
                 ))}
 
                 <Pressable
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: oneClickCloseConfirm }}
-                    accessibilityLabel={t('account_asset_one_click_close_confirm')}
                     className="flex flex-row items-center justify-between"
                     style={styles.settingRow}
-                    onPress={() => toggleOneClickCloseConfirm(!oneClickCloseConfirm)}
                     disabled={loading}
                 >
                     <AppText
@@ -429,17 +409,20 @@ export default function PreferenceSettings() {
                     >
                         {t('account_asset_one_click_close_confirm')}
                     </AppText>
-                    <View style={styles.switchWrap} pointerEvents="none">
-                        <Switch
-                            value={oneClickCloseConfirm}
-                            trackColor={switchTrackColors}
-                            thumbColor={switchThumbColor}
-                            ios_backgroundColor={switchTrackOff}
-                            style={[
-                                styles.switch,
-                                { transform: [{ scale: Platform.OS === 'ios' ? 0.7 : 1 }] },
-                            ]}
-                        />
+                    <View style={styles.switchWrap}>
+                        <TouchableSwitch
+                            containerWidth={50}
+                            containerHeight={20}
+                            toggleWidth={26}
+                            toggleHeight={18}
+                            travelDistance={22}
+                            toggleColor={jsTheme[activeColorScheme].bgColor}
+                            containerColor={jsTheme[activeColorScheme].colorTextGreenDeep}
+                            activeColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
+                            isChecked={userInfo?.preference?.one_click_close == 1}
+                            onToggle={toggleOneClickCloseConfirm}
+                            disabled={loading}
+                        ></TouchableSwitch>
                     </View>
                 </Pressable>
             </VStack>

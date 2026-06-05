@@ -13,8 +13,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         paddingHorizontal: proportionalScale(16),
         marginTop: proportionalVerticalScale(20),
-        marginBottom: proportionalVerticalScale(24),
-        gap: proportionalScale(40),
+        marginBottom: proportionalVerticalScale(12),
+        gap: proportionalScale(24),
     },
     tabItem: {
         alignItems: 'center',
@@ -29,8 +29,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: 0,
         width: proportionalScale(20),
-        height: proportionalVerticalScale(4),
-        borderRadius: proportionalVerticalScale(2),
+        height: proportionalVerticalScale(2),
     },
 })
 

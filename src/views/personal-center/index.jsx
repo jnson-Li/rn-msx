@@ -99,7 +99,6 @@ const styles = StyleSheet.create({
     },
     profileArrow: {
         marginLeft: moderateScale(12, 0.9),
-        transform: [{ rotate: '180deg' }],
     },
     guestTitle: {
         fontSize: adaptiveFont(18),
@@ -767,7 +766,7 @@ export default function PersonalCenter({ navigation }) {
                                     ]}
                                     fontFamily="regular"
                                 >
-                                    {isKyc ? '已认证' : '未认证'}
+                                    {isKyc ? t('verified') : t('unverified')}
                                 </AppText>
                             </View>
                         </View>
@@ -804,9 +803,10 @@ export default function PersonalCenter({ navigation }) {
 
                     {isLogin && (
                         <View style={styles.profileArrow}>
-                            <BackuconV2
-                                size={proportionalScale(26)}
-                                fill={colors.colorTextPrimary}
+                            <Icon
+                                size={proportionalScale(30)}
+                                className="text-[--color-text-subtle-weak]"
+                                icon="&#xe657;"
                             />
                         </View>
                     )}

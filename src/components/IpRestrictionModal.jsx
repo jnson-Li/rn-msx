@@ -31,13 +31,16 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalVerticalScale(17),
     },
+    modalContent: {
+        width: proportionalScale(320),
+    },
 })
 
 export function IpRestrictionContent({ onClose, ip, showConfirmButton = true }) {
     const { t } = useTranslation()
 
     return (
-        <ModalContent>
+        <ModalContent style={styles.modalContent}>
             <ModalBody className="px-[24px] pb-2">
                 <View>
                     <Text

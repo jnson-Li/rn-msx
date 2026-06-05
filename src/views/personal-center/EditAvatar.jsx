@@ -99,6 +99,9 @@ const styles = StyleSheet.create({
         width: '100%',
         aspectRatio: 1,
     },
+    logoutModalContent: {
+        width: proportionalScale(320),
+    },
 })
 
 const getAssetName = (asset) => {
@@ -289,9 +292,9 @@ export default function EditAvatar() {
             >
                 {t('avatar_edit_avatar')}
             </AppButton>
-            <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} size="xl">
+            <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)}>
                 <ModalBackdrop />
-                <ModalContent>
+                <ModalContent style={styles.logoutModalContent}>
                     <ModalBody className="px-6">
                         <AppText className="text-[--color-text]" style={styles.modalTitle}>
                             {t('avatar_change_avatar')}
@@ -331,14 +334,14 @@ export default function EditAvatar() {
                         {t('avatar_take_photo')}
                     </AppText>
                 </Pressable>
-                <View className="text-[--color-text] border-b border-[--color-border-window]" />
+                <View className="text-[--color-text] border-b border-[--color-border-window] mx-[-20px]" />
 
                 <Pressable style={styles.sheetItem} onPress={pickFromLibrary}>
                     <AppText className="text-[--color-text]" style={styles.sheetText}>
                         {t('avatar_choose_from_album')}
                     </AppText>
                 </Pressable>
-                <View className="text-[--color-text] h-1 bg-[--color-border-window]" />
+                <View className="text-[--color-text] h-1 bg-[--color-border-window] mx-[-20px]" />
 
                 <Pressable
                     style={[styles.sheetItem, styles.sheetCancel]}
