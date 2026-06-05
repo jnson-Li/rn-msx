@@ -8,8 +8,12 @@ import NetworkError from '@/assets/icon/NetworkError'
 import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
-import { queryContractDetail, getStockContractDetailBySymbol } from '@/api/contract'
-import { queryStockExtInfo, queryUsCryptoDetail } from '@/api/us-trade'
+import {
+    queryContractDetail,
+    getStockContractDetailBySymbol,
+    getCryptoContractProductDetail,
+} from '@/api/contract'
+import { queryStockExtInfo, queryUsCryptoDetail, queryUsCryptoProductDetail } from '@/api/us-trade'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { useTranslation } from 'react-i18next'
 import { StackActions, useNavigation } from '@react-navigation/native'
@@ -251,6 +255,7 @@ export default function TradeContractDetails({ route }) {
     const [detailRequestFailed, setDetailRequestFailed] = useState(false)
     const [refreshNonce, setRefreshNonce] = useState(0)
     const [retryingError, setRetryingError] = useState(false)
+    const [cryptoProductDetail, setCryptoProductDetail] = useState(null)
 
     // 详情页现在优先信任路由 mode / 选择器 selectionMode；
     // 只有旧入口没传完整参数时，才退回到详情/预览数据做一次轻量兜底。
@@ -485,6 +490,36 @@ export default function TradeContractDetails({ route }) {
         }
     }, [extInfoSymbol, i18n.language, isRwaContractMode, refreshNonce])
 
+    useEffect(() => {
+        if (!symbol) return undefined
+
+        let cancelled = false
+        setCryptoProductDetail(null)
+
+        const fetchProductDetail = isSpotCryptoDetailLayout
+            ? queryUsCryptoProductDetail(symbol)
+            : getCryptoContractProductDetail(symbol)
+
+        fetchProductDetail
+            .then((res) => {
+                if (cancelled) return
+                if (res?.extra?.code === 0 || res?.code === 0) {
+                    setCryptoProductDetail(res?.data ?? null)
+                } else {
+                    setCryptoProductDetail(null)
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    console.warn('[ContractDetails] fetchCryptoProductDetail error:', err)
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [isSpotCryptoDetailLayout, symbol, refreshNonce])
+
     const handleDetailRetry = useCallback(() => {
         setRetryingError(true)
         setDetailRequestFailed(false)
@@ -600,6 +635,7 @@ export default function TradeContractDetails({ route }) {
                     activeMode={activeMode}
                     contractDetail={detailContract}
                     extInfo={extInfo}
+                    cryptoProductDetail={cryptoProductDetail}
                 />
             )
         }
