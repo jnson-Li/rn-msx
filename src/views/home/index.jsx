@@ -1,12 +1,4 @@
-import {
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Pressable,
-    View,
-    Keyboard,
-    Image,
-} from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, Pressable, View, Keyboard } from 'react-native'
 import { useState, useEffect } from 'react'
 import { useNavigation } from '@react-navigation/core'
 import HomeHead from './components/HomeHead'
@@ -26,6 +18,7 @@ import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import { Image } from 'expo-image'
 
 const styles = StyleSheet.create({
     page: {
@@ -84,7 +77,7 @@ export default function HomePage() {
                     onPress={() => navigation.navigate('PersonalCenter')}
                 >
                     <Image
-                        key={userInfo?.preference?.avatar || theme}
+                        key={`${userInfo?.preference?.avatar}-${String(userInfo?.preference?.ut)}`}
                         source={avatarSource}
                         style={styles.avatar}
                         cachePolicy="none"

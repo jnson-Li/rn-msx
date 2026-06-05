@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View, Image } from 'react-native'
-// import { Image } from 'expo-image'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -105,8 +105,6 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     rowValue: {
-        flex: 1,
-        marginLeft: proportionalScale(20),
         textAlign: 'right',
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(20),
@@ -450,9 +448,10 @@ export default function UserCenter() {
                     onPress={() => navigation.navigate('EditAvatar')}
                 >
                     <Image
-                        key={userInfo?.preference?.avatar || theme}
+                        key={`${userInfo?.preference?.avatar}-${String(userInfo?.preference?.ut)}`}
                         source={getAvatarSource(userInfo, theme)}
                         style={styles.avatar}
+                        cachePolicy="none"
                     />
                     <View
                         style={styles.editAvatar}

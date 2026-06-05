@@ -2,11 +2,11 @@ import React, { useCallback, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
+import * as FileSystem from 'expo-file-system/legacy'
 import { useNavigation } from '@react-navigation/core'
 import { useDispatch, useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AppText from '@/components/AppText'
-import Button from '@/components/Button'
 import BottomCard from '@/components/BottomCard'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { Spinner } from '@/components/ui/spinner'
@@ -23,6 +23,7 @@ import {
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
 import { useTranslation } from 'react-i18next'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 
 const MAX_AVATAR_FILE_SIZE = 10 * 1024 * 1024
 
@@ -111,6 +112,19 @@ const getAssetContentType = (asset) => asset?.mimeType || 'image/png'
 const isOversizedAsset = (asset) =>
     typeof asset?.fileSize === 'number' && asset.fileSize > MAX_AVATAR_FILE_SIZE
 
+const buildUploadHeaders = (headers, contentType) => {
+    const nextHeaders = { ...(headers || {}) }
+    const hasContentType = Object.keys(nextHeaders).some(
+        (key) => key.toLowerCase() === 'content-type',
+    )
+
+    if (!hasContentType) {
+        nextHeaders['Content-Type'] = contentType
+    }
+
+    return nextHeaders
+}
+
 export default function EditAvatar() {
     const navigation = useNavigation()
     const dispatch = useDispatch()
@@ -127,6 +141,7 @@ export default function EditAvatar() {
         setConfirmOpen(false)
         requestAnimationFrame(() => actionSheetRef.current?.open())
     }, [])
+    const refreshUserProfile = useRefreshUserProfile()
 
     const uploadSelectedAsset = useCallback(
         async (asset) => {
@@ -154,8 +169,9 @@ export default function EditAvatar() {
                     content_type: contentType,
                 })
                 const data = presignRes?.data
-                console.log('[EditAvatar] presignRes >', presignRes)
-                if (presignRes.extra.code !== 0) {
+                console.log('[EditAvatar] presignRes >', presignRes.extra)
+                if (presignRes.extra.code != 0) {
+                    console.log('[EditAvatar] entered presign error branch')
                     toast.show({
                         message: presignRes.extra.msg || t('avatar_upload_failed'),
                         type: 'error',
@@ -163,30 +179,19 @@ export default function EditAvatar() {
                     return
                 }
 
-                const fileResponse = await fetch(asset.uri)
-                const blob = await fileResponse.blob()
-
-                const uploadResponse = await fetch(data.upload_url, {
-                    method: data.method || 'PUT',
-                    headers: data.headers || { 'Content-Type': contentType },
-                    body: blob,
+                const uploadResponse = await FileSystem.uploadAsync(data.upload_url, asset.uri, {
+                    httpMethod: data.method || 'PUT',
+                    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+                    headers: buildUploadHeaders(data.headers, contentType),
                 })
 
-                if (!uploadResponse.ok) {
+                if (uploadResponse.status < 200 || uploadResponse.status >= 300) {
                     throw new Error(`avatar upload failed: ${uploadResponse.status}`)
                 }
 
-                await confirmAvatar({ file_url: data.file_url })
-
-                dispatch(
-                    setUserInfo({
-                        ...userInfo,
-                        preference: {
-                            ...(userInfo?.preference || {}),
-                            avatar: data.file_url,
-                        },
-                    }),
-                )
+                const confirmRes = await confirmAvatar({ file_url: data.file_url })
+                console.log('[EditAvatar] uploadResponse >', confirmRes)
+                await refreshUserProfile()
                 setAvatarReloadKey(Date.now())
                 toast.show({
                     message: t('avatar_updated'),
@@ -246,14 +251,14 @@ export default function EditAvatar() {
         <View style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
             <View>
                 <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
-                    <BackuconV2 size={proportionalScale(26)} />
+                    <BackuconV2 size={proportionalScale(26)} fill={'#FFF'} />
                 </Pressable>
             </View>
             <View className="items-center justify-center flex-1">
                 <View style={styles.avatar}>
                     {avatarUrl ? (
                         <Image
-                            key={`${avatarUrl}-${avatarReloadKey}`}
+                            key={`${avatarUrl}-${userInfo?.preference?.ut}`}
                             source={{ uri: avatarUrl }}
                             style={styles.avatarImg}
                             contentFit="cover"

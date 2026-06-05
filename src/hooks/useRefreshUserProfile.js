@@ -8,7 +8,7 @@ export const useRefreshUserProfile = () => {
 
     return useCallback(async () => {
         const res = await getUserProfile()
-        console.log('[ useRefreshUserProfile ] >', res.data)
+        console.log('[ useRefreshUserProfile ] >', res)
         if (res?.data) {
             dispatch(setUserInfo(res.data))
         }

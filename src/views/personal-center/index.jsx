@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState, useRef, useEffect, useLayoutEffect } from 'react'
-import { View, Image, ScrollView, StyleSheet, Dimensions, Pressable } from 'react-native'
-// import { Image } from 'expo-image'
-
+import { View, ScrollView, StyleSheet, Dimensions, Pressable } from 'react-native'
+import { Image } from 'expo-image'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -711,9 +710,10 @@ export default function PersonalCenter({ navigation }) {
                     }}
                 >
                     <Image
-                        key={userInfo?.preference?.avatar || theme}
+                        key={`${userInfo?.preference?.avatar}-${String(userInfo?.preference?.ut)}`}
                         source={avatarSource}
                         style={styles.avatar}
+                        cachePolicy="none"
                     />
 
                     {isLogin ? (
@@ -887,7 +887,9 @@ export default function PersonalCenter({ navigation }) {
                         style={styles.aboutValue}
                         useFontForAllLanguages
                     >
-                        {hasNewVersion ? t('personal_center_new_version_update') : `v${pkg.version}`}
+                        {hasNewVersion
+                            ? t('personal_center_new_version_update')
+                            : `v${pkg.version}`}
                     </AppText>
                     <Icon
                         size={proportionalScale(20)}
