@@ -19,6 +19,7 @@ import {
 const ps = (value) => proportionalScale(value)
 const pv = (value) => proportionalVerticalScale(value)
 const pf = (value) => proportionalFontScale(value)
+const SCROLL_HORIZONTAL_PADDING = ps(20)
 
 const PLACEHOLDER = '--'
 
@@ -29,9 +30,9 @@ function buildOverviewViewModel({ symbol, contractDetail, t }) {
 
     return {
         baseSymbol,
-        displayName: '', // 如：比特币
+        displayName: '比特币', // 如：比特币
         iconSrc: contractDetail?.icon ?? null,
-        intro: '', // 简介文案
+        intro: '33333333333333', // 简介文案
         metricRows: [
             [
                 { label: t('trade_contract_overview_heat_rank'), value: PLACEHOLDER },
@@ -106,47 +107,51 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail }) {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
-                <HStack style={styles.assetHeader}>
-                    <Blurred3DBadge
-                        src={viewModel.iconSrc}
-                        containerSize={ps(32)}
-                        size={ps(32)}
-                        symbol={viewModel.baseSymbol}
-                        forceDark
-                        circular
-                    />
-                    <HStack style={styles.assetTitleRow}>
-                        <AppText
-                            className="text-[--color-text] font-[600]"
-                            style={styles.assetSymbol}
-                            fontFamily="semibold"
-                            useFontForAllLanguages
-                        >
-                            {viewModel.baseSymbol}
-                        </AppText>
-                        {viewModel.displayName ? (
+                <VStack style={styles.paddedSection}>
+                    <HStack style={styles.assetHeader}>
+                        <Blurred3DBadge
+                            src={viewModel.iconSrc}
+                            containerSize={ps(32)}
+                            size={ps(32)}
+                            symbol={viewModel.baseSymbol}
+                            forceDark
+                            circular
+                        />
+                        <HStack style={styles.assetTitleRow}>
                             <AppText
-                                className="text-[--color-text-subtle]"
-                                style={styles.assetName}
-                                fontFamily="regular"
+                                className="text-[--color-text] font-[600]"
+                                style={styles.assetSymbol}
+                                fontFamily="semibold"
+                                useFontForAllLanguages
                             >
-                                {viewModel.displayName}
+                                {viewModel.baseSymbol}
                             </AppText>
-                        ) : null}
-                    </HStack>
-                </HStack>
-
-                <VStack style={styles.metricList}>
-                    {viewModel.metricRows.map((row, index) => (
-                        <HStack key={`metric-row-${index}`} style={styles.metricRow}>
-                            {renderMetricCell(row[0], false)}
-                            {renderMetricCell(row[1], true)}
+                            {viewModel.displayName ? (
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.assetName}
+                                    fontFamily="medium"
+                                >
+                                    {viewModel.displayName}
+                                </AppText>
+                            ) : null}
                         </HStack>
-                    ))}
+                    </HStack>
+
+                    <VStack style={styles.metricList}>
+                        {viewModel.metricRows.map((row, index) => (
+                            <HStack key={`metric-row-${index}`} style={styles.metricRow}>
+                                {renderMetricCell(row[0], false)}
+                                {renderMetricCell(row[1], true)}
+                            </HStack>
+                        ))}
+                    </VStack>
                 </VStack>
 
+                <View style={styles.divider} className="bg-[--color-border-line]" />
+
                 {viewModel.intro ? (
-                    <VStack style={styles.aboutSection}>
+                    <VStack style={[styles.paddedSection, styles.aboutSection]}>
                         <AppText
                             className="text-[--color-text] font-[600]"
                             style={styles.aboutTitle}
@@ -213,9 +218,12 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingHorizontal: ps(20),
         paddingTop: pv(16),
         paddingBottom: pv(16),
+        gap: pv(20),
+    },
+    paddedSection: {
+        paddingHorizontal: SCROLL_HORIZONTAL_PADDING,
         gap: pv(20),
     },
     assetHeader: {
@@ -298,6 +306,10 @@ const styles = StyleSheet.create({
     tradeButtonText: {
         fontSize: pf(16),
         fontWeight: '500',
+    },
+    divider: {
+        height: StyleSheet.hairlineWidth,
+        alignSelf: 'stretch',
     },
 })
 
