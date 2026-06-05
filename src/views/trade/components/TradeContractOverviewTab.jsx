@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -10,6 +11,7 @@ import { ChevronDownIcon } from '@/assets/icon'
 import { HStack, VStack } from '@/components/ui'
 import navigation from '@/navigation/navigation'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import { formatNumber, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -22,59 +24,272 @@ const pf = (value) => proportionalFontScale(value)
 const SCROLL_HORIZONTAL_PADDING = ps(20)
 
 const PLACEHOLDER = '--'
+const INTRO_COLLAPSED_LINES = 3
 
-// 对接接口后，在此把数据源映射为页面展示结构即可。
-function buildOverviewViewModel({ symbol, contractDetail, t }) {
+const OVERVIEW_METRIC_ROWS = [
+    [
+        {
+            labelKey: 'trade_contract_overview_heat_rank',
+            field: 'hotRank',
+            flag: 'hasHotRank',
+            formatter: 'rank',
+        },
+        {
+            labelKey: 'trade_contract_overview_market_cap_rank',
+            field: 'marketCapRank',
+            flag: 'hasMarketCapRank',
+            formatter: 'rank',
+        },
+    ],
+    [
+        {
+            labelKey: 'commonall_filter_title_market_cap',
+            field: 'marketCap',
+            flag: 'hasMarketCap',
+            formatter: 'compactMoney',
+        },
+        {
+            labelKey: 'trade_contract_overview_circulating_supply',
+            field: 'circulatingSupply',
+            flag: 'hasCirculatingSupply',
+            formatter: 'supply',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_favorite_ratio',
+            field: 'favoriteRatio',
+            flag: 'hasFavoriteRatio',
+            formatter: 'percent',
+        },
+        {
+            labelKey: 'trade_contract_overview_circulation_rate',
+            field: 'circulatingRate',
+            flag: 'hasCirculatingRate',
+            formatter: 'percent',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_all_time_high',
+            field: 'allTimeHigh',
+            flag: 'hasAllTimeHigh',
+            formatter: 'price',
+        },
+        {
+            labelKey: 'trade_contract_overview_all_time_low',
+            field: 'allTimeLow',
+            flag: 'hasAllTimeLow',
+            formatter: 'price',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_issue_date',
+            field: 'issueDate',
+            flag: 'hasIssueDate',
+            formatter: 'date',
+        },
+        {
+            labelKey: 'trade_contract_overview_volume_market_cap',
+            field: 'volumeMarketCapRatio',
+            flag: 'hasVolumeMarketCapRatio',
+            formatter: 'plainNumber',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_max_supply',
+            field: 'maxSupply',
+            flag: 'hasMaxSupply',
+            formatter: 'supply',
+        },
+        {
+            labelKey: 'trade_contract_overview_max_supply_market_cap',
+            field: 'maxSupplyMarketCap',
+            flag: 'hasMaxSupplyMarketCap',
+            formatter: 'compactMoney',
+        },
+    ],
+]
+
+const hasOverviewValue = (value) =>
+    value !== undefined && value !== null && value !== '' && value !== '0'
+
+const isZhOverviewLanguage = (language) =>
+    String(language || '')
+        .toLowerCase()
+        .startsWith('zh')
+
+const formatOverviewFullNumber = (value, decimals = 8) =>
+    formatNumberWithCommasFixed2(value, PLACEHOLDER, decimals, true)
+
+function formatOverviewCompactNumber(value, language) {
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return PLACEHOLDER
+
+    const absValue = Math.abs(numericValue)
+    const sign = numericValue < 0 ? '-' : ''
+
+    if (isZhOverviewLanguage(language)) {
+        if (absValue >= 1e12) {
+            return `${sign}${formatOverviewFullNumber(absValue / 1e12, 2)}\u4e07\u4ebf`
+        }
+        if (absValue >= 1e8) {
+            return `${sign}${formatOverviewFullNumber(absValue / 1e8, 2)}\u4ebf`
+        }
+        if (absValue >= 1e4) {
+            return `${sign}${formatOverviewFullNumber(absValue / 1e4, 2)}\u4e07`
+        }
+        return `${sign}${formatOverviewFullNumber(absValue, 2)}`
+    }
+
+    return `${sign}${formatNumber(absValue, 2)}`
+}
+
+function formatOverviewRank(value) {
+    const numericValue = Number(value)
+    if (Number.isFinite(numericValue)) {
+        return `NO.${formatOverviewFullNumber(numericValue, 0)}`
+    }
+
+    const text = String(value).trim()
+    if (!text) return PLACEHOLDER
+    return /^NO\./i.test(text) ? text.toUpperCase() : `NO.${text}`
+}
+
+function formatOverviewSupply(value, baseSymbol) {
+    const formattedValue = formatOverviewFullNumber(value, 8)
+    if (formattedValue === PLACEHOLDER) return PLACEHOLDER
+    return baseSymbol ? `${formattedValue} ${baseSymbol}` : formattedValue
+}
+
+function formatOverviewPrice(value, language) {
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return PLACEHOLDER
+
+    const sign = numericValue < 0 ? '-' : ''
+    const currencySymbol = isZhOverviewLanguage(language) ? '\u00A5' : '$'
+    return `${sign}${currencySymbol}${formatOverviewFullNumber(Math.abs(numericValue), 8)}`
+}
+
+function formatOverviewCompactMoney(value, language) {
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return PLACEHOLDER
+
+    const sign = numericValue < 0 ? '-' : ''
+    const currencySymbol = isZhOverviewLanguage(language) ? '\u00A5' : '$'
+    return `${sign}${currencySymbol}${formatOverviewCompactNumber(Math.abs(numericValue), language)}`
+}
+
+function formatOverviewDate(value) {
+    if (!value) return PLACEHOLDER
+
+    const parsedDate = dayjs(value)
+    if (parsedDate.isValid()) {
+        return parsedDate.format('YYYY/MM/DD')
+    }
+
+    return String(value).replace(/-/g, '/')
+}
+
+const OVERVIEW_FORMATTERS = {
+    text: (value) => String(value),
+    plainNumber: (value) => formatOverviewFullNumber(value, 8),
+    percent: (value) => {
+        const numericValue = Number(value)
+        return Number.isFinite(numericValue) ? `${formatNumber(numericValue, 2)}%` : PLACEHOLDER
+    },
+    rank: (value) => formatOverviewRank(value),
+    supply: (value, options) => formatOverviewSupply(value, options.baseSymbol),
+    price: (value, options) => formatOverviewPrice(value, options.language),
+    compactMoney: (value, options) => formatOverviewCompactMoney(value, options.language),
+    date: (value) => formatOverviewDate(value),
+}
+
+function resolveOverviewLanguage(descriptions, language) {
+    if (!language) return 'en'
+    if (descriptions?.[language]) return language
+
+    const shortLanguage = language.split('-')[0]
+    if (descriptions?.[shortLanguage]) return shortLanguage
+    if (descriptions?.zh) return 'zh'
+    if (descriptions?.en) return 'en'
+
+    return 'en'
+}
+
+function getOverviewMetricValue({
+    detail,
+    rawFlags,
+    field,
+    flag,
+    formatter = 'text',
+    language,
+    baseSymbol,
+}) {
+    if (!rawFlags?.[flag] || !hasOverviewValue(detail?.[field])) {
+        return PLACEHOLDER
+    }
+
+    return OVERVIEW_FORMATTERS[formatter](detail[field], { language, baseSymbol })
+}
+
+function buildOverviewMetricRows(detail, rawFlags, t, options) {
+    return OVERVIEW_METRIC_ROWS.map((row) =>
+        row.map(({ labelKey, ...config }) => ({
+            label: t(labelKey),
+            value: getOverviewMetricValue({ detail, rawFlags, ...config, ...options }),
+        })),
+    )
+}
+
+function buildOverviewViewModel({ symbol, cryptoProductDetail, contractDetail, language, t }) {
+    const detail = cryptoProductDetail || {}
+    const descriptions = detail.descriptions
+    const rawFlags = detail.rawFlags
     const baseSymbol =
-        formatMarketCryptoSpotBaseSymbol(symbol || contractDetail?.symbol) || PLACEHOLDER
+        detail.baseCoin ||
+        formatMarketCryptoSpotBaseSymbol(symbol || detail.symbol) ||
+        symbol ||
+        PLACEHOLDER
+    const introLanguage = resolveOverviewLanguage(descriptions, language)
 
     return {
         baseSymbol,
-        displayName: '比特币', // 如：比特币
-        iconSrc: contractDetail?.icon ?? null,
-        intro: '33333333333333', // 简介文案
-        metricRows: [
-            [
-                { label: t('trade_contract_overview_heat_rank'), value: PLACEHOLDER },
-                { label: t('trade_contract_overview_market_cap_rank'), value: PLACEHOLDER },
-            ],
-            [
-                { label: t('commonall_filter_title_market_cap'), value: PLACEHOLDER },
-                { label: t('trade_contract_overview_circulating_supply'), value: PLACEHOLDER },
-            ],
-            [
-                { label: t('trade_contract_overview_favorite_ratio'), value: PLACEHOLDER },
-                { label: t('trade_contract_overview_circulation_rate'), value: PLACEHOLDER },
-            ],
-            [
-                { label: t('trade_contract_overview_all_time_high'), value: PLACEHOLDER },
-                { label: t('trade_contract_overview_all_time_low'), value: PLACEHOLDER },
-            ],
-            [
-                { label: t('trade_contract_overview_issue_date'), value: PLACEHOLDER },
-                { label: t('trade_contract_overview_volume_market_cap'), value: PLACEHOLDER },
-            ],
-            [
-                { label: t('trade_contract_overview_max_supply'), value: PLACEHOLDER },
-                { label: t('trade_contract_overview_max_supply_market_cap'), value: PLACEHOLDER },
-            ],
-        ],
+        displayName: detail.baseCoin || '',
+        zhName: detail.nameZh || '',
+        iconSrc: detail.icon ?? contractDetail?.icon ?? null,
+        intro: descriptions?.[introLanguage] || '',
+        metricRows: buildOverviewMetricRows(detail, rawFlags, t, {
+            language,
+            baseSymbol,
+        }),
     }
 }
 
-function TradeContractOverviewTab({ symbol, activeMode, contractDetail }) {
-    const { t } = useTranslation()
+function TradeContractOverviewTab({ symbol, activeMode, cryptoProductDetail, contractDetail }) {
+    const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const [introExpanded, setIntroExpanded] = useState(false)
+    const [shouldShowIntroExpand, setShouldShowIntroExpand] = useState(false)
 
     const viewModel = useMemo(
-        () => buildOverviewViewModel({ symbol, contractDetail, t }),
-        [contractDetail, symbol, t],
+        () =>
+            buildOverviewViewModel({
+                symbol,
+                cryptoProductDetail,
+                contractDetail,
+                language: i18n.language,
+                t,
+            }),
+        [contractDetail, cryptoProductDetail, symbol, i18n.language, t],
     )
 
     useEffect(() => {
         setIntroExpanded(false)
-    }, [symbol])
+        setShouldShowIntroExpand(false)
+    }, [symbol, viewModel.intro])
 
     const bottomActionMarginBottom = useMemo(() => Math.max(insets.bottom, pv(12)), [insets.bottom])
 
@@ -126,13 +341,13 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail }) {
                             >
                                 {viewModel.baseSymbol}
                             </AppText>
-                            {viewModel.displayName ? (
+                            {viewModel.zhName ? (
                                 <AppText
                                     className="text-[--color-text-subtle]"
                                     style={styles.assetName}
                                     fontFamily="medium"
                                 >
-                                    {viewModel.displayName}
+                                    {viewModel.zhName}
                                 </AppText>
                             ) : null}
                         </HStack>
@@ -150,48 +365,76 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail }) {
 
                 <View style={styles.divider} className="bg-[--color-border-line]" />
 
-                {viewModel.intro ? (
-                    <VStack style={[styles.paddedSection, styles.aboutSection]}>
-                        <AppText
-                            className="text-[--color-text] font-[600]"
-                            style={styles.aboutTitle}
-                            fontFamily="semibold"
-                        >
-                            {t('trade_contract_overview_about', { symbol: viewModel.baseSymbol })}
-                        </AppText>
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.aboutBody}
-                            numberOfLines={introExpanded ? undefined : 4}
-                            fontFamily="regular"
-                            useFontForAllLanguages
-                        >
-                            {viewModel.intro}
-                        </AppText>
-                        <Pressable
-                            style={styles.expandButton}
-                            onPress={() => setIntroExpanded((value) => !value)}
-                        >
-                            <AppText
-                                className="text-[--color-text-subtle]"
-                                style={styles.expandButtonText}
-                                fontFamily="regular"
-                            >
-                                {introExpanded
-                                    ? t('stonks_detail_show_less')
-                                    : t('stonks_detail_show_more')}
-                            </AppText>
-                            <View
-                                style={[
-                                    styles.expandIcon,
-                                    introExpanded ? styles.expandIconRotated : null,
-                                ]}
-                            >
-                                <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                <VStack style={[styles.paddedSection, styles.aboutSection]}>
+                    <AppText
+                        className="text-[--color-text] font-[600]"
+                        style={styles.aboutTitle}
+                        fontFamily="semibold"
+                    >
+                        {t('trade_contract_overview_about', { symbol: viewModel.baseSymbol })}
+                    </AppText>
+                    {viewModel.intro ? (
+                        <VStack style={styles.introContent}>
+                            <View style={styles.introBodyWrapper}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={[styles.aboutBody, styles.introMeasureText]}
+                                    pointerEvents="none"
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                    onTextLayout={(event) => {
+                                        const needsExpand =
+                                            event.nativeEvent.lines.length > INTRO_COLLAPSED_LINES
+                                        setShouldShowIntroExpand((value) =>
+                                            value === needsExpand ? value : needsExpand,
+                                        )
+                                    }}
+                                >
+                                    {viewModel.intro}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.aboutBody}
+                                    numberOfLines={
+                                        introExpanded
+                                            ? undefined
+                                            : shouldShowIntroExpand
+                                              ? INTRO_COLLAPSED_LINES
+                                              : undefined
+                                    }
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
+                                    {viewModel.intro}
+                                </AppText>
                             </View>
-                        </Pressable>
-                    </VStack>
-                ) : null}
+                            {shouldShowIntroExpand ? (
+                                <Pressable
+                                    style={styles.expandButton}
+                                    onPress={() => setIntroExpanded((value) => !value)}
+                                >
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.expandButtonText}
+                                        fontFamily="regular"
+                                    >
+                                        {introExpanded
+                                            ? t('stonks_detail_show_less')
+                                            : t('stonks_detail_show_more')}
+                                    </AppText>
+                                    <View
+                                        style={[
+                                            styles.expandIcon,
+                                            introExpanded ? styles.expandIconRotated : null,
+                                        ]}
+                                    >
+                                        <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                                    </View>
+                                </Pressable>
+                            ) : null}
+                        </VStack>
+                    ) : null}
+                </VStack>
             </ScrollView>
 
             <AppButton
@@ -272,20 +515,32 @@ const styles = StyleSheet.create({
     aboutSection: {
         gap: pv(12),
     },
+    introContent: {
+        gap: pv(4),
+    },
     aboutTitle: {
         fontSize: pf(16),
         lineHeight: pf(22),
     },
+    introBodyWrapper: {
+        position: 'relative',
+    },
     aboutBody: {
         fontSize: pf(14),
         lineHeight: pf(22),
+    },
+    introMeasureText: {
+        position: 'absolute',
+        opacity: 0,
+        left: 0,
+        right: 0,
+        zIndex: -1,
     },
     expandButton: {
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',
         gap: ps(4),
-        marginTop: pv(4),
     },
     expandButtonText: {
         fontSize: pf(14),
