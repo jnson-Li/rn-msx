@@ -31,8 +31,6 @@ const styles = StyleSheet.create({
     },
     avatarButton: {
         borderRadius: proportionalScale(999),
-        width: proportionalScale(32),
-        height: proportionalScale(32),
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',

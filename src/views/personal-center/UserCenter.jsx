@@ -10,7 +10,7 @@ import { HStack, VStack } from '@/components/ui'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
-import Button from '@/components/Button'
+import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 import BottomCard from '@/components/BottomCard'
 import BackuconV2 from '@/assets/icon/BackuconV2'
 import ModifyIcon from '@/assets/icon/ModifyIcon'
@@ -162,6 +162,10 @@ const styles = StyleSheet.create({
     authButtonText: {
         fontSize: proportionalFontScale(14),
     },
+    logoutModalContent: {
+        width: proportionalScale(320),
+        paddingTop: proportionalVerticalScale(30),
+    },
 })
 
 const getDisplayName = (userInfo) =>
@@ -201,6 +205,7 @@ export default function UserCenter() {
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
     const refreshUserProfile = useRefreshUserProfile()
+    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
 
     const routes = useMemo(
         () => [
@@ -241,10 +246,31 @@ export default function UserCenter() {
             })
     }, [t, toast, userInfo?.id])
 
+    const handleCopyEmail = useCallback(() => {
+        if (!userInfo?.email) return
+
+        useCopyToClipboard(userInfo.email)
+            .then(() => {
+                toast.show({
+                    message: t('personal_center_email_copied'),
+                })
+            })
+            .catch(() => {
+                toast.show({
+                    message: t('commonall_resultpage_tag_failed'),
+                    type: 'error',
+                })
+            })
+    }, [t, toast, userInfo?.email])
+
     const openNicknameSheet = useCallback(() => {
         setNickname(getDisplayName(userInfo))
         nicknameSheetRef.current?.open()
     }, [userInfo])
+    const getKyc = useCallback(async () => {
+        const kycPassed = await ensureKycPassed()
+        console.log('[UserCenter] getKyc >', kycPassed)
+    }, [userInfo?.kyc])
 
     const saveNickname = useCallback(async () => {
         const nextNickname = nickname.trim()
@@ -393,6 +419,7 @@ export default function UserCenter() {
                 {renderRow({
                     title: t('commonall_enterfield_title_email'),
                     value: userInfo?.email || '--',
+                    onPress: handleCopyEmail,
                 })}
                 {renderRow({
                     title: tLocal.security_login_password,
@@ -409,6 +436,7 @@ export default function UserCenter() {
         [
             googleverificationHandler,
             handleChangeLoginPassword,
+            handleCopyEmail,
             renderRow,
             t,
             tLocal.security_login_password,
@@ -535,9 +563,9 @@ export default function UserCenter() {
                 </View>
             </BottomCard>
 
-            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)} size="lg">
+            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)}>
                 <ModalBackdrop />
-                <ModalContent>
+                <ModalContent style={styles.logoutModalContent}>
                     <AppText
                         fontFamily="medium"
                         className="text-[--color-text] font-medium text-center"
@@ -558,13 +586,19 @@ export default function UserCenter() {
                             className="items-center justify-center flex-1"
                             onPress={() => setLogOutModal(false)}
                         >
-                            <AppText className="text-[--color-text]" fontFamily="medium">
+                            <AppText
+                                className="text-[--color-text] text-[16px]"
+                                fontFamily="medium"
+                            >
                                 {t('colisting_general_btn_cancel')}
                             </AppText>
                         </Pressable>
                         <View className="border-r border-[--color-border-line] h-full" />
                         <Pressable className="items-center justify-center flex-1" onPress={logOut}>
-                            <AppText className="text-[--color-text-error]" fontFamily="medium">
+                            <AppText
+                                className="text-[--color-text-error] text-[16px]"
+                                fontFamily="medium"
+                            >
                                 {t('log_out_confirm')}
                             </AppText>
                         </Pressable>
@@ -572,13 +606,9 @@ export default function UserCenter() {
                 </ModalContent>
             </Modal>
 
-            <Modal
-                isOpen={changePwdNoticeOpen}
-                onClose={() => setChangePwdNoticeOpen(false)}
-                size="md"
-            >
+            <Modal isOpen={changePwdNoticeOpen} onClose={() => setChangePwdNoticeOpen(false)}>
                 <ModalBackdrop />
-                <ModalContent>
+                <ModalContent style={styles.logoutModalContent}>
                     <ModalBody className="px-6">
                         <AppText
                             className="text-[--color-text] text-center text-[18px] font-medium"
@@ -598,7 +628,7 @@ export default function UserCenter() {
                             className="items-center justify-center w-full h-12 rounded-lg"
                             onPress={handleConfirmChangeLoginPassword}
                         >
-                            <AppText className="text-[--color-text]">
+                            <AppText className="text-[--color-text] text-[16px]">
                                 {tLocal.google_i_know}
                             </AppText>
                         </Pressable>

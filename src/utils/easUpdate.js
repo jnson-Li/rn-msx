@@ -9,7 +9,7 @@ const EAS_UPDATE_PENDING_KEY = 'eas-update-pending-reload'
 const EAS_UPDATE_LAST_APPLIED_KEY = 'eas-update-last-applied'
 const EAS_UPDATE_LAST_LAUNCH_KEY = 'eas-update-last-launch'
 
-export const shouldShowEasUpdateIndicator = APP_VARIANT === 'preview-dev'
+export const shouldShowEasUpdateIndicator = APP_VARIANT === 'dev'
 
 const safeParseJson = (value) => {
     if (!value) return null
