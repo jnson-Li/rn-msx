@@ -7,6 +7,7 @@ import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/use
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon } from '@/assets/icon'
 
 const scaleUp = (size) => proportionalScale(size)
@@ -86,10 +87,7 @@ function ContractOrderBook({
                 </View>
             </View>
 
-            <View
-                style={styles.rowsArea}
-                onLayout={handleRowsAreaLayout}
-            >
+            <View style={styles.rowsArea} onLayout={handleRowsAreaLayout}>
                 {showAsks &&
                     visibleAsks.map(([price, amount, depth], index) => (
                         <MemoOrderBookRow
@@ -110,14 +108,15 @@ function ContractOrderBook({
                             fontFamily="medium"
                             useFontForAllLanguages
                         >
-                            {midPrice}
+                            {formatNumberWithCommasFixed2(midPrice, '0.00', 2)}
                         </AppText>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.midPriceSub}
                             useFontForAllLanguages
                         >
-                            {midPriceSub || midPrice}
+                            {/* {midPriceSub || midPrice} */}
+                            {formatNumberWithCommasFixed2(midPriceSub || midPrice, '0.00', 2)}
                         </AppText>
                     </View>
                 )}
