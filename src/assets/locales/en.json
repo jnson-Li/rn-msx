@@ -1127,7 +1127,7 @@
     "personal_center_nickname_tip": "*Your nickname will be used on profile pages, copy trading pages, trading bot pages, and posts.\n*Up to 20 characters. Uppercase and lowercase letters, numbers, symbols, and multiple languages are supported.\n*You can change your nickname once per week.",
     "avatar_edit_avatar": "Edit Avatar",
     "avatar_change_avatar": "Change Avatar",
-    "avatar_change_description": "Your avatar will be used on profile pages, copy trading pages, trading bot pages, and posts. You can change it once every 7 days.",
+    "avatar_change_description": "Your avatar will be used on profile pages, copy trading pages, trading bot pages, and posts",
     "avatar_updated": "Avatar updated",
     "avatar_upload_failed": "Avatar upload failed",
     "avatar_album_permission": "Please enable photo library permission",

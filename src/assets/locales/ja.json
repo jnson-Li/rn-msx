@@ -1132,7 +1132,7 @@
     "personal_center_nickname_tip": "*ニックネームはプロフィールページ、コピー取引ページ、取引ボットページ、投稿ページで使用されます。\n*20文字以内。大文字・小文字、数字、記号、複数の言語に対応しています。\n*ニックネームは週に1回だけ変更できます。",
     "avatar_edit_avatar": "アバターを編集",
     "avatar_change_avatar": "アバターを変更",
-    "avatar_change_description": "アバターはプロフィールページ、コピー取引ページ、取引ボットページ、投稿ページで使用されます。7日に1回変更できます。",
+    "avatar_change_description": "アバターはプロフィールページ、コピー取引ページ、取引ボットページ、投稿ページで使用されます。",
     "avatar_updated": "アバターを更新しました",
     "avatar_upload_failed": "アバターのアップロードに失敗しました",
     "avatar_album_permission": "写真ライブラリの権限を有効にしてください",

@@ -1122,7 +1122,7 @@
     "personal_center_nickname_tip": "*닉네임은 프로필 페이지, 카피 트레이딩 페이지, 트레이딩 봇 페이지 및 게시글에 사용됩니다.\n*20자 이내입니다. 대소문자, 숫자, 기호 및 여러 언어를 지원합니다.\n*닉네임은 일주일에 한 번만 변경할 수 있습니다.",
     "avatar_edit_avatar": "아바타 편집",
     "avatar_change_avatar": "아바타 변경",
-    "avatar_change_description": "아바타는 프로필 페이지, 카피 트레이딩 페이지, 트레이딩 봇 페이지 및 게시글에 사용됩니다. 7일에 한 번 변경할 수 있습니다.",
+    "avatar_change_description": "아바타는 프로필 페이지, 카피 트레이딩 페이지, 트레이딩 봇 페이지 및 게시글에 사용됩니다.",
     "avatar_updated": "아바타가 업데이트되었습니다",
     "avatar_upload_failed": "아바타 업로드 실패",
     "avatar_album_permission": "앨범 권한을 활성화해 주세요",

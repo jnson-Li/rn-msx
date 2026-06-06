@@ -1122,7 +1122,7 @@
     "personal_center_nickname_tip": "*您的暱稱將用於簡介頁面、跟單交易頁面、交易機器人頁面以及觀點頁面。\n*不超過20個字元。支援大小寫字母、數字、符號以及多種語言。\n*您一週只能修改一次暱稱。",
     "avatar_edit_avatar": "編輯頭像",
     "avatar_change_avatar": "修改頭像",
-    "avatar_change_description": "您的頭像將用於資料頁面、跟單交易頁面、交易機器人頁面以及觀點頁面，每7天可以更換一次。",
+    "avatar_change_description": "您的頭像將用於資料頁面、跟單交易頁面、交易機器人頁面以及觀點頁面。",
     "avatar_updated": "頭像已更新",
     "avatar_upload_failed": "頭像上傳失敗",
     "avatar_album_permission": "請開啟相簿權限",

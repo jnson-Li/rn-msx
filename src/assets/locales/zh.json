@@ -1124,7 +1124,7 @@
     "personal_center_nickname_tip": "*您的昵称将用于简介页面、跟单交易页面、交易机器人页面以及观点页面。\n*不超过20字符。支持大小写字母、数字、符号以及多种语言。\n*您一周只能修改一次昵称。",
     "avatar_edit_avatar": "编辑头像",
     "avatar_change_avatar": "修改头像",
-    "avatar_change_description": "您的头像将用于资料页面、跟单交易页面、交易机器人页面以及观点页面，每7天可以更换一次。",
+    "avatar_change_description": "您的头像将用于资料页面、跟单交易页面、交易机器人页面以及观点页面",
     "avatar_updated": "头像已更新",
     "avatar_upload_failed": "头像上传失败",
     "avatar_album_permission": "请开启相册权限",
