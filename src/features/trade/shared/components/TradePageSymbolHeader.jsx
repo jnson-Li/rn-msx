@@ -83,7 +83,10 @@ export default function TradePageSymbolHeader({
         if (contractDetailOverride) return contractDetailOverride
         // 只有全局缓存里的 symbol 和当前页面一致时才复用，
         // 否则头部会短暂闪出上一次打开过的合约。
-        if (!currentContractDetail || !isSameContractSymbol(currentContractDetail?.symbol, symbol)) {
+        if (
+            !currentContractDetail ||
+            !isSameContractSymbol(currentContractDetail?.symbol, symbol)
+        ) {
             return null
         }
         return currentContractDetail
@@ -112,12 +115,12 @@ export default function TradePageSymbolHeader({
         }
     }, [activeMode, spotSymbol])
 
-    useEffect(() => {
-        if (activeMode !== 'spot') return
-        if (spotDetail?.symbol === symbol) {
-            setSpotIsFavorite(spotDetail?.is_favorite || false)
-        }
-    }, [activeMode, spotDetail?.is_favorite, spotDetail?.symbol, symbol])
+    // useEffect(() => {
+    //     if (activeMode !== 'spot') return
+    //     if (spotDetail?.symbol === symbol) {
+    //         setSpotIsFavorite(spotDetail?.is_favorite || false)
+    //     }
+    // }, [activeMode, spotDetail?.is_favorite, spotDetail?.symbol, symbol])
 
     useFocusEffect(
         useCallback(() => {
@@ -194,8 +197,7 @@ export default function TradePageSymbolHeader({
 
     const displaySymbol = useMemo(() => {
         if (spotCryptoDetailLayout && symbol) {
-            const base =
-                formatMarketCryptoSpotBaseSymbol(symbol) || String(symbol).trim()
+            const base = formatMarketCryptoSpotBaseSymbol(symbol) || String(symbol).trim()
             return base ? `${base} / USDT` : undefined
         }
         return getTradeHeaderDisplaySymbol(activeMode, symbol)
