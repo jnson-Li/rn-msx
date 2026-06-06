@@ -268,7 +268,6 @@ export default function UserCenter() {
         nicknameSheetRef.current?.open()
     }, [userInfo])
     const getKyc = useCallback(async () => {
-        if (userType?.userType === 1) return
         if (userInfo?.kyc) {
             toast.show({
                 message: t('verified'),
