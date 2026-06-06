@@ -1117,7 +1117,7 @@
     "personal_center_nickname_tip": "*Tu apodo se usará en páginas de perfil, copy trading, bots de trading y publicaciones.\n*Máximo 20 caracteres. Se admiten mayúsculas, minúsculas, números, símbolos y varios idiomas.\n*Solo puedes cambiar tu apodo una vez por semana.",
     "avatar_edit_avatar": "Editar avatar",
     "avatar_change_avatar": "Cambiar avatar",
-    "avatar_change_description": "Tu avatar se usará en páginas de perfil, copy trading, bots de trading y publicaciones. Puedes cambiarlo una vez cada 7 días.",
+    "avatar_change_description": "Tu avatar se usará en páginas de perfil, copy trading, bots de trading y publicaciones.",
     "avatar_updated": "Avatar actualizado",
     "avatar_upload_failed": "Error al subir el avatar",
     "avatar_album_permission": "Activa el permiso de la galería",
