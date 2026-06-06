@@ -211,3 +211,11 @@ export const getStockContractOrderPriceScaleSnapshot = (params) => {
         params,
     })
 }
+// 获取加密货币产品详情
+export const getCryptoContractProductDetail = (data, params) => {
+    return service({
+        url: `/api/v1/crypto_coin/spot/product/profile/${data}`,
+        method: 'get',
+        params,
+    })
+}

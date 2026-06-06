@@ -44,6 +44,12 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#D9D9D9]',
             disabledText: 'text-[#999999]',
         },
+        black: {
+            bg: 'bg-[#FFFFFF14]',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[--color-text-placeholder]',
+            disabledText: 'text-[--color-text-subtle]',
+        },
         green: {
             bg: 'bg-[#BCFF2F]',
             text: 'text-black',
@@ -86,6 +92,12 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#EAEAEA]',
             disabledText: 'text-[#AFAFAF]',
         },
+        hollowout: {
+            bg: 'bg-transparent',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[#EAEAEA]',
+            disabledText: 'text-[#AFAFAF]',
+        },
     },
     dark: {
         primary: {
@@ -93,6 +105,12 @@ const BUTTON_THEME_MAP = {
             text: 'text-black',
             disabledBg: 'bg-[#3A3A3A]',
             disabledText: 'text-[#888888]',
+        },
+        black: {
+            bg: 'bg-[#FFFFFF14]',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[--color-text-placeholder]',
+            disabledText: 'text-[--color-text-subtle]',
         },
         green: {
             bg: 'bg-[#BCFF2F]',
@@ -135,6 +153,12 @@ const BUTTON_THEME_MAP = {
             text: 'text-[#000000]',
             disabledBg: 'bg-[rgba(255,255,255,0.2)]',
             disabledText: 'text-[rgba(255,255,255,0.4)]',
+        },
+        hollowout: {
+            bg: 'bg-transparent',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-[#EAEAEA]',
+            disabledText: 'text-[#AFAFAF]',
         },
     },
 } as const

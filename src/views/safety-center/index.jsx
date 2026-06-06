@@ -10,17 +10,17 @@ import translations from '@/views/login/components/code-info'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
 import { useEffect } from 'react'
-import { getUserProfile } from '@/api/auth'
-import { setUserInfo } from '@/store/slices/userslices'
-import { useDispatch, useSelector } from 'react-redux'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
+import { useSelector } from 'react-redux'
+
 const SafetyCenter = () => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const { userInfo } = useSelector((state) => state.user)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
-    const dispatch = useDispatch()
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
+    const refreshUserProfile = useRefreshUserProfile()
 
     const handleChangeLoginPassword = () => {
         setChangePwdNoticeOpen(true)
@@ -39,14 +39,9 @@ const SafetyCenter = () => {
         }
     }
 
-    const handleLogout = async () => {
-        const res = await getUserProfile()
-        dispatch(setUserInfo(res.data))
-    }
-
     useEffect(() => {
-        handleLogout()
-    }, [])
+        refreshUserProfile()
+    }, [refreshUserProfile])
 
     return (
         <View className="flex-1 bg-[--bg-color] pt-4">

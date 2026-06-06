@@ -9,7 +9,6 @@ import Icon from '@/components/Icon'
 import {
     sendEmailCode,
     xcardUserLoginV2,
-    getUserProfile,
     getUserType,
     xcardUserLoginV2VerifyPassword,
     setLoginPassword,
@@ -19,7 +18,6 @@ import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
-    setUserInfo,
     setIsLoggedIn,
     setLoginOrRegister,
     setUserType,
@@ -32,6 +30,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import {
     proportionalScale,
@@ -170,6 +169,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
+    const refreshUserProfile = useRefreshUserProfile()
 
     const {
         control,
@@ -217,8 +217,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
-            const res = await getUserProfile()
-            dispatch(setUserInfo(res.data))
+            await refreshUserProfile()
             await replayPendingAction()
             if (step === 4) {
                 navigation.reset({

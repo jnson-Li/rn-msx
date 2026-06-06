@@ -44,39 +44,45 @@ export function ContractInfoHeader({
     const space = i18n.language === 'en' ? ' ' : ''
     return (
         <View style={[styles.cardHeader, style]}>
-            <Pressable
-                style={styles.headerLeft}
-                onPress={() =>
-                    navigation?.navigate(
-                        'ContractDetails',
-                        buildContractDetailsRouteParams(position),
-                    )
-                }
-            >
-                <ContractInfoTag
-                    text={
-                        label ??
-                        (isLong
-                            ? t('contract_position_open_long')
-                            : t('contract_position_open_short'))
+            <View style={styles.headerLeftSlot}>
+                <Pressable
+                    style={styles.headerLeft}
+                    onPress={() =>
+                        navigation?.navigate(
+                            'ContractDetails',
+                            buildContractDetailsRouteParams(position),
+                        )
                     }
-                    className={directionTagClassName ?? defaultDirectionClass}
-                />
-                <AppText
-                    className="text-[--color-text]"
-                    style={proportStyles.fs16}
-                    fontFamily="medium"
                 >
-                    {position.coType === 1 ? `${position.symbol || ''}USDT` : position.symbol}
-                </AppText>
-                <TradePerpetualBadge />
-                <ContractInfoTag
-                    text={`${position.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}${space}${position.leverage || 1}X`}
-                    className={isLong ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'}
-                    textClassName={isLong ? 'text-[--color-text-up]' : 'text-[--color-text-down]'}
-                />
-            </Pressable>
-            <View style={styles.headerRight}>{rightContent}</View>
+                    <ContractInfoTag
+                        text={
+                            label ??
+                            (isLong
+                                ? t('contract_position_open_long')
+                                : t('contract_position_open_short'))
+                        }
+                        className={directionTagClassName ?? defaultDirectionClass}
+                    />
+                    <AppText
+                        className="text-[--color-text]"
+                        style={proportStyles.fs16}
+                        fontFamily="medium"
+                    >
+                        {position.coType === 1 ? `${position.symbol || ''}USDT` : position.symbol}
+                    </AppText>
+                    <TradePerpetualBadge />
+                    <ContractInfoTag
+                        text={`${position.marginMode === 1 ? t('trade_charts_subtitle_riskreward_crossposition') : t('trade_charts_subtitle_riskreward_isoposition')}${space}${position.leverage || 1}X`}
+                        className={
+                            isLong ? 'bg-[--color-bg-green-t12]' : 'bg-[--color-bg-orange-t12]'
+                        }
+                        textClassName={
+                            isLong ? 'text-[--color-text-up]' : 'text-[--color-text-down]'
+                        }
+                    />
+                </Pressable>
+            </View>
+            {rightContent ? <View style={styles.headerRight}>{rightContent}</View> : null}
         </View>
     )
 }
@@ -84,18 +90,24 @@ export function ContractInfoHeader({
 const styles = StyleSheet.create({
     cardHeader: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: scaleUp(22),
-        // gap: scaleUp(8),
+    },
+    headerLeftSlot: {
+        flex: 1,
+        minWidth: 0,
     },
     headerLeft: {
+        alignSelf: 'flex-start',
+        maxWidth: '100%',
         flexDirection: 'row',
         alignItems: 'center',
         gap: scaleUp(8),
-        flexShrink: 1,
         flexWrap: 'wrap',
     },
     headerRight: {
+        flexShrink: 0,
+        marginLeft: scaleUp(8),
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',

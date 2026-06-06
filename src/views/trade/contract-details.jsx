@@ -8,8 +8,13 @@ import NetworkError from '@/assets/icon/NetworkError'
 import { useDispatch } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
-import { queryContractDetail, getStockContractDetailBySymbol } from '@/api/contract'
-import { queryStockExtInfo } from '@/api/us-trade'
+import {
+    queryContractDetail,
+    getStockContractDetailBySymbol,
+    getCryptoContractProductDetail,
+} from '@/api/contract'
+import { queryStockExtInfo, queryUsCryptoDetail, queryUsCryptoProductDetail } from '@/api/us-trade'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { useTranslation } from 'react-i18next'
 import { StackActions, useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
@@ -25,6 +30,7 @@ import FinanceTab from '@/views/stonks100-details-v2/components/FinanceTab'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { resolveContractDetailsMode } from '@/features/trade/shared/utils/contractDetailsRoute'
+import TradeContractOverviewTab from '@/views/trade/components/TradeContractOverviewTab'
 import { buildStonks100ChartNavParams, normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
 import {
@@ -70,7 +76,10 @@ const FULL_TAB_LIST = [
     { key: CHART_TABS.REPORT, labelKey: 'stonks_chart_tab_report' },
 ]
 
-const QUOTE_TAB_LIST = [{ key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' }]
+const QUOTE_TAB_LIST = [
+    { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
+    // { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
+]
 
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
 const isCryptoContractSymbol = (value) => /USDT$/i.test(String(value || '').trim())
@@ -246,6 +255,7 @@ export default function TradeContractDetails({ route }) {
     const [detailRequestFailed, setDetailRequestFailed] = useState(false)
     const [refreshNonce, setRefreshNonce] = useState(0)
     const [retryingError, setRetryingError] = useState(false)
+    const [cryptoProductDetail, setCryptoProductDetail] = useState(null)
 
     // 详情页现在优先信任路由 mode / 选择器 selectionMode；
     // 只有旧入口没传完整参数时，才退回到详情/预览数据做一次轻量兜底。
@@ -268,6 +278,10 @@ export default function TradeContractDetails({ route }) {
         ],
     )
     const isRwaContractMode = activeMode === 'rwaContract'
+    const isSpotCryptoDetailLayout = useMemo(
+        () => marketCategoryKey === 'crypto',
+        [marketCategoryKey],
+    )
     const tabs = useMemo(
         () => (isRwaContractMode ? FULL_TAB_LIST : QUOTE_TAB_LIST),
         [isRwaContractMode],
@@ -388,9 +402,21 @@ export default function TradeContractDetails({ route }) {
         setDetailRequestFailed(false)
         setDetailLoading(true)
 
-        const fetchDetail = isRwaContractMode
-            ? queryContractDetail(symbol, { lang: i18n.language })
-            : getStockContractDetailBySymbol(symbol)
+        const detailLangParams = { lang: i18n.language }
+        let fetchDetail
+        let apiName
+        if (isSpotCryptoDetailLayout) {
+            const spotSymbol =
+                formatMarketCryptoSpotBaseSymbol(symbol) || String(symbol || '').trim()
+            fetchDetail = queryUsCryptoDetail(symbol, detailLangParams)
+            apiName = 'queryUsCryptoDetail'
+        } else if (isRwaContractMode) {
+            fetchDetail = queryContractDetail(symbol, detailLangParams)
+            apiName = 'queryContractDetail'
+        } else {
+            fetchDetail = getStockContractDetailBySymbol(symbol)
+            apiName = 'getStockContractDetailBySymbol'
+        }
 
         fetchDetail
             .then((res) => {
@@ -406,9 +432,6 @@ export default function TradeContractDetails({ route }) {
             })
             .catch((err) => {
                 if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                const apiName = isRwaContractMode
-                    ? 'queryContractDetail'
-                    : 'getStockContractDetailBySymbol'
                 console.warn(`[ContractDetails] ${apiName} error:`, err)
                 setDetailRequestFailed(true)
             })
@@ -421,7 +444,15 @@ export default function TradeContractDetails({ route }) {
         return () => {
             isActive = false
         }
-    }, [contractPreview, dispatch, i18n.language, isRwaContractMode, refreshNonce, symbol])
+    }, [
+        contractPreview,
+        dispatch,
+        i18n.language,
+        isRwaContractMode,
+        isSpotCryptoDetailLayout,
+        refreshNonce,
+        symbol,
+    ])
 
     useEffect(() => {
         if (!isRwaContractMode || !extInfoSymbol) {
@@ -459,6 +490,36 @@ export default function TradeContractDetails({ route }) {
         }
     }, [extInfoSymbol, i18n.language, isRwaContractMode, refreshNonce])
 
+    useEffect(() => {
+        if (!symbol) return undefined
+
+        let cancelled = false
+        setCryptoProductDetail(null)
+
+        const fetchProductDetail = isSpotCryptoDetailLayout
+            ? queryUsCryptoProductDetail(symbol)
+            : getCryptoContractProductDetail(symbol)
+
+        fetchProductDetail
+            .then((res) => {
+                if (cancelled) return
+                if (res?.extra?.code === 0 || res?.code === 0) {
+                    setCryptoProductDetail(res?.data ?? null)
+                } else {
+                    setCryptoProductDetail(null)
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    console.warn('[ContractDetails] fetchCryptoProductDetail error:', err)
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [isSpotCryptoDetailLayout, symbol, refreshNonce])
+
     const handleDetailRetry = useCallback(() => {
         setRetryingError(true)
         setDetailRequestFailed(false)
@@ -470,11 +531,6 @@ export default function TradeContractDetails({ route }) {
             setRetryingError(false)
         }
     }, [detailLoading])
-
-    const isSpotCryptoDetailLayout = useMemo(
-        () => marketCategoryKey === 'crypto',
-        [marketCategoryKey],
-    )
 
     const renderQuoteTab = () => (
         <View style={styles.tabPanel}>
@@ -559,17 +615,28 @@ export default function TradeContractDetails({ route }) {
         const detailSummary = detailContract ?? (symbol ? { symbol } : null)
 
         if (activeTab === CHART_TABS.OVERVIEW) {
+            if (isRwaContractMode) {
+                return (
+                    <View style={styles.tabPanel}>
+                        <OverviewTab
+                            symbol={extInfoSymbol}
+                            currentUS={detailSummary}
+                            extInfo={extInfo}
+                            loading={detailLoading}
+                            extLoading={extLoading}
+                            tradeTargetMode={activeMode}
+                        />
+                    </View>
+                )
+            }
             return (
-                <View style={styles.tabPanel}>
-                    <OverviewTab
-                        symbol={extInfoSymbol}
-                        currentUS={detailSummary}
-                        extInfo={extInfo}
-                        loading={detailLoading}
-                        extLoading={extLoading}
-                        tradeTargetMode={activeMode}
-                    />
-                </View>
+                <TradeContractOverviewTab
+                    symbol={symbol}
+                    activeMode={activeMode}
+                    contractDetail={detailContract}
+                    extInfo={extInfo}
+                    cryptoProductDetail={cryptoProductDetail}
+                />
             )
         }
 
@@ -666,7 +733,7 @@ export default function TradeContractDetails({ route }) {
                         {t('market_list_error_network_retry')}
                     </AppText>
                     <AppButton
-                        type="gray"
+                        type="black"
                         disabled={retryingError}
                         style={styles.errorRetryButton}
                         textStyle={styles.errorRetryButtonText}

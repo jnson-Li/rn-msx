@@ -52,6 +52,7 @@ function SharedContractPortfolioBottom({ mode, symbol }) {
             orderFormQuantityUnit={contractOrderQuantityUnit}
             displaySymbol={displaySymbol}
             availableBalance={accountState.availableBalance}
+            balance={accountState.balance}
         />
     )
 }

@@ -328,18 +328,11 @@ const SearchPanel = ({
                         placeholderTextColor={colors.colorTextSubtleWeak}
                         autoFocus
                         style={[
-                            inputFontStyle,
                             {
                                 flex: 1,
-                                height: 36,
                                 marginLeft: 8,
                                 fontSize: 14,
-                                lineHeight: 18,
                                 color: colors.colorText,
-                                padding: 0,
-                                margin: 0,
-                                textAlignVertical: 'center',
-                                includeFontPadding: false,
                             },
                         ]}
                         returnKeyType="search"

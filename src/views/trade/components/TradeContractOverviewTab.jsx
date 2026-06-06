@@ -1,12 +1,17 @@
-import React, { memo, useMemo } from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import React, { memo, useEffect, useMemo, useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
-import TradeInfoRow from '@/features/trade/shared/components/TradeInfoRow'
+import Blurred3DBadge from '@/components/Blurred3DImage'
+import { ChevronDownIcon } from '@/assets/icon'
+import { HStack, VStack } from '@/components/ui'
 import navigation from '@/navigation/navigation'
-import { formatNumber, formatNumberWithCommasFixed2, truncateDecimals } from '@/utils/utils'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import { formatNumber, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -16,105 +21,299 @@ import {
 const ps = (value) => proportionalScale(value)
 const pv = (value) => proportionalVerticalScale(value)
 const pf = (value) => proportionalFontScale(value)
+const SCROLL_HORIZONTAL_PADDING = ps(20)
 
-const hasValue = (value) => value !== undefined && value !== null && value !== ''
+const PLACEHOLDER = '--'
+const INTRO_COLLAPSED_LINES = 3
 
-const pickFirstValue = (source, keys = []) => {
-    for (const key of keys) {
-        if (hasValue(source?.[key])) return source[key]
+const OVERVIEW_METRIC_ROWS = [
+    [
+        {
+            labelKey: 'trade_contract_overview_heat_rank',
+            field: 'hotRank',
+            flag: 'hasHotRank',
+            formatter: 'rank',
+        },
+        {
+            labelKey: 'trade_contract_overview_market_cap_rank',
+            field: 'marketCapRank',
+            flag: 'hasMarketCapRank',
+            formatter: 'rank',
+        },
+    ],
+    [
+        {
+            labelKey: 'commonall_filter_title_market_cap',
+            field: 'marketCap',
+            flag: 'hasMarketCap',
+            formatter: 'compactMoney',
+        },
+        {
+            labelKey: 'trade_contract_overview_circulating_supply',
+            field: 'circulatingSupply',
+            flag: 'hasCirculatingSupply',
+            formatter: 'supply',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_favorite_ratio',
+            field: 'favoriteRatio',
+            flag: 'hasFavoriteRatio',
+            formatter: 'percent',
+        },
+        {
+            labelKey: 'trade_contract_overview_circulation_rate',
+            field: 'circulatingRate',
+            flag: 'hasCirculatingRate',
+            formatter: 'percent',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_all_time_high',
+            field: 'allTimeHigh',
+            flag: 'hasAllTimeHigh',
+            formatter: 'price',
+        },
+        {
+            labelKey: 'trade_contract_overview_all_time_low',
+            field: 'allTimeLow',
+            flag: 'hasAllTimeLow',
+            formatter: 'price',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_issue_date',
+            field: 'issueDate',
+            flag: 'hasIssueDate',
+            formatter: 'date',
+        },
+        {
+            labelKey: 'trade_contract_overview_volume_market_cap',
+            field: 'volumeMarketCapRatio',
+            flag: 'hasVolumeMarketCapRatio',
+            formatter: 'plainNumber',
+        },
+    ],
+    [
+        {
+            labelKey: 'trade_contract_overview_max_supply',
+            field: 'maxSupply',
+            flag: 'hasMaxSupply',
+            formatter: 'supply',
+        },
+        {
+            labelKey: 'trade_contract_overview_max_supply_market_cap',
+            field: 'maxSupplyMarketCap',
+            flag: 'hasMaxSupplyMarketCap',
+            formatter: 'compactMoney',
+        },
+    ],
+]
+
+const hasOverviewValue = (value) =>
+    value !== undefined && value !== null && value !== '' && value !== '0'
+
+const isZhOverviewLanguage = (language) =>
+    String(language || '')
+        .toLowerCase()
+        .startsWith('zh')
+
+const formatOverviewFullNumber = (value, decimals = 8) =>
+    formatNumberWithCommasFixed2(value, PLACEHOLDER, decimals, true)
+
+function formatOverviewCompactNumber(value, language) {
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return PLACEHOLDER
+
+    const absValue = Math.abs(numericValue)
+    const sign = numericValue < 0 ? '-' : ''
+
+    if (isZhOverviewLanguage(language)) {
+        if (absValue >= 1e12) {
+            return `${sign}${formatOverviewFullNumber(absValue / 1e12, 2)}\u4e07\u4ebf`
+        }
+        if (absValue >= 1e8) {
+            return `${sign}${formatOverviewFullNumber(absValue / 1e8, 2)}\u4ebf`
+        }
+        if (absValue >= 1e4) {
+            return `${sign}${formatOverviewFullNumber(absValue / 1e4, 2)}\u4e07`
+        }
+        return `${sign}${formatOverviewFullNumber(absValue, 2)}`
     }
-    return undefined
+
+    return `${sign}${formatNumber(absValue, 2)}`
 }
 
-const formatPrice = (value, precision = 2) => {
-    if (!hasValue(value)) return '--'
-    return `$${formatNumberWithCommasFixed2(value, '--', precision)}`
+function formatOverviewRank(value) {
+    const numericValue = Number(value)
+    if (Number.isFinite(numericValue)) {
+        return `NO.${formatOverviewFullNumber(numericValue, 0)}`
+    }
+
+    const text = String(value).trim()
+    if (!text) return PLACEHOLDER
+    return /^NO\./i.test(text) ? text.toUpperCase() : `NO.${text}`
 }
 
-const formatPercent = (value) => {
-    if (!hasValue(value)) return '--'
-    const numberValue = Number(value)
-    if (!Number.isFinite(numberValue)) return '--'
-    return `${numberValue > 0 ? '+' : ''}${truncateDecimals(numberValue, 2)}%`
+function formatOverviewSupply(value, baseSymbol) {
+    const formattedValue = formatOverviewFullNumber(value, 8)
+    if (formattedValue === PLACEHOLDER) return PLACEHOLDER
+    return baseSymbol ? `${formattedValue} ${baseSymbol}` : formattedValue
 }
 
-const formatPlain = (value) => {
-    if (!hasValue(value)) return '--'
-    return `${value}`
+function formatOverviewPrice(value, language) {
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return PLACEHOLDER
+
+    const sign = numericValue < 0 ? '-' : ''
+    const currencySymbol = isZhOverviewLanguage(language) ? '\u00A5' : '$'
+    return `${sign}${currencySymbol}${formatOverviewFullNumber(Math.abs(numericValue), 8)}`
 }
 
-const formatVolume = (value) => {
-    if (!hasValue(value)) return '--'
-    return formatNumber(value)
+function formatOverviewCompactMoney(value, language) {
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return PLACEHOLDER
+
+    const sign = numericValue < 0 ? '-' : ''
+    const currencySymbol = isZhOverviewLanguage(language) ? '\u00A5' : '$'
+    return `${sign}${currencySymbol}${formatOverviewCompactNumber(Math.abs(numericValue), language)}`
 }
 
-function TradeContractOverviewTab({ symbol, activeMode, contractDetail, extInfo, market }) {
-    const { t } = useTranslation()
-    const precision = Number(contractDetail?.pricePrecision ?? 2)
-    const ext = extInfo || {}
+function formatOverviewDate(value) {
+    if (!value) return PLACEHOLDER
 
-    // Contract detail fields are not fully aligned across products, so normalize here once.
-    const summaryRows = useMemo(
-        () => [
-            {
-                label: t('stonks_opening_price'),
-                value: formatPrice(
-                    pickFirstValue(contractDetail, ['open', 'openPrice', 'open_price']) ??
-                        pickFirstValue(ext, ['open_price', 'open']),
-                    precision,
-                ),
-            },
-            {
-                label: t('stonks_previous_closing_price'),
-                value: formatPrice(
-                    pickFirstValue(contractDetail, ['preclose', 'preClose', 'closePrice']) ??
-                        pickFirstValue(ext, ['prev_close_price', 'preclose']),
-                    precision,
-                ),
-            },
-            {
-                label: t('stonks_24h_high'),
-                value: formatPrice(
-                    pickFirstValue(contractDetail, ['high24', 'high', 'maxPrice']) ??
-                        pickFirstValue(ext, ['high_price', 'high']),
-                    precision,
-                ),
-            },
-            {
-                label: t('stonks_24h_low'),
-                value: formatPrice(
-                    pickFirstValue(contractDetail, ['low24', 'low', 'minPrice']) ??
-                        pickFirstValue(ext, ['low_price', 'low']),
-                    precision,
-                ),
-            },
-            {
-                label: t('commonall_filter_title_volume'),
-                value: formatVolume(
-                    pickFirstValue(contractDetail, ['volume24', 'volume', 'amount', 'vol']) ??
-                        pickFirstValue(ext, ['volume']),
-                ),
-            },
-            {
-                label: t('kline_label_change_rate'),
-                value: formatPercent(
-                    market?.changePercent ?? contractDetail?.upDownsScope ?? contractDetail?.change,
-                ),
-            },
-            {
-                label: t('stonks_mark_price'),
-                value: formatPrice(market?.latestPrice ?? contractDetail?.price, precision),
-            },
-            {
-                label: t('stonks_current_leverage'),
-                value: formatPlain(
-                    hasValue(contractDetail?.leverage)
-                        ? `${contractDetail.leverage}X`
-                        : contractDetail?.leverTypes?.join?.(' / '),
-                ),
-            },
-        ],
-        [contractDetail, ext, market?.changePercent, market?.latestPrice, precision, t],
+    const parsedDate = dayjs(value)
+    if (parsedDate.isValid()) {
+        return parsedDate.format('YYYY/MM/DD')
+    }
+
+    return String(value).replace(/-/g, '/')
+}
+
+const OVERVIEW_FORMATTERS = {
+    text: (value) => String(value),
+    plainNumber: (value) => formatOverviewFullNumber(value, 8),
+    percent: (value) => {
+        const numericValue = Number(value)
+        return Number.isFinite(numericValue) ? `${formatNumber(numericValue, 2)}%` : PLACEHOLDER
+    },
+    rank: (value) => formatOverviewRank(value),
+    supply: (value, options) => formatOverviewSupply(value, options.baseSymbol),
+    price: (value, options) => formatOverviewPrice(value, options.language),
+    compactMoney: (value, options) => formatOverviewCompactMoney(value, options.language),
+    date: (value) => formatOverviewDate(value),
+}
+
+function resolveOverviewLanguage(descriptions, language) {
+    if (!language) return 'en'
+    if (descriptions?.[language]) return language
+
+    const shortLanguage = language.split('-')[0]
+    if (descriptions?.[shortLanguage]) return shortLanguage
+    if (descriptions?.zh) return 'zh'
+    if (descriptions?.en) return 'en'
+
+    return 'en'
+}
+
+function getOverviewMetricValue({
+    detail,
+    rawFlags,
+    field,
+    flag,
+    formatter = 'text',
+    language,
+    baseSymbol,
+}) {
+    if (!rawFlags?.[flag] || !hasOverviewValue(detail?.[field])) {
+        return PLACEHOLDER
+    }
+
+    return OVERVIEW_FORMATTERS[formatter](detail[field], { language, baseSymbol })
+}
+
+function buildOverviewMetricRows(detail, rawFlags, t, options) {
+    return OVERVIEW_METRIC_ROWS.map((row) =>
+        row.map(({ labelKey, ...config }) => ({
+            label: t(labelKey),
+            value: getOverviewMetricValue({ detail, rawFlags, ...config, ...options }),
+        })),
+    )
+}
+
+function buildOverviewViewModel({ symbol, cryptoProductDetail, contractDetail, language, t }) {
+    const detail = cryptoProductDetail || {}
+    const descriptions = detail.descriptions
+    const rawFlags = detail.rawFlags
+    const baseSymbol =
+        detail.baseCoin ||
+        formatMarketCryptoSpotBaseSymbol(symbol || detail.symbol) ||
+        symbol ||
+        PLACEHOLDER
+    const introLanguage = resolveOverviewLanguage(descriptions, language)
+
+    return {
+        baseSymbol,
+        displayName: detail.baseCoin || '',
+        zhName: detail.nameZh || '',
+        iconSrc: detail.icon ?? contractDetail?.icon ?? null,
+        intro: descriptions?.[introLanguage] || '',
+        metricRows: buildOverviewMetricRows(detail, rawFlags, t, {
+            language,
+            baseSymbol,
+        }),
+    }
+}
+
+function TradeContractOverviewTab({ symbol, activeMode, cryptoProductDetail, contractDetail }) {
+    const { t, i18n } = useTranslation()
+    const insets = useSafeAreaInsets()
+    const [introExpanded, setIntroExpanded] = useState(false)
+    const [shouldShowIntroExpand, setShouldShowIntroExpand] = useState(false)
+
+    const viewModel = useMemo(
+        () =>
+            buildOverviewViewModel({
+                symbol,
+                cryptoProductDetail,
+                contractDetail,
+                language: i18n.language,
+                t,
+            }),
+        [contractDetail, cryptoProductDetail, symbol, i18n.language, t],
+    )
+
+    useEffect(() => {
+        setIntroExpanded(false)
+        setShouldShowIntroExpand(false)
+    }, [symbol, viewModel.intro])
+
+    const bottomActionMarginBottom = useMemo(() => Math.max(insets.bottom, pv(12)), [insets.bottom])
+
+    const renderMetricCell = (item, alignRight = false) => (
+        <VStack
+            key={item.label}
+            style={[styles.metricCell, alignRight ? styles.metricCellRight : null]}
+        >
+            <AppText
+                className="text-[--color-text-subtle]"
+                style={[styles.metricLabel, alignRight ? styles.alignRight : null]}
+                fontFamily="regular"
+            >
+                {item.label}
+            </AppText>
+            <AppText
+                className="text-[--color-text] font-[600]"
+                style={[styles.metricValue, alignRight ? styles.alignRight : null]}
+                fontFamily="semibold"
+                useFontForAllLanguages
+            >
+                {item.value}
+            </AppText>
+        </VStack>
     )
 
     return (
@@ -123,29 +322,123 @@ function TradeContractOverviewTab({ symbol, activeMode, contractDetail, extInfo,
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
-                <View style={styles.section}>
+                <VStack style={styles.paddedSection}>
+                    <HStack style={styles.assetHeader}>
+                        <Blurred3DBadge
+                            src={viewModel.iconSrc}
+                            containerSize={ps(32)}
+                            size={ps(32)}
+                            symbol={viewModel.baseSymbol}
+                            forceDark
+                            circular
+                        />
+                        <HStack style={styles.assetTitleRow}>
+                            <AppText
+                                className="text-[--color-text] font-[600]"
+                                style={styles.assetSymbol}
+                                fontFamily="semibold"
+                                useFontForAllLanguages
+                            >
+                                {viewModel.baseSymbol}
+                            </AppText>
+                            {viewModel.zhName ? (
+                                <AppText
+                                    className="text-[--color-text-subtle]"
+                                    style={styles.assetName}
+                                    fontFamily="medium"
+                                >
+                                    {viewModel.zhName}
+                                </AppText>
+                            ) : null}
+                        </HStack>
+                    </HStack>
+
+                    <VStack style={styles.metricList}>
+                        {viewModel.metricRows.map((row, index) => (
+                            <HStack key={`metric-row-${index}`} style={styles.metricRow}>
+                                {renderMetricCell(row[0], false)}
+                                {renderMetricCell(row[1], true)}
+                            </HStack>
+                        ))}
+                    </VStack>
+                </VStack>
+
+                <View style={styles.divider} className="bg-[--color-border-line]" />
+
+                <VStack style={[styles.paddedSection, styles.aboutSection]}>
                     <AppText
                         className="text-[--color-text] font-[600]"
-                        style={styles.sectionTitle}
+                        style={styles.aboutTitle}
                         fontFamily="semibold"
                     >
-                        {t('stonks_chart_tab_overview')}
+                        {t('trade_contract_overview_about', { symbol: viewModel.baseSymbol })}
                     </AppText>
-                    <View style={styles.card}>
-                        {summaryRows.map((row, index) => (
-                            <TradeInfoRow
-                                key={row.label}
-                                label={row.label}
-                                value={row.value}
-                                style={index < summaryRows.length - 1 ? styles.row : null}
-                            />
-                        ))}
-                    </View>
-                </View>
+                    {viewModel.intro ? (
+                        <VStack style={styles.introContent}>
+                            <View style={styles.introBodyWrapper}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={[styles.aboutBody, styles.introMeasureText]}
+                                    pointerEvents="none"
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                    onTextLayout={(event) => {
+                                        const needsExpand =
+                                            event.nativeEvent.lines.length > INTRO_COLLAPSED_LINES
+                                        setShouldShowIntroExpand((value) =>
+                                            value === needsExpand ? value : needsExpand,
+                                        )
+                                    }}
+                                >
+                                    {viewModel.intro}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.aboutBody}
+                                    numberOfLines={
+                                        introExpanded
+                                            ? undefined
+                                            : shouldShowIntroExpand
+                                              ? INTRO_COLLAPSED_LINES
+                                              : undefined
+                                    }
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
+                                    {viewModel.intro}
+                                </AppText>
+                            </View>
+                            {shouldShowIntroExpand ? (
+                                <Pressable
+                                    style={styles.expandButton}
+                                    onPress={() => setIntroExpanded((value) => !value)}
+                                >
+                                    <AppText
+                                        className="text-[--color-text-subtle]"
+                                        style={styles.expandButtonText}
+                                        fontFamily="regular"
+                                    >
+                                        {introExpanded
+                                            ? t('stonks_detail_show_less')
+                                            : t('stonks_detail_show_more')}
+                                    </AppText>
+                                    <View
+                                        style={[
+                                            styles.expandIcon,
+                                            introExpanded ? styles.expandIconRotated : null,
+                                        ]}
+                                    >
+                                        <ChevronDownIcon width={pf(9)} height={pf(6)} />
+                                    </View>
+                                </Pressable>
+                            ) : null}
+                        </VStack>
+                    ) : null}
+                </VStack>
             </ScrollView>
 
             <AppButton
-                style={styles.tradeButton}
+                style={[styles.tradeButton, { marginBottom: bottomActionMarginBottom }]}
                 textStyle={styles.tradeButtonText}
                 textClassName=""
                 onPress={() => {
@@ -168,39 +461,110 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingHorizontal: ps(16),
+        paddingTop: pv(16),
         paddingBottom: pv(16),
+        gap: pv(20),
     },
-    section: {
-        paddingTop: pv(8),
-        gap: pv(12),
+    paddedSection: {
+        paddingHorizontal: SCROLL_HORIZONTAL_PADDING,
+        gap: pv(20),
     },
-    sectionTitle: {
+    assetHeader: {
+        alignItems: 'center',
+        gap: ps(8),
+    },
+    assetTitleRow: {
+        flex: 1,
+        alignItems: 'baseline',
+        gap: ps(8),
+        flexWrap: 'wrap',
+    },
+    assetSymbol: {
+        fontSize: pf(16),
+        lineHeight: 'normal',
+    },
+    assetName: {
+        fontSize: pf(14),
+        lineHeight: pf(20),
+    },
+    metricList: {
+        gap: pv(14),
+    },
+    metricRow: {
+        alignItems: 'flex-start',
+    },
+    metricCell: {
+        flex: 1,
+        gap: pv(4),
+        alignItems: 'flex-start',
+    },
+    metricCellRight: {
+        alignItems: 'flex-end',
+    },
+    metricLabel: {
+        fontSize: pf(13),
+        lineHeight: pf(18),
+    },
+    metricValue: {
         fontSize: pf(16),
         lineHeight: pf(22),
     },
-    card: {
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: 'rgba(255,255,255,0.12)',
-        borderRadius: ps(12),
-        paddingHorizontal: ps(12),
-        paddingVertical: pv(4),
+    alignRight: {
+        textAlign: 'right',
+    },
+    aboutSection: {
         gap: pv(12),
     },
-    row: {
-        paddingBottom: pv(12),
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: 'rgba(255,255,255,0.08)',
+    introContent: {
+        gap: pv(4),
+    },
+    aboutTitle: {
+        fontSize: pf(16),
+        lineHeight: pf(22),
+    },
+    introBodyWrapper: {
+        position: 'relative',
+    },
+    aboutBody: {
+        fontSize: pf(14),
+        lineHeight: pf(22),
+    },
+    introMeasureText: {
+        position: 'absolute',
+        opacity: 0,
+        left: 0,
+        right: 0,
+        zIndex: -1,
+    },
+    expandButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: ps(4),
+    },
+    expandButtonText: {
+        fontSize: pf(14),
+        lineHeight: pf(20),
+    },
+    expandIcon: {
+        marginTop: pv(2),
+    },
+    expandIconRotated: {
+        transform: [{ rotate: '180deg' }],
     },
     tradeButton: {
         height: pv(44),
-        marginHorizontal: pv(16),
-        marginVertical: pv(16),
+        marginHorizontal: ps(16),
+        marginTop: pv(16),
         borderRadius: pv(22),
     },
     tradeButtonText: {
         fontSize: pf(16),
         fontWeight: '500',
+    },
+    divider: {
+        height: StyleSheet.hairlineWidth,
+        alignSelf: 'stretch',
     },
 })
 

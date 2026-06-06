@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import FormInput from '@/components/FormInput'
@@ -24,11 +24,11 @@ import Icon from '@/components/Icon'
 import { HStack } from '@/components/ui'
 import useCopyText from '@/hooks/useCopyText'
 import { useToast } from '@/hooks/useToast.jsx'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import translations from '@/views/login/components/code-info'
-import { setUserInfo } from '@/store/slices/userslices'
 import validator from '@/assets/images/google/validator.png'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
-import { setup2FA, enable2FA, sendEmailCode, getUserProfile } from '@/api/auth'
+import { setup2FA, enable2FA, sendEmailCode } from '@/api/auth'
 import CodePromptModal from './CodePromptModal'
 import {
     proportionalScale,
@@ -153,7 +153,7 @@ const GoogleVerification = () => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const insets = useSafeAreaInsets()
-    const dispatch = useDispatch()
+    const refreshUserProfile = useRefreshUserProfile()
     const toast = useToast()
     const { copyToClipboard } = useCopyText()
     const { userInfo } = useSelector((state) => state.user)
@@ -313,10 +313,7 @@ const GoogleVerification = () => {
                 type: '',
             })
             if (getResponseCode(response) === 0) {
-                const info = await getUserProfile()
-                if (getResponseCode(info) === 0 && info?.data) {
-                    dispatch(setUserInfo(info.data))
-                }
+                await refreshUserProfile()
                 showToast(t_local.stonks_authenticator_app_bind_success, 'success')
                 navigation.goBack()
             } else {

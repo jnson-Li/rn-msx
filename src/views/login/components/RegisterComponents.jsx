@@ -13,12 +13,10 @@ import {
     sendEmailCode,
     checkEmailCode,
     xcardUserRegisterV2,
-    getUserProfile,
     getUserType,
     xcardUserV3SendRegisterCode,
 } from '@/api/auth'
 import {
-    setUserInfo,
     setIsLoggedIn,
     setLoginOrRegister,
     setUserType,
@@ -38,6 +36,7 @@ import LoginBack from '@/assets/icon/LoginBack'
 import { CloseIcon } from '@/assets/icon'
 import { useToast } from '@/hooks/useToast.jsx'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -206,6 +205,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const { replayPendingAction } = useReplayPendingAction()
+    const refreshUserProfile = useRefreshUserProfile()
 
     // React Hook Form 初始化
     const {
@@ -367,8 +367,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
-            const res = await getUserProfile()
-            dispatch(setUserInfo(res.data))
+            await refreshUserProfile()
             if (email) {
                 const userTypeRes = await getUserType({ email })
                 if (userTypeRes?.extra?.code === 0) {

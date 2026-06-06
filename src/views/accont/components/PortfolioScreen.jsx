@@ -7,11 +7,17 @@ import { useTranslation } from 'react-i18next'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { jsTheme } from '@/theme/jstheme'
 import navigation from '@/navigation/navigation'
-import { truncateDecimals, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import USDTICON from '@/assets/images/chain-logo/USDT.png'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import ShareIcon from '@/assets/icon/trade/ShareIcon'
+import SwapIcon from '@/assets/icon/SwapIcon'
+import {
+    CONTRACT_QUANTITY_DISPLAY_MODES,
+    getContractOrderRowQuantityUnit,
+} from '@/features/trade/contract/utils/quantityUnit'
+import { useTradeContractQuantityUnit } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { proportionalScale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 const screenHeight = Dimensions.get('window').height
@@ -26,6 +32,19 @@ function decimalsForNearZeroUsdValue(value, epsilon = 0.01) {
 }
 const getScaledSize = (size) => proportStyles.w1.width * size
 const getScaledFontSize = (size) => (proportStyles.fs12.fontSize / 12) * size
+
+function getContractQuantityDisplayValue(item, quantityDisplayMode) {
+    if (quantityDisplayMode === CONTRACT_QUANTITY_DISPLAY_MODES.USDT) {
+        return formatNumberWithCommasFixed2(item?.nowAmtTotal, '0.00')
+    }
+
+    if (item?.nowVolTotal == null || item?.nowVolTotal === '') {
+        return '--'
+    }
+
+    // 和交易页保持一致：非 USDT 模式直接展示原始持仓数量
+    return item.nowVolTotal
+}
 
 function ExplainableFieldLabel({ labelKey, onPress, theme, t }) {
     const label = (
@@ -485,6 +504,10 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
     const { t } = useTranslation()
     const { theme, priceColorConfig } = useSelector((state) => state.user)
     const showBalance = useSelector((state) => state.user.showBalance)
+    const {
+        contractOrderQuantityMode = CONTRACT_QUANTITY_DISPLAY_MODES.USDT,
+        setContractOrderQuantityMode,
+    } = useTradeContractQuantityUnit() || {}
 
     const formatPrice = (value) => {
         return value.toFixed(item?.pricePrecision)
@@ -493,12 +516,22 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
     const upColor = priceColorConfig?.upColor || jsTheme[theme].colorTextUp
     const downColor = priceColorConfig?.downColor || jsTheme[theme].colorTextDown
     const neutralColor = jsTheme[theme].colorText
+    const quantityDisplayUnit = getContractOrderRowQuantityUnit(contractOrderQuantityMode, item)
+    const quantityDisplayValue = getContractQuantityDisplayValue(item, contractOrderQuantityMode)
 
     const handleClickSymbol = (symbol, coType) => {
         const filterSymbol = coType === 1 ? String(symbol).replace('USDT', '') : symbol
         navigation.navigate(
             'ContractDetails',
             buildContractDetailsRouteParams({ symbol: filterSymbol, coType }),
+        )
+    }
+    const handleToggleQuantityMode = () => {
+        /* 账户页与交易页共用一份数量显示模式，保证任一入口切换后都同步生效。 */
+        setContractOrderQuantityMode?.(
+            contractOrderQuantityMode === CONTRACT_QUANTITY_DISPLAY_MODES.USDT
+                ? CONTRACT_QUANTITY_DISPLAY_MODES.NATIVE
+                : CONTRACT_QUANTITY_DISPLAY_MODES.USDT,
         )
     }
 
@@ -635,13 +668,18 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                 </View>
                 <View className="flex-row justify-between">
                     <View className="flex-col" style={proportStyles.gap4}>
-                        <AppText
-                            fontFamily="medium"
-                            style={proportStyles.fontSize13}
-                            className="font-[400]  text-[--color-text-subtle]"
-                        >
-                            {t('commonall_enterfield_text_amount_ccy')}
-                        </AppText>
+                        <View className="flex-row items-center" style={proportStyles.gap4}>
+                            <AppText
+                                fontFamily="medium"
+                                style={proportStyles.fontSize13}
+                                className="font-[400] text-[--color-text-subtle]"
+                            >
+                                {`${t('trade_contract_position_quantity')}(${quantityDisplayUnit})`}
+                            </AppText>
+                            <Pressable hitSlop={6} onPress={handleToggleQuantityMode}>
+                                <SwapIcon size={scaleUp(16)} />
+                            </Pressable>
+                        </View>
                         <AppText
                             fontFamily="medium"
                             style={proportStyles.fontSize15}
@@ -653,7 +691,7 @@ export const RWAContract = React.memo(function RWAContract({ item, onSharePress,
                                     ***
                                 </AppText>
                             ) : (
-                                formatNumberWithCommasFixed2(item.nowAmtTotal, '0.00') + ' USDT'
+                                quantityDisplayValue
                             )}
                         </AppText>
                     </View>
