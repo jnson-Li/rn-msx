@@ -273,6 +273,7 @@ export default function UserCenter() {
             toast.show({
                 message: t('verified'),
             })
+            return
         }
         const kycPassed = await ensureKycPassed()
         console.log('[UserCenter] getKyc >', kycPassed)
