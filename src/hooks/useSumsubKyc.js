@@ -66,7 +66,16 @@ export function useSumsubKyc(options = {}) {
     const sdkRef = useRef(null)
     const launchingRef = useRef(false)
     const hasNativeModule = !!NativeModules?.SNSMobileSDKModule
+    const KYC_STATUS_MESSAGE = {
+        [KYC_STATUS.PENDING]: t('kyc_status_pending'),
+        [KYC_STATUS.REJECTED]: t('kyc_status_rejected'),
+        [KYC_STATUS.RESUBMIT]: t('kyc_status_resubmit'),
+        [KYC_STATUS.FINAL_REJECT]: t('kyc_status_final_reject'),
+    }
 
+    function getKycStatusMessage(status, fallback) {
+        return KYC_STATUS_MESSAGE[status] || fallback
+    }
     const fetchNewToken = useCallback(async () => {
         const res = await sumsubKycGenToken({ level_name: levelName })
         if (res?.extra?.code !== 0) {
@@ -140,7 +149,10 @@ export function useSumsubKyc(options = {}) {
         if (status === KYC_STATUS.PASSED) return true
 
         if (status === KYC_STATUS.FINAL_REJECT) {
-            toast?.show?.({ message: t('kyc_status_final_reject'), type: 'error' })
+            toast?.show?.({
+                message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                type: 'error',
+            })
             return false
         }
 
@@ -148,15 +160,20 @@ export function useSumsubKyc(options = {}) {
             await openSumsubKyc()
             const recheck = await sumsubKycStatusV2()
             if (isSumsubEnableOff(extractSumsubEnable(recheck))) {
+                console.log('[ ensureKycPassed-recheck ] >', recheck)
                 return true
             }
             const newStatus = extractKycStatus(recheck)
-            if (newStatus === KYC_STATUS.PASSED) return true
-
-            toast?.show?.({
-                message: t('security_kyc_verification'),
-                type: 'warning',
-            })
+            console.log('[ ensureKycPassed-newStatus ] >', newStatus)
+            if (newStatus === KYC_STATUS.PASSED) {
+                return true
+            } else if (newStatus !== KYC_STATUS.IN_PROGRESS) {
+                toast?.show?.({
+                    message: getKycStatusMessage(newStatus, t('kyc_status_final_reject')),
+                    type: 'error',
+                })
+                return false
+            }
             return false
         } catch (error) {
             console.error('Sumsub KYC launch failed:', error)
