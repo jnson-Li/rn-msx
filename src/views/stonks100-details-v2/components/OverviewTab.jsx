@@ -249,7 +249,7 @@ const OverviewTab = memo(
                                 peRatio,
                                 fmtNum(2),
                                 t('stonks_detail_pb_ratio'),
-                                '--',
+                                overview.price_to_book,
                                 fmtNum(2),
                                 isOverviewLoaded && isDetailLoaded,
                             )}

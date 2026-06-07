@@ -11,6 +11,7 @@ import {
     APP_VERSION_MODAL_LAST_SHOWN_KEY,
     getTodayKey,
 } from '@/utils/appVersion'
+import { useTranslation } from 'react-i18next'
 
 const AppVersionGateContext = createContext({
     forceUpgradeVisible: false,
@@ -34,6 +35,8 @@ export default function AppVersionGateProvider({ children }) {
     const mountedRef = useRef(true)
     const lastNetworkAvailableRef = useRef(null)
     const triedReachabilityUnknownRef = useRef(false)
+    const { i18n } = useTranslation()
+    const languageRef = useRef(i18n.language)
 
     const loadAppVersion = useCallback(async () => {
         try {
@@ -74,6 +77,13 @@ export default function AppVersionGateProvider({ children }) {
             console.log('[AppVersionCheck] failed:', error?.message || error)
         }
     }, [])
+
+    useEffect(() => {
+        if (languageRef.current === i18n.language) return
+
+        languageRef.current = i18n.language
+        loadAppVersion()
+    }, [loadAppVersion, i18n.language])
 
     useEffect(() => {
         mountedRef.current = true

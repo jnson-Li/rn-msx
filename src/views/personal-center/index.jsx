@@ -726,10 +726,9 @@ export default function PersonalCenter({ navigation }) {
                             >
                                 {displayName}
                             </AppText>
-                            <Pressable
-                                activeOpacity={0.8}
+                            <View
                                 className="flex-row items-center gap-[4px]"
-                                onPress={() => handleCopyUid(userInfo.id)}
+                                // onPress={() => handleCopyUid(userInfo.id)}
                             >
                                 <AppText
                                     className="font-[400]  text-[--color-text-weak]"
@@ -742,7 +741,7 @@ export default function PersonalCenter({ navigation }) {
                                 {/* <View>
                                     <CopyIcon size={20} />
                                 </View> */}
-                            </Pressable>
+                            </View>
                             <View
                                 className="flex-row items-center justify-center"
                                 style={[
