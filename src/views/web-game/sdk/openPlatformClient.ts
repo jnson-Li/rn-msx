@@ -20,7 +20,7 @@ export class OpenPlatformError extends Error {
 
 type OpenPlatformHeaders = Record<string, string>;
 
-async function getLanguageId(): Promise<string> {
+export async function getLanguageId(): Promise<string> {
   try {
     const rawLanguage = await AsyncStorage.getItem('language');
     const language = rawLanguage ? JSON.parse(rawLanguage) : { id: 'en' };

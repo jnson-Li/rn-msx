@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 
 import CloseXIcon from '@/assets/icon/CloseXIcon'
 import { GameWebView } from './GameWebView'
-import { fetchAppDetail } from './sdk/openPlatformClient'
+import { fetchAppDetail, getLanguageId } from './sdk/openPlatformClient'
 
 const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
 
