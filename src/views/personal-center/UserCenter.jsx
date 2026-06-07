@@ -426,7 +426,7 @@ export default function UserCenter() {
             <VStack style={styles.tabContent}>
                 {renderRow({
                     title: t('commonall_enterfield_title_email'),
-                    value: userInfo?.email || '--',
+                    value: obfuscateEmail(userInfo?.email || '--'),
                     onPress: handleCopyEmail,
                 })}
                 {renderRow({
