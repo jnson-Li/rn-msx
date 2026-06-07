@@ -5,7 +5,7 @@
  *   appId  {string}  开放平台应用 ID（必填）
  *   uri    {string}  H5 游戏地址（可选；未提供时从 /apps/:appId extraInfo 读取）
  *   title  {string}  顶部标题（可选；优先使用接口返回的应用名称，其次使用该参数）
- *   theme  {string}  弹窗主题 dark | light（可选；优先使用 extraInfo.theme，其次使用该参数，默认 dark）
+ *   theme  {string}  划转弹窗主题 dark | light（可选；优先使用 extraInfo.theme，其次使用该参数，默认 dark）
  *
  * 跳转示例（banner link_url）:
  *   app://navigate/WebGame?appId=game_fifa2026&title=世界杯预测
@@ -48,6 +48,12 @@ function resolveAppTheme(extraInfo) {
     const trimmed = extraInfo.theme.trim()
     if (!trimmed) return null
     return normalizeTheme(trimmed)
+}
+
+function appendLanguageParam(uri, language) {
+    if (!uri) return uri
+    const separator = uri.includes('?') ? '&' : '?'
+    return `${uri}${separator}language=${encodeURIComponent(language || 'en')}`
 }
 
 export default function WebGameIndex() {
@@ -108,8 +114,13 @@ export default function WebGameIndex() {
         setLoading(true)
         setErrorKey(null)
 
-        fetchAppDetail(OPEN_PLATFORM_CONFIG, appId)
-            .then((detail) => {
+        let cancelled = false
+
+        async function loadAppDetail() {
+            try {
+                const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, appId)
+                if (cancelled) return
+
                 if (detail?.name) {
                     setAppTitle(detail.name)
                 }
@@ -123,23 +134,24 @@ export default function WebGameIndex() {
                 if (!resolved) {
                     setErrorKey('web_game_missing_h5_url')
                 } else {
-                    getLanguageId().then(language => {
-                        if (language) {
-                            const normalizedLanguage = language.toLowerCase().trim().replace(/_/g, '-')
-                            setH5Uri(resolved + `&language=${normalizedLanguage}`)
-                        } else {
-                            setH5Uri(resolved + `&language=en`)
-                        }
-                    })
+                    const language = await getLanguageId()
+                    if (cancelled) return
+                    setH5Uri(appendLanguageParam(resolved, language))
                 }
-            })
-            .catch((err) => {
+            } catch (err) {
+                if (cancelled) return
                 console.warn('[WebGameIndex] fetchAppDetail error:', err)
                 setErrorKey('web_game_load_app_failed')
-            })
-            .finally(() => {
+            } finally {
+                if (cancelled) return
                 setLoading(false)
-            })
+            }
+        }
+
+        void loadAppDetail()
+        return () => {
+            cancelled = true
+        }
     }, [appId, paramUri])
 
     if (loading) {
@@ -167,17 +179,23 @@ export default function WebGameIndex() {
     // return <GameWebView appId={appId} uri={h5Uri} onBack={() => navigation.goBack()} />
     // 测试url 禁止删除替换
     return (
-        <GameWebView
-            appId={appId}
-            // uri={'https://fifa.test9529.xyz/demo.html?v=1005'}
-            uri={h5Uri}
-            theme={displayTheme}
-            onBack={() => navigation.goBack()}
-        />
+        <View style={styles.container}>
+            <GameWebView
+                appId={appId}
+                // uri={'https://fifa.test9529.xyz/demo.html?v=1005'}
+                uri={h5Uri}
+                theme={displayTheme}
+                onBack={() => navigation.goBack()}
+            />
+        </View>
     )
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#000',
+    },
     headerTitle: {
         color: '#fff',
         fontSize: 16,
@@ -200,7 +218,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 24,
-        backgroundColor: '#fff',
+        backgroundColor: '#000',
     },
     loadingText: {
         marginTop: 12,
