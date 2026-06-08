@@ -125,7 +125,8 @@ export default function WebGameIndex() {
                 } else {
                     getLanguageId().then(language => {
                         if (language) {
-                            setH5Uri(resolved + `&language=${language}`)
+                            const normalizedLanguage = language.toLowerCase().trim().replace(/_/g, '-')
+                            setH5Uri(resolved + `&language=${normalizedLanguage}`)
                         } else {
                             setH5Uri(resolved + `&language=en`)
                         }
