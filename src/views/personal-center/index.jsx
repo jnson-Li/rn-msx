@@ -7,10 +7,11 @@ import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { obfuscateEmail } from '@/utils/utils'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { clearUser, setLoginOrRegister } from '@/store/slices/userslices'
+import { setLoginOrRegister } from '@/store/slices/userslices'
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import { getUserType } from '@/api/auth'
-import { getTransferInfo, xcardRechargeRate } from '@/api/xcard'
+import { xcardRechargeRate } from '@/api/xcard'
+import { getUserCenterConfig } from '@/api/user-center'
 import pkg from '../../../package.json'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
@@ -18,30 +19,10 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import BackuconV2 from '@/assets/icon/BackuconV2' // 个人中心返回
 import HomeService from '@/assets/icon/HomeService'
 import { useToast } from '@/hooks/useToast.jsx'
-import {
-    PersonalTransferIcon,
-    CardManageIcon,
-    RwaIcon,
-    RwaContractIcon,
-    SpotContractIcon,
-    AnnouncementCenterIcon,
-    WelfareCenterIcon,
-    MaiPointIcon,
-    OnlineServiceIcon,
-    PreferenceSettingIcon,
-    RechargeRecordIcon,
-    WithdrawalRecordIcon,
-    TransferRecordIcon,
-    GlobalRemitIcon,
-    CheckVersionIcon,
-    WalletIcon,
-    CopyIcon,
-    CalendarIcon,
-} from '@/assets/icon'
+import { PreferenceSettingIcon } from '@/assets/icon'
 import Icon from '@/components/Icon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
-import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { showCustomerService } from '@/utils/intercom'
 import { proportStyles } from '@/styles/proportStyles'
 import { APP_VERSION_CHECK_CACHE_KEY, hasNewAppVersion } from '@/utils/appVersion'
@@ -132,6 +113,10 @@ const styles = StyleSheet.create({
     gridIconWrap: {
         marginBottom: moderateVerticalScale(8, 0.9),
     },
+    gridIcon: {
+        width: moderateScale(22, 0.9),
+        height: moderateScale(22, 0.9),
+    },
     gridText: {
         fontSize: adaptiveFont(12),
         alignSelf: 'stretch',
@@ -172,124 +157,13 @@ const styles = StyleSheet.create({
     },
 })
 
-const QUICK_ACCESS_ITEMS = [
-    {
-        key: 'recharge',
-        label: '充值',
-        labelKey: 'ipo_subscribe_deposit',
-        icon: <RechargeRecordIcon size={22} />,
-        needLogin: true,
-    },
-    {
-        key: 'withdrawal',
-        label: '提现',
-        labelKey: 'account_asset_withdraw',
-        icon: <WithdrawalRecordIcon size={22} />,
-        needLogin: true,
-    },
-    {
-        key: 'campaign',
-        label: '划转',
-        labelKey: 'account_asset_transfer',
-        icon: <PersonalTransferIcon size={22} />,
-        needLogin: true,
-    },
-    {
-        key: 'wallet',
-        label: '钱包',
-        labelKey: 'commonall_enterfield_title_wallet',
-        icon: <WalletIcon size={22} />,
-        needLogin: true,
-    },
-    {
-        key: 'calendar',
-        label: '分红日历',
-        labelKey: 'stonks_dividend',
-        icon: <CalendarIcon size={22} />,
-        needLogin: true,
-    },
-    // {
-    //     key: 'TransferRecord',
-    //     label: '全球速汇',
-    //     labelKey: 'xcard_transfer',
-    //     icon: <GlobalRemitIcon size={22} />,
-    //     needLogin: true,
-    // },
-    // {
-    //     key: 'CardManage',
-    //     label: '卡片管理',
-    //     labelKey: 'xcard_card_management',
-    //     icon: <CardManageIcon size={22} />,
-    //     needLogin: true,
-    // },
-]
+const normalizeRouteName = (value) => String(value || '').trim()
 
-const POPULAR_ITEMS = [
-    {
-        key: 'rwa',
-        label: 'RWA',
-        labelKey: 'personal_center_rwa',
-        icon: <RwaIcon size={22} />,
-        needLogin: false,
-    },
-    {
-        key: 'rwacontract',
-        label: 'RWA合约',
-        labelKey: 'personal_center_rwa_contract',
-        icon: <RwaContractIcon size={22} />,
-        needLogin: false,
-    },
-    {
-        key: 'bbcontract',
-        label: '币币合约',
-        labelKey: 'personal_center_spot_contract',
-        icon: <SpotContractIcon size={22} />,
-        needLogin: false,
-    },
-]
+const normalizeRouteKey = (value) => normalizeRouteName(value).toLowerCase()
 
-// 更多
-const MORE_ITEMS = [
-    {
-        key: 'announcement',
-        label: '公告中心',
-        labelKey: 'account_asset_announcement_center',
-        icon: <AnnouncementCenterIcon size={22} />,
-        needLogin: false,
-    },
-    // {
-    //     key: 'welfare',
-    //     label: '福利中心',
-    //     labelKey: 'personal_center_welfare_center',
-    //     icon: <WelfareCenterIcon size={22} />,
-    //     needLogin: false,
-    // },
-    {
-        key: 'maipoint',
-        label: '麦点',
-        labelKey: 'personal_center_maipoint',
-        icon: <MaiPointIcon size={22} />,
-        needLogin: false,
-    },
-]
+const getEntryKey = (entry, categoryCode, index) =>
+    `${categoryCode || 'user-center-category'}-${normalizeRouteName(entry?.jump_url) || index}-${index}`
 
-// 帮助
-const HELP_ITEMS = [
-    {
-        key: 'online',
-        label: '在线客服',
-        labelKey: 'account_asset_online_support',
-        icon: <OnlineServiceIcon size={22} />,
-        needLogin: false,
-    },
-    {
-        key: 'check',
-        label: '检查更新',
-        labelKey: 'stonks_about_us',
-        icon: <CheckVersionIcon size={22} />,
-        needLogin: false,
-    },
-]
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
@@ -307,9 +181,10 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
+    const [userCenterCategories, setUserCenterCategories] = useState([])
     console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
     const displayName =
@@ -372,6 +247,28 @@ export default function PersonalCenter({ navigation }) {
     )
 
     useEffect(() => {
+        let disposed = false
+
+        getUserCenterConfig()
+            .then((res) => {
+                const categories = Array.isArray(res?.data?.categories) ? res.data.categories : []
+                if (!disposed) {
+                    setUserCenterCategories(categories)
+                }
+            })
+            .catch((err) => {
+                console.log('[PersonalCenterConfig] failed:', err?.message || err)
+                if (!disposed) {
+                    setUserCenterCategories([])
+                }
+            })
+
+        return () => {
+            disposed = true
+        }
+    }, [i18n.language])
+
+    useEffect(() => {
         if (!userInfo?.email) return
         getUserType({ email: userInfo?.email })
             .then((res) => {
@@ -386,10 +283,25 @@ export default function PersonalCenter({ navigation }) {
         })
     }, [isFocused, userInfo?.email])
 
-    const handleQuickItemPress = useCallback(
+    const handleConfiguredEntryPress = useCallback(
         (item) => {
-            switch (item.key) {
+            const jumpType = Number(item?.jump_type)
+            const jumpUrl = normalizeRouteName(item?.jump_url)
+            const routeKey = normalizeRouteKey(jumpUrl)
+
+            if (!jumpUrl) return
+
+            if (jumpType === 1 || (jumpType === 3 && /^https?:\/\//i.test(jumpUrl))) {
+                navigation.navigate('ExternalWebPage', {
+                    webUrl: jumpUrl,
+                    title: item?.title || '',
+                })
+                return
+            }
+
+            switch (routeKey) {
                 case 'recharge':
+                case 'selectassetscreen_receive':
                     // if (userType == null) return
                     // 判断当前用户来源 1:老用户 2:xcard用户
                     if ((userType && userType === 1) || isUserRechageRef.current) {
@@ -417,11 +329,14 @@ export default function PersonalCenter({ navigation }) {
 
                     break
                 case 'withdrawal':
+                case 'withdraw':
+                case 'selectassetscreen_send':
                     navigation.navigate('SelectAssetScreen', {
                         type: 'send',
                     })
                     break
                 case 'campaign':
+                case 'transfer':
                     if (userType && userType === 1) {
                         setNotYetOpenSheet((s) => ({
                             visible: true,
@@ -437,7 +352,8 @@ export default function PersonalCenter({ navigation }) {
                 case 'calendar':
                     navigation.navigate('Calendar')
                     break
-                case 'TransferRecord':
+                case 'transferrecord':
+                case 'globaltransfer':
                     if (userType == null) return
 
                     // 判断当前用户来源 1:老用户 2:xcard用户
@@ -457,86 +373,72 @@ export default function PersonalCenter({ navigation }) {
                         setBindCardPopVisible(true)
                     }
                     break
+                case 'rwa':
+                    navigation.navigate('BottomTabs', {
+                        screen: 'ContractPage',
+                        params: {
+                            mode: 'spot',
+                            symbol: 'NVDA',
+                        },
+                    })
+                    break
+                case 'rwacontract':
+                case 'rwa_contract':
+                    navigation.navigate('BottomTabs', {
+                        screen: 'ContractPage',
+                        params: {
+                            mode: 'rwaContract',
+                            symbol: 'AAPL',
+                        },
+                    })
+                    break
+                case 'bbcontract':
+                case 'spotcontract':
+                case 'crypto_contract':
+                    navigation.navigate('BottomTabs', {
+                        screen: 'ContractPage',
+                        params: {
+                            mode: 'cryptoContract',
+                            symbol: 'SOLUSDT',
+                        },
+                    })
+                    break
+                case 'announcement':
+                    navigation.navigate('Announcement')
+                    break
+                case 'welfare':
+                    setNotYetOpenSheet((s) => ({
+                        visible: true,
+                        presentKey: s.presentKey + 1,
+                    }))
+                    break
+                case 'maipoint':
+                case 'news':
+                    navigation.navigate('News')
+                    break
+                case 'security':
+                case 'safetycenter':
+                    navigation.navigate('SafetyCenter')
+                    break
+                case 'online':
+                case 'customerservice':
+                case 'customer_service':
+                    showCustomerService()
+                    break
+                case 'preference':
+                case 'preferencesettings':
+                    navigation.navigate('PreferenceSettings')
+                    break
+                case 'check':
+                case 'about':
+                    navigation.navigate('About')
+                    break
                 default:
-                    console.log('Quick item pressed:', item.key)
+                    navigation.navigate(jumpUrl)
             }
         },
         [navigation, userType],
     )
-
-    const handlePopularItemPress = (item) => {
-        switch (item.key) {
-            case 'rwa':
-                // TODO: 你要去的 RWA 页面
-                // navigation.navigate('Stonks100ChartDetailsV2', {
-                //     symbol: 'NVDA',
-                // })
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: {
-                        mode: 'spot',
-                        symbol: 'NVDA',
-                    },
-                })
-                break
-            case 'rwacontract':
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: {
-                        mode: 'rwaContract',
-                        symbol: 'AAPL',
-                    },
-                })
-                break
-            case 'bbcontract':
-                navigation.navigate('BottomTabs', {
-                    screen: 'ContractPage',
-                    params: {
-                        mode: 'cryptoContract',
-                        symbol: 'SOLUSDT',
-                    },
-                })
-                break
-            default:
-                console.log('Popular item pressed:', item.key)
-        }
-    }
-
-    const handleMoreItemPress = (item) => {
-        // TODO: 根据实际业务路由补充 navigation.navigate
-        // console.log('More item pressed:', item.key)
-        switch (item.key) {
-            case 'announcement':
-                navigation.navigate('Announcement')
-                break
-            case 'welfare':
-                break
-            case 'maipoint':
-                navigation.navigate('News')
-                break
-            default:
-                console.log('More item pressed:', item.key)
-        }
-    }
-
-    const handleHelpItemPress = (item) => {
-        switch (item.key) {
-            case 'security':
-                navigation.navigate('SafetyCenter')
-                break
-            case 'online':
-                showCustomerService()
-                break
-            case 'preference':
-                navigation.navigate('PreferenceSettings')
-                break
-            case 'check':
-                navigation.navigate('About')
-                break
-            default:
-                console.log('Help item pressed:', item.key)
-        }
-    }
 
     const handleCopyUid = useCallback(() => {
         const now = Date.now()
@@ -560,136 +462,69 @@ export default function PersonalCenter({ navigation }) {
             })
     }, [userInfo.id, t, toast])
 
-    const renderGridItem = (item, onPress) => {
+    const availableUserCenterCategories = useMemo(
+        () =>
+            userCenterCategories
+                .map((category) => ({
+                    ...category,
+                    entries: Array.isArray(category?.entries)
+                        ? category.entries.filter(
+                              (entry) => isLogin || Number(entry?.need_login) !== 1,
+                          )
+                        : [],
+                }))
+                .filter((category) => category.entries.length > 0),
+        [isLogin, userCenterCategories],
+    )
+
+    const renderGridItem = (item, categoryCode, index) => {
+        const iconUri = theme === 'dark' ? item?.icon_night || item?.icon_day : item?.icon_day
+
         return (
             <Pressable
-                key={item.key}
+                key={getEntryKey(item, categoryCode, index)}
                 activeOpacity={0.8}
                 style={styles.gridItem}
                 className="items-center w-1/4"
-                onPress={onPress ? () => onPress(item) : undefined}
+                onPress={() => handleConfiguredEntryPress(item)}
             >
                 <View className="items-center justify-center " style={styles.gridIconWrap}>
-                    {item.icon}
+                    {iconUri ? (
+                        <Image
+                            source={{ uri: iconUri }}
+                            style={styles.gridIcon}
+                            contentFit="contain"
+                            cachePolicy="memory-disk"
+                        />
+                    ) : (
+                        <View style={styles.gridIcon} />
+                    )}
                 </View>
                 <AppText
                     className="font-[400] leading-normal text-center text-[--color-text]"
                     style={[styles.gridText, { color: colors.colorText }]}
                     fontFamily="regular"
                 >
-                    {item.labelKey ? t(item.labelKey) : item.label}
+                    {item?.title || ''}
                 </AppText>
             </Pressable>
         )
     }
 
-    const getAvailableQuickEntries = useCallback(() => {
-        let NEED_RENDER
-
-        if (isLogin) {
-            NEED_RENDER = QUICK_ACCESS_ITEMS
-        } else {
-            NEED_RENDER = QUICK_ACCESS_ITEMS.filter((item) => !item.needLogin === true)
-        }
-
-        if (NEED_RENDER.length === 0) return null
-
-        return (
-            <View style={styles.section}>
-                <AppText
-                    className="font-medium leading-normal"
-                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
-                    fontFamily="medium"
-                >
-                    {t('personal_center_common_functions')}
-                </AppText>
-                <View className="flex-row flex-wrap">
-                    {NEED_RENDER.map((item) => renderGridItem(item, handleQuickItemPress))}
-                </View>
+    const renderUserCenterCategory = (category) => (
+        <View key={category?.code} style={styles.section}>
+            <AppText
+                className="font-medium leading-normal"
+                style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
+                fontFamily="medium"
+            >
+                {category?.name || ''}
+            </AppText>
+            <View className="flex-row flex-wrap">
+                {category.entries.map((item, index) => renderGridItem(item, category?.code, index))}
             </View>
-        )
-    }, [isLogin, theme, t, handleQuickItemPress])
-
-    const getAvailablePopularEntries = useCallback(() => {
-        let NEED_RENDER
-
-        if (isLogin) {
-            NEED_RENDER = POPULAR_ITEMS
-        } else {
-            NEED_RENDER = POPULAR_ITEMS.filter((item) => !item.needLogin === true)
-        }
-        console.log('POPULAR_ITEMS', NEED_RENDER)
-        if (NEED_RENDER.length === 0) return null
-
-        return (
-            <View style={styles.section}>
-                <AppText
-                    className="font-medium leading-normal"
-                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
-                    fontFamily="medium"
-                >
-                    {t('personal_center_trading')}
-                </AppText>
-                <View className="flex-row flex-wrap">
-                    {NEED_RENDER.map((item) => renderGridItem(item, handlePopularItemPress))}
-                </View>
-            </View>
-        )
-    }, [isLogin, theme, t])
-
-    const getAvailableMoreEntries = useCallback(() => {
-        let NEED_RENDER
-
-        if (isLogin) {
-            NEED_RENDER = MORE_ITEMS
-        } else {
-            NEED_RENDER = MORE_ITEMS.filter((item) => !item.needLogin === true)
-        }
-
-        if (NEED_RENDER.length === 0) return null
-
-        return (
-            <View style={styles.section}>
-                <AppText
-                    className="font-medium leading-normal"
-                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
-                    fontFamily="medium"
-                >
-                    {t('personal_center_more')}
-                </AppText>
-                <View className="flex-row flex-wrap">
-                    {NEED_RENDER.map((item) => renderGridItem(item, handleMoreItemPress))}
-                </View>
-            </View>
-        )
-    }, [isLogin, theme, t])
-
-    const getAvailableHelpEntries = useCallback(() => {
-        let NEED_RENDER
-
-        if (isLogin) {
-            NEED_RENDER = HELP_ITEMS
-        } else {
-            NEED_RENDER = HELP_ITEMS.filter((item) => !item.needLogin === true)
-        }
-
-        if (NEED_RENDER.length === 0) return null
-
-        return (
-            <View style={styles.section}>
-                <AppText
-                    className="font-medium leading-normal"
-                    style={[styles.sectionTitle, { color: colors.colorTextPrimary }]}
-                    fontFamily="medium"
-                >
-                    {t('personal_center_help')}
-                </AppText>
-                <View className="flex-row flex-wrap">
-                    {NEED_RENDER.map((item) => renderGridItem(item, handleHelpItemPress))}
-                </View>
-            </View>
-        )
-    }, [isLogin, theme, t])
+        </View>
+    )
 
     return (
         <View className="flex-1 bg-[--color-bg] px-5" style={{ paddingBottom: insets.bottom }}>
@@ -845,21 +680,7 @@ export default function PersonalCenter({ navigation }) {
                     </View>
                 )}
 
-                {/* 快捷入口 */}
-
-                {getAvailableQuickEntries()}
-
-                {/* Popular 区域 */}
-
-                {getAvailablePopularEntries()}
-
-                {/* 更多 */}
-
-                {getAvailableMoreEntries()}
-
-                {/* 帮助 */}
-
-                {getAvailableHelpEntries()}
+                {availableUserCenterCategories.map(renderUserCenterCategory)}
             </ScrollView>
 
             <Pressable
