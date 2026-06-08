@@ -147,6 +147,7 @@ export interface UseOAuthOptions {
   config: OpenPlatformConfig;
   getSession: () => string | Promise<string>;
   getAppInfo?: (appId: string) => AppDisplayInfo | Promise<AppDisplayInfo>;
+  onCancel?: () => void;
 }
 
 export interface UseTransferAuthOptions {

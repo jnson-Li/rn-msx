@@ -30,7 +30,12 @@ interface UseOAuthReturn {
   };
 }
 
-export function useOAuth({ config, getSession, getAppInfo }: UseOAuthOptions): UseOAuthReturn {
+export function useOAuth({
+  config,
+  getSession,
+  getAppInfo,
+  onCancel,
+}: UseOAuthOptions): UseOAuthReturn {
   const { t } = useTranslation();
   const [modal, setModal] = useState<ModalState>({
     visible: false,
@@ -175,7 +180,8 @@ export function useOAuth({ config, getSession, getAppInfo }: UseOAuthOptions): U
     const pending = pendingRef.current;
     closeModal();
     pending?.webViewRef.current?.injectJavaScript(makeCancelScript());
-  }, [closeModal]);
+    onCancel?.();
+  }, [closeModal, onCancel]);
 
   return {
     handleBridgeMessage,

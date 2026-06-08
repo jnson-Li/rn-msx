@@ -182,6 +182,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
         config: OPEN_PLATFORM_CONFIG,
         getSession,
         getAppInfo,
+        onCancel: onBack,
     })
 
     const { handleBridgeMessage: handleTransferMessage, modalProps: transferModalProps } =
