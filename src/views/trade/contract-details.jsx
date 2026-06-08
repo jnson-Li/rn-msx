@@ -501,7 +501,6 @@ export default function TradeContractDetails({ route }) {
 
         fetchProductDetail
             .then((res) => {
-                console.log('[ContractDetails] fetchCryptoProductDetail res:', res)
                 if (res?.extra?.code === 0 || res?.code === 0) {
                     setCryptoProductDetail(res?.data ?? null)
                 } else {
