@@ -206,7 +206,7 @@ export default function UserCenter() {
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
     const refreshUserProfile = useRefreshUserProfile()
-    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
+    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only', type: 'userCenter' })
 
     const routes = useMemo(
         () => [
@@ -269,12 +269,6 @@ export default function UserCenter() {
         nicknameSheetRef.current?.open()
     }, [userInfo])
     const getKyc = useCallback(async () => {
-        if (userInfo?.kyc) {
-            toast.show({
-                message: t('verified'),
-            })
-            return
-        }
         const kycPassed = await ensureKycPassed()
         console.log('[UserCenter] getKyc >', kycPassed)
         await loadUserProfile()

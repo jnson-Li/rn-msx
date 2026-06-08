@@ -58,7 +58,7 @@ function mapLangToSumsubLocale(langId) {
 }
 
 export function useSumsubKyc(options = {}) {
-    const { levelName = 'id-only', debug = false } = options
+    const { levelName = 'id-only', debug = false, type = 'spot' } = options
     const toast = useToast()
     const { t } = useTranslation()
     const { language } = useSelector((state) => state.user)
@@ -146,9 +146,11 @@ export function useSumsubKyc(options = {}) {
         }
 
         if (status === KYC_STATUS.PASSED) {
-            toast?.show?.({
-                message: getKycStatusMessage(status, t('kyc_status_final_reject')),
-            })
+            if (type === 'userCenter') {
+                toast?.show?.({
+                    message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                })
+            }
             return true
         }
 
