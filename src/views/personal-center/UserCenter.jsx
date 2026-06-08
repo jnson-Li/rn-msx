@@ -18,6 +18,7 @@ import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
 import { obfuscateEmail } from '@/utils/utils'
+import { truncateByChineseCharacterWidth } from '@/utils/marketRowSymbolDisplay'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
@@ -390,10 +391,10 @@ export default function UserCenter() {
                 })}
                 {renderRow({
                     title: t('personal_center_display_name'),
-                    value: getDisplayName(userInfo),
+                    value: truncateByChineseCharacterWidth(getDisplayName(userInfo)),
                     onPress: openNicknameSheet,
                 })}
-                {/* {renderRow({
+                {renderRow({
                     title: t('stonks_identity_verification'),
                     value: isKyc ? t('verified') : t('unverified'),
                     onPress: getKyc,
@@ -409,7 +410,7 @@ export default function UserCenter() {
                             </AppText>
                         </HStack>
                     ),
-                })} */}
+                })}
                 {renderRow({
                     title: t('logout'),
                     danger: true,
