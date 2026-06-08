@@ -635,6 +635,7 @@
     "account_asset_price_color_mainstream": "Mainstream",
     "account_asset_fee_rate": "Fee Rate",
     "account_asset_xcard": "X Card",
+    "account_asset_third_party_app": "Third-Party App",
     "account_asset_transferred": "Transferred",
     "account_asset_return_to_wallet": "Return to Wallet",
     "account_asset_estimated_fee": "Estimated Fee",

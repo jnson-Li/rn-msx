@@ -145,6 +145,7 @@
     "account_asset_price_color_mainstream": "Principal",
     "account_asset_fee_rate": "Taxa de Comissão",
     "account_asset_xcard": "X Card",
+    "account_asset_third_party_app": "Aplicativo de terceiros",
     "account_asset_transferred": "Transferido",
     "account_asset_return_to_wallet": "Voltar à carteira",
     "account_asset_estimated_fee": "Taxa Estimada",

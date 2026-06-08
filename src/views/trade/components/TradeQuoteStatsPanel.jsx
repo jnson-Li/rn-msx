@@ -2,7 +2,6 @@ import React, { memo, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import dayjs from 'dayjs'
 
 import AppText from '@/components/AppText'
 import { ChevronDownIcon } from '@/assets/icon'
@@ -36,6 +35,23 @@ const COLORS = {
 }
 
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
+const formatEasternTime = (value) => {
+    if (!hasValue(value)) return undefined
+
+    try {
+        return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'America/New_York',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        })
+            .format(new Date(Number(value)))
+            .replace(/\u200e/g, '')
+    } catch (error) {
+        return undefined
+    }
+}
 
 const pickFirstValue = (source, keys = []) => {
     for (const key of keys) {
@@ -308,9 +324,7 @@ function TradeQuoteStatsPanel({
             changeAmount: data.change_amount,
             changePercent: data.change_percent,
             openPrice: data.open_price,
-            tradeDate: hasValue(data.update_time)
-                ? dayjs(data.update_time).format('HH:mm')
-                : undefined,
+            tradeDate: formatEasternTime(data.update_time),
             sessionLabel,
         }
     }, [

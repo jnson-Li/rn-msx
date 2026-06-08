@@ -628,6 +628,7 @@
     "account_asset_price_color_mainstream": "주류 색상",
     "account_asset_fee_rate": "수수료율",
     "account_asset_xcard": "X Card",
+    "account_asset_third_party_app": "제3자 앱",
     "account_asset_transferred": "이체 완료",
     "account_asset_return_to_wallet": "지갑으로 돌아가기",
     "account_asset_estimated_fee": "예상 수수료",

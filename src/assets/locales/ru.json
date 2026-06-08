@@ -616,6 +616,7 @@
     "account_asset_price_color_mainstream": "Основной",
     "account_asset_fee_rate": "Ставка комиссии",
     "account_asset_xcard": "X Card",
+    "account_asset_third_party_app": "Стороннее приложение",
     "account_asset_transferred": "Переведено",
     "account_asset_return_to_wallet": "Вернуться в кошелёк",
     "account_asset_estimated_fee": "Ожидаемая комиссия",
