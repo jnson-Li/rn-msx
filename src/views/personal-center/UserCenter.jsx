@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     },
     logoutModalContent: {
         width: proportionalScale(320),
-        paddingTop: proportionalVerticalScale(30),
+        paddingTop: proportionalVerticalScale(32),
     },
 })
 
@@ -618,9 +618,9 @@ export default function UserCenter() {
             <Modal isOpen={changePwdNoticeOpen} onClose={() => setChangePwdNoticeOpen(false)}>
                 <ModalBackdrop />
                 <ModalContent style={styles.logoutModalContent}>
-                    <ModalBody className="px-6">
+                    <ModalBody className="px-6 mb-5">
                         <AppText
-                            className="text-[--color-text] text-center text-[18px] font-medium"
+                            className="text-[--color-text] text-center text-[16px] font-medium"
                             fontFamily="medium"
                         >
                             {tLocal.security_change_login_pwd_notice}
