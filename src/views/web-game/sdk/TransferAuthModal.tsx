@@ -279,14 +279,6 @@ export function TransferAuthModal({
                                         labelStyle={themedStyles.label}
                                         valueStyle={themedStyles.value}
                                     />
-                                    {precheckResult?.coreBalance != null ? (
-                                        <SummaryRow
-                                            label={t('web_game_transfer_available')}
-                                            value={`${precheckResult.coreBalance} ${request.asset}`}
-                                            labelStyle={themedStyles.label}
-                                            valueStyle={themedStyles.value}
-                                        />
-                                    ) : null}
                                     <SummaryRow
                                         label={t('web_game_transfer_order_no')}
                                         value={request.outOrderNo}
