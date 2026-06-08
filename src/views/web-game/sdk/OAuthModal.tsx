@@ -7,58 +7,85 @@ import {
   StyleSheet,
   ActivityIndicator,
   Image,
+  ScrollView,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AppDisplayInfo } from './types';
 
 interface OAuthModalProps {
   visible: boolean;
+  mode?: 'oauth' | 'privacy';
   appInfo: AppDisplayInfo | null;
   loading: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function OAuthModal({ visible, appInfo, loading, onConfirm, onCancel }: OAuthModalProps) {
+export function OAuthModal({
+  visible,
+  mode = 'oauth',
+  appInfo,
+  loading,
+  onConfirm,
+  onCancel,
+}: OAuthModalProps) {
   const { t } = useTranslation();
+
+  const privacyAgreement = appInfo?.extraInfo?.privacyAgreement;
+  const privacyContent =
+    privacyAgreement?.enabled && privacyAgreement.content ? privacyAgreement.content : '';
+  const privacyTitle = privacyAgreement?.title?.trim() || t('web_game_privacy_title');
+  const isPrivacyMode = mode === 'privacy';
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <View style={styles.header}>
-            {appInfo?.iconUrl ? (
-              <Image source={{ uri: appInfo.iconUrl }} style={styles.icon} />
-            ) : (
-              <View style={styles.iconPlaceholder}>
-                <Text style={styles.iconPlaceholderText}>
-                  {appInfo?.name?.charAt(0) ?? '?'}
-                </Text>
-              </View>
-            )}
-            <Text style={styles.appName}>{appInfo?.name ?? appInfo?.appId ?? '...'}</Text>
-          </View>
-
-          <Text style={styles.subtitle}>{t('web_game_oauth_subtitle')}</Text>
-          {appInfo?.permissions && appInfo.permissions.length > 0 ? (
-            appInfo.permissions.map((perm, idx) => (
-              <View key={idx} style={styles.permRow}>
-                <Text style={styles.bullet}>•</Text>
-                <Text style={styles.permText}>{perm}</Text>
-              </View>
-            ))
+          {isPrivacyMode ? (
+            <>
+              <Text style={styles.privacyStandaloneTitle}>{privacyTitle}</Text>
+              <ScrollView style={styles.privacyStandaloneScroll}>
+                <Text style={styles.privacyContent}>{privacyContent}</Text>
+              </ScrollView>
+              <Text style={styles.privacyTip}>{t('web_game_privacy_tip')}</Text>
+            </>
           ) : (
-            <View style={styles.permRow}>
-              <Text style={styles.bullet}>•</Text>
-              <Text style={styles.permText}>{t('web_game_oauth_perm_default')}</Text>
-            </View>
+            <>
+              <View style={styles.header}>
+                {appInfo?.iconUrl ? (
+                  <Image source={{ uri: appInfo.iconUrl }} style={styles.icon} />
+                ) : (
+                  <View style={styles.iconPlaceholder}>
+                    <Text style={styles.iconPlaceholderText}>
+                      {appInfo?.name?.charAt(0) ?? '?'}
+                    </Text>
+                  </View>
+                )}
+                <Text style={styles.appName}>{appInfo?.name ?? appInfo?.appId ?? '...'}</Text>
+              </View>
+
+              <Text style={styles.subtitle}>{t('web_game_oauth_subtitle')}</Text>
+              {appInfo?.permissions && appInfo.permissions.length > 0 ? (
+                appInfo.permissions.map((perm, idx) => (
+                  <View key={idx} style={styles.permRow}>
+                    <Text style={styles.bullet}>•</Text>
+                    <Text style={styles.permText}>{perm}</Text>
+                  </View>
+                ))
+              ) : (
+                <View style={styles.permRow}>
+                  <Text style={styles.bullet}>•</Text>
+                  <Text style={styles.permText}>{t('web_game_oauth_perm_default')}</Text>
+                </View>
+              )}
+
+              {appInfo?.description ? (
+                <Text style={styles.description}>{appInfo.description}</Text>
+              ) : null}
+
+              <Text style={styles.tip}>{t('web_game_oauth_tip')}</Text>
+            </>
           )}
-
-          {appInfo?.description ? (
-            <Text style={styles.description}>{appInfo.description}</Text>
-          ) : null}
-
-          <Text style={styles.tip}>{t('web_game_oauth_tip')}</Text>
 
           <View style={styles.actions}>
             <TouchableOpacity
@@ -77,7 +104,9 @@ export function OAuthModal({ visible, appInfo, loading, onConfirm, onCancel }: O
               {loading ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
-                <Text style={styles.btnConfirmText}>{t('web_game_oauth_confirm')}</Text>
+                <Text style={styles.btnConfirmText}>
+                  {isPrivacyMode ? t('web_game_privacy_confirm') : t('web_game_oauth_confirm')}
+                </Text>
               )}
             </TouchableOpacity>
           </View>
@@ -168,6 +197,31 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 20,
     lineHeight: 17,
+  },
+  privacyStandaloneTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111',
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  privacyStandaloneScroll: {
+    maxHeight: 260,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  privacyTip: {
+    fontSize: 12,
+    color: '#888',
+    lineHeight: 17,
+    marginBottom: 20,
+  },
+  privacyContent: {
+    fontSize: 12,
+    color: '#555',
+    lineHeight: 18,
   },
   actions: {
     flexDirection: 'row',

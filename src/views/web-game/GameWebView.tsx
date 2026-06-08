@@ -42,6 +42,7 @@ const OPEN_PLATFORM_CONFIG: OpenPlatformConfig = {
     baseUrl: `${BASE_API_URL}/open-api`,
     authorizePath: '/oauth/authorize',
     appDetailPath: '/apps',
+    privacyAgreementPath: '/apps',
     nativeTransferPrecheckPath: '/transfer/native/precheck',
     nativeTransferConfirmPath: '/transfer/native/confirm',
 }

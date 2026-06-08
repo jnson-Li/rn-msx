@@ -79,10 +79,26 @@ export interface AuthorizeResponse {
   autoLogin?: boolean;
 }
 
+export interface PrivacyAgreementRequest {
+  appId: string;
+  session: string;
+}
+
+export interface PrivacyAgreementStatus {
+  appId: string;
+  enabled: boolean;
+  agreed: boolean;
+  title?: string;
+  content?: string;
+  contentHash?: string;
+}
+
 export interface OpenPlatformConfig {
   baseUrl: string;
   authorizePath?: string;
   appDetailPath?: string;
+  /** 隐私协议接口路径前缀，默认 /apps */
+  privacyAgreementPath?: string;
   nativeTransferPrecheckPath?: string;
   nativeTransferConfirmPath?: string;
 }
@@ -103,6 +119,11 @@ export interface TransferPrecheckResult {
 
 export interface AppExtraInfo {
   autoLogin?: boolean;
+  privacyAgreement?: {
+    enabled: boolean;
+    title?: string;
+    content?: string;
+  };
   displayName?: string;
   /** 网页授权域名，多个用英文逗号分隔 */
   webAuthDomain?: string;

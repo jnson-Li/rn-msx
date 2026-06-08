@@ -3,6 +3,8 @@ import type {
   AuthorizeRequest,
   AuthorizeResponse,
   OpenPlatformConfig,
+  PrivacyAgreementRequest,
+  PrivacyAgreementStatus,
 } from './types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -116,4 +118,58 @@ export async function fetchAppDetail(
     description: data.description ?? undefined,
     extraInfo: data.extraInfo ?? null,
   };
+}
+
+async function postPrivacyAgreement(
+  config: OpenPlatformConfig,
+  request: PrivacyAgreementRequest,
+  action: 'status' | 'agree',
+): Promise<PrivacyAgreementStatus> {
+  const path = config.privacyAgreementPath ?? '/apps';
+  const url = `${config.baseUrl}${path}/${encodeURIComponent(request.appId)}/privacy-agreement/${action}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: await buildOpenPlatformHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ session: request.session }),
+    });
+  } catch (err) {
+    throw new OpenPlatformError(0, `网络请求失败: ${(err as Error).message}`);
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = data?.message ?? `HTTP ${response.status}`;
+    throw new OpenPlatformError(response.status, message);
+  }
+
+  if (!data?.appId || typeof data.enabled !== 'boolean' || typeof data.agreed !== 'boolean') {
+    throw new OpenPlatformError(500, '开放平台响应缺少隐私协议状态字段');
+  }
+
+  return {
+    appId: data.appId,
+    enabled: data.enabled,
+    agreed: data.agreed,
+    ...(typeof data.title === 'string' ? { title: data.title } : {}),
+    ...(typeof data.content === 'string' ? { content: data.content } : {}),
+    ...(typeof data.contentHash === 'string' ? { contentHash: data.contentHash } : {}),
+  };
+}
+
+export function fetchPrivacyAgreementStatus(
+  config: OpenPlatformConfig,
+  request: PrivacyAgreementRequest,
+): Promise<PrivacyAgreementStatus> {
+  return postPrivacyAgreement(config, request, 'status');
+}
+
+export function agreePrivacyAgreement(
+  config: OpenPlatformConfig,
+  request: PrivacyAgreementRequest,
+): Promise<PrivacyAgreementStatus> {
+  return postPrivacyAgreement(config, request, 'agree');
 }

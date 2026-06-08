@@ -9,20 +9,35 @@ import {
   makeCancelScript,
   makeErrorScript,
 } from './OAuthBridge';
-import { fetchAuthorizeCode, OpenPlatformError } from './openPlatformClient';
+import {
+  agreePrivacyAgreement,
+  fetchAuthorizeCode,
+  fetchPrivacyAgreementStatus,
+  OpenPlatformError,
+} from './openPlatformClient';
 import type { OAuthRequest, AppDisplayInfo, UseOAuthOptions } from './types';
 import { getWebAuthDomain, validateUrlAgainstWebAuthDomain } from './webAuthDomain';
 
+type ModalMode = 'oauth' | 'privacy';
+
 interface ModalState {
   visible: boolean;
+  mode: ModalMode;
   appInfo: AppDisplayInfo | null;
   loading: boolean;
+}
+
+interface PendingOAuth {
+  request: OAuthRequest;
+  webViewRef: RefObject<WebView | null>;
+  appInfo?: AppDisplayInfo;
 }
 
 interface UseOAuthReturn {
   handleBridgeMessage: (rawData: string, webViewRef: RefObject<WebView | null>) => void;
   modalProps: {
     visible: boolean;
+    mode: ModalMode;
     appInfo: AppDisplayInfo | null;
     loading: boolean;
     onConfirm: () => void;
@@ -39,17 +54,15 @@ export function useOAuth({
   const { t } = useTranslation();
   const [modal, setModal] = useState<ModalState>({
     visible: false,
+    mode: 'oauth',
     appInfo: null,
     loading: false,
   });
 
-  const pendingRef = useRef<{
-    request: OAuthRequest;
-    webViewRef: RefObject<WebView | null>;
-  } | null>(null);
+  const pendingRef = useRef<PendingOAuth | null>(null);
 
   const closeModal = useCallback(() => {
-    setModal({ visible: false, appInfo: null, loading: false });
+    setModal({ visible: false, mode: 'oauth', appInfo: null, loading: false });
     pendingRef.current = null;
   }, []);
 
@@ -83,7 +96,7 @@ export function useOAuth({
   );
 
   const authorizeAndCallback = useCallback(
-    async (pending: { request: OAuthRequest; webViewRef: RefObject<WebView | null> }) => {
+    async (pending: PendingOAuth) => {
       try {
         const session = await Promise.resolve(getSession());
         const { code, autoLogin } = await fetchAuthorizeCode(config, {
@@ -112,6 +125,57 @@ export function useOAuth({
     [config, getSession, closeModal, t],
   );
 
+  const checkPrivacyAgreementAndContinue = useCallback(
+    async (pending: PendingOAuth, info: AppDisplayInfo) => {
+      const privacyAgreement = info.extraInfo?.privacyAgreement;
+      const privacyAgreementEnabled = privacyAgreement?.enabled === true;
+
+      //调试关闭 隐私协议每次必出现
+      // if (!privacyAgreementEnabled) {
+      //   await authorizeAndCallback(pending);
+      //   return;
+      // }
+
+      try {
+        const session = await Promise.resolve(getSession());
+        const status = await fetchPrivacyAgreementStatus(config, {
+          appId: pending.request.appId,
+          session,
+        });
+
+        // if (status.agreed) {
+        //   await authorizeAndCallback(pending);
+        //   return;
+        // }
+
+        pendingRef.current = { ...pending, appInfo: info };
+        setModal({
+          visible: true,
+          mode: 'privacy',
+          appInfo: {
+            ...info,
+            extraInfo: {
+              ...(info.extraInfo ?? {}),
+              privacyAgreement: {
+                enabled: true,
+                title: status.title ?? privacyAgreement.title,
+                content: status.content ?? privacyAgreement.content,
+              },
+            },
+          },
+          loading: false,
+        });
+      } catch (err) {
+        const message =
+          err instanceof OpenPlatformError
+            ? err.message
+            : (err as Error).message ?? t('web_game_privacy_status_failed');
+        rejectOAuth(pending.webViewRef, message);
+      }
+    },
+    [authorizeAndCallback, config, getSession, rejectOAuth, t],
+  );
+
   const proceedWithAppInfo = useCallback(
     (
       request: OAuthRequest,
@@ -123,16 +187,18 @@ export function useOAuth({
 
       const autoLogin =
         typeof info.extraInfo?.autoLogin === 'boolean' ? info.extraInfo.autoLogin : true;
+      const pending: PendingOAuth = { request, webViewRef, appInfo: info };
+      pendingRef.current = pending;
 
       if (autoLogin) {
-        setModal({ visible: false, appInfo: null, loading: false });
-        authorizeAndCallback({ request, webViewRef });
+        setModal({ visible: false, mode: 'oauth', appInfo: null, loading: false });
+        void checkPrivacyAgreementAndContinue(pending, info);
         return;
       }
 
-      setModal({ visible: true, appInfo: info, loading: false });
+      setModal({ visible: true, mode: 'oauth', appInfo: info, loading: false });
     },
-    [authorizeAndCallback, validateRedirectUri],
+    [checkPrivacyAgreementAndContinue, validateRedirectUri],
   );
 
   const handleBridgeMessage = useCallback(
@@ -152,7 +218,7 @@ export function useOAuth({
       if (getAppInfo) {
         Promise.resolve(getAppInfo(request.appId))
           .then((info) => {
-            proceedWithAppInfo(request, webViewRef, info);
+            void proceedWithAppInfo(request, webViewRef, info);
           })
           .catch(() => {
             if (request.redirectUri) {
@@ -164,7 +230,7 @@ export function useOAuth({
         return;
       }
 
-      setModal({ visible: true, appInfo: defaultInfo, loading: false });
+      setModal({ visible: true, mode: 'oauth', appInfo: defaultInfo, loading: false });
     },
     [getAppInfo, authorizeAndCallback, proceedWithAppInfo, rejectOAuth, t],
   );
@@ -172,9 +238,49 @@ export function useOAuth({
   const handleConfirm = useCallback(async () => {
     const pending = pendingRef.current;
     if (!pending) return;
+
     setModal((prev: ModalState) => ({ ...prev, loading: true }));
+
+    if (modal.mode === 'privacy') {
+      try {
+        const session = await Promise.resolve(getSession());
+        await agreePrivacyAgreement(config, {
+          appId: pending.request.appId,
+          session,
+        });
+      } catch (err) {
+        const message =
+          err instanceof OpenPlatformError
+            ? err.message
+            : (err as Error).message ?? t('web_game_privacy_agree_failed');
+        const statusCode = err instanceof OpenPlatformError ? err.statusCode : 0;
+
+        closeModal();
+        pending.webViewRef.current?.injectJavaScript(
+          makeErrorScript({ message, code: statusCode }),
+        );
+        return;
+      }
+
+      await authorizeAndCallback(pending);
+      return;
+    }
+
+    if (pending.appInfo) {
+      await checkPrivacyAgreementAndContinue(pending, pending.appInfo);
+      return;
+    }
+
     await authorizeAndCallback(pending);
-  }, [authorizeAndCallback]);
+  }, [
+    authorizeAndCallback,
+    checkPrivacyAgreementAndContinue,
+    closeModal,
+    config,
+    getSession,
+    modal.mode,
+    t,
+  ]);
 
   const handleCancel = useCallback(() => {
     const pending = pendingRef.current;
@@ -187,6 +293,7 @@ export function useOAuth({
     handleBridgeMessage,
     modalProps: {
       visible: modal.visible,
+      mode: modal.mode,
       appInfo: modal.appInfo,
       loading: modal.loading,
       onConfirm: handleConfirm,
