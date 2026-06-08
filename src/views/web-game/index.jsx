@@ -5,7 +5,7 @@
  *   appId  {string}  开放平台应用 ID（必填）
  *   uri    {string}  H5 游戏地址（可选；未提供时从 /apps/:appId extraInfo 读取）
  *   title  {string}  顶部标题（可选；优先使用接口返回的应用名称，其次使用该参数）
- *   theme  {string}  划转弹窗主题 dark | light（可选；优先使用 extraInfo.theme，其次使用该参数，默认 dark）
+ *   theme  {string}  弹窗主题 dark | light（可选；优先使用 extraInfo.theme，其次使用该参数，默认 dark）
  *
  * 跳转示例（banner link_url）:
  *   app://navigate/WebGame?appId=game_fifa2026&title=世界杯预测

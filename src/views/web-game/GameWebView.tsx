@@ -147,10 +147,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             setAppInfo(detail)
             return {
                 ...detail,
-                permissions: [
-                    t('web_game_oauth_perm_openid'),
-                    t('web_game_oauth_perm_privacy'),
-                ],
+                permissions: [t('web_game_oauth_perm_openid'), t('web_game_oauth_perm_privacy')],
             }
         },
         [t],
@@ -166,14 +163,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                 subtitle: appName ?? t('web_game_transfer_subtitle'),
                 confirmText: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
                 riskTips: isDeposit
-                    ? [
-                          t('web_game_deposit_risk_1', { appName }),
-                          t('web_game_deposit_risk_2'),
-                      ]
-                    : [
-                          t('web_game_withdraw_risk_1', { appName }),
-                          t('web_game_withdraw_risk_2'),
-                      ],
+                    ? [t('web_game_deposit_risk_1', { appName }), t('web_game_deposit_risk_2')]
+                    : [t('web_game_withdraw_risk_1', { appName }), t('web_game_withdraw_risk_2')],
             }
         },
         [appInfo?.extraInfo?.displayName, appInfo?.name, t],
@@ -268,7 +259,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                 startInLoadingState
             />
 
-            <OAuthModal {...oauthModalProps} />
+            <OAuthModal {...oauthModalProps} theme={theme} />
             <TransferAuthModal {...transferModalProps} />
         </View>
     )
