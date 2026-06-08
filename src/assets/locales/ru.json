@@ -1168,5 +1168,5 @@
     "web_game_missing_app_id": "Отсутствует параметр ID приложения (appId)",
     "web_game_missing_h5_url": "Для этого приложения не настроен URL H5-игры (webUrl)",
     "web_game_load_app_failed": "Не удалось загрузить информацию о приложении. Попробуйте позже.",
-    "web_game_msx_account": "MSX аккаунт"
+    "web_game_msx_account": "финансовый аккаунт"
 }

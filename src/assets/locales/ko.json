@@ -1180,5 +1180,5 @@
     "web_game_missing_app_id": "앱 ID(appId) 매개변수가 없습니다",
     "web_game_missing_h5_url": "이 앱에 H5 게임 URL(webUrl)이 설정되어 있지 않습니다",
     "web_game_load_app_failed": "앱 정보를 불러올 수 없습니다. 나중에 다시 시도하세요",
-    "web_game_msx_account": "MSX 계정"
+    "web_game_msx_account": "자금 계정"
 }

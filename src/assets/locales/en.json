@@ -1185,5 +1185,5 @@
     "web_game_missing_app_id": "Missing app ID (appId) parameter",
     "web_game_missing_h5_url": "This app has no H5 game URL configured (webUrl)",
     "web_game_load_app_failed": "Unable to load app information. Please try again later.",
-    "web_game_msx_account": "MSX Account"
+    "web_game_msx_account": "Fund Account"
 }

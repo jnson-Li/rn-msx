@@ -1182,5 +1182,5 @@
     "web_game_missing_app_id": "缺少应用 ID（appId）参数",
     "web_game_missing_h5_url": "该应用未配置 H5 (webUrl) 地址",
     "web_game_load_app_failed": "无法加载应用信息，请稍后重试",
-    "web_game_msx_account": "MSX账户"
+    "web_game_msx_account": "资金账户"
 }

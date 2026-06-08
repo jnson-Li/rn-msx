@@ -1180,5 +1180,5 @@
     "web_game_missing_app_id": "缺少應用 ID（appId）參數",
     "web_game_missing_h5_url": "該應用未配置 H5 (webUrl) 地址",
     "web_game_load_app_failed": "無法載入應用資訊，請稍後重試",
-    "web_game_msx_account": "MSX帳戶"
+    "web_game_msx_account": "資金帳戶"
 }

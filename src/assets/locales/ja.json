@@ -1190,5 +1190,5 @@
     "web_game_missing_app_id": "アプリ ID（appId）パラメータがありません",
     "web_game_missing_h5_url": "このアプリには H5 ゲーム URL（webUrl）が設定されていません",
     "web_game_load_app_failed": "アプリ情報を読み込めません。後でもう一度お試しください",
-    "web_game_msx_account": "MSXアカウント"
+    "web_game_msx_account": "資金アカウント"
 }
