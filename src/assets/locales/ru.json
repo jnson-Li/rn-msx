@@ -1139,7 +1139,7 @@
     "web_game_oauth_confirm": "Авторизовать",
     "web_game_oauth_confirm_with_privacy": "Согласиться и авторизовать",
     "web_game_privacy_title": "Политика конфиденциальности",
-    "web_game_privacy_confirm": "Согласиться и продолжить",
+    "web_game_privacy_confirm": "Согласиться",
     "web_game_privacy_tip": "Если вы не согласитесь, текущая страница приложения будет закрыта.",
     "web_game_privacy_status_failed": "Не удалось проверить статус политики конфиденциальности. Попробуйте снова.",
     "web_game_privacy_agree_failed": "Не удалось подтвердить политику конфиденциальности. Попробуйте снова.",

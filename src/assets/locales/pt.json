@@ -1138,7 +1138,7 @@
     "web_game_oauth_confirm": "Autorizar",
     "web_game_oauth_confirm_with_privacy": "Concordar e autorizar",
     "web_game_privacy_title": "Política de privacidade",
-    "web_game_privacy_confirm": "Concordar e continuar",
+    "web_game_privacy_confirm": "Concordar",
     "web_game_privacy_tip": "Se você não concordar, sairá da página atual do app.",
     "web_game_privacy_status_failed": "Não foi possível verificar o status da política de privacidade. Tente novamente.",
     "web_game_privacy_agree_failed": "Falha ao confirmar a política de privacidade. Tente novamente.",

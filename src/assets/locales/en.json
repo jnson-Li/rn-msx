@@ -1156,7 +1156,7 @@
     "web_game_oauth_confirm": "Authorize",
     "web_game_oauth_confirm_with_privacy": "Agree and Authorize",
     "web_game_privacy_title": "User Policy",
-    "web_game_privacy_confirm": "Agree and Continue",
+    "web_game_privacy_confirm": "Agree",
     "web_game_privacy_tip": "If you do not agree, you will exit the current app page.",
     "web_game_privacy_status_failed": "Unable to verify privacy policy status. Please try again.",
     "web_game_privacy_agree_failed": "Failed to confirm privacy policy. Please try again.",
