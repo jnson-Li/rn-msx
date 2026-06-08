@@ -154,7 +154,7 @@ export function useSumsubKyc(options = {}) {
             return true
         }
 
-        if (status === KYC_STATUS.FINAL_REJECT || status === KYC_STATUS.IN_PROGRESS) {
+        if (status === KYC_STATUS.FINAL_REJECT) {
             toast?.show?.({
                 message: getKycStatusMessage(status, t('kyc_status_final_reject')),
             })
