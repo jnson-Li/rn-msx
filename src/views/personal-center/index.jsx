@@ -251,6 +251,7 @@ export default function PersonalCenter({ navigation }) {
 
         getUserCenterConfig()
             .then((res) => {
+                console.log('[UserCenterConfig] >', res.data.categories)
                 const categories = Array.isArray(res?.data?.categories) ? res.data.categories : []
                 if (!disposed) {
                     setUserCenterCategories(categories)
