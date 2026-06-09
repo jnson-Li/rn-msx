@@ -198,9 +198,11 @@ export default function UserCenter() {
     const { userInfo, theme, userType } = useSelector((state) => state.user)
     const tLocal = translations[i18n.language] || translations.en
     const nicknameSheetRef = useRef(null)
+    const nicknameDraftRef = useRef(userInfo?.preference?.nickname || '')
     const uidCopyCooldownUntilRef = useRef(0)
     const [tabIndex, setTabIndex] = useState(0)
-    const [nickname, setNickname] = useState(getDisplayName(userInfo))
+    const [nickname, setNickname] = useState(userInfo?.preference?.nickname || '')
+    const [nicknameInputKey, setNicknameInputKey] = useState(0)
     const [savingNickname, setSavingNickname] = useState(false)
     const [logOutModal, setLogOutModal] = useState(false)
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
@@ -265,9 +267,12 @@ export default function UserCenter() {
     }, [t, toast, userInfo?.email])
 
     const openNicknameSheet = useCallback(() => {
-        setNickname(getDisplayName(userInfo))
+        const currentNickname = userInfo?.preference?.nickname || ''
+        nicknameDraftRef.current = currentNickname
+        setNickname(currentNickname)
+        setNicknameInputKey((key) => key + 1)
         nicknameSheetRef.current?.open()
-    }, [userInfo])
+    }, [userInfo?.preference?.nickname])
     const getKyc = useCallback(async () => {
         const kycPassed = await ensureKycPassed()
         console.log('[UserCenter] getKyc >', kycPassed)
@@ -275,7 +280,7 @@ export default function UserCenter() {
     }, [userInfo?.kyc])
 
     const saveNickname = useCallback(async () => {
-        const nextNickname = nickname.trim()
+        const nextNickname = nicknameDraftRef.current.trim()
         if (!nextNickname || savingNickname) return
 
         setSavingNickname(true)
@@ -312,7 +317,7 @@ export default function UserCenter() {
             setSavingNickname(false)
             nicknameSheetRef.current?.close()
         }
-    }, [dispatch, nickname, savingNickname, t, toast, userInfo])
+    }, [dispatch, savingNickname, t, toast, userInfo])
 
     const handleChangeLoginPassword = useCallback(() => {
         setChangePwdNoticeOpen(true)
@@ -528,9 +533,11 @@ export default function UserCenter() {
                         {t('personal_center_edit_nickname')}
                     </AppText>
                     <TextInput
-                        value={nickname}
-                        onChangeText={setNickname}
-                        maxLength={20}
+                        key={nicknameInputKey}
+                        defaultValue={nickname}
+                        onChangeText={(text) => {
+                            nicknameDraftRef.current = text
+                        }}
                         placeholder={t('personal_center_nickname_placeholder')}
                         placeholderTextColor="#999"
                         style={[
