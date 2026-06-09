@@ -875,7 +875,7 @@ export default function AccountPage({ route, navigation }) {
                     </View>
 
                     {/* 最近充值状态 */}
-                    {/* <RecentRechargeStatus /> */}
+                    <RecentRechargeStatus />
 
                     {/* 账户分布：资金账户 + 交易账户余额 showBalance={showBalance} */}
                     <MarginBalanceCard navigation={navigation} snapshotData={assetSnapshotData} />

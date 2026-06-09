@@ -6,12 +6,7 @@ import AppText from '@/components/AppText'
 import { RightArrow3 } from '@/assets/icon'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
-
-// TODO: 接口就绪后移除 mock，改由 props.items 传入真实数据
-const MOCK_ITEMS = [
-    { id: '1', title: 'RWA 充值 380 APPL.M', status: 'processing' },
-    { id: '2', title: 'RWA 充值 380 APPL.M', status: 'completed' },
-]
+import { useRechargeNotice } from '../hooks/useRechargeNotice'
 
 const RechargeStatusItem = memo(({ title, status = 'processing', onPress }) => {
     const { t } = useTranslation()
@@ -40,7 +35,6 @@ const RechargeStatusItem = memo(({ title, status = 'processing', onPress }) => {
             className="flex-row items-center justify-between border border-[--color-border-line]"
             style={[proportStyles.ph10, proportStyles.pv12, proportStyles.br10]}
             onPress={onPress}
-            disabled={!onPress}
         >
             <AppText
                 fontFamily="medium"
@@ -66,24 +60,18 @@ const RechargeStatusItem = memo(({ title, status = 'processing', onPress }) => {
     )
 })
 
-/**
- * 充值状态列表
- *
- * @param {object} props
- * @param {Array<{ id: string, title: string, status: 'processing' | 'completed' | 'failed' }>} [props.items]
- * @param {(item: object) => void} [props.onItemPress]
- */
-const RecentRechargeStatus = memo(({ items = MOCK_ITEMS, onItemPress }) => {
-    if (!items?.length) return null
+const RecentRechargeStatus = memo(() => {
+    const { displayItems, handleItemPress } = useRechargeNotice()
+    if (!displayItems.length) return null
 
     return (
         <View className="flex-col" style={[proportStyles.gap12, proportStyles.mb24]}>
-            {items.map((item) => (
+            {displayItems.map((item) => (
                 <RechargeStatusItem
                     key={item.id}
                     title={item.title}
                     status={item.status}
-                    onPress={onItemPress ? () => onItemPress(item) : undefined}
+                    onPress={() => handleItemPress(item)}
                 />
             ))}
         </View>
