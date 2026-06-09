@@ -18,6 +18,7 @@ import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
 import { obfuscateEmail } from '@/utils/utils'
+import { truncateByChineseCharacterWidth } from '@/utils/marketRowSymbolDisplay'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     },
     logoutModalContent: {
         width: proportionalScale(320),
-        paddingTop: proportionalVerticalScale(30),
+        paddingTop: proportionalVerticalScale(32),
     },
 })
 
@@ -205,7 +206,7 @@ export default function UserCenter() {
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
     const refreshUserProfile = useRefreshUserProfile()
-    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
+    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only', type: 'userCenter' })
 
     const routes = useMemo(
         () => [
@@ -268,12 +269,6 @@ export default function UserCenter() {
         nicknameSheetRef.current?.open()
     }, [userInfo])
     const getKyc = useCallback(async () => {
-        if (userInfo?.kyc) {
-            toast.show({
-                message: t('verified'),
-            })
-            return
-        }
         const kycPassed = await ensureKycPassed()
         console.log('[UserCenter] getKyc >', kycPassed)
         await loadUserProfile()
@@ -390,7 +385,7 @@ export default function UserCenter() {
                 })}
                 {renderRow({
                     title: t('personal_center_display_name'),
-                    value: getDisplayName(userInfo),
+                    value: truncateByChineseCharacterWidth(getDisplayName(userInfo)),
                     onPress: openNicknameSheet,
                 })}
                 {/* {renderRow({
@@ -617,9 +612,9 @@ export default function UserCenter() {
             <Modal isOpen={changePwdNoticeOpen} onClose={() => setChangePwdNoticeOpen(false)}>
                 <ModalBackdrop />
                 <ModalContent style={styles.logoutModalContent}>
-                    <ModalBody className="px-6">
+                    <ModalBody className="px-6 mb-5">
                         <AppText
-                            className="text-[--color-text] text-center text-[18px] font-medium"
+                            className="text-[--color-text] text-center text-[16px] font-medium"
                             fontFamily="medium"
                         >
                             {tLocal.security_change_login_pwd_notice}

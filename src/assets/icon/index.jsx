@@ -15,6 +15,7 @@ import BackIcon from './BackIcon'
 import { RightArrow, RightArrow2, RightArrow3 } from './RightArrow'
 import HistoryIcon, { HistoryIcon2 } from './HistoryIcon'
 import CloseIcon from './CloseIcon'
+import CloseXIcon from './CloseXIcon'
 import LogoIcon from './LogoIcon'
 import DownArrow from './DownArrow'
 import ChevronDownIcon from './ChevronDownIcon'
@@ -71,6 +72,7 @@ export {
     HistoryIcon,
     HistoryIcon2,
     CloseIcon,
+    CloseXIcon,
     LogoIcon,
     DownArrow,
     ChevronDownIcon,

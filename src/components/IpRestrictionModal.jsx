@@ -60,9 +60,9 @@ export function IpRestrictionContent({ onClose, ip, showConfirmButton = true }) 
                 </View>
             </ModalBody>
             {showConfirmButton ? (
-                <ModalFooter>
+                <ModalFooter className="flex-row items-center justify-center  border-t border-[--color-border-line]">
                     <Button
-                        className="w-full h-12 border-t border-[--color-border-line]  bg-[transparent] items-center justify-center"
+                        className="w-full h-12  bg-[transparent] items-center justify-center"
                         style={styles.modalButton}
                         onPress={onClose}
                     >

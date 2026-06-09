@@ -55,6 +55,7 @@ import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-order
 import TradeOrdersPage from '@/views/trade/trade-orders'
 import TradeDetailsPage from '@/views/trade/trade-details'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
+import WebGameIndex from '@/views/web-game'
 
 function withSafeArea(Component, safeAreaProps) {
     return function Wrapped(props) {
@@ -454,6 +455,13 @@ export const publicRoutes = [
     {
         routeName: 'ExternalWebPage',
         component: ExternalWebIndex,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'WebGame',
+        component: WebGameIndex,
         headerShown: true,
         presentation: 'card',
         title: '',
