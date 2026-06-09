@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
         marginBottom: moderateVerticalScale(8, 0.9),
     },
     gridIcon: {
-        width: moderateScale(22, 0.9),
-        height: moderateScale(22, 0.9),
+        width: moderateScale(24, 0.9),
+        height: moderateScale(24, 0.9),
     },
     gridText: {
         fontSize: adaptiveFont(12),
@@ -267,7 +267,7 @@ export default function PersonalCenter({ navigation }) {
         return () => {
             disposed = true
         }
-    }, [i18n.language])
+    }, [i18n.language, theme])
 
     useEffect(() => {
         if (!userInfo?.email) return
