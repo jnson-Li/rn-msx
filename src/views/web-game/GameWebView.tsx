@@ -53,6 +53,19 @@ async function getSession(): Promise<string> {
 }
 
 async function precheckTransfer(request: TransferAuthRequest): Promise<TransferPrecheckResult> {
+    if (request.type === 'withdraw') {
+        return {
+            coreBalance: '',
+            securityVerification: {
+                required: false,
+                verificationType: '',
+                safeWindowBlocked: false,
+                blockedReason: '',
+            },
+            canConfirm: true,
+        }
+    }
+
     return fetchTransferPrecheckViaOpenPlatform(
         { config: OPEN_PLATFORM_CONFIG, getSession },
         request,

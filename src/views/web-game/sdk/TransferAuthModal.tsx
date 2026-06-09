@@ -40,6 +40,7 @@ type BottomCardRef = {
 const TypedBottomCard = BottomCard as React.ComponentType<
     React.PropsWithChildren<{
         ref?: React.Ref<BottomCardRef>
+        name?: string
         scrollEnabled?: boolean
         clickisable?: boolean
         handleDismiss?: () => void
@@ -60,6 +61,7 @@ interface TransferAuthModalProps {
     onVerificationCodeChange: (code: string) => void
     onConfirm: () => void
     onCancel: () => void
+    onDismissComplete?: () => void
     theme?: TransferAuthModalThemeMode
 }
 
@@ -99,10 +101,12 @@ export function TransferAuthModal({
     onVerificationCodeChange,
     onConfirm,
     onCancel,
+    onDismissComplete,
     theme = 'dark',
 }: TransferAuthModalProps) {
     const { t } = useTranslation()
     const bottomCardRef = useRef<BottomCardRef | null>(null)
+    const presentedRef = useRef(false)
     const skipDismissCancelRef = useRef(false)
     const colors = useMemo(() => getTransferAuthModalColors(theme), [theme])
 
@@ -220,20 +224,35 @@ export function TransferAuthModal({
     useEffect(() => {
         if (visible) {
             skipDismissCancelRef.current = false
-            bottomCardRef.current?.open()
+            if (!presentedRef.current) {
+                presentedRef.current = true
+                bottomCardRef.current?.open()
+            }
             return
         }
 
-        skipDismissCancelRef.current = true
-        bottomCardRef.current?.close()
+        if (presentedRef.current) {
+            skipDismissCancelRef.current = true
+            bottomCardRef.current?.close()
+        }
     }, [visible])
 
+    useEffect(() => {
+        return () => {
+            skipDismissCancelRef.current = true
+            presentedRef.current = false
+            bottomCardRef.current?.close()
+        }
+    }, [])
+
     const handleDismiss = useCallback(() => {
+        presentedRef.current = false
         if (!skipDismissCancelRef.current) {
             onCancel()
         }
         skipDismissCancelRef.current = false
-    }, [onCancel])
+        onDismissComplete?.()
+    }, [onCancel, onDismissComplete])
 
     const handlePaste = useCallback(async () => {
         try {
@@ -247,6 +266,7 @@ export function TransferAuthModal({
     return (
         <TypedBottomCard
             ref={bottomCardRef}
+            name="transfer-auth-modal"
             scrollEnabled={false}
             clickisable={!loading}
             handleDismiss={handleDismiss}
