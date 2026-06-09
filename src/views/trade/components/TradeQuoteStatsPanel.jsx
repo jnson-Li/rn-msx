@@ -385,10 +385,14 @@ function TradeQuoteStatsPanel({
     const shouldShowChangeMeta = hasValue(changePercent) || showCompactContractPrice
     const changeMetaText = changeText || '--'
 
-    const formatPriceValue = (value) => {
+    const formatPriceValue = (value, { minZero = false } = {}) => {
         if (!isExtInfoValid) return '--'
         if (!hasValue(value)) return '--'
-        return formatNumberWithCommasFixed2(value, '--', precision)
+
+        const num = Number(value)
+        const displayValue = minZero && Number.isFinite(num) && num < 0 ? 0 : value
+
+        return formatNumberWithCommasFixed2(displayValue, '--', precision)
     }
 
     const formatBigValue = (value) => {
@@ -462,10 +466,22 @@ function TradeQuoteStatsPanel({
             label: t('trade_quote_turnover_rate'),
             value: formatPercentValue(metrics.turnoverRate, true),
         },
-        { label: t('stonks_detail_52w_high'), value: formatPriceValue(metrics.week52High) },
-        { label: t('stonks_detail_52w_low'), value: formatPriceValue(metrics.week52Low) },
-        { label: t('trade_quote_all_time_high'), value: formatPriceValue(metrics.allTimeHigh) },
-        { label: t('trade_quote_all_time_low'), value: formatPriceValue(metrics.allTimeLow) },
+        {
+            label: t('stonks_detail_52w_high'),
+            value: formatPriceValue(metrics.week52High, { minZero: true }),
+        },
+        {
+            label: t('stonks_detail_52w_low'),
+            value: formatPriceValue(metrics.week52Low, { minZero: true }),
+        },
+        {
+            label: t('trade_quote_all_time_high'),
+            value: formatPriceValue(metrics.allTimeHigh, { minZero: true }),
+        },
+        {
+            label: t('trade_quote_all_time_low'),
+            value: formatPriceValue(metrics.allTimeLow, { minZero: true }),
+        },
     ]
 
     const expandedCol2 = [
