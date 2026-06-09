@@ -268,9 +268,6 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                         onLoadStart={() => setWebLoading(true)}
                         onLoadEnd={() => setWebLoading(false)}
                     />
-
-                    <OAuthModal {...oauthModalProps} />
-                    <TransferAuthModal {...transferModalProps} />
                 </>
             ) : null}
 
