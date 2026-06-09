@@ -15,7 +15,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
-
+import { Image } from 'expo-image'
 import CloseXIcon from '@/assets/icon/CloseXIcon'
 import { GameWebView } from './GameWebView'
 import { fetchAppDetail, getLanguageId } from './sdk/openPlatformClient'
@@ -64,6 +64,7 @@ export default function WebGameIndex() {
 
     const [h5Uri, setH5Uri] = useState(paramUri ?? null)
     const [appTitle, setAppTitle] = useState('')
+    const [appIconUrl, setAppIconUrl] = useState('')
     const [appTheme, setAppTheme] = useState(null)
     const [loading, setLoading] = useState(!paramUri)
     const [errorKey, setErrorKey] = useState(null)
@@ -125,6 +126,10 @@ export default function WebGameIndex() {
                     setAppTitle(detail.name)
                 }
 
+                if (detail?.iconUrl) {
+                    setAppIconUrl(detail.iconUrl)
+                }
+
                 const resolvedTheme = resolveAppTheme(detail?.extraInfo)
                 if (resolvedTheme) {
                     setAppTheme(resolvedTheme)
@@ -157,6 +162,8 @@ export default function WebGameIndex() {
     if (loading) {
         return (
             <View style={styles.center}>
+                <Image source={{ uri: appIconUrl }} style={styles.appIcon} />
+                <Text style={styles.appTitle}>{displayTitle}</Text>
                 <ActivityIndicator size="large" color="#4F46E5" />
                 <Text style={styles.loadingText}>{t('web_game_loading_app_info')}</Text>
             </View>
@@ -219,6 +226,17 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 24,
         backgroundColor: '#000',
+    },
+    appTitle:{
+        color: '#C0C8DD',
+        fontSize: 16,
+        fontWeight: '600',
+        marginTop: 12,
+    },
+    appIcon:{
+        width: 40,
+        height: 40,
+        borderRadius: 20,
     },
     loadingText: {
         marginTop: 12,
