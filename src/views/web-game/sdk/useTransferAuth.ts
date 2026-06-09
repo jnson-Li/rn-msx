@@ -62,9 +62,9 @@ export function useTransferAuth({
       const appName = appInfo?.extraInfo?.displayName ?? request.appId;
       console.log('defaultDisplayInfo', request);
       return {
-        title: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
+        title: t('web_game_confirm_transfer'),
         subtitle: appName ?? t('web_game_transfer_subtitle'),
-        confirmText: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
+        confirmText: t('web_game_transfer_subtitle'),
         riskTips: isDeposit
           ? [t('web_game_deposit_risk_1', { appName }), t('web_game_deposit_risk_2')]
           : [t('web_game_withdraw_risk_1', { appName }), t('web_game_withdraw_risk_2')],

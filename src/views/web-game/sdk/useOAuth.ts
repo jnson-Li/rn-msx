@@ -131,10 +131,10 @@ export function useOAuth({
       const privacyAgreementEnabled = privacyAgreement?.enabled === true;
 
       //调试关闭 隐私协议每次必出现
-      // if (!privacyAgreementEnabled) {
-      //   await authorizeAndCallback(pending);
-      //   return;
-      // }
+      if (!privacyAgreementEnabled) {
+        await authorizeAndCallback(pending);
+        return;
+      }
 
       try {
         const session = await Promise.resolve(getSession());
@@ -143,10 +143,10 @@ export function useOAuth({
           session,
         });
 
-        // if (status.agreed) {
-        //   await authorizeAndCallback(pending);
-        //   return;
-        // }
+        if (status.agreed) {
+          await authorizeAndCallback(pending);
+          return;
+        }
 
         pendingRef.current = { ...pending, appInfo: info };
         setModal({
