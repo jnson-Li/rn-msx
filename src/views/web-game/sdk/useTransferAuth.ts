@@ -43,6 +43,7 @@ interface UseTransferAuthReturn {
     onVerificationCodeChange: (code: string) => void;
     onConfirm: () => void;
     onCancel: () => void;
+    onDismissComplete: () => void;
     theme: TransferAuthModalThemeMode;
   };
 }
@@ -100,6 +101,7 @@ export function useTransferAuth({
     request: TransferAuthRequest;
     webViewRef: RefObject<WebView | null>;
   } | null>(null);
+  const modalLifecycleRef = useRef(false);
   const lastRequestRef = useRef<{ key: string; timestamp: number } | null>(null);
 
   const closeModal = useCallback(() => {
@@ -128,7 +130,7 @@ export function useTransferAuth({
       const duplicateInDebounceWindow =
         lastRequest?.key === debounceKey &&
         now - lastRequest.timestamp < TRANSFER_AUTH_DEBOUNCE_MS;
-      if (pendingRef.current || duplicateInDebounceWindow) {
+      if (pendingRef.current || modalLifecycleRef.current || duplicateInDebounceWindow) {
         webViewRef.current?.injectJavaScript(
           makeTransferErrorScript({
             outOrderNo: request.outOrderNo,
@@ -142,6 +144,7 @@ export function useTransferAuth({
       }
 
       lastRequestRef.current = { key: debounceKey, timestamp: now };
+      modalLifecycleRef.current = true;
       pendingRef.current = { request, webViewRef };
 
       const initialDisplayInfo = defaultDisplayInfo(request);
@@ -249,6 +252,11 @@ export function useTransferAuth({
     );
   }, [closeModal]);
 
+  const handleDismissComplete = useCallback(() => {
+    modalLifecycleRef.current = false;
+    pendingRef.current = null;
+  }, []);
+
   return {
     handleBridgeMessage,
     modalProps: {
@@ -264,6 +272,7 @@ export function useTransferAuth({
       onVerificationCodeChange: handleVerificationCodeChange,
       onConfirm: handleConfirm,
       onCancel: handleCancel,
+      onDismissComplete: handleDismissComplete,
       theme,
     },
   };
