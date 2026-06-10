@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { proportStyles } from '@/styles/proportStyles'
 import { CopyIcon, OnlineServiceIcon, RightArrow2 } from '@/assets/icon'
+import TransactionStatusIcon from '@/assets/icon/accont/TransactionStatusIcon'
 import { showCustomerService } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
@@ -51,25 +52,54 @@ export default function TransactionDetail({ route, navigation }) {
         })
     }, [navigation, record.type, t, i18n])
 
-    const getStatusText = (status) => {
-        switch (status) {
+    const getStatusText = (status, statusScheme) => {
+        const palette = jsTheme[theme]
+        const normalized = String(status)
+
+        // 充值通知入口：0 失败 / 1 已完成 / 2 处理中
+        if (statusScheme === 'notice') {
+            switch (normalized) {
+                case '0':
+                    return {
+                        color: palette.colorTextError,
+                        text: t('okd_upload_list_failed'),
+                        type: 'failed',
+                    }
+                case '1':
+                    return {
+                        color: palette.colorTextSuccess,
+                        text: t('swaptrade_order_status_succeed'),
+                        type: 'success',
+                    }
+                case '2':
+                default:
+                    return {
+                        color: theme === 'dark' ? palette.colorTextWarning : '#F6A623',
+                        text: t('processing'),
+                        type: 'processing',
+                    }
+            }
+        }
+
+        // 充值/提现记录等默认入口：1 成功 / 2 失败 / 其他 处理中
+        switch (normalized) {
             case '1':
                 return {
-                    color: '--color-text-hint-success',
+                    color: palette.colorTextSuccess,
                     text: t('swaptrade_order_status_succeed'),
-                    icons: 'icon-success',
+                    type: 'success',
                 }
             case '2':
                 return {
-                    color: '--color-text-market-error',
+                    color: palette.colorTextError,
                     text: t('okd_upload_list_failed'),
-                    icons: 'icon-fail',
+                    type: 'failed',
                 }
             default:
                 return {
-                    color: '--color-text-warning',
+                    color: theme === 'dark' ? palette.colorTextWarning : '#F6A623',
                     text: t('processing'),
-                    icons: 'icon-prossing',
+                    type: 'processing',
                 }
         }
     }
@@ -267,7 +297,7 @@ export default function TransactionDetail({ route, navigation }) {
         )
     }
 
-    const status = getStatusText(record.status)
+    const status = getStatusText(record.status, record.statusScheme)
     const isWithdraw = record.type === 1
     const amountPrefix = record.type === 2 ? '+' : '-'
     // const amountColor = record.type === 2 ? jsTheme[theme].colorTextSuccess : '#FF5000'
@@ -298,14 +328,21 @@ export default function TransactionDetail({ route, navigation }) {
                             {truncateDecimalTrimZero(record.amount, 6, true)} {record.coin || ''}
                         </AppText>
 
-                        <AppText
-                            fontFamily="medium"
-                            style={[proportStyles.fs14, { color: status.color }]}
-                            className="font-[500]"
-                            useFontForAllLanguages
-                        >
-                            {status.text}
-                        </AppText>
+                        <View className="flex-row items-center" style={proportStyles.gap4}>
+                            <TransactionStatusIcon
+                                type={status.type}
+                                size={iconSize14}
+                                color={status.color}
+                            />
+                            <AppText
+                                fontFamily="medium"
+                                style={[proportStyles.fs14, { color: status.color }]}
+                                className="font-[500]"
+                                useFontForAllLanguages
+                            >
+                                {status.text}
+                            </AppText>
+                        </View>
 
                         {isWithdraw ? (
                             <Pressable

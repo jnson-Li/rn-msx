@@ -298,9 +298,14 @@ export function useRechargeNotice() {
                 await persist(next, Date.now())
             }
 
+            const detailStatus =
+                displayStatus === 'completed' ? 1 : displayStatus === 'failed' ? 0 : 2
+
             navigation.navigate('TransactionDetail', {
                 type: 2,
+                statusScheme: 'notice',
                 ...item.raw,
+                status: detailStatus,
             })
         },
         [navigation, persist],
