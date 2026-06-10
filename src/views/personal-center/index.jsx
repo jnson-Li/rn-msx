@@ -24,6 +24,7 @@ import Icon from '@/components/Icon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { showCustomerService } from '@/utils/intercom'
+import { openBannerLink } from '@/utils/bannerLink'
 import { proportStyles } from '@/styles/proportStyles'
 import { APP_VERSION_CHECK_CACHE_KEY, hasNewAppVersion } from '@/utils/appVersion'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
@@ -285,12 +286,25 @@ export default function PersonalCenter({ navigation }) {
     }, [isFocused, userInfo?.email])
 
     const handleConfiguredEntryPress = useCallback(
-        (item) => {
+        async (item) => {
             const jumpType = Number(item?.jump_type)
             const jumpUrl = normalizeRouteName(item?.jump_url)
             const routeKey = normalizeRouteKey(jumpUrl)
 
             if (!jumpUrl) return
+
+            if (jumpUrl.startsWith('app://navigate/')) {
+                const parsed = await openBannerLink({
+                    linkUrl: jumpUrl,
+                    navigation,
+                    title: item?.title || '',
+                })
+
+                if (parsed.type === 'unknown' || parsed.type === 'invalid') {
+                    console.warn('[PersonalCenter] unsupported configured entry link:', jumpUrl)
+                }
+                return
+            }
 
             if (jumpType === 1 || (jumpType === 3 && /^https?:\/\//i.test(jumpUrl))) {
                 navigation.navigate('ExternalWebPage', {
