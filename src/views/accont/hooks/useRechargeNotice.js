@@ -267,7 +267,11 @@ export function useRechargeNotice() {
     const formatTitle = useCallback(
         (item) => {
             const amount = formatNumberWithCommasFixed2(item.amount, '0.00', 2)
-            return `RWA ${t('ipo_subscribe_deposit')} ${amount} ${item.network} ${item.coin}`
+            const IsRwA =
+                item.network && item.network.toLowerCase() === 'base' && item.coin !== 'USDT'
+                    ? 'RWA'
+                    : item.network
+            return `${IsRwA} ${t('ipo_subscribe_deposit')} ${amount} ${item.coin}`
         },
         [t],
     )
