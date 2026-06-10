@@ -133,10 +133,12 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
             }
         }
 
-        const positionValue = toSafeNumber(currentPosition.nowAmtTotal)
-        if (!Number.isFinite(positionValue) || positionValue <= 0) return fallbackLiq
+        // 使用开仓价值
+        const openPositionValue =
+            toSafeNumber(currentPosition.avgPrice) * toSafeNumber(currentPosition.nowVolTotal)
+        if (!Number.isFinite(openPositionValue) || openPositionValue <= 0) return fallbackLiq
 
-        const maintenanceMargin = resolveMaintenanceMargin(currentPosition, positionValue)
+        const maintenanceMargin = resolveMaintenanceMargin(currentPosition, openPositionValue)
         if (maintenanceMargin == null) return fallbackLiq
 
         const availableMargin = totalMargin - maintenanceMargin
@@ -145,8 +147,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
 
         const liquidationPrice =
             toSafeNumber(currentPosition.longFlag) === 1
-                ? avgPrice * (1 - availableMargin / positionValue)
-                : avgPrice * (1 + availableMargin / positionValue)
+                ? avgPrice * (1 - availableMargin / openPositionValue)
+                : avgPrice * (1 + availableMargin / openPositionValue)
 
         if (!Number.isFinite(liquidationPrice) || liquidationPrice <= 0)
             return formatNumberWithCommasFixed2(0, '0.00')
