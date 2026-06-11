@@ -7,6 +7,7 @@ import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/us
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
+// 内部合并时多保留一些档位，避免只留 UI 可见 30 档后，长时间运行越来越不准。
 const ORDER_BOOK_STORAGE_MAX_LEVELS = 200
 
 // 先按价格倒序排序，后面再根据买卖盘分别裁剪显示档位。
@@ -145,6 +146,7 @@ function replayBufferedPatches(snapshotOrderBook, bufferedPatches = []) {
         return { orderBook: snapshotOrderBook, shouldResync: false }
     }
 
+    // 先按 updateId 顺序重放，确保“快照 -> 增量”始终沿着时间线前进。
     let replayedOrderBook = snapshotOrderBook
 
     for (const patchOrderBook of replayQueue) {
@@ -224,10 +226,12 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     const requestSnapshotResync = useCallback(
         (seedPatch) => {
             mergedOrderBookRef.current = null
+            // 把触发重同步的这条 patch 先留下，等新快照回来后再一起重放。
             if (seedPatch) {
                 bufferedRealtimePatchesRef.current.push(seedPatch)
             }
 
+            // 同一时刻只允许一个快照请求在飞，后续 patch 继续先进缓冲区。
             if (isResyncingRef.current) return
 
             // 重同步期间先缓存新的增量，等快照回来后再统一重放。
@@ -264,6 +268,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
 
         if (!isConnected) {
             if (wasConnected) {
+                // 断线后先清掉本地 merge 基线，等下次连上后用新快照重建。
                 mergedOrderBookRef.current = null
                 bufferedRealtimePatchesRef.current = []
                 isResyncingRef.current = false
@@ -274,10 +279,12 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         if (wasConnected) return
 
         if (!hasConnectedOnceRef.current) {
+            // 首次进入页面靠初始快照即可，不额外再触发一次重同步。
             hasConnectedOnceRef.current = true
             return
         }
 
+        // 这里处理的是“重连回来”，不是首次进入；要主动拉新快照兜底。
         requestSnapshotResync()
     }, [isConnected, orderBookPriceStep, requestSnapshotResync])
 
