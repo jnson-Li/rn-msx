@@ -11,6 +11,7 @@ import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRou
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
+import SharedContractConfigBar from '@/features/trade/contract/components/SharedContractConfigBar'
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
@@ -168,10 +169,13 @@ export default function TradePage({ route }) {
         return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />
     }, [activeMode, symbol])
 
-    const contractBottom =
-        activeMode === 'rwaContract' || activeMode === 'cryptoContract' ? (
-            <SharedContractPortfolioBottom mode={activeMode} symbol={symbol} />
-        ) : null
+    const isContractMode = activeMode === 'rwaContract' || activeMode === 'cryptoContract'
+    const contractBottom = isContractMode ? (
+        <SharedContractPortfolioBottom mode={activeMode} symbol={symbol} />
+    ) : null
+    const contractStickyHeader = isContractMode ? (
+        <SharedContractConfigBar mode={activeMode} symbol={symbol} />
+    ) : null
 
     return (
         <TradePageShell
@@ -190,6 +194,7 @@ export default function TradePage({ route }) {
                     onContractSymbolSelect={handleContractSymbolSelect}
                 />
             }
+            stickyHeader={contractStickyHeader}
             content={content}
             bottomArea={contractBottom}
         />
