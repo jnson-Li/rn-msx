@@ -103,6 +103,14 @@ function hasValidUpdateId(value) {
     return Number.isFinite(value) && value >= 0
 }
 
+function getPatchApplyAction(currentEndId, nextStartId, nextEndId) {
+    if (!hasValidUpdateId(currentEndId)) return 'apply'
+    if (!hasValidUpdateId(nextStartId) || !hasValidUpdateId(nextEndId)) return 'resync'
+    if (nextEndId <= currentEndId) return 'skip'
+    if (nextStartId > currentEndId + 1) return 'resync'
+    return 'apply'
+}
+
 // 把一份标准化后的增量数据合并到当前订单簿对象中。
 function mergeOrderBookPatch(currentOrderBook, patchOrderBook) {
     return {
@@ -153,15 +161,10 @@ function replayBufferedPatches(snapshotOrderBook, bufferedPatches = []) {
         const currentEndId = Number(replayedOrderBook.lastUpdateIdEnd ?? NaN)
         const nextStartId = Number(patchOrderBook?.lastUpdateIdStart ?? NaN)
         const nextEndId = Number(patchOrderBook?.lastUpdateIdEnd ?? NaN)
+        const action = getPatchApplyAction(currentEndId, nextStartId, nextEndId)
 
-        if (!hasValidUpdateId(nextStartId) || !hasValidUpdateId(nextEndId)) {
-            return { orderBook: snapshotOrderBook, shouldResync: true }
-        }
-
-        if (nextEndId <= currentEndId) continue
-
-        // Any gap inside the buffered diff queue requires a fresh snapshot sync.
-        if (nextStartId > currentEndId + 1) {
+        if (action === 'skip') continue
+        if (action === 'resync') {
             return { orderBook: snapshotOrderBook, shouldResync: true }
         }
 
@@ -177,6 +180,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     const mergedOrderBookRef = useRef(null)
     const bufferedRealtimePatchesRef = useRef([])
     const isResyncingRef = useRef(false)
+    const allowOptimisticPatchDuringResyncRef = useRef(false)
     const wasConnectedRef = useRef(false)
     const hasConnectedOnceRef = useRef(false)
     const { orderBook, isConnected, setOrderBookStepFilter } = useTradeOrderBookRealtime()
@@ -208,6 +212,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         mergedOrderBookRef.current = null
         bufferedRealtimePatchesRef.current = []
         isResyncingRef.current = false
+        allowOptimisticPatchDuringResyncRef.current = false
         setMergedOrderBook(null)
     }, [symbol, contractType, orderBookPriceStep])
 
@@ -223,12 +228,33 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     )
 
     // 发现断档或 updateId 异常后，触发一次新的快照同步。
+    const appendBufferedPatch = useCallback((patchOrderBook) => {
+        if (!patchOrderBook) return
+
+        const queue = bufferedRealtimePatchesRef.current
+        const lastPatch = queue[queue.length - 1]
+        if (
+            lastPatch?.lastUpdateIdStart === patchOrderBook.lastUpdateIdStart &&
+            lastPatch?.lastUpdateIdEnd === patchOrderBook.lastUpdateIdEnd
+        ) {
+            return
+        }
+
+        queue.push(patchOrderBook)
+    }, [])
+
     const requestSnapshotResync = useCallback(
-        (seedPatch) => {
-            mergedOrderBookRef.current = null
+        (seedPatch, { preserveVisibleOrderBook = false, allowOptimisticPatch = false } = {}) => {
+            if (!preserveVisibleOrderBook) {
+                mergedOrderBookRef.current = null
+            }
+
+            allowOptimisticPatchDuringResyncRef.current =
+                allowOptimisticPatch && Boolean(mergedOrderBookRef.current)
+
             // 把触发重同步的这条 patch 先留下，等新快照回来后再一起重放。
             if (seedPatch) {
-                bufferedRealtimePatchesRef.current.push(seedPatch)
+                appendBufferedPatch(seedPatch)
             }
 
             // 同一时刻只允许一个快照请求在飞，后续 patch 继续先进缓冲区。
@@ -238,7 +264,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
             isResyncingRef.current = true
             refetchSnapshot()
         },
-        [refetchSnapshot],
+        [appendBufferedPatch, refetchSnapshot],
     )
 
     useEffect(() => {
@@ -253,6 +279,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         bufferedRealtimePatchesRef.current = []
         mergedOrderBookRef.current = nextOrderBook
         isResyncingRef.current = false
+        allowOptimisticPatchDuringResyncRef.current = false
         setMergedOrderBook(nextOrderBook)
 
         if (shouldResync) {
@@ -268,10 +295,10 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
 
         if (!isConnected) {
             if (wasConnected) {
-                // 断线后先清掉本地 merge 基线，等下次连上后用新快照重建。
-                mergedOrderBookRef.current = null
+                // 断线时先保留上一帧盘口给 UI 顶住，重连后尽快在旧基线上接增量。
                 bufferedRealtimePatchesRef.current = []
                 isResyncingRef.current = false
+                allowOptimisticPatchDuringResyncRef.current = false
             }
             return
         }
@@ -284,8 +311,11 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
             return
         }
 
-        // 这里处理的是“重连回来”，不是首次进入；要主动拉新快照兜底。
-        requestSnapshotResync()
+        // 重连时先沿用旧盘口做乐观展示，同时后台拉快照做静默校准。
+        requestSnapshotResync(undefined, {
+            preserveVisibleOrderBook: true,
+            allowOptimisticPatch: true,
+        })
     }, [isConnected, orderBookPriceStep, requestSnapshotResync])
 
     useEffect(() => {
@@ -297,9 +327,18 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         const patchStep = nextPatchOrderBook.step != null ? String(nextPatchOrderBook.step) : null
         if (patchStep && patchStep !== String(orderBookPriceStep)) return
 
+        if (isResyncingRef.current) {
+            // 重同步期间不丢新增量，先缓存；如果能接上旧基线，再乐观推到 UI。
+            appendBufferedPatch(nextPatchOrderBook)
+
+            if (!allowOptimisticPatchDuringResyncRef.current || !mergedOrderBookRef.current) {
+                return
+            }
+        }
+
         // 第一份可用快照回来前，先把增量消息缓存起来。
         if (!mergedOrderBookRef.current) {
-            bufferedRealtimePatchesRef.current.push(nextPatchOrderBook)
+            appendBufferedPatch(nextPatchOrderBook)
             return
         }
 
@@ -307,20 +346,13 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         const currentEndId = Number(currentOrderBook.lastUpdateIdEnd ?? NaN)
         const nextStartId = Number(nextPatchOrderBook.lastUpdateIdStart ?? NaN)
         const nextEndId = Number(nextPatchOrderBook.lastUpdateIdEnd ?? NaN)
+        const action = getPatchApplyAction(currentEndId, nextStartId, nextEndId)
 
         // 如果 updateId 不连续，就回退到“快照 + 重放”流程重建订单簿。
-        if (hasValidUpdateId(currentEndId)) {
-            if (!hasValidUpdateId(nextStartId) || !hasValidUpdateId(nextEndId)) {
-                requestSnapshotResync(nextPatchOrderBook)
-                return
-            }
-
-            if (nextEndId <= currentEndId) return
-
-            if (nextStartId > currentEndId + 1) {
-                requestSnapshotResync(nextPatchOrderBook)
-                return
-            }
+        if (action === 'skip') return
+        if (action === 'resync') {
+            requestSnapshotResync(nextPatchOrderBook)
+            return
         }
 
         const nextOrderBook = mergeOrderBookPatch(currentOrderBook, nextPatchOrderBook)

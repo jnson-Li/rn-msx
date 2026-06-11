@@ -35,13 +35,39 @@ class SocketService {
         this._setupAppStateListener()
     }
 
+    canConnectInAppState(state = this._prevAppState) {
+        return state !== 'background'
+    }
+
+    tryForegroundReconnect() {
+        this.manuallyClosed = false
+        this.reconnectAttempts = 0
+
+        this.connect({ preferCachedUrl: true }).catch((cachedError) => {
+            if (SOCKET_LOG.ERROR) {
+                console.error('[TradingWebSocket] foreground cached reconnect failed', cachedError)
+            }
+
+            if (!this.canConnectInAppState()) return
+
+            this.connect({ forceRefreshUrl: true }).catch((freshError) => {
+                if (SOCKET_LOG.ERROR) {
+                    console.error(
+                        '[TradingWebSocket] foreground fresh reconnect failed',
+                        freshError,
+                    )
+                }
+            })
+        })
+    }
+
     _setupAppStateListener() {
         AppState.addEventListener('change', (nextState) => {
             const prev = this._prevAppState
             this._prevAppState = nextState
-            this.isAppActive = nextState === 'active'
+            this.isAppActive = this.canConnectInAppState(nextState)
 
-            if (nextState === 'background' || nextState === 'inactive') {
+            if (nextState === 'background') {
                 this.manuallyClosed = true
                 this.clearReconnectTimer()
                 this.stopHeartbeat()
@@ -58,14 +84,9 @@ class SocketService {
 
                 this.isConnected = false
                 this.emitStatus()
-            } else if (nextState === 'active' && prev !== 'active') {
-                this.manuallyClosed = false
-                this.reconnectAttempts = 0
-                this.connect().catch((error) => {
-                    if (SOCKET_LOG.ERROR) {
-                        console.error('[TradingWebSocket] foreground reconnect failed', error)
-                    }
-                })
+            } else if (prev === 'background' && nextState !== 'background') {
+                // Start reconnecting as soon as the app leaves background.
+                this.tryForegroundReconnect()
             }
         })
     }
@@ -110,7 +131,11 @@ class SocketService {
         this.lastHeartbeatAt = 0
     }
 
-    async resolveSocketUrl() {
+    async resolveSocketUrl({ preferCachedUrl = false, forceRefreshUrl = false } = {}) {
+        if (preferCachedUrl && !forceRefreshUrl && this.url) {
+            return this.url
+        }
+
         this.url = await getActiveKlineWebSocketURL(this.reconnectAttempts)
         return this.url
     }
@@ -211,7 +236,9 @@ class SocketService {
         }
     }
 
-    connect() {
+    connect(options = {}) {
+        const { preferCachedUrl = false, forceRefreshUrl = false } = options
+
         if (this.ws) {
             const state = this.ws.readyState
             if (state === WebSocket.OPEN) {
@@ -232,9 +259,9 @@ class SocketService {
         this.isConnecting = true
         const connectionToken = ++this.connectionToken
 
-        this.pendingConnectPromise = this.resolveSocketUrl()
+        this.pendingConnectPromise = this.resolveSocketUrl({ preferCachedUrl, forceRefreshUrl })
             .then((socketUrl) => {
-                if (this.connectionToken !== connectionToken || !this.isAppActive) {
+                if (this.connectionToken !== connectionToken || !this.canConnectInAppState()) {
                     throw new Error('Stale websocket connection attempt')
                 }
 
@@ -389,7 +416,12 @@ class SocketService {
     }
 
     scheduleReconnect() {
-        if (!this.isAppActive || this.manuallyClosed || this.reconnectTimer || this.isConnecting) {
+        if (
+            !this.canConnectInAppState() ||
+            this.manuallyClosed ||
+            this.reconnectTimer ||
+            this.isConnecting
+        ) {
             return
         }
 
