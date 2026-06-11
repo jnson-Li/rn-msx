@@ -520,6 +520,9 @@ export default function PersonalCenter({ navigation }) {
                 case 'about':
                     navigation.navigate('About')
                     break
+                case 'card':
+                    navigation.navigate('CardCenter')
+                    break
                 default:
                     navigation.navigate(jumpUrl)
             }
