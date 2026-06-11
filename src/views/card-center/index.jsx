@@ -6,6 +6,7 @@ import { activateCardCoupon } from '@/api/card'
 import CardIllustrateIcon from '@/assets/icon/card/CardIllustrateIcon'
 import CardRecordIcon from '@/assets/icon/card/CardRecordIcon'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 import CardCouponFilterBar from './components/CardCouponFilterBar'
 import CardFilterSheet from './components/CardFilterSheet'
 import CardCouponDetailSheet from './components/CardCouponDetailSheet'
@@ -17,6 +18,7 @@ const CardCenter = () => {
     const navigation = useNavigation()
     const { t } = useTranslation()
     const toast = useToast()
+    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
     const activatingRewardIdRef = useRef(null)
     const [detailCoupon, setDetailCoupon] = useState(null)
     const {
@@ -61,6 +63,9 @@ const CardCenter = () => {
 
             activatingRewardIdRef.current = item.rewardId
             try {
+                const kycPassed = await ensureKycPassed()
+                if (!kycPassed) return
+
                 const res = await activateCardCoupon({ rewardId: item.rewardId })
                 if (res?.extra?.code !== 0) {
                     toast.show({
@@ -86,7 +91,7 @@ const CardCenter = () => {
                 activatingRewardIdRef.current = null
             }
         },
-        [t, toast, onRefresh, handlePressUse],
+        [t, toast, onRefresh, handlePressUse, ensureKycPassed],
     )
 
     useLayoutEffect(() => {
