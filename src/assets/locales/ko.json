@@ -557,7 +557,7 @@
     "account_asset_withdraw_risk_continue": "계속 출금",
     "account_asset_withdraw_address_tip_title": "알림",
     "account_asset_withdraw_address_tip_content": "자산 손실을 방지하기 위해 주소가 정확한지 신중히 확인하세요.",
-    "account_asset_withdraw_address_tip_dont_remind_24h": "24시간 동안 다시 알리지 않기",
+    "account_asset_withdraw_address_tip_dont_remind_24h": "5분 동안 다시 알리지 않기",
     "account_asset_withdraw_address_tip_confirm": "확인",
     "account_asset_withdraw_submitted": "출금 신청이 제출되었습니다",
     "account_asset_withdraw_confirmation": "출금은 1분 내에 확인됩니다\n온체인 혼잡으로 인해 지연될 수 있습니다. 자금이 도착하지 않은 경우 로그인 이메일을 제공하고 고객 서비스에 문의하시면 즉시 확인 및 처리해 드립니다",

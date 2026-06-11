@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { appStore, persistor, resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { navigationRef } from '@/navigation/navigation'
+import { WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY } from '@/constants/storageKeys'
 
 let isForceLoggingOut = false
 
@@ -10,6 +11,7 @@ export async function clearSessionAndLogout() {
     syncToken('')
 
     await AsyncStorage.removeItem('token')
+    await AsyncStorage.removeItem(WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY)
     await persistor.flush()
 }
 
