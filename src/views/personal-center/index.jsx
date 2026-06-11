@@ -37,11 +37,13 @@ import {
     WalletIcon,
     CopyIcon,
     CalendarIcon,
+    CardIcon
 } from '@/assets/icon'
 import Icon from '@/components/Icon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { showCustomerService } from '@/utils/intercom'
 import { proportStyles } from '@/styles/proportStyles'
 import { APP_VERSION_CHECK_CACHE_KEY, hasNewAppVersion } from '@/utils/appVersion'
@@ -271,6 +273,13 @@ const MORE_ITEMS = [
         icon: <MaiPointIcon size={22} />,
         needLogin: false,
     },
+    {
+        key: 'card',
+        label: '卡券中心',
+        labelKey: 'personal_center_card_center',
+        icon: <CardIcon size={22} />,
+        needLogin: false,
+    },
 ]
 
 // 帮助
@@ -289,6 +298,7 @@ const HELP_ITEMS = [
         icon: <CheckVersionIcon size={22} />,
         needLogin: false,
     },
+
 ]
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
@@ -309,6 +319,7 @@ export default function PersonalCenter({ navigation }) {
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
+    const { requireLogin } = useRequireLogin()
     const { t } = useTranslation()
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
@@ -513,6 +524,9 @@ export default function PersonalCenter({ navigation }) {
                 break
             case 'maipoint':
                 navigation.navigate('News')
+                break
+            case 'card':
+                requireLogin(() => navigation.navigate('CardCenter'))
                 break
             default:
                 console.log('More item pressed:', item.key)

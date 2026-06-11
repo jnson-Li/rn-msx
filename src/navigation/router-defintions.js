@@ -47,6 +47,9 @@ import GlobalTransfer from '@/views/global-transfer'
 import WebActivityIndex from '@/views/web-activity'
 import ExternalWebIndex from '@/views/external-web'
 import News from '@/views/news'
+import CardCenter from '@/views/card-center'
+import CardCenterGuide from '@/views/card-center/components/CardCenterGuide'
+import CardCenterRecord from '@/views/card-center/components/CardCenterRecord'
 import Stonks100Details from '@/views/stonks100-details'
 import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
 import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
@@ -437,6 +440,27 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'news_m_point_title',
+    },
+    {
+        routeName: 'CardCenter',
+        component: CardCenter,
+        headerShown: true,
+        presentation: 'card',
+        title: 'personal_center_card_center',
+    },
+    {
+        routeName: 'CardCenterGuide',
+        component: CardCenterGuide,
+        headerShown: true,
+        presentation: 'card',
+        title: 'card_center_guide_title',
+    },
+    {
+        routeName: 'CardCenterRecord',
+        component: CardCenterRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'card_center_record_title',
     },
     {
         routeName: 'GlobalTransfer',

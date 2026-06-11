@@ -1,10 +1,28 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 
+const appendUniqueItems = (current, nextItems, getItemKey) => {
+    const prev = Array.isArray(current) ? current : []
+    if (!getItemKey || nextItems.length === 0) {
+        return [...prev, ...nextItems]
+    }
+
+    const existingKeys = new Set(prev.map(getItemKey))
+    const uniqueNextItems = nextItems.filter((item) => {
+        const key = getItemKey(item)
+        if (existingKeys.has(key)) return false
+        existingKeys.add(key)
+        return true
+    })
+
+    return [...prev, ...uniqueNextItems]
+}
+
 export function useLoadMore(fetchFunction, options = {}) {
     const {
         initialPageIndex = 1,
         initialPageSize = 10,
         formatter = (res) => res?.data?.list || [],
+        getItemKey,
         immediate = true,
         initialParams = {}, // 初始额外参数
     } = options
@@ -21,6 +39,7 @@ export function useLoadMore(fetchFunction, options = {}) {
 
     // 使用ref记录是否已初始化和最新状态
     const initialized = useRef(false)
+    const loadingRef = useRef(false)
     const paginationRef = useRef(pagination)
     const extraParamsRef = useRef(extraParams)
 
@@ -36,6 +55,11 @@ export function useLoadMore(fetchFunction, options = {}) {
     // 稳定的fetchData函数
     const fetchData = useCallback(
         async (paginationParams, additionalParams = {}, isRefresh = false) => {
+            if (loadingRef.current && !isRefresh) {
+                return []
+            }
+
+            loadingRef.current = true
             const loadingState = isRefresh ? setRefreshing : setLoading
             loadingState(true)
 
@@ -59,7 +83,7 @@ export function useLoadMore(fetchFunction, options = {}) {
                 if (isRefresh) {
                     setData(formatted)
                 } else {
-                    setData((current) => [...(Array.isArray(current) ? current : []), ...formatted])
+                    setData((current) => appendUniqueItems(current, formatted, getItemKey))
                 }
 
                 setHasMore(formatted.length >= paginationParams.PageSize)
@@ -68,16 +92,17 @@ export function useLoadMore(fetchFunction, options = {}) {
                 console.error('请求失败:', err)
                 return []
             } finally {
+                loadingRef.current = false
                 loadingState(false)
             }
         },
-        [fetchFunction, formatter],
+        [fetchFunction, formatter, getItemKey],
     )
 
     // 加载更多
     const loadMore = useCallback(
         async (additionalParams = {}) => {
-            if (!hasMore || loading) return
+            if (!hasMore || loading || loadingRef.current) return
 
             const currentPagination = paginationRef.current
             const nextPageIndex = currentPagination.PageIndex + 1
@@ -109,12 +134,12 @@ export function useLoadMore(fetchFunction, options = {}) {
     // 更新额外参数并重新加载数据
     const updateParams = useCallback(
         async (newParams, shouldRefresh = true) => {
-            setExtraParams((prev) => ({ ...prev, ...newParams }))
+            const merged = { ...extraParamsRef.current, ...newParams }
+            extraParamsRef.current = merged
+            setExtraParams(merged)
 
             if (shouldRefresh) {
-                setTimeout(() => {
-                    onRefresh()
-                }, 0)
+                await onRefresh()
             }
         },
         [onRefresh],
@@ -172,6 +197,10 @@ export function useLoadMore(fetchFunction, options = {}) {
         }
     }, [immediate, initialPageIndex, initialPageSize])
 
+    const patchData = useCallback((patcher) => {
+        setData((current) => patcher(Array.isArray(current) ? current : []))
+    }, [])
+
     return {
         data,
         loadMore,
@@ -184,5 +213,6 @@ export function useLoadMore(fetchFunction, options = {}) {
         updateParams,
         reset,
         manualLoad,
+        patchData,
     }
 }
