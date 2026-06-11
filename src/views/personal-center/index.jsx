@@ -23,6 +23,32 @@ import { PreferenceSettingIcon } from '@/assets/icon'
 import Icon from '@/components/Icon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
+import {
+    PersonalTransferIcon,
+    CardManageIcon,
+    RwaIcon,
+    RwaContractIcon,
+    SpotContractIcon,
+    AnnouncementCenterIcon,
+    WelfareCenterIcon,
+    MaiPointIcon,
+    OnlineServiceIcon,
+    PreferenceSettingIcon,
+    RechargeRecordIcon,
+    WithdrawalRecordIcon,
+    TransferRecordIcon,
+    GlobalRemitIcon,
+    CheckVersionIcon,
+    WalletIcon,
+    CopyIcon,
+    CalendarIcon,
+    CardIcon,
+} from '@/assets/icon'
+import Icon from '@/components/Icon'
+import CardBindingPop from '@/views/accont/components/CardBindingPop'
+import NotYetOpen from '@/components/NotYetOpen'
+import { useWalletH5Access } from '@/hooks/useWalletH5Access'
+import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { showCustomerService } from '@/utils/intercom'
 import { openBannerLink } from '@/utils/bannerLink'
 import { proportStyles } from '@/styles/proportStyles'
@@ -165,6 +191,55 @@ const normalizeRouteKey = (value) => normalizeRouteName(value).toLowerCase()
 const getEntryKey = (entry, categoryCode, index) =>
     `${categoryCode || 'user-center-category'}-${normalizeRouteName(entry?.jump_url) || index}-${index}`
 
+// 更多
+const MORE_ITEMS = [
+    {
+        key: 'announcement',
+        label: '公告中心',
+        labelKey: 'account_asset_announcement_center',
+        icon: <AnnouncementCenterIcon size={22} />,
+        needLogin: false,
+    },
+    // {
+    //     key: 'welfare',
+    //     label: '福利中心',
+    //     labelKey: 'personal_center_welfare_center',
+    //     icon: <WelfareCenterIcon size={22} />,
+    //     needLogin: false,
+    // },
+    {
+        key: 'maipoint',
+        label: '麦点',
+        labelKey: 'personal_center_maipoint',
+        icon: <MaiPointIcon size={22} />,
+        needLogin: false,
+    },
+    {
+        key: 'card',
+        label: '卡券中心',
+        labelKey: 'personal_center_card_center',
+        icon: <CardIcon size={22} />,
+        needLogin: false,
+    },
+]
+
+// 帮助
+const HELP_ITEMS = [
+    {
+        key: 'online',
+        label: '在线客服',
+        labelKey: 'account_asset_online_support',
+        icon: <OnlineServiceIcon size={22} />,
+        needLogin: false,
+    },
+    {
+        key: 'check',
+        label: '检查更新',
+        labelKey: 'stonks_about_us',
+        icon: <CheckVersionIcon size={22} />,
+        needLogin: false,
+    },
+]
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
@@ -186,6 +261,7 @@ export default function PersonalCenter({ navigation }) {
     console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
     const { t, i18n } = useTranslation()
+    const { requireLogin } = useRequireLogin()
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
     const displayName =
@@ -454,28 +530,6 @@ export default function PersonalCenter({ navigation }) {
         },
         [navigation, userType],
     )
-
-    const handleCopyUid = useCallback(() => {
-        const now = Date.now()
-        if (now < uidCopyCooldownUntilRef.current) return
-        uidCopyCooldownUntilRef.current = now + 2000
-
-        useCopyToClipboard(String(userInfo.id))
-            .then(() => {
-                toast.show({
-                    message: t('commonall_toast_text_copied'),
-                    type: 'success',
-                })
-            })
-            .catch((e) => {
-                console.error(e)
-                toast.show({
-                    message:
-                        t('colisting_share_btn_copy_link') + t('commonall_resultpage_tag_failed'),
-                    type: 'error',
-                })
-            })
-    }, [userInfo.id, t, toast])
 
     const availableUserCenterCategories = useMemo(
         () =>

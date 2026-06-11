@@ -48,6 +48,7 @@ import OrderBookViewBothIcon from './OrderBookViewIcons'
 import { OrderBookViewSellIcon, OrderBookViewBuyIcon } from './OrderBookViewIcons'
 import CalendarIcon from './accont/CalendarIcon'
 import SwapIcon from './SwapIcon'
+import CardIcon from './CardIcon'
 export {
     FavoriteIcon,
     InfoLogin,
@@ -107,4 +108,5 @@ export {
     OrderBookViewBuyIcon,
     CalendarIcon,
     SwapIcon,
+    CardIcon
 }
