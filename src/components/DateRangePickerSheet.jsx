@@ -385,7 +385,7 @@ export default function DateRangePickerSheet({
                             <Button
                                 type="black"
                                 title={t('commonall_filter_btn_apply')}
-                                fontColor={themeColors.colorTextWhite}
+                                fontColor={theme === 'dark' ? '#000' : '#fff'}
                                 isRounded
                                 height={40}
                                 onPress={handleConfirm}
