@@ -20,8 +20,6 @@ import BackuconV2 from '@/assets/icon/BackuconV2' // 个人中心返回
 import HomeService from '@/assets/icon/HomeService'
 import { useToast } from '@/hooks/useToast.jsx'
 import { PreferenceSettingIcon } from '@/assets/icon'
-import Icon from '@/components/Icon'
-import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
 import {
     PersonalTransferIcon,
@@ -33,7 +31,6 @@ import {
     WelfareCenterIcon,
     MaiPointIcon,
     OnlineServiceIcon,
-    PreferenceSettingIcon,
     RechargeRecordIcon,
     WithdrawalRecordIcon,
     TransferRecordIcon,
@@ -46,7 +43,6 @@ import {
 } from '@/assets/icon'
 import Icon from '@/components/Icon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
-import NotYetOpen from '@/components/NotYetOpen'
 import { useWalletH5Access } from '@/hooks/useWalletH5Access'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { showCustomerService } from '@/utils/intercom'
