@@ -47,13 +47,22 @@ function RecordDetailRow({ label, value, useFontForAllLanguages = false, numberO
 
 const formatFeeDisplay = (rate, fixFee) => {
     const hasFixFee = fixFee != null && !new BigNumber(String(fixFee)).isZero()
+    const formatRate = (value) =>
+        formatNumberWithCommasFixed2(new BigNumber(String(value)).times(100).toString(), '0.00')
+
     if (hasFixFee) {
         const parts = []
-        if (rate != null) parts.push(`${formatNumberWithCommasFixed2(rate, '0.00')}%`)
+        if (rate != null) {
+            parts.push(`${formatRate(rate)}%`)
+        }
         parts.push(`${formatNumberWithCommasFixed2(fixFee, '0.00')} USDT`)
         return parts.join(' + ')
     }
-    if (rate != null) return `${formatNumberWithCommasFixed2(rate, '0.00')}%`
+
+    if (rate != null) {
+        return `${formatRate(rate)}%`
+    }
+
     return ''
 }
 
@@ -164,10 +173,7 @@ export default function AssetBillDepositTab() {
                             />
                             <RecordDetailRow
                                 label={t('xcard_actual_fee')}
-                                value={formatNumberWithCommasFixed2(
-                                    calcFee(item.fee, item.fixFee),
-                                    '0.00',
-                                )}
+                                value={formatNumberWithCommasFixed2(item.fee, '0.00', 8, true)}
                                 useFontForAllLanguages
                             />
                             <RecordDetailRow
