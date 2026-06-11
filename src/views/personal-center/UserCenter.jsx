@@ -17,7 +17,7 @@ import ModifyIcon from '@/assets/icon/ModifyIcon'
 import { CloseIcon } from '@/assets/icon'
 import Shield from '@/assets/icon/security_code/Shield'
 import Query from '@/assets/icon/security_code/Query'
-import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
+import RightCheck from '@/assets/icon/security_code/RightCheck'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
@@ -35,7 +35,7 @@ import { setUserInfo } from '@/store/slices/userslices'
 import { resetMarketUiState } from '@/store/slices/market-slice'
 import { clearAllMarketData } from '@/store/slices/market-data-slice'
 import translations from '@/views/login/components/code-info'
-import VerificationCodeInput from '@/components/VerificationCodeInput'
+import CodeInput from './components/CodeInput'
 import AliyunCaptcha from '@/components/AliyunCaptcha'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import {
@@ -119,6 +119,11 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(20),
     },
+    rowValueCode: {
+        textAlign: 'right',
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
     rowArrow: {
         marginLeft: proportionalScale(4),
     },
@@ -170,24 +175,21 @@ const styles = StyleSheet.create({
         height: proportionalVerticalScale(44),
     },
     authButtonText: {
-        fontSize: proportionalFontScale(14),
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
     },
     logoutModalContent: {
         width: proportionalScale(320),
         paddingTop: proportionalVerticalScale(32),
     },
     recommendCard: {
-        minHeight: proportionalVerticalScale(68),
         borderRadius: proportionalScale(12),
-        borderWidth: 1,
-        paddingHorizontal: proportionalScale(16),
-        paddingVertical: proportionalVerticalScale(12),
+        padding: proportionalVerticalScale(12),
         marginBottom: proportionalVerticalScale(28),
         flexDirection: 'row',
         alignItems: 'center',
     },
     recommendText: {
-        flex: 1,
         marginLeft: proportionalScale(12),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(22),
@@ -242,48 +244,41 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     phishingHeroTitle: {
-        marginTop: proportionalVerticalScale(36),
-        fontSize: proportionalFontScale(30),
-        lineHeight: proportionalFontScale(38),
-        fontWeight: '700',
+        marginTop: proportionalVerticalScale(20),
+        fontSize: proportionalFontScale(24),
+        lineHeight: proportionalFontScale(30),
+        fontWeight: '600',
     },
     phishingDesc: {
-        marginTop: proportionalVerticalScale(14),
-        fontSize: proportionalFontScale(15),
-        lineHeight: proportionalFontScale(22),
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
     },
     phishingWarning: {
-        marginTop: proportionalVerticalScale(52),
-        borderRadius: proportionalScale(8),
-        paddingHorizontal: proportionalScale(16),
-        paddingVertical: proportionalVerticalScale(14),
-        backgroundColor: 'rgba(255, 145, 0, 0.06)',
+        marginTop: proportionalVerticalScale(20),
+        borderRadius: proportionalScale(12),
+        padding: proportionalScale(8),
     },
     phishingWarningText: {
-        color: '#FF8A00',
-        fontSize: proportionalFontScale(14),
-        lineHeight: proportionalFontScale(22),
+        fontSize: proportionalFontScale(12),
     },
     phishingLabel: {
-        marginTop: proportionalVerticalScale(40),
-        marginBottom: proportionalVerticalScale(12),
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalFontScale(22),
+        marginTop: proportionalVerticalScale(32),
+        marginBottom: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(14),
         fontWeight: '500',
     },
     phishingInputWrap: {
-        height: proportionalVerticalScale(56),
+        height: proportionalVerticalScale(46),
         borderRadius: proportionalScale(8),
-        borderWidth: 1,
         paddingHorizontal: proportionalScale(16),
         flexDirection: 'row',
         alignItems: 'center',
     },
     phishingInput: {
         flex: 1,
-        fontSize: proportionalFontScale(18),
-        lineHeight: proportionalFontScale(24),
-        paddingVertical: 0,
+        textAlign: 'left',
+        fontSize: proportionalFontScale(16),
     },
     phishingClearButton: {
         width: proportionalScale(32),
@@ -291,10 +286,15 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    phishingRule1: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: proportionalVerticalScale(12),
+    },
     phishingRule: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: proportionalVerticalScale(16),
+        marginTop: proportionalVerticalScale(8),
     },
     phishingRuleText: {
         marginLeft: proportionalScale(10),
@@ -309,49 +309,54 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(28),
     },
     emailVerifyTitle: {
-        marginTop: proportionalVerticalScale(72),
-        fontSize: proportionalFontScale(30),
-        lineHeight: proportionalFontScale(38),
-        fontWeight: '700',
+        marginTop: proportionalVerticalScale(20),
+        fontSize: proportionalFontScale(24),
+        lineHeight: proportionalFontScale(30),
+        fontWeight: '600',
     },
     emailVerifyDesc: {
-        marginTop: proportionalVerticalScale(18),
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalFontScale(28),
+        marginTop: proportionalVerticalScale(8),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(22),
     },
     resendText: {
         alignSelf: 'flex-end',
         color: '#46B80F',
-        fontSize: proportionalFontScale(15),
+        fontSize: proportionalFontScale(14),
+        fontWeight: '500',
         lineHeight: proportionalFontScale(22),
     },
     resultCodeBox: {
-        marginTop: proportionalVerticalScale(68),
-        height: proportionalVerticalScale(58),
+        marginTop: proportionalVerticalScale(32),
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalScale(8),
         borderRadius: proportionalScale(8),
         borderWidth: 1,
         alignItems: 'center',
         justifyContent: 'center',
     },
     resultCode: {
-        fontSize: proportionalFontScale(28),
-        lineHeight: proportionalFontScale(34),
-        fontWeight: '700',
+        fontSize: proportionalFontScale(24),
+        lineHeight: proportionalFontScale(30),
+        fontWeight: '500',
     },
     bottomFixedButton: {
         marginTop: 'auto',
         marginBottom: proportionalVerticalScale(28),
     },
+    explainTitle1: {
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
+    },
     explainTitle: {
-        marginTop: proportionalVerticalScale(28),
-        fontSize: proportionalFontScale(20),
-        lineHeight: proportionalFontScale(28),
-        fontWeight: '700',
+        marginTop: proportionalVerticalScale(24),
+        fontSize: proportionalFontScale(16),
+        fontWeight: '500',
     },
     explainBody: {
         marginTop: proportionalVerticalScale(16),
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalFontScale(26),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(22),
     },
     explainButton: {
         marginTop: proportionalVerticalScale(28),
@@ -585,7 +590,6 @@ export default function UserCenter() {
         if (sendingPhishingCode || !userInfo?.email) return false
 
         try {
-            Keyboard.dismiss()
             setSendingPhishingCode(true)
 
             const captchaResult = await aliyunCaptchaRef.current?.verify()
@@ -638,14 +642,13 @@ export default function UserCenter() {
         }
 
         try {
-            Keyboard.dismiss()
             setBindingPhishingCode(true)
 
             const response = await bindPhishingCode({
                 email_code: emailCode,
                 phishing_code: phishingCode,
             })
-
+            console.log('[设置钓鱼码] >', response)
             if (response?.extra?.code === 0) {
                 await refreshUserProfile()
                 toast.show({
@@ -770,17 +773,12 @@ export default function UserCenter() {
             <VStack style={styles.tabContent}>
                 {!hasPhishingCode && (
                     <Pressable
-                        style={[
-                            styles.recommendCard,
-                            {
-                                borderColor:
-                                    theme === 'dark' ? 'rgba(255,255,255,0.08)' : '#EDEDED',
-                            },
-                        ]}
+                        style={[styles.recommendCard]}
                         onPress={openPhishingInput}
+                        className="border border-[--color-border-line]"
                     >
                         <Shield size={proportionalScale(26)} />
-                        <View style={{ flex: 1 }}>
+                        <View>
                             <AppText
                                 className="text-[--color-text]"
                                 style={styles.recommendText}
@@ -810,11 +808,8 @@ export default function UserCenter() {
                     onPress: googleverificationHandler,
                 })}
                 <AppText
-                    className="text-[--color-text-weak]"
-                    style={[
-                        styles.securitySectionTitle,
-                        { borderColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : '#EDEDED' },
-                    ]}
+                    className="text-[--color-text-subtle] border-[--color-border-line]"
+                    style={[styles.securitySectionTitle]}
                     fontFamily="regular"
                 >
                     高级安全设置
@@ -832,14 +827,16 @@ export default function UserCenter() {
                                     </AppText>
                                 </View>
                             )}
-                            <AppText
-                                className="text-[--color-text-weak]"
-                                style={styles.rowValue}
-                                numberOfLines={1}
-                                fontFamily="regular"
-                            >
-                                {hasPhishingCode ? t('commonall_action_modify') : '未设置'}
-                            </AppText>
+                            <HStack className="items-center justify-end flex-1">
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.rowValueCode}
+                                    numberOfLines={1}
+                                    fontFamily="regular"
+                                >
+                                    {hasPhishingCode ? t('commonall_action_modify') : '未设置'}
+                                </AppText>
+                            </HStack>
                         </HStack>
                     ),
                 })}
@@ -877,7 +874,7 @@ export default function UserCenter() {
             <View style={styles.sheetContent}>
                 <AppText
                     className="text-[--color-text]"
-                    style={styles.explainTitle}
+                    style={styles.explainTitle1}
                     fontFamily="medium"
                 >
                     防钓鱼码是如何运作的？
@@ -904,7 +901,7 @@ export default function UserCenter() {
                     如果您收到可疑邮件或短信，请联系我们的客服查看该邮件或短信是否真实可靠。我们将全天候为您服务。
                 </AppText>
                 <AppButton
-                    className="flex-1 rounded-full"
+                    className="flex-1 mt-6 rounded-full"
                     style={styles.authButton}
                     textStyle={styles.authButtonText}
                     textClassName="font-medium"
@@ -937,8 +934,12 @@ export default function UserCenter() {
                         </AppText>
                     </View>
 
-                    <View style={styles.phishingWarning}>
-                        <AppText style={styles.phishingWarningText} fontFamily="regular">
+                    <View style={styles.phishingWarning} className="bg-[--background-color-bg-tip]">
+                        <AppText
+                            style={styles.phishingWarningText}
+                            className="text-[--color-text-warning]"
+                            fontFamily="regular"
+                        >
                             请设置一个容易记住但不易被他人猜到的代码，请勿使用生日、手机号等易猜测信息。
                         </AppText>
                     </View>
@@ -951,16 +952,12 @@ export default function UserCenter() {
                         防钓鱼码
                     </AppText>
                     <View
-                        style={[
-                            styles.phishingInputWrap,
-                            {
-                                borderColor: phishingCode
-                                    ? '#000'
-                                    : theme === 'dark'
-                                      ? 'rgba(255,255,255,0.18)'
-                                      : '#E5E5E5',
-                            },
-                        ]}
+                        style={[styles.phishingInputWrap]}
+                        className={`border ${
+                            phishingCode
+                                ? 'border-[--color-text]'
+                                : 'border-[--border-color-border-line-disable]'
+                        }`}
                     >
                         <TextInput
                             value={phishingCode}
@@ -986,11 +983,8 @@ export default function UserCenter() {
                         )}
                     </View>
 
-                    <View style={styles.phishingRule}>
-                        <FavoriteCheck
-                            size={proportionalScale(16)}
-                            fill={phishingLengthValid ? '#46B80F' : '#A9A9A9'}
-                        />
+                    <View style={styles.phishingRule1}>
+                        <RightCheck size={proportionalScale(16)} status={phishingFormatValid} />
                         <AppText
                             style={[
                                 styles.phishingRuleText,
@@ -1001,10 +995,7 @@ export default function UserCenter() {
                         </AppText>
                     </View>
                     <View style={styles.phishingRule}>
-                        <FavoriteCheck
-                            size={proportionalScale(16)}
-                            fill={phishingFormatValid ? '#46B80F' : '#A9A9A9'}
-                        />
+                        <RightCheck size={proportionalScale(16)} status={phishingFormatValid} />
                         <AppText
                             style={[
                                 styles.phishingRuleText,
@@ -1019,13 +1010,13 @@ export default function UserCenter() {
                         style={styles.phishingExplainLink}
                         onPress={openPhishingExplainSheet}
                     >
-                        <DashedUnderlineText subtle style={{ fontSize: proportionalFontScale(15) }}>
+                        <DashedUnderlineText subtle style={{ fontSize: proportionalFontScale(14) }}>
                             防钓鱼码是如何运作的？
                         </DashedUnderlineText>
                     </Pressable>
 
                     <AppButton
-                        className="mt-5 rounded-full"
+                        className="mt-6 rounded-full"
                         style={styles.authButton}
                         textStyle={styles.authButtonText}
                         textClassName="font-medium"
@@ -1067,7 +1058,7 @@ export default function UserCenter() {
                         邮箱验证
                     </AppText>
                     <AppText
-                        className="text-[--color-text-weak]"
+                        className="text-[--color-text-subtle]"
                         style={styles.emailVerifyDesc}
                         fontFamily="regular"
                     >
@@ -1078,16 +1069,20 @@ export default function UserCenter() {
                         。如果您未在收件箱内看到此验证码，请查看您的垃圾箱
                     </AppText>
 
-                    <VerificationCodeInput getCodeValue={setEmailCode} />
+                    <CodeInput getCodeValue={setEmailCode} />
 
-                    <Pressable onPress={sendPhishingEmailCode} disabled={sendingPhishingCode}>
+                    <Pressable
+                        onPress={sendPhishingEmailCode}
+                        className="mt-3"
+                        disabled={sendingPhishingCode}
+                    >
                         <AppText style={styles.resendText} fontFamily="medium">
                             {sendingPhishingCode ? '发送中...' : '重新发送验证码'}
                         </AppText>
                     </Pressable>
 
                     <AppButton
-                        className="mt-5 rounded-full"
+                        className="mt-6 rounded-full"
                         style={styles.authButton}
                         textStyle={styles.authButtonText}
                         textClassName="font-medium"
@@ -1133,7 +1128,7 @@ export default function UserCenter() {
                         防钓鱼码
                     </AppText>
                     <AppText
-                        className="text-[--color-text-weak]"
+                        className="text-[--color-text-subtle]"
                         style={styles.phishingDesc}
                         fontFamily="regular"
                     >
@@ -1141,14 +1136,8 @@ export default function UserCenter() {
                     </AppText>
 
                     <View
-                        className="bg-[--color-background-primary100]"
-                        style={[
-                            styles.resultCodeBox,
-                            {
-                                borderColor:
-                                    theme === 'dark' ? 'rgba(255,255,255,0.08)' : '#E5E5E5',
-                            },
-                        ]}
+                        className="bg-[--color-background-primary100] border-[--border-color-border-line-disable]"
+                        style={[styles.resultCodeBox]}
                     >
                         <AppText
                             className="text-[--color-text]"
@@ -1158,18 +1147,17 @@ export default function UserCenter() {
                             {displayedPhishingCode || '--'}
                         </AppText>
                     </View>
-
-                    <AppButton
-                        className="mt-5 rounded-full"
-                        style={styles.authButton}
-                        textStyle={styles.authButtonText}
-                        textClassName="font-medium"
-                        onPress={openPhishingInput}
-                        type="contrast"
-                    >
-                        更改
-                    </AppButton>
                 </View>
+                <AppButton
+                    className="mx-4 mb-6 rounded-full"
+                    style={styles.authButton}
+                    textStyle={styles.authButtonText}
+                    textClassName="font-medium"
+                    onPress={openPhishingInput}
+                    type="contrast"
+                >
+                    更改
+                </AppButton>
                 {renderPhishingExplainSheet()}
             </View>
         )
