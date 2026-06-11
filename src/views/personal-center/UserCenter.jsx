@@ -13,6 +13,7 @@ import Icon from '@/components/Icon'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 import BottomCard from '@/components/BottomCard'
 import BackuconV2 from '@/assets/icon/BackuconV2'
+import BackIcon from '@/assets/icon/BackIcon'
 import ModifyIcon from '@/assets/icon/ModifyIcon'
 import { CloseIcon } from '@/assets/icon'
 import Shield from '@/assets/icon/security_code/Shield'
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: proportionalScale(16),
     },
     phishingHeader: {
-        height: proportionalVerticalScale(56),
+        height: proportionalVerticalScale(48),
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -320,11 +321,18 @@ const styles = StyleSheet.create({
         lineHeight: proportionalFontScale(22),
     },
     resendText: {
-        alignSelf: 'flex-end',
-        color: '#46B80F',
         fontSize: proportionalFontScale(14),
-        fontWeight: '500',
         lineHeight: proportionalFontScale(22),
+    },
+    sendCodeButton: {
+        alignSelf: 'flex-end',
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(8),
+        paddingVertical: proportionalVerticalScale(8),
+    },
+    sendCodeText: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(16),
     },
     resultCodeBox: {
         marginTop: proportionalVerticalScale(32),
@@ -410,6 +418,7 @@ export default function UserCenter() {
     const phishingExplainSheetRef = useRef(null)
     const aliyunCaptchaRef = useRef(null)
     const nicknameDraftRef = useRef(userInfo?.preference?.nickname || '')
+    const phishingCountdownTimerRef = useRef(null)
     const uidCopyCooldownUntilRef = useRef(0)
     const [tabIndex, setTabIndex] = useState(0)
     const [nickname, setNickname] = useState(userInfo?.preference?.nickname || '')
@@ -420,6 +429,7 @@ export default function UserCenter() {
     const [emailCode, setEmailCode] = useState('')
     const [sendingPhishingCode, setSendingPhishingCode] = useState(false)
     const [bindingPhishingCode, setBindingPhishingCode] = useState(false)
+    const [phishingCountdown, setPhishingCountdown] = useState(0)
     const [logOutModal, setLogOutModal] = useState(false)
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
@@ -451,6 +461,33 @@ export default function UserCenter() {
     useEffect(() => {
         loadUserProfile()
     }, [loadUserProfile])
+
+    useEffect(() => {
+        return () => {
+            if (phishingCountdownTimerRef.current) {
+                clearInterval(phishingCountdownTimerRef.current)
+            }
+        }
+    }, [])
+
+    const startPhishingCountdown = useCallback(() => {
+        setPhishingCountdown(60)
+
+        if (phishingCountdownTimerRef.current) {
+            clearInterval(phishingCountdownTimerRef.current)
+        }
+
+        phishingCountdownTimerRef.current = setInterval(() => {
+            setPhishingCountdown((prev) => {
+                if (prev <= 1) {
+                    clearInterval(phishingCountdownTimerRef.current)
+                    phishingCountdownTimerRef.current = null
+                    return 0
+                }
+                return prev - 1
+            })
+        }, 1000)
+    }, [])
 
     const handleCopyUid = useCallback(() => {
         const now = Date.now()
@@ -587,7 +624,7 @@ export default function UserCenter() {
     }, [phishingStep])
 
     const sendPhishingEmailCode = useCallback(async () => {
-        if (sendingPhishingCode || !userInfo?.email) return false
+        if (sendingPhishingCode || phishingCountdown > 0 || !userInfo?.email) return false
 
         try {
             setSendingPhishingCode(true)
@@ -606,6 +643,7 @@ export default function UserCenter() {
                     message: t('bind_email_success_sent'),
                     type: 'success',
                 })
+                startPhishingCountdown()
                 return true
             }
 
@@ -624,7 +662,7 @@ export default function UserCenter() {
         } finally {
             setSendingPhishingCode(false)
         }
-    }, [sendingPhishingCode, t, toast, userInfo?.email])
+    }, [phishingCountdown, sendingPhishingCode, startPhishingCountdown, t, toast, userInfo?.email])
 
     const handleConfirmPhishingCode = useCallback(async () => {
         if (!phishingCodeValid || sendingPhishingCode) return
@@ -923,7 +961,7 @@ export default function UserCenter() {
                 <View style={styles.phishingPage}>
                     <View style={styles.phishingHeader}>
                         <Pressable style={styles.phishingBackButton} onPress={handlePhishingBack}>
-                            <BackuconV2 size={proportionalScale(26)} />
+                            <BackIcon size={proportionalScale(24)} />
                         </Pressable>
                         <AppText
                             className="text-[--color-text]"
@@ -984,7 +1022,7 @@ export default function UserCenter() {
                     </View>
 
                     <View style={styles.phishingRule1}>
-                        <RightCheck size={proportionalScale(16)} status={phishingFormatValid} />
+                        <RightCheck size={proportionalScale(16)} status={phishingLengthValid} />
                         <AppText
                             style={[
                                 styles.phishingRuleText,
@@ -1047,7 +1085,7 @@ export default function UserCenter() {
                 <View style={styles.phishingPage}>
                     <View style={styles.phishingHeader}>
                         <Pressable style={styles.phishingBackButton} onPress={handlePhishingBack}>
-                            <BackuconV2 size={proportionalScale(26)} />
+                            <BackIcon size={proportionalScale(24)} />
                         </Pressable>
                     </View>
                     <AppText
@@ -1072,12 +1110,28 @@ export default function UserCenter() {
                     <CodeInput getCodeValue={setEmailCode} />
 
                     <Pressable
-                        onPress={sendPhishingEmailCode}
-                        className="mt-3"
-                        disabled={sendingPhishingCode}
+                        className={`mt-3`}
+                        style={styles.sendCodeButton}
+                        disabled={sendingPhishingCode || phishingCountdown > 0}
+                        onPress={() => {
+                            if (sendingPhishingCode || phishingCountdown > 0) return
+                            sendPhishingEmailCode()
+                        }}
                     >
-                        <AppText style={styles.resendText} fontFamily="medium">
-                            {sendingPhishingCode ? '发送中...' : '重新发送验证码'}
+                        <AppText
+                            className={`text-[12px] font-medium ${
+                                phishingCountdown > 0
+                                    ? 'text-[--color-text-subtle]'
+                                    : 'text-[--color-text-green-deep]'
+                            }`}
+                            style={[styles.resendText]}
+                            fontFamily="medium"
+                        >
+                            {phishingCountdown > 0
+                                ? '重新发送' + `${phishingCountdown}S`
+                                : sendingPhishingCode
+                                  ? '发送中...'
+                                  : '重新发送验证码'}
                         </AppText>
                     </Pressable>
 
@@ -1091,7 +1145,7 @@ export default function UserCenter() {
                         type="contrast"
                     >
                         {bindingPhishingCode ? (
-                            <ActivityIndicator size="small" color="#fff" />
+                            <ActivityIndicator size="small" color="#D9D9D9" />
                         ) : (
                             '下一步'
                         )}
@@ -1111,7 +1165,7 @@ export default function UserCenter() {
                 <View style={styles.phishingPage}>
                     <View style={styles.phishingHeader}>
                         <Pressable style={styles.phishingBackButton} onPress={handlePhishingBack}>
-                            <BackuconV2 size={proportionalScale(26)} />
+                            <BackIcon size={proportionalScale(24)} />
                         </Pressable>
                         <Pressable
                             style={styles.phishingQueryButton}

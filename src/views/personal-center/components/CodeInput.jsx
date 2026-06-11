@@ -81,18 +81,8 @@ const CodeInput = ({ getCodeValue }) => {
                     {digits.map((digit, index) => (
                         <View
                             key={index}
-                            className="bg-[--color-background-primary100]"
-                            style={[
-                                styles.inputContainer,
-                                {
-                                    borderColor:
-                                        focused && index === activeIndex
-                                            ? jsTheme[theme].colorTextGreen
-                                            : theme === 'dark'
-                                              ? 'rgba(255, 255, 255, 0.18)'
-                                              : '#D9D9D9',
-                                },
-                            ]}
+                            className={`bg-[--color-background-primary100] ${focused && index === activeIndex ? 'border-[--color-text-green-deep]' : 'border-[--color-border-header3]'}`}
+                            style={[styles.inputContainer]}
                         >
                             <AppText
                                 className="text-[--color-text]"
