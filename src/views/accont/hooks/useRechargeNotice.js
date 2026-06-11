@@ -70,7 +70,7 @@ function getCompletedVisibleUntil(item) {
     }
 
     // Processing items show for 1 minute, then as completed for 10 minutes.
-    if (status === 2) {
+    if (status === 15) {
         const startedAt = item.processingStartedAt ?? firstSeenAt
         return startedAt + PROCESSING_TO_SUCCESS_MS + SUCCESS_DISPLAY_MS
     }
@@ -80,7 +80,6 @@ function getCompletedVisibleUntil(item) {
 
 function getDisplayStatus(item, now) {
     const status = normalizeStatus(item.status)
-
     // Only completed items can be dismissed by tapping.
     if (item.dismissed) return null
 
@@ -88,7 +87,7 @@ function getDisplayStatus(item, now) {
         return now <= getFirstSeenAt(item) + SUCCESS_DISPLAY_MS ? 'completed' : null
     }
 
-    if (status === 2) {
+    if (status === 15) {
         const startedAt = item.processingStartedAt ?? getFirstSeenAt(item, now)
         const successAt = startedAt + PROCESSING_TO_SUCCESS_MS
         const completedUntil = successAt + SUCCESS_DISPLAY_MS
@@ -118,7 +117,7 @@ function mergeNoticeItem(existing, apiItem, seenNow) {
         status: nextStatus,
         createdAt,
         processingStartedAt:
-            nextStatus === 2
+            nextStatus === 15
                 ? (existing?.processingStartedAt ?? seenNow)
                 : existing?.processingStartedAt,
         serverCreatedAt,
@@ -271,7 +270,7 @@ export function useRechargeNotice() {
                 item.network && item.network.toLowerCase() === 'base' && item.coin !== 'USDT'
                     ? 'RWA'
                     : item.network
-            return `${IsRwA} ${t('ipo_subscribe_deposit')} ${amount} ${item.coin}`
+            return `${t('ipo_subscribe_deposit')} ${amount} ${item.coin}`
         },
         [t],
     )
@@ -303,7 +302,7 @@ export function useRechargeNotice() {
             }
 
             const detailStatus =
-                displayStatus === 'completed' ? 1 : displayStatus === 'failed' ? 0 : 2
+                displayStatus === 'completed' ? 1 : displayStatus === 'failed' ? 0 : 15
 
             navigation.navigate('TransactionDetail', {
                 type: 2,

@@ -154,7 +154,7 @@ export const TopTabsBar = ({
                     >
                         <View ref={textRefs.current[index]}>
                             <Text
-                                className={`font-bold ${topTabsText} ${
+                                className={` ${topTabsText} ${
                                     activeIndex === index
                                         ? 'text-[--color-text]'
                                         : 'text-[--color-text-subtle]'

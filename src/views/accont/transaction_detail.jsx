@@ -17,6 +17,7 @@ import { showCustomerService } from '@/utils/intercom'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
+import usdcLogo from '@/assets/images/chain-logo/USDC.png'
 import {
     getRechargeCategoryLabel,
     isMsxRechargeDetailCategory,
@@ -127,11 +128,11 @@ export default function TransactionDetail({ route, navigation }) {
         showRightArrow = false,
     }) => {
         return (
-            <View className="flex-row items-center justify-between" style={proportStyles.gap12}>
+            <View className="flex-row items-center" style={proportStyles.gap24}>
                 <AppText
                     fontFamily="medium"
                     className="font-[400] text-[--color-text-subtle]"
-                    style={[proportStyles.fs14, { width: '30%' }]}
+                    style={[proportStyles.fs14, styles.labelText]}
                 >
                     {label}
                 </AppText>
@@ -139,7 +140,7 @@ export default function TransactionDetail({ route, navigation }) {
                     activeOpacity={onPressValue ? 0.7 : 1}
                     onPress={onPressValue}
                     disabled={!onPressValue}
-                    style={[{ width: '70%' }, styles.valueWrap]}
+                    style={styles.valueWrap}
                 >
                     <AppText
                         fontFamily="medium"
@@ -218,10 +219,7 @@ export default function TransactionDetail({ route, navigation }) {
 
         if (isMsxRechargeDetail || isMsxWithdrawDetail) {
             return (
-                <View
-                    className="bg-[--color-background]"
-                    style={[proportStyles.br8, proportStyles.gap20]}
-                >
+                <View className="bg-[--color-background]" style={[styles.infoBlockCard]}>
                     {msxTransferDetailBlock(isWithdraw)}
                 </View>
             )
@@ -229,10 +227,7 @@ export default function TransactionDetail({ route, navigation }) {
 
         if (isWithdraw) {
             return (
-                <View
-                    className="bg-[--color-background]"
-                    style={[proportStyles.br8, proportStyles.gap20]}
-                >
+                <View className="bg-[--color-background]" style={[styles.infoBlockCard]}>
                     <Row label={t('stonks_transfer_network')} value={record.network || '--'} />
                     <Row
                         label={t('account_asset_address')}
@@ -263,10 +258,7 @@ export default function TransactionDetail({ route, navigation }) {
         }
 
         return (
-            <View
-                className="bg-[--color-background]"
-                style={[proportStyles.br8, proportStyles.gap20]}
-            >
+            <View className="bg-[--color-background]" style={[styles.infoBlockCard]}>
                 <Row label={t('account_asset_network')} value={record.network || '--'} />
                 <Row
                     label={t('account_asset_address')}
@@ -311,6 +303,8 @@ export default function TransactionDetail({ route, navigation }) {
                     <View style={[styles.coinIconWrap]}>
                         {record.coin === 'USDT' ? (
                             <Image source={usdtLogo} style={styles.coinIcon} />
+                        ) : record.coin === 'USDC' ? (
+                            <Image source={usdcLogo} style={styles.coinIcon} />
                         ) : (
                             // <Blurred3DBadge symbol={record.coin} src={record.iconUrl} />
                             <Image source={{ uri: record.iconUrl }} style={styles.coinIcon} />
@@ -329,11 +323,14 @@ export default function TransactionDetail({ route, navigation }) {
                         </AppText>
 
                         <View className="flex-row items-center" style={proportStyles.gap4}>
-                            <TransactionStatusIcon
-                                type={status.type}
-                                size={iconSize14}
-                                color={status.color}
-                            />
+                            {status?.type && (
+                                <TransactionStatusIcon
+                                    type={status.type}
+                                    size={iconSize14}
+                                    color={status.color}
+                                />
+                            )}
+
                             <AppText
                                 fontFamily="medium"
                                 style={[proportStyles.fs14, { color: status.color }]}
@@ -422,7 +419,18 @@ export default function TransactionDetail({ route, navigation }) {
 }
 
 const styles = {
+    infoBlockCard: {
+        ...proportStyles.br8,
+        ...proportStyles.gap20,
+        ...proportStyles.pv16,
+    },
+    labelText: {
+        flexShrink: 0,
+        maxWidth: '35%',
+    },
     valueWrap: {
+        flex: 1,
+        minWidth: 0,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',

@@ -47,7 +47,7 @@ const RechargeStatusItem = memo(({ title, status = 'processing', onPress }) => {
             </AppText>
             <View className="flex-row items-center" style={proportStyles.gap4}>
                 <AppText
-                    fontFamily="medium"
+                    fontFamily="regular"
                     className="font-[500]"
                     style={[proportStyles.fs12, { color }]}
                     useFontForAllLanguages
@@ -62,6 +62,7 @@ const RechargeStatusItem = memo(({ title, status = 'processing', onPress }) => {
 
 const RecentRechargeStatus = memo(() => {
     const { displayItems, handleItemPress } = useRechargeNotice()
+
     if (!displayItems.length) return null
 
     return (
