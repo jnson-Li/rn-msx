@@ -489,6 +489,14 @@ export default function UserCenter() {
         }, 1000)
     }, [])
 
+    const resetPhishingCountdown = useCallback(() => {
+        if (phishingCountdownTimerRef.current) {
+            clearInterval(phishingCountdownTimerRef.current)
+            phishingCountdownTimerRef.current = null
+        }
+        setPhishingCountdown(0)
+    }, [])
+
     const handleCopyUid = useCallback(() => {
         const now = Date.now()
         if (now < uidCopyCooldownUntilRef.current) return
@@ -600,10 +608,11 @@ export default function UserCenter() {
     }, [])
 
     const openPhishingInput = useCallback(() => {
+        resetPhishingCountdown()
         setPhishingCode('')
         setEmailCode('')
         setPhishingStep('input')
-    }, [])
+    }, [resetPhishingCountdown])
 
     const openPhishingEntry = useCallback(() => {
         if (hasPhishingCode) {
@@ -615,13 +624,14 @@ export default function UserCenter() {
 
     const handlePhishingBack = useCallback(() => {
         if (phishingStep === 'email') {
+            resetPhishingCountdown()
             setPhishingStep('input')
             return
         }
 
         setPhishingStep(null)
         setEmailCode('')
-    }, [phishingStep])
+    }, [phishingStep, resetPhishingCountdown])
 
     const sendPhishingEmailCode = useCallback(async () => {
         if (sendingPhishingCode || phishingCountdown > 0 || !userInfo?.email) return false
@@ -637,7 +647,7 @@ export default function UserCenter() {
                 code_type: 'set_phishing_code',
                 captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
-
+            console.log('[sendPhishingEmailCode] >', response)
             if (response?.extra?.code === 0) {
                 toast.show({
                     message: t('bind_email_success_sent'),
@@ -690,7 +700,7 @@ export default function UserCenter() {
             if (response?.extra?.code === 0) {
                 await refreshUserProfile()
                 toast.show({
-                    message: t('commonall_resultpage_tag_success'),
+                    message: t('personal_center_phishing_set_success'),
                     type: 'success',
                 })
                 setPhishingStep('result')

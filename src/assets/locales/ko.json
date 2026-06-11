@@ -1143,6 +1143,7 @@
     "personal_center_phishing_next": "다음",
     "personal_center_phishing_result_desc": "보안을 유지하기 위해 피싱 방지 코드를 정기적으로 변경하세요.",
     "personal_center_phishing_change": "변경",
+    "personal_center_phishing_set_success": "피싱 방지 코드가 설정되었습니다",
     "avatar_edit_avatar": "아바타 편집",
     "avatar_change_avatar": "아바타 변경",
     "avatar_change_description": "아바타는 프로필 페이지, 카피 트레이딩 페이지, 트레이딩 봇 페이지 및 게시글에 사용됩니다.",
