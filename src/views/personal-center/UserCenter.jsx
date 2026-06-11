@@ -686,7 +686,7 @@ export default function UserCenter() {
                 email_code: emailCode,
                 phishing_code: phishingCode,
             })
-            console.log('[设置钓鱼码] >', response)
+            console.log('[SetPhishingCode] >', response)
             if (response?.extra?.code === 0) {
                 await refreshUserProfile()
                 toast.show({
@@ -822,10 +822,10 @@ export default function UserCenter() {
                                 style={styles.recommendText}
                                 fontFamily="regular"
                             >
-                                您的账户安全设置弱于多数用户，推荐您设置：
+                                {t('personal_center_phishing_recommend_tip')}
                             </AppText>
                             <AppText style={[styles.recommendText, styles.recommendLink]}>
-                                防钓鱼码
+                                {t('personal_center_phishing_code')}
                             </AppText>
                         </View>
                     </Pressable>
@@ -850,18 +850,20 @@ export default function UserCenter() {
                     style={[styles.securitySectionTitle]}
                     fontFamily="regular"
                 >
-                    高级安全设置
+                    {t('personal_center_phishing_advanced_security')}
                 </AppText>
                 {renderRow({
-                    title: '防钓鱼码',
-                    value: hasPhishingCode ? t('commonall_action_modify') : '未设置',
+                    title: t('personal_center_phishing_code'),
+                    value: hasPhishingCode
+                        ? t('commonall_action_modify')
+                        : t('personal_center_phishing_unset'),
                     onPress: openPhishingEntry,
                     right: (
                         <HStack className="items-center justify-between flex-1">
                             {!hasPhishingCode && (
                                 <View style={styles.recommendBadge}>
                                     <AppText style={styles.recommendBadgeText} fontFamily="regular">
-                                        推荐
+                                        {t('personal_center_phishing_recommended')}
                                     </AppText>
                                 </View>
                             )}
@@ -872,7 +874,9 @@ export default function UserCenter() {
                                     numberOfLines={1}
                                     fontFamily="regular"
                                 >
-                                    {hasPhishingCode ? t('commonall_action_modify') : '未设置'}
+                                    {hasPhishingCode
+                                        ? t('commonall_action_modify')
+                                        : t('personal_center_phishing_unset')}
                                 </AppText>
                             </HStack>
                         </HStack>
@@ -915,28 +919,28 @@ export default function UserCenter() {
                     style={styles.explainTitle1}
                     fontFamily="medium"
                 >
-                    防钓鱼码是如何运作的？
+                    {t('personal_center_phishing_how_title')}
                 </AppText>
                 <AppText
                     className="text-[--color-text-weak]"
                     style={styles.explainBody}
                     fontFamily="regular"
                 >
-                    当您创建防钓鱼码后，它将出现在所有来自MSX的邮件中。如果您获取的信息中并未出现此防钓鱼码，则该信息可能有诈骗隐患。
+                    {t('personal_center_phishing_how_body')}
                 </AppText>
                 <AppText
                     className="text-[--color-text]"
                     style={styles.explainTitle}
                     fontFamily="medium"
                 >
-                    担心有钓鱼风险？
+                    {t('personal_center_phishing_risk_title')}
                 </AppText>
                 <AppText
                     className="text-[--color-text-weak]"
                     style={styles.explainBody}
                     fontFamily="regular"
                 >
-                    如果您收到可疑邮件或短信，请联系我们的客服查看该邮件或短信是否真实可靠。我们将全天候为您服务。
+                    {t('personal_center_phishing_risk_body')}
                 </AppText>
                 <AppButton
                     className="flex-1 mt-6 rounded-full"
@@ -968,7 +972,7 @@ export default function UserCenter() {
                             style={styles.phishingTitle}
                             fontFamily="medium"
                         >
-                            防钓鱼码
+                            {t('personal_center_phishing_code')}
                         </AppText>
                     </View>
 
@@ -978,7 +982,7 @@ export default function UserCenter() {
                             className="text-[--color-text-warning]"
                             fontFamily="regular"
                         >
-                            请设置一个容易记住但不易被他人猜到的代码，请勿使用生日、手机号等易猜测信息。
+                            {t('personal_center_phishing_warning')}
                         </AppText>
                     </View>
 
@@ -987,7 +991,7 @@ export default function UserCenter() {
                         style={styles.phishingLabel}
                         fontFamily="medium"
                     >
-                        防钓鱼码
+                        {t('personal_center_phishing_code')}
                     </AppText>
                     <View
                         style={[styles.phishingInputWrap]}
@@ -1002,7 +1006,7 @@ export default function UserCenter() {
                             onChangeText={(value) =>
                                 setPhishingCode(value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20))
                             }
-                            placeholder="请输入仅您可识别的防钓鱼码"
+                            placeholder={t('personal_center_phishing_placeholder')}
                             placeholderTextColor="#999"
                             autoCapitalize="characters"
                             autoCorrect={false}
@@ -1029,7 +1033,7 @@ export default function UserCenter() {
                                 { color: phishingLengthValid ? '#46B80F' : '#999' },
                             ]}
                         >
-                            4 ~ 20位字符
+                            {t('personal_center_phishing_rule_length')}
                         </AppText>
                     </View>
                     <View style={styles.phishingRule}>
@@ -1040,7 +1044,7 @@ export default function UserCenter() {
                                 { color: phishingFormatValid ? '#46B80F' : '#999' },
                             ]}
                         >
-                            英文或数字（A-Z、a-z、0-9）
+                            {t('personal_center_phishing_rule_format')}
                         </AppText>
                     </View>
 
@@ -1049,7 +1053,7 @@ export default function UserCenter() {
                         onPress={openPhishingExplainSheet}
                     >
                         <DashedUnderlineText subtle style={{ fontSize: proportionalFontScale(14) }}>
-                            防钓鱼码是如何运作的？
+                            {t('personal_center_phishing_how_title')}
                         </DashedUnderlineText>
                     </Pressable>
 
@@ -1093,18 +1097,18 @@ export default function UserCenter() {
                         style={styles.emailVerifyTitle}
                         fontFamily="medium"
                     >
-                        邮箱验证
+                        {t('personal_center_phishing_email_verify_title')}
                     </AppText>
                     <AppText
                         className="text-[--color-text-subtle]"
                         style={styles.emailVerifyDesc}
                         fontFamily="regular"
                     >
-                        我们已将验证码发送至{' '}
+                        {t('personal_center_phishing_email_sent_prefix')}{' '}
                         <AppText className="text-[--color-text]" fontFamily="regular">
                             {userInfo?.email || '--'}
                         </AppText>
-                        。如果您未在收件箱内看到此验证码，请查看您的垃圾箱
+                        {t('personal_center_phishing_email_sent_suffix')}
                     </AppText>
 
                     <CodeInput getCodeValue={setEmailCode} />
@@ -1128,10 +1132,12 @@ export default function UserCenter() {
                             fontFamily="medium"
                         >
                             {phishingCountdown > 0
-                                ? '重新发送' + `${phishingCountdown}S`
+                                ? t('personal_center_phishing_resend_countdown', {
+                                      seconds: phishingCountdown,
+                                  })
                                 : sendingPhishingCode
-                                  ? '发送中...'
-                                  : '重新发送验证码'}
+                                  ? t('personal_center_phishing_sending')
+                                  : t('personal_center_phishing_resend')}
                         </AppText>
                     </Pressable>
 
@@ -1147,7 +1153,7 @@ export default function UserCenter() {
                         {bindingPhishingCode ? (
                             <ActivityIndicator size="small" color="#D9D9D9" />
                         ) : (
-                            '下一步'
+                            t('personal_center_phishing_next')
                         )}
                     </AppButton>
                 </View>
@@ -1179,14 +1185,14 @@ export default function UserCenter() {
                         style={styles.phishingHeroTitle}
                         fontFamily="medium"
                     >
-                        防钓鱼码
+                        {t('personal_center_phishing_code')}
                     </AppText>
                     <AppText
                         className="text-[--color-text-subtle]"
                         style={styles.phishingDesc}
                         fontFamily="regular"
                     >
-                        请定期更换防钓鱼码，确保您的安全防护没有漏网之鱼。
+                        {t('personal_center_phishing_result_desc')}
                     </AppText>
 
                     <View
@@ -1210,7 +1216,7 @@ export default function UserCenter() {
                     onPress={openPhishingInput}
                     type="contrast"
                 >
-                    更改
+                    {t('personal_center_phishing_change')}
                 </AppButton>
                 {renderPhishingExplainSheet()}
             </View>
