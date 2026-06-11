@@ -555,7 +555,7 @@
     "account_asset_withdraw_risk_continue": "繼續提現",
     "account_asset_withdraw_address_tip_title": "提示",
     "account_asset_withdraw_address_tip_content": "為避免資損，請仔細核對您的地址是否有誤。",
-    "account_asset_withdraw_address_tip_dont_remind_24h": "24小時內不再提醒",
+    "account_asset_withdraw_address_tip_dont_remind_24h": "5分鐘內不再提醒",
     "account_asset_withdraw_address_tip_confirm": "確認",
     "account_asset_withdraw_submitted": "提現申請已提交",
     "account_asset_withdraw_confirmation": "提現將在 1 分鐘內確認\n如遇鏈上擁堵可能導致延遲，若資金未到賬，請提供您的登錄郵箱並聯繫客服，我們將立即核查處理",

@@ -48,9 +48,10 @@ import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.js
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Checkbox, CheckboxIcon, CheckboxIndicator } from '@/components/ui/checkbox'
 import { CheckIcon } from '@/components/ui/icon'
+import { WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY } from '@/constants/storageKeys'
 
-const ADDRESS_TIP_STORAGE_KEY = 'withdraw_address_tip_dismissed_until'
-const ADDRESS_TIP_DISMISS_MS = 24 * 60 * 60 * 1000
+const ADDRESS_TIP_STORAGE_KEY = WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY
+const ADDRESS_TIP_DISMISS_MS = 5 * 60 * 1000
 
 const scaleUp = (size) => proportionalScale(size)
 
@@ -89,7 +90,7 @@ export default function withdrawalScreen({ route, navigation }) {
     // 提现地址确认提示弹窗
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
     const [addressTipDontRemind, setAddressTipDontRemind] = useState(false)
-    const addressTipShownInSessionRef = useRef(false)
+    const lastShownAddressTipRef = useRef('')
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -334,14 +335,14 @@ export default function withdrawalScreen({ route, navigation }) {
         setAddressInputFocused(null)
         const address = getValues('address')?.trim()
         if (!address) return
-        if (addressTipShownInSessionRef.current) return
+        if (lastShownAddressTipRef.current === address) return
         try {
             const stored = await AsyncStorage.getItem(ADDRESS_TIP_STORAGE_KEY)
             if (stored && parseInt(stored, 10) > Date.now()) return
         } catch (e) {
             console.log('read address tip dismissal failed', e)
         }
-        addressTipShownInSessionRef.current = true
+        lastShownAddressTipRef.current = address
         setAddressTipDontRemind(false)
         setShowAddressTipModal(true)
     }, [getValues])
@@ -1290,7 +1291,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             >
                                 <AppText
                                     fontFamily="medium"
-                                    className="text-[--color-text] font-[500]"
+                                    className="text-[--color-text-weak] font-[500]"
                                     style={[
                                         proportStyles.fs16,
                                         proportStyles.lh17,
@@ -1310,7 +1311,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             >
                                 <AppText
                                     fontFamily="medium"
-                                    className="font-[600] text-[--color-text-down]"
+                                    className="font-[600] text-[--color-text]"
                                     style={[
                                         proportStyles.fs16,
                                         proportStyles.lh17,

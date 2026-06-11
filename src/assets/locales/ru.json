@@ -545,7 +545,7 @@
     "account_asset_withdraw_risk_continue": "Продолжить",
     "account_asset_withdraw_address_tip_title": "Уведомление",
     "account_asset_withdraw_address_tip_content": "Во избежание потери активов, пожалуйста, внимательно проверьте правильность адреса.",
-    "account_asset_withdraw_address_tip_dont_remind_24h": "Не напоминать в течение 24 часов",
+    "account_asset_withdraw_address_tip_dont_remind_24h": "Не напоминать в течение 5 минут",
     "account_asset_withdraw_address_tip_confirm": "Подтвердить",
     "account_asset_withdraw_submitted": "Заявка на вывод подана",
     "account_asset_withdraw_confirmation": "Вывод будет подтвержден в течение 1 минуты\nПри перегрузке сети возможна задержка. Если средства не поступили, предоставьте свой адрес электронной почты для входа и свяжитесь со службой поддержки - мы немедленно проверим и обработаем",

@@ -598,7 +598,7 @@
     "account_asset_withdraw_risk_continue": "继续提现",
     "account_asset_withdraw_address_tip_title": "提示",
     "account_asset_withdraw_address_tip_content": "为避免资损，请仔细核对您的地址 是否有误。",
-    "account_asset_withdraw_address_tip_dont_remind_24h": "24小时内不再提醒",
+    "account_asset_withdraw_address_tip_dont_remind_24h": "5分钟内不再提醒",
     "account_asset_withdraw_address_tip_confirm": "确认",
     "account_asset_withdraw_submitted": "提现申请已提交",
     "account_asset_withdraw_confirmation": "提现将在 1 分钟内确认\n如遇链上拥堵可能导致延迟，若资金未到账，请提供您的登录邮箱并联系客服，我们将立即核查处理",
