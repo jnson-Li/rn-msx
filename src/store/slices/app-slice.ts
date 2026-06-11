@@ -4,6 +4,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 export type RegionLocationDetail = Record<string, unknown> | undefined
 export type AppSysConfig = Record<string, unknown> | undefined
 export type HomeBannerConfig = Record<string, unknown>[] | undefined
+export type TradeDefaultSymbolsByMode = Record<string, string>
 
 export interface AppFlagsState {
     hasOpenedBefore: boolean
@@ -17,6 +18,8 @@ export interface AppFlagsState {
     regionLocationDetail: RegionLocationDetail
     /** 最近一次成功拉取地区信息的时间戳 */
     regionLocationFetchedAt: number | null
+    /** 交易页各模式默认 symbol，由启动期预拉取并持久化 */
+    tradeDefaultSymbolsByMode: TradeDefaultSymbolsByMode
 }
 
 const initialState: AppFlagsState = {
@@ -27,6 +30,7 @@ const initialState: AppFlagsState = {
     regionCountryCode: undefined, // [REGION-RWA-FILTER]
     regionLocationDetail: undefined,
     regionLocationFetchedAt: null,
+    tradeDefaultSymbolsByMode: {},
 }
 
 const appSlice = createSlice({
@@ -55,6 +59,12 @@ const appSlice = createSlice({
         setRegionLocationFetchedAt: (state, action: PayloadAction<number | null>) => {
             state.regionLocationFetchedAt = action.payload
         },
+        setTradeDefaultSymbolsByMode: (state, action: PayloadAction<TradeDefaultSymbolsByMode>) => {
+            state.tradeDefaultSymbolsByMode = {
+                ...state.tradeDefaultSymbolsByMode,
+                ...action.payload,
+            }
+        },
     },
 })
 
@@ -67,6 +77,7 @@ export const {
     setRegionCountryCode,
     setRegionLocationDetail,
     setRegionLocationFetchedAt,
+    setTradeDefaultSymbolsByMode,
 } = appSlice.actions
 
 export default appSlice.reducer
