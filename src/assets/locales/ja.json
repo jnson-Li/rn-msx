@@ -1191,6 +1191,7 @@
     "personal_center_phishing_next": "次へ",
     "personal_center_phishing_result_desc": "安全性を保つため、フィッシング対策コードを定期的に変更してください。",
     "personal_center_phishing_change": "変更",
+    "personal_center_phishing_set_success": "フィッシング対策コードを設定しました",
     "avatar_edit_avatar": "アバターを編集",
     "avatar_change_avatar": "アバターを変更",
     "avatar_change_description": "アバターはプロフィールページ、コピー取引ページ、取引ボットページ、投稿ページで使用されます。",
