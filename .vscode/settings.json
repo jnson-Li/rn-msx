@@ -15,5 +15,8 @@
         "**/ios": true
     },
     "java.configuration.updateBuildConfiguration": "automatic",
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "i18n-ally.localesPaths": [
+        "src/assets/locales"
+    ]
 }

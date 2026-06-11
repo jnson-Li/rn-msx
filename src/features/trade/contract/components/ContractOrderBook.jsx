@@ -108,7 +108,7 @@ function ContractOrderBook({
                             fontFamily="medium"
                             useFontForAllLanguages
                         >
-                            {formatNumberWithCommasFixed2(midPrice, '0.00', 2)}
+                            {formatNumberWithCommasFixed2(midPrice, '--', 2)}
                         </AppText>
                         <AppText
                             className="text-[--color-text-subtle]"
@@ -116,7 +116,7 @@ function ContractOrderBook({
                             useFontForAllLanguages
                         >
                             {/* {midPriceSub || midPrice} */}
-                            {formatNumberWithCommasFixed2(midPriceSub || midPrice, '0.00', 2)}
+                            {formatNumberWithCommasFixed2(midPriceSub || midPrice, '--', 2)}
                         </AppText>
                     </View>
                 )}

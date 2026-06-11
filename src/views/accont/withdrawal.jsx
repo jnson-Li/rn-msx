@@ -45,6 +45,12 @@ import Icon from '@/components/Icon'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import finishSmallDark from '@/assets/lottie/finish/small/finish_small_dark.json'
 import finishSmallLight from '@/assets/lottie/finish/small/finish_small_light.json'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { Checkbox, CheckboxIcon, CheckboxIndicator } from '@/components/ui/checkbox'
+import { CheckIcon } from '@/components/ui/icon'
+
+const ADDRESS_TIP_STORAGE_KEY = 'withdraw_address_tip_dismissed_until'
+const ADDRESS_TIP_DISMISS_MS = 24 * 60 * 60 * 1000
 
 const scaleUp = (size) => proportionalScale(size)
 
@@ -80,6 +86,10 @@ export default function withdrawalScreen({ route, navigation }) {
     const [showRiskModal, setShowRiskModal] = useState(false)
     const [riskConfirmed, setRiskConfirmed] = useState(false)
     const [hasPosition, setHasPosition] = useState(false)
+    // 提现地址确认提示弹窗
+    const [showAddressTipModal, setShowAddressTipModal] = useState(false)
+    const [addressTipDontRemind, setAddressTipDontRemind] = useState(false)
+    const addressTipShownInSessionRef = useRef(false)
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -319,6 +329,36 @@ export default function withdrawalScreen({ route, navigation }) {
     const handleNetworkFee = useCallback(() => {
         setVisible(!visible)
     }, [visible])
+
+    const handleAddressInputBlur = useCallback(async () => {
+        setAddressInputFocused(null)
+        const address = getValues('address')?.trim()
+        if (!address) return
+        if (addressTipShownInSessionRef.current) return
+        try {
+            const stored = await AsyncStorage.getItem(ADDRESS_TIP_STORAGE_KEY)
+            if (stored && parseInt(stored, 10) > Date.now()) return
+        } catch (e) {
+            console.log('read address tip dismissal failed', e)
+        }
+        addressTipShownInSessionRef.current = true
+        setAddressTipDontRemind(false)
+        setShowAddressTipModal(true)
+    }, [getValues])
+
+    const handleAddressTipConfirm = useCallback(async () => {
+        if (addressTipDontRemind) {
+            try {
+                await AsyncStorage.setItem(
+                    ADDRESS_TIP_STORAGE_KEY,
+                    String(Date.now() + ADDRESS_TIP_DISMISS_MS),
+                )
+            } catch (e) {
+                console.log('save address tip dismissal failed', e)
+            }
+        }
+        setShowAddressTipModal(false)
+    }, [addressTipDontRemind])
 
     const handleAddressValidation = useCallback(
         (value) => {
@@ -611,7 +651,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             placeholder={t('account_asset_long_press_paste')}
                             errors={errors}
                             onFocus={setAddressInputFocused}
-                            onBlur={() => setAddressInputFocused(null)}
+                            onBlur={handleAddressInputBlur}
                             focusedField={addressInputFocused}
                             rightSlot={
                                 <View className="flex-row items-center" style={proportStyles.gap12}>
@@ -1180,6 +1220,110 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
+            {/* 提现地址确认提示模态框 */}
+            <ModalAlert
+                visible={showAddressTipModal}
+                onClose={() => setShowAddressTipModal(false)}
+                containerStyle={styles.modalContainer}
+                closeOnBackdrop={false}
+            >
+                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
+                    <View className="flex-col" style={styles.modalGapAddress}>
+                        <View className="flex-row items-center justify-center">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[600]"
+                                style={[proportStyles.fs18]}
+                            >
+                                {t('account_asset_withdraw_address_tip_title')}
+                            </AppText>
+                        </View>
+                        <View className="flex-row">
+                            <AppText
+                                fontFamily="medium"
+                                className="flex-1 text-center text-[--color-text] font-[400] leading-normal"
+                                style={[proportStyles.fs14]}
+                            >
+                                {t('account_asset_withdraw_address_tip_content')}
+                            </AppText>
+                        </View>
+                        <View
+                            className="flex-row items-center"
+                            style={[proportStyles.gap6, proportStyles.pb20]}
+                        >
+                            <Checkbox
+                                value="withdraw-address-tip-dismiss-24h"
+                                size="sm"
+                                isChecked={addressTipDontRemind}
+                                onChange={setAddressTipDontRemind}
+                            >
+                                <CheckboxIndicator
+                                    className={
+                                        addressTipDontRemind
+                                            ? 'border-0 bg-[--color-text]'
+                                            : 'border border-[--color-icon-subtle] bg-[--bg-color]'
+                                    }
+                                >
+                                    <CheckboxIcon as={CheckIcon} className="text-[--bg-color]" />
+                                </CheckboxIndicator>
+                            </Checkbox>
+                            <Pressable
+                                onPress={() => setAddressTipDontRemind((prev) => !prev)}
+                                hitSlop={8}
+                            >
+                                <AppText
+                                    fontFamily="regular"
+                                    className="text-[--color-text]"
+                                    style={proportStyles.fs14}
+                                >
+                                    {t('account_asset_withdraw_address_tip_dont_remind_24h')}
+                                </AppText>
+                            </Pressable>
+                        </View>
+                        <View
+                            style={{ marginHorizontal: -ps(24) }}
+                            className="flex-row border-[--color-border-line] border-t"
+                        >
+                            <Pressable
+                                className="flex-row justify-center flex-1"
+                                onPress={() => setShowAddressTipModal(false)}
+                            >
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text] font-[500]"
+                                    style={[
+                                        proportStyles.fs16,
+                                        proportStyles.lh17,
+                                        styles.modalButtonText,
+                                    ]}
+                                >
+                                    {t('colisting_general_btn_cancel')}
+                                </AppText>
+                            </Pressable>
+                            <View
+                                className="bg-[--color-background-primary100]"
+                                style={proportStyles.w1}
+                            />
+                            <Pressable
+                                className="flex-row justify-center flex-1"
+                                onPress={handleAddressTipConfirm}
+                            >
+                                <AppText
+                                    fontFamily="medium"
+                                    className="font-[600] text-[--color-text-down]"
+                                    style={[
+                                        proportStyles.fs16,
+                                        proportStyles.lh17,
+                                        styles.modalButtonText,
+                                    ]}
+                                >
+                                    {t('account_asset_withdraw_address_tip_confirm')}
+                                </AppText>
+                            </Pressable>
+                        </View>
+                    </View>
+                </View>
+            </ModalAlert>
         </>
     )
 }
@@ -1204,6 +1348,9 @@ const styles = StyleSheet.create({
     },
     modalGap: {
         ...proportStyles.gap24,
+    },
+    modalGapAddress: {
+        ...proportStyles.gap16,
     },
     modalButtonText: {
         ...proportStyles.pv15,

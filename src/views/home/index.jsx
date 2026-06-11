@@ -67,7 +67,7 @@ export default function HomePage() {
     }, [i18n.language])
 
     return (
-        <View key={refreshKey} className="flex-1 bg-[--bg-color]" style={styles.page}>
+        <View className="flex-1 bg-[--bg-color]" style={styles.page}>
             <EasUpdateBootstrap />
             <View className="flex-row items-center justify-between" style={styles.header}>
                 <Pressable

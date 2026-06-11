@@ -18,6 +18,7 @@ import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
 import { obfuscateEmail } from '@/utils/utils'
+import { truncateByChineseCharacterWidth } from '@/utils/marketRowSymbolDisplay'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     },
     logoutModalContent: {
         width: proportionalScale(320),
-        paddingTop: proportionalVerticalScale(30),
+        paddingTop: proportionalVerticalScale(32),
     },
 })
 
@@ -197,15 +198,17 @@ export default function UserCenter() {
     const { userInfo, theme, userType } = useSelector((state) => state.user)
     const tLocal = translations[i18n.language] || translations.en
     const nicknameSheetRef = useRef(null)
+    const nicknameDraftRef = useRef(userInfo?.preference?.nickname || '')
     const uidCopyCooldownUntilRef = useRef(0)
     const [tabIndex, setTabIndex] = useState(0)
-    const [nickname, setNickname] = useState(getDisplayName(userInfo))
+    const [nickname, setNickname] = useState(userInfo?.preference?.nickname || '')
+    const [nicknameInputKey, setNicknameInputKey] = useState(0)
     const [savingNickname, setSavingNickname] = useState(false)
     const [logOutModal, setLogOutModal] = useState(false)
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
     const refreshUserProfile = useRefreshUserProfile()
-    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only' })
+    const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only', type: 'userCenter' })
 
     const routes = useMemo(
         () => [
@@ -264,24 +267,20 @@ export default function UserCenter() {
     }, [t, toast, userInfo?.email])
 
     const openNicknameSheet = useCallback(() => {
-        setNickname(getDisplayName(userInfo))
+        const currentNickname = userInfo?.preference?.nickname || ''
+        nicknameDraftRef.current = currentNickname
+        setNickname(currentNickname)
+        setNicknameInputKey((key) => key + 1)
         nicknameSheetRef.current?.open()
-    }, [userInfo])
+    }, [userInfo?.preference?.nickname])
     const getKyc = useCallback(async () => {
-        if (userType?.userType === 1) return
-        if (userInfo?.kyc) {
-            toast.show({
-                message: t('verified'),
-            })
-            return
-        }
         const kycPassed = await ensureKycPassed()
         console.log('[UserCenter] getKyc >', kycPassed)
         await loadUserProfile()
     }, [userInfo?.kyc])
 
     const saveNickname = useCallback(async () => {
-        const nextNickname = nickname.trim()
+        const nextNickname = nicknameDraftRef.current.trim()
         if (!nextNickname || savingNickname) return
 
         setSavingNickname(true)
@@ -318,7 +317,7 @@ export default function UserCenter() {
             setSavingNickname(false)
             nicknameSheetRef.current?.close()
         }
-    }, [dispatch, nickname, savingNickname, t, toast, userInfo])
+    }, [dispatch, savingNickname, t, toast, userInfo])
 
     const handleChangeLoginPassword = useCallback(() => {
         setChangePwdNoticeOpen(true)
@@ -391,10 +390,10 @@ export default function UserCenter() {
                 })}
                 {renderRow({
                     title: t('personal_center_display_name'),
-                    value: getDisplayName(userInfo),
+                    value: truncateByChineseCharacterWidth(getDisplayName(userInfo)),
                     onPress: openNicknameSheet,
                 })}
-                {renderRow({
+                {/* {renderRow({
                     title: t('stonks_identity_verification'),
                     value: isKyc ? t('verified') : t('unverified'),
                     onPress: getKyc,
@@ -410,7 +409,7 @@ export default function UserCenter() {
                             </AppText>
                         </HStack>
                     ),
-                })}
+                })} */}
                 {renderRow({
                     title: t('logout'),
                     danger: true,
@@ -427,7 +426,7 @@ export default function UserCenter() {
             <VStack style={styles.tabContent}>
                 {renderRow({
                     title: t('commonall_enterfield_title_email'),
-                    value: userInfo?.email || '--',
+                    value: obfuscateEmail(userInfo?.email || '--'),
                     onPress: handleCopyEmail,
                 })}
                 {renderRow({
@@ -534,9 +533,11 @@ export default function UserCenter() {
                         {t('personal_center_edit_nickname')}
                     </AppText>
                     <TextInput
-                        value={nickname}
-                        onChangeText={setNickname}
-                        maxLength={20}
+                        key={nicknameInputKey}
+                        defaultValue={nickname}
+                        onChangeText={(text) => {
+                            nicknameDraftRef.current = text
+                        }}
                         placeholder={t('personal_center_nickname_placeholder')}
                         placeholderTextColor="#999"
                         style={[
@@ -618,9 +619,9 @@ export default function UserCenter() {
             <Modal isOpen={changePwdNoticeOpen} onClose={() => setChangePwdNoticeOpen(false)}>
                 <ModalBackdrop />
                 <ModalContent style={styles.logoutModalContent}>
-                    <ModalBody className="px-6">
+                    <ModalBody className="px-6 mb-5">
                         <AppText
-                            className="text-[--color-text] text-center text-[18px] font-medium"
+                            className="text-[--color-text] text-center text-[16px] font-medium"
                             fontFamily="medium"
                         >
                             {tLocal.security_change_login_pwd_notice}

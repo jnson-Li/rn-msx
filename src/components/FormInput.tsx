@@ -40,6 +40,8 @@ type FormInputProps = TextInputProps & {
     placeholderClassName?: string
     placeholderFontFamily?: FontFamily
     placeholderUseFontForAllLanguages?: boolean
+    borderColor?: string
+    focusedBorderColor?: string
 }
 
 const getInputValue = (value?: string | null) => (value == null ? '' : String(value))
@@ -151,6 +153,8 @@ const FormInput = ({
     placeholderClassName = 'pl-2',
     placeholderFontFamily = 'regular',
     placeholderUseFontForAllLanguages = true,
+    borderColor,
+    focusedBorderColor,
     value,
     defaultValue,
     onChangeText,
@@ -173,11 +177,21 @@ const FormInput = ({
         setInputValue(getInputValue(value ?? defaultValue))
     }, [defaultValue, value])
 
+    const useCustomBorder = borderColor != null || focusedBorderColor != null
+
     const borderClassName = useMemo(() => {
         if (error) return 'border-red-500'
+        if (useCustomBorder) return 'border'
         if (focused) return 'border-[--color-text-green-deep]'
         return 'border-[--color-border-header2]'
-    }, [focused, error])
+    }, [focused, error, useCustomBorder])
+
+    const resolvedWrapperBorderStyle = useMemo(() => {
+        if (error || !useCustomBorder) return null
+        return {
+            borderColor: focused ? (focusedBorderColor ?? borderColor) : borderColor,
+        }
+    }, [error, useCustomBorder, focused, focusedBorderColor, borderColor])
 
     const flattenedInputStyle = useMemo(
         () => (StyleSheet.flatten(inputStyle) as TextStyle | undefined) ?? {},
@@ -289,7 +303,7 @@ const FormInput = ({
             ) : null}
 
             <View
-                style={[styles.inputWrapper, inputWrapperStyle]}
+                style={[styles.inputWrapper, inputWrapperStyle, resolvedWrapperBorderStyle]}
                 className={`border bg-[--bg-color] ${borderClassName} ${inputWrapperClassName}`}
             >
                 <View className={leftSlotClassName} style={[styles.leftSlot, leftSlotStyle]}>

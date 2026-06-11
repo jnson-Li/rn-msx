@@ -52,11 +52,13 @@ const BottomCard = forwardRef(
             keyboardBehavior = 'interactive',
             stackBehavior = 'replace',
             name,
+            themeOverride,
         },
         ref,
     ) => {
         const bottomSheetRef = useRef(null)
-        const theme = useSelector((state) => state.user.theme)
+        const appTheme = useSelector((state) => state.user.theme)
+        const theme = themeOverride ?? appTheme
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)

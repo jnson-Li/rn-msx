@@ -80,6 +80,8 @@ export default function TransferRecord() {
             3: t('xcard_funding'),
             1: t('account_asset_trading'),
             5: t('account_asset_xcard'),
+            14: t('account_asset_third_party_app'),
+            15: t('account_asset_third_party_app'),
         }
         return { from: map[from] ?? '', to: map[to] ?? '' }
     }
@@ -96,7 +98,10 @@ export default function TransferRecord() {
     }
 
     const renderItem = ({ item }) => {
-        const direction = handleDirect(item.fromAcctType, item.toAcctType)
+        const direction = handleDirect(
+            item.fromAcctType || item.category,
+            item.toAcctType || item.category,
+        )
         return (
             <TouchableOpacity
                 activeOpacity={0.8}
