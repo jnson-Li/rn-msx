@@ -57,6 +57,24 @@ export const xcardUserV3SendRegisterCode = (data) => {
         data,
     })
 }
+
+// 发送需要滑块验证的邮箱验证码
+export const sendEmailCodeVerify = (data) => {
+    return service({
+        url: `/api/v2/user/send-email-code-verify`,
+        method: 'post',
+        data,
+    })
+}
+
+// 设置/修改防钓鱼码
+export const bindPhishingCode = (data) => {
+    return service({
+        url: `/api/v1/binding/phishing-code`,
+        method: 'post',
+        data,
+    })
+}
 // 绑定邮箱
 export const bindEmail = (data) => {
     return service({

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
 import { useDispatch, useSelector } from 'react-redux'
@@ -14,21 +14,30 @@ import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 import BottomCard from '@/components/BottomCard'
 import BackuconV2 from '@/assets/icon/BackuconV2'
 import ModifyIcon from '@/assets/icon/ModifyIcon'
+import { CloseIcon } from '@/assets/icon'
+import Shield from '@/assets/icon/security_code/Shield'
+import Query from '@/assets/icon/security_code/Query'
+import FavoriteCheck from '@/assets/icon/favorite/FavoriteCheck'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { obfuscateEmail } from '@/utils/utils'
 import { truncateByChineseCharacterWidth } from '@/utils/marketRowSymbolDisplay'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { updateUserProfile } from '@/api/user-profile'
+import { bindPhishingCode, sendEmailCodeVerify } from '@/api/auth'
 import { clearServiceToken } from '@/utils/intercom'
 import { clearSessionAndLogout } from '@/utils/logout'
 import { setUserInfo } from '@/store/slices/userslices'
 import { resetMarketUiState } from '@/store/slices/market-slice'
 import { clearAllMarketData } from '@/store/slices/market-data-slice'
 import translations from '@/views/login/components/code-info'
+import VerificationCodeInput from '@/components/VerificationCodeInput'
+import AliyunCaptcha from '@/components/AliyunCaptcha'
+import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -167,6 +176,186 @@ const styles = StyleSheet.create({
         width: proportionalScale(320),
         paddingTop: proportionalVerticalScale(32),
     },
+    recommendCard: {
+        minHeight: proportionalVerticalScale(68),
+        borderRadius: proportionalScale(12),
+        borderWidth: 1,
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(12),
+        marginBottom: proportionalVerticalScale(28),
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    recommendText: {
+        flex: 1,
+        marginLeft: proportionalScale(12),
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(22),
+    },
+    recommendLink: {
+        color: '#46B80F',
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(22),
+    },
+    securitySectionTitle: {
+        marginTop: proportionalVerticalScale(14),
+        marginBottom: proportionalVerticalScale(10),
+        paddingTop: proportionalVerticalScale(14),
+        borderTopWidth: 1,
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
+    },
+    recommendBadge: {
+        marginLeft: proportionalScale(8),
+        borderRadius: proportionalScale(5),
+        paddingHorizontal: proportionalScale(6),
+        paddingVertical: proportionalVerticalScale(2),
+        backgroundColor: '#A8F128',
+    },
+    recommendBadgeText: {
+        color: '#000',
+        fontSize: proportionalFontScale(11),
+        lineHeight: proportionalFontScale(15),
+    },
+    phishingPage: {
+        flex: 1,
+        paddingHorizontal: proportionalScale(16),
+    },
+    phishingHeader: {
+        height: proportionalVerticalScale(56),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    phishingBackButton: {
+        position: 'absolute',
+        left: 0,
+        top: proportionalVerticalScale(14),
+    },
+    phishingQueryButton: {
+        position: 'absolute',
+        right: 0,
+        top: proportionalVerticalScale(16),
+    },
+    phishingTitle: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalFontScale(24),
+        fontWeight: '500',
+    },
+    phishingHeroTitle: {
+        marginTop: proportionalVerticalScale(36),
+        fontSize: proportionalFontScale(30),
+        lineHeight: proportionalFontScale(38),
+        fontWeight: '700',
+    },
+    phishingDesc: {
+        marginTop: proportionalVerticalScale(14),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(22),
+    },
+    phishingWarning: {
+        marginTop: proportionalVerticalScale(52),
+        borderRadius: proportionalScale(8),
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(14),
+        backgroundColor: 'rgba(255, 145, 0, 0.06)',
+    },
+    phishingWarningText: {
+        color: '#FF8A00',
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(22),
+    },
+    phishingLabel: {
+        marginTop: proportionalVerticalScale(40),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(22),
+        fontWeight: '500',
+    },
+    phishingInputWrap: {
+        height: proportionalVerticalScale(56),
+        borderRadius: proportionalScale(8),
+        borderWidth: 1,
+        paddingHorizontal: proportionalScale(16),
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    phishingInput: {
+        flex: 1,
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalFontScale(24),
+        paddingVertical: 0,
+    },
+    phishingClearButton: {
+        width: proportionalScale(32),
+        height: proportionalScale(32),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    phishingRule: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: proportionalVerticalScale(16),
+    },
+    phishingRuleText: {
+        marginLeft: proportionalScale(10),
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(22),
+    },
+    phishingExplainLink: {
+        alignSelf: 'flex-start',
+        marginTop: proportionalVerticalScale(28),
+    },
+    phishingButton: {
+        marginTop: proportionalVerticalScale(28),
+    },
+    emailVerifyTitle: {
+        marginTop: proportionalVerticalScale(72),
+        fontSize: proportionalFontScale(30),
+        lineHeight: proportionalFontScale(38),
+        fontWeight: '700',
+    },
+    emailVerifyDesc: {
+        marginTop: proportionalVerticalScale(18),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(28),
+    },
+    resendText: {
+        alignSelf: 'flex-end',
+        color: '#46B80F',
+        fontSize: proportionalFontScale(15),
+        lineHeight: proportionalFontScale(22),
+    },
+    resultCodeBox: {
+        marginTop: proportionalVerticalScale(68),
+        height: proportionalVerticalScale(58),
+        borderRadius: proportionalScale(8),
+        borderWidth: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    resultCode: {
+        fontSize: proportionalFontScale(28),
+        lineHeight: proportionalFontScale(34),
+        fontWeight: '700',
+    },
+    bottomFixedButton: {
+        marginTop: 'auto',
+        marginBottom: proportionalVerticalScale(28),
+    },
+    explainTitle: {
+        marginTop: proportionalVerticalScale(28),
+        fontSize: proportionalFontScale(20),
+        lineHeight: proportionalFontScale(28),
+        fontWeight: '700',
+    },
+    explainBody: {
+        marginTop: proportionalVerticalScale(16),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalFontScale(26),
+    },
+    explainButton: {
+        marginTop: proportionalVerticalScale(28),
+    },
 })
 
 const getDisplayName = (userInfo) =>
@@ -176,6 +365,21 @@ const getAvatarSource = (userInfo, theme) => {
     const avatar = userInfo?.preference?.avatar
     if (avatar) return { uri: avatar }
     return theme === 'light' ? avatarLight : avatarDark
+}
+
+const normalizePhishingCode = (value) => String(value || '').trim()
+
+const isValidPhishingLength = (value) => {
+    const normalized = normalizePhishingCode(value)
+    return normalized.length >= 4 && normalized.length <= 20
+}
+
+const isValidPhishingFormat = (value) => /^[A-Za-z0-9]+$/.test(normalizePhishingCode(value))
+
+const maskPhishingCode = (value) => {
+    const normalized = normalizePhishingCode(value)
+    if (!normalized) return ''
+    return `${normalized.slice(0, 1)}${'*'.repeat(Math.max(normalized.length - 1, 3))}`
 }
 
 const Arrow = () => (
@@ -198,17 +402,30 @@ export default function UserCenter() {
     const { userInfo, theme, userType } = useSelector((state) => state.user)
     const tLocal = translations[i18n.language] || translations.en
     const nicknameSheetRef = useRef(null)
+    const phishingExplainSheetRef = useRef(null)
+    const aliyunCaptchaRef = useRef(null)
     const nicknameDraftRef = useRef(userInfo?.preference?.nickname || '')
     const uidCopyCooldownUntilRef = useRef(0)
     const [tabIndex, setTabIndex] = useState(0)
     const [nickname, setNickname] = useState(userInfo?.preference?.nickname || '')
     const [nicknameInputKey, setNicknameInputKey] = useState(0)
     const [savingNickname, setSavingNickname] = useState(false)
+    const [phishingStep, setPhishingStep] = useState(null)
+    const [phishingCode, setPhishingCode] = useState('')
+    const [emailCode, setEmailCode] = useState('')
+    const [sendingPhishingCode, setSendingPhishingCode] = useState(false)
+    const [bindingPhishingCode, setBindingPhishingCode] = useState(false)
     const [logOutModal, setLogOutModal] = useState(false)
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
     const refreshUserProfile = useRefreshUserProfile()
     const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only', type: 'userCenter' })
+    const savedPhishingCode = normalizePhishingCode(userInfo?.phishing_code)
+    const hasPhishingCode = !!savedPhishingCode
+    const displayedPhishingCode = maskPhishingCode(savedPhishingCode || phishingCode)
+    const phishingLengthValid = isValidPhishingLength(phishingCode)
+    const phishingFormatValid = isValidPhishingFormat(phishingCode)
+    const phishingCodeValid = phishingLengthValid && phishingFormatValid
 
     const routes = useMemo(
         () => [
@@ -336,6 +553,133 @@ export default function UserCenter() {
         }
     }, [navigation, userInfo?.two_fa_enabled])
 
+    const openPhishingExplainSheet = useCallback(() => {
+        phishingExplainSheetRef.current?.open()
+    }, [])
+
+    const openPhishingInput = useCallback(() => {
+        setPhishingCode('')
+        setEmailCode('')
+        setPhishingStep('input')
+    }, [])
+
+    const openPhishingEntry = useCallback(() => {
+        if (hasPhishingCode) {
+            setPhishingStep('result')
+            return
+        }
+        openPhishingInput()
+    }, [hasPhishingCode, openPhishingInput])
+
+    const handlePhishingBack = useCallback(() => {
+        if (phishingStep === 'email') {
+            setPhishingStep('input')
+            return
+        }
+
+        setPhishingStep(null)
+        setEmailCode('')
+    }, [phishingStep])
+
+    const sendPhishingEmailCode = useCallback(async () => {
+        if (sendingPhishingCode || !userInfo?.email) return false
+
+        try {
+            Keyboard.dismiss()
+            setSendingPhishingCode(true)
+
+            const captchaResult = await aliyunCaptchaRef.current?.verify()
+            if (!captchaResult?.captchaVerifyParam) return false
+
+            const response = await sendEmailCodeVerify({
+                email: userInfo.email,
+                code_type: 'set_phishing_code',
+                captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
+            })
+
+            if (response?.extra?.code === 0) {
+                toast.show({
+                    message: t('bind_email_success_sent'),
+                    type: 'success',
+                })
+                return true
+            }
+
+            toast.show({
+                message: response?.extra?.msg || t('change_email_error_send_failed'),
+                type: 'error',
+            })
+            return false
+        } catch (error) {
+            console.error('[UserCenter] send phishing email code failed:', error)
+            toast.show({
+                message: t('change_email_error_send_failed'),
+                type: 'error',
+            })
+            return false
+        } finally {
+            setSendingPhishingCode(false)
+        }
+    }, [sendingPhishingCode, t, toast, userInfo?.email])
+
+    const handleConfirmPhishingCode = useCallback(async () => {
+        if (!phishingCodeValid || sendingPhishingCode) return
+
+        const sent = await sendPhishingEmailCode()
+        if (sent) {
+            setEmailCode('')
+            setPhishingStep('email')
+        }
+    }, [phishingCodeValid, sendPhishingEmailCode, sendingPhishingCode])
+
+    const handleBindPhishingCode = useCallback(async () => {
+        if (bindingPhishingCode || emailCode.length !== 6 || !userInfo?.email || !userInfo?.id) {
+            return
+        }
+
+        try {
+            Keyboard.dismiss()
+            setBindingPhishingCode(true)
+
+            const response = await bindPhishingCode({
+                email_code: emailCode,
+                phishing_code: phishingCode,
+            })
+
+            if (response?.extra?.code === 0) {
+                await refreshUserProfile()
+                toast.show({
+                    message: t('commonall_resultpage_tag_success'),
+                    type: 'success',
+                })
+                setPhishingStep('result')
+                return
+            }
+
+            toast.show({
+                message: response?.extra?.msg || t('commonall_resultpage_tag_failed'),
+                type: 'error',
+            })
+        } catch (error) {
+            console.error('[UserCenter] bind phishing code failed:', error)
+            toast.show({
+                message: t('commonall_resultpage_tag_failed'),
+                type: 'error',
+            })
+        } finally {
+            setBindingPhishingCode(false)
+        }
+    }, [
+        bindingPhishingCode,
+        emailCode,
+        phishingCode,
+        refreshUserProfile,
+        t,
+        toast,
+        userInfo?.email,
+        userInfo?.id,
+    ])
+
     const logOut = useCallback(async () => {
         setLogOutModal(false)
         await clearServiceToken()
@@ -354,7 +698,7 @@ export default function UserCenter() {
                 <AppText
                     className={danger ? '' : 'text-[--color-text]'}
                     style={[styles.rowTitle, danger && styles.dangerText]}
-                    fontFamily="semibold"
+                    fontFamily="medium"
                 >
                     {title}
                 </AppText>
@@ -424,6 +768,32 @@ export default function UserCenter() {
     const SecurityScene = useCallback(
         () => (
             <VStack style={styles.tabContent}>
+                {!hasPhishingCode && (
+                    <Pressable
+                        style={[
+                            styles.recommendCard,
+                            {
+                                borderColor:
+                                    theme === 'dark' ? 'rgba(255,255,255,0.08)' : '#EDEDED',
+                            },
+                        ]}
+                        onPress={openPhishingInput}
+                    >
+                        <Shield size={proportionalScale(26)} />
+                        <View style={{ flex: 1 }}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.recommendText}
+                                fontFamily="regular"
+                            >
+                                您的账户安全设置弱于多数用户，推荐您设置：
+                            </AppText>
+                            <AppText style={[styles.recommendText, styles.recommendLink]}>
+                                防钓鱼码
+                            </AppText>
+                        </View>
+                    </Pressable>
+                )}
                 {renderRow({
                     title: t('commonall_enterfield_title_email'),
                     value: obfuscateEmail(userInfo?.email || '--'),
@@ -439,14 +809,52 @@ export default function UserCenter() {
                     value: userInfo?.two_fa_enabled ? t('status_bound') : tLocal.security_unbound,
                     onPress: googleverificationHandler,
                 })}
+                <AppText
+                    className="text-[--color-text-weak]"
+                    style={[
+                        styles.securitySectionTitle,
+                        { borderColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : '#EDEDED' },
+                    ]}
+                    fontFamily="regular"
+                >
+                    高级安全设置
+                </AppText>
+                {renderRow({
+                    title: '防钓鱼码',
+                    value: hasPhishingCode ? t('commonall_action_modify') : '未设置',
+                    onPress: openPhishingEntry,
+                    right: (
+                        <HStack className="items-center justify-between flex-1">
+                            {!hasPhishingCode && (
+                                <View style={styles.recommendBadge}>
+                                    <AppText style={styles.recommendBadgeText} fontFamily="regular">
+                                        推荐
+                                    </AppText>
+                                </View>
+                            )}
+                            <AppText
+                                className="text-[--color-text-weak]"
+                                style={styles.rowValue}
+                                numberOfLines={1}
+                                fontFamily="regular"
+                            >
+                                {hasPhishingCode ? t('commonall_action_modify') : '未设置'}
+                            </AppText>
+                        </HStack>
+                    ),
+                })}
             </VStack>
         ),
         [
             googleverificationHandler,
             handleChangeLoginPassword,
             handleCopyEmail,
+            hasPhishingCode,
+            openPhishingEntry,
+            openPhishingInput,
             renderRow,
             t,
+            theme,
             tLocal.security_login_password,
             tLocal.security_unbound,
             tLocal.stonks_authenticator_app,
@@ -463,6 +871,309 @@ export default function UserCenter() {
             }),
         [ProfileScene, SecurityScene],
     )
+
+    const renderPhishingExplainSheet = () => (
+        <BottomCard ref={phishingExplainSheetRef}>
+            <View style={styles.sheetContent}>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.explainTitle}
+                    fontFamily="medium"
+                >
+                    防钓鱼码是如何运作的？
+                </AppText>
+                <AppText
+                    className="text-[--color-text-weak]"
+                    style={styles.explainBody}
+                    fontFamily="regular"
+                >
+                    当您创建防钓鱼码后，它将出现在所有来自MSX的邮件中。如果您获取的信息中并未出现此防钓鱼码，则该信息可能有诈骗隐患。
+                </AppText>
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.explainTitle}
+                    fontFamily="medium"
+                >
+                    担心有钓鱼风险？
+                </AppText>
+                <AppText
+                    className="text-[--color-text-weak]"
+                    style={styles.explainBody}
+                    fontFamily="regular"
+                >
+                    如果您收到可疑邮件或短信，请联系我们的客服查看该邮件或短信是否真实可靠。我们将全天候为您服务。
+                </AppText>
+                <AppButton
+                    className="flex-1 rounded-full"
+                    style={styles.authButton}
+                    textStyle={styles.authButtonText}
+                    textClassName="font-medium"
+                    onPress={() => phishingExplainSheetRef.current?.close()}
+                    type="contrast"
+                >
+                    {t('ok_component_okline_common_confirm')}
+                </AppButton>
+            </View>
+        </BottomCard>
+    )
+
+    if (phishingStep === 'input') {
+        return (
+            <View
+                className="bg-[--bg-color]"
+                style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+            >
+                <View style={styles.phishingPage}>
+                    <View style={styles.phishingHeader}>
+                        <Pressable style={styles.phishingBackButton} onPress={handlePhishingBack}>
+                            <BackuconV2 size={proportionalScale(26)} />
+                        </Pressable>
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.phishingTitle}
+                            fontFamily="medium"
+                        >
+                            防钓鱼码
+                        </AppText>
+                    </View>
+
+                    <View style={styles.phishingWarning}>
+                        <AppText style={styles.phishingWarningText} fontFamily="regular">
+                            请设置一个容易记住但不易被他人猜到的代码，请勿使用生日、手机号等易猜测信息。
+                        </AppText>
+                    </View>
+
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.phishingLabel}
+                        fontFamily="medium"
+                    >
+                        防钓鱼码
+                    </AppText>
+                    <View
+                        style={[
+                            styles.phishingInputWrap,
+                            {
+                                borderColor: phishingCode
+                                    ? '#000'
+                                    : theme === 'dark'
+                                      ? 'rgba(255,255,255,0.18)'
+                                      : '#E5E5E5',
+                            },
+                        ]}
+                    >
+                        <TextInput
+                            value={phishingCode}
+                            onChangeText={(value) =>
+                                setPhishingCode(value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20))
+                            }
+                            placeholder="请输入仅您可识别的防钓鱼码"
+                            placeholderTextColor="#999"
+                            autoCapitalize="characters"
+                            autoCorrect={false}
+                            style={[
+                                styles.phishingInput,
+                                { color: theme === 'dark' ? '#fff' : '#000' },
+                            ]}
+                        />
+                        {!!phishingCode && (
+                            <Pressable
+                                style={styles.phishingClearButton}
+                                onPress={() => setPhishingCode('')}
+                            >
+                                <CloseIcon size={proportionalScale(16)} />
+                            </Pressable>
+                        )}
+                    </View>
+
+                    <View style={styles.phishingRule}>
+                        <FavoriteCheck
+                            size={proportionalScale(16)}
+                            fill={phishingLengthValid ? '#46B80F' : '#A9A9A9'}
+                        />
+                        <AppText
+                            style={[
+                                styles.phishingRuleText,
+                                { color: phishingLengthValid ? '#46B80F' : '#999' },
+                            ]}
+                        >
+                            4 ~ 20位字符
+                        </AppText>
+                    </View>
+                    <View style={styles.phishingRule}>
+                        <FavoriteCheck
+                            size={proportionalScale(16)}
+                            fill={phishingFormatValid ? '#46B80F' : '#A9A9A9'}
+                        />
+                        <AppText
+                            style={[
+                                styles.phishingRuleText,
+                                { color: phishingFormatValid ? '#46B80F' : '#999' },
+                            ]}
+                        >
+                            英文或数字（A-Z、a-z、0-9）
+                        </AppText>
+                    </View>
+
+                    <Pressable
+                        style={styles.phishingExplainLink}
+                        onPress={openPhishingExplainSheet}
+                    >
+                        <DashedUnderlineText subtle style={{ fontSize: proportionalFontScale(15) }}>
+                            防钓鱼码是如何运作的？
+                        </DashedUnderlineText>
+                    </Pressable>
+
+                    <AppButton
+                        className="mt-5 rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-medium"
+                        onPress={handleConfirmPhishingCode}
+                        disabled={!phishingCodeValid || sendingPhishingCode}
+                        type="contrast"
+                    >
+                        {sendingPhishingCode ? (
+                            <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                            t('ok_component_okline_common_confirm')
+                        )}
+                    </AppButton>
+                </View>
+
+                <AliyunCaptcha ref={aliyunCaptchaRef} lang={i18n.language} timeout={0} />
+                {renderPhishingExplainSheet()}
+            </View>
+        )
+    }
+
+    if (phishingStep === 'email') {
+        return (
+            <View
+                className="bg-[--bg-color]"
+                style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+            >
+                <View style={styles.phishingPage}>
+                    <View style={styles.phishingHeader}>
+                        <Pressable style={styles.phishingBackButton} onPress={handlePhishingBack}>
+                            <BackuconV2 size={proportionalScale(26)} />
+                        </Pressable>
+                    </View>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.emailVerifyTitle}
+                        fontFamily="medium"
+                    >
+                        邮箱验证
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text-weak]"
+                        style={styles.emailVerifyDesc}
+                        fontFamily="regular"
+                    >
+                        我们已将验证码发送至{' '}
+                        <AppText className="text-[--color-text]" fontFamily="regular">
+                            {userInfo?.email || '--'}
+                        </AppText>
+                        。如果您未在收件箱内看到此验证码，请查看您的垃圾箱
+                    </AppText>
+
+                    <VerificationCodeInput getCodeValue={setEmailCode} />
+
+                    <Pressable onPress={sendPhishingEmailCode} disabled={sendingPhishingCode}>
+                        <AppText style={styles.resendText} fontFamily="medium">
+                            {sendingPhishingCode ? '发送中...' : '重新发送验证码'}
+                        </AppText>
+                    </Pressable>
+
+                    <AppButton
+                        className="mt-5 rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-medium"
+                        onPress={handleBindPhishingCode}
+                        disabled={emailCode.length !== 6 || bindingPhishingCode}
+                        type="contrast"
+                    >
+                        {bindingPhishingCode ? (
+                            <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                            '下一步'
+                        )}
+                    </AppButton>
+                </View>
+                <AliyunCaptcha ref={aliyunCaptchaRef} lang={i18n.language} timeout={0} />
+            </View>
+        )
+    }
+
+    if (phishingStep === 'result') {
+        return (
+            <View
+                className="bg-[--bg-color]"
+                style={[styles.page, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+            >
+                <View style={styles.phishingPage}>
+                    <View style={styles.phishingHeader}>
+                        <Pressable style={styles.phishingBackButton} onPress={handlePhishingBack}>
+                            <BackuconV2 size={proportionalScale(26)} />
+                        </Pressable>
+                        <Pressable
+                            style={styles.phishingQueryButton}
+                            onPress={openPhishingExplainSheet}
+                        >
+                            <Query size={proportionalScale(22)} />
+                        </Pressable>
+                    </View>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.phishingHeroTitle}
+                        fontFamily="medium"
+                    >
+                        防钓鱼码
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text-weak]"
+                        style={styles.phishingDesc}
+                        fontFamily="regular"
+                    >
+                        请定期更换防钓鱼码，确保您的安全防护没有漏网之鱼。
+                    </AppText>
+
+                    <View
+                        className="bg-[--color-background-primary100]"
+                        style={[
+                            styles.resultCodeBox,
+                            {
+                                borderColor:
+                                    theme === 'dark' ? 'rgba(255,255,255,0.08)' : '#E5E5E5',
+                            },
+                        ]}
+                    >
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.resultCode}
+                            fontFamily="medium"
+                        >
+                            {displayedPhishingCode || '--'}
+                        </AppText>
+                    </View>
+
+                    <AppButton
+                        className="mt-5 rounded-full"
+                        style={styles.authButton}
+                        textStyle={styles.authButtonText}
+                        textClassName="font-medium"
+                        onPress={openPhishingInput}
+                        type="contrast"
+                    >
+                        更改
+                    </AppButton>
+                </View>
+                {renderPhishingExplainSheet()}
+            </View>
+        )
+    }
 
     return (
         <View
@@ -560,7 +1271,7 @@ export default function UserCenter() {
                     </AppText>
 
                     <AppButton
-                        className="flex-1 mt-5 rounded-full"
+                        className="mt-5 rounded-full"
                         style={styles.authButton}
                         textStyle={styles.authButtonText}
                         textClassName="font-medium"
