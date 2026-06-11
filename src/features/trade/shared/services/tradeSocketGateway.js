@@ -36,9 +36,12 @@ class TradeSocketGateway {
     constructor() {
         this.quoteSubscription = null // { key, message, callbacks }
         this.depthSubscription = null // { stream, message, callbacks }
+        this.wasConnected = false
 
         tradingSocketService.subscribeStatus((isConnected) => {
-            if (!isConnected) return
+            const shouldResubscribe = isConnected && !this.wasConnected
+            this.wasConnected = isConnected
+            if (!shouldResubscribe) return
             this.resubscribeAll()
         })
 

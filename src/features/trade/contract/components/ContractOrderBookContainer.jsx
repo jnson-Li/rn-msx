@@ -7,7 +7,8 @@ import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/us
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
-const ORDER_BOOK_MAX_LEVELS = 30
+// 内部合并时多保留一些档位，避免只留 UI 可见 30 档后，长时间运行越来越不准。
+const ORDER_BOOK_STORAGE_MAX_LEVELS = 200
 
 // 先按价格倒序排序，后面再根据买卖盘分别裁剪显示档位。
 function sortOrderBookLevels(levels) {
@@ -20,10 +21,10 @@ function sortOrderBookLevels(levels) {
 
 // 按买卖盘各自保留可显示的最大档位数。
 function trimOrderBookLevels(levels, side) {
-    if (levels.length <= ORDER_BOOK_MAX_LEVELS) return levels
+    if (levels.length <= ORDER_BOOK_STORAGE_MAX_LEVELS) return levels
     return side === 'ask'
-        ? levels.slice(Math.max(levels.length - ORDER_BOOK_MAX_LEVELS, 0))
-        : levels.slice(0, ORDER_BOOK_MAX_LEVELS)
+        ? levels.slice(Math.max(levels.length - ORDER_BOOK_STORAGE_MAX_LEVELS, 0))
+        : levels.slice(0, ORDER_BOOK_STORAGE_MAX_LEVELS)
 }
 
 // 把快照整理成去重后的完整订单簿基础数据。
@@ -131,29 +132,41 @@ function replayBufferedPatches(snapshotOrderBook, bufferedPatches = []) {
         return { orderBook: snapshotOrderBook, shouldResync: false }
     }
 
-    const replayQueue = bufferedPatches.filter((patch) => {
-        const patchEndId = Number(patch?.lastUpdateIdEnd ?? NaN)
-        return hasValidUpdateId(patchEndId) && patchEndId > snapshotEndId
-    })
+    const replayQueue = bufferedPatches
+        .filter((patch) => {
+            const patchEndId = Number(patch?.lastUpdateIdEnd ?? NaN)
+            return hasValidUpdateId(patchEndId) && patchEndId > snapshotEndId
+        })
+        .sort(
+            (prev, next) =>
+                Number(prev?.lastUpdateIdEnd ?? NaN) - Number(next?.lastUpdateIdEnd ?? NaN),
+        )
 
     if (!replayQueue.length) {
         return { orderBook: snapshotOrderBook, shouldResync: false }
     }
 
-    const firstPatch = replayQueue[0]
-    const firstStartId = Number(firstPatch?.lastUpdateIdStart ?? NaN)
-    const firstEndId = Number(firstPatch?.lastUpdateIdEnd ?? NaN)
-    const expectedNextId = snapshotEndId + 1
+    // 先按 updateId 顺序重放，确保“快照 -> 增量”始终沿着时间线前进。
+    let replayedOrderBook = snapshotOrderBook
 
-    // 如果快照和增量消息接不上，就回退到重新同步流程。
-    if (!(firstStartId <= expectedNextId && firstEndId >= expectedNextId)) {
-        return { orderBook: snapshotOrderBook, shouldResync: true }
+    for (const patchOrderBook of replayQueue) {
+        const currentEndId = Number(replayedOrderBook.lastUpdateIdEnd ?? NaN)
+        const nextStartId = Number(patchOrderBook?.lastUpdateIdStart ?? NaN)
+        const nextEndId = Number(patchOrderBook?.lastUpdateIdEnd ?? NaN)
+
+        if (!hasValidUpdateId(nextStartId) || !hasValidUpdateId(nextEndId)) {
+            return { orderBook: snapshotOrderBook, shouldResync: true }
+        }
+
+        if (nextEndId <= currentEndId) continue
+
+        // Any gap inside the buffered diff queue requires a fresh snapshot sync.
+        if (nextStartId > currentEndId + 1) {
+            return { orderBook: snapshotOrderBook, shouldResync: true }
+        }
+
+        replayedOrderBook = mergeOrderBookPatch(replayedOrderBook, patchOrderBook)
     }
-
-    const replayedOrderBook = replayQueue.reduce(
-        (currentOrderBook, patchOrderBook) => mergeOrderBookPatch(currentOrderBook, patchOrderBook),
-        snapshotOrderBook,
-    )
 
     return { orderBook: replayedOrderBook, shouldResync: false }
 }
@@ -164,7 +177,9 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     const mergedOrderBookRef = useRef(null)
     const bufferedRealtimePatchesRef = useRef([])
     const isResyncingRef = useRef(false)
-    const { orderBook, setOrderBookStepFilter } = useTradeOrderBookRealtime()
+    const wasConnectedRef = useRef(false)
+    const hasConnectedOnceRef = useRef(false)
+    const { orderBook, isConnected, setOrderBookStepFilter } = useTradeOrderBookRealtime()
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
     const [mergedOrderBook, setMergedOrderBook] = useState(null)
@@ -210,14 +225,18 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     // 发现断档或 updateId 异常后，触发一次新的快照同步。
     const requestSnapshotResync = useCallback(
         (seedPatch) => {
-            bufferedRealtimePatchesRef.current = seedPatch ? [seedPatch] : []
             mergedOrderBookRef.current = null
+            // 把触发重同步的这条 patch 先留下，等新快照回来后再一起重放。
+            if (seedPatch) {
+                bufferedRealtimePatchesRef.current.push(seedPatch)
+            }
 
+            // 同一时刻只允许一个快照请求在飞，后续 patch 继续先进缓冲区。
             if (isResyncingRef.current) return
 
             // 重同步期间先缓存新的增量，等快照回来后再统一重放。
             isResyncingRef.current = true
-            refetchSnapshot({ preserveCurrent: true })
+            refetchSnapshot()
         },
         [refetchSnapshot],
     )
@@ -240,6 +259,34 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
             requestSnapshotResync()
         }
     }, [orderBookPriceStep, requestSnapshotResync, snapshotOrderBook])
+
+    useEffect(() => {
+        const wasConnected = wasConnectedRef.current
+        wasConnectedRef.current = isConnected
+
+        if (!orderBookPriceStep) return
+
+        if (!isConnected) {
+            if (wasConnected) {
+                // 断线后先清掉本地 merge 基线，等下次连上后用新快照重建。
+                mergedOrderBookRef.current = null
+                bufferedRealtimePatchesRef.current = []
+                isResyncingRef.current = false
+            }
+            return
+        }
+
+        if (wasConnected) return
+
+        if (!hasConnectedOnceRef.current) {
+            // 首次进入页面靠初始快照即可，不额外再触发一次重同步。
+            hasConnectedOnceRef.current = true
+            return
+        }
+
+        // 这里处理的是“重连回来”，不是首次进入；要主动拉新快照兜底。
+        requestSnapshotResync()
+    }, [isConnected, orderBookPriceStep, requestSnapshotResync])
 
     useEffect(() => {
         if (!orderBookPriceStep || !orderBook) return

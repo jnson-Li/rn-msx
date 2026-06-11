@@ -272,7 +272,7 @@ export default function TransactionDetail({ route, navigation }) {
                     onPressValue={record.explorerUrl ? openExplorer : undefined}
                     showRightArrow={!!record.explorerUrl}
                 />
-                <Row
+                {/* <Row
                     label={t('xcard_recharge_rate')}
                     value={record.feeRate != null ? `${Number(record.feeRate) * 100}%` : '--'}
                 />
@@ -281,7 +281,7 @@ export default function TransactionDetail({ route, navigation }) {
                     value={`${truncateDecimalTrimZero(calcFee(record.fee, record.fixFee), 6, true)} ${
                         record.coin || ''
                     }`}
-                />
+                /> */}
                 <Row label={t('xcard_recharge_account')} value={getAccountLabel()} />
                 {arrivalTimeRow}
                 {orderIdRow}
