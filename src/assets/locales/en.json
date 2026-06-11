@@ -579,7 +579,7 @@
     "account_asset_withdraw_risk_continue": "Continue",
     "account_asset_withdraw_address_tip_title": "Notice",
     "account_asset_withdraw_address_tip_content": "To avoid asset loss, please carefully check whether your address is correct.",
-    "account_asset_withdraw_address_tip_dont_remind_24h": "Don't remind me again within 5 minutes",
+    "account_asset_withdraw_address_tip_dont_remind_24h": "Don't remind me again within 24 hours",
     "account_asset_withdraw_address_tip_confirm": "Confirm",
     "account_asset_withdraw_submitted": "Withdrawal request submitted",
     "account_asset_withdraw_confirmation": "Withdrawal will be confirmed within 1 minute\nDelays may occur due to on-chain congestion. If funds do not arrive, please provide your login email and contact customer service - we will immediately verify and process it",

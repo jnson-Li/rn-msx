@@ -567,7 +567,7 @@
     "account_asset_withdraw_risk_continue": "続けて出金",
     "account_asset_withdraw_address_tip_title": "お知らせ",
     "account_asset_withdraw_address_tip_content": "資産損失を防ぐため、アドレスに誤りがないかご確認ください。",
-    "account_asset_withdraw_address_tip_dont_remind_24h": "5分以内は再通知しない",
+    "account_asset_withdraw_address_tip_dont_remind_24h": "24時間以内は再通知しない",
     "account_asset_withdraw_address_tip_confirm": "確認",
     "account_asset_withdraw_submitted": "出金申請が提出されました",
     "account_asset_withdraw_confirmation": "出金は1分以内に確認されます\nオンチェーンの混雑により遅延が発生する可能性があります。資金が着金しない場合は、ログインメールアドレスを提供してカスタマーサービスにお問い合わせください。すぐに確認して処理いたします",

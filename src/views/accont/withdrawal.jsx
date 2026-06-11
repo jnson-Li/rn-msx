@@ -51,7 +51,7 @@ import { CheckIcon } from '@/components/ui/icon'
 import { WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY } from '@/constants/storageKeys'
 
 const ADDRESS_TIP_STORAGE_KEY = WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY
-const ADDRESS_TIP_DISMISS_MS = 5 * 60 * 1000
+const ADDRESS_TIP_DISMISS_MS = 24 * 60 * 60 * 1000
 
 const scaleUp = (size) => proportionalScale(size)
 
