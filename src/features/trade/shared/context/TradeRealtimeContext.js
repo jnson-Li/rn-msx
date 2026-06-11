@@ -12,19 +12,14 @@ const TradeMarkPricesContext = createContext(null)
 const TradeOrderBookContext = createContext(null)
 const TradeQuantityUnitContext = createContext(null)
 
-export function TradeRealtimeProvider({
-    mode,
-    symbol,
-    marklist,
-    enabled = true,
-    children,
-}) {
-    const { market, orderBook, markPricesMap, setOrderBookStepFilter } = useTradeRealtimeMarket({
-        mode,
-        symbol,
-        marklist,
-        enabled,
-    })
+export function TradeRealtimeProvider({ mode, symbol, marklist, enabled = true, children }) {
+    const { market, orderBook, markPricesMap, isConnected, setOrderBookStepFilter } =
+        useTradeRealtimeMarket({
+            mode,
+            symbol,
+            marklist,
+            enabled,
+        })
     const [contractOrderQuantityMode, setContractOrderQuantityMode] = useState(
         CONTRACT_QUANTITY_DISPLAY_MODES.USDT,
     )
@@ -58,9 +53,10 @@ export function TradeRealtimeProvider({
     const orderBookValue = useMemo(
         () => ({
             orderBook,
+            isConnected,
             setOrderBookStepFilter,
         }),
-        [orderBook, setOrderBookStepFilter],
+        [isConnected, orderBook, setOrderBookStepFilter],
     )
     const quantityUnitValue = useMemo(
         () => ({
@@ -80,6 +76,7 @@ export function TradeRealtimeProvider({
             market,
             orderBook,
             markPricesMap,
+            isConnected,
             setOrderBookStepFilter,
             contractOrderQuantityMode,
             contractOrderQuantityUnit: resolvedContractOrderQuantityUnit,
@@ -88,6 +85,7 @@ export function TradeRealtimeProvider({
         }),
         [
             contractOrderQuantityMode,
+            isConnected,
             market,
             orderBook,
             markPricesMap,
