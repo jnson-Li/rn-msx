@@ -152,7 +152,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
 
         if (!Number.isFinite(liquidationPrice) || liquidationPrice <= 0)
             return formatNumberWithCommasFixed2(0, '0.00')
-        return truncateDecimals(liquidationPrice, 2)
+        // return formatNumberWithCommasFixed2(liquidationPrice, '0.00', 2, true)
+        return liquidationPrice.toFixed(2)
     }
 
     const handleBottomChanges = (visible) => {
