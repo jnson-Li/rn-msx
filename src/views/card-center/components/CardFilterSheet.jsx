@@ -67,11 +67,10 @@ export default function CardFilterSheet({ isOpen, sheetType, options, selectedKe
 
     const handleSelect = useCallback(
         (key) => {
-            sheetRef.current?.close()
             onSelect?.(key)
-            onClose?.()
+            sheetRef.current?.close()
         },
-        [onClose, onSelect],
+        [onSelect],
     )
 
     return (

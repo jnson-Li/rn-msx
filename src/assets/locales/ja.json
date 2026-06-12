@@ -961,6 +961,8 @@
     "card_center_status_claimed": "受取済み",
     "card_center_status_expired": "期限切れ",
     "card_center_validity_label": "有効期限：",
+    "card_center_source_activity": "イベント報酬",
+    "card_center_source_airdrop": "エアドロップ報酬",
     "card_center_to_use": "使用する",
     "card_center_expired_btn": "期限切れ",
     "card_center_distribute_failed_btn": "配布失敗",

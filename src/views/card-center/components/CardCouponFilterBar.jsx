@@ -49,8 +49,8 @@ export default function CardCouponFilterBar({
             style={isRecord ? styles.recordTrigger : styles.centerTrigger}
             className={
                 isRecord
-                    ? 'rounded-[8px] border border-[--color-border-line] bg-[--bg-color]'
-                    : 'rounded-full border border-[--color-border-line]'
+                    ? 'rounded-[8px] h-[36px] border border-[--color-border-line] bg-[--bg-color]'
+                    : 'rounded-[8px] h-[36px] border border-[--color-border-line]'
             }
         >
             <AppText

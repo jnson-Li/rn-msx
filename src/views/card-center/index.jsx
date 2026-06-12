@@ -28,8 +28,8 @@ const CardCenter = () => {
         setActiveSheet,
         selectedTypeLabel,
         selectedStatusLabel,
-        sheetOptions,
-        sheetSelectedKey,
+        typeOptions,
+        statusOptions,
         handleSheetSelect,
     } = useCardCouponFilters()
 
@@ -143,10 +143,19 @@ const CardCenter = () => {
             />
 
             <CardFilterSheet
-                isOpen={activeSheet !== null}
-                sheetType={activeSheet}
-                options={sheetOptions}
-                selectedKey={sheetSelectedKey}
+                isOpen={activeSheet === 'type'}
+                sheetType="type"
+                options={typeOptions}
+                selectedKey={selectedTypeKey}
+                onClose={() => setActiveSheet(null)}
+                onSelect={handleSheetSelect}
+            />
+
+            <CardFilterSheet
+                isOpen={activeSheet === 'status'}
+                sheetType="status"
+                options={statusOptions}
+                selectedKey={selectedStatusKey}
                 onClose={() => setActiveSheet(null)}
                 onSelect={handleSheetSelect}
             />
