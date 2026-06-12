@@ -699,7 +699,7 @@ export default function UserCenter() {
 
     const handleConfirmPhishingCode = useCallback(async () => {
         if (!phishingCodeValid || sendingPhishingCode) return
-
+        Keyboard.dismiss()
         const sent = await sendPhishingEmailCode()
         if (sent) {
             setEmailCode('')
