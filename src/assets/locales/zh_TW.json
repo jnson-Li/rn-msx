@@ -1190,7 +1190,7 @@
     "personal_center_phishing_rule_format": "英文或數字（A-Z、a-z、0-9）",
     "personal_center_phishing_email_verify_title": "郵箱驗證",
     "personal_center_phishing_email_sent_prefix": "我們已將驗證碼發送至",
-    "personal_center_phishing_email_sent_suffix": "。如果您未在收件匣內看到此驗證碼，請查看垃圾郵件匣",
+    "personal_center_phishing_email_sent_suffix": "。如果您未在收件匣內看到此驗證碼，請查看垃圾郵件匣。",
     "personal_center_phishing_resend": "重新發送驗證碼",
     "personal_center_phishing_resend_countdown": "重新發送{{seconds}}S",
     "personal_center_phishing_sending": "發送中...",

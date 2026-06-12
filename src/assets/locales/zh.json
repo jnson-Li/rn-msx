@@ -1192,7 +1192,7 @@
     "personal_center_phishing_rule_format": "英文或数字（A-Z、a-z、0-9）",
     "personal_center_phishing_email_verify_title": "邮箱验证",
     "personal_center_phishing_email_sent_prefix": "我们已将验证码发送至",
-    "personal_center_phishing_email_sent_suffix": "。如果您未在收件箱内看到此验证码，请查看您的垃圾箱",
+    "personal_center_phishing_email_sent_suffix": "。如果您未在收件箱内看到此验证码，请查看您的垃圾箱。",
     "personal_center_phishing_resend": "重新发送验证码",
     "personal_center_phishing_resend_countdown": "重新发送{{seconds}}S",
     "personal_center_phishing_sending": "发送中...",
