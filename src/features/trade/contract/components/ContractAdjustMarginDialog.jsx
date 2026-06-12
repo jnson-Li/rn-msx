@@ -138,7 +138,10 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
             toSafeNumber(currentPosition.avgPrice) * toSafeNumber(currentPosition.nowVolTotal)
         if (!Number.isFinite(openPositionValue) || openPositionValue <= 0) return fallbackLiq
 
-        const maintenanceMargin = resolveMaintenanceMargin(currentPosition, openPositionValue)
+        const maintenanceMargin = resolveMaintenanceMargin(
+            currentPosition,
+            currentPosition.nowAmtTotal,
+        )
         if (maintenanceMargin == null) return fallbackLiq
 
         const availableMargin = totalMargin - maintenanceMargin
