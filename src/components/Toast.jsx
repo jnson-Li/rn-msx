@@ -9,8 +9,9 @@
  * @param {number} [offset=-20]
  * @param {number} [duration=2000]
  * @param {'light'|'dark'} [theme] - 不传则跟随 Redux `state.user.theme`
+ * @param {boolean} [useModal=true] - 传 `false` 时使用普通 View 浮层，避免抢占输入框焦点。
  *
- * 展示期间（淡入 + 停留 duration + 淡出）全屏拦截触摸，避免误点下层。
+ * 默认 Modal 展示期间（淡入 + 停留 duration + 淡出）全屏拦截触摸，避免误点下层。
  */
 
 import React, { useEffect, useMemo } from 'react'
@@ -62,6 +63,7 @@ export default function Toast({
     duration = 2000,
     theme,
     type,
+    useModal = true,
 }) {
     const reduxTheme = useSelector((state) => state.user.theme)
     const resolvedTheme = theme || reduxTheme || 'dark'
@@ -117,27 +119,38 @@ export default function Toast({
 
     if (!visible) return null
 
+    const content = (
+        <View
+            style={[styles.touchBlockLayer, layoutStyle]}
+            pointerEvents={useModal ? 'auto' : 'none'}
+        >
+            <Animated.View
+                style={[
+                    styles.toastContainer,
+                    { backgroundColor },
+                    position === 'center' ? { marginTop: offset } : null,
+                    animatedStyle,
+                ]}
+            >
+                <View style={styles.contentRow}>
+                    {showSuccessIcon ? (
+                        <View style={styles.iconSlot}>
+                            <SuccessIcon />
+                        </View>
+                    ) : null}
+                    <AlignAndroidText style={styles.toastText}>{message}</AlignAndroidText>
+                </View>
+            </Animated.View>
+        </View>
+    )
+
+    if (!useModal) {
+        return content
+    }
+
     return (
         <Modal transparent visible={visible} statusBarTranslucent>
-            <View style={[styles.touchBlockLayer, layoutStyle]} pointerEvents="auto">
-                <Animated.View
-                    style={[
-                        styles.toastContainer,
-                        { backgroundColor },
-                        position === 'center' ? { marginTop: offset } : null,
-                        animatedStyle,
-                    ]}
-                >
-                    <View style={styles.contentRow}>
-                        {showSuccessIcon ? (
-                            <View style={styles.iconSlot}>
-                                <SuccessIcon />
-                            </View>
-                        ) : null}
-                        <AlignAndroidText style={styles.toastText}>{message}</AlignAndroidText>
-                    </View>
-                </Animated.View>
-            </View>
+            {content}
         </Modal>
     )
 }

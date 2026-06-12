@@ -13,6 +13,7 @@ const DashedUnderlineText = ({
     dashGap = 3,
     strokeWidth = 1,
     subtle = false,
+    className,
 }) => {
     const [textWidth, setTextWidth] = useState(0)
     const theme = useSelector((state) => state.user.theme)
@@ -22,7 +23,7 @@ const DashedUnderlineText = ({
     return (
         <View style={styles.container}>
             <AppText
-                className={subtle ? 'text-[--color-text-subtle]' : 'text-[--color-text-primary]'}
+                className={`${subtle ? 'text-[--color-text-subtle]' : 'text-[--color-text-primary]'} ${className}`}
                 style={[styles.text, style]}
                 onLayout={(event) => {
                     const { width } = event.nativeEvent.layout

@@ -18,6 +18,7 @@ import ModifyIcon from '@/assets/icon/ModifyIcon'
 import { CloseIcon } from '@/assets/icon'
 import Shield from '@/assets/icon/security_code/Shield'
 import Query from '@/assets/icon/security_code/Query'
+import CloseIconX from '@/assets/icon/CloseXIcon'
 import RightCheck from '@/assets/icon/security_code/RightCheck'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
@@ -186,7 +187,8 @@ const styles = StyleSheet.create({
     recommendCard: {
         borderRadius: proportionalScale(12),
         padding: proportionalVerticalScale(12),
-        marginBottom: proportionalVerticalScale(28),
+        marginBottom: proportionalVerticalScale(16),
+        marginTop: proportionalVerticalScale(10),
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -199,6 +201,13 @@ const styles = StyleSheet.create({
         color: '#46B80F',
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(22),
+    },
+    securitySectionTitle1: {
+        marginTop: proportionalVerticalScale(12),
+        marginBottom: proportionalVerticalScale(12),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(18),
+        paddingBottom: proportionalVerticalScale(14),
     },
     securitySectionTitle: {
         marginTop: proportionalVerticalScale(14),
@@ -353,6 +362,7 @@ const styles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(28),
     },
     explainTitle1: {
+        marginTop: proportionalVerticalScale(20),
         fontSize: proportionalFontScale(16),
         fontWeight: '500',
     },
@@ -368,6 +378,10 @@ const styles = StyleSheet.create({
     },
     explainButton: {
         marginTop: proportionalVerticalScale(28),
+    },
+    BottomCardCodeTitle: {
+        fontSize: proportionalFontScale(20),
+        fontWeight: '600',
     },
 })
 
@@ -652,6 +666,7 @@ export default function UserCenter() {
                 toast.show({
                     message: t('bind_email_success_sent'),
                     type: 'success',
+                    useModal: false,
                 })
                 startPhishingCountdown()
                 return true
@@ -672,7 +687,15 @@ export default function UserCenter() {
         } finally {
             setSendingPhishingCode(false)
         }
-    }, [phishingCountdown, sendingPhishingCode, startPhishingCountdown, t, toast, userInfo?.email])
+    }, [
+        phishingCountdown,
+        phishingStep,
+        sendingPhishingCode,
+        startPhishingCountdown,
+        t,
+        toast,
+        userInfo?.email,
+    ])
 
     const handleConfirmPhishingCode = useCallback(async () => {
         if (!phishingCodeValid || sendingPhishingCode) return
@@ -840,6 +863,13 @@ export default function UserCenter() {
                         </View>
                     </Pressable>
                 )}
+                <AppText
+                    className="text-[--color-text-subtle] border-b border-[--color-border-line]"
+                    style={[styles.securitySectionTitle1]}
+                    fontFamily="regular"
+                >
+                    {t('personal_center_verification_methods')}
+                </AppText>
                 {renderRow({
                     title: t('commonall_enterfield_title_email'),
                     value: obfuscateEmail(userInfo?.email || '--'),
@@ -924,6 +954,18 @@ export default function UserCenter() {
     const renderPhishingExplainSheet = () => (
         <BottomCard ref={phishingExplainSheetRef}>
             <View style={styles.sheetContent}>
+                <HStack className="items-center justify-between">
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.BottomCardCodeTitle}
+                        fontFamily="medium"
+                    >
+                        {t('personal_center_phishing_code')}
+                    </AppText>
+                    <Pressable onPress={() => phishingExplainSheetRef.current?.close()}>
+                        <CloseIconX size={proportionalScale(24)} />
+                    </Pressable>
+                </HStack>
                 <AppText
                     className="text-[--color-text]"
                     style={styles.explainTitle1}
@@ -1062,8 +1104,11 @@ export default function UserCenter() {
                         style={styles.phishingExplainLink}
                         onPress={openPhishingExplainSheet}
                     >
-                        <DashedUnderlineText subtle style={{ fontSize: proportionalFontScale(14) }}>
-                            {t('personal_center_phishing_how_title')}
+                        <DashedUnderlineText
+                            className="'text-[--color-text-weak]'"
+                            style={{ fontSize: proportionalFontScale(14) }}
+                        >
+                            {t('personal_center_phishing_description')}
                         </DashedUnderlineText>
                     </Pressable>
 
@@ -1116,7 +1161,7 @@ export default function UserCenter() {
                     >
                         {t('personal_center_phishing_email_sent_prefix')}{' '}
                         <AppText className="text-[--color-text]" fontFamily="regular">
-                            {userInfo?.email || '--'}
+                            {obfuscateEmail(userInfo?.email || '--')}
                         </AppText>
                         {t('personal_center_phishing_email_sent_suffix')}
                     </AppText>
@@ -1240,7 +1285,7 @@ export default function UserCenter() {
         >
             <View style={styles.header}>
                 <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
-                    <BackuconV2 size={proportionalScale(26)} />
+                    <BackuconV2 size={proportionalScale(22)} />
                 </Pressable>
                 <AppText className="text-[--color-text]" style={styles.title} fontFamily="medium">
                     {t('personal_center_user_center_title')}
