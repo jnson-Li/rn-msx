@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Dimensions, Pressable, ScrollView, View } from 'react-native'
+import { ActivityIndicator, Pressable, View } from 'react-native'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import { getCardCouponCenterDetail } from '@/api/card'
-
-const SHEET_SNAP_POINTS = ['70%']
-const SHEET_HANDLE_HEIGHT = 24
-const SHEET_INNER_PADDING = 16
 
 const TRIAL_BONUS_RULE_KEYS = [
     'trial_bonus_rules1',
@@ -71,18 +66,11 @@ function DetailRow({ label, value }) {
 
 export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
     const { t } = useTranslation()
-    const insets = useSafeAreaInsets()
     const sheetRef = useRef(null)
     const isSheetVisibleRef = useRef(false)
     const [detail, setDetail] = useState(null)
     const [loading, setLoading] = useState(false)
     const rewardId = coupon?.rewardId
-
-    const sheetBodyHeight = useMemo(() => {
-        const windowHeight = Dimensions.get('window').height
-        const bottomPadding = insets.bottom > 0 ? insets.bottom + 20 : 20
-        return windowHeight * 0.7 - SHEET_HANDLE_HEIGHT - SHEET_INNER_PADDING - bottomPadding
-    }, [insets.bottom])
 
     useEffect(() => {
         if (isOpen) {
@@ -175,23 +163,18 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
         <BottomCard
             ref={sheetRef}
             name="cardCouponDetail"
-            snapPoints={SHEET_SNAP_POINTS}
             scrollEnabled={false}
-            enableDynamicSizing={false}
+            enableDynamicSizing
             handleChanges={handleSheetChanges}
             handleDismiss={handleSheetDismiss}
         >
-            <View style={{ height: sheetBodyHeight, justifyContent: 'space-between' }}>
+            <View className="w-full gap-[22px]">
                 {loading ? (
-                    <View className="flex-1 items-center justify-center">
+                    <View className="min-h-[120px] items-center justify-center">
                         <ActivityIndicator size="small" color="#999" />
                     </View>
                 ) : (
-                    <ScrollView
-                        style={{ flex: 1 }}
-                        contentContainerStyle={{ gap: 22, paddingBottom: 12 }}
-                        showsVerticalScrollIndicator={false}
-                    >
+                    <>
                         <AppText
                             className="text-center text-[18px] leading-[24px] text-[--color-text]"
                             fontFamily="medium"
@@ -231,7 +214,7 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
                                 </View>
                             </>
                         ) : null}
-                    </ScrollView>
+                    </>
                 )}
 
                 <Pressable

@@ -200,8 +200,10 @@ const BottomCard = forwardRef(
                     </BottomSheetScrollView>
                 ) : finalSnapPoints.length > 0 ? (
                     // 固定高度 + 不可滚动
-                    <BottomSheetView style={{ paddingBottom: bottomPadding }}>
-                        <View style={[proportStyles.ph20, proportStyles.pt4]}>{children}</View>
+                    <BottomSheetView style={{ flex: 1, paddingBottom: bottomPadding }}>
+                        <View style={[proportStyles.ph20, proportStyles.pt4, { flex: 1 }]}>
+                            {children}
+                        </View>
                     </BottomSheetView>
                 ) : (
                     // 动态高度：底部 padding 跟随键盘实时变化，弹窗自动上移

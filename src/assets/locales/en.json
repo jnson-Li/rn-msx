@@ -956,6 +956,8 @@
     "card_center_status_claimed": "Claimed",
     "card_center_status_expired": "Expired",
     "card_center_validity_label": "Valid until: ",
+    "card_center_source_activity": "Activity Reward",
+    "card_center_source_airdrop": "Airdrop Reward",
     "card_center_to_use": "Use Now",
     "card_center_expired_btn": "Expired",
     "card_center_distribute_failed_btn": "Failed",

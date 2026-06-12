@@ -4,6 +4,8 @@ import AppText from '@/components/AppText'
 
 const clampIndex = (index, length) => Math.min(Math.max(index, 0), Math.max(length - 1, 0))
 
+const FONT_SIZE_BY_DISTANCE = [18, 16, 14]
+
 /**
  * 纯 JS 实现的单列滚轮，基于 ScrollView 的吸附滚动（所有项常驻渲染，不会留白）。
  *
@@ -80,7 +82,9 @@ function WheelColumn({
             contentContainerStyle={{ paddingVertical: padCount * itemHeight }}
         >
             {data.map((item, index) => {
-                const isActive = index === centerIndex
+                const distance = Math.abs(index - centerIndex)
+                const isActive = distance === 0
+                const fontSize = FONT_SIZE_BY_DISTANCE[Math.min(distance, FONT_SIZE_BY_DISTANCE.length - 1)]
                 return (
                     <View
                         key={`${item}-${index}`}
@@ -92,7 +96,7 @@ function WheelColumn({
                     >
                         <AppText
                             style={{
-                                fontSize: isActive ? 18 : 16,
+                                fontSize,
                                 color: isActive ? activeColor : inactiveColor,
                             }}
                             fontFamily={isActive ? 'medium' : 'regular'}

@@ -6,6 +6,15 @@ import { resolveCardTypeLabel } from '../utils/resolveCardTypeLabel'
 
 export default function CardRecordListItem({ item }) {
     const { t } = useTranslation()
+    const trialFundType = Number(item?.trialFundType)
+
+    const applicableScenes =
+        trialFundType === 1
+            ? t('card_center_detail_applicable_scenes_1')
+            : trialFundType === 2
+              ? t('card_center_detail_applicable_scenes_2')
+              : detail?.applicableScenarios || '--'
+
     return (
         <View className="w-full flex-row items-center justify-between">
             <View className="max-w-[50%] gap-[4px] py-[3px]">
@@ -37,7 +46,7 @@ export default function CardRecordListItem({ item }) {
                     fontFamily="regular"
                     numberOfLines={2}
                 >
-                    {item?.sourceName || '--'}
+                    {applicableScenes || '--'}
                 </AppText>
             </View>
         </View>

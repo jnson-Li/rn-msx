@@ -10,6 +10,7 @@ import { jsTheme } from '@/theme/jstheme'
 import { truncateDecimalTrimZero } from '@/utils/utils'
 import { CARD_STATUS } from '../hooks/useCardCouponList'
 import { resolveCardTypeLabel } from '../utils/resolveCardTypeLabel'
+import { resolveSourceLabel } from '../utils/resolveSourceLabel'
 import notCollectBg from '@/assets/images/card/notCollect.png'
 import collectedBg from '@/assets/images/card/collected.png'
 import notCollectDarkBg from '@/assets/images/card/notCollect_dark.png'
@@ -98,6 +99,7 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
         : RIGHT_PANEL_ACTIVE.symbolTextClass
 
     const cardTypeLabel = resolveCardTypeLabel(item, t)
+    const sourceLabel = resolveSourceLabel(item, t)
 
     return (
         <ImageBackground
@@ -108,15 +110,19 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
             <View className="h-[104px] flex-row items-center">
                 <View className="h-[104px] flex-1 justify-between px-[14px] py-[12px]">
                     <View className="gap-[4px]">
-                        <View className="flex-row items-center gap-[4px]">
+                        <View className="w-[90%] flex-row items-start gap-[4px]">
                             <AppText
                                 className="text-[14px] leading-[20px] text-[--color-text]"
                                 fontFamily="medium"
-                                numberOfLines={1}
+                                numberOfLines={2}
                             >
                                 {cardTypeLabel}
                             </AppText>
-                            <Pressable hitSlop={8} onPress={() => onPressInfo?.(item)}>
+                            <Pressable
+                                hitSlop={8}
+                                className="mt-1"
+                                onPress={() => onPressInfo?.(item)}
+                            >
                                 <Tips size={12} fill={tipsFill} />
                             </Pressable>
                         </View>
@@ -126,7 +132,7 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
                                 className="text-[10px] text-[--color-text]"
                                 fontFamily="regular"
                             >
-                                {item.sourceName || '--'}
+                                {sourceLabel}
                             </AppText>
                         </View>
                     </View>

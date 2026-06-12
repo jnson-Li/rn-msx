@@ -990,6 +990,8 @@
     "card_center_status_claimed": "已领取",
     "card_center_status_expired": "已过期",
     "card_center_validity_label": "有效期：",
+    "card_center_source_activity": "活动奖励",
+    "card_center_source_airdrop": "空投奖励",
     "card_center_to_use": "去使用",
     "card_center_expired_btn": "已过期",
     "card_center_distribute_failed_btn": "发放失败",
