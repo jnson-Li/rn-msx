@@ -108,7 +108,7 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
             resizeMode="stretch"
         >
             <View className="h-[104px] flex-row items-center">
-                <View className="h-[104px] flex-1 justify-between px-[14px] py-[12px]">
+                <View className="h-[104px] flex-1 justify-between px-[12px] py-[12px]">
                     <View className="gap-[4px]">
                         <View className="w-[90%] flex-row items-start gap-[4px]">
                             <AppText
@@ -137,20 +137,18 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
                         </View>
                     </View>
 
-                    <View className="h-[19px] flex-row items-center gap-[4px]">
-                        <AppText
-                            className="text-[12px] text-[--color-text-subtle]"
-                            fontFamily="regular"
-                        >
+                    <AppText
+                        numberOfLines={2}
+                        className="min-h-[19px] text-[12px] leading-[17px]"
+                        fontFamily="regular"
+                    >
+                        <AppText className="text-[--color-text-subtle]">
                             {t('card_center_validity_label')}
                         </AppText>
-                        <AppText
-                            className="text-[12px] mt-[2px] text-[--color-text]"
-                            useFontForAllLanguages
-                        >
+                        <AppText className="text-[--color-text]" useFontForAllLanguages>
                             {formatTimestamp(item.expireAt)}
                         </AppText>
-                    </View>
+                    </AppText>
                 </View>
 
                 <View className="h-[104px] w-[136px] items-center justify-center px-[18px] py-[12px]">

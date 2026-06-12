@@ -65,10 +65,7 @@ export default function CardCenterRecord() {
                     typeLabel={selectedTypeLabel}
                     onPressType={() => setActiveSheet('type')}
                 />
-                <Pressable
-                    className="flex-row items-center gap-[4px] py-[3px]"
-                    onPress={handleOpenDatePicker}
-                >
+                <Pressable className="flex-row items-center gap-[4px] py-[3px]">
                     <AppText
                         className="text-[12px] leading-[18px] text-[--color-text-subtle]"
                         fontFamily="regular"
