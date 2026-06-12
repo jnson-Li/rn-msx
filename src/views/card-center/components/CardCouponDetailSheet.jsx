@@ -13,7 +13,30 @@ import {
     ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet'
 
-const SHEET_SNAP_POINTS_PCT = 52
+const SHEET_SNAP_POINTS_PCT = 65
+
+const TRIAL_BONUS_RULE_KEYS = [
+    'trial_bonus_rules1',
+    'trial_bonus_rules2',
+    'trial_bonus_rules3',
+    'trial_bonus_rules4',
+    'trial_bonus_rules5',
+]
+
+const TRIAL_BONUS_AGENT_RULE_KEYS = [
+    'trial_bonus_agent_rules1',
+    'trial_bonus_agent_rules2',
+    'trial_bonus_agent_rules3',
+    'trial_bonus_agent_rules4',
+]
+
+const formatLossDeductRatio = (value) => {
+    if (value === null || value === undefined || value === '') return '--'
+    const num = Number(value)
+    if (Number.isNaN(num)) return String(value)
+    if (num > 0 && num <= 1) return `${num * 100}%`
+    return `${num}%`
+}
 
 const formatTimestamp = (value) => {
     const num = Number(value)
@@ -94,10 +117,21 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
     const applicableScenes = detail?.applicableScenarios || '--'
 
     const detailLines = useMemo(() => {
+        const trialFundType = Number(detail?.trialFundType ?? coupon?.trialFundType)
+
+        if (trialFundType === 1) {
+            return TRIAL_BONUS_RULE_KEYS.map((key) => t(key))
+        }
+
+        if (trialFundType === 2) {
+            const ratio = formatLossDeductRatio(detail?.lossDeductRatio ?? coupon?.lossDeductRatio)
+            return TRIAL_BONUS_AGENT_RULE_KEYS.map((key) => t(key, { ratio }))
+        }
+
         const detailText = detail?.displayDetail?.trim()
         if (!detailText) return []
         return detailText.split('\n').filter(Boolean)
-    }, [detail?.displayDetail])
+    }, [coupon?.lossDeductRatio, coupon?.trialFundType, detail, t])
 
     return (
         <Actionsheet isOpen={isOpen} onClose={onClose} snapPoints={[SHEET_SNAP_POINTS_PCT]}>
@@ -118,7 +152,7 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
                                 className="text-center text-[18px] leading-[24px] text-[--color-text]"
                                 fontFamily="medium"
                             >
-                                {detail?.displayTitle || t('card_center_detail_title')}
+                                {t('card_center_detail_title')}
                             </AppText>
 
                             <View className="w-full gap-[14px]">
@@ -147,7 +181,7 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
                                                 useFontForAllLanguages
                                                 className="text-[14px] text-[--color-text]"
                                             >
-                                                {line}
+                                                {`${index + 1}、${line}`}
                                             </AppText>
                                         ))}
                                     </View>
