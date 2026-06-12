@@ -18,6 +18,7 @@ import { Input, InputField } from '@/components/ui'
 import AppText, { useAppFontStyle } from '@/components/AppText'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
+import BigNumber from 'bignumber.js'
 import {
     subtractAbsInOrder,
     truncateDecimals,
@@ -155,8 +156,10 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
 
         if (!Number.isFinite(liquidationPrice) || liquidationPrice <= 0)
             return formatNumberWithCommasFixed2(0, '0.00')
-        // return formatNumberWithCommasFixed2(liquidationPrice, '0.00', 2, true)
-        return liquidationPrice.toFixed(2)
+        const isLong = toSafeNumber(currentPosition.longFlag) === 1
+        return new BigNumber(liquidationPrice)
+            .decimalPlaces(2, isLong ? BigNumber.ROUND_UP : BigNumber.ROUND_DOWN)
+            .toFixed(2)
     }
 
     const handleBottomChanges = (visible) => {

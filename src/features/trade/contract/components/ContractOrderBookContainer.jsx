@@ -314,7 +314,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
         // 重连时先沿用旧盘口做乐观展示，同时后台拉快照做静默校准。
         requestSnapshotResync(undefined, {
             preserveVisibleOrderBook: true,
-            allowOptimisticPatch: true,
+            allowOptimisticPatch: false,
         })
     }, [isConnected, orderBookPriceStep, requestSnapshotResync])
 
