@@ -8,7 +8,8 @@ import AppText from '@/components/AppText'
 import { Tips } from '@/assets/icon'
 import { jsTheme } from '@/theme/jstheme'
 import { truncateDecimalTrimZero } from '@/utils/utils'
-import { CARD_STATUS, CARD_TYPE } from '../hooks/useCardCouponList'
+import { CARD_STATUS } from '../hooks/useCardCouponList'
+import { resolveCardTypeLabel } from '../utils/resolveCardTypeLabel'
 import notCollectBg from '@/assets/images/card/notCollect.png'
 import collectedBg from '@/assets/images/card/collected.png'
 import notCollectDarkBg from '@/assets/images/card/notCollect_dark.png'
@@ -17,12 +18,6 @@ import collectedDarkBg from '@/assets/images/card/collected_dark.png'
 const RIGHT_PANEL_ACTIVE = {
     amountTextClass: 'text-[#000000]',
     symbolTextClass: 'text-[#4e4e4e]',
-}
-
-const CARD_TYPE_LABEL_KEY = {
-    [CARD_TYPE.SPOT_FEE]: 'card_center_type_spot_fee',
-    [CARD_TYPE.CONTRACT_FEE]: 'card_center_type_contract_fee',
-    [CARD_TYPE.CONTRACT_TRIAL]: 'card_center_type_contract_trial',
 }
 
 const STATUS_STYLE = {
@@ -102,9 +97,7 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
         ? 'text-[--color-text-subtle-weak]'
         : RIGHT_PANEL_ACTIVE.symbolTextClass
 
-    const cardTypeLabel = CARD_TYPE_LABEL_KEY[item.cardType]
-        ? t(CARD_TYPE_LABEL_KEY[item.cardType])
-        : '--'
+    const cardTypeLabel = resolveCardTypeLabel(item, t)
 
     return (
         <ImageBackground
@@ -158,7 +151,7 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
                     <View className="h-full w-[90px] items-center justify-between">
                         <View className="items-center">
                             <AppText
-                                className={`text-[20px] leading-[20px] ${amountTextClass}`}
+                                className={`text-[20px] leading-6 ${amountTextClass}`}
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
