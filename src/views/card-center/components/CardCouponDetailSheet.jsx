@@ -1,19 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ActivityIndicator, Pressable, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, Dimensions, Pressable, ScrollView, View } from 'react-native'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
 import { getCardCouponCenterDetail } from '@/api/card'
-import {
-    Actionsheet,
-    ActionsheetBackdrop,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet'
 
-const SHEET_SNAP_POINTS_PCT = 65
+const SHEET_SNAP_POINTS = ['70%']
+const SHEET_HANDLE_HEIGHT = 24
+const SHEET_INNER_PADDING = 16
 
 const TRIAL_BONUS_RULE_KEYS = [
     'trial_bonus_rules1',
@@ -76,9 +72,29 @@ function DetailRow({ label, value }) {
 export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
     const { t } = useTranslation()
     const insets = useSafeAreaInsets()
+    const sheetRef = useRef(null)
+    const isSheetVisibleRef = useRef(false)
     const [detail, setDetail] = useState(null)
     const [loading, setLoading] = useState(false)
     const rewardId = coupon?.rewardId
+
+    const sheetBodyHeight = useMemo(() => {
+        const windowHeight = Dimensions.get('window').height
+        const bottomPadding = insets.bottom > 0 ? insets.bottom + 20 : 20
+        return windowHeight * 0.7 - SHEET_HANDLE_HEIGHT - SHEET_INNER_PADDING - bottomPadding
+    }, [insets.bottom])
+
+    useEffect(() => {
+        if (isOpen) {
+            const frame = requestAnimationFrame(() => {
+                sheetRef.current?.open()
+            })
+            return () => cancelAnimationFrame(frame)
+        }
+        if (isSheetVisibleRef.current) {
+            sheetRef.current?.close()
+        }
+    }, [isOpen])
 
     useEffect(() => {
         if (!isOpen || !rewardId) {
@@ -112,13 +128,35 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
         }
     }, [isOpen, rewardId])
 
+    const handleSheetChanges = useCallback(
+        (visible) => {
+            isSheetVisibleRef.current = visible
+            if (!visible) onClose?.()
+        },
+        [onClose],
+    )
+
+    const handleSheetDismiss = useCallback(() => {
+        isSheetVisibleRef.current = false
+        onClose?.()
+    }, [onClose])
+
+    const handleClosePress = useCallback(() => {
+        sheetRef.current?.close()
+        onClose?.()
+    }, [onClose])
+
     const claimTime = formatTimestamp(detail?.activatedAt)
     const expireTime = formatTimestamp(detail?.expireAt)
-    const applicableScenes = detail?.applicableScenarios || '--'
+    const trialFundType = Number(detail?.trialFundType ?? coupon?.trialFundType)
+    const applicableScenes =
+        trialFundType === 1
+            ? t('card_center_detail_applicable_scenes_1')
+            : trialFundType === 2
+              ? t('card_center_detail_applicable_scenes_2')
+              : detail?.applicableScenarios || '--'
 
     const detailLines = useMemo(() => {
-        const trialFundType = Number(detail?.trialFundType ?? coupon?.trialFundType)
-
         if (trialFundType === 1) {
             return TRIAL_BONUS_RULE_KEYS.map((key) => t(key))
         }
@@ -134,80 +172,80 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
     }, [coupon?.lossDeductRatio, coupon?.trialFundType, detail, t])
 
     return (
-        <Actionsheet isOpen={isOpen} onClose={onClose} snapPoints={[SHEET_SNAP_POINTS_PCT]}>
-            <ActionsheetBackdrop className="bg-[#000000]" />
-            <ActionsheetContent className="h-full flex-col rounded-t-[16px] border-0 bg-[--color-background-window] px-[24px]">
-                <ActionsheetDragIndicatorWrapper className="h-[35px] items-center justify-center">
-                    <ActionsheetDragIndicator className="h-[3px] w-[30px] rounded-full bg-[--color-text-disabled]" />
-                </ActionsheetDragIndicatorWrapper>
-
-                <View className="w-full flex-1">
-                    {loading ? (
-                        <View className="flex-1 items-center justify-center">
-                            <ActivityIndicator size="small" color="#999" />
-                        </View>
-                    ) : (
-                        <View className="w-full gap-[22px]">
-                            <AppText
-                                className="text-center text-[18px] leading-[24px] text-[--color-text]"
-                                fontFamily="medium"
-                            >
-                                {t('card_center_detail_title')}
-                            </AppText>
-
-                            <View className="w-full gap-[14px]">
-                                <DetailRow
-                                    label={t('card_center_detail_claim_time')}
-                                    value={claimTime}
-                                />
-                                <DetailRow
-                                    label={t('card_center_detail_expire_time')}
-                                    value={expireTime}
-                                />
-                                <DetailRow
-                                    label={t('card_center_detail_applicable_scenes')}
-                                    value={applicableScenes}
-                                />
-                            </View>
-
-                            {detailLines.length > 0 ? (
-                                <>
-                                    <View className="h-[1px] w-full bg-[--color-border-line]" />
-
-                                    <View className="w-full gap-[4px]">
-                                        {detailLines.map((line, index) => (
-                                            <AppText
-                                                key={`${line}-${index}`}
-                                                useFontForAllLanguages
-                                                className="text-[14px] text-[--color-text]"
-                                            >
-                                                {`${index + 1}、${line}`}
-                                            </AppText>
-                                        ))}
-                                    </View>
-                                </>
-                            ) : null}
-                        </View>
-                    )}
-                </View>
-
-                <View
-                    className="w-full pt-[12px]"
-                    style={{ paddingBottom: Math.max(insets.bottom, 12) }}
-                >
-                    <Pressable
-                        onPress={onClose}
-                        className="min-h-[44px] w-full items-center justify-center rounded-full bg-[--color-background-primary100] px-[24px] py-[9px]"
+        <BottomCard
+            ref={sheetRef}
+            name="cardCouponDetail"
+            snapPoints={SHEET_SNAP_POINTS}
+            scrollEnabled={false}
+            enableDynamicSizing={false}
+            handleChanges={handleSheetChanges}
+            handleDismiss={handleSheetDismiss}
+        >
+            <View style={{ height: sheetBodyHeight, justifyContent: 'space-between' }}>
+                {loading ? (
+                    <View className="flex-1 items-center justify-center">
+                        <ActivityIndicator size="small" color="#999" />
+                    </View>
+                ) : (
+                    <ScrollView
+                        style={{ flex: 1 }}
+                        contentContainerStyle={{ gap: 22, paddingBottom: 12 }}
+                        showsVerticalScrollIndicator={false}
                     >
                         <AppText
-                            className="text-[16px] leading-[22px] text-[--color-text]"
+                            className="text-center text-[18px] leading-[24px] text-[--color-text]"
                             fontFamily="medium"
                         >
-                            {t('card_center_detail_close')}
+                            {t('card_center_detail_title')}
                         </AppText>
-                    </Pressable>
-                </View>
-            </ActionsheetContent>
-        </Actionsheet>
+
+                        <View className="w-full gap-[14px]">
+                            <DetailRow
+                                label={t('card_center_detail_claim_time')}
+                                value={claimTime}
+                            />
+                            <DetailRow
+                                label={t('card_center_detail_expire_time')}
+                                value={expireTime}
+                            />
+                            <DetailRow
+                                label={t('card_center_detail_applicable_scenes')}
+                                value={applicableScenes}
+                            />
+                        </View>
+
+                        {detailLines.length > 0 ? (
+                            <>
+                                <View className="h-[1px] w-full bg-[--color-border-line]" />
+
+                                <View className="w-full gap-[4px]">
+                                    {detailLines.map((line, index) => (
+                                        <AppText
+                                            key={`${line}-${index}`}
+                                            useFontForAllLanguages
+                                            className="text-[14px] text-[--color-text]"
+                                        >
+                                            {`${index + 1}、${line}`}
+                                        </AppText>
+                                    ))}
+                                </View>
+                            </>
+                        ) : null}
+                    </ScrollView>
+                )}
+
+                <Pressable
+                    onPress={handleClosePress}
+                    className="min-h-[44px] w-full items-center justify-center rounded-full bg-[--color-background-primary100] px-[24px] py-[9px]"
+                >
+                    <AppText
+                        className="text-[16px] leading-[22px] text-[--color-text]"
+                        fontFamily="medium"
+                    >
+                        {t('card_center_detail_close')}
+                    </AppText>
+                </Pressable>
+            </View>
+        </BottomCard>
     )
 }

@@ -151,7 +151,7 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
                     <View className="h-full w-[90px] items-center justify-between">
                         <View className="items-center">
                             <AppText
-                                className={`text-[20px] leading-6 ${amountTextClass}`}
+                                className={`text-[20px] leading-8 ${amountTextClass}`}
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >

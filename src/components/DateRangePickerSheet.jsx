@@ -1,24 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import DateWheelPicker from '@/components/DateWheelPicker'
 import { jsTheme } from '@/theme/jstheme'
-import {
-    Actionsheet,
-    ActionsheetBackdrop,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet'
 
 const PRESET_DAYS = [7, 30, 90]
 const MAX_SPAN = 90
 const DATE_FORMAT = 'YYYY-MM-DD'
-const CONTENT_HORIZONTAL_PADDING = 24
+const CONTENT_HORIZONTAL_PADDING = 20
 const DATE_ROW_GAP = 24
 const WHEEL_ITEM_HEIGHT = 44
 const WHEEL_VISIBLE_COUNT = 5
@@ -111,6 +105,8 @@ export default function DateRangePickerSheet({
     const { width: screenWidth } = useWindowDimensions()
     const theme = useSelector((state) => state.user.theme)
     const themeColors = jsTheme[theme]
+    const sheetRef = useRef(null)
+    const isSheetVisibleRef = useRef(false)
     const contentWidth = screenWidth - CONTENT_HORIZONTAL_PADDING * 2
     const dateFieldWidth = (contentWidth - DATE_ROW_GAP * 2 - 14) / 2
 
@@ -122,6 +118,18 @@ export default function DateRangePickerSheet({
     const [end, setEnd] = useState(() => getPresetRange(7, dayjs().startOf('day')).end)
     const [editing, setEditing] = useState('end')
     const [preset, setPreset] = useState(7)
+
+    useEffect(() => {
+        if (isOpen) {
+            const frame = requestAnimationFrame(() => {
+                sheetRef.current?.open()
+            })
+            return () => cancelAnimationFrame(frame)
+        }
+        if (isSheetVisibleRef.current) {
+            sheetRef.current?.close()
+        }
+    }, [isOpen])
 
     useEffect(() => {
         if (!isOpen) return
@@ -145,6 +153,19 @@ export default function DateRangePickerSheet({
         setEditing('end')
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen])
+
+    const handleSheetChanges = useCallback(
+        (visible) => {
+            isSheetVisibleRef.current = visible
+            if (!visible) onClose?.()
+        },
+        [onClose],
+    )
+
+    const handleSheetDismiss = useCallback(() => {
+        isSheetVisibleRef.current = false
+        onClose?.()
+    }, [onClose])
 
     const applyEditingDate = useCallback(
         (nextDate) => {
@@ -268,6 +289,7 @@ export default function DateRangePickerSheet({
             startText: formatDate(start),
             endText: formatDate(end),
         })
+        sheetRef.current?.close()
         onClose?.()
     }, [end, onClose, onConfirm, start])
 
@@ -298,102 +320,104 @@ export default function DateRangePickerSheet({
     }
 
     return (
-        <Actionsheet isOpen={isOpen} snapPoints={[snapPoint]} onClose={onClose}>
-            <ActionsheetBackdrop className="bg-[#000000]" />
-            <ActionsheetContent className="border-0 bg-[--bg-color] p-0 pb-[24px] pt-[8px]">
-                <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator className="mb-[12px] h-[3px] w-[30px] rounded-full bg-[--color-text-disabled]" />
-                </ActionsheetDragIndicatorWrapper>
+        <BottomCard
+            ref={sheetRef}
+            name="dateRangePicker"
+            snapPoints={[`${snapPoint}%`]}
+            scrollEnabled={false}
+            enableDynamicSizing={false}
+            enableContentPanningGesture={false}
+            handleChanges={handleSheetChanges}
+            handleDismiss={handleSheetDismiss}
+        >
+            <View className="w-full items-center gap-[24px]">
+                <View className="w-full items-center gap-[20px]">
+                    <AppText
+                        className="text-center text-[16px] text-[--color-text]"
+                        fontFamily="medium"
+                    >
+                        {t('date_range_picker_title')}
+                    </AppText>
 
-                <View className="w-full items-center gap-[24px]">
-                    <View className="w-full items-center gap-[20px]">
-                        <AppText
-                            className="text-center text-[16px] text-[--color-text]"
-                            fontFamily="medium"
-                        >
-                            {t('date_range_picker_title')}
-                        </AppText>
+                    <View
+                        className="flex-row items-center gap-[12px]"
+                        style={{ width: contentWidth }}
+                    >
+                        {presetOptions.map((item) => {
+                            const isSelected = preset === item.days
 
-                        <View
-                            className="flex-row items-center gap-[12px]"
-                            style={{ width: contentWidth }}
-                        >
-                            {presetOptions.map((item) => {
-                                const isSelected = preset === item.days
-
-                                return (
-                                    <Pressable
-                                        key={item.days}
-                                        onPress={() => handlePresetPress(item.days)}
-                                        className={`h-[30px] flex-1 items-center justify-center rounded-[8px] border px-[12px] ${
-                                            isSelected
-                                                ? 'border-[--color-text] bg-[--bg-color]'
-                                                : 'border-transparent bg-[--color-background-primary100]'
-                                        }`}
+                            return (
+                                <Pressable
+                                    key={item.days}
+                                    onPress={() => handlePresetPress(item.days)}
+                                    className={`h-[30px] flex-1 items-center justify-center rounded-[8px] border px-[12px] ${
+                                        isSelected
+                                            ? 'border-[--color-text] bg-[--bg-color]'
+                                            : 'border-transparent bg-[--color-background-primary100]'
+                                    }`}
+                                >
+                                    <AppText
+                                        className="text-[12px] text-[--color-text]"
+                                        fontFamily="medium"
                                     >
-                                        <AppText
-                                            className="text-[12px] text-[--color-text]"
-                                            fontFamily="medium"
-                                        >
-                                            {item.label}
-                                        </AppText>
-                                    </Pressable>
-                                )
-                            })}
-                        </View>
+                                        {item.label}
+                                    </AppText>
+                                </Pressable>
+                            )
+                        })}
+                    </View>
 
-                        <View
-                            className="flex-row items-center justify-center"
-                            style={{ width: contentWidth, gap: DATE_ROW_GAP }}
+                    <View
+                        className="flex-row items-center justify-center"
+                        style={{ width: contentWidth, gap: DATE_ROW_GAP }}
+                    >
+                        {renderDateField('start')}
+                        <AppText
+                            className="shrink-0 text-[14px] leading-[20px] text-[--color-text]"
+                            fontFamily="regular"
                         >
-                            {renderDateField('start')}
-                            <AppText
-                                className="shrink-0 text-[14px] leading-[20px] text-[--color-text]"
-                                fontFamily="regular"
-                            >
-                                {t('date_range_picker_to')}
-                            </AppText>
-                            {renderDateField('end')}
-                        </View>
-                    </View>
-
-                    <View style={{ width: contentWidth, paddingHorizontal: 4 }}>
-                        {isOpen ? (
-                            <DateWheelPicker
-                                columns={wheelColumns}
-                                resyncKey={editing}
-                                itemHeight={WHEEL_ITEM_HEIGHT}
-                                visibleCount={WHEEL_VISIBLE_COUNT}
-                                activeColor={themeColors.colorText}
-                                inactiveColor={themeColors.colorTextDisabled}
-                                lineColor={themeColors.colorBorderLine}
-                            />
-                        ) : null}
-                    </View>
-
-                    <View className="w-full flex-row items-center gap-[12px] px-[20px]">
-                        <View className="flex-1">
-                            <Button
-                                type="disable"
-                                title={t('date_range_picker_reset')}
-                                isRounded
-                                height={40}
-                                onPress={handleReset}
-                            />
-                        </View>
-                        <View className="flex-1">
-                            <Button
-                                type="black"
-                                title={t('commonall_filter_btn_apply')}
-                                fontColor={theme === 'dark' ? '#000' : '#fff'}
-                                isRounded
-                                height={40}
-                                onPress={handleConfirm}
-                            />
-                        </View>
+                            {t('date_range_picker_to')}
+                        </AppText>
+                        {renderDateField('end')}
                     </View>
                 </View>
-            </ActionsheetContent>
-        </Actionsheet>
+
+                <View style={{ width: contentWidth, paddingHorizontal: 4 }}>
+                    {isOpen ? (
+                        <DateWheelPicker
+                            columns={wheelColumns}
+                            resyncKey={editing}
+                            itemHeight={WHEEL_ITEM_HEIGHT}
+                            visibleCount={WHEEL_VISIBLE_COUNT}
+                            activeColor={themeColors.colorText}
+                            inactiveColor={themeColors.colorTextDisabled}
+                            lineColor={themeColors.colorBorderLine}
+                        />
+                    ) : null}
+                </View>
+
+                <View className="w-full flex-row items-center gap-[12px]">
+                    <View className="flex-1">
+                        <Button
+                            type="disable"
+                            title={t('date_range_picker_reset')}
+                            isRounded
+                            height={40}
+                            onPress={handleReset}
+                        />
+                    </View>
+                    <View className="flex-1">
+                        <Button
+                            type="black"
+                            title={t('commonall_filter_btn_apply')}
+                            fontColor={theme === 'dark' ? '#000' : '#fff'}
+                            isRounded
+                            height={40}
+                            onPress={handleConfirm}
+                        />
+                    </View>
+                </View>
+            </View>
+        </BottomCard>
     )
 }

@@ -57,7 +57,7 @@ export default function CardRecordList({
 
     if (!data.length) {
         return (
-            <View className="flex-1 pt-[122px]">
+            <View className="flex-1">
                 <EmptyDataComponent showEmpty customText={t('card_center_record_no_data')} />
             </View>
         )
