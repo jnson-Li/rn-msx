@@ -1,7 +1,7 @@
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import EmptyDataComponent from '@/components/EmptyDataComponent'
+import EmptyDataComponent from './NoDataComponent'
 import CardRecordListItem from './CardRecordListItem'
 import CardRecordListItemSkeleton from './CardRecordListItemSkeleton'
 import { getRecordItemKey } from '../hooks/useCardRecordList'
