@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
-import TradeContractConfigBar from '@/features/trade/contract/components/TradeContractConfigBar'
 import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
@@ -16,9 +15,6 @@ import {
     useTradeContractQuantityUnit,
     useTradeMarketRealtime,
 } from '@/features/trade/shared/context/TradeRealtimeContext'
-import { proportionalScale } from '@/utils/size-matters'
-
-const scaleUp = (size) => proportionalScale(size)
 
 function RwaContractView({ symbol }) {
     const { market } = useTradeMarketRealtime()
@@ -28,7 +24,7 @@ function RwaContractView({ symbol }) {
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     // const mockMarket = useContractMarketMock(displaySymbol)
-    const { config, patchConfig } = useContractSymbolConfig({
+    const { config } = useContractSymbolConfig({
         symbol,
         contractType: 1,
     })
@@ -60,24 +56,6 @@ function RwaContractView({ symbol }) {
 
     return (
         <View style={styles.container}>
-            <View style={styles.configBarWrap}>
-                <TradeContractConfigBar
-                    symbol={symbol}
-                    contractType={1}
-                    leverTypes={config?.leverTypes}
-                    marginMode={form.marginMode}
-                    leverage={form.leverage}
-                    onMarginModeConfirm={(nextMode) => {
-                        form.setMarginMode(nextMode)
-                        patchConfig({ marginMode: nextMode })
-                    }}
-                    onLeverageConfirm={(nextLeverage) => {
-                        form.setLeverage(nextLeverage)
-                        patchConfig({ leverage: String(nextLeverage) })
-                    }}
-                />
-            </View>
-
             <ContractOrderPanel
                 quantityUnit={quantityUnit}
                 form={form}
@@ -100,10 +78,6 @@ function RwaContractView({ symbol }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-    },
-    configBarWrap: {
-        paddingHorizontal: scaleUp(16),
-        // paddingTop: scaleUp(12),
     },
 })
 

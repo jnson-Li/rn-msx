@@ -78,7 +78,7 @@ const FULL_TAB_LIST = [
 
 const QUOTE_TAB_LIST = [
     { key: CHART_TABS.QUOTE, labelKey: 'stonks_chart_tab_quote' },
-    // { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
+    { key: CHART_TABS.OVERVIEW, labelKey: 'stonks_chart_tab_overview' },
 ]
 
 const normalizeSymbol = (value) => String(value || '').replace(/\.M$/i, '')
@@ -493,7 +493,6 @@ export default function TradeContractDetails({ route }) {
     useEffect(() => {
         if (!symbol) return undefined
 
-        let cancelled = false
         setCryptoProductDetail(null)
 
         const fetchProductDetail = isSpotCryptoDetailLayout
@@ -502,7 +501,6 @@ export default function TradeContractDetails({ route }) {
 
         fetchProductDetail
             .then((res) => {
-                if (cancelled) return
                 if (res?.extra?.code === 0 || res?.code === 0) {
                     setCryptoProductDetail(res?.data ?? null)
                 } else {
@@ -510,14 +508,8 @@ export default function TradeContractDetails({ route }) {
                 }
             })
             .catch((err) => {
-                if (!cancelled) {
-                    console.warn('[ContractDetails] fetchCryptoProductDetail error:', err)
-                }
+                console.warn('[ContractDetails] fetchCryptoProductDetail error:', err)
             })
-
-        return () => {
-            cancelled = true
-        }
     }, [isSpotCryptoDetailLayout, symbol, refreshNonce])
 
     const handleDetailRetry = useCallback(() => {
@@ -636,6 +628,7 @@ export default function TradeContractDetails({ route }) {
                     contractDetail={detailContract}
                     extInfo={extInfo}
                     cryptoProductDetail={cryptoProductDetail}
+                    isSpotCryptoDetailLayout={isSpotCryptoDetailLayout}
                 />
             )
         }

@@ -81,15 +81,16 @@ function CustomHeader({ back, navigation, options, themeVars }) {
                     height: 44,
                     flexDirection: 'row',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
                     paddingHorizontal: 16,
+                    position: 'relative',
                 }}
             >
                 <View
                     style={{
-                        minWidth: 48,
+                        flex: 1,
                         alignItems: 'flex-start',
                         justifyContent: 'center',
+                        zIndex: 1,
                     }}
                 >
                     {leftContent}
@@ -97,9 +98,23 @@ function CustomHeader({ back, navigation, options, themeVars }) {
                 <View
                     style={{
                         flex: 1,
+                        alignItems: 'flex-end',
+                        justifyContent: 'center',
+                        zIndex: 1,
+                    }}
+                >
+                    {rightContent}
+                </View>
+                <View
+                    pointerEvents="none"
+                    style={{
+                        position: 'absolute',
+                        left: 72,
+                        right: 72,
+                        top: 0,
+                        bottom: 0,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        paddingHorizontal: 12,
                     }}
                 >
                     {headerTitle ? (
@@ -117,15 +132,6 @@ function CustomHeader({ back, navigation, options, themeVars }) {
                             {title}
                         </Text>
                     )}
-                </View>
-                <View
-                    style={{
-                        minWidth: 48,
-                        alignItems: 'flex-end',
-                        justifyContent: 'center',
-                    }}
-                >
-                    {rightContent}
                 </View>
             </View>
         </View>

@@ -62,13 +62,15 @@ export default function AssetBillTransferTab() {
                 3: t('xcard_funding'),
                 1: t('account_asset_trading'),
                 5: t('account_asset_xcard'),
+                14: t('account_asset_third_party_app'),
+                15: t('account_asset_third_party_app'),
             }
             const STATE_MAP = {
                 1: t('stonks_in_progress'),
                 2: t('swaptrade_order_status_succeed'),
             }
-            const from = ACCT_MAP[item.fromAcctType] ?? ''
-            const to = ACCT_MAP[item.toAcctType] ?? ''
+            const from = ACCT_MAP[item.fromAcctType || item.category] ?? ''
+            const to = ACCT_MAP[item.toAcctType || item.category] ?? ''
             const stateText =
                 item.status in STATE_MAP ? STATE_MAP[item.status] : t('okd_upload_list_failed')
 

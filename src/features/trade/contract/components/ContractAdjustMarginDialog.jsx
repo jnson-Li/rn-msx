@@ -18,6 +18,7 @@ import { Input, InputField } from '@/components/ui'
 import AppText, { useAppFontStyle } from '@/components/AppText'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addMarginToIsolatedPosition } from '@/api/contract.js'
+import BigNumber from 'bignumber.js'
 import {
     subtractAbsInOrder,
     truncateDecimals,
@@ -133,10 +134,15 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
             }
         }
 
-        const positionValue = toSafeNumber(currentPosition.nowAmtTotal)
-        if (!Number.isFinite(positionValue) || positionValue <= 0) return fallbackLiq
+        // 使用开仓价值
+        const openPositionValue =
+            toSafeNumber(currentPosition.avgPrice) * toSafeNumber(currentPosition.nowVolTotal)
+        if (!Number.isFinite(openPositionValue) || openPositionValue <= 0) return fallbackLiq
 
-        const maintenanceMargin = resolveMaintenanceMargin(currentPosition, positionValue)
+        const maintenanceMargin = resolveMaintenanceMargin(
+            currentPosition,
+            currentPosition.nowAmtTotal,
+        )
         if (maintenanceMargin == null) return fallbackLiq
 
         const availableMargin = totalMargin - maintenanceMargin
@@ -145,12 +151,15 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
 
         const liquidationPrice =
             toSafeNumber(currentPosition.longFlag) === 1
-                ? avgPrice * (1 - availableMargin / positionValue)
-                : avgPrice * (1 + availableMargin / positionValue)
+                ? avgPrice * (1 - availableMargin / openPositionValue)
+                : avgPrice * (1 + availableMargin / openPositionValue)
 
         if (!Number.isFinite(liquidationPrice) || liquidationPrice <= 0)
             return formatNumberWithCommasFixed2(0, '0.00')
-        return truncateDecimals(liquidationPrice, 2)
+        const isLong = toSafeNumber(currentPosition.longFlag) === 1
+        return new BigNumber(liquidationPrice)
+            .decimalPlaces(2, isLong ? BigNumber.ROUND_UP : BigNumber.ROUND_DOWN)
+            .toFixed(2)
     }
 
     const handleBottomChanges = (visible) => {

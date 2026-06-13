@@ -1,0 +1,1 @@
+export const WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY = 'withdraw_address_tip_dismissed_until'

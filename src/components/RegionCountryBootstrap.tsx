@@ -13,12 +13,16 @@ import {
     setRegionCountryCode,
     setRegionLocationDetail,
     setRegionLocationFetchedAt,
+    setTradeDefaultSymbolsByMode,
 } from '@/store/slices/app-slice'
+import type { TradeDefaultSymbolsByMode } from '@/store/slices/app-slice'
 import { location } from '@/api/ip'
 import {
     // getAppSysConfig,
     getHomeBannerConfig,
 } from '@/api/sys-config'
+import { getMarketList } from '@/api/market-home'
+import { TRADE_MODES, normalizeTradeModeSymbol } from '@/features/trade/shared/constants/tradeModes'
 
 /**
  * 应用启动后拉取用户地区，写入 Redux（appFlags 已 persist），
@@ -28,8 +32,16 @@ import {
 export default function RegionCountryBootstrap() {
     const dispatch = useDispatch<AppDispatch>()
     const language = useSelector((state: RootState) => state.user.language)
+    const tradeDefaultSymbolsByMode = useSelector(
+        (state: RootState) => state.appFlags.tradeDefaultSymbolsByMode,
+    )
     const appStateRef = useRef(AppState.currentState)
+    const tradeDefaultSymbolsRef = useRef(tradeDefaultSymbolsByMode)
     const languageId = language?.id || 'en'
+
+    useEffect(() => {
+        tradeDefaultSymbolsRef.current = tradeDefaultSymbolsByMode
+    }, [tradeDefaultSymbolsByMode])
 
     const fetchRegion = useCallback(() => {
         location()
@@ -87,10 +99,61 @@ export default function RegionCountryBootstrap() {
             })
     }, [dispatch])
 
+    const getMissingTradeModeConfigs = useCallback(
+        (symbolsByMode: TradeDefaultSymbolsByMode = {}) => {
+            return TRADE_MODES.filter((modeConfig) => !symbolsByMode?.[modeConfig.key])
+        },
+        [],
+    )
+
+    const fetchTradeDefaultSymbols = useCallback(() => {
+        const cachedSymbolsByMode = tradeDefaultSymbolsRef.current || {}
+        const missingModeConfigs = getMissingTradeModeConfigs(cachedSymbolsByMode)
+
+        if (missingModeConfigs.length <= 0) {
+            return
+        }
+
+        Promise.allSettled(
+            missingModeConfigs.map(async (modeConfig) => {
+                const response = await getMarketList({
+                    scene: 'market',
+                    tab: modeConfig.marketListTab,
+                    category: modeConfig.marketCategory,
+                })
+                const symbol = normalizeTradeModeSymbol(
+                    modeConfig.key,
+                    response?.data?.list?.[0]?.symbol,
+                )
+
+                return [modeConfig.key, symbol] as const
+            }),
+        )
+            .then((results) => {
+                const nextSymbolsByMode = results.reduce<Record<string, string>>((acc, result) => {
+                    if (result.status !== 'fulfilled') return acc
+
+                    const [mode, symbol] = result.value
+                    if (!symbol) return acc
+
+                    acc[mode] = symbol
+                    return acc
+                }, {})
+
+                if (Object.keys(nextSymbolsByMode).length <= 0) return
+
+                dispatch(setTradeDefaultSymbolsByMode(nextSymbolsByMode))
+            })
+            .catch((error) => {
+                console.error('fetch trade default symbols failed', error)
+            })
+    }, [dispatch, getMissingTradeModeConfigs])
+
     useEffect(() => {
         fetchRegion()
+        fetchTradeDefaultSymbols()
         // fetchAppSysConfig()
-    }, [fetchRegion])
+    }, [fetchRegion, fetchTradeDefaultSymbols])
 
     useEffect(() => {
         fetchHomeBannerConfig()
@@ -105,6 +168,7 @@ export default function RegionCountryBootstrap() {
                 nextState === 'active'
             ) {
                 fetchRegion()
+                fetchTradeDefaultSymbols()
                 // fetchAppSysConfig()
                 fetchHomeBannerConfig()
             }
@@ -113,7 +177,7 @@ export default function RegionCountryBootstrap() {
         })
 
         return () => sub.remove()
-    }, [fetchHomeBannerConfig, fetchRegion])
+    }, [fetchHomeBannerConfig, fetchRegion, fetchTradeDefaultSymbols])
 
     return null
 }

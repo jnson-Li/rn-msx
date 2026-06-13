@@ -43,8 +43,21 @@ interface UseTransferAuthReturn {
     onVerificationCodeChange: (code: string) => void;
     onConfirm: () => void;
     onCancel: () => void;
+    onDismissComplete: () => void;
     theme: TransferAuthModalThemeMode;
   };
+}
+
+const TRANSFER_AUTH_DEBOUNCE_MS = 1000;
+
+function getTransferRequestDebounceKey(request: TransferAuthRequest): string {
+  return [
+    request.type,
+    request.appId,
+    request.openId,
+    request.amount,
+    request.asset,
+  ].join(':');
 }
 
 export function useTransferAuth({
@@ -88,6 +101,8 @@ export function useTransferAuth({
     request: TransferAuthRequest;
     webViewRef: RefObject<WebView | null>;
   } | null>(null);
+  const modalLifecycleRef = useRef(false);
+  const lastRequestRef = useRef<{ key: string; timestamp: number } | null>(null);
 
   const closeModal = useCallback(() => {
     setModal({
@@ -109,6 +124,27 @@ export function useTransferAuth({
       if (!msg || msg.type !== 'requestTransferAuth') return;
 
       const request = msg.payload;
+      const now = Date.now();
+      const debounceKey = getTransferRequestDebounceKey(request);
+      const lastRequest = lastRequestRef.current;
+      const duplicateInDebounceWindow =
+        lastRequest?.key === debounceKey &&
+        now - lastRequest.timestamp < TRANSFER_AUTH_DEBOUNCE_MS;
+      if (pendingRef.current || modalLifecycleRef.current || duplicateInDebounceWindow) {
+        webViewRef.current?.injectJavaScript(
+          makeTransferErrorScript({
+            outOrderNo: request.outOrderNo,
+            message: t('web_game_transfer_duplicate_request', {
+              defaultValue: 'Transfer authorization is already in progress',
+            }),
+            code: 429,
+          }),
+        );
+        return;
+      }
+
+      lastRequestRef.current = { key: debounceKey, timestamp: now };
+      modalLifecycleRef.current = true;
       pendingRef.current = { request, webViewRef };
 
       const initialDisplayInfo = defaultDisplayInfo(request);
@@ -216,6 +252,11 @@ export function useTransferAuth({
     );
   }, [closeModal]);
 
+  const handleDismissComplete = useCallback(() => {
+    modalLifecycleRef.current = false;
+    pendingRef.current = null;
+  }, []);
+
   return {
     handleBridgeMessage,
     modalProps: {
@@ -231,6 +272,7 @@ export function useTransferAuth({
       onVerificationCodeChange: handleVerificationCodeChange,
       onConfirm: handleConfirm,
       onCancel: handleCancel,
+      onDismissComplete: handleDismissComplete,
       theme,
     },
   };
