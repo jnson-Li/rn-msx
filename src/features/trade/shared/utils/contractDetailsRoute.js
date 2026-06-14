@@ -29,7 +29,13 @@ export function resolveContractDetailsMode(input = {}) {
     }
 
     const symbol = String(input.symbol || '').trim()
+    // 1. 完整交易对：BTCUSDT
     if (/USDT$/i.test(symbol)) return 'cryptoContract'
+    // 2. RWA 股票合约：AAPL.M
+    if (/\.M$/i.test(symbol)) return 'rwaContract'
+    // 3. 搜索等来源：symbol=BTC + sub_symbol=USDT
+    const quoteSymbol = String(input.sub_symbol || '').trim()
+    if (quoteSymbol) return 'cryptoContract'
 
     return 'rwaContract'
 }
