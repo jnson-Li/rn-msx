@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { Image } from 'expo-image'
 import CloseXIcon from '@/assets/icon/CloseXIcon'
 import { GameWebView } from './GameWebView'
+import { jsTheme } from '@/theme/jstheme'
 import { fetchAppDetail, getLanguageId } from './sdk/openPlatformClient'
 
 const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
@@ -80,13 +81,17 @@ export default function WebGameIndex() {
     )
 
     useLayoutEffect(() => {
+        const themeColors = jsTheme[displayTheme]
         navigation.setOptions({
-            headerStyle: { backgroundColor: '#000' },
-            headerTintColor: '#fff',
+            headerStyle: { backgroundColor: themeColors.bgColor },
+            headerTintColor: themeColors.colorText,
             gestureEnabled: false,
             headerLeft: () =>
                 displayTitle ? (
-                    <Text numberOfLines={1} style={styles.headerTitle}>
+                    <Text
+                        numberOfLines={1}
+                        style={[styles.headerTitle, { color: themeColors.colorText }]}
+                    >
                         {displayTitle}
                     </Text>
                 ) : (
@@ -94,12 +99,22 @@ export default function WebGameIndex() {
                 ),
             headerTitle: () => null,
             headerRight: () => (
-                <Pressable onPress={() => navigation.goBack()} style={styles.closeBtn} hitSlop={8}>
-                    <CloseXIcon fill="#fff" />
+                <Pressable
+                    onPress={() => navigation.goBack()}
+                    style={[
+                        styles.closeBtn,
+                        {
+                            borderColor: themeColors.colorBorderHeader3,
+                            backgroundColor: themeColors.colorBgRh,
+                        },
+                    ]}
+                    hitSlop={8}
+                >
+                    <CloseXIcon fill={themeColors.colorIcon} />
                 </Pressable>
             ),
         })
-    }, [displayTitle, navigation])
+    }, [displayTitle, displayTheme, navigation])
 
     useEffect(() => {
         if (!appId) {
@@ -204,7 +219,6 @@ const styles = StyleSheet.create({
         backgroundColor: '#000',
     },
     headerTitle: {
-        color: '#fff',
         fontSize: 16,
         fontWeight: '600',
         maxWidth: 260,
@@ -215,8 +229,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 14,
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.16)',
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -227,13 +239,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         backgroundColor: '#000',
     },
-    appTitle:{
+    appTitle: {
         color: '#C0C8DD',
         fontSize: 16,
         fontWeight: '600',
         marginTop: 12,
     },
-    appIcon:{
+    appIcon: {
         width: 40,
         height: 40,
         borderRadius: 20,
