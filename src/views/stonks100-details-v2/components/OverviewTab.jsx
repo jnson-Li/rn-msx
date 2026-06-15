@@ -173,7 +173,7 @@ const OverviewTab = memo(
         }
 
         const renderInfoRow = (label, value) => (
-            <HStack className="justify-between items-center" style={styles.infoRow}>
+            <HStack className="items-center justify-between" style={styles.infoRow}>
                 <AppText
                     className="text-[--color-text-subtle]"
                     style={styles.infoLabel}
@@ -185,7 +185,7 @@ const OverviewTab = memo(
                     renderSkeleton(ps(80))
                 ) : (
                     <AppText
-                        className="text-[--color-text] font-[500]"
+                        className="text-[--color-text] w-1/2 text-right font-[500]"
                         style={styles.infoValue}
                         fontFamily="medium"
                         useFontForAllLanguages
