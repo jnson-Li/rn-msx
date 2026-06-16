@@ -174,7 +174,8 @@ export default function WebGameIndex() {
                 if (cancelled) return
 
                 if (detail?.name) {
-                    setAppTitle(detail.name)
+                    // 优先使用后台配置标题
+                    setAppTitle(displayTitle || detail.name)
                 }
 
                 if (detail?.iconUrl) {
