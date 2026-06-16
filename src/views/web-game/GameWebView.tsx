@@ -30,11 +30,12 @@ import {
 import type {
     AppDisplayInfo,
     OpenPlatformConfig,
-    TransferAuthModalThemeMode,
     TransferAuthRequest,
     TransferAuthResult,
     TransferPrecheckResult,
+    TransferAuthModalThemeMode,
 } from './sdk/types'
+import { jsTheme } from '@/theme/jstheme'
 
 const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
 
@@ -101,6 +102,7 @@ type DomainBlockError = {
 
 export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewProps) {
     const { t } = useTranslation()
+    const themeColors = useMemo(() => jsTheme[theme], [theme])
     const webViewRef = useRef<WebView>(null)
     const [loadState, setLoadState] = useState<LoadState>('checking')
     const [blockError, setBlockError] = useState<DomainBlockError | null>(null)
@@ -162,10 +164,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             setAppInfo(detail)
             return {
                 ...detail,
-                permissions: [
-                    t('web_game_oauth_perm_openid'),
-                    t('web_game_oauth_perm_privacy'),
-                ],
+                permissions: [t('web_game_oauth_perm_openid'), t('web_game_oauth_perm_privacy')],
             }
         },
         [t],
@@ -181,14 +180,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                 subtitle: appName ?? t('web_game_transfer_subtitle'),
                 confirmText: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
                 riskTips: isDeposit
-                    ? [
-                          t('web_game_deposit_risk_1', { appName }),
-                          t('web_game_deposit_risk_2'),
-                      ]
-                    : [
-                          t('web_game_withdraw_risk_1', { appName }),
-                          t('web_game_withdraw_risk_2'),
-                      ],
+                    ? [t('web_game_deposit_risk_1', { appName }), t('web_game_deposit_risk_2')]
+                    : [t('web_game_withdraw_risk_1', { appName }), t('web_game_withdraw_risk_2')],
             }
         },
         [appInfo?.extraInfo?.displayName, appInfo?.name, t],
@@ -243,7 +236,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
 
     if (loadState === 'blocked') {
         return (
-            <View style={styles.center}>
+            <View style={[styles.center, { backgroundColor: themeColors.bgColor }]}>
                 <Text style={styles.blockedTitle}>{t('web_game_cannot_open_page')}</Text>
                 <Text style={styles.blockedMessage}>{blockMessage}</Text>
                 <Text style={styles.blockedHint}>{t('web_game_auth_domain_hint')}</Text>
@@ -272,8 +265,11 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                     <WebView
                         ref={webViewRef}
                         source={{ uri }}
-                        style={styles.webView}
-                        containerStyle={styles.webViewContainer}
+                        style={[styles.webView, { backgroundColor: themeColors.bgColor }]}
+                        containerStyle={[
+                            styles.webViewContainer,
+                            { backgroundColor: themeColors.bgColor },
+                        ]}
                         injectedJavaScriptBeforeContentLoaded={INJECT_SCRIPT}
                         onMessage={onMessage}
                         domStorageEnabled
@@ -285,7 +281,9 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             ) : null}
 
             {showLoading ? (
-                <View style={styles.loadingOverlay}>
+                <View
+                    style={[styles.loadingOverlay, { backgroundColor: themeColors.bgColor }]}
+                >
                     <ActivityIndicator size="large" color="#4F46E5" />
                     <Text style={styles.stateText}>{t('web_game_loading')}</Text>
                 </View>
@@ -299,29 +297,24 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#000',
     },
     webViewContainer: {
         flex: 1,
-        backgroundColor: '#000',
     },
     webView: {
         flex: 1,
-        backgroundColor: '#000',
     },
     center: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 24,
-        backgroundColor: '#000',
     },
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 24,
-        backgroundColor: '#000',
         zIndex: 1,
     },
     stateText: {

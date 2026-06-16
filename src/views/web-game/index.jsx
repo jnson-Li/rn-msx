@@ -117,8 +117,9 @@ export default function WebGameIndex() {
         [preferAppTheme, appUserTheme, appTheme, paramTheme],
     )
 
+    const themeColors = useMemo(() => jsTheme[displayTheme], [displayTheme])
+
     useLayoutEffect(() => {
-        const themeColors = jsTheme[displayTheme]
         navigation.setOptions({
             headerStyle: { backgroundColor: themeColors.bgColor },
             headerTintColor: themeColors.colorText,
@@ -151,7 +152,7 @@ export default function WebGameIndex() {
                 </Pressable>
             ),
         })
-    }, [displayTitle, displayTheme, navigation])
+    }, [displayTitle, displayTheme, navigation, themeColors])
 
     useEffect(() => {
         if (!appId) {
@@ -224,7 +225,7 @@ export default function WebGameIndex() {
 
     if (loading) {
         return (
-            <View style={styles.center}>
+            <View style={[styles.center, { backgroundColor: themeColors.bgColor }]}>
                 <Image source={{ uri: appIconUrl }} style={styles.appIcon} />
                 <Text style={styles.appTitle}>{displayTitle}</Text>
                 <ActivityIndicator size="large" color="#4F46E5" />
@@ -235,7 +236,7 @@ export default function WebGameIndex() {
 
     if (errorKey) {
         return (
-            <View style={styles.center}>
+            <View style={[styles.center, { backgroundColor: themeColors.bgColor }]}>
                 <Text style={styles.errorTitle}>{t('web_game_cannot_open_game')}</Text>
                 <Text style={styles.errorMessage}>{t(errorKey)}</Text>
             </View>
@@ -249,7 +250,7 @@ export default function WebGameIndex() {
     // return <GameWebView appId={appId} uri={h5Uri} onBack={() => navigation.goBack()} />
     // 测试url 禁止删除替换
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: themeColors.bgColor }]}>
             <GameWebView
                 appId={appId}
                 // uri={'https://fifa.test9529.xyz/demo.html?v=1005'}
@@ -264,7 +265,6 @@ export default function WebGameIndex() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#000',
     },
     headerTitle: {
         fontSize: 16,
@@ -285,7 +285,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 24,
-        backgroundColor: '#000',
     },
     appTitle: {
         color: '#C0C8DD',
