@@ -5,7 +5,7 @@
  *   appId  {string}  开放平台应用 ID（必填）
  *   uri    {string}  H5 游戏地址（可选；未提供时从 /apps/:appId extraInfo 读取）
  *   title  {string}  顶部标题（可选；优先使用接口返回的应用名称，其次使用该参数）
- *   theme  {string}  划转弹窗主题 dark | light（可选；优先使用 extraInfo.theme，其次使用该参数，默认 dark）
+ *   theme  {string}  主题 dark | light（可选；见 PREFER_APP_THEME 与 resolveDisplayTheme）
  *
  * 跳转示例（banner link_url）:
  *   app://navigate/WebGame?appId=game_fifa2026&title=世界杯预测
@@ -15,6 +15,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import { Image } from 'expo-image'
 import CloseXIcon from '@/assets/icon/CloseXIcon'
 import { GameWebView } from './GameWebView'
@@ -30,6 +31,13 @@ const OPEN_PLATFORM_CONFIG = {
     appDetailPath: '/apps',
 }
 
+/**
+ * 主题优先级开关（后续可改为从 extraInfo / 接口读取后写入 preferAppTheme state）
+ * - true：以 App 用户主题（Redux user.theme）为准
+ * - false：extraInfo.theme > 路由 theme > 默认 dark
+ */
+const PREFER_APP_THEME = true
+
 /** extraInfo 中读取 H5 地址，优先级：webUrl > uri > homeUrl > h5Url */
 function resolveH5Uri(extraInfo) {
     if (!extraInfo) return null
@@ -43,7 +51,7 @@ function normalizeTheme(value) {
     return normalized === 'light' ? 'light' : 'dark'
 }
 
-/** extraInfo 中读取划转弹窗主题 */
+/** extraInfo 中读取应用配置主题 */
 function resolveAppTheme(extraInfo) {
     if (!extraInfo?.theme || typeof extraInfo.theme !== 'string') return null
     const trimmed = extraInfo.theme.trim()
@@ -51,10 +59,31 @@ function resolveAppTheme(extraInfo) {
     return normalizeTheme(trimmed)
 }
 
-function appendLanguageParam(uri, language) {
+/** extraInfo 中读取是否优先使用 App 主题（未配置时回退 PREFER_APP_THEME） */
+function resolvePreferAppTheme(extraInfo) {
+    if (typeof extraInfo?.preferAppTheme === 'boolean') {
+        return extraInfo.preferAppTheme
+    }
+    return PREFER_APP_THEME
+}
+
+function resolveDisplayTheme({ preferAppTheme, appUserTheme, appTheme, paramTheme }) {
+    if (preferAppTheme) {
+        return normalizeTheme(appUserTheme)
+    }
+    return appTheme ?? normalizeTheme(paramTheme)
+}
+
+function appendH5QueryParams(uri, { language, theme } = {}) {
     if (!uri) return uri
+
+    const params = new URLSearchParams()
+    params.set('language', language || 'en')
+    params.set('theme', normalizeTheme(theme))
+
+    const qs = params.toString()
     const separator = uri.includes('?') ? '&' : '?'
-    return `${uri}${separator}language=${encodeURIComponent(language || 'en')}`
+    return `${uri}${separator}${qs}`
 }
 
 export default function WebGameIndex() {
@@ -62,11 +91,13 @@ export default function WebGameIndex() {
     const navigation = useNavigation()
     const route = useRoute()
     const { appId, uri: paramUri, title: paramTitle, theme: paramTheme } = route.params ?? {}
+    const appUserTheme = useSelector((state) => state.user.theme)
 
     const [h5Uri, setH5Uri] = useState(paramUri ?? null)
     const [appTitle, setAppTitle] = useState('')
     const [appIconUrl, setAppIconUrl] = useState('')
     const [appTheme, setAppTheme] = useState(null)
+    const [preferAppTheme, setPreferAppTheme] = useState(PREFER_APP_THEME)
     const [loading, setLoading] = useState(!paramUri)
     const [errorKey, setErrorKey] = useState(null)
 
@@ -76,8 +107,14 @@ export default function WebGameIndex() {
     )
 
     const displayTheme = useMemo(
-        () => appTheme ?? normalizeTheme(paramTheme),
-        [appTheme, paramTheme],
+        () =>
+            resolveDisplayTheme({
+                preferAppTheme,
+                appUserTheme,
+                appTheme,
+                paramTheme,
+            }),
+        [preferAppTheme, appUserTheme, appTheme, paramTheme],
     )
 
     useLayoutEffect(() => {
@@ -122,8 +159,7 @@ export default function WebGameIndex() {
             setLoading(false)
             return
         }
-
-        if (paramUri) {
+        if (!paramUri) {
             return
         }
 
@@ -138,12 +174,16 @@ export default function WebGameIndex() {
                 if (cancelled) return
 
                 if (detail?.name) {
-                    setAppTitle(detail.name)
+                    // 优先使用后台配置标题
+                    setAppTitle(displayTitle || detail.name)
                 }
 
                 if (detail?.iconUrl) {
                     setAppIconUrl(detail.iconUrl)
                 }
+
+                const preferAppThemeValue = resolvePreferAppTheme(detail?.extraInfo)
+                setPreferAppTheme(preferAppThemeValue)
 
                 const resolvedTheme = resolveAppTheme(detail?.extraInfo)
                 if (resolvedTheme) {
@@ -151,12 +191,20 @@ export default function WebGameIndex() {
                 }
 
                 const resolved = resolveH5Uri(detail.extraInfo)
+
                 if (!resolved) {
                     setErrorKey('web_game_missing_h5_url')
                 } else {
                     const language = await getLanguageId()
                     if (cancelled) return
-                    setH5Uri(appendLanguageParam(resolved, language))
+                    const theme = resolveDisplayTheme({
+                        preferAppTheme: preferAppThemeValue,
+                        appUserTheme,
+                        appTheme: resolvedTheme,
+                        paramTheme,
+                    })
+
+                    setH5Uri(appendH5QueryParams(resolved, { language, theme }))
                 }
             } catch (err) {
                 if (cancelled) return
