@@ -158,20 +158,33 @@ function ContractClosePositionDialog(_, ref) {
         }))
     }, [currentPosition.nowAmtTotal, inputSource, positionNumber])
 
+    const getSliderDisplayText = useCallback(
+        (amountStr) => {
+            const total = parseFloat(currentPosition.nowAmtTotal)
+            const amount = parseFloat(amountStr)
+            if (!amountStr || Number.isNaN(amount) || Number.isNaN(total) || total <= 0) {
+                return ''
+            }
+            const percentage = ((amount / total) * 100).toFixed(2)
+            return `${percentage}% (≈${amountStr})`
+        },
+        [currentPosition.nowAmtTotal],
+    )
+
     const getDisplayText = useCallback(() => {
         const currentAmount = closePositionData.quantity
         if (!currentAmount) return ''
 
         if (inputSource === 'slider' && currentPosition.nowAmtTotal) {
-            const amount = parseFloat(currentAmount)
-            const total = parseFloat(currentPosition.nowAmtTotal)
-            if (!Number.isNaN(amount) && !Number.isNaN(total) && total > 0) {
-                const percentage = ((amount / total) * 100).toFixed(2)
-                return `${percentage}% (≈${amount})`
-            }
+            return getSliderDisplayText(currentAmount) || currentAmount
         }
         return currentAmount
-    }, [closePositionData.quantity, currentPosition.nowAmtTotal, inputSource])
+    }, [
+        closePositionData.quantity,
+        currentPosition.nowAmtTotal,
+        getSliderDisplayText,
+        inputSource,
+    ])
 
     const clearQuantityInput = useCallback(() => {
         setInputSource('manual')
@@ -186,10 +199,11 @@ function ContractClosePositionDialog(_, ref) {
     const handleQuantityKeyPress = useCallback(
         ({ nativeEvent }) => {
             if (nativeEvent?.key !== 'Backspace') return
+            if (!closePositionData.quantity) return
             clearQuantityOnNextChangeRef.current = true
             clearQuantityInput()
         },
-        [clearQuantityInput],
+        [clearQuantityInput, closePositionData.quantity],
     )
 
     const handleQuantityChange = useCallback(
@@ -200,17 +214,22 @@ function ContractClosePositionDialog(_, ref) {
                 return
             }
 
+            // 滑块展示文本被部分删除时，不能走 formatDecimalInput（会把 %≈ 去掉后拼成错误数字）
+            if (text.includes('%') || text.includes('≈')) {
+                clearQuantityInput()
+                return
+            }
+
             let processedText = text
 
             // slider 模式下首次输入：剥离百分比显示前缀，只保留新输入的字符
-            if (inputSource === 'slider') {
-                const amount = parseFloat(closePositionData.quantity)
-                const total = parseFloat(currentPosition.nowAmtTotal)
-                if (!Number.isNaN(amount) && !Number.isNaN(total) && total > 0) {
-                    const displayPrefix = `${((amount / total) * 100).toFixed(2)}% (≈${amount})`
-                    if (text.startsWith(displayPrefix)) {
-                        processedText = text.slice(displayPrefix.length)
-                    }
+            if (inputSource === 'slider' && closePositionData.quantity) {
+                const displayPrefix = getSliderDisplayText(closePositionData.quantity)
+                if (displayPrefix && text.startsWith(displayPrefix)) {
+                    processedText = text.slice(displayPrefix.length)
+                } else {
+                    clearQuantityInput()
+                    return
                 }
             }
 
@@ -239,7 +258,13 @@ function ContractClosePositionDialog(_, ref) {
                 setPositionNumber(0)
             }
         },
-        [clearQuantityInput, currentPosition.nowAmtTotal, inputSource, closePositionData.quantity],
+        [
+            clearQuantityInput,
+            closePositionData.quantity,
+            currentPosition.nowAmtTotal,
+            getSliderDisplayText,
+            inputSource,
+        ],
     )
 
     const handleMaxAmount = useCallback(() => {
