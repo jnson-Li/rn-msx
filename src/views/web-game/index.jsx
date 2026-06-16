@@ -36,7 +36,7 @@ const OPEN_PLATFORM_CONFIG = {
  * - true：以 App 用户主题（Redux user.theme）为准
  * - false：extraInfo.theme > 路由 theme > 默认 dark
  */
-const PREFER_APP_THEME = true;
+const PREFER_APP_THEME = true
 
 /** extraInfo 中读取 H5 地址，优先级：webUrl > uri > homeUrl > h5Url */
 function resolveH5Uri(extraInfo) {
@@ -159,8 +159,7 @@ export default function WebGameIndex() {
             setLoading(false)
             return
         }
-
-        if (paramUri) {
+        if (!paramUri) {
             return
         }
 
@@ -191,6 +190,7 @@ export default function WebGameIndex() {
                 }
 
                 const resolved = resolveH5Uri(detail.extraInfo)
+
                 if (!resolved) {
                     setErrorKey('web_game_missing_h5_url')
                 } else {
@@ -202,6 +202,7 @@ export default function WebGameIndex() {
                         appTheme: resolvedTheme,
                         paramTheme,
                     })
+
                     setH5Uri(appendH5QueryParams(resolved, { language, theme }))
                 }
             } catch (err) {
