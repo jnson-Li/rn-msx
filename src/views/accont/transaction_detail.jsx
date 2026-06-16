@@ -23,6 +23,7 @@ import {
     isMsxRechargeDetailCategory,
     isMsxWithdrawDetailCategory,
 } from '@/views/accont/utils/depositWithdrawCategory'
+const getScaledSize = (size) => proportStyles.w1.width * size
 
 export default function TransactionDetail({ route, navigation }) {
     const { t, i18n } = useTranslation()
@@ -288,7 +289,7 @@ export default function TransactionDetail({ route, navigation }) {
             </View>
         )
     }
-
+    console.log('[ Transaction Detail ] >', record)
     const status = getStatusText(record.status, record.statusScheme)
     const isWithdraw = record.type === 1
     const amountPrefix = record.type === 2 ? '+' : '-'
@@ -306,8 +307,14 @@ export default function TransactionDetail({ route, navigation }) {
                         ) : record.coin === 'USDC' ? (
                             <Image source={usdcLogo} style={styles.coinIcon} />
                         ) : (
-                            // <Blurred3DBadge symbol={record.coin} src={record.iconUrl} />
-                            <Image source={{ uri: record.iconUrl }} style={styles.coinIcon} />
+                            <Blurred3DBadge
+                                symbol={record.coin}
+                                src={record.iconUrl}
+                                containerSize={getScaledSize(32)}
+                                size={getScaledSize(32)}
+                                circular
+                            />
+                            // <Image source={{ uri: record.iconUrl }} style={styles.coinIcon} />
                         )}
                     </View>
 
