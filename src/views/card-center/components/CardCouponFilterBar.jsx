@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import AppText from '@/components/AppText'
-import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
+import DownArrow from '@/assets/icon/DownArrow'
 
 const styles = StyleSheet.create({
     centerRow: {
@@ -32,6 +32,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         gap: 8,
     },
+    arrowWrap: {
+        alignSelf: 'stretch',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 })
 
 export default function CardCouponFilterBar({
@@ -40,38 +45,48 @@ export default function CardCouponFilterBar({
     statusLabel,
     onPressType,
     onPressStatus,
+    activeSheet,
 }) {
     const isRecord = variant === 'record'
 
-    const renderTrigger = (label, onPress) => (
-        <Pressable
-            onPress={onPress}
-            style={isRecord ? styles.recordTrigger : styles.centerTrigger}
-            className={
-                isRecord
-                    ? 'rounded-[8px] h-[36px] border border-[--color-border-line] bg-[--bg-color]'
-                    : 'rounded-[8px] h-[36px] border border-[--color-border-line]'
-            }
-        >
-            <AppText
-                className={`text-[--color-text] ${isRecord ? 'text-[12px]' : 'flex-1 text-[13px]'}`}
-                fontFamily="regular"
-                numberOfLines={1}
+    const renderTrigger = (label, onPress, sheetKey) => {
+        const isOpen = activeSheet === sheetKey
+        return (
+            <Pressable
+                onPress={onPress}
+                style={isRecord ? styles.recordTrigger : styles.centerTrigger}
+                className={
+                    isRecord
+                        ? 'rounded-[8px] h-[36px] border border-[--color-border-line] bg-[--bg-color]'
+                        : 'rounded-[8px] h-[36px] border border-[--color-border-line]'
+                }
             >
-                {label}
-            </AppText>
-            <ChevronDownIcon width={isRecord ? 12 : 9} height={isRecord ? 12 : 6} />
-        </Pressable>
-    )
+                <AppText
+                    className={`text-[--color-text] ${isRecord ? 'text-[12px]' : 'flex-1 text-[12px]'}`}
+                    fontFamily="regular"
+                    numberOfLines={1}
+                >
+                    {label}
+                </AppText>
+                <View style={styles.arrowWrap}>
+                    <DownArrow
+                        width={12}
+                        height={12}
+                        style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}
+                    />
+                </View>
+            </Pressable>
+        )
+    }
 
     if (isRecord) {
-        return <View style={styles.recordRow}>{renderTrigger(typeLabel, onPressType)}</View>
+        return <View style={styles.recordRow}>{renderTrigger(typeLabel, onPressType, 'type')}</View>
     }
 
     return (
         <View style={styles.centerRow} className="bg-[--bg-color]">
-            {renderTrigger(typeLabel, onPressType)}
-            {renderTrigger(statusLabel, onPressStatus)}
+            {renderTrigger(typeLabel, onPressType, 'type')}
+            {renderTrigger(statusLabel, onPressStatus, 'status')}
         </View>
     )
 }
