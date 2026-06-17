@@ -1169,6 +1169,7 @@
     "welfare_trial_fund_remaining": "Remaining Trial Fund",
     "welfare_trial_fund_tips_title": "Friendly Reminder",
     "welfare_trial_fund_tips_content": "You have {{amount}} in trial funds. Transferring will invalidate your trial funds.",
+    "welfare_trial_fund_tips_withdraw_content": "You have {{amount}} in trial funds. Withdrawing will invalidate your trial funds.",
     "welfare_available_balance_desc": "\"Available\" refers to the asset balance available for trading, including remaining trial funds",
     "commonall_resultpage_tag_success": "Success",
     "personal_center_user_center_title": "User Center",

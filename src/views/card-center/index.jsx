@@ -63,8 +63,8 @@ const CardCenter = () => {
 
             activatingRewardIdRef.current = item.rewardId
             try {
-                const kycPassed = await ensureKycPassed()
-                if (!kycPassed) return
+                // const kycPassed = await ensureKycPassed()
+                // if (!kycPassed) return
 
                 const res = await activateCardCoupon({ rewardId: item.rewardId })
                 if (res?.extra?.code !== 0) {

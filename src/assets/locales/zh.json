@@ -1166,6 +1166,7 @@
     "welfare_trial_fund_remaining": "剩余体验金",
     "welfare_trial_fund_tips_title": "温馨提示",
     "welfare_trial_fund_tips_content": "您拥有{{amount}}体验金，划转会使体验金失效。",
+    "welfare_trial_fund_tips_withdraw_content": "您拥有{{amount}}体验金，提现会使体验金失效。",
     "welfare_available_balance_desc": "\"可用\"表示可用于交易的资产余额，其中包括剩余体验金",
     "commonall_resultpage_tag_success": "成功",
     "personal_center_user_center_title": "用户中心",

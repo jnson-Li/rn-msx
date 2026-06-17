@@ -7,7 +7,13 @@ import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { ps } from '@/utils/size-matters'
 
-const TransferTrialFundTipsSheet = ({ open, onClose, onConfirm, trialFundAmount = 0 }) => {
+const TransferTrialFundTipsSheet = ({
+    open,
+    onClose,
+    onConfirm,
+    trialFundAmount = 0,
+    contentKey = 'welfare_trial_fund_tips_content',
+}) => {
     const { t } = useTranslation()
     const formattedAmount = formatNumberWithCommasFixed2(trialFundAmount, '0.00')
 
@@ -41,7 +47,7 @@ const TransferTrialFundTipsSheet = ({ open, onClose, onConfirm, trialFundAmount 
                             style={proportStyles.fs14}
                             useFontForAllLanguages
                         >
-                            {t('welfare_trial_fund_tips_content', { amount: formattedAmount })}
+                            {t(contentKey, { amount: formattedAmount })}
                         </AppText>
                     </View>
                     <Pressable
