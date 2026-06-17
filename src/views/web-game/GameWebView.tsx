@@ -4,15 +4,30 @@
  * 通过 JSBridge 串联 OAuth 授权与资金划转授权流程。
  * - OAuth 直连开放平台 /oauth/authorize
  * - 资金划转走开放平台 native precheck/confirm
+ * - H5 链接跳转：onOpenWindow / onShouldStartLoadWithRequest 拦截后按 webAuthDomain 分流
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import {
+    ActivityIndicator,
+    Alert,
+    Linking,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native'
 import WebView, { WebViewMessageEvent } from 'react-native-webview'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTranslation } from 'react-i18next'
 
+import { useToast } from '@/hooks/useToast.jsx'
 import { INJECT_SCRIPT, parseBridgeMessage } from './sdk/OAuthBridge'
+import {
+    ensureSavePhotoPermission,
+    parseSaveImageMessage,
+    saveBase64ImageToAlbum,
+} from './sdk/saveImageBridge'
 import { OAuthModal } from './sdk/OAuthModal'
 import { TransferAuthModal } from './sdk/TransferAuthModal'
 import { useOAuth } from './sdk/useOAuth'
@@ -22,6 +37,7 @@ import {
     confirmTransferViaOpenPlatform,
     fetchTransferPrecheckViaOpenPlatform,
 } from './sdk/transferClient'
+import { openExternalUrl, resolveLinkNavigationAction } from './sdk/linkNavigation'
 import {
     getWebAuthDomain,
     validateUrlAgainstWebAuthDomain,
@@ -102,6 +118,7 @@ type DomainBlockError = {
 
 export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewProps) {
     const { t } = useTranslation()
+    const toast = useToast() as { show: (options: Record<string, unknown>) => void } | null
     const themeColors = useMemo(() => jsTheme[theme], [theme])
     const webViewRef = useRef<WebView>(null)
     const [loadState, setLoadState] = useState<LoadState>('checking')
@@ -109,6 +126,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     const [appInfo, setAppInfo] = useState<AppDisplayInfo | null>(null)
     const [containerReady, setContainerReady] = useState(false)
     const [webLoading, setWebLoading] = useState(true)
+
+    const webAuthDomain = useMemo(() => getWebAuthDomain(appInfo?.extraInfo), [appInfo?.extraInfo])
 
     const blockMessage = useMemo(() => {
         if (!blockError) return ''
@@ -203,36 +222,158 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             theme,
         })
 
-    function onMessage(event: WebViewMessageEvent) {
-        const rawData = event.nativeEvent.data
-        const bridgeMessage = parseBridgeMessage(rawData)
+    const openPhotoPermissionSettings = useCallback(() => {
+        Alert.alert(t('no_permission'), t('common_permission_photograph'), [
+            { text: t('colisting_general_btn_cancel'), style: 'cancel' },
+            {
+                text: t('trade_banner_btn_go_to_settings'),
+                onPress: () => {
+                    void Linking.openSettings()
+                },
+            },
+        ])
+    }, [t])
 
-        console.log('[GameWebView] WebView onMessage raw data:', rawData)
+    // WebView 无法真正新开标签页，window.open 需降级为当前页跳转
+    const navigateInCurrentWebView = useCallback((targetUrl: string) => {
+        webViewRef.current?.injectJavaScript(
+            `window.location.href = ${JSON.stringify(targetUrl)}; true;`,
+        )
+    }, [])
 
-        if (!bridgeMessage) {
-            console.log('[GameWebView] ignored non-bridge message:', rawData)
-        }
+    /** 统一处理 H5 外链：白名单内留在 WebView，白名单外交给系统浏览器 */
+    const handleOutboundLink = useCallback(
+        async (targetUrl: string, source: 'navigation' | 'new_window') => {
+            const decision = resolveLinkNavigationAction(targetUrl, webAuthDomain)
+            if (decision.action === 'allow') {
+                // onShouldStartLoadWithRequest 已放行；window.open 需手动切址
+                if (source === 'new_window') {
+                    navigateInCurrentWebView(targetUrl)
+                }
+                return
+            }
 
-        if (bridgeMessage?.type === 'requestTransferAuth') {
-            console.log('[GameWebView] received transfer bridge message:', {
-                type: bridgeMessage.payload.type,
-                appId: bridgeMessage.payload.appId,
-                openId: bridgeMessage.payload.openId,
-                outOrderNo: bridgeMessage.payload.outOrderNo,
-                amount: bridgeMessage.payload.amount,
-                asset: bridgeMessage.payload.asset,
+            if (decision.action === 'external') {
+                const opened = await openExternalUrl(targetUrl)
+                if (!opened) {
+                    toast?.show({ message: t('web_game_cannot_open_page') })
+                }
+                return
+            }
+
+            toast?.show({
+                message: t('web_game_domain_unauthorized', {
+                    hostname: decision.hostname ?? '',
+                }),
             })
-        }
+        },
+        [navigateInCurrentWebView, t, toast, webAuthDomain],
+    )
 
-        handleOAuthMessage(rawData, webViewRef)
-        handleTransferMessage(rawData, webViewRef)
+    // 普通 <a> / location.href 跳转
+    const onShouldStartLoadWithRequest = useCallback(
+        (request: { url: string; isTopFrame?: boolean }) => {
+            if (request.isTopFrame === false) {
+                return true
+            }
 
-        if (bridgeMessage?.type === 'requestTransferAuth') {
-            console.log('[GameWebView] transfer bridge message dispatched:', {
-                outOrderNo: bridgeMessage.payload.outOrderNo,
+            // window.open 会先加载 about:blank，需放行
+            if (request.url === 'about:blank') {
+                return true
+            }
+
+            const decision = resolveLinkNavigationAction(request.url, webAuthDomain)
+            if (decision.action === 'allow') {
+                return true
+            }
+
+            void handleOutboundLink(request.url, 'navigation')
+            return false
+        },
+        [handleOutboundLink, webAuthDomain],
+    )
+
+    // window.open / target="_blank"
+    const onOpenWindow = useCallback(
+        (event: { nativeEvent: { targetUrl: string } }) => {
+            const targetUrl = event.nativeEvent.targetUrl
+            if (!targetUrl) return
+            void handleOutboundLink(targetUrl, 'new_window')
+        },
+        [handleOutboundLink],
+    )
+
+    const handleSaveImageMessage = useCallback(
+        async (rawData: string) => {
+            const saveMessage = parseSaveImageMessage(rawData)
+            if (!saveMessage) return false
+
+            try {
+                const permission = await ensureSavePhotoPermission()
+                if (permission.status === 'need_settings') {
+                    openPhotoPermissionSettings()
+                    return true
+                }
+                if (permission.status === 'denied') {
+                    toast?.show({ message: t('commonall_no_permission_toast') })
+                    return true
+                }
+
+                await saveBase64ImageToAlbum(saveMessage.params)
+                toast?.show({
+                    message: t('picture_saved__album'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'center',
+                    offset: -80,
+                })
+            } catch (err) {
+                console.warn('[GameWebView] SAVE_IMAGE failed:', err)
+                toast?.show({ message: t('commonall_error_toast') })
+            }
+            return true
+        },
+        [openPhotoPermissionSettings, t, toast],
+    )
+
+    const onMessage = useCallback(
+        (event: WebViewMessageEvent) => {
+            const rawData = event.nativeEvent.data
+
+            void handleSaveImageMessage(rawData).then((handled) => {
+                if (handled) return
+
+                const bridgeMessage = parseBridgeMessage(rawData)
+
+                console.log('[GameWebView] WebView onMessage raw data:', rawData)
+
+                if (!bridgeMessage) {
+                    console.log('[GameWebView] ignored non-bridge message:', rawData)
+                }
+
+                if (bridgeMessage?.type === 'requestTransferAuth') {
+                    console.log('[GameWebView] received transfer bridge message:', {
+                        type: bridgeMessage.payload.type,
+                        appId: bridgeMessage.payload.appId,
+                        openId: bridgeMessage.payload.openId,
+                        outOrderNo: bridgeMessage.payload.outOrderNo,
+                        amount: bridgeMessage.payload.amount,
+                        asset: bridgeMessage.payload.asset,
+                    })
+                }
+
+                handleOAuthMessage(rawData, webViewRef)
+                handleTransferMessage(rawData, webViewRef)
+
+                if (bridgeMessage?.type === 'requestTransferAuth') {
+                    console.log('[GameWebView] transfer bridge message dispatched:', {
+                        outOrderNo: bridgeMessage.payload.outOrderNo,
+                    })
+                }
             })
-        }
-    }
+        },
+        [handleOAuthMessage, handleSaveImageMessage, handleTransferMessage],
+    )
 
     if (loadState === 'blocked') {
         return (
@@ -274,16 +415,18 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                         onMessage={onMessage}
                         domStorageEnabled
                         javaScriptEnabled
+                        // 允许 H5 调用 window.open，由 onOpenWindow 接管
+                        javaScriptCanOpenWindowsAutomatically
+                        setSupportMultipleWindows
+                        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+                        onOpenWindow={onOpenWindow}
                         onLoadStart={() => setWebLoading(true)}
                         onLoadEnd={() => setWebLoading(false)}
                     />
                 </>
             ) : null}
-
             {showLoading ? (
-                <View
-                    style={[styles.loadingOverlay, { backgroundColor: themeColors.bgColor }]}
-                >
+                <View style={[styles.loadingOverlay, { backgroundColor: themeColors.bgColor }]}>
                     <ActivityIndicator size="large" color="#4F46E5" />
                     <Text style={styles.stateText}>{t('web_game_loading')}</Text>
                 </View>
