@@ -26,7 +26,7 @@ const TransferTrialFundTipsSheet = ({
             visible={open}
             onClose={onClose}
             containerStyle={styles.modalContainer}
-            closeOnBackdrop={false}
+            closeOnBackdrop={true}
         >
             <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                 <View className="flex-col" style={styles.modalGap}>
