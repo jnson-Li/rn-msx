@@ -57,3 +57,12 @@ export const isInvitation = (given_id) => {
         method: 'get',
     })
 }
+
+// 提交代理申请
+export const submitAgentApplication = (data) => {
+    return service({
+        url: `/api/v1/agent-application/create`,
+        method: 'post',
+        data,
+    })
+}

@@ -17,6 +17,7 @@ import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import { jsTheme } from '@/theme/jstheme'
 import { useAppFontStyle } from '@/components/AppText'
+import { submitAgentApplication } from '@/api/invite'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -29,31 +30,35 @@ const pf = (n) => proportionalFontScale(n)
 
 const EXPERIENCE_MAX_LENGTH = 200
 
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+
 const AGENT_EXPERIENCE_OPTIONS = [
     { key: 'none', label: '无' },
-    { key: 'yes', label: '有' },
+    { key: 'less_than_1_year', label: '1年以下' },
+    { key: '1_to_3_years', label: '1-3年' },
+    { key: 'more_than_3_years', label: '3年以上' },
+]
+
+const KOL_FANS_OPTIONS = [
+    { key: '500-1000', label: '500 ~ 1000' },
+    { key: '1000-5000', label: '1000 ~ 5000' },
+    { key: '5000-10000', label: '5000 ~ 10000' },
+    { key: '10000-50000', label: '10000 ~ 50000' },
+    { key: '50000+', label: '50000+' },
 ]
 
 const COUNT_OPTIONS = [
-    { key: '0-10', label: '0-10人' },
-    { key: '11-50', label: '11-50人' },
-    { key: '51-100', label: '51-100人' },
-    { key: '100+', label: '100人以上' },
-]
-
-const COUNTRY_OPTIONS = [
-    { key: 'fr', label: '法国' },
-    { key: 'cn', label: '中国' },
-    { key: 'us', label: '美国' },
-    { key: 'jp', label: '日本' },
-    { key: 'other', label: '其他' },
+    { key: '0-10', label: '0 ~ 10人' },
+    { key: '10-50', label: '10 ~ 50人' },
+    { key: '50-100', label: '50 ~ 100人' },
+    { key: '100-500', label: '100 ~ 500人' },
+    { key: '500+', label: '500人以上' },
 ]
 
 const PICKER_CONFIG = {
     agentExperience: { title: '是否有交易所代理经验', options: AGENT_EXPERIENCE_OPTIONS },
-    kolFans: { title: 'KOL粉丝数', options: COUNT_OPTIONS },
-    country: { title: '所在国家/地区', options: COUNTRY_OPTIONS },
-    expectedPromo: { title: '预计推广人数', options: COUNT_OPTIONS },
+    kolFans: { title: 'KOL粉丝数', options: KOL_FANS_OPTIONS },
+    expectedPromo: { title: '预计推广用户数', options: COUNT_OPTIONS },
 }
 
 const FieldLabel = ({ label, required }) => (
@@ -88,6 +93,7 @@ const TextField = ({
     multiline,
     maxLength,
     style,
+    errorText,
 }) => {
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
@@ -127,6 +133,15 @@ const TextField = ({
                     ]}
                 />
             </View>
+            {errorText ? (
+                <AppText
+                    className="text-[--color-text-error]"
+                    style={styles.errorText}
+                    fontFamily="regular"
+                >
+                    {errorText}
+                </AppText>
+            ) : null}
         </View>
     )
 }
@@ -173,14 +188,16 @@ const AgentApply = () => {
         wechat: '',
         telegram: '',
         agentExperience: 'none',
-        kolFans: '0-10',
-        country: 'fr',
+        kolFans: '500-1000',
+        country: '',
         expectedPromo: '0-10',
         media: '',
         experience: '',
     })
     const [focusedField, setFocusedField] = useState(null)
     const [activePicker, setActivePicker] = useState(null)
+    const [emailError, setEmailError] = useState('')
+    const [submitting, setSubmitting] = useState(false)
 
     const updateField = useCallback((key, value) => {
         setForm((prev) => ({ ...prev, [key]: value }))
@@ -189,7 +206,15 @@ const AgentApply = () => {
     const handleFocus = useCallback((key) => setFocusedField(key), [])
     const handleBlur = useCallback((key) => {
         setFocusedField((prev) => (prev === key ? null : prev))
-    }, [])
+        if (key === 'email') {
+            const trimmed = form.email.trim()
+            if (trimmed && !EMAIL_REGEX.test(trimmed)) {
+                setEmailError('请输入正确的邮箱格式')
+            } else {
+                setEmailError('')
+            }
+        }
+    }, [form.email])
 
     const handleOpenPicker = useCallback((fieldKey) => {
         setActivePicker(fieldKey)
@@ -226,10 +251,12 @@ const AgentApply = () => {
     )
 
     const isFormValid = useMemo(() => {
+        const emailTrimmed = form.email.trim()
         return (
             form.name.trim() &&
             form.phone.trim() &&
-            form.email.trim() &&
+            emailTrimmed &&
+            EMAIL_REGEX.test(emailTrimmed) &&
             form.wechat.trim() &&
             form.telegram.trim()
         )
@@ -281,11 +308,15 @@ const AgentApply = () => {
                             required
                             fieldKey="email"
                             value={form.email}
-                            onChangeText={(text) => updateField('email', text)}
+                            onChangeText={(text) => {
+                                updateField('email', text)
+                                if (emailError) setEmailError('')
+                            }}
                             focusedField={focusedField}
                             onFocus={handleFocus}
                             onBlur={handleBlur}
                             keyboardType="email-address"
+                            errorText={emailError}
                         />
                     </View>
 
@@ -324,28 +355,30 @@ const AgentApply = () => {
                             onOpen={handleOpenPicker}
                             style={styles.rowItem}
                         />
-                        <SelectField
-                            label="KOL粉丝数"
-                            required
-                            fieldKey="kolFans"
-                            value={form.kolFans}
-                            options={COUNT_OPTIONS}
-                            onOpen={handleOpenPicker}
+                        <TextField
+                            label="所在国家/地区(选填)"
+                            fieldKey="country"
+                            value={form.country}
+                            onChangeText={(text) => updateField('country', text)}
+                            focusedField={focusedField}
+                            onFocus={handleFocus}
+                            onBlur={handleBlur}
                             style={styles.rowItem}
                         />
                     </View>
 
                     <View style={styles.rowGroup}>
                         <SelectField
-                            label="所在国家/地区(选填)"
-                            fieldKey="country"
-                            value={form.country}
-                            options={COUNTRY_OPTIONS}
+                            label="KOL粉丝数"
+                            required
+                            fieldKey="kolFans"
+                            value={form.kolFans}
+                            options={KOL_FANS_OPTIONS}
                             onOpen={handleOpenPicker}
                             style={styles.rowItem}
                         />
                         <SelectField
-                            label="预计推广人数"
+                            label="预计推广用户数"
                             fieldKey="expectedPromo"
                             value={form.expectedPromo}
                             options={COUNT_OPTIONS}
@@ -430,8 +463,19 @@ const AgentApply = () => {
                         style={{ height: pv(44), minHeight: pv(44) }}
                         textClassName="text-center"
                         textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
-                        onPress={() => {
-                            // TODO: 接口就绪后提交申请
+                        onPress={async () => {
+                            if (submitting) return
+                            setSubmitting(true)
+                            try {
+                                const res = await submitAgentApplication(form)
+                                if (res && res.extra && res.extra.code === 0) {
+                                    // TODO: 提交成功后的处理，如弹窗提示或跳转
+                                }
+                            } catch (error) {
+                                console.error('提交代理申请失败:', error)
+                            } finally {
+                                setSubmitting(false)
+                            }
                         }}
                     >
                         提交申请
@@ -540,6 +584,10 @@ const styles = StyleSheet.create({
     },
     counterText: {
         fontSize: pf(12),
+    },
+    errorText: {
+        fontSize: pf(12),
+        lineHeight: pv(16),
     },
     footer: {
         paddingHorizontal: ps(20),

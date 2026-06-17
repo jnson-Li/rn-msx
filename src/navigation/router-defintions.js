@@ -59,6 +59,9 @@ import TradeOrdersPage from '@/views/trade/trade-orders'
 import TradeDetailsPage from '@/views/trade/trade-details'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 import WebGameIndex from '@/views/web-game'
+import Invite from '@/views/invite'
+import CommissionRecord from '@/views/invite/components/CommissionRecord'
+import AgentApply from '@/views/invite/agent-apply'
 
 function withSafeArea(Component, safeAreaProps) {
     return function Wrapped(props) {
@@ -489,5 +492,26 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'Invite',
+        component: Invite,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'CommissionRecord',
+        component: CommissionRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: '返佣记录',
+    },
+    {
+        routeName: 'AgentApply',
+        component: AgentApply,
+        headerShown: true,
+        presentation: 'card',
+        title: '加入代理计划',
     },
 ]

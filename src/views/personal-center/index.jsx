@@ -523,6 +523,9 @@ export default function PersonalCenter({ navigation }) {
                 case 'card':
                     navigation.navigate('CardCenter')
                     break
+                case 'invite':
+                    navigation.navigate('Invite')
+                    break
                 default:
                     navigation.navigate(jumpUrl)
             }
