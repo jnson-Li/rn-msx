@@ -4,6 +4,7 @@
  * 通过 JSBridge 串联 OAuth 授权与资金划转授权流程。
  * - OAuth 直连开放平台 /oauth/authorize
  * - 资金划转走开放平台 native precheck/confirm
+ * - H5 链接跳转：onOpenWindow / onShouldStartLoadWithRequest 拦截后按 webAuthDomain 分流
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -36,6 +37,7 @@ import {
     confirmTransferViaOpenPlatform,
     fetchTransferPrecheckViaOpenPlatform,
 } from './sdk/transferClient'
+import { openExternalUrl, resolveLinkNavigationAction } from './sdk/linkNavigation'
 import {
     getWebAuthDomain,
     validateUrlAgainstWebAuthDomain,
@@ -124,6 +126,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     const [appInfo, setAppInfo] = useState<AppDisplayInfo | null>(null)
     const [containerReady, setContainerReady] = useState(false)
     const [webLoading, setWebLoading] = useState(true)
+
+    const webAuthDomain = useMemo(() => getWebAuthDomain(appInfo?.extraInfo), [appInfo?.extraInfo])
 
     const blockMessage = useMemo(() => {
         if (!blockError) return ''
@@ -229,6 +233,75 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             },
         ])
     }, [t])
+
+    // WebView 无法真正新开标签页，window.open 需降级为当前页跳转
+    const navigateInCurrentWebView = useCallback((targetUrl: string) => {
+        webViewRef.current?.injectJavaScript(
+            `window.location.href = ${JSON.stringify(targetUrl)}; true;`,
+        )
+    }, [])
+
+    /** 统一处理 H5 外链：白名单内留在 WebView，白名单外交给系统浏览器 */
+    const handleOutboundLink = useCallback(
+        async (targetUrl: string, source: 'navigation' | 'new_window') => {
+            const decision = resolveLinkNavigationAction(targetUrl, webAuthDomain)
+            if (decision.action === 'allow') {
+                // onShouldStartLoadWithRequest 已放行；window.open 需手动切址
+                if (source === 'new_window') {
+                    navigateInCurrentWebView(targetUrl)
+                }
+                return
+            }
+
+            if (decision.action === 'external') {
+                const opened = await openExternalUrl(targetUrl)
+                if (!opened) {
+                    toast?.show({ message: t('web_game_cannot_open_page') })
+                }
+                return
+            }
+
+            toast?.show({
+                message: t('web_game_domain_unauthorized', {
+                    hostname: decision.hostname ?? '',
+                }),
+            })
+        },
+        [navigateInCurrentWebView, t, toast, webAuthDomain],
+    )
+
+    // 普通 <a> / location.href 跳转
+    const onShouldStartLoadWithRequest = useCallback(
+        (request: { url: string; isTopFrame?: boolean }) => {
+            if (request.isTopFrame === false) {
+                return true
+            }
+
+            // window.open 会先加载 about:blank，需放行
+            if (request.url === 'about:blank') {
+                return true
+            }
+
+            const decision = resolveLinkNavigationAction(request.url, webAuthDomain)
+            if (decision.action === 'allow') {
+                return true
+            }
+
+            void handleOutboundLink(request.url, 'navigation')
+            return false
+        },
+        [handleOutboundLink, webAuthDomain],
+    )
+
+    // window.open / target="_blank"
+    const onOpenWindow = useCallback(
+        (event: { nativeEvent: { targetUrl: string } }) => {
+            const targetUrl = event.nativeEvent.targetUrl
+            if (!targetUrl) return
+            void handleOutboundLink(targetUrl, 'new_window')
+        },
+        [handleOutboundLink],
+    )
 
     const handleSaveImageMessage = useCallback(
         async (rawData: string) => {
@@ -342,6 +415,11 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                         onMessage={onMessage}
                         domStorageEnabled
                         javaScriptEnabled
+                        // 允许 H5 调用 window.open，由 onOpenWindow 接管
+                        javaScriptCanOpenWindowsAutomatically
+                        setSupportMultipleWindows
+                        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+                        onOpenWindow={onOpenWindow}
                         onLoadStart={() => setWebLoading(true)}
                         onLoadEnd={() => setWebLoading(false)}
                     />
