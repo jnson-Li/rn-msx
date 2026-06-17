@@ -1,24 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import DateWheelPicker from '@/components/DateWheelPicker'
 import { jsTheme } from '@/theme/jstheme'
-import {
-    Actionsheet,
-    ActionsheetBackdrop,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet'
 
 const PRESET_DAYS = [7, 30, 90]
 const MAX_SPAN = 90
 const DATE_FORMAT = 'YYYY-MM-DD'
-const CONTENT_HORIZONTAL_PADDING = 24
+const CONTENT_HORIZONTAL_PADDING = 20
 const DATE_ROW_GAP = 24
 const WHEEL_ITEM_HEIGHT = 44
 const WHEEL_VISIBLE_COUNT = 5
@@ -82,7 +76,8 @@ const buildMonthOptions = (year, minDate, maxDate) => {
 const buildDayOptions = (year, month, minDate, maxDate) => {
     const daysInMonth = dayjs(`${year}-${pad2(month)}-01`).daysInMonth()
     const start = year === minDate.year() && month === minDate.month() + 1 ? minDate.date() : 1
-    const end = year === maxDate.year() && month === maxDate.month() + 1 ? maxDate.date() : daysInMonth
+    const end =
+        year === maxDate.year() && month === maxDate.month() + 1 ? maxDate.date() : daysInMonth
     const options = []
     for (let day = start; day <= end; day += 1) {
         options.push(pad2(day))
@@ -105,12 +100,14 @@ export default function DateRangePickerSheet({
     onConfirm,
     startDate,
     endDate,
-    snapPoint = 68,
+    snapPoint = 60,
 }) {
     const { t } = useTranslation()
     const { width: screenWidth } = useWindowDimensions()
     const theme = useSelector((state) => state.user.theme)
     const themeColors = jsTheme[theme]
+    const sheetRef = useRef(null)
+    const isSheetVisibleRef = useRef(false)
     const contentWidth = screenWidth - CONTENT_HORIZONTAL_PADDING * 2
     const dateFieldWidth = (contentWidth - DATE_ROW_GAP * 2 - 14) / 2
 
@@ -122,6 +119,18 @@ export default function DateRangePickerSheet({
     const [end, setEnd] = useState(() => getPresetRange(7, dayjs().startOf('day')).end)
     const [editing, setEditing] = useState('end')
     const [preset, setPreset] = useState(7)
+
+    useEffect(() => {
+        if (isOpen) {
+            const frame = requestAnimationFrame(() => {
+                sheetRef.current?.open()
+            })
+            return () => cancelAnimationFrame(frame)
+        }
+        if (isSheetVisibleRef.current) {
+            sheetRef.current?.close()
+        }
+    }, [isOpen])
 
     useEffect(() => {
         if (!isOpen) return
@@ -145,6 +154,19 @@ export default function DateRangePickerSheet({
         setEditing('end')
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen])
+
+    const handleSheetChanges = useCallback(
+        (visible) => {
+            isSheetVisibleRef.current = visible
+            if (!visible) onClose?.()
+        },
+        [onClose],
+    )
+
+    const handleSheetDismiss = useCallback(() => {
+        isSheetVisibleRef.current = false
+        onClose?.()
+    }, [onClose])
 
     const applyEditingDate = useCallback(
         (nextDate) => {
@@ -268,6 +290,7 @@ export default function DateRangePickerSheet({
             startText: formatDate(start),
             endText: formatDate(end),
         })
+        sheetRef.current?.close()
         onClose?.()
     }, [end, onClose, onConfirm, start])
 
@@ -298,13 +321,17 @@ export default function DateRangePickerSheet({
     }
 
     return (
-        <Actionsheet isOpen={isOpen} snapPoints={[snapPoint]} onClose={onClose}>
-            <ActionsheetBackdrop className="bg-[#000000]" />
-            <ActionsheetContent className="border-0 bg-[--bg-color] p-0 pb-[24px] pt-[8px]">
-                <ActionsheetDragIndicatorWrapper>
-                    <ActionsheetDragIndicator className="mb-[12px] h-[3px] w-[30px] rounded-full bg-[--color-text-disabled]" />
-                </ActionsheetDragIndicatorWrapper>
-
+        <BottomCard
+            ref={sheetRef}
+            name="dateRangePicker"
+            snapPoints={[`${snapPoint}%`]}
+            scrollEnabled={false}
+            enableDynamicSizing={false}
+            enableContentPanningGesture={false}
+            handleChanges={handleSheetChanges}
+            handleDismiss={handleSheetDismiss}
+        >
+            <View className="w-full flex-1">
                 <View className="w-full items-center gap-[24px]">
                     <View className="w-full items-center gap-[20px]">
                         <AppText
@@ -370,30 +397,30 @@ export default function DateRangePickerSheet({
                             />
                         ) : null}
                     </View>
+                </View>
 
-                    <View className="w-full flex-row items-center gap-[12px] px-[20px]">
-                        <View className="flex-1">
-                            <Button
-                                type="disable"
-                                title={t('date_range_picker_reset')}
-                                isRounded
-                                height={40}
-                                onPress={handleReset}
-                            />
-                        </View>
-                        <View className="flex-1">
-                            <Button
-                                type="black"
-                                title={t('commonall_filter_btn_apply')}
-                                fontColor={theme === 'dark' ? '#000' : '#fff'}
-                                isRounded
-                                height={40}
-                                onPress={handleConfirm}
-                            />
-                        </View>
+                <View className=" w-full flex-row items-center mt-6 gap-[12px]">
+                    <View className="flex-1">
+                        <Button
+                            type="disable"
+                            title={t('date_range_picker_reset')}
+                            isRounded
+                            height={40}
+                            onPress={handleReset}
+                        />
+                    </View>
+                    <View className="flex-1">
+                        <Button
+                            type="black"
+                            title={t('commonall_filter_btn_apply')}
+                            fontColor={theme === 'dark' ? '#000' : '#fff'}
+                            isRounded
+                            height={40}
+                            onPress={handleConfirm}
+                        />
                     </View>
                 </View>
-            </ActionsheetContent>
-        </Actionsheet>
+            </View>
+        </BottomCard>
     )
 }

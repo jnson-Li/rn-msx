@@ -36,7 +36,7 @@ export const queryUsCryptoDetail = (data, params) => {
 // 获取加密货币产品详情(现货)
 export const queryUsCryptoProductDetail = (data, params) => {
     return service({
-        url: `/api/v1/crypto_coin/co/product/detail/${data}`,
+        url: `/api/v1/crypto_coin/spot/product/profile/${data}`,
         method: 'get',
         params: params,
     })

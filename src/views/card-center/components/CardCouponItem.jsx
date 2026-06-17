@@ -8,7 +8,9 @@ import AppText from '@/components/AppText'
 import { Tips } from '@/assets/icon'
 import { jsTheme } from '@/theme/jstheme'
 import { truncateDecimalTrimZero } from '@/utils/utils'
-import { CARD_STATUS, CARD_TYPE } from '../hooks/useCardCouponList'
+import { CARD_STATUS } from '../hooks/useCardCouponList'
+import { resolveCardTypeLabel } from '../utils/resolveCardTypeLabel'
+import { resolveSourceLabel } from '../utils/resolveSourceLabel'
 import notCollectBg from '@/assets/images/card/notCollect.png'
 import collectedBg from '@/assets/images/card/collected.png'
 import notCollectDarkBg from '@/assets/images/card/notCollect_dark.png'
@@ -17,12 +19,6 @@ import collectedDarkBg from '@/assets/images/card/collected_dark.png'
 const RIGHT_PANEL_ACTIVE = {
     amountTextClass: 'text-[#000000]',
     symbolTextClass: 'text-[#4e4e4e]',
-}
-
-const CARD_TYPE_LABEL_KEY = {
-    [CARD_TYPE.SPOT_FEE]: 'card_center_type_spot_fee',
-    [CARD_TYPE.CONTRACT_FEE]: 'card_center_type_contract_fee',
-    [CARD_TYPE.CONTRACT_TRIAL]: 'card_center_type_contract_trial',
 }
 
 const STATUS_STYLE = {
@@ -102,9 +98,8 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
         ? 'text-[--color-text-subtle-weak]'
         : RIGHT_PANEL_ACTIVE.symbolTextClass
 
-    const cardTypeLabel = CARD_TYPE_LABEL_KEY[item.cardType]
-        ? t(CARD_TYPE_LABEL_KEY[item.cardType])
-        : '--'
+    const cardTypeLabel = resolveCardTypeLabel(item, t)
+    const sourceLabel = resolveSourceLabel(item, t)
 
     return (
         <ImageBackground
@@ -113,17 +108,21 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
             resizeMode="stretch"
         >
             <View className="h-[104px] flex-row items-center">
-                <View className="h-[104px] flex-1 justify-between px-[14px] py-[12px]">
+                <View className="h-[104px] flex-1 justify-between px-[12px] py-[12px]">
                     <View className="gap-[4px]">
-                        <View className="flex-row items-center gap-[4px]">
+                        <View className="w-[90%] flex-row items-start gap-[4px]">
                             <AppText
                                 className="text-[14px] leading-[20px] text-[--color-text]"
                                 fontFamily="medium"
-                                numberOfLines={1}
+                                numberOfLines={2}
                             >
                                 {cardTypeLabel}
                             </AppText>
-                            <Pressable hitSlop={8} onPress={() => onPressInfo?.(item)}>
+                            <Pressable
+                                hitSlop={8}
+                                className="mt-1"
+                                onPress={() => onPressInfo?.(item)}
+                            >
                                 <Tips size={12} fill={tipsFill} />
                             </Pressable>
                         </View>
@@ -133,32 +132,30 @@ export default function CardCouponItem({ item, onPressAction, onPressInfo }) {
                                 className="text-[10px] text-[--color-text]"
                                 fontFamily="regular"
                             >
-                                {item.sourceName || '--'}
+                                {sourceLabel}
                             </AppText>
                         </View>
                     </View>
 
-                    <View className="h-[19px] flex-row items-center gap-[4px]">
-                        <AppText
-                            className="text-[12px] text-[--color-text-subtle]"
-                            fontFamily="regular"
-                        >
+                    <AppText
+                        numberOfLines={2}
+                        className="min-h-[19px] text-[12px] leading-[17px]"
+                        fontFamily="regular"
+                    >
+                        <AppText className="text-[--color-text-subtle]">
                             {t('card_center_validity_label')}
                         </AppText>
-                        <AppText
-                            className="text-[12px] mt-[2px] text-[--color-text]"
-                            useFontForAllLanguages
-                        >
+                        <AppText className="text-[--color-text]" useFontForAllLanguages>
                             {formatTimestamp(item.expireAt)}
                         </AppText>
-                    </View>
+                    </AppText>
                 </View>
 
                 <View className="h-[104px] w-[136px] items-center justify-center px-[18px] py-[12px]">
                     <View className="h-full w-[90px] items-center justify-between">
                         <View className="items-center">
                             <AppText
-                                className={`text-[20px] leading-[20px] ${amountTextClass}`}
+                                className={`text-[20px] leading-8 ${amountTextClass}`}
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >

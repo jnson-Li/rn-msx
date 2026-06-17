@@ -53,6 +53,19 @@ async function getSession(): Promise<string> {
 }
 
 async function precheckTransfer(request: TransferAuthRequest): Promise<TransferPrecheckResult> {
+    if (request.type === 'withdraw') {
+        return {
+            coreBalance: '',
+            securityVerification: {
+                required: false,
+                verificationType: '',
+                safeWindowBlocked: false,
+                blockedReason: '',
+            },
+            canConfirm: true,
+        }
+    }
+
     return fetchTransferPrecheckViaOpenPlatform(
         { config: OPEN_PLATFORM_CONFIG, getSession },
         request,
@@ -92,6 +105,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     const [loadState, setLoadState] = useState<LoadState>('checking')
     const [blockError, setBlockError] = useState<DomainBlockError | null>(null)
     const [appInfo, setAppInfo] = useState<AppDisplayInfo | null>(null)
+    const [containerReady, setContainerReady] = useState(false)
+    const [webLoading, setWebLoading] = useState(true)
 
     const blockMessage = useMemo(() => {
         if (!blockError) return ''
@@ -147,7 +162,10 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             setAppInfo(detail)
             return {
                 ...detail,
-                permissions: [t('web_game_oauth_perm_openid'), t('web_game_oauth_perm_privacy')],
+                permissions: [
+                    t('web_game_oauth_perm_openid'),
+                    t('web_game_oauth_perm_privacy'),
+                ],
             }
         },
         [t],
@@ -159,12 +177,18 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             const appName = displayName || appInfo?.name || request.appId
             const isDeposit = request.type === 'deposit'
             return {
-                title: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
+                title: t('web_game_confirm_transfer'),
                 subtitle: appName ?? t('web_game_transfer_subtitle'),
                 confirmText: isDeposit ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'),
                 riskTips: isDeposit
-                    ? [t('web_game_deposit_risk_1', { appName }), t('web_game_deposit_risk_2')]
-                    : [t('web_game_withdraw_risk_1', { appName }), t('web_game_withdraw_risk_2')],
+                    ? [
+                          t('web_game_deposit_risk_1', { appName }),
+                          t('web_game_deposit_risk_2'),
+                      ]
+                    : [
+                          t('web_game_withdraw_risk_1', { appName }),
+                          t('web_game_withdraw_risk_2'),
+                      ],
             }
         },
         [appInfo?.extraInfo?.displayName, appInfo?.name, t],
@@ -217,15 +241,6 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
         }
     }
 
-    if (loadState === 'checking') {
-        return (
-            <View style={styles.center}>
-                <ActivityIndicator size="large" color="#4F46E5" />
-                <Text style={styles.stateText}>{t('web_game_loading')}</Text>
-            </View>
-        )
-    }
-
     if (loadState === 'blocked') {
         return (
             <View style={styles.center}>
@@ -241,25 +256,41 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
         )
     }
 
-    return (
-        <View style={styles.container}>
-            <WebView
-                ref={webViewRef}
-                source={{ uri }}
-                injectedJavaScriptBeforeContentLoaded={INJECT_SCRIPT}
-                onMessage={onMessage}
-                domStorageEnabled
-                javaScriptEnabled
-                renderLoading={() => (
-                    <View style={styles.center}>
-                        <ActivityIndicator size="large" color="#4F46E5" />
-                        <Text style={styles.stateText}>{t('web_game_loading')}</Text>
-                    </View>
-                )}
-                startInLoadingState
-            />
+    const showLoading = loadState === 'checking' || !containerReady || webLoading
 
-            <OAuthModal {...oauthModalProps} theme={theme} />
+    return (
+        <View
+            style={styles.container}
+            onLayout={() => {
+                if (!containerReady) {
+                    setContainerReady(true)
+                }
+            }}
+        >
+            {loadState === 'ready' && containerReady ? (
+                <>
+                    <WebView
+                        ref={webViewRef}
+                        source={{ uri }}
+                        style={styles.webView}
+                        containerStyle={styles.webViewContainer}
+                        injectedJavaScriptBeforeContentLoaded={INJECT_SCRIPT}
+                        onMessage={onMessage}
+                        domStorageEnabled
+                        javaScriptEnabled
+                        onLoadStart={() => setWebLoading(true)}
+                        onLoadEnd={() => setWebLoading(false)}
+                    />
+                </>
+            ) : null}
+
+            {showLoading ? (
+                <View style={styles.loadingOverlay}>
+                    <ActivityIndicator size="large" color="#4F46E5" />
+                    <Text style={styles.stateText}>{t('web_game_loading')}</Text>
+                </View>
+            ) : null}
+            <OAuthModal {...oauthModalProps} />
             <TransferAuthModal {...transferModalProps} />
         </View>
     )
@@ -268,13 +299,30 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: '#000',
+    },
+    webViewContainer: {
+        flex: 1,
+        backgroundColor: '#000',
+    },
+    webView: {
+        flex: 1,
+        backgroundColor: '#000',
     },
     center: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 24,
-        backgroundColor: '#fff',
+        backgroundColor: '#000',
+    },
+    loadingOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 24,
+        backgroundColor: '#000',
+        zIndex: 1,
     },
     stateText: {
         marginTop: 12,

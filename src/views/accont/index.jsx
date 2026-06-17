@@ -35,6 +35,7 @@ import ShareModal from '@/components/ShareModal'
 import TradeHistoryScreen from './components/TradeHistoryScreen'
 import { useIsFocused } from '@react-navigation/native'
 import AssetBalanceCard from './components/AssetBalanceCard'
+import RecentRechargeStatus from './components/RecentRechargeStatus'
 import { TopTabsBar } from '@/components/Toptabs'
 import { xcardRechargeRate } from '@/api/xcard'
 import { getUserType } from '@/api/auth'
@@ -872,6 +873,9 @@ export default function AccountPage({ route, navigation }) {
 
                         {/* 全球速汇暂时不加 */}
                     </View>
+
+                    {/* 最近充值状态 */}
+                    <RecentRechargeStatus />
 
                     {/* 账户分布：资金账户 + 交易账户余额 showBalance={showBalance} */}
                     <MarginBalanceCard navigation={navigation} snapshotData={assetSnapshotData} />

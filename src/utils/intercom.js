@@ -108,10 +108,7 @@ const bootIntercom = async (token) => {
     try {
         const state = store.getState()
         const userId = String(
-            state?.user?.userInfo?.id ||
-                state?.user?.userInfo?.email ||
-                state?.auth?.userId ||
-                '',
+            state?.user?.userInfo?.id || state?.user?.userInfo?.email || state?.auth?.userId || '',
         )
 
         // 先更新凭证。setUserJwt/setUserHash 只刷新当前会话的 token，

@@ -1,28 +1,47 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { TRADE_MODES, getTradeModeConfig } from '../constants/tradeModes'
+import { EMPTY_TRADE_SYMBOL, TRADE_MODES } from '../constants/tradeModes'
 
-function createInitialSymbols(initialMode, initialSymbol) {
+function createInitialSymbols(initialMode, initialSymbol, defaultSymbolsByMode) {
     return TRADE_MODES.reduce(
         (acc, modeConfig) => {
             if (acc[modeConfig.key] === undefined) {
-                // 已有值就不覆盖
-                acc[modeConfig.key] = modeConfig.defaultSymbol
+                acc[modeConfig.key] = defaultSymbolsByMode?.[modeConfig.key] || EMPTY_TRADE_SYMBOL
             }
             return acc
         },
         {
-            [initialMode]: initialSymbol || getTradeModeConfig(initialMode).defaultSymbol,
+            [initialMode]:
+                initialSymbol || defaultSymbolsByMode?.[initialMode] || EMPTY_TRADE_SYMBOL,
         },
     )
 }
 
-export function useTradePageSymbol({ mode, initialSymbol }) {
+export function useTradePageSymbol({ mode, initialSymbol, defaultSymbolsByMode }) {
     const [symbolsByMode, setSymbolsByMode] = useState(() =>
-        createInitialSymbols(mode, initialSymbol),
+        createInitialSymbols(mode, initialSymbol, defaultSymbolsByMode),
     )
 
-    const symbol = symbolsByMode[mode] || getTradeModeConfig(mode).defaultSymbol
+    useEffect(() => {
+        if (!defaultSymbolsByMode) return
+
+        setSymbolsByMode((prev) => {
+            let changed = false
+            const next = { ...prev }
+
+            TRADE_MODES.forEach((modeConfig) => {
+                const nextDefaultSymbol = defaultSymbolsByMode?.[modeConfig.key]
+                if (!next[modeConfig.key] && nextDefaultSymbol) {
+                    next[modeConfig.key] = nextDefaultSymbol
+                    changed = true
+                }
+            })
+
+            return changed ? next : prev
+        })
+    }, [defaultSymbolsByMode])
+
+    const symbol = symbolsByMode[mode] || defaultSymbolsByMode?.[mode] || EMPTY_TRADE_SYMBOL
 
     const setSymbolForMode = useCallback((targetMode, nextSymbol) => {
         if (!targetMode || !nextSymbol) return

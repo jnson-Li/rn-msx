@@ -38,8 +38,6 @@ const SearchHistory = ({ history, onSelect, onClear }) => {
                     flexDirection: 'row',
                     flexWrap: 'wrap',
                     gap: 8,
-                    maxHeight: 68,
-                    overflow: 'hidden',
                 }}
             >
                 {history.map((keyword, index) => (

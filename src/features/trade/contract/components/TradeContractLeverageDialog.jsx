@@ -13,6 +13,20 @@ import { ps } from '@/utils/size-matters'
 import LeveragePlusIcon from '@/assets/icon/LeveragePlusIcon'
 import LeverageMinusIcon from '@/assets/icon/LeverageMinusIcon'
 
+const LEVERAGE_MARKS_BY_MAX = {
+    3: [1, 2, 3],
+    5: [1, 2, 3, 4, 5],
+    10: [1, 2, 4, 6, 8, 10],
+    15: [1, 3, 6, 9, 12, 15],
+    20: [1, 4, 8, 12, 16, 20],
+    30: [1, 6, 12, 18, 24, 30],
+    50: [1, 10, 20, 30, 40, 50],
+    75: [1, 15, 30, 45, 60, 75],
+    100: [1, 20, 40, 60, 80, 100],
+    125: [1, 25, 50, 75, 100, 125],
+    150: [1, 30, 60, 90, 120, 150],
+}
+
 function buildLeverageMarks(leverTypes) {
     let minLeverage = 1
     let maxLeverage = 100
@@ -29,21 +43,23 @@ function buildLeverageMarks(leverTypes) {
         }
     }
 
-    if (minLeverage === 1 && maxLeverage === 5) return [1, 2, 3, 4, 5]
-    if (minLeverage === 1 && maxLeverage === 50) return [1, 10, 20, 30, 40, 50]
-    if (minLeverage === 1 && maxLeverage === 75) return [1, 15, 30, 45, 60, 75]
-    if (minLeverage === 1 && maxLeverage === 100) return [1, 25, 50, 75, 100]
-    if (minLeverage === 1 && maxLeverage === 125) return [1, 25, 50, 75, 100, 125]
-
-    const range = maxLeverage - minLeverage
-    if (range <= 10) {
-        return Array.from({ length: range + 1 }, (_, index) => minLeverage + index)
+    if (minLeverage === 1 && LEVERAGE_MARKS_BY_MAX[maxLeverage]) {
+        return LEVERAGE_MARKS_BY_MAX[maxLeverage]
     }
 
+    if (maxLeverage <= 5) {
+        return Array.from(
+            { length: maxLeverage - minLeverage + 1 },
+            (_, index) => minLeverage + index,
+        )
+    }
+
+    const step = maxLeverage / 5
     const marks = [minLeverage]
-    for (let i = 5; i < maxLeverage; i += 5) {
-        if (i > minLeverage) {
-            marks.push(i)
+    for (let i = 1; i < 5; i++) {
+        const value = Math.round(step * i)
+        if (value > minLeverage && !marks.includes(value)) {
+            marks.push(value)
         }
     }
     if (!marks.includes(maxLeverage)) {

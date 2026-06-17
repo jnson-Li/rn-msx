@@ -1,7 +1,7 @@
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
-import EmptyDataComponent from '@/components/EmptyDataComponent'
+import EmptyDataComponent from './NoDataComponent'
 import CardRecordListItem from './CardRecordListItem'
 import CardRecordListItemSkeleton from './CardRecordListItemSkeleton'
 import { getRecordItemKey } from '../hooks/useCardRecordList'
@@ -57,7 +57,7 @@ export default function CardRecordList({
 
     if (!data.length) {
         return (
-            <View className="flex-1 pt-[122px]">
+            <View className="flex-1">
                 <EmptyDataComponent showEmpty customText={t('card_center_record_no_data')} />
             </View>
         )

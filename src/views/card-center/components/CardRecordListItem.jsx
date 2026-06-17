@@ -1,8 +1,20 @@
 import { View } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import dayjs from 'dayjs'
+import { resolveCardTypeLabel } from '../utils/resolveCardTypeLabel'
 
 export default function CardRecordListItem({ item }) {
+    const { t } = useTranslation()
+    const trialFundType = Number(item?.trialFundType)
+
+    const applicableScenes =
+        trialFundType === 1
+            ? t('card_center_detail_applicable_scenes_1')
+            : trialFundType === 2
+              ? t('card_center_detail_applicable_scenes_2')
+              : detail?.applicableScenarios || '--'
+
     return (
         <View className="w-full flex-row items-center justify-between">
             <View className="max-w-[50%] gap-[4px] py-[3px]">
@@ -11,13 +23,7 @@ export default function CardRecordListItem({ item }) {
                     fontFamily="regular"
                     useFontForAllLanguages
                 >
-                    {item.cardType === 3
-                        ? '合约体验金'
-                        : item.cardType === 1
-                          ? '现货手续费券'
-                          : item.cardType === 2
-                            ? '合约手续费券'
-                            : '--'}
+                    {resolveCardTypeLabel(item, t)}
                 </AppText>
                 <AppText
                     className="text-[12px] text-[--color-text-subtle]"
@@ -40,7 +46,7 @@ export default function CardRecordListItem({ item }) {
                     fontFamily="regular"
                     numberOfLines={2}
                 >
-                    {item?.sourceName || '--'}
+                    {applicableScenes || '--'}
                 </AppText>
             </View>
         </View>

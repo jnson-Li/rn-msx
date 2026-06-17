@@ -268,7 +268,13 @@ function buildOverviewViewModel({ symbol, cryptoProductDetail, contractDetail, l
     }
 }
 
-function TradeContractOverviewTab({ symbol, activeMode, cryptoProductDetail, contractDetail }) {
+function TradeContractOverviewTab({
+    symbol,
+    activeMode,
+    cryptoProductDetail,
+    contractDetail,
+    isSpotCryptoDetailLayout = false,
+}) {
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const [introExpanded, setIntroExpanded] = useState(false)
@@ -437,21 +443,42 @@ function TradeContractOverviewTab({ symbol, activeMode, cryptoProductDetail, con
                 </VStack>
             </ScrollView>
 
-            <AppButton
-                style={[styles.tradeButton, { marginBottom: bottomActionMarginBottom }]}
-                textStyle={styles.tradeButtonText}
-                textClassName=""
-                onPress={() => {
-                    if (!symbol) return
-                    navigation.navigateToBottomTab('ContractPage', {
-                        mode: activeMode,
-                        symbol,
-                    })
-                }}
-                type="darkdeal"
-            >
-                {t('commonall_enterfield_btn_trade')}
-            </AppButton>
+            {!isSpotCryptoDetailLayout ? (
+                <AppButton
+                    style={[styles.tradeButton, { marginBottom: bottomActionMarginBottom }]}
+                    textStyle={styles.tradeButtonText}
+                    textClassName=""
+                    onPress={() => {
+                        if (!symbol) return
+                        navigation.navigateToBottomTab('ContractPage', {
+                            mode: activeMode,
+                            symbol,
+                        })
+                    }}
+                    type="darkdeal"
+                >
+                    {t('commonall_enterfield_btn_trade')}
+                </AppButton>
+            ) : (
+                <View
+                    style={[
+                        styles.tradeButton,
+                        styles.spotDisabledBar,
+                        { marginBottom: bottomActionMarginBottom },
+                    ]}
+                    pointerEvents="none"
+                    accessibilityRole="text"
+                    accessibilityState={{ disabled: true }}
+                >
+                    <AppText
+                        fontFamily="medium"
+                        style={styles.spotDisabledBarText}
+                        useFontForAllLanguages
+                    >
+                        {t('spot_crypto_not_yet_listed')}
+                    </AppText>
+                </View>
+            )}
         </View>
     )
 }
@@ -561,6 +588,15 @@ const styles = StyleSheet.create({
     tradeButtonText: {
         fontSize: pf(16),
         fontWeight: '500',
+    },
+    spotDisabledBar: {
+        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    spotDisabledBarText: {
+        fontSize: pf(16),
+        color: 'rgba(255, 255, 255, 0.5)',
     },
     divider: {
         height: StyleSheet.hairlineWidth,

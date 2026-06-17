@@ -11,6 +11,7 @@ const defaultOptions = {
     position: 'center',
     offset: -20,
     duration: 2000,
+    useModal: true,
 }
 
 export const ToastProvider = ({ children }) => {

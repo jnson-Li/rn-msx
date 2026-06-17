@@ -24,12 +24,9 @@ function GuideTabBar() {
                 {GUIDE_TABS.map((tab) => (
                     <View
                         key={tab.key}
-                        className="items-center justify-center border-b-2 border-[--color-text] py-[14px]"
+                        className="items-center justify-center border-b-2 border-[--color-text] py-[10px]"
                     >
-                        <AppText
-                            className="text-[14px] leading-[14px] text-[--color-text]"
-                            fontFamily="medium"
-                        >
+                        <AppText className="text-[14px] text-[--color-text]" fontFamily="medium">
                             {t(tab.labelKey)}
                         </AppText>
                     </View>

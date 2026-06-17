@@ -1,26 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
 import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
-import { TRADE_MODES, getTradeModeConfig } from '@/features/trade/shared/constants/tradeModes'
+import { EMPTY_TRADE_SYMBOL, TRADE_MODES } from '@/features/trade/shared/constants/tradeModes'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
+import SharedContractConfigBar from '@/features/trade/contract/components/SharedContractConfigBar'
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
+import { setTradeDefaultSymbolsByMode } from '@/store/slices/app-slice'
 
 export default function TradePage({ route }) {
+    const dispatch = useDispatch()
     const navigation = useNavigation()
     const { mode: initialMode, symbol: initialSymbol } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
     const [spotDetail, setSpotDetail] = useState(null)
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
+    const tradeDefaultSymbolsByMode = useSelector(
+        (state) => state.appFlags.tradeDefaultSymbolsByMode,
+    )
     const contractPositions = useSelector(
         (state) => state.tradeContract.accountState.positions || [],
     )
@@ -35,6 +41,7 @@ export default function TradePage({ route }) {
     const { symbol, setSymbolForMode, symbolsByMode } = useTradePageSymbol({
         mode: activeMode,
         initialSymbol,
+        defaultSymbolsByMode: tradeDefaultSymbolsByMode,
     })
 
     const hasExplicitRouteTarget = Boolean(route?.params?.mode && route?.params?.symbol)
@@ -104,6 +111,23 @@ export default function TradePage({ route }) {
         syncFromRouteParams()
     }, [syncFromRouteParams])
 
+    useEffect(() => {
+        if (!symbol) return
+        if (route?.params?.mode && route?.params?.symbol) return
+
+        syncTradeRouteParams(activeMode, symbol)
+    }, [activeMode, route?.params?.mode, route?.params?.symbol, symbol, syncTradeRouteParams])
+
+    useEffect(() => {
+        if (!activeMode || !symbol) return
+
+        dispatch(
+            setTradeDefaultSymbolsByMode({
+                [activeMode]: symbol,
+            }),
+        )
+    }, [activeMode, dispatch, symbol])
+
     // activeMode 落入 spot/rwaContract 时修正（如直接点 Tab 进入、地区信息异步加载完）
     useEffect(() => {
         enforceRegionMode()
@@ -113,12 +137,14 @@ export default function TradePage({ route }) {
         (nextMode) => {
             const resolvedMode = resolveActiveMode(nextMode)
             const nextSymbol =
-                symbolsByMode[resolvedMode] || getTradeModeConfig(resolvedMode).defaultSymbol
+                symbolsByMode[resolvedMode] ||
+                tradeDefaultSymbolsByMode?.[resolvedMode] ||
+                EMPTY_TRADE_SYMBOL
 
             setActiveMode(resolvedMode)
             syncTradeRouteParams(resolvedMode, nextSymbol)
         },
-        [resolveActiveMode, symbolsByMode, syncTradeRouteParams],
+        [resolveActiveMode, symbolsByMode, syncTradeRouteParams, tradeDefaultSymbolsByMode],
     )
 
     const handleContractSymbolSelect = useCallback(
@@ -168,10 +194,13 @@ export default function TradePage({ route }) {
         return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />
     }, [activeMode, symbol])
 
-    const contractBottom =
-        activeMode === 'rwaContract' || activeMode === 'cryptoContract' ? (
-            <SharedContractPortfolioBottom mode={activeMode} symbol={symbol} />
-        ) : null
+    const isContractMode = activeMode === 'rwaContract' || activeMode === 'cryptoContract'
+    const contractBottom = isContractMode ? (
+        <SharedContractPortfolioBottom mode={activeMode} symbol={symbol} />
+    ) : null
+    const contractStickyHeader = isContractMode ? (
+        <SharedContractConfigBar mode={activeMode} symbol={symbol} />
+    ) : null
 
     return (
         <TradePageShell
@@ -190,6 +219,7 @@ export default function TradePage({ route }) {
                     onContractSymbolSelect={handleContractSymbolSelect}
                 />
             }
+            stickyHeader={contractStickyHeader}
             content={content}
             bottomArea={contractBottom}
         />
