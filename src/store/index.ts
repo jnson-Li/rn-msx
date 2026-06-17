@@ -13,6 +13,7 @@ import favoriteSlice from './slices/favorite-slice'
 import pendingActionSlice from './slices/pending-action-slice'
 import appFlagsSlice from './slices/app-slice'
 import tradeContractSlice from './slices/trade-contract-slice'
+import userCenterSlice from './slices/user-center-slice'
 
 const RESET_APP_SESSION = 'app/resetSession'
 
@@ -29,6 +30,7 @@ const combinedReducer = combineReducers({
     pendingAction: pendingActionSlice,
     appFlags: appFlagsSlice,
     tradeContract: tradeContractSlice,
+    userCenter: userCenterSlice,
 })
 
 type RootReducerState = ReturnType<typeof combinedReducer>

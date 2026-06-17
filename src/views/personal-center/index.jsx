@@ -12,6 +12,7 @@ import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import { getUserType } from '@/api/auth'
 import { xcardRechargeRate } from '@/api/xcard'
 import { getUserCenterConfig } from '@/api/user-center'
+import { setUserCenterCategories } from '@/store/slices/user-center-slice'
 import pkg from '../../../package.json'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
@@ -239,9 +240,14 @@ const HELP_ITEMS = [
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
+    const { t, i18n } = useTranslation()
     const userInfo = useSelector((state) => state.user.userInfo)
     const theme = useSelector((state) => state.user.theme)
     const isLogin = useSelector((state) => state.user.isLoggedIn)
+    const userCenterConfig = useSelector(
+        (state) => state.userCenter.configByLanguage[i18n.language],
+    )
+    const userCenterCategories = userCenterConfig?.categories || []
     const colors = jsTheme[theme]
     const isFocused = useIsFocused()
     const isUserRechageRef = useRef(null)
@@ -253,10 +259,8 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
-    const [userCenterCategories, setUserCenterCategories] = useState([])
     console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
-    const { t, i18n } = useTranslation()
     const { requireLogin } = useRequireLogin()
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
@@ -320,27 +324,25 @@ export default function PersonalCenter({ navigation }) {
     )
 
     useEffect(() => {
-        let disposed = false
+        if (userCenterConfig) return
+
+        const language = i18n.language
 
         getUserCenterConfig()
             .then((res) => {
                 console.log('[UserCenterConfig] >', res.data.categories)
                 const categories = Array.isArray(res?.data?.categories) ? res.data.categories : []
-                if (!disposed) {
-                    setUserCenterCategories(categories)
-                }
+                dispatch(
+                    setUserCenterCategories({
+                        language,
+                        categories,
+                    }),
+                )
             })
             .catch((err) => {
                 console.log('[PersonalCenterConfig] failed:', err?.message || err)
-                if (!disposed) {
-                    setUserCenterCategories([])
-                }
             })
-
-        return () => {
-            disposed = true
-        }
-    }, [i18n.language, theme])
+    }, [dispatch, i18n.language, userCenterConfig])
 
     useEffect(() => {
         if (!userInfo?.email) return
