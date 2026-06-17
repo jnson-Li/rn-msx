@@ -513,6 +513,8 @@
     "account_asset_platform_description": "平台資產，可用於RWA現貨交易，RWA合約交易，以及幣幣合約交易",
     "account_asset_ok": "好的",
     "welfare_trial_fund_remaining": "剩餘體驗金",
+    "welfare_trial_fund_tips_title": "溫馨提示",
+    "welfare_trial_fund_tips_content": "您擁有{{amount}}體驗金，劃轉會使體驗金失效。",
     "welfare_available_balance_desc": "「可用」表示可用於交易的資產餘額，其中包括剩餘體驗金",
     "common_settings": "設置",
     "account_asset_enter_withdraw_amount": "請輸入提現數量",

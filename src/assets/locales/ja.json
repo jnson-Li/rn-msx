@@ -525,6 +525,8 @@
     "account_asset_platform_description": "プラットフォーム資産、RWA現物取引、RWA契約取引、および仮想通貨契約取引に使用可能",
     "account_asset_ok": "了解",
     "welfare_trial_fund_remaining": "残りトライアル資金",
+    "welfare_trial_fund_tips_title": "ご注意",
+    "welfare_trial_fund_tips_content": "{{amount}}の体験金をお持ちです。振替を行うと体験金は無効になります。",
     "welfare_available_balance_desc": "「利用可能」とは、残りのトライアル資金を含む、取引に使用できる資産残高を指します",
     "common_settings": "設定",
     "account_asset_enter_withdraw_amount": "出金数量を入力してください",
