@@ -7,12 +7,26 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import {
+    ActivityIndicator,
+    Alert,
+    Linking,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native'
 import WebView, { WebViewMessageEvent } from 'react-native-webview'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTranslation } from 'react-i18next'
 
+import { useToast } from '@/hooks/useToast.jsx'
 import { INJECT_SCRIPT, parseBridgeMessage } from './sdk/OAuthBridge'
+import {
+    ensureSavePhotoPermission,
+    parseSaveImageMessage,
+    saveBase64ImageToAlbum,
+} from './sdk/saveImageBridge'
 import { OAuthModal } from './sdk/OAuthModal'
 import { TransferAuthModal } from './sdk/TransferAuthModal'
 import { useOAuth } from './sdk/useOAuth'
@@ -102,6 +116,7 @@ type DomainBlockError = {
 
 export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewProps) {
     const { t } = useTranslation()
+    const toast = useToast() as { show: (options: Record<string, unknown>) => void } | null
     const themeColors = useMemo(() => jsTheme[theme], [theme])
     const webViewRef = useRef<WebView>(null)
     const [loadState, setLoadState] = useState<LoadState>('checking')
@@ -203,36 +218,89 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             theme,
         })
 
-    function onMessage(event: WebViewMessageEvent) {
-        const rawData = event.nativeEvent.data
-        const bridgeMessage = parseBridgeMessage(rawData)
+    const openPhotoPermissionSettings = useCallback(() => {
+        Alert.alert(t('no_permission'), t('common_permission_photograph'), [
+            { text: t('colisting_general_btn_cancel'), style: 'cancel' },
+            {
+                text: t('trade_banner_btn_go_to_settings'),
+                onPress: () => {
+                    void Linking.openSettings()
+                },
+            },
+        ])
+    }, [t])
 
-        console.log('[GameWebView] WebView onMessage raw data:', rawData)
+    const handleSaveImageMessage = useCallback(
+        async (rawData: string) => {
+            const saveMessage = parseSaveImageMessage(rawData)
+            if (!saveMessage) return false
 
-        if (!bridgeMessage) {
-            console.log('[GameWebView] ignored non-bridge message:', rawData)
-        }
+            try {
+                const permission = await ensureSavePhotoPermission()
+                if (permission.status === 'need_settings') {
+                    openPhotoPermissionSettings()
+                    return true
+                }
+                if (permission.status === 'denied') {
+                    toast?.show({ message: t('commonall_no_permission_toast') })
+                    return true
+                }
 
-        if (bridgeMessage?.type === 'requestTransferAuth') {
-            console.log('[GameWebView] received transfer bridge message:', {
-                type: bridgeMessage.payload.type,
-                appId: bridgeMessage.payload.appId,
-                openId: bridgeMessage.payload.openId,
-                outOrderNo: bridgeMessage.payload.outOrderNo,
-                amount: bridgeMessage.payload.amount,
-                asset: bridgeMessage.payload.asset,
+                await saveBase64ImageToAlbum(saveMessage.params)
+                toast?.show({
+                    message: t('picture_saved__album'),
+                    type: 'success',
+                    duration: 2000,
+                    position: 'center',
+                    offset: -80,
+                })
+            } catch (err) {
+                console.warn('[GameWebView] SAVE_IMAGE failed:', err)
+                toast?.show({ message: t('commonall_error_toast') })
+            }
+            return true
+        },
+        [openPhotoPermissionSettings, t, toast],
+    )
+
+    const onMessage = useCallback(
+        (event: WebViewMessageEvent) => {
+            const rawData = event.nativeEvent.data
+
+            void handleSaveImageMessage(rawData).then((handled) => {
+                if (handled) return
+
+                const bridgeMessage = parseBridgeMessage(rawData)
+
+                console.log('[GameWebView] WebView onMessage raw data:', rawData)
+
+                if (!bridgeMessage) {
+                    console.log('[GameWebView] ignored non-bridge message:', rawData)
+                }
+
+                if (bridgeMessage?.type === 'requestTransferAuth') {
+                    console.log('[GameWebView] received transfer bridge message:', {
+                        type: bridgeMessage.payload.type,
+                        appId: bridgeMessage.payload.appId,
+                        openId: bridgeMessage.payload.openId,
+                        outOrderNo: bridgeMessage.payload.outOrderNo,
+                        amount: bridgeMessage.payload.amount,
+                        asset: bridgeMessage.payload.asset,
+                    })
+                }
+
+                handleOAuthMessage(rawData, webViewRef)
+                handleTransferMessage(rawData, webViewRef)
+
+                if (bridgeMessage?.type === 'requestTransferAuth') {
+                    console.log('[GameWebView] transfer bridge message dispatched:', {
+                        outOrderNo: bridgeMessage.payload.outOrderNo,
+                    })
+                }
             })
-        }
-
-        handleOAuthMessage(rawData, webViewRef)
-        handleTransferMessage(rawData, webViewRef)
-
-        if (bridgeMessage?.type === 'requestTransferAuth') {
-            console.log('[GameWebView] transfer bridge message dispatched:', {
-                outOrderNo: bridgeMessage.payload.outOrderNo,
-            })
-        }
-    }
+        },
+        [handleOAuthMessage, handleSaveImageMessage, handleTransferMessage],
+    )
 
     if (loadState === 'blocked') {
         return (
@@ -279,11 +347,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                     />
                 </>
             ) : null}
-
             {showLoading ? (
-                <View
-                    style={[styles.loadingOverlay, { backgroundColor: themeColors.bgColor }]}
-                >
+                <View style={[styles.loadingOverlay, { backgroundColor: themeColors.bgColor }]}>
                     <ActivityIndicator size="large" color="#4F46E5" />
                     <Text style={styles.stateText}>{t('web_game_loading')}</Text>
                 </View>
