@@ -12,7 +12,7 @@ import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/u
 export default function SelectAssetScreen({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
     const fillColor = theme === 'light' ? '#ffffff' : '#000000'
-    const { type } = route.params
+    const { type, accountType } = route.params ?? {}
     const { t } = useTranslation()
     const [options, setOptions] = useState(
         type === 'send'
@@ -154,7 +154,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                     onPress={() =>
                         navigation.navigate({
                             name: 'withdrawalScreen',
-                            params: item,
+                            params: { ...item, accountType },
                         })
                     }
                     key={`slect-asset-${index}`}

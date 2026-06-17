@@ -106,6 +106,7 @@
     "welfare_trial_fund_remaining": "Fondo de prueba restante",
     "welfare_trial_fund_tips_title": "Aviso",
     "welfare_trial_fund_tips_content": "Tiene {{amount}} en fondos de prueba. La transferencia invalidará los fondos de prueba.",
+    "welfare_trial_fund_tips_withdraw_content": "Tiene {{amount}} en fondos de prueba. El retiro invalidará los fondos de prueba.",
     "welfare_available_balance_desc": "\"Disponible\" se refiere al saldo de activos disponibles para operar, incluidos los fondos de prueba restantes",
     "common_settings": "Configuración",
     "account_asset_crypto_trading": "Trading Cripto",

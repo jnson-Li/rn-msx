@@ -527,6 +527,7 @@
     "welfare_trial_fund_remaining": "残りトライアル資金",
     "welfare_trial_fund_tips_title": "ご注意",
     "welfare_trial_fund_tips_content": "{{amount}}の体験金をお持ちです。振替を行うと体験金は無効になります。",
+    "welfare_trial_fund_tips_withdraw_content": "{{amount}}の体験金をお持ちです。出金すると体験金は無効になります。",
     "welfare_available_balance_desc": "「利用可能」とは、残りのトライアル資金を含む、取引に使用できる資産残高を指します",
     "common_settings": "設定",
     "account_asset_enter_withdraw_amount": "出金数量を入力してください",

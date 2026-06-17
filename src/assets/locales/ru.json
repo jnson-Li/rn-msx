@@ -505,6 +505,7 @@
     "welfare_trial_fund_remaining": "Остаток пробного фонда",
     "welfare_trial_fund_tips_title": "Напоминание",
     "welfare_trial_fund_tips_content": "У вас {{amount}} пробных средств. Перевод приведёт к аннулированию пробных средств.",
+    "welfare_trial_fund_tips_withdraw_content": "У вас {{amount}} пробных средств. Вывод приведёт к аннулированию пробных средств.",
     "welfare_available_balance_desc": "«Доступно» — это баланс активов, доступных для торговли, включая остаток пробного фонда",
     "common_settings": "Настройки",
     "account_asset_enter_withdraw_amount": "Введите сумму вывода",
