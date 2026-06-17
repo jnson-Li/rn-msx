@@ -1250,5 +1250,11 @@
     "web_game_missing_h5_url": "Для этого приложения не настроен URL H5-игры (webUrl)",
     "web_game_load_app_failed": "Не удалось загрузить информацию о приложении. Попробуйте позже.",
     "web_game_msx_account": "финансовый аккаунт",
+    "date_range_picker_title": "Фильтр по времени",
+    "date_range_picker_last_7_days": "Последние 7 дней",
+    "date_range_picker_last_30_days": "Последние 30 дней",
+    "date_range_picker_last_90_days": "Последние 90 дней",
+    "date_range_picker_to": "до",
+    "date_range_picker_reset": "Сбросить",
     "common_no_card_data": "Нет данных о картах"
 }

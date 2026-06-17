@@ -1245,5 +1245,11 @@
     "web_game_missing_h5_url": "Este app não tem URL do jogo H5 configurada (webUrl)",
     "web_game_load_app_failed": "Não foi possível carregar as informações do app. Tente novamente mais tarde.",
     "web_game_msx_account": "Conta de fundos",
+    "date_range_picker_title": "Filtro de tempo",
+    "date_range_picker_last_7_days": "Últimos 7 dias",
+    "date_range_picker_last_30_days": "Últimos 30 dias",
+    "date_range_picker_last_90_days": "Últimos 90 dias",
+    "date_range_picker_to": "a",
+    "date_range_picker_reset": "Redefinir",
     "common_no_card_data": "Não há dados de cartões disponíveis"
 }
