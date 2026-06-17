@@ -123,6 +123,7 @@ const CardCenter = () => {
                 statusLabel={selectedStatusLabel}
                 onPressType={() => setActiveSheet('type')}
                 onPressStatus={() => setActiveSheet('status')}
+                activeSheet={activeSheet}
             />
 
             <CardCouponList

@@ -301,10 +301,10 @@ export default function DateRangePickerSheet({
         return (
             <Pressable
                 onPress={() => setEditing(field)}
-                className={`h-[30px] items-center justify-center rounded-[8px] px-[16px] py-[6px] ${
+                className={`h-[30px] items-center justify-center bg-[--color-background-primary100] rounded-[8px] px-[16px] py-[6px] ${
                     isActive
-                        ? 'border border-[--color-text] bg-[--bg-color]'
-                        : 'border border-transparent bg-[--color-background-primary100]'
+                        ? 'border border-[--color-text]'
+                        : 'border border-transparent '
                 }`}
                 style={{ width: dateFieldWidth }}
             >
@@ -352,10 +352,10 @@ export default function DateRangePickerSheet({
                                     <Pressable
                                         key={item.days}
                                         onPress={() => handlePresetPress(item.days)}
-                                        className={`h-[30px] flex-1 items-center justify-center rounded-[8px] border px-[12px] ${
+                                        className={`h-[30px] flex-1 items-center bg-[--color-background-primary100] justify-center rounded-[8px] border px-[12px] ${
                                             isSelected
-                                                ? 'border-[--color-text] bg-[--bg-color]'
-                                                : 'border-transparent bg-[--color-background-primary100]'
+                                                ? 'border-[--color-text]'
+                                                : 'border-transparent '
                                         }`}
                                     >
                                         <AppText

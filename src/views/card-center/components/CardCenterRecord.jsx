@@ -64,6 +64,7 @@ export default function CardCenterRecord() {
                     variant="record"
                     typeLabel={selectedTypeLabel}
                     onPressType={() => setActiveSheet('type')}
+                    activeSheet={activeSheet}
                 />
                 <Pressable className="flex-row items-center gap-[4px] py-[3px]">
                     <AppText
