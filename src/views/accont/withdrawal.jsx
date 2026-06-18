@@ -475,7 +475,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 : false
         let isTronLimitValid = true
         if (selectChain === 3) {
-            isTronLimitValid = amountNum <= 50000
+            isTronLimitValid = amountNum <= 50000000
         }
         return Boolean(
             !(
