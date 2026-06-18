@@ -131,7 +131,6 @@ export function useSumsubKyc(options = {}) {
     }, [debug, fetchNewToken, hasNativeModule, language?.id])
 
     const ensureKycPassed = useCallback(async () => {
-        let status = null
         let statusRes = null
         try {
             if (type === 'userCenter') {
@@ -140,27 +139,26 @@ export function useSumsubKyc(options = {}) {
                 statusRes = await sumsubKycStatusV2()
             }
             console.log('[ statusRes ] >', statusRes)
-            status = extractKycStatus(statusRes)
         } catch (error) {
             console.warn('sumsubKycStatusV2 failed, fallback to sdk launch:', error)
         }
 
-        if (isSumsubEnableOff(extractSumsubEnable(statusRes))) {
+        if (statusRes.data.sumsub_enable === false) {
             return true
         }
 
-        if (status === KYC_STATUS.PASSED) {
+        if (statusRes.data.status === 2) {
             if (type === 'userCenter') {
                 toast?.show?.({
-                    message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                    message: t('verified'),
                 })
             }
             return true
         }
 
-        if (status === KYC_STATUS.FINAL_REJECT) {
+        if (statusRes.data.status === 6) {
             toast?.show?.({
-                message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                message: t('kyc_status_final_reject'),
             })
             return false
         }
@@ -172,15 +170,14 @@ export function useSumsubKyc(options = {}) {
             } else {
                 recheck = await sumsubKycStatusV2()
             }
-            if (isSumsubEnableOff(extractSumsubEnable(recheck))) {
+            if (recheck.data.sumsub_enable === false) {
                 console.log('[ ensureKycPassed-recheck ] >', recheck)
                 return true
             }
-            const newStatus = extractKycStatus(recheck)
-            console.log('[ ensureKycPassed-newStatus ] >', newStatus)
-            if (newStatus === KYC_STATUS.PASSED) {
+            console.log('[ ensureKycPassed-recheck ] >', recheck)
+            if (recheck.data.status === 2) {
                 toast?.show?.({
-                    message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                    message: t('verified'),
                 })
                 return true
             }
