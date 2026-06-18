@@ -25,6 +25,11 @@ export function useContractAccountState({ symbol, contractType }) {
     const [loading, setLoading] = useState(false)
     const prevFocusedRef = useRef(false)
     const skipImmediateRefreshAfterBlurRef = useRef(false)
+    // 保存最新的 Redux accountState，供接口失败时回退使用（避免污染 refresh 的依赖导致轮询频繁重建）
+    const accountStateRef = useRef(accountState)
+    useEffect(() => {
+        accountStateRef.current = accountState
+    }, [accountState])
 
     const refresh = useCallback(async () => {
         if (!symbol || !contractType) return
@@ -36,16 +41,26 @@ export function useContractAccountState({ symbol, contractType }) {
                 getTrialFundSummary(),
             ])
 
-            const positionsData =
-                positionsResult.status === 'fulfilled' ? positionsResult.value?.data || {} : {}
-            const trialFundData =
-                trialFundResult.status === 'fulfilled' ? trialFundResult.value?.data || {} : {}
+            const prevState = accountStateRef.current
+            const positionsOk = positionsResult.status === 'fulfilled'
+            const trialFundOk = trialFundResult.status === 'fulfilled'
+            const positionsData = positionsOk ? positionsResult.value?.data || {} : null
+            const trialFundData = trialFundOk ? trialFundResult.value?.data || {} : null
 
-            const balance = toSafeNumber(positionsData.balance)
-            const pnlTotal = toSafeNumber(positionsData.pnlTotal)
-            const positions = Array.isArray(positionsData.posList) ? positionsData.posList : []
+            // 接口失败时不重置为空，优先沿用 Redux 中已有的值
+            const balance = positionsData ? toSafeNumber(positionsData.balance) : prevState.balance
+            const pnlTotal = positionsData
+                ? toSafeNumber(positionsData.pnlTotal)
+                : prevState.pnlTotal
+            const positions = positionsData
+                ? Array.isArray(positionsData.posList)
+                    ? positionsData.posList
+                    : []
+                : prevState.positions
             // availableTrialFund  剩余可用体验金
-            const remainingTrialFund = toSafeNumber(trialFundData.availableTrialFund)
+            const remainingTrialFund = trialFundData
+                ? toSafeNumber(trialFundData.availableTrialFund)
+                : prevState.remainingTrialFund
             const availableBalance = balance + remainingTrialFund
 
             dispatch(
