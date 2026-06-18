@@ -831,7 +831,7 @@
     "invite_commission_type_indirect": "수수료 리베이트(간접)",
     "invite_commission_fee_rebate": "수수료 리베이트",
     "invite_empty_commission_records": "리베이트 기록이 없습니다",
-    "invite_rebate_update_hint": "어제 리베이트 금액은 베이징 시간 오전 6시 이전에 업데이트됩니다",
+    "invite_rebate_update_hint": "어제 리베이트 금액은 베이징 시간 12:00 이전에 업데이트됩니다",
     "invite_total_earnings_usdt": "총 수익(USDT)",
     "invite_empty_invitee_details": "초대 사용자 상세가 없습니다",
     "invite_direct_referral_count": "직접 추천 인원",

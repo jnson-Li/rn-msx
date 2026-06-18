@@ -829,7 +829,7 @@
     "invite_commission_type_indirect": "手續費返佣(間推)",
     "invite_commission_fee_rebate": "手續費返佣",
     "invite_empty_commission_records": "暫無返佣記錄",
-    "invite_rebate_update_hint": "北京時間6點前更新昨日的返佣金額",
+    "invite_rebate_update_hint": "北京時間12:00前更新昨日的返佣金額",
     "invite_total_earnings_usdt": "總收益(USDT)",
     "invite_empty_invitee_details": "暫無邀請用戶明細",
     "invite_direct_referral_count": "直推人數",

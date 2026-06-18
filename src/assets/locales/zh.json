@@ -872,7 +872,7 @@
     "invite_commission_type_indirect": "手续费返佣(间推)",
     "invite_commission_fee_rebate": "手续费返佣",
     "invite_empty_commission_records": "暂无返佣记录",
-    "invite_rebate_update_hint": "北京时间6点前更新昨日的返佣金额",
+    "invite_rebate_update_hint": "北京时间12:00前更新昨日的返佣金额",
     "invite_total_earnings_usdt": "总收益(USDT)",
     "invite_empty_invitee_details": "暂无邀请用户明细",
     "invite_direct_referral_count": "直推人数",

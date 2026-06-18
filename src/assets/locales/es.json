@@ -399,7 +399,7 @@
     "invite_commission_type_indirect": "Reembolso de comisiones (indirecto)",
     "invite_commission_fee_rebate": "Reembolso de comisiones",
     "invite_empty_commission_records": "No hay registros de reembolso",
-    "invite_rebate_update_hint": "El reembolso de ayer se actualiza antes de las 6:00 AM hora de Pekín",
+    "invite_rebate_update_hint": "El reembolso de ayer se actualiza antes de las 12:00 hora de Pekín",
     "invite_total_earnings_usdt": "Ganancias totales (USDT)",
     "invite_empty_invitee_details": "No hay detalles de invitados",
     "invite_direct_referral_count": "Referidos directos",

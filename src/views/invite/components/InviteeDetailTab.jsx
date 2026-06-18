@@ -111,14 +111,14 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                         <View style={styles.listItemRight}>
                             <AppText
                                 className="text-[--color-text]"
-                                style={styles.amountText}
+                                style={[styles.amountText, styles.rightAlignText]}
                                 fontFamily="bold"
                             >
                                 {item.amount}
                             </AppText>
                             <AppText
                                 className="text-[--color-text-subtle-weak]"
-                                style={styles.typeText}
+                                style={[styles.typeText, styles.rightAlignText]}
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
@@ -126,13 +126,15 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                             </AppText>
                         </View>
                     ) : (
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.amountText}
-                            fontFamily="bold"
-                        >
-                            {item.amount}
-                        </AppText>
+                        <View style={styles.listItemRight}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={[styles.amountText, styles.rightAlignText]}
+                                fontFamily="bold"
+                            >
+                                {item.amount}
+                            </AppText>
+                        </View>
                     )}
                 </View>
             )
@@ -347,8 +349,12 @@ const styles = StyleSheet.create({
         gap: pv(4),
     },
     listItemRight: {
-        alignItems: 'center',
+        flex: 1,
+        alignItems: 'flex-end',
         gap: pv(4),
+    },
+    rightAlignText: {
+        textAlign: 'right',
     },
     uidText: {
         fontSize: pf(14),
@@ -383,7 +389,8 @@ const skeletonStyles = StyleSheet.create({
         gap: pv(6),
     },
     right: {
-        alignItems: 'center',
+        flex: 1,
+        alignItems: 'flex-end',
         gap: pv(4),
     },
     uidBlock: {

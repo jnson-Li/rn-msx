@@ -345,7 +345,7 @@
     "invite_commission_type_indirect": "Reembolso de taxas (indireto)",
     "invite_commission_fee_rebate": "Reembolso de taxas",
     "invite_empty_commission_records": "Nenhum registro de reembolso",
-    "invite_rebate_update_hint": "O reembolso de ontem é atualizado antes das 6:00 AM horário de Pequim",
+    "invite_rebate_update_hint": "O reembolso de ontem é atualizado antes das 12:00 horário de Pequim",
     "invite_total_earnings_usdt": "Ganhos totais (USDT)",
     "invite_empty_invitee_details": "Nenhum detalhe de convidado",
     "invite_direct_referral_count": "Indicações diretas",
