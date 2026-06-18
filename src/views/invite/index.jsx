@@ -1,12 +1,19 @@
-import React, { useLayoutEffect, useRef } from 'react'
+import React, { useCallback, useLayoutEffect, useRef } from 'react'
 import { View, ScrollView, Pressable } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import { Image } from 'expo-image'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import InviteShareModal from './components/InviteShareModal'
+import { useInviteInfo } from './hooks/useInviteInfo'
+import { useAgentSummary } from './hooks/useAgentSummary'
+import { useInvitationSummary } from './hooks/useInvitationSummary'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { useToast } from '@/hooks/useToast.jsx'
+import { addressAbbreviationOther } from '@/utils/utils'
 import { jsTheme } from '@/theme/jstheme'
 import inviteGiftLight from '@/assets/images/invite/inviteGift_light.png'
 import inviteGiftDark from '@/assets/images/invite/inviteGift_dark.png'
@@ -23,29 +30,6 @@ import { showCustomerService } from '@/utils/intercom'
 const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
-
-// TODO: 接口就绪后从 API 获取用户类型与返佣数据
-const MOCK_IS_AGENT = false
-
-const MOCK_NORMAL_DATA = {
-    rebateRate: '18%',
-    totalRebate: '293,485.34',
-    yesterdayRebate: '85.34',
-    directInviteCount: '24',
-    inviteLink: 'http://www/MSX...5679',
-    inviteCode: '495NG75',
-}
-
-const MOCK_AGENT_DATA = {
-    spotRate: '15%',
-    contractRate: '8%',
-    yesterdayRebateTotal: '293,485.34',
-    yesterdayRebateSelf: '85.34',
-    directInviteCount: '23',
-    teamCount: '367',
-    inviteLink: 'http://www/MSX...5679',
-    inviteCode: '495NG75',
-}
 
 const StatCard = ({ value, label }) => (
     <View
@@ -74,7 +58,7 @@ const RateItem = ({ rate, label }) => (
     <View className="flex-col" style={{ gap: pv(2) }}>
         <AppText
             className="font-bold text-[--color-text-green-deep]"
-            style={{ fontSize: pf(36), lineHeight: pv(40) }}
+            style={{ fontSize: pf(36), lineHeight: pv(45) }}
             fontFamily="bold"
         >
             {rate}
@@ -90,54 +74,74 @@ const RateItem = ({ rate, label }) => (
     </View>
 )
 
-const InviteInfoCard = ({ inviteLink, inviteCode }) => (
-    <View
-        className="bg-[--color-background-window]"
-        style={{ borderRadius: ps(12), padding: ps(14), gap: pv(20) }}
-    >
-        <View className="flex-row justify-between items-center">
-            <AppText
-                className="text-[--color-text-subtle]"
-                style={{ fontSize: pf(12) }}
-                fontFamily="regular"
-                useFontForAllLanguages
-            >
-                邀请链接
-            </AppText>
-            <View className="flex-row items-center" style={{ gap: ps(2) }}>
-                <AppText
-                    className="text-[--color-text]"
-                    style={{ fontSize: pf(12) }}
-                    fontFamily="regular"
-                >
-                    {inviteLink}
-                </AppText>
-                <CopyIcon size={16} />
-            </View>
-        </View>
+const COPY_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 }
 
-        <View className="flex-row justify-between items-center">
-            <AppText
-                className="text-[--color-text-subtle]"
-                style={{ fontSize: pf(12) }}
-                fontFamily="regular"
-                useFontForAllLanguages
-            >
-                邀请码
-            </AppText>
-            <View className="flex-row items-center" style={{ gap: ps(2) }}>
-                <AppText
-                    className="text-[--color-text]"
-                    style={{ fontSize: pf(12) }}
-                    fontFamily="regular"
-                >
-                    {inviteCode}
-                </AppText>
-                <CopyIcon size={16} />
-            </View>
-        </View>
+const CopyInfoRow = ({ label, value, onCopy, copyable = false }) => (
+    <View className="flex-row items-center" style={{ gap: ps(12) }}>
+        <AppText
+            className="text-[--color-text-subtle]"
+            style={{ fontSize: pf(12) }}
+            fontFamily="regular"
+            useFontForAllLanguages
+        >
+            {label}
+        </AppText>
+        <Pressable
+            className="flex-1 flex-row items-center justify-end"
+            style={{ gap: ps(2), minWidth: 0 }}
+            onPress={onCopy}
+            disabled={!copyable}
+            hitSlop={COPY_HIT_SLOP}
+        >
+            {({ pressed }) => (
+                <>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={{
+                            fontSize: pf(12),
+                            flexShrink: 1,
+                            opacity: pressed && copyable ? 0.6 : 1,
+                        }}
+                        fontFamily="regular"
+                        numberOfLines={1}
+                    >
+                        {value}
+                    </AppText>
+                    {copyable ? <CopyIcon size={16} /> : null}
+                </>
+            )}
+        </Pressable>
     </View>
 )
+
+const InviteInfoCard = ({ inviteLink, inviteCode, loading, onCopyLink, onCopyCode }) => {
+    const linkDisplay = loading
+        ? '--'
+        : inviteLink
+          ? addressAbbreviationOther(inviteLink, 12, 4)
+          : '--'
+    const codeDisplay = loading ? '--' : inviteCode || '--'
+
+    return (
+        <View
+            className="bg-[--color-background-window]"
+            style={{ borderRadius: ps(12), padding: ps(14), gap: pv(20) }}
+        >
+            <CopyInfoRow
+                label="邀请链接"
+                value={linkDisplay}
+                onCopy={onCopyLink}
+                copyable={!loading && !!inviteLink}
+            />
+            <CopyInfoRow
+                label="邀请码"
+                value={codeDisplay}
+                onCopy={onCopyCode}
+                copyable={!loading && !!inviteCode}
+            />
+        </View>
+    )
+}
 
 const Invite = () => {
     const navigation = useNavigation()
@@ -145,10 +149,34 @@ const Invite = () => {
     const inviteShareModalRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
+    const { t } = useTranslation()
+    const toast = useToast()
+    const { inviteCode, inviteLink, loading, isAgentUser } = useInviteInfo()
+    const agentSummary = useAgentSummary(isAgentUser)
+    const invitationSummary = useInvitationSummary(isAgentUser)
 
-    // TODO: 接口就绪后替换 MOCK_IS_AGENT
-    const isAgentUser = MOCK_IS_AGENT
-    const inviteData = isAgentUser ? MOCK_AGENT_DATA : MOCK_NORMAL_DATA
+    const handleCopy = useCallback(
+        async (text) => {
+            if (!text || loading) return
+            try {
+                await useCopyToClipboard(String(text))
+                toast.show({
+                    message: t('commonall_toast_text_copied'),
+                    type: 'success',
+                })
+            } catch (error) {
+                console.error('复制失败:', error)
+                toast.show({ message: t('commonall_error_toast') })
+            }
+        },
+        [loading, t, toast],
+    )
+
+    const handleCopyLink = useCallback(() => handleCopy(inviteLink), [handleCopy, inviteLink])
+    const handleCopyCode = useCallback(() => handleCopy(inviteCode), [handleCopy, inviteCode])
+
+    const inviteData = isAgentUser ? agentSummary : invitationSummary
+    const summaryLoading = isAgentUser ? agentSummary.loading : invitationSummary.loading
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -172,7 +200,7 @@ const Invite = () => {
                         <View className="flex-col" style={{ gap: pv(8) }}>
                             <AppText
                                 className="font-semibold text-[--color-text]"
-                                style={{ fontSize: pf(28), lineHeight: pv(30) }}
+                                style={{ fontSize: pf(28), lineHeight: pv(35) }}
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
@@ -180,7 +208,7 @@ const Invite = () => {
                             </AppText>
                             <AppText
                                 className="font-semibold text-[--color-text]"
-                                style={{ fontSize: pf(28), lineHeight: pv(30) }}
+                                style={{ fontSize: pf(28), lineHeight: pv(35) }}
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
@@ -228,33 +256,51 @@ const Invite = () => {
                     {isAgentUser ? (
                         <>
                             <View className="flex-row items-center" style={{ gap: ps(38) }}>
-                                <RateItem rate={inviteData.spotRate} label="您的现货返佣比例" />
-                                <RateItem rate={inviteData.contractRate} label="您的合约返佣比例" />
+                                <RateItem
+                                    rate={agentSummary.loading ? '--' : inviteData.spotRate}
+                                    label="您的现货返佣比例"
+                                />
+                                <RateItem
+                                    rate={agentSummary.loading ? '--' : inviteData.contractRate}
+                                    label="您的合约返佣比例"
+                                />
                             </View>
 
                             <View className="flex-col" style={{ gap: ps(10) }}>
                                 <View className="flex-row" style={{ gap: ps(10) }}>
                                     <StatCard
-                                        value={inviteData.yesterdayRebateTotal}
-                                        label="昨日返佣(USDT)"
+                                        value={agentSummary.loading ? '--' : inviteData.totalRebate}
+                                        label="总返佣(USDT)"
                                     />
                                     <StatCard
-                                        value={inviteData.yesterdayRebateSelf}
+                                        value={
+                                            agentSummary.loading ? '--' : inviteData.yesterdayRebate
+                                        }
                                         label="昨日返佣(USDT)"
                                     />
                                 </View>
                                 <View className="flex-row" style={{ gap: ps(10) }}>
                                     <StatCard
-                                        value={inviteData.directInviteCount}
+                                        value={
+                                            agentSummary.loading
+                                                ? '--'
+                                                : inviteData.directInviteCount
+                                        }
                                         label="直邀人数"
                                     />
-                                    <StatCard value={inviteData.teamCount} label="团队人数" />
+                                    <StatCard
+                                        value={agentSummary.loading ? '--' : inviteData.teamCount}
+                                        label="团队人数"
+                                    />
                                 </View>
                             </View>
                         </>
                     ) : (
                         <>
-                            <RateItem rate={inviteData.rebateRate} label="您的返佣比例" />
+                            <RateItem
+                                rate={summaryLoading ? '--' : inviteData.rebateRate}
+                                label="您的返佣比例"
+                            />
 
                             <View
                                 className="bg-[--color-background-window] items-center justify-center"
@@ -265,7 +311,7 @@ const Invite = () => {
                                     style={{ fontSize: pf(18) }}
                                     fontFamily="bold"
                                 >
-                                    {inviteData.totalRebate}
+                                    {summaryLoading ? '--' : inviteData.totalRebate}
                                 </AppText>
                                 <AppText
                                     className="text-[--color-text-subtle]"
@@ -279,17 +325,22 @@ const Invite = () => {
 
                             <View className="flex-row" style={{ gap: ps(10) }}>
                                 <StatCard
-                                    value={inviteData.yesterdayRebate}
-                                    label="总返佣 (USDT)"
+                                    value={summaryLoading ? '--' : inviteData.yesterdayRebate}
+                                    label="昨日返佣 (USDT)"
                                 />
-                                <StatCard value={inviteData.directInviteCount} label="直邀人数" />
+                                <StatCard
+                                    value={summaryLoading ? '--' : inviteData.directInviteCount}
+                                    label="直邀人数"
+                                />
                             </View>
                         </>
                     )}
-
                     <InviteInfoCard
-                        inviteLink={inviteData.inviteLink}
-                        inviteCode={inviteData.inviteCode}
+                        inviteLink={inviteLink}
+                        inviteCode={inviteCode}
+                        loading={loading}
+                        onCopyLink={handleCopyLink}
+                        onCopyCode={handleCopyCode}
                     />
                 </View>
 
@@ -317,7 +368,11 @@ const Invite = () => {
                 </Pressable>
             </ScrollView>
 
-            <InviteShareModal ref={inviteShareModalRef} />
+            <InviteShareModal
+                ref={inviteShareModalRef}
+                inviteCode={inviteCode}
+                inviteLink={inviteLink}
+            />
 
             {/* 底部操作栏 */}
             <View
@@ -386,9 +441,7 @@ const Invite = () => {
                     className="flex-1 rounded-full"
                     textClassName="text-center"
                     textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
-                    onPress={() =>
-                        inviteShareModalRef.current?.open({ inviteCode: inviteData.inviteCode })
-                    }
+                    onPress={() => inviteShareModalRef.current?.open()}
                 >
                     邀请好友
                 </AppButton>

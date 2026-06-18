@@ -78,9 +78,7 @@ const CARD_COLOR = {
     divider: 'rgba(255,255,255,0.12)',
 }
 
-const InviteShareModal = ({}, ref) => {
-    const [inviteCode, setInviteCode] = useState('')
-    const [url, setUrl] = useState('')
+const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
     const [isOpen, setIsOpen] = useState(false)
     const toast = useToast()
     const imageRef = useRef(null)
@@ -100,14 +98,40 @@ const InviteShareModal = ({}, ref) => {
         setShowPermissionModal(true)
     }, [])
 
-    const getInviteUrl = async () => {
-        if (Platform.OS === 'android') {
-            setUrl('https://play.google.com/store/apps/details?id=com.msx.exapp')
-        } else if (Platform.OS === 'ios') {
-            setUrl('https://apps.apple.com/us/app/msx-buy-bitcoin-crypto/id6759999989')
-        } else {
-            setUrl(process.env.EXPO_PUBLIC_VITE_API_PATH || '')
+    const handleNavigate = async (to) => {
+        const shareText =
+            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
+                ? '来，分你一半，一起躺赚返佣 🚀'
+                : 'Come share the rewards with me 🚀'
+        try {
+            switch (to) {
+                case 'X':
+                    await Linking.openURL(
+                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(inviteLink)}`,
+                    )
+                    break
+                case 'Telegram':
+                    await Linking.openURL(
+                        `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(inviteLink)}`,
+                    )
+                    break
+                default:
+                    break
+            }
+        } catch (error) {
+            console.error('跳转失败:', error)
         }
+    }
+
+    const handleCopyLink = () => {
+        if (!inviteLink) return
+        const shareText =
+            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
+                ? `来，分你一半，一起躺赚返佣 🚀\n邀请码: ${inviteCode}\n${inviteLink}`
+                : `Come share the rewards with me 🚀\nInvite Code: ${inviteCode}\n${inviteLink}`
+        useCopyToClipboard(shareText).then(() => {
+            toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
+        })
     }
 
     const onSaveImageAsync = async () => {
@@ -186,46 +210,8 @@ const InviteShareModal = ({}, ref) => {
         await onSaveImageAsync()
     }
 
-    const handleNavigate = async (to) => {
-        const shareText =
-            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
-                ? '来，分你一半，一起躺赚返佣 🚀'
-                : 'Come share the rewards with me 🚀'
-        try {
-            switch (to) {
-                case 'X':
-                    await Linking.openURL(
-                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
-                    )
-                    break
-                case 'Telegram':
-                    await Linking.openURL(
-                        `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
-                    )
-                    break
-                default:
-                    break
-            }
-        } catch (error) {
-            console.error('跳转失败:', error)
-        }
-    }
-
-    const handleCopyLink = () => {
-        if (!url) return
-        const shareText =
-            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
-                ? `来，分你一半，一起躺赚返佣 🚀\n邀请码: ${inviteCode}\n${url}`
-                : `Come share the rewards with me 🚀\nInvite Code: ${inviteCode}\n${url}`
-        useCopyToClipboard(shareText).then(() => {
-            toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
-        })
-    }
-
     useImperativeHandle(ref, () => ({
-        open: (data) => {
-            setInviteCode(data?.inviteCode || '')
-            getInviteUrl()
+        open: () => {
             setIsOpen(true)
         },
         close: () => closeShareSheet(),
@@ -404,9 +390,7 @@ const InviteShareModal = ({}, ref) => {
                                                     </AppText>
                                                 </View>
 
-                                                {!!(
-                                                    url || process.env.EXPO_PUBLIC_VITE_API_PATH
-                                                ) && (
+                                                {!!inviteLink && (
                                                     <View
                                                         style={{
                                                             width: FIGMA.qrBoxSize,
@@ -422,11 +406,7 @@ const InviteShareModal = ({}, ref) => {
                                                         }}
                                                     >
                                                         <QRCode
-                                                            value={
-                                                                url ||
-                                                                process.env
-                                                                    .EXPO_PUBLIC_VITE_API_PATH
-                                                            }
+                                                            value={inviteLink}
                                                             size={FIGMA.qrCodeSize}
                                                             level="M"
                                                         />

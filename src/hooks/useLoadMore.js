@@ -23,6 +23,7 @@ export function useLoadMore(fetchFunction, options = {}) {
         initialPageSize = 10,
         formatter = (res) => res?.data?.list || [],
         getItemKey,
+        getHasMore,
         immediate = true,
         initialParams = {}, // 初始额外参数
     } = options
@@ -86,7 +87,11 @@ export function useLoadMore(fetchFunction, options = {}) {
                     setData((current) => appendUniqueItems(current, formatted, getItemKey))
                 }
 
-                setHasMore(formatted.length >= paginationParams.PageSize)
+                setHasMore(
+                    getHasMore
+                        ? getHasMore(res, formatted, paginationParams)
+                        : formatted.length >= paginationParams.PageSize,
+                )
                 return formatted
             } catch (err) {
                 console.error('请求失败:', err)
@@ -96,7 +101,7 @@ export function useLoadMore(fetchFunction, options = {}) {
                 loadingState(false)
             }
         },
-        [fetchFunction, formatter, getItemKey],
+        [fetchFunction, formatter, getItemKey, getHasMore],
     )
 
     // 加载更多

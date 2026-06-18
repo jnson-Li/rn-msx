@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import CommissionFeeTab from './CommissionFeeTab'
 import InviteeDetailTab from './InviteeDetailTab'
+import { useInviteInfo } from '../hooks/useInviteInfo'
 import { jsTheme } from '@/theme/jstheme'
 import {
     proportionalScale,
@@ -16,8 +17,6 @@ const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
 
 // TODO: 接口就绪后从 API 获取用户类型
-const MOCK_IS_AGENT = true
-
 const TABS = [
     { key: 'commission', label: '手续费返佣' },
     { key: 'invitees', label: '邀请用户明细' },
@@ -29,8 +28,7 @@ const CommissionRecord = ({ onBack }) => {
 
     const [activeTab, setActiveTab] = useState('commission')
 
-    // TODO: 接口就绪后替换 MOCK_IS_AGENT
-    const isAgentUser = MOCK_IS_AGENT
+    const { isAgentUser } = useInviteInfo()
 
     return (
         <View style={styles.container} className="bg-[--bg-color]">

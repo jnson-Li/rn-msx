@@ -341,6 +341,23 @@ export const truncateDecimalTrimZero = (
     return s
 }
 
+/**
+ * 格式化数字：最多保留指定位小数，去掉末尾无意义的 0（不强制补零）
+ * @param {any} value - 数值或可解析的字符串（可带尾部 %）
+ * @param {number} maxDecimals - 最多保留的小数位数，默认 2
+ * @param {string} fallback - 无效值时的占位符，默认 ''
+ * @returns {string}
+ */
+export const formatDecimalTrim = (value, maxDecimals = 2, fallback = '') => {
+    if (value === null || value === undefined || value === '') return fallback
+
+    const str = String(value).trim().replace(/%$/, '')
+    if (str === '') return fallback
+
+    const formatted = truncateDecimalTrimZero(str, maxDecimals)
+    return formatted === '' ? fallback : formatted
+}
+
 // 邮箱脱敏函数
 export const obfuscateEmail = (email) => {
     // 安全判断：如果email为空或不是字符串，返回默认值

@@ -1,13 +1,13 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { View, Pressable, FlatList, StyleSheet } from 'react-native'
+import React, { useCallback, useMemo, useState } from 'react'
+import { View, FlatList, StyleSheet, ActivityIndicator, RefreshControl, Pressable } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppText from '@/components/AppText'
-import BottomCard from '@/components/BottomCard'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
-import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
+import InviteSortFilterSheet, { INVITE_SORT_OPTIONS } from './InviteSortFilterSheet'
+import useInvitationRecords, { getRecordItemKey } from '../hooks/useInvitationRecords'
 import { jsTheme } from '@/theme/jstheme'
 import {
     proportionalScale,
@@ -21,43 +21,7 @@ const pf = (n) => proportionalFontScale(n)
 
 const SKELETON_ROWS = 8
 
-const COMMISSION_TYPE_LABELS = {
-    direct: '手续费返佣(直推)',
-    indirect: '手续费返佣(间推)',
-}
-
-// 排序选项
-const SORT_OPTIONS = [
-    { key: 'earnings_desc', label: '收益从高到低' },
-    { key: 'earnings_asc', label: '收益从低到高' },
-    { key: 'time_desc', label: '时间从近到远' },
-    { key: 'time_asc', label: '时间从远到近' },
-]
-
-// 模拟数据（上线前替换为真实接口）
-const MOCK_DATA = [
-    { id: '1', uid: '389406', date: '2026/01/24', amount: '+53.25 USDT', type: 'direct' },
-    { id: '2', uid: '512893', date: '2026/01/24', amount: '+12.80 USDT', type: 'direct' },
-    { id: '3', uid: '207641', date: '2026/01/23', amount: '+88.50 USDT', type: 'indirect' },
-    { id: '4', uid: '445012', date: '2026/01/23', amount: '+5.10 USDT', type: 'direct' },
-    { id: '5', uid: '389406', date: '2026/01/22', amount: '+120.00 USDT', type: 'direct' },
-    { id: '6', uid: '601847', date: '2026/01/22', amount: '+33.75 USDT', type: 'indirect' },
-    { id: '7', uid: '773291', date: '2026/01/21', amount: '+7.60 USDT', type: 'direct' },
-    { id: '8', uid: '158034', date: '2026/01/21', amount: '+201.40 USDT', type: 'direct' },
-    { id: '9', uid: '389406', date: '2026/01/20', amount: '+45.00 USDT', type: 'direct' },
-    { id: '10', uid: '924567', date: '2026/01/20', amount: '+16.30 USDT', type: 'direct' },
-    { id: '11', uid: '681023', date: '2026/01/19', amount: '+72.15 USDT', type: 'indirect' },
-    { id: '12', uid: '445012', date: '2026/01/19', amount: '+9.90 USDT', type: 'direct' },
-    { id: '13', uid: '310855', date: '2026/01/18', amount: '+55.00 USDT', type: 'direct' },
-    { id: '14', uid: '389406', date: '2026/01/18', amount: '+28.45 USDT', type: 'direct' },
-    { id: '15', uid: '512893', date: '2026/01/17', amount: '+140.20 USDT', type: 'direct' },
-    { id: '16', uid: '207641', date: '2026/01/17', amount: '+3.50 USDT', type: 'indirect' },
-]
-
-const MOCK_AGENT_STATS = {
-    directCount: '454',
-    indirectCount: '23',
-}
+const DEFAULT_SORT_KEY = 'time_desc'
 
 // 骨架屏单行
 function RecordRowSkeleton({ isAgentUser }) {
@@ -96,78 +60,24 @@ function RecordListSkeleton({ isAgentUser }) {
     )
 }
 
-// 直推/间推人数卡片骨架屏
-function ReferralStatsSkeleton() {
-    const theme = useSelector((state) => state.user.theme)
-    const background = theme === 'light' ? '#d9d9d9' : '#555555'
-    const highlight = theme === 'light' ? '#ffffff' : '#666666'
-
-    return (
-        <SkeletonLoading background={background} highlight={highlight}>
-            <View style={skeletonStyles.statsCard}>
-                <View style={skeletonStyles.statsColumn}>
-                    <View style={skeletonStyles.statsValueBlock} />
-                    <View style={skeletonStyles.statsLabelBlock} />
-                </View>
-                <View style={skeletonStyles.statsColumn}>
-                    <View style={skeletonStyles.statsValueBlock} />
-                    <View style={skeletonStyles.statsLabelBlock} />
-                </View>
-            </View>
-        </SkeletonLoading>
-    )
-}
-
 const InviteeDetailTab = ({ isAgentUser = false }) => {
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
-
-    const sortSheetRef = useRef(null)
-    const isSortSheetVisibleRef = useRef(false)
-
-    const [loading, setLoading] = useState(true)
-    const [sortKey, setSortKey] = useState('earnings_desc')
+    const [sortKey, setSortKey] = useState(DEFAULT_SORT_KEY)
     const [isSortSheetOpen, setIsSortSheetOpen] = useState(false)
+    const { records, initialLoading, refreshing, loadingMore, hasMore, loadMore, onRefresh } =
+        useInvitationRecords({ isAgentUser })
 
-    // TODO: 上线前改为真实接口请求，移除 loading 模拟
-    React.useEffect(() => {
-        const timer = setTimeout(() => setLoading(false), 1200)
-        return () => clearTimeout(timer)
-    }, [])
+    const selectedSortLabel = useMemo(
+        () => INVITE_SORT_OPTIONS.find((option) => option.key === sortKey)?.label ?? '时间从近到远',
+        [sortKey],
+    )
 
-    const currentSortLabel = SORT_OPTIONS.find((o) => o.key === sortKey)?.label || ''
-
-    const handleOpenSortSheet = useCallback(() => {
-        setIsSortSheetOpen(true)
-    }, [])
-
-    useEffect(() => {
-        if (isSortSheetOpen) {
-            const frame = requestAnimationFrame(() => {
-                sortSheetRef.current?.open()
-            })
-            return () => cancelAnimationFrame(frame)
-        }
-        if (isSortSheetVisibleRef.current) {
-            sortSheetRef.current?.close()
-        }
-    }, [isSortSheetOpen])
-
-    const handleSortSheetChanges = useCallback((visible) => {
-        isSortSheetVisibleRef.current = visible
-        if (!visible) setIsSortSheetOpen(false)
-    }, [])
-
-    const handleSortSheetDismiss = useCallback(() => {
-        isSortSheetVisibleRef.current = false
-        setIsSortSheetOpen(false)
-    }, [])
-
-    const handleSortSelect = useCallback((key) => {
-        setSortKey(key)
-        sortSheetRef.current?.close()
-    }, [])
+    const handleLoadMore = useCallback(() => {
+        if (!hasMore || loadingMore || refreshing) return
+        loadMore()
+    }, [hasMore, loadingMore, refreshing, loadMore])
 
     // 列表项渲染
     const renderItem = useCallback(
@@ -210,7 +120,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                {COMMISSION_TYPE_LABELS[item.type]}
+                                {item.remarkLabel}
                             </AppText>
                         </View>
                     ) : (
@@ -228,7 +138,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
         [isAgentUser],
     )
 
-    const keyExtractor = useCallback((item) => item.id, [])
+    const keyExtractor = useCallback((item) => getRecordItemKey(item), [])
 
     const renderEmpty = useCallback(
         () => <EmptyDataComponent showEmpty customText="暂无邀请用户明细" />,
@@ -237,12 +147,12 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
 
     return (
         <View style={styles.content}>
-            {/* 筛选区：排序按钮 */}
+            {/* 排序筛选（接口未就绪，仅 UI） */}
             <View style={styles.filterSection}>
                 <View style={styles.filterRow}>
                     <Pressable
                         style={[styles.sortChip, { borderColor: palette.colorBorderHeader3 }]}
-                        onPress={handleOpenSortSheet}
+                        onPress={() => setIsSortSheetOpen(true)}
                     >
                         <AppText
                             className="text-[--color-text]"
@@ -250,69 +160,65 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                             fontFamily="regular"
                             useFontForAllLanguages
                         >
-                            {currentSortLabel}
+                            {selectedSortLabel}
                         </AppText>
-                        <ChevronDownIcon width={ps(10)} height={pv(6)} fill={palette.colorText} />
+                        <ChevronDownIcon width={9} height={6} fill={palette.colorText} />
                     </Pressable>
                 </View>
             </View>
 
-            {/* 代理用户：直推/间推人数卡片 */}
+            {/* 代理用户：直推/间推人数卡片（接口未就绪，暂留空） */}
             {isAgentUser && (
                 <View style={styles.summarySection}>
-                    {loading ? (
-                        <ReferralStatsSkeleton />
-                    ) : (
-                        <View
-                            className="bg-[--color-bg-rh] flex-row items-center"
-                            style={styles.statsCard}
-                        >
-                            <View style={styles.statsColumn}>
-                                <AppText
-                                    className="font-bold text-[--color-text]"
-                                    style={styles.statsValue}
-                                    fontFamily="bold"
-                                >
-                                    {MOCK_AGENT_STATS.directCount}
-                                </AppText>
-                                <AppText
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.statsLabel}
-                                    fontFamily="regular"
-                                    useFontForAllLanguages
-                                >
-                                    直推人数
-                                </AppText>
-                            </View>
-                            <View style={styles.statsColumn}>
-                                <AppText
-                                    className="font-bold text-[--color-text]"
-                                    style={styles.statsValue}
-                                    fontFamily="bold"
-                                >
-                                    {MOCK_AGENT_STATS.indirectCount}
-                                </AppText>
-                                <AppText
-                                    className="text-[--color-text-subtle]"
-                                    style={styles.statsLabel}
-                                    fontFamily="regular"
-                                    useFontForAllLanguages
-                                >
-                                    间推人数
-                                </AppText>
-                            </View>
+                    <View
+                        className="bg-[--color-bg-rh] flex-row items-center"
+                        style={styles.statsCard}
+                    >
+                        <View style={styles.statsColumn}>
+                            <AppText
+                                className="font-bold text-[--color-text]"
+                                style={styles.statsValue}
+                                fontFamily="bold"
+                            >
+                                --
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text-subtle]"
+                                style={styles.statsLabel}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
+                                直推人数
+                            </AppText>
                         </View>
-                    )}
+                        <View style={styles.statsColumn}>
+                            <AppText
+                                className="font-bold text-[--color-text]"
+                                style={styles.statsValue}
+                                fontFamily="bold"
+                            >
+                                --
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text-subtle]"
+                                style={styles.statsLabel}
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
+                                间推人数
+                            </AppText>
+                        </View>
+                    </View>
                 </View>
             )}
 
             {/* 记录列表 */}
             <View style={{ marginTop: pv(12) }}>
-                {loading ? (
+                {initialLoading ? (
                     <RecordListSkeleton isAgentUser={isAgentUser} />
                 ) : (
                     <FlatList
-                        data={MOCK_DATA}
+                        data={records}
                         renderItem={renderItem}
                         keyExtractor={keyExtractor}
                         ListEmptyComponent={renderEmpty}
@@ -320,44 +226,35 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                         contentContainerStyle={[
                             styles.listContent,
                             { paddingBottom: Math.max(insets.bottom, pv(24)) },
+                            records.length === 0 && styles.emptyListContent,
                         ]}
                         bounces={false}
+                        refreshControl={
+                            <RefreshControl
+                                tintColor="#d9d9d9"
+                                refreshing={refreshing}
+                                onRefresh={onRefresh}
+                            />
+                        }
+                        onEndReached={handleLoadMore}
+                        onEndReachedThreshold={0.2}
+                        ListFooterComponent={
+                            loadingMore ? (
+                                <View className="items-center justify-center py-4">
+                                    <ActivityIndicator size="small" color="#999" />
+                                </View>
+                            ) : null
+                        }
                     />
                 )}
             </View>
 
-            {/* 排序底部弹框 */}
-            <BottomCard
-                ref={sortSheetRef}
-                name="inviteeSortSheet"
-                scrollEnabled={false}
-                enableDynamicSizing
-                handleChanges={handleSortSheetChanges}
-                handleDismiss={handleSortSheetDismiss}
-            >
-                <View style={styles.sheetContent}>
-                    {SORT_OPTIONS.map((option) => {
-                        const isSelected = option.key === sortKey
-                        return (
-                            <Pressable
-                                key={option.key}
-                                style={styles.sheetOptionRow}
-                                onPress={() => handleSortSelect(option.key)}
-                            >
-                                <AppText
-                                    className="text-[--color-text]"
-                                    style={styles.sheetOptionText}
-                                    fontFamily="regular"
-                                    useFontForAllLanguages
-                                >
-                                    {option.label}
-                                </AppText>
-                                {isSelected ? <ChooseIcon size={ps(16)} /> : null}
-                            </Pressable>
-                        )
-                    })}
-                </View>
-            </BottomCard>
+            <InviteSortFilterSheet
+                isOpen={isSortSheetOpen}
+                selectedKey={sortKey}
+                onClose={() => setIsSortSheetOpen(false)}
+                onSelect={setSortKey}
+            />
         </View>
     )
 }
@@ -367,7 +264,6 @@ const styles = StyleSheet.create({
         flex: 1,
         marginTop: pv(20),
     },
-    // 筛选区
     filterSection: {
         gap: pv(12),
         paddingTop: pv(12),
@@ -380,7 +276,7 @@ const styles = StyleSheet.create({
     sortChip: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: ps(4),
+        gap: ps(6),
         paddingHorizontal: ps(12),
         paddingVertical: pv(10),
         borderWidth: 1,
@@ -410,24 +306,12 @@ const styles = StyleSheet.create({
     statsLabel: {
         fontSize: pf(12),
     },
-    // 底部弹框内容
-    sheetContent: {
-        gap: pv(22),
-    },
-    sheetOptionRow: {
-        width: '100%',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: pv(10),
-    },
-    sheetOptionText: {
-        fontSize: pf(14),
-        lineHeight: pv(20),
-    },
     // 列表
     listContent: {
         paddingHorizontal: ps(20),
+    },
+    emptyListContent: {
+        flexGrow: 1,
     },
     listItem: {
         flexDirection: 'row',
@@ -501,28 +385,6 @@ const skeletonStyles = StyleSheet.create({
     },
     typeBlock: {
         width: ps(110),
-        height: pv(12),
-        borderRadius: ps(4),
-        backgroundColor: 'rgba(128,128,128,0.10)',
-    },
-    statsCard: {
-        flexDirection: 'row',
-        borderRadius: ps(12),
-        paddingVertical: pv(14),
-    },
-    statsColumn: {
-        flex: 1,
-        alignItems: 'center',
-        gap: pv(6),
-    },
-    statsValueBlock: {
-        width: ps(48),
-        height: pv(23),
-        borderRadius: ps(4),
-        backgroundColor: 'rgba(128,128,128,0.15)',
-    },
-    statsLabelBlock: {
-        width: ps(56),
         height: pv(12),
         borderRadius: ps(4),
         backgroundColor: 'rgba(128,128,128,0.10)',
