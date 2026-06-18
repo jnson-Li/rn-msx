@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
-import CloseIcon from '@/assets/icon/CloseIcon'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import {
     proportionalFontScale,
@@ -10,12 +10,21 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
-export const INVITE_SORT_OPTIONS = [
-    { key: 'time_desc', label: '时间从近到远' },
-    { key: 'time_asc', label: '时间从远到近' },
-    { key: 'earnings_desc', label: '收益从高到低' },
-    { key: 'earnings_asc', label: '收益从低到高' },
+export const INVITE_SORT_OPTION_KEYS = [
+    { key: 'time_desc', labelKey: 'invite_sort_time_desc' },
+    { key: 'time_asc', labelKey: 'invite_sort_time_asc' },
+    { key: 'earnings_desc', labelKey: 'invite_sort_earnings_desc' },
+    { key: 'earnings_asc', labelKey: 'invite_sort_earnings_asc' },
 ]
+
+export const getInviteSortOptions = (t) =>
+    INVITE_SORT_OPTION_KEYS.map(({ key, labelKey }) => ({
+        key,
+        label: t(labelKey),
+    }))
+
+/** @deprecated Use getInviteSortOptions(t) instead */
+export const INVITE_SORT_OPTIONS = INVITE_SORT_OPTION_KEYS
 
 const styles = StyleSheet.create({
     sheetHeader: {
@@ -37,8 +46,10 @@ const styles = StyleSheet.create({
 })
 
 export default function InviteSortFilterSheet({ isOpen, selectedKey, onClose, onSelect }) {
+    const { t } = useTranslation()
     const sheetRef = useRef(null)
     const isSheetVisibleRef = useRef(false)
+    const sortOptions = useMemo(() => getInviteSortOptions(t), [t])
 
     useEffect(() => {
         if (isOpen) {
@@ -65,10 +76,6 @@ export default function InviteSortFilterSheet({ isOpen, selectedKey, onClose, on
         onClose?.()
     }, [onClose])
 
-    const handleClose = useCallback(() => {
-        sheetRef.current?.close()
-    }, [])
-
     const handleSelect = useCallback(
         (key) => {
             onSelect?.(key)
@@ -87,7 +94,7 @@ export default function InviteSortFilterSheet({ isOpen, selectedKey, onClose, on
             handleDismiss={handleSheetDismiss}
         >
             <View className="w-full">
-                {INVITE_SORT_OPTIONS.map((item) => {
+                {sortOptions.map((item) => {
                     const isSelected = item.key === selectedKey
 
                     return (

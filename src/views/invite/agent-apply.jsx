@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
@@ -32,13 +33,6 @@ const EXPERIENCE_MAX_LENGTH = 200
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
-const AGENT_EXPERIENCE_OPTIONS = [
-    { key: 'none', label: '无' },
-    { key: 'less_than_1_year', label: '1年以下' },
-    { key: '1_to_3_years', label: '1-3年' },
-    { key: 'more_than_3_years', label: '3年以上' },
-]
-
 const KOL_FANS_OPTIONS = [
     { key: '500-1000', label: '500 ~ 1000' },
     { key: '1000-5000', label: '1000 ~ 5000' },
@@ -47,19 +41,32 @@ const KOL_FANS_OPTIONS = [
     { key: '50000+', label: '50000+' },
 ]
 
-const COUNT_OPTIONS = [
-    { key: '0-10', label: '0 ~ 10人' },
-    { key: '10-50', label: '10 ~ 50人' },
-    { key: '50-100', label: '50 ~ 100人' },
-    { key: '100-500', label: '100 ~ 500人' },
-    { key: '500+', label: '500人以上' },
+const getAgentExperienceOptions = (t) => [
+    { key: 'none', label: t('invite_agent_experience_none') },
+    { key: 'less_than_1_year', label: t('invite_agent_experience_less_than_1') },
+    { key: '1_to_3_years', label: t('invite_agent_experience_1_to_3') },
+    { key: 'more_than_3_years', label: t('invite_agent_experience_more_than_3') },
 ]
 
-const PICKER_CONFIG = {
-    agentExperience: { title: '是否有交易所代理经验', options: AGENT_EXPERIENCE_OPTIONS },
-    kolFans: { title: 'KOL粉丝数', options: KOL_FANS_OPTIONS },
-    expectedPromo: { title: '预计推广用户数', options: COUNT_OPTIONS },
-}
+const getCountOptions = (t) => [
+    { key: '0-10', label: t('invite_agent_count_0_10') },
+    { key: '10-50', label: t('invite_agent_count_10_50') },
+    { key: '50-100', label: t('invite_agent_count_50_100') },
+    { key: '100-500', label: t('invite_agent_count_100_500') },
+    { key: '500+', label: t('invite_agent_count_500_plus') },
+]
+
+const getPickerConfig = (t) => ({
+    agentExperience: {
+        title: t('invite_agent_experience_title'),
+        options: getAgentExperienceOptions(t),
+    },
+    kolFans: { title: t('invite_agent_kol_fans_title'), options: KOL_FANS_OPTIONS },
+    expectedPromo: {
+        title: t('invite_agent_expected_promo_title'),
+        options: getCountOptions(t),
+    },
+})
 
 const FieldLabel = ({ label, required }) => (
     <View style={styles.labelRow}>
@@ -84,7 +91,7 @@ const TextField = ({
     required,
     value,
     onChangeText,
-    placeholder = '请输入',
+    placeholder,
     fieldKey,
     focusedField,
     onFocus,
@@ -173,6 +180,7 @@ const SelectField = ({ label, required, value, options, fieldKey, onOpen, style 
 }
 
 const AgentApply = () => {
+    const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
@@ -198,6 +206,8 @@ const AgentApply = () => {
     const [activePicker, setActivePicker] = useState(null)
     const [emailError, setEmailError] = useState('')
     const [submitting, setSubmitting] = useState(false)
+    const pickerConfigMap = useMemo(() => getPickerConfig(t), [t])
+    const placeholderText = t('commonall_enterfield_text_please_enter')
 
     const updateField = useCallback((key, value) => {
         setForm((prev) => ({ ...prev, [key]: value }))
@@ -209,12 +219,12 @@ const AgentApply = () => {
         if (key === 'email') {
             const trimmed = form.email.trim()
             if (trimmed && !EMAIL_REGEX.test(trimmed)) {
-                setEmailError('请输入正确的邮箱格式')
+                setEmailError(t('agent_application_invalid_email'))
             } else {
                 setEmailError('')
             }
         }
-    }, [form.email])
+    }, [form.email, t])
 
     const handleOpenPicker = useCallback((fieldKey) => {
         setActivePicker(fieldKey)
@@ -262,7 +272,7 @@ const AgentApply = () => {
         )
     }, [form])
 
-    const pickerConfig = activePicker ? PICKER_CONFIG[activePicker] : null
+    const pickerConfig = activePicker ? pickerConfigMap[activePicker] : null
 
     return (
         <View className="flex-1 bg-[--bg-color]">
@@ -281,7 +291,7 @@ const AgentApply = () => {
                     ]}
                 >
                     <TextField
-                        label="申请人姓名"
+                        label={t('invite_agent_applicant_name')}
                         required
                         fieldKey="name"
                         value={form.name}
@@ -289,11 +299,12 @@ const AgentApply = () => {
                         focusedField={focusedField}
                         onFocus={handleFocus}
                         onBlur={handleBlur}
+                        placeholder={placeholderText}
                     />
 
                     <View style={styles.stackedGroup}>
                         <TextField
-                            label="联系电话"
+                            label={t('invite_agent_contact_phone')}
                             required
                             fieldKey="phone"
                             value={form.phone}
@@ -302,9 +313,10 @@ const AgentApply = () => {
                             onFocus={handleFocus}
                             onBlur={handleBlur}
                             keyboardType="phone-pad"
+                            placeholder={placeholderText}
                         />
                         <TextField
-                            label="联系邮箱"
+                            label={t('invite_agent_contact_email')}
                             required
                             fieldKey="email"
                             value={form.email}
@@ -317,12 +329,13 @@ const AgentApply = () => {
                             onBlur={handleBlur}
                             keyboardType="email-address"
                             errorText={emailError}
+                            placeholder={placeholderText}
                         />
                     </View>
 
                     <View style={styles.rowGroup}>
                         <TextField
-                            label="微信号"
+                            label={t('invite_agent_wechat')}
                             required
                             fieldKey="wechat"
                             value={form.wechat}
@@ -331,9 +344,10 @@ const AgentApply = () => {
                             onFocus={handleFocus}
                             onBlur={handleBlur}
                             style={styles.rowItem}
+                            placeholder={placeholderText}
                         />
                         <TextField
-                            label="Telegram"
+                            label={t('invite_agent_telegram')}
                             required
                             fieldKey="telegram"
                             value={form.telegram}
@@ -342,21 +356,22 @@ const AgentApply = () => {
                             onFocus={handleFocus}
                             onBlur={handleBlur}
                             style={styles.rowItem}
+                            placeholder={placeholderText}
                         />
                     </View>
 
                     <View style={styles.rowGroup}>
                         <SelectField
-                            label="是否有交易所代理经验"
+                            label={t('invite_agent_experience_title')}
                             required
                             fieldKey="agentExperience"
                             value={form.agentExperience}
-                            options={AGENT_EXPERIENCE_OPTIONS}
+                            options={getAgentExperienceOptions(t)}
                             onOpen={handleOpenPicker}
                             style={styles.rowItem}
                         />
                         <TextField
-                            label="所在国家/地区(选填)"
+                            label={t('invite_agent_country_optional')}
                             fieldKey="country"
                             value={form.country}
                             onChangeText={(text) => updateField('country', text)}
@@ -364,12 +379,13 @@ const AgentApply = () => {
                             onFocus={handleFocus}
                             onBlur={handleBlur}
                             style={styles.rowItem}
+                            placeholder={placeholderText}
                         />
                     </View>
 
                     <View style={styles.rowGroup}>
                         <SelectField
-                            label="KOL粉丝数"
+                            label={t('invite_agent_kol_fans_title')}
                             required
                             fieldKey="kolFans"
                             value={form.kolFans}
@@ -378,27 +394,28 @@ const AgentApply = () => {
                             style={styles.rowItem}
                         />
                         <SelectField
-                            label="预计推广用户数"
+                            label={t('invite_agent_expected_promo_title')}
                             fieldKey="expectedPromo"
                             value={form.expectedPromo}
-                            options={COUNT_OPTIONS}
+                            options={getCountOptions(t)}
                             onOpen={handleOpenPicker}
                             style={styles.rowItem}
                         />
                     </View>
 
                     <TextField
-                        label="媒体资源 (选填)"
+                        label={t('invite_agent_media_optional')}
                         fieldKey="media"
                         value={form.media}
                         onChangeText={(text) => updateField('media', text)}
                         focusedField={focusedField}
                         onFocus={handleFocus}
                         onBlur={handleBlur}
+                        placeholder={placeholderText}
                     />
 
                     <View style={styles.field}>
-                        <FieldLabel label="经验描述 (选填)" />
+                        <FieldLabel label={t('invite_agent_experience_desc_optional')} />
                         <View
                             style={[
                                 styles.inputBox,
@@ -424,7 +441,7 @@ const AgentApply = () => {
                                 }
                                 onFocus={() => handleFocus('experience')}
                                 onBlur={() => handleBlur('experience')}
-                                placeholder="请输入"
+                                placeholder={placeholderText}
                                 placeholderTextColor={palette.colorTextSubtleWeak}
                                 multiline
                                 maxLength={EXPERIENCE_MAX_LENGTH}
@@ -478,7 +495,7 @@ const AgentApply = () => {
                             }
                         }}
                     >
-                        提交申请
+                        {t('invite_agent_submit')}
                     </AppButton>
                 </View>
             </KeyboardAvoidingView>

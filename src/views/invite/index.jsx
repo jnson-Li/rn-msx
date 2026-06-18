@@ -33,7 +33,7 @@ const pf = (n) => proportionalFontScale(n)
 
 const StatCard = ({ value, label }) => (
     <View
-        className="flex-1 bg-[--color-background-window] items-center justify-center"
+        className="flex-1 bg-[--color-background-primary100] items-center justify-center"
         style={{ borderRadius: ps(12), padding: ps(14), height: pv(78) }}
     >
         <AppText
@@ -114,7 +114,7 @@ const CopyInfoRow = ({ label, value, onCopy, copyable = false }) => (
     </View>
 )
 
-const InviteInfoCard = ({ inviteLink, inviteCode, loading, onCopyLink, onCopyCode }) => {
+const InviteInfoCard = ({ inviteLink, inviteCode, loading, onCopyLink, onCopyCode, t }) => {
     const linkDisplay = loading
         ? '--'
         : inviteLink
@@ -124,17 +124,17 @@ const InviteInfoCard = ({ inviteLink, inviteCode, loading, onCopyLink, onCopyCod
 
     return (
         <View
-            className="bg-[--color-background-window]"
+            className="bg-[--color-background-primary100]"
             style={{ borderRadius: ps(12), padding: ps(14), gap: pv(20) }}
         >
             <CopyInfoRow
-                label="邀请链接"
+                label={t('invite_link')}
                 value={linkDisplay}
                 onCopy={onCopyLink}
                 copyable={!loading && !!inviteLink}
             />
             <CopyInfoRow
-                label="邀请码"
+                label={t('invite_share_invite_code')}
                 value={codeDisplay}
                 onCopy={onCopyCode}
                 copyable={!loading && !!inviteCode}
@@ -204,7 +204,7 @@ const Invite = () => {
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
-                                邀请好友
+                                {t('invite_share_modal_title')}
                             </AppText>
                             <AppText
                                 className="font-semibold text-[--color-text]"
@@ -212,13 +212,13 @@ const Invite = () => {
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
-                                一起
+                                {t('invite_title_together')}
                                 <AppText
                                     className={`font-semibold ${isAgentUser ? 'text-[--color-bg-green-rh]' : 'text-[--color-text-green-deep]'}`}
                                     style={{ fontSize: pf(28), lineHeight: pv(30) }}
                                     fontFamily="semibold"
                                 >
-                                    赚币
+                                    {t('invite_title_earn_coins')}
                                 </AppText>
                             </AppText>
                         </View>
@@ -228,7 +228,7 @@ const Invite = () => {
                             fontFamily="regular"
                             useFontForAllLanguages
                         >
-                            在MSX交易所中现货、合约交易中赚取达
+                            {t('invite_commission_desc_prefix')}
                             <AppText
                                 className="font-semibold text-[--color-text]"
                                 style={{ fontSize: pf(16) }}
@@ -237,7 +237,7 @@ const Invite = () => {
                                 {' '}
                                 20%{' '}
                             </AppText>
-                            的佣金
+                            {t('invite_commission_desc_suffix')}
                         </AppText>
                     </View>
 
@@ -258,11 +258,11 @@ const Invite = () => {
                             <View className="flex-row items-center" style={{ gap: ps(38) }}>
                                 <RateItem
                                     rate={agentSummary.loading ? '--' : inviteData.spotRate}
-                                    label="您的现货返佣比例"
+                                    label={t('invite_spot_rebate_rate')}
                                 />
                                 <RateItem
                                     rate={agentSummary.loading ? '--' : inviteData.contractRate}
-                                    label="您的合约返佣比例"
+                                    label={t('invite_contract_rebate_rate')}
                                 />
                             </View>
 
@@ -270,13 +270,13 @@ const Invite = () => {
                                 <View className="flex-row" style={{ gap: ps(10) }}>
                                     <StatCard
                                         value={agentSummary.loading ? '--' : inviteData.totalRebate}
-                                        label="总返佣(USDT)"
+                                        label={t('invite_total_rebate_usdt')}
                                     />
                                     <StatCard
                                         value={
                                             agentSummary.loading ? '--' : inviteData.yesterdayRebate
                                         }
-                                        label="昨日返佣(USDT)"
+                                        label={t('invite_yesterday_rebate_usdt')}
                                     />
                                 </View>
                                 <View className="flex-row" style={{ gap: ps(10) }}>
@@ -286,11 +286,11 @@ const Invite = () => {
                                                 ? '--'
                                                 : inviteData.directInviteCount
                                         }
-                                        label="直邀人数"
+                                        label={t('invite_direct_invite_count')}
                                     />
                                     <StatCard
                                         value={agentSummary.loading ? '--' : inviteData.teamCount}
-                                        label="团队人数"
+                                        label={t('invite_team_count')}
                                     />
                                 </View>
                             </View>
@@ -299,12 +299,16 @@ const Invite = () => {
                         <>
                             <RateItem
                                 rate={summaryLoading ? '--' : inviteData.rebateRate}
-                                label="您的返佣比例"
+                                label={t('invite_your_rebate_rate')}
                             />
 
                             <View
-                                className="bg-[--color-background-window] items-center justify-center"
-                                style={{ borderRadius: ps(12), padding: ps(14), height: pv(78) }}
+                                className="bg-[--color-background-primary100] items-center justify-center"
+                                style={{
+                                    borderRadius: ps(12),
+                                    padding: ps(14),
+                                    height: pv(78),
+                                }}
                             >
                                 <AppText
                                     className="font-bold text-[--color-text]"
@@ -319,18 +323,18 @@ const Invite = () => {
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
-                                    总返佣 (USDT)
+                                    {t('invite_total_rebate_usdt')}
                                 </AppText>
                             </View>
 
                             <View className="flex-row" style={{ gap: ps(10) }}>
                                 <StatCard
                                     value={summaryLoading ? '--' : inviteData.yesterdayRebate}
-                                    label="昨日返佣 (USDT)"
+                                    label={t('invite_yesterday_rebate_usdt')}
                                 />
                                 <StatCard
                                     value={summaryLoading ? '--' : inviteData.directInviteCount}
-                                    label="直邀人数"
+                                    label={t('invite_direct_invite_count')}
                                 />
                             </View>
                         </>
@@ -341,6 +345,7 @@ const Invite = () => {
                         loading={loading}
                         onCopyLink={handleCopyLink}
                         onCopyCode={handleCopyCode}
+                        t={t}
                     />
                 </View>
 
@@ -363,7 +368,7 @@ const Invite = () => {
                         fontFamily="regular"
                         useFontForAllLanguages
                     >
-                        咨询客服
+                        {t('invite_contact_support')}
                     </AppText>
                 </Pressable>
             </ScrollView>
@@ -388,6 +393,7 @@ const Invite = () => {
                         type="hollowout"
                         className="flex-1 rounded-full border border-[--color-border-header3]"
                         style={{ height: pv(44) }}
+                        disabled
                     >
                         <View className="items-center justify-center">
                             <AppText
@@ -396,7 +402,7 @@ const Invite = () => {
                                 fontFamily="medium"
                                 useFontForAllLanguages
                             >
-                                详细数据
+                                {t('invite_detailed_data')}
                             </AppText>
                             <AppText
                                 className="font-medium text-[--color-text-subtle] text-center"
@@ -404,7 +410,7 @@ const Invite = () => {
                                 fontFamily="medium"
                                 useFontForAllLanguages
                             >
-                                前往后台代理
+                                {t('invite_go_to_agent_backend')}
                             </AppText>
                         </View>
                     </AppButton>
@@ -414,6 +420,7 @@ const Invite = () => {
                         className="flex-1 rounded-full border border-[--color-border-header3]"
                         style={{ height: pv(44) }}
                         onPress={() => navigation.navigate('AgentApply')}
+                        disabled
                     >
                         <View className="items-center justify-center">
                             <AppText
@@ -422,7 +429,7 @@ const Invite = () => {
                                 fontFamily="medium"
                                 useFontForAllLanguages
                             >
-                                加入代理计划
+                                {t('invite_join_agent_plan')}
                             </AppText>
                             <AppText
                                 className="font-medium text-[--color-text-subtle] text-center"
@@ -430,7 +437,7 @@ const Invite = () => {
                                 fontFamily="medium"
                                 useFontForAllLanguages
                             >
-                                更高返佣比例
+                                {t('invite_higher_rebate_rate')}
                             </AppText>
                         </View>
                     </AppButton>
@@ -443,7 +450,7 @@ const Invite = () => {
                     textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
                     onPress={() => inviteShareModalRef.current?.open()}
                 >
-                    邀请好友
+                    {t('invite_share_modal_title')}
                 </AppButton>
             </View>
         </View>

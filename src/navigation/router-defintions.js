@@ -505,13 +505,13 @@ export const publicRoutes = [
         component: CommissionRecord,
         headerShown: true,
         presentation: 'card',
-        title: '返佣记录',
+        title: 'invite_commission_record_title',
     },
     {
         routeName: 'AgentApply',
         component: AgentApply,
         headerShown: true,
         presentation: 'card',
-        title: '加入代理计划',
+        title: 'invite_join_agent_plan_title',
     },
 ]

@@ -45,7 +45,7 @@ const formatRecordItem = (item) => ({
     uid: String(item.user_id ?? '--'),
     date: formatRegisterDate(item.register_time),
     amount: formatRebateAmount(item.rebate_amount),
-    remarkLabel: '手续费返佣',
+    remarkLabelKey: 'invite_commission_fee_rebate',
     raw: item,
 })
 

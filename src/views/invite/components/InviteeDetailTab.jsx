@@ -2,11 +2,12 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { View, FlatList, StyleSheet, ActivityIndicator, RefreshControl, Pressable } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppText from '@/components/AppText'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
-import InviteSortFilterSheet, { INVITE_SORT_OPTIONS } from './InviteSortFilterSheet'
+import InviteSortFilterSheet, { getInviteSortOptions } from './InviteSortFilterSheet'
 import useInvitationRecords, { getRecordItemKey } from '../hooks/useInvitationRecords'
 import { jsTheme } from '@/theme/jstheme'
 import {
@@ -61,6 +62,7 @@ function RecordListSkeleton({ isAgentUser }) {
 }
 
 const InviteeDetailTab = ({ isAgentUser = false }) => {
+    const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
@@ -69,10 +71,10 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
     const { records, initialLoading, refreshing, loadingMore, hasMore, loadMore, onRefresh } =
         useInvitationRecords({ isAgentUser })
 
-    const selectedSortLabel = useMemo(
-        () => INVITE_SORT_OPTIONS.find((option) => option.key === sortKey)?.label ?? '时间从近到远',
-        [sortKey],
-    )
+    const selectedSortLabel = useMemo(() => {
+        const options = getInviteSortOptions(t)
+        return options.find((option) => option.key === sortKey)?.label ?? t('invite_sort_time_desc')
+    }, [sortKey, t])
 
     const handleLoadMore = useCallback(() => {
         if (!hasMore || loadingMore || refreshing) return
@@ -120,7 +122,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                {item.remarkLabel}
+                                {t(item.remarkLabelKey)}
                             </AppText>
                         </View>
                     ) : (
@@ -135,14 +137,18 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                 </View>
             )
         },
-        [isAgentUser],
+        [isAgentUser, t],
     )
 
     const keyExtractor = useCallback((item) => getRecordItemKey(item), [])
 
     const renderEmpty = useCallback(
-        () => <EmptyDataComponent showEmpty customText="暂无邀请用户明细" />,
-        [],
+        () => (
+            <View style={styles.emptyState}>
+                <EmptyDataComponent showEmpty customText={t('invite_empty_invitee_details')} />
+            </View>
+        ),
+        [t],
     )
 
     return (
@@ -188,7 +194,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                直推人数
+                                {t('invite_direct_referral_count')}
                             </AppText>
                         </View>
                         <View style={styles.statsColumn}>
@@ -205,7 +211,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                间推人数
+                                {t('invite_indirect_referral_count')}
                             </AppText>
                         </View>
                     </View>
@@ -213,11 +219,12 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
             )}
 
             {/* 记录列表 */}
-            <View style={{ marginTop: pv(12) }}>
+            <View style={styles.listSection}>
                 {initialLoading ? (
                     <RecordListSkeleton isAgentUser={isAgentUser} />
                 ) : (
                     <FlatList
+                        style={styles.list}
                         data={records}
                         renderItem={renderItem}
                         keyExtractor={keyExtractor}
@@ -306,12 +313,26 @@ const styles = StyleSheet.create({
     statsLabel: {
         fontSize: pf(12),
     },
+    listSection: {
+        flex: 1,
+        marginTop: pv(12),
+    },
+    list: {
+        flex: 1,
+    },
     // 列表
     listContent: {
         paddingHorizontal: ps(20),
     },
     emptyListContent: {
         flexGrow: 1,
+        justifyContent: 'center',
+    },
+    emptyState: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: pv(320),
+        paddingTop: pv(100),
     },
     listItem: {
         flexDirection: 'row',

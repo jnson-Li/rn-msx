@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import CommissionFeeTab from './CommissionFeeTab'
 import InviteeDetailTab from './InviteeDetailTab'
@@ -17,16 +18,21 @@ const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
 
 // TODO: 接口就绪后从 API 获取用户类型
-const TABS = [
-    { key: 'commission', label: '手续费返佣' },
-    { key: 'invitees', label: '邀请用户明细' },
+const TAB_KEYS = [
+    { key: 'commission', labelKey: 'invite_tab_commission_fee' },
+    { key: 'invitees', labelKey: 'invite_tab_invitee_details' },
 ]
 
 const CommissionRecord = ({ onBack }) => {
+    const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
 
     const [activeTab, setActiveTab] = useState('commission')
+    const tabs = useMemo(
+        () => TAB_KEYS.map((tab) => ({ ...tab, label: t(tab.labelKey) })),
+        [t],
+    )
 
     const { isAgentUser } = useInviteInfo()
 
@@ -35,7 +41,7 @@ const CommissionRecord = ({ onBack }) => {
             {/* Tab 栏 */}
             <View style={styles.tabBarWrapper} className="border-b border-[--color-border-header]">
                 <View style={styles.tabBar}>
-                    {TABS.map((tab) => {
+                    {tabs.map((tab) => {
                         const isActive = activeTab === tab.key
                         return (
                             <Pressable

@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo } from 'react'
 import { View, Pressable, FlatList, StyleSheet } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
 import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
@@ -23,9 +24,9 @@ const DATE_FORMAT = 'YYYY-MM-DD'
 
 const SKELETON_ROWS = 8
 
-const COMMISSION_TYPE_LABELS = {
-    direct: '手续费返佣(直推)',
-    indirect: '手续费返佣(间推)',
+const COMMISSION_TYPE_LABEL_KEYS = {
+    direct: 'invite_commission_type_direct',
+    indirect: 'invite_commission_type_indirect',
 }
 
 // 模拟数据（上线前替换为真实接口）
@@ -104,6 +105,7 @@ function TotalEarningsSkeleton() {
 }
 
 const CommissionFeeTab = ({ isAgentUser = false }) => {
+    const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
@@ -168,7 +170,7 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                {COMMISSION_TYPE_LABELS[item.type]}
+                                {t(COMMISSION_TYPE_LABEL_KEYS[item.type])}
                             </AppText>
                         </View>
                     ) : (
@@ -183,14 +185,14 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
                 </View>
             )
         },
-        [isAgentUser],
+        [isAgentUser, t],
     )
 
     const keyExtractor = useCallback((item) => item.id, [])
 
     const renderEmpty = useCallback(
-        () => <EmptyDataComponent showEmpty customText="暂无返佣记录" />,
-        [],
+        () => <EmptyDataComponent showEmpty customText={t('invite_empty_commission_records')} />,
+        [t],
     )
 
     return (
@@ -220,7 +222,7 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
                             fontFamily="regular"
                             useFontForAllLanguages
                         >
-                            北京时间6点前更新昨日的返佣金额
+                            {t('invite_rebate_update_hint')}
                         </AppText>
                     </View>
                 )}
@@ -249,7 +251,7 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
                                 fontFamily="regular"
                                 useFontForAllLanguages
                             >
-                                总收益(USDT)
+                                {t('invite_total_earnings_usdt')}
                             </AppText>
                         </View>
                     )}

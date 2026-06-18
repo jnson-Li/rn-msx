@@ -33,7 +33,6 @@ import TgIcon from '@/assets/icon/share/TgIcon'
 const s = (n) => scale(n)
 const vs = (n) => verticalScale(n)
 
-// Figma 分享卡片 342×401.44（bgInvite @2x: 684×803）
 const FIGMA = {
     cardHeight: vs(401),
     cardRadius: s(10),
@@ -50,7 +49,7 @@ const FIGMA = {
     logoWidth: s(75),
     logoHeight: vs(26),
     titleColWidth: s(138),
-    titlePaddingTop: vs(26),
+    titlePaddingTop: vs(0),
     titleFontSize: s(23),
     titleLineHeight: vs(33),
     illustrationWidth: s(150),
@@ -78,11 +77,25 @@ const CARD_COLOR = {
     divider: 'rgba(255,255,255,0.12)',
 }
 
+const INVITE_SHARE_SLOGAN_KEYS = [
+    'invite_share_slogan_1',
+    'invite_share_slogan_2',
+    'invite_share_slogan_3',
+]
+
+const getSloganLines = (t, key) => t(key).split('\n').filter(Boolean)
+
+const pickRandomSloganKey = () =>
+    INVITE_SHARE_SLOGAN_KEYS[Math.floor(Math.random() * INVITE_SHARE_SLOGAN_KEYS.length)]
+
 const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
+    const { t } = useTranslation()
     const [isOpen, setIsOpen] = useState(false)
+    const [sloganLines, setSloganLines] = useState(() =>
+        getSloganLines(t, INVITE_SHARE_SLOGAN_KEYS[0]),
+    )
     const toast = useToast()
     const imageRef = useRef(null)
-    const { t, i18n } = useTranslation()
     const [showPermissionModal, setShowPermissionModal] = useState(false)
     const { theme } = useSelector((state) => state.user)
     const isLight = theme === 'light'
@@ -99,10 +112,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
     }, [])
 
     const handleNavigate = async (to) => {
-        const shareText =
-            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
-                ? '来，分你一半，一起躺赚返佣 🚀'
-                : 'Come share the rewards with me 🚀'
+        const shareText = sloganLines.join(' ')
         try {
             switch (to) {
                 case 'X':
@@ -125,10 +135,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
 
     const handleCopyLink = () => {
         if (!inviteLink) return
-        const shareText =
-            i18n?.language === 'zh' || i18n?.language === 'zh_TW'
-                ? `来，分你一半，一起躺赚返佣 🚀\n邀请码: ${inviteCode}\n${inviteLink}`
-                : `Come share the rewards with me 🚀\nInvite Code: ${inviteCode}\n${inviteLink}`
+        const shareText = `${sloganLines.join('\n')}\n${t('invite_share_invite_code')}: ${inviteCode}\n${inviteLink}`
         useCopyToClipboard(shareText).then(() => {
             toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
         })
@@ -212,6 +219,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
 
     useImperativeHandle(ref, () => ({
         open: () => {
+            setSloganLines(getSloganLines(t, pickRandomSloganKey()))
             setIsOpen(true)
         },
         close: () => closeShareSheet(),
@@ -221,7 +229,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
         <>
             <Actionsheet isOpen={isOpen} onClose={closeShareSheet}>
                 <ActionsheetBackdrop className="bg-black/60" />
-                <ActionsheetContent className="rounded-t-[16px] border-0 bg-[--color-background-window] px-0">
+                <ActionsheetContent className="rounded-t-[16px] border-0 bg-[--color-background-primary100] px-0">
                     {/* Drag Indicator */}
                     <View
                         className="items-center justify-center"
@@ -238,13 +246,16 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                     </View>
 
                     {/* Title */}
-                    <View className="items-center justify-center" style={{ height: FIGMA.titleAreaHeight }}>
+                    <View
+                        className="items-center justify-center"
+                        style={{ height: FIGMA.titleAreaHeight }}
+                    >
                         <AppText
                             style={{ fontSize: FIGMA.modalTitleSize }}
                             className="text-center text-[--color-text]"
                             fontFamily="medium"
                         >
-                            邀请好友
+                            {t('invite_share_modal_title')}
                         </AppText>
                     </View>
 
@@ -257,9 +268,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                         }}
                     >
                         {/* Share Card */}
-                        <View
-                            style={{ borderRadius: FIGMA.cardRadius, overflow: 'hidden' }}
-                        >
+                        <View style={{ borderRadius: FIGMA.cardRadius, overflow: 'hidden' }}>
                             <ViewShot
                                 ref={imageRef}
                                 style={{
@@ -326,7 +335,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                         color: CARD_COLOR.text,
                                                     }}
                                                 >
-                                                    {'来，分你一半\n一起躺赚返佣'}
+                                                    {sloganLines.join('\n')}
                                                 </AppText>
                                             </View>
                                             <View
@@ -346,7 +355,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                     color: CARD_COLOR.subtle,
                                                 }}
                                             >
-                                                我的邀请码
+                                                {t('invite_share_my_invite_code')}
                                             </AppText>
                                             <AppText
                                                 fontFamily="bold"
@@ -377,7 +386,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                             color: CARD_COLOR.subtle,
                                                         }}
                                                     >
-                                                        扫码加入MSX
+                                                        {t('share_join_text')}
                                                     </AppText>
                                                     <AppText
                                                         fontFamily="medium"
@@ -386,7 +395,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                             color: CARD_COLOR.text,
                                                         }}
                                                     >
-                                                        让优质资产自由流通
+                                                        {t('stonks_brand_slogan')}
                                                     </AppText>
                                                 </View>
 
@@ -421,7 +430,10 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
 
                         {/* Share Buttons - 与 ShareModal 保持一致 */}
                         <HStack className="items-start justify-between px-[10px] gap-[16px]">
-                            <View className="flex flex-col items-center" style={{ gap: FIGMA.shareBtnGap }}>
+                            <View
+                                className="flex flex-col items-center"
+                                style={{ gap: FIGMA.shareBtnGap }}
+                            >
                                 <Pressable
                                     className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${isLight ? 'bg-[#55B813]' : 'bg-[--color-background-primary100]'}`}
                                     onPress={() => checkHandle()}
@@ -436,7 +448,10 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                 </AppText>
                             </View>
 
-                            <View className="flex flex-col items-center" style={{ gap: FIGMA.shareBtnGap }}>
+                            <View
+                                className="flex flex-col items-center"
+                                style={{ gap: FIGMA.shareBtnGap }}
+                            >
                                 <Pressable
                                     className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${isLight ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
                                     onPress={() => handleNavigate('X')}
@@ -452,7 +467,10 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                 </AppText>
                             </View>
 
-                            <View className="flex flex-col items-center" style={{ gap: FIGMA.shareBtnGap }}>
+                            <View
+                                className="flex flex-col items-center"
+                                style={{ gap: FIGMA.shareBtnGap }}
+                            >
                                 <Pressable
                                     className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${isLight ? 'bg-[#51aae4]' : 'bg-[--color-background-primary100]'}`}
                                     onPress={() => handleNavigate('Telegram')}
@@ -468,7 +486,10 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                 </AppText>
                             </View>
 
-                            <View className="flex flex-col items-center" style={{ gap: FIGMA.shareBtnGap }}>
+                            <View
+                                className="flex flex-col items-center"
+                                style={{ gap: FIGMA.shareBtnGap }}
+                            >
                                 <Pressable
                                     className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${isLight ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
                                     onPress={handleCopyLink}
