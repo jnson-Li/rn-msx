@@ -19,6 +19,7 @@ type ButtonType =
     | 'withdraw'
     | 'darkdeal'
     | 'contrast'
+    | 'inviteOutline'
 
 interface AppButtonProps {
     children: ReactNode
@@ -98,6 +99,12 @@ const BUTTON_THEME_MAP = {
             disabledBg: 'bg-[#EAEAEA]',
             disabledText: 'text-[#AFAFAF]',
         },
+        inviteOutline: {
+            bg: 'bg-transparent',
+            text: 'text-[--color-text]',
+            disabledBg: 'bg-transparent',
+            disabledText: 'text-[--color-text-subtle]',
+        },
     },
     dark: {
         primary: {
@@ -159,6 +166,12 @@ const BUTTON_THEME_MAP = {
             text: 'text-[#FFFFFF]',
             disabledBg: 'bg-[#EAEAEA]',
             disabledText: 'text-[#AFAFAF]',
+        },
+        inviteOutline: {
+            bg: 'bg-transparent',
+            text: 'text-[#FFFFFF]',
+            disabledBg: 'bg-transparent',
+            disabledText: 'text-[rgba(255,255,255,0.4)]',
         },
     },
 } as const
