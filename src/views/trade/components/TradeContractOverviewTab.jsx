@@ -169,8 +169,7 @@ function formatOverviewPrice(value, language) {
     if (!Number.isFinite(numericValue)) return PLACEHOLDER
 
     const sign = numericValue < 0 ? '-' : ''
-    const currencySymbol = isZhOverviewLanguage(language) ? '\u00A5' : '$'
-    return `${sign}${currencySymbol}${formatOverviewFullNumber(Math.abs(numericValue), 8)}`
+    return `${sign}$${formatOverviewFullNumber(Math.abs(numericValue), 8)}`
 }
 
 function formatOverviewCompactMoney(value, language) {
@@ -178,8 +177,7 @@ function formatOverviewCompactMoney(value, language) {
     if (!Number.isFinite(numericValue)) return PLACEHOLDER
 
     const sign = numericValue < 0 ? '-' : ''
-    const currencySymbol = isZhOverviewLanguage(language) ? '\u00A5' : '$'
-    return `${sign}${currencySymbol}${formatOverviewCompactNumber(Math.abs(numericValue), language)}`
+    return `${sign}$${formatOverviewCompactNumber(Math.abs(numericValue), language)}`
 }
 
 function formatOverviewDate(value) {
