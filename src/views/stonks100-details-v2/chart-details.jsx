@@ -467,7 +467,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             stockDetail={currentUS}
                             extInfo={extInfo}
                             market={market}
-                            precision={2}
+                            precision={currentUS?.pricePrecision || 2}
                         />
                         <View
                             style={[
