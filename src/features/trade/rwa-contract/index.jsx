@@ -70,6 +70,7 @@ function RwaContractView({ symbol }) {
                 }
                 symbol={symbol}
                 contractType={1}
+                pricePrecision={Number(currentContract?.pricePrecision ?? 2)}
             />
         </View>
     )

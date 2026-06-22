@@ -257,12 +257,14 @@ export default function TradePageSymbolHeader({
             : activeMode === 'rwaContract'
               ? 'rwa_futures'
               : 'crypto_futures'
-
+    const precision =
+        activeMode === 'spot' ? spotPreview?.pricePrecision : contractDetail?.pricePrecision
     return (
         <>
             <TradeSymbolHeader
                 displaySymbol={displaySymbol}
                 price={displayPrice}
+                precision={precision}
                 change={displayChange}
                 changePercent={displayChangePercent}
                 theme={theme}
