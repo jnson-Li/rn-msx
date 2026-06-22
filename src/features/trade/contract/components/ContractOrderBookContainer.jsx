@@ -175,7 +175,13 @@ function replayBufferedPatches(snapshotOrderBook, bufferedPatches = []) {
 }
 
 // 统一管理订单簿完整生命周期：步距、快照、重放、重同步和展示数据。
-function ContractOrderBookContainer({ height, symbol, contractType, amountSymbolUnit = 'USDT' }) {
+function ContractOrderBookContainer({
+    height,
+    symbol,
+    contractType,
+    amountSymbolUnit = 'USDT',
+    pricePrecision = 2,
+}) {
     const orderBookStepSheetRef = useRef(null)
     const mergedOrderBookRef = useRef(null)
     const bufferedRealtimePatchesRef = useRef([])
@@ -393,6 +399,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
                 height={height}
                 {...(displayOrderBook ?? {})}
                 amountSymbolUnit={amountSymbolUnit}
+                pricePrecision={pricePrecision}
                 priceScaleLabel={orderBookPriceScaleLabel}
                 priceScaleEnabled={orderBookPriceScaleEnabled}
                 priceScaleArrowAnimatedStyle={orderBookArrowAnimatedStyle}

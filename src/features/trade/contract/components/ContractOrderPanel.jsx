@@ -39,6 +39,7 @@ export default function ContractOrderPanel({
     marginModeLabel,
     symbol,
     contractType,
+    pricePrecision = 2,
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
@@ -379,6 +380,7 @@ export default function ContractOrderPanel({
                         symbol={symbol}
                         contractType={contractType}
                         amountSymbolUnit={quantityUnit ?? 'USDT'}
+                        pricePrecision={pricePrecision}
                     />
                 </View>
             </View>

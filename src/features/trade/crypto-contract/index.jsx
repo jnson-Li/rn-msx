@@ -69,6 +69,7 @@ function CryptoContractView({ symbol }) {
                 }
                 symbol={symbol}
                 contractType={3}
+                pricePrecision={Number(currentContract?.pricePrecision ?? 2)}
             />
         </View>
     )
