@@ -377,7 +377,7 @@ function TradeQuoteStatsPanel({
     const approxPriceText =
         approxPrice === undefined || approxPrice === null
             ? '--'
-            : formatNumberWithCommasFixed2(approxPrice, '--', 2)
+            : formatNumberWithCommasFixed2(approxPrice, '--', precision)
 
     const changeText = hasValue(changePercent)
         ? `${Number(changePercent) > 0 ? '+' : ''}${truncateDecimals5(changePercent, 2)}%`

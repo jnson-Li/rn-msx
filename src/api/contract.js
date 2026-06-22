@@ -155,7 +155,8 @@ export const favoriteDelete = (params) => {
 // 获取合约详情
 export const queryContractDetail = (data, params) => {
     return service({
-        url: `/api/v1/stockhome/detail/${data}`,
+        // url: `/api/v1/stockhome/detail/${data}`,
+        url: `/api/v1/co/spot/product/detail/${data}`,
         method: 'get',
         params: params,
     })
