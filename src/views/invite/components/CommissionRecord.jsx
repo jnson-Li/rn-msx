@@ -17,13 +17,12 @@ const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
 
-// TODO: 接口就绪后从 API 获取用户类型
 const TAB_KEYS = [
     { key: 'commission', labelKey: 'invite_tab_commission_fee' },
     { key: 'invitees', labelKey: 'invite_tab_invitee_details' },
 ]
 
-const CommissionRecord = ({ onBack }) => {
+const CommissionRecord = () => {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]

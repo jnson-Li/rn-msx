@@ -41,8 +41,15 @@ export function useLoadMore(fetchFunction, options = {}) {
     // 使用ref记录是否已初始化和最新状态
     const initialized = useRef(false)
     const loadingRef = useRef(false)
+    const refreshingRef = useRef(false)
+    const initialLoadCompleteRef = useRef(false)
     const paginationRef = useRef(pagination)
     const extraParamsRef = useRef(extraParams)
+
+    const syncPagination = useCallback((nextPagination) => {
+        paginationRef.current = nextPagination
+        setPagination(nextPagination)
+    }, [])
 
     // 同步更新ref
     useEffect(() => {
@@ -66,6 +73,8 @@ export function useLoadMore(fetchFunction, options = {}) {
 
             // 如果是刷新，先清空数据
             if (isRefresh) {
+                initialLoadCompleteRef.current = false
+                refreshingRef.current = true
                 setData([])
             }
 
@@ -99,6 +108,10 @@ export function useLoadMore(fetchFunction, options = {}) {
             } finally {
                 loadingRef.current = false
                 loadingState(false)
+                if (isRefresh) {
+                    refreshingRef.current = false
+                    initialLoadCompleteRef.current = true
+                }
             }
         },
         [fetchFunction, formatter, getItemKey, getHasMore],
@@ -107,7 +120,15 @@ export function useLoadMore(fetchFunction, options = {}) {
     // 加载更多
     const loadMore = useCallback(
         async (additionalParams = {}) => {
-            if (!hasMore || loading || loadingRef.current) return
+            if (
+                !initialLoadCompleteRef.current ||
+                !hasMore ||
+                loading ||
+                loadingRef.current ||
+                refreshingRef.current
+            ) {
+                return
+            }
 
             const currentPagination = paginationRef.current
             const nextPageIndex = currentPagination.PageIndex + 1
@@ -116,10 +137,11 @@ export function useLoadMore(fetchFunction, options = {}) {
                 PageIndex: nextPageIndex,
             }
 
+            paginationRef.current = nextPaginationParams
             await fetchData(nextPaginationParams, additionalParams)
-            setPagination(nextPaginationParams)
+            syncPagination(nextPaginationParams)
         },
-        [hasMore, loading, fetchData],
+        [hasMore, loading, fetchData, syncPagination],
     )
 
     // 刷新
@@ -129,11 +151,12 @@ export function useLoadMore(fetchFunction, options = {}) {
                 PageIndex: initialPageIndex,
                 PageSize: initialPageSize,
             }
+            paginationRef.current = initialPaginationParams
             await fetchData(initialPaginationParams, additionalParams, true)
-            setPagination(initialPaginationParams)
+            syncPagination(initialPaginationParams)
             setHasMore(true)
         },
-        [initialPageIndex, initialPageSize, fetchData],
+        [initialPageIndex, initialPageSize, fetchData, syncPagination],
     )
 
     // 更新额外参数并重新加载数据
@@ -153,21 +176,25 @@ export function useLoadMore(fetchFunction, options = {}) {
     // 重置所有数据和参数
     const reset = useCallback(
         async (newParams = {}) => {
-            setExtraParams({ ...initialParams, ...newParams })
-            setData([])
-            setHasMore(true)
-
+            const mergedParams = { ...initialParams, ...newParams }
             const initialPaginationParams = {
                 PageIndex: initialPageIndex,
                 PageSize: initialPageSize,
             }
-            setPagination(initialPaginationParams)
 
-            setTimeout(() => {
-                fetchData(initialPaginationParams, {}, true)
-            }, 0)
+            initialLoadCompleteRef.current = false
+            refreshingRef.current = true
+            extraParamsRef.current = mergedParams
+            paginationRef.current = initialPaginationParams
+
+            setExtraParams(mergedParams)
+            setData([])
+            setHasMore(true)
+            syncPagination(initialPaginationParams)
+
+            await fetchData(initialPaginationParams, {}, true)
         },
-        [initialParams, initialPageIndex, initialPageSize, fetchData],
+        [initialParams, initialPageIndex, initialPageSize, fetchData, syncPagination],
     )
 
     // 手动触发加载（支持自定义参数）
@@ -191,16 +218,15 @@ export function useLoadMore(fetchFunction, options = {}) {
     useEffect(() => {
         if (immediate && !initialized.current) {
             initialized.current = true
-            fetchData(
-                {
-                    PageIndex: initialPageIndex,
-                    PageSize: initialPageSize,
-                },
-                {},
-                true,
-            )
+            const initialPaginationParams = {
+                PageIndex: initialPageIndex,
+                PageSize: initialPageSize,
+            }
+            paginationRef.current = initialPaginationParams
+            syncPagination(initialPaginationParams)
+            fetchData(initialPaginationParams, {}, true)
         }
-    }, [immediate, initialPageIndex, initialPageSize])
+    }, [immediate, initialPageIndex, initialPageSize, fetchData, syncPagination])
 
     const patchData = useCallback((patcher) => {
         setData((current) => patcher(Array.isArray(current) ? current : []))

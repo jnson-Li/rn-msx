@@ -13,8 +13,28 @@ const formatRate = (value) => {
 }
 
 const formatRebateAmount = (value) => {
+    if (value !== null && value !== undefined && value !== '' && Number(value) === 0) {
+        return '0'
+    }
     const formatted = formatNumberWithCommasFixed2(value, '--', 2)
-    return formatted === '--' ? '--' : `${formatted}`
+    return formatted === '--' ? '--' : formatted
+}
+
+const calcIndirectInviteCount = (teamCount, invitedCount) => {
+    if (
+        teamCount === null ||
+        teamCount === undefined ||
+        teamCount === '' ||
+        invitedCount === null ||
+        invitedCount === undefined ||
+        invitedCount === ''
+    ) {
+        return '--'
+    }
+    const team = Number(teamCount)
+    const invited = Number(invitedCount)
+    if (Number.isNaN(team) || Number.isNaN(invited)) return '--'
+    return String(team - invited)
 }
 
 export const useAgentSummary = (isAgentUser) => {
@@ -46,9 +66,13 @@ export const useAgentSummary = (isAgentUser) => {
         spotRate: formatRate(agentSummary?.spot_rebate_ratio),
         contractRate: formatRate(agentSummary?.contract_rebate_ratio),
         totalRebate: formatRebateAmount(agentSummary?.total_rebate),
-        yesterdayRebate: '--',
+        yesterdayRebate: formatRebateAmount(agentSummary?.yesterday_rebate),
         directInviteCount: displayValue(agentSummary?.invited_count),
-        teamCount: '--',
+        indirectInviteCount: calcIndirectInviteCount(
+            agentSummary?.team_count,
+            agentSummary?.invited_count,
+        ),
+        teamCount: displayValue(agentSummary?.team_count),
         refetch: fetchAgentSummary,
     }
 }

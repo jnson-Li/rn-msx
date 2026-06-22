@@ -20,11 +20,13 @@ const WHEEL_VISIBLE_COUNT = 5
 const pad2 = (value) => String(value).padStart(2, '0')
 const formatDate = (date) => dayjs(date).format(DATE_FORMAT)
 
-const getPresetRange = (days, today) => {
+export const getPresetRange = (days, today = dayjs().startOf('day')) => {
     const end = today
     const start = today.subtract(days - 1, 'day')
     return { start: start.toDate(), end: end.toDate() }
 }
+
+export const getDefaultDateRange = (days = 7) => getPresetRange(days)
 
 const matchPreset = (start, end, today) => {
     const endDay = dayjs(end).startOf('day')

@@ -33,12 +33,48 @@ export const getInvitationRecords = (params) => {
     })
 }
 
-// 获取个人用户邀请汇总及邀请用户明细（分页）
+// 获取代理用户团队邀请列表（分页）
+export const getAgentTeamList = (data) => {
+    return service({
+        url: `/api/v1/invitation-management/agent-team-list`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取个人用户邀请汇总（分页）
 export const getInvitePersonList = (params) => {
     return service({
         url: `/api/v1/invitation/count`,
         method: 'get',
         params,
+    })
+}
+
+// 获取个人用户邀请用户明细列表（分页）
+export const getInvitationDetails = (data) => {
+    return service({
+        url: `/api/v1/invitation/details`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取个人用户手续费返佣记录（分页）
+export const getCommissionRebate = (data) => {
+    return service({
+        url: `/api/v1/invitation/commission-rebate`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取代理用户手续费返佣记录（分页）
+export const getAgentCommissionRebate = (data) => {
+    return service({
+        url: `/api/v1/invitation-management/agent-commission-rebate`,
+        method: 'post',
+        data,
     })
 }
 

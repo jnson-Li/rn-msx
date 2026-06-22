@@ -229,7 +229,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
         <>
             <Actionsheet isOpen={isOpen} onClose={closeShareSheet}>
                 <ActionsheetBackdrop className="bg-black/60" />
-                <ActionsheetContent className="rounded-t-[16px] border-0 bg-[--color-background-primary100] px-0">
+                <ActionsheetContent className="rounded-t-[16px] border-0 bg-[--color-background-window] px-0">
                     {/* Drag Indicator */}
                     <View
                         className="items-center justify-center"

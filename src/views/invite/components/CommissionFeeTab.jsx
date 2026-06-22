@@ -1,5 +1,12 @@
 import React, { useState, useCallback, useMemo } from 'react'
-import { View, Pressable, FlatList, StyleSheet } from 'react-native'
+import {
+    View,
+    Pressable,
+    FlatList,
+    StyleSheet,
+    ActivityIndicator,
+    RefreshControl,
+} from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -7,8 +14,11 @@ import SkeletonLoading from 'expo-skeleton-loading'
 import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import DateRangePickerSheet from '@/components/DateRangePickerSheet'
+import DateRangePickerSheet, { getDefaultDateRange } from '@/components/DateRangePickerSheet'
 import CalendarIcon from '@/assets/icon/accont/CalendarIcon'
+import useCommissionRebateRecords, {
+    getRecordItemKey,
+} from '../hooks/useCommissionRebateRecords'
 import { jsTheme } from '@/theme/jstheme'
 import {
     proportionalScale,
@@ -28,28 +38,6 @@ const COMMISSION_TYPE_LABEL_KEYS = {
     direct: 'invite_commission_type_direct',
     indirect: 'invite_commission_type_indirect',
 }
-
-// 模拟数据（上线前替换为真实接口）
-const MOCK_DATA = [
-    { id: '1', uid: '389406', date: '2026/01/24', amount: '+53.25 USDT', type: 'direct' },
-    { id: '2', uid: '512893', date: '2026/01/24', amount: '+12.80 USDT', type: 'direct' },
-    { id: '3', uid: '207641', date: '2026/01/23', amount: '+88.50 USDT', type: 'indirect' },
-    { id: '4', uid: '445012', date: '2026/01/23', amount: '+5.10 USDT', type: 'direct' },
-    { id: '5', uid: '389406', date: '2026/01/22', amount: '+120.00 USDT', type: 'direct' },
-    { id: '6', uid: '601847', date: '2026/01/22', amount: '+33.75 USDT', type: 'indirect' },
-    { id: '7', uid: '773291', date: '2026/01/21', amount: '+7.60 USDT', type: 'direct' },
-    { id: '8', uid: '158034', date: '2026/01/21', amount: '+201.40 USDT', type: 'direct' },
-    { id: '9', uid: '389406', date: '2026/01/20', amount: '+45.00 USDT', type: 'direct' },
-    { id: '10', uid: '924567', date: '2026/01/20', amount: '+16.30 USDT', type: 'direct' },
-    { id: '11', uid: '681023', date: '2026/01/19', amount: '+72.15 USDT', type: 'indirect' },
-    { id: '12', uid: '445012', date: '2026/01/19', amount: '+9.90 USDT', type: 'direct' },
-    { id: '13', uid: '310855', date: '2026/01/18', amount: '+55.00 USDT', type: 'direct' },
-    { id: '14', uid: '389406', date: '2026/01/18', amount: '+28.45 USDT', type: 'direct' },
-    { id: '15', uid: '512893', date: '2026/01/17', amount: '+140.20 USDT', type: 'direct' },
-    { id: '16', uid: '207641', date: '2026/01/17', amount: '+3.50 USDT', type: 'indirect' },
-]
-
-const MOCK_TOTAL_EARNINGS = '293,485.34'
 
 // 骨架屏单行
 function RecordRowSkeleton({ isAgentUser }) {
@@ -88,40 +76,31 @@ function RecordListSkeleton({ isAgentUser }) {
     )
 }
 
-// 总收益卡片骨架屏
-function TotalEarningsSkeleton() {
-    const theme = useSelector((state) => state.user.theme)
-    const background = theme === 'light' ? '#d9d9d9' : '#555555'
-    const highlight = theme === 'light' ? '#ffffff' : '#666666'
-
-    return (
-        <SkeletonLoading background={background} highlight={highlight}>
-            <View style={skeletonStyles.summaryCard}>
-                <View style={skeletonStyles.summaryValueBlock} />
-                <View style={skeletonStyles.summaryLabelBlock} />
-            </View>
-        </SkeletonLoading>
-    )
-}
-
 const CommissionFeeTab = ({ isAgentUser = false }) => {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
 
-    const [loading, setLoading] = useState(true)
-    const [dateRange, setDateRange] = useState(() => ({
-        start: dayjs().subtract(30, 'day').toDate(),
-        end: dayjs().toDate(),
-    }))
+    const [dateRange, setDateRange] = useState(() => getDefaultDateRange(7))
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
 
-    // TODO: 上线前改为真实接口请求，移除 loading 模拟
-    React.useEffect(() => {
-        const timer = setTimeout(() => setLoading(false), 1200)
-        return () => clearTimeout(timer)
-    }, [])
+    const {
+        records,
+        periodTotalRebate,
+        initialLoading,
+        refreshing,
+        loadingMore,
+        hasMore,
+        loadMore,
+        onRefresh,
+    } = useCommissionRebateRecords({
+        isAgentUser,
+        startDate: dateRange.start,
+        endDate: dateRange.end,
+    })
+
+    const loading = initialLoading
 
     const dateText = useMemo(
         () =>
@@ -132,6 +111,11 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
     const handleDateConfirm = useCallback(({ start, end }) => {
         setDateRange({ start, end })
     }, [])
+
+    const handleLoadMore = useCallback(() => {
+        if (!hasMore || loadingMore || refreshing || initialLoading || records.length === 0) return
+        loadMore()
+    }, [hasMore, loadingMore, refreshing, initialLoading, records.length, loadMore])
 
     // 列表项渲染
     const renderItem = useCallback(
@@ -164,14 +148,16 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
                             >
                                 {item.amount}
                             </AppText>
-                            <AppText
-                                className="text-[--color-text-subtle-weak]"
-                                style={[styles.typeText, styles.rightAlignText]}
-                                fontFamily="regular"
-                                useFontForAllLanguages
-                            >
-                                {t(COMMISSION_TYPE_LABEL_KEYS[item.type])}
-                            </AppText>
+                            {item.type ? (
+                                <AppText
+                                    className="text-[--color-text-subtle-weak]"
+                                    style={[styles.typeText, styles.rightAlignText]}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
+                                    {t(COMMISSION_TYPE_LABEL_KEYS[item.type])}
+                                </AppText>
+                            ) : null}
                         </View>
                     ) : (
                         <View style={styles.listItemRight}>
@@ -190,7 +176,7 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
         [isAgentUser, t],
     )
 
-    const keyExtractor = useCallback((item) => item.id, [])
+    const keyExtractor = useCallback((item) => getRecordItemKey(item), [])
 
     const renderEmpty = useCallback(
         () => <EmptyDataComponent showEmpty customText={t('invite_empty_commission_records')} />,
@@ -233,40 +219,37 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
             {/* 代理用户：总收益卡片 */}
             {isAgentUser && (
                 <View style={styles.summarySection}>
-                    {loading ? (
-                        <TotalEarningsSkeleton />
-                    ) : (
-                        <View
-                            className="bg-[--color-bg-rh] items-center justify-center"
-                            style={styles.summaryCard}
+                    <View
+                        className="bg-[--color-bg-rh] items-center justify-center"
+                        style={styles.summaryCard}
+                    >
+                        <AppText
+                            className="font-bold text-[--color-text]"
+                            style={styles.summaryValue}
+                            fontFamily="bold"
                         >
-                            <AppText
-                                className="font-bold text-[--color-text]"
-                                style={styles.summaryValue}
-                                fontFamily="bold"
-                            >
-                                {MOCK_TOTAL_EARNINGS}
-                            </AppText>
-                            <AppText
-                                className="text-[--color-text-subtle]"
-                                style={styles.summaryLabel}
-                                fontFamily="regular"
-                                useFontForAllLanguages
-                            >
-                                {t('invite_total_earnings_usdt')}
-                            </AppText>
-                        </View>
-                    )}
+                            {initialLoading ? '--' : periodTotalRebate}
+                        </AppText>
+                        <AppText
+                            className="text-[--color-text-subtle]"
+                            style={styles.summaryLabel}
+                            fontFamily="regular"
+                            useFontForAllLanguages
+                        >
+                            {t('invite_total_earnings_usdt')}
+                        </AppText>
+                    </View>
                 </View>
             )}
 
             {/* 记录列表 */}
-            <View style={{ marginTop: pv(12) }}>
+            <View style={styles.listSection}>
                 {loading ? (
                     <RecordListSkeleton isAgentUser={isAgentUser} />
                 ) : (
                     <FlatList
-                        data={MOCK_DATA}
+                        style={styles.list}
+                        data={records}
                         renderItem={renderItem}
                         keyExtractor={keyExtractor}
                         ListEmptyComponent={renderEmpty}
@@ -274,8 +257,25 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
                         contentContainerStyle={[
                             styles.listContent,
                             { paddingBottom: Math.max(insets.bottom, pv(24)) },
+                            records.length === 0 && styles.emptyListContent,
                         ]}
                         bounces={false}
+                        refreshControl={
+                            <RefreshControl
+                                tintColor="#d9d9d9"
+                                refreshing={refreshing}
+                                onRefresh={onRefresh}
+                            />
+                        }
+                        onEndReached={handleLoadMore}
+                        onEndReachedThreshold={0.2}
+                        ListFooterComponent={
+                            loadingMore ? (
+                                <View className="items-center justify-center py-4">
+                                    <ActivityIndicator size="small" color="#999" />
+                                </View>
+                            ) : null
+                        }
                     />
                 )}
             </View>
@@ -339,9 +339,20 @@ const styles = StyleSheet.create({
     summaryLabel: {
         fontSize: pf(12),
     },
+    listSection: {
+        flex: 1,
+        marginTop: pv(12),
+    },
+    list: {
+        flex: 1,
+    },
     // 列表
     listContent: {
         paddingHorizontal: ps(20),
+    },
+    emptyListContent: {
+        flexGrow: 1,
+        justifyContent: 'center',
     },
     listItem: {
         flexDirection: 'row',
@@ -420,24 +431,6 @@ const skeletonStyles = StyleSheet.create({
     },
     typeBlock: {
         width: ps(110),
-        height: pv(12),
-        borderRadius: ps(4),
-        backgroundColor: 'rgba(128,128,128,0.10)',
-    },
-    summaryCard: {
-        borderRadius: ps(12),
-        paddingVertical: pv(14),
-        alignItems: 'center',
-        gap: pv(6),
-    },
-    summaryValueBlock: {
-        width: ps(120),
-        height: pv(23),
-        borderRadius: ps(4),
-        backgroundColor: 'rgba(128,128,128,0.15)',
-    },
-    summaryLabelBlock: {
-        width: ps(72),
         height: pv(12),
         borderRadius: ps(4),
         backgroundColor: 'rgba(128,128,128,0.10)',

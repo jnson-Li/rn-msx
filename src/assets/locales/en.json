@@ -868,6 +868,7 @@
     "invite_agent_media_optional": "Media Resources (Optional)",
     "invite_agent_experience_desc_optional": "Experience Description (Optional)",
     "invite_agent_submit": "Submit Application",
+    "invite_agent_submit_success": "Application submitted. Please wait for review.",
     "share_enter_text": "Enter the new era of on-chain RWA",
     "share_select_info": "Select Information",
     "share_pnl_and_rate": "P&L and return rate",

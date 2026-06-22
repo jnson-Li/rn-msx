@@ -1,5 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { View, FlatList, StyleSheet, ActivityIndicator, RefreshControl, Pressable } from 'react-native'
+import {
+    View,
+    FlatList,
+    StyleSheet,
+    ActivityIndicator,
+    RefreshControl,
+    Pressable,
+} from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -68,8 +75,17 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
     const insets = useSafeAreaInsets()
     const [sortKey, setSortKey] = useState(DEFAULT_SORT_KEY)
     const [isSortSheetOpen, setIsSortSheetOpen] = useState(false)
-    const { records, initialLoading, refreshing, loadingMore, hasMore, loadMore, onRefresh } =
-        useInvitationRecords({ isAgentUser })
+    const {
+        records,
+        directInviteCount,
+        indirectInviteCount,
+        initialLoading,
+        refreshing,
+        loadingMore,
+        hasMore,
+        loadMore,
+        onRefresh,
+    } = useInvitationRecords({ isAgentUser, sortKey })
 
     const selectedSortLabel = useMemo(() => {
         const options = getInviteSortOptions(t)
@@ -77,9 +93,13 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
     }, [sortKey, t])
 
     const handleLoadMore = useCallback(() => {
-        if (!hasMore || loadingMore || refreshing) return
+        if (!hasMore || loadingMore || refreshing || initialLoading || records.length === 0) return
         loadMore()
-    }, [hasMore, loadingMore, refreshing, loadMore])
+    }, [hasMore, loadingMore, refreshing, initialLoading, records.length, loadMore])
+
+    const handleRefresh = useCallback(() => {
+        onRefresh()
+    }, [onRefresh])
 
     // 列表项渲染
     const renderItem = useCallback(
@@ -155,7 +175,6 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
 
     return (
         <View style={styles.content}>
-            {/* 排序筛选（接口未就绪，仅 UI） */}
             <View style={styles.filterSection}>
                 <View style={styles.filterRow}>
                     <Pressable
@@ -175,7 +194,6 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                 </View>
             </View>
 
-            {/* 代理用户：直推/间推人数卡片（接口未就绪，暂留空） */}
             {isAgentUser && (
                 <View style={styles.summarySection}>
                     <View
@@ -188,7 +206,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                                 style={styles.statsValue}
                                 fontFamily="bold"
                             >
-                                --
+                                {initialLoading ? '0' : directInviteCount}
                             </AppText>
                             <AppText
                                 className="text-[--color-text-subtle]"
@@ -205,7 +223,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                                 style={styles.statsValue}
                                 fontFamily="bold"
                             >
-                                --
+                                {initialLoading ? '0' : indirectInviteCount}
                             </AppText>
                             <AppText
                                 className="text-[--color-text-subtle]"
@@ -242,7 +260,7 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                             <RefreshControl
                                 tintColor="#d9d9d9"
                                 refreshing={refreshing}
-                                onRefresh={onRefresh}
+                                onRefresh={handleRefresh}
                             />
                         }
                         onEndReached={handleLoadMore}
@@ -334,7 +352,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: pv(320),
-        paddingTop: pv(100),
     },
     listItem: {
         flexDirection: 'row',
@@ -370,7 +387,7 @@ const styles = StyleSheet.create({
     },
     typeText: {
         fontSize: pf(12),
-        lineHeight: pv(14),
+        lineHeight: pv(16),
     },
 })
 

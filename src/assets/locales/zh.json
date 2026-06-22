@@ -902,6 +902,7 @@
     "invite_agent_media_optional": "媒体资源 (选填)",
     "invite_agent_experience_desc_optional": "经验描述 (选填)",
     "invite_agent_submit": "提交申请",
+    "invite_agent_submit_success": "申请已提交，请等待审核",
     "share_enter_text": "进入链上 RWA 的新时代",
     "share_select_info": "选择分享信息",
     "share_pnl_and_rate": "盈亏与收益率",

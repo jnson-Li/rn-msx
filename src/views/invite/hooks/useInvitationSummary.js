@@ -13,8 +13,11 @@ const formatRate = (value) => {
 }
 
 const formatRebateAmount = (value) => {
+    if (value !== null && value !== undefined && value !== '' && Number(value) === 0) {
+        return '0'
+    }
     const formatted = formatNumberWithCommasFixed2(value, '--', 2)
-    return formatted === '--' ? '--' : `${formatted}`
+    return formatted === '--' ? '--' : formatted
 }
 
 export const useInvitationSummary = (isAgentUser) => {
@@ -45,7 +48,7 @@ export const useInvitationSummary = (isAgentUser) => {
         loading,
         rebateRate: formatRate(summary?.spot_rebate_rate),
         totalRebate: formatRebateAmount(summary?.total_rebate),
-        yesterdayRebate: '--',
+        yesterdayRebate: formatRebateAmount(summary?.yesterday_rebate),
         directInviteCount: displayValue(summary?.invite_count),
         refetch: fetchSummary,
     }

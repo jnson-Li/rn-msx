@@ -390,7 +390,7 @@ const Invite = () => {
             >
                 {isAgentUser ? (
                     <AppButton
-                        type="hollowout"
+                        type="inviteOutline"
                         className="flex-1 rounded-full border border-[--color-border-header3]"
                         style={{ height: pv(44) }}
                         disabled
@@ -416,11 +416,10 @@ const Invite = () => {
                     </AppButton>
                 ) : (
                     <AppButton
-                        type="hollowout"
+                        type="inviteOutline"
                         className="flex-1 rounded-full border border-[--color-border-header3]"
                         style={{ height: pv(44) }}
                         onPress={() => navigation.navigate('AgentApply')}
-                        disabled
                     >
                         <View className="items-center justify-center">
                             <AppText
