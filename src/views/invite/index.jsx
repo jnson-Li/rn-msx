@@ -175,6 +175,10 @@ const Invite = () => {
     const handleCopyLink = useCallback(() => handleCopy(inviteLink), [handleCopy, inviteLink])
     const handleCopyCode = useCallback(() => handleCopy(inviteCode), [handleCopy, inviteCode])
 
+    const handleAgentDetailPress = useCallback(() => {
+        toast.show({ message: t('invite_feature_not_yet_open') })
+    }, [t, toast])
+
     const inviteData = isAgentUser ? agentSummary : invitationSummary
     const summaryLoading = isAgentUser ? agentSummary.loading : invitationSummary.loading
 
@@ -393,7 +397,7 @@ const Invite = () => {
                         type="inviteOutline"
                         className="flex-1 rounded-full border border-[--color-border-header3]"
                         style={{ height: pv(44) }}
-                        disabled
+                        onPress={handleAgentDetailPress}
                     >
                         <View className="items-center justify-center">
                             <AppText
