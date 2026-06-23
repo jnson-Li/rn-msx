@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useIsFocused } from '@react-navigation/native'
+import { getUserProfile } from '@/api/auth'
 import { getInviteCode, getAgentInviteLink } from '@/api/invite'
 
 export const buildInviteLink = (code) => {
@@ -15,8 +16,9 @@ const parseAgentInviteCode = (data) => {
 }
 
 export const useInviteInfo = () => {
-    const userInfo = useSelector((state) => state.user.userInfo)
-    const isAgentUser = userInfo?.user_type === 'agent'
+    const isFocused = useIsFocused()
+    const [isAgentUser, setIsAgentUser] = useState(false)
+    const [identityResolved, setIdentityResolved] = useState(false)
     const [inviteCode, setInviteCode] = useState('')
     const [inviteLink, setInviteLink] = useState('')
     const [loading, setLoading] = useState(true)
@@ -24,23 +26,45 @@ export const useInviteInfo = () => {
     const fetchInviteInfo = useCallback(async () => {
         try {
             setLoading(true)
+            setIdentityResolved(false)
 
-            const res = isAgentUser ? await getAgentInviteLink() : await getInviteCode()
+            const profileRes = await getUserProfile()
+            const agent =
+                profileRes?.extra?.code === 0 && profileRes?.data?.user_type === 'agent'
+            setIsAgentUser(agent)
+            setIdentityResolved(true)
+
+            const res = agent ? await getAgentInviteLink() : await getInviteCode()
             if (res?.extra?.code === 0 && res?.data) {
-                const code = isAgentUser ? parseAgentInviteCode(res.data) : res.data
+                const code = agent ? parseAgentInviteCode(res.data) : res.data
                 setInviteCode(code)
                 setInviteLink(buildInviteLink(code))
+            } else {
+                setInviteCode('')
+                setInviteLink('')
             }
         } catch (error) {
-            console.error('获取邀请码失败:', error)
+            console.error('获取邀请信息失败:', error)
+            setIsAgentUser(false)
+            setIdentityResolved(true)
+            setInviteCode('')
+            setInviteLink('')
         } finally {
             setLoading(false)
         }
-    }, [isAgentUser])
+    }, [])
 
     useEffect(() => {
+        if (!isFocused) return
         fetchInviteInfo()
-    }, [fetchInviteInfo])
+    }, [isFocused, fetchInviteInfo])
 
-    return { inviteCode, inviteLink, loading, isAgentUser, refetch: fetchInviteInfo }
+    return {
+        inviteCode,
+        inviteLink,
+        loading,
+        isAgentUser,
+        identityResolved,
+        refetch: fetchInviteInfo,
+    }
 }

@@ -33,7 +33,8 @@ const CommissionRecord = () => {
         [t],
     )
 
-    const { isAgentUser } = useInviteInfo()
+    const { isAgentUser, identityResolved } = useInviteInfo()
+    const resolvedIsAgentUser = identityResolved && isAgentUser
 
     return (
         <View style={styles.container} className="bg-[--bg-color]">
@@ -75,8 +76,8 @@ const CommissionRecord = () => {
             </View>
 
             {/* Tab 内容区 */}
-            {activeTab === 'commission' && <CommissionFeeTab isAgentUser={isAgentUser} />}
-            {activeTab === 'invitees' && <InviteeDetailTab isAgentUser={isAgentUser} />}
+            {activeTab === 'commission' && <CommissionFeeTab isAgentUser={resolvedIsAgentUser} />}
+            {activeTab === 'invitees' && <InviteeDetailTab isAgentUser={resolvedIsAgentUser} />}
         </View>
     )
 }
