@@ -151,9 +151,9 @@ const Invite = () => {
     const palette = jsTheme[theme]
     const { t } = useTranslation()
     const toast = useToast()
-    const { inviteCode, inviteLink, loading, isAgentUser } = useInviteInfo()
-    const agentSummary = useAgentSummary(isAgentUser)
-    const invitationSummary = useInvitationSummary(isAgentUser)
+    const { inviteCode, inviteLink, loading, isAgentUser, identityResolved } = useInviteInfo()
+    const agentSummary = useAgentSummary(identityResolved && isAgentUser)
+    const invitationSummary = useInvitationSummary(identityResolved && !isAgentUser)
 
     const handleCopy = useCallback(
         async (text) => {
@@ -180,7 +180,8 @@ const Invite = () => {
     }, [t, toast])
 
     const inviteData = isAgentUser ? agentSummary : invitationSummary
-    const summaryLoading = isAgentUser ? agentSummary.loading : invitationSummary.loading
+    const summaryLoading =
+        !identityResolved || (isAgentUser ? agentSummary.loading : invitationSummary.loading)
 
     useLayoutEffect(() => {
         navigation.setOptions({
