@@ -19,7 +19,7 @@ import { CheckIcon } from '@/components/ui/icon'
 import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { stockTrade, stockMySpotPos, isTrade, coAcctUsdBalance } from '@/api/us-trade.js'
+import { stockTrade, stockMySpotPos, coAcctUsdBalance } from '@/api/us-trade.js'
 import { getUserType } from '@/api/auth.js'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import Separator from '@/components/Separator'
@@ -48,7 +48,7 @@ import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
-import RecentTrades from './RecentTrades'
+import MsxSpotOrderBook from './MsxSpotOrderBook'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -193,17 +193,9 @@ const Transaction = memo(({ currentUS }) => {
     // console.log('[ 最大余额legalTenderObj ] >', legalTenderObj)
     // console.log('[ 最大余额usSharesObj ] >', usSharesObj)
     const getIsTrade = async () => {
-        const res = await isTrade()
-        if (res?.extra?.code === 0) {
-            const d = res.data || {}
-            setNotUsTradeTime(!d.isTrade)
-            // 休市倒计时：仅在非交易且有下一段开盘时间时展示；否则清空避免残留
-            if (!d.isTrade && d.startTradeTime) {
-                setCountdown(d.startTradeTime)
-            } else {
-                setCountdown(undefined)
-            }
-        }
+        // MSX 代币全天 24 小时可交易，不受美股休市时段限制，始终允许下单
+        setNotUsTradeTime(false)
+        setCountdown(undefined)
     }
 
     const getCoAcctUsdBalance = async () => {
@@ -1105,7 +1097,11 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack> */}
                 </VStack>
 
-                <RecentTrades symbol={currentUS?.symbol} height={recentTradesHeight} />
+                <MsxSpotOrderBook
+                    symbol={currentUS?.symbol}
+                    height={recentTradesHeight}
+                    currentPrice={currentUS?.price}
+                />
             </View>
 
             {/* 订单类型 */}

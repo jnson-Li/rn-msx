@@ -2,7 +2,7 @@
  * 交易模式 Tab（空壳）
  */
 import React from 'react'
-import { View, Pressable, StyleSheet } from 'react-native'
+import { ScrollView, Pressable, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { TRADE_MODES } from '../constants/tradeModes'
@@ -10,7 +10,14 @@ import { ps } from '@/utils/size-matters'
 export default function TradeModeTabs({ activeMode, onChange, modes = TRADE_MODES }) {
     const { t } = useTranslation()
     return (
-        <View style={styles.container} className="border-b-[0.5px] border-[--color-border-header]">
+        <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            style={styles.scroll}
+            contentContainerStyle={styles.container}
+            className="border-b-[0.5px] border-[--color-border-header]"
+        >
             {modes.map((item) => {
                 const isActive = item.key === activeMode
 
@@ -32,11 +39,15 @@ export default function TradeModeTabs({ activeMode, onChange, modes = TRADE_MODE
                     </Pressable>
                 )
             })}
-        </View>
+        </ScrollView>
     )
 }
 
 const styles = StyleSheet.create({
+    scroll: {
+        flexGrow: 0,
+        flexShrink: 0,
+    },
     container: {
         flexDirection: 'row',
         alignItems: 'center',

@@ -132,7 +132,9 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                         formatNumberWithCommasFixed2(
                                             price,
                                             '--',
-                                            activeMode == 'spot' ? 2 : undefined,
+                                            activeMode == 'spot' || activeMode == 'cryptoSpot'
+                                                ? 2
+                                                : undefined,
                                         )}
                                 </AppText>
                             ) : (
