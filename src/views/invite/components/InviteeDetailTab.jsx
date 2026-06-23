@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppText from '@/components/AppText'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
+import DownArrow from '@/assets/icon/DownArrow'
 import InviteSortFilterSheet, { getInviteSortOptions } from './InviteSortFilterSheet'
 import useInvitationRecords, { getRecordItemKey } from '../hooks/useInvitationRecords'
 import { jsTheme } from '@/theme/jstheme'
@@ -189,7 +189,15 @@ const InviteeDetailTab = ({ isAgentUser = false }) => {
                         >
                             {selectedSortLabel}
                         </AppText>
-                        <ChevronDownIcon width={9} height={6} fill={palette.colorText} />
+                        <View style={styles.arrowWrap}>
+                            <DownArrow
+                                width={12}
+                                height={12}
+                                style={{
+                                    transform: [{ rotate: isSortSheetOpen ? '180deg' : '0deg' }],
+                                }}
+                            />
+                        </View>
                     </Pressable>
                 </View>
             </View>
@@ -311,6 +319,11 @@ const styles = StyleSheet.create({
     },
     sortChipText: {
         fontSize: pf(12),
+    },
+    arrowWrap: {
+        alignSelf: 'stretch',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     // 直推/间推人数卡片
     summarySection: {
