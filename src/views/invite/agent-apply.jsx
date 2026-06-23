@@ -1,13 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-    View,
-    ScrollView,
-    Pressable,
-    TextInput,
-    StyleSheet,
-    KeyboardAvoidingView,
-    Platform,
-} from 'react-native'
+import { View, Pressable, TextInput, StyleSheet } from 'react-native'
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +9,7 @@ import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
 import { useToast } from '@/hooks/useToast.jsx'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import { jsTheme } from '@/theme/jstheme'
@@ -248,6 +242,7 @@ const AgentApply = () => {
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
+    const keyboardHeight = useKeyboardHeight()
     const inputFontStyle = useAppFontStyle({ fontFamily: 'regular', useFontForAllLanguages: true })
 
     const pickerSheetRef = useRef(null)
@@ -351,21 +346,24 @@ const AgentApply = () => {
     }, [form])
 
     const pickerConfig = activePicker ? pickerConfigMap[activePicker] : null
+    const footerHeight = pv(44) + pv(12) + Math.max(insets.bottom, pv(12))
 
     return (
         <View className="flex-1 bg-[--bg-color]">
-            <KeyboardAvoidingView
-                className="flex-1"
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            >
-                <ScrollView
+            <View className="flex-1" style={{ paddingBottom: keyboardHeight }}>
+                <KeyboardAwareScrollView
                     className="flex-1"
                     bounces={false}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
+                    enableOnAndroid
+                    enableAutomaticScroll
+                    keyboardOpeningTime={0}
+                    extraHeight={footerHeight + pv(24)}
+                    extraScrollHeight={footerHeight + pv(24)}
                     contentContainerStyle={[
                         styles.scrollContent,
-                        { paddingBottom: pv(120) + insets.bottom },
+                        { paddingBottom: footerHeight + pv(24) },
                     ]}
                 >
                     <TextField
@@ -537,43 +535,43 @@ const AgentApply = () => {
                             </View>
                         </View>
                     </View>
-                </ScrollView>
+            </KeyboardAwareScrollView>
 
-                <View
-                    className="bg-[--bg-color]"
-                    style={[styles.footer, { paddingBottom: Math.max(insets.bottom, pv(12)) }]}
-                >
-                    <AppButton
-                        type={isFormValid ? 'green' : 'contrast'}
-                        disabled={!isFormValid || submitting}
-                        loading={submitting}
-                        className="rounded-full"
-                        style={{ height: pv(44), minHeight: pv(44) }}
-                        textClassName="text-center"
-                        textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
-                        onPress={async () => {
-                            if (submitting || !isFormValid) return
-                            setSubmitting(true)
-                            try {
-                                const res = await submitAgentApplication(buildSubmitData(form))
-                                if (res && res.extra && res.extra.code === 0) {
-                                    toast.show({
-                                        message: t('invite_agent_submit_success'),
-                                        type: 'success',
-                                    })
-                                    navigation.goBack()
-                                }
-                            } catch (error) {
-                                console.error('提交代理申请失败:', error)
-                            } finally {
-                                setSubmitting(false)
+            <View
+                className="bg-[--bg-color]"
+                style={[styles.footer, { paddingBottom: Math.max(insets.bottom, pv(12)) }]}
+            >
+                <AppButton
+                    type={isFormValid ? 'green' : 'contrast'}
+                    disabled={!isFormValid || submitting}
+                    loading={submitting}
+                    className="rounded-full"
+                    style={{ height: pv(44), minHeight: pv(44) }}
+                    textClassName="text-center"
+                    textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
+                    onPress={async () => {
+                        if (submitting || !isFormValid) return
+                        setSubmitting(true)
+                        try {
+                            const res = await submitAgentApplication(buildSubmitData(form))
+                            if (res && res.extra && res.extra.code === 0) {
+                                toast.show({
+                                    message: t('invite_agent_submit_success'),
+                                    type: 'success',
+                                })
+                                navigation.goBack()
                             }
-                        }}
-                    >
-                        {t('invite_agent_submit')}
-                    </AppButton>
-                </View>
-            </KeyboardAvoidingView>
+                        } catch (error) {
+                            console.error('提交代理申请失败:', error)
+                        } finally {
+                            setSubmitting(false)
+                        }
+                    }}
+                >
+                    {t('invite_agent_submit')}
+                </AppButton>
+            </View>
+            </View>
 
             <BottomCard
                 ref={pickerSheetRef}
