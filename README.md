@@ -26,7 +26,10 @@
 
 yarn update:predev "说明"
 
+# eas打包分支说明
+  测试环境分支：preview-dev、preview-pro、test-ios
 
+  生产环境分支：production-android（android APK文件分支）、production（商店分支）
 
 ## 测试环境打包流程
 
