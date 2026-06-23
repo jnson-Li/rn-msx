@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import { getCardCouponCenterDetail } from '@/api/card'
+import { getCurrentLang, resolveLocalizedContent } from '../utils/resolveLocalizedContent'
 
 const TRIAL_BONUS_RULE_KEYS = [
     'trial_bonus_rules1',
@@ -65,7 +66,7 @@ function DetailRow({ label, value }) {
 }
 
 export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const sheetRef = useRef(null)
     const isSheetVisibleRef = useRef(false)
     const [detail, setDetail] = useState(null)
@@ -145,6 +146,14 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
               : detail?.applicableScenarios || '--'
 
     const detailLines = useMemo(() => {
+        const localizedDetail = resolveLocalizedContent(
+            detail?.displayDetailLangs,
+            getCurrentLang(),
+        )
+        if (localizedDetail) {
+            return localizedDetail.split('\n').filter(Boolean)
+        }
+
         if (trialFundType === 1) {
             return TRIAL_BONUS_RULE_KEYS.map((key) => t(key))
         }
@@ -157,7 +166,7 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
         const detailText = detail?.displayDetail?.trim()
         if (!detailText) return []
         return detailText.split('\n').filter(Boolean)
-    }, [coupon?.lossDeductRatio, coupon?.trialFundType, detail, t])
+    }, [coupon?.lossDeductRatio, coupon?.trialFundType, detail, i18n.language, t])
 
     return (
         <BottomCard
