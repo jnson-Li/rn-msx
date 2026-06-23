@@ -61,12 +61,22 @@ export default function TradePage({ route }) {
         (mode, nextSymbol) => {
             if (!mode || !nextSymbol) return
             const resolvedMode = resolveActiveMode(mode)
+            // 地区限制把 spot/rwaContract 重定向到 cryptoContract 时，
+            // 传入的是原模式（如 RWA 现货）的品种，不能直接挂到币币合约上，
+            // 否则会出现「币币合约 + 现货品种」。此时改用目标模式自身的品种。
+            const resolvedSymbol =
+                resolvedMode === mode
+                    ? nextSymbol
+                    : symbolsByMode[resolvedMode] ||
+                      tradeDefaultSymbolsByMode?.[resolvedMode] ||
+                      EMPTY_TRADE_SYMBOL
+            if (!resolvedSymbol) return
             navigation.setParams({
                 mode: resolvedMode,
-                symbol: nextSymbol,
+                symbol: resolvedSymbol,
             })
         },
-        [navigation, resolveActiveMode],
+        [navigation, resolveActiveMode, symbolsByMode, tradeDefaultSymbolsByMode],
     )
 
     const isRegionBlockedRouteMode =
