@@ -26,3 +26,28 @@
 
 yarn update:predev "说明"
 
+
+
+## 测试环境打包流程
+
+
+# Android生成项目命令
+ "android-dev": "expo prebuild --platform android --clean",
+
+# IOS生成项目命令
+  "ios-pre-c": "expo prebuild --platform ios --clean",
+
+# 项目本地服务启动命令
+ "start": "expo start",
+
+## android 最低支持版本 JDK 17
+## IOS 最低支持版本 Xcode 26
+
+# 打包之前在package.json 修改 buildNumber + version ，buildNumber + version 组合不能和之前重复，测试环境只需要修改buildNumber即可
+
+
+# Android打包命令
+   "build-android-pre": "eas build --profile preview-dev --platform android",
+
+# IOS打包命令，此命令会自动打包然后发布到 TestFlight ，执行命令后出现输入帐号就输入n跳过
+  "build:submit": "eas build --platform ios --profile test-ios --auto-submit",
