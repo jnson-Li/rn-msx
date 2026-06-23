@@ -111,18 +111,29 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
         setShowPermissionModal(true)
     }, [])
 
+    const getAppStoreUrl = useCallback(() => {
+        if (Platform.OS === 'android') {
+            return 'https://play.google.com/store/apps/details?id=com.msx.exapp'
+        }
+        if (Platform.OS === 'ios') {
+            return 'https://apps.apple.com/us/app/msx-buy-bitcoin-crypto/id6759999989'
+        }
+        return process.env.EXPO_PUBLIC_VITE_API_PATH || ''
+    }, [])
+
     const handleNavigate = async (to) => {
         const shareText = sloganLines.join(' ')
+        const shareUrl = getAppStoreUrl()
         try {
             switch (to) {
                 case 'X':
                     await Linking.openURL(
-                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(inviteLink)}`,
+                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
                     )
                     break
                 case 'Telegram':
                     await Linking.openURL(
-                        `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(inviteLink)}`,
+                        `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
                     )
                     break
                 default:

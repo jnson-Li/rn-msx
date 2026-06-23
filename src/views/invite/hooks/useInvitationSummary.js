@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getInvitePersonList } from '@/api/invite'
+import { getInvitationData } from '@/api/invite'
 import { formatDecimalTrim, formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 const displayValue = (value) => {
@@ -29,7 +29,7 @@ export const useInvitationSummary = (isAgentUser) => {
 
         try {
             setLoading(true)
-            const res = await getInvitePersonList({ page: 1, page_size: 1 })
+            const res = await getInvitationData()
             if (res?.extra?.code === 0 && res?.data) {
                 setSummary(res.data)
             }
@@ -46,10 +46,10 @@ export const useInvitationSummary = (isAgentUser) => {
 
     return {
         loading,
-        rebateRate: formatRate(summary?.spot_rebate_rate),
+        rebateRate: formatRate(summary?.spot_rebate_ratio),
         totalRebate: formatRebateAmount(summary?.total_rebate),
         yesterdayRebate: formatRebateAmount(summary?.yesterday_rebate),
-        directInviteCount: displayValue(summary?.invite_count),
+        directInviteCount: displayValue(summary?.direct_count),
         refetch: fetchSummary,
     }
 }

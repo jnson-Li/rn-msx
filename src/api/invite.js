@@ -42,12 +42,11 @@ export const getAgentTeamList = (data) => {
     })
 }
 
-// 获取个人用户邀请汇总（分页）
-export const getInvitePersonList = (params) => {
+// 获取个人用户邀请首页数据
+export const getInvitationData = () => {
     return service({
-        url: `/api/v1/invitation/count`,
-        method: 'get',
-        params,
+        url: `/api/v1/invitation/data`,
+        method: 'post',
     })
 }
 
