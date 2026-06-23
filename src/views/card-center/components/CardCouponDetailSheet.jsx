@@ -145,27 +145,39 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
               ? t('card_center_detail_applicable_scenes_2')
               : detail?.applicableScenarios || '--'
 
-    const detailLines = useMemo(() => {
+    const detailContent = useMemo(() => {
         const localizedDetail = resolveLocalizedContent(
             detail?.displayDetailLangs,
             getCurrentLang(),
         )
         if (localizedDetail) {
-            return localizedDetail.split('\n').filter(Boolean)
+            return {
+                lines: localizedDetail.split('\n').filter(Boolean),
+                numbered: false,
+            }
         }
 
         if (trialFundType === 1) {
-            return TRIAL_BONUS_RULE_KEYS.map((key) => t(key))
+            return {
+                lines: TRIAL_BONUS_RULE_KEYS.map((key) => t(key)),
+                numbered: true,
+            }
         }
 
         if (trialFundType === 2) {
             const ratio = formatLossDeductRatio(detail?.lossDeductRatio ?? coupon?.lossDeductRatio)
-            return TRIAL_BONUS_AGENT_RULE_KEYS.map((key) => t(key, { ratio }))
+            return {
+                lines: TRIAL_BONUS_AGENT_RULE_KEYS.map((key) => t(key, { ratio })),
+                numbered: true,
+            }
         }
 
         const detailText = detail?.displayDetail?.trim()
-        if (!detailText) return []
-        return detailText.split('\n').filter(Boolean)
+        if (!detailText) return { lines: [], numbered: true }
+        return {
+            lines: detailText.split('\n').filter(Boolean),
+            numbered: true,
+        }
     }, [coupon?.lossDeductRatio, coupon?.trialFundType, detail, i18n.language, t])
 
     return (
@@ -206,18 +218,20 @@ export default function CardCouponDetailSheet({ isOpen, coupon, onClose }) {
                             />
                         </View>
 
-                        {detailLines.length > 0 ? (
+                        {detailContent.lines.length > 0 ? (
                             <>
                                 <View className="h-[1px] w-full bg-[--color-border-line]" />
 
                                 <View className="w-full gap-[4px]">
-                                    {detailLines.map((line, index) => (
+                                    {detailContent.lines.map((line, index) => (
                                         <AppText
                                             key={`${line}-${index}`}
                                             useFontForAllLanguages
                                             className="text-[14px] text-[--color-text]"
                                         >
-                                            {`${index + 1}、${line}`}
+                                            {detailContent.numbered
+                                                ? `${index + 1}、${line}`
+                                                : line}
                                         </AppText>
                                     ))}
                                 </View>
