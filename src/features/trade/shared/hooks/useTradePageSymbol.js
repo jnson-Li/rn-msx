@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { EMPTY_TRADE_SYMBOL, TRADE_MODES } from '../constants/tradeModes'
+import { EMPTY_TRADE_SYMBOL, TRADE_MODES, getTradeModeConfig } from '../constants/tradeModes'
 
 function createInitialSymbols(initialMode, initialSymbol, defaultSymbolsByMode) {
     return TRADE_MODES.reduce(
         (acc, modeConfig) => {
             if (acc[modeConfig.key] === undefined) {
-                acc[modeConfig.key] = defaultSymbolsByMode?.[modeConfig.key] || EMPTY_TRADE_SYMBOL
+                acc[modeConfig.key] =
+                    defaultSymbolsByMode?.[modeConfig.key] ||
+                    modeConfig.defaultSymbol ||
+                    EMPTY_TRADE_SYMBOL
             }
             return acc
         },
         {
             [initialMode]:
-                initialSymbol || defaultSymbolsByMode?.[initialMode] || EMPTY_TRADE_SYMBOL,
+                initialSymbol ||
+                defaultSymbolsByMode?.[initialMode] ||
+                getTradeModeConfig(initialMode).defaultSymbol ||
+                EMPTY_TRADE_SYMBOL,
         },
     )
 }
@@ -41,7 +47,11 @@ export function useTradePageSymbol({ mode, initialSymbol, defaultSymbolsByMode }
         })
     }, [defaultSymbolsByMode])
 
-    const symbol = symbolsByMode[mode] || defaultSymbolsByMode?.[mode] || EMPTY_TRADE_SYMBOL
+    const symbol =
+        symbolsByMode[mode] ||
+        defaultSymbolsByMode?.[mode] ||
+        getTradeModeConfig(mode).defaultSymbol ||
+        EMPTY_TRADE_SYMBOL
 
     const setSymbolForMode = useCallback((targetMode, nextSymbol) => {
         if (!targetMode || !nextSymbol) return

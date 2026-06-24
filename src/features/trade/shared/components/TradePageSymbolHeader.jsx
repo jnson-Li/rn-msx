@@ -19,6 +19,7 @@ import {
     findRwaStockInList,
     normalizeRwaChartSymbol,
 } from '@/utils/rwaSpotChartNav'
+import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
 // import ContractDialog, {
 //     CONTRACT_DIALOG_INITIAL_TAB,
 // } from '@/views/contract/components/ContractDialog'
@@ -59,6 +60,12 @@ export default function TradePageSymbolHeader({
 
     const [spotIsFavorite, setSpotIsFavorite] = useState(false)
 
+    // 现货类模式（RWA 现货 / 数字货币现货）共用同一套顶栏展示与收藏逻辑
+    const isSpotLike = activeMode === 'spot' || activeMode === 'cryptoSpot'
+    // 数字货币现货走新的 spot 专用 WS（MSX@ticker），不复用老行情 socket
+    const isCryptoSpot = activeMode === 'cryptoSpot'
+    const spotTicker = useSpotTicker(isCryptoSpot ? symbol : '')
+
     const rwaFavorite = useSymbolFavorite({
         symbol: activeMode === 'rwaContract' ? symbol : '',
         type: 2,
@@ -79,7 +86,7 @@ export default function TradePageSymbolHeader({
         [],
     )
     const contractDetail = useMemo(() => {
-        if (activeMode === 'spot') return null
+        if (isSpotLike) return null
         if (contractDetailOverride) return contractDetailOverride
         // 只有全局缓存里的 symbol 和当前页面一致时才复用，
         // 否则头部会短暂闪出上一次打开过的合约。
@@ -92,16 +99,16 @@ export default function TradePageSymbolHeader({
         return currentContractDetail
     }, [activeMode, contractDetailOverride, currentContractDetail, isSameContractSymbol, symbol])
 
-    const spotSymbol = activeMode === 'spot' ? symbol : spotDetail?.symbol
+    const spotSymbol = isSpotLike ? symbol : spotDetail?.symbol
 
     const spotPreview = useMemo(() => {
-        if (activeMode !== 'spot' || !symbol) return null
+        if (!isSpotLike || !symbol) return null
         if (spotDetail?.symbol === symbol) return spotDetail
         return findRwaStockInList(stonkList, symbol)
-    }, [activeMode, symbol, spotDetail, stonkList])
+    }, [isSpotLike, symbol, spotDetail, stonkList])
 
     const fetchSpotFavoriteStatus = useCallback(async () => {
-        if (!spotSymbol || activeMode !== 'spot') return
+        if (!spotSymbol || !isSpotLike) return
         try {
             const res = await favoriteCheck({
                 symbol: spotSymbol,
@@ -113,7 +120,7 @@ export default function TradePageSymbolHeader({
         } catch (error) {
             console.warn('[TradePageSymbolHeader] fetchSpotFavoriteStatus error:', error)
         }
-    }, [activeMode, spotSymbol])
+    }, [isSpotLike, spotSymbol])
 
     // useEffect(() => {
     //     if (activeMode !== 'spot') return
@@ -179,21 +186,22 @@ export default function TradePageSymbolHeader({
     }, [openSymbolArrow])
 
     const handleChartPress = useCallback(() => {
-        if (activeMode === 'spot') {
+        if (isSpotLike) {
             if (!symbol) return
             const routeSymbol = normalizeRwaChartSymbol(symbol)
             const preview = spotPreview ?? { symbol }
             const params = buildStonks100ChartNavParams(preview) ?? { symbol: routeSymbol }
             // 进详情前同步路由，与交易页 Tab 一致
             nav.setParams({ mode: activeMode, symbol: routeSymbol })
-            nav.navigate('Stonks100ChartDetailsV2', params)
+            // 数字货币现货走自己的 K线页（新接口），与 RWA 现货分开
+            nav.navigate(isCryptoSpot ? 'CryptoSpotChartDetails' : 'Stonks100ChartDetailsV2', params)
             return
         }
         if (!symbol) return
         // 进详情前同步路由，与交易页 Tab 一致
         nav.setParams({ mode: activeMode, symbol })
         navigation.navigate('ContractDetails', { symbol, mode: activeMode })
-    }, [activeMode, nav, spotPreview, symbol])
+    }, [activeMode, nav, spotPreview, symbol, isSpotLike, isCryptoSpot])
 
     const displaySymbol = useMemo(() => {
         if (spotCryptoDetailLayout && symbol) {
@@ -203,62 +211,74 @@ export default function TradePageSymbolHeader({
         return getTradeHeaderDisplaySymbol(activeMode, symbol)
     }, [activeMode, spotCryptoDetailLayout, symbol])
 
-    const symbolIconSrc =
-        activeMode === 'spot' ? (spotPreview?.icon ?? spotDetail?.icon) : contractDetail?.icon
+    const symbolIconSrc = isSpotLike
+        ? (spotPreview?.icon ?? spotDetail?.icon)
+        : contractDetail?.icon
 
-    const displayPrice =
-        activeMode === 'spot'
-            ? hasValue(market?.latestPrice) &&
-              normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
-                ? market.latestPrice
-                : spotPreview?.price
-            : hasValue(market?.latestPrice)
+    const displayPrice = isCryptoSpot
+        ? hasValue(spotTicker?.latestPrice)
+            ? spotTicker.latestPrice
+            : spotPreview?.price
+        : isSpotLike
+          ? hasValue(market?.latestPrice) &&
+            normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
               ? market.latestPrice
-              : contractDetail?.price
+              : spotPreview?.price
+          : hasValue(market?.latestPrice)
+            ? market.latestPrice
+            : contractDetail?.price
 
-    const displayChange =
-        activeMode === 'spot'
-            ? hasValue(market?.change) &&
-              normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
-                ? market.change
-                : spotPreview?.todaysChange
-            : hasValue(market?.change)
+    const displayChange = isCryptoSpot
+        ? hasValue(spotTicker?.change)
+            ? spotTicker.change
+            : spotPreview?.todaysChange
+        : isSpotLike
+          ? hasValue(market?.change) &&
+            normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
               ? market.change
-              : contractDetail?.diffValue
+              : spotPreview?.todaysChange
+          : hasValue(market?.change)
+            ? market.change
+            : contractDetail?.diffValue
 
-    const displayChangePercent =
-        activeMode === 'spot'
-            ? hasValue(market?.changePercent) &&
-              normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
-                ? market.changePercent
-                : spotPreview?.todaysChangePerc
-            : hasValue(market?.changePercent)
+    const displayChangePercent = isCryptoSpot
+        ? hasValue(spotTicker?.changePercent)
+            ? spotTicker.changePercent
+            : spotPreview?.todaysChangePerc
+        : isSpotLike
+          ? hasValue(market?.changePercent) &&
+            normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
               ? market.changePercent
-              : contractDetail?.upDownsScope
+              : spotPreview?.todaysChangePerc
+          : hasValue(market?.changePercent)
+            ? market.changePercent
+            : contractDetail?.upDownsScope
 
-    const isFavorite =
-        activeMode === 'spot'
-            ? spotIsFavorite
-            : activeMode === 'rwaContract'
-              ? rwaFavorite.isFavorite
-              : cryptoFavorite.isFavorite
+    const isFavorite = isSpotLike
+        ? spotIsFavorite
+        : activeMode === 'rwaContract'
+          ? rwaFavorite.isFavorite
+          : cryptoFavorite.isFavorite
 
-    const onFavoritePress =
-        activeMode === 'spot'
-            ? handleSpotFavoritePress
-            : activeMode === 'rwaContract'
-              ? rwaFavorite.onFavoritePress
-              : cryptoFavorite.onFavoritePress
+    const onFavoritePress = isSpotLike
+        ? handleSpotFavoritePress
+        : activeMode === 'rwaContract'
+          ? rwaFavorite.onFavoritePress
+          : cryptoFavorite.onFavoritePress
 
-    const dialogInitialPrimaryTab = activeMode === 'spot' ? 'spot' : 'futures'
+    const dialogInitialPrimaryTab = isSpotLike ? 'spot' : 'futures'
     const dialogInitialCategory =
         activeMode === 'spot'
             ? 'rwa'
-            : activeMode === 'rwaContract'
-              ? 'rwa_futures'
-              : 'crypto_futures'
-    const precision =
-        activeMode === 'spot' ? spotPreview?.pricePrecision : contractDetail?.pricePrecision
+            : activeMode === 'cryptoSpot'
+              ? 'crypto'
+              : activeMode === 'rwaContract'
+                ? 'rwa_futures'
+                : 'crypto_futures'
+    const precision = isSpotLike
+        ? spotPreview?.pricePrecision
+        : contractDetail?.pricePrecision
+
     return (
         <>
             <TradeSymbolHeader
@@ -268,7 +288,7 @@ export default function TradePageSymbolHeader({
                 change={displayChange}
                 changePercent={displayChangePercent}
                 theme={theme}
-                badge={activeMode === 'spot' || spotCryptoDetailLayout ? undefined : contractBadge}
+                badge={isSpotLike || spotCryptoDetailLayout ? undefined : contractBadge}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
                 onChartPress={handleChartPress}

@@ -15,6 +15,7 @@ import SharedContractConfigBar from '@/features/trade/contract/components/Shared
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
+import CryptoSpotView from '@/features/trade/crypto-spot'
 import { setTradeDefaultSymbolsByMode } from '@/store/slices/app-slice'
 
 export default function TradePage({ route }) {
@@ -61,12 +62,22 @@ export default function TradePage({ route }) {
         (mode, nextSymbol) => {
             if (!mode || !nextSymbol) return
             const resolvedMode = resolveActiveMode(mode)
+            // 地区限制把 spot/rwaContract 重定向到 cryptoContract 时，
+            // 传入的是原模式（如 RWA 现货）的品种，不能直接挂到币币合约上，
+            // 否则会出现「币币合约 + 现货品种」。此时改用目标模式自身的品种。
+            const resolvedSymbol =
+                resolvedMode === mode
+                    ? nextSymbol
+                    : symbolsByMode[resolvedMode] ||
+                      tradeDefaultSymbolsByMode?.[resolvedMode] ||
+                      EMPTY_TRADE_SYMBOL
+            if (!resolvedSymbol) return
             navigation.setParams({
                 mode: resolvedMode,
-                symbol: nextSymbol,
+                symbol: resolvedSymbol,
             })
         },
-        [navigation, resolveActiveMode],
+        [navigation, resolveActiveMode, symbolsByMode, tradeDefaultSymbolsByMode],
     )
 
     const isRegionBlockedRouteMode =
@@ -165,7 +176,7 @@ export default function TradePage({ route }) {
     // 用字符串做内容比较：contractPositions 每次轮询都是新引用，但 symbol 列表不变时
     // marklistKey 是同一个字符串，marklist 引用保持稳定，避免 WebSocket 重新订阅
     const marklistKey =
-        activeMode === 'spot'
+        activeMode === 'spot' || activeMode === 'cryptoSpot'
             ? ''
             : Array.from(
                   new Set(contractPositions.map((item) => item?.symbol).filter(Boolean)),
@@ -174,9 +185,9 @@ export default function TradePage({ route }) {
 
     useSyncTradeRealtimeTarget({ mode: activeMode, symbol, marklist })
 
-    // 离开 spot 模式时清掉现货详情缓存
+    // 离开现货类模式时清掉现货详情缓存
     useEffect(() => {
-        if (activeMode !== 'spot') {
+        if (activeMode !== 'spot' && activeMode !== 'cryptoSpot') {
             setSpotDetail(null)
         }
     }, [activeMode, symbol])
@@ -189,6 +200,10 @@ export default function TradePage({ route }) {
 
         if (activeMode === 'cryptoContract') {
             return <CryptoContractView symbol={symbol} />
+        }
+
+        if (activeMode === 'cryptoSpot') {
+            return <CryptoSpotView symbol={symbol} onSpotDetailSync={setSpotDetail} />
         }
 
         return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />

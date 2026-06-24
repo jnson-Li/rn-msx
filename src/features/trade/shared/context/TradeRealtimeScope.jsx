@@ -58,7 +58,7 @@ export default function TradeRealtimeScope({ routesActive = false, children }) {
     return (
         <TradeRealtimeTargetContext.Provider value={targetApi}>
             <TradeRealtimeProvider
-                enabled={routesActive}
+                enabled={routesActive && target.mode !== 'cryptoSpot'}
                 mode={target.mode}
                 symbol={target.symbol}
                 marklist={target.marklist}
