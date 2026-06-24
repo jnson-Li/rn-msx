@@ -3,10 +3,13 @@ import { useIsFocused } from '@react-navigation/native'
 import { getUserProfile } from '@/api/auth'
 import { getInviteCode, getAgentInviteLink } from '@/api/invite'
 
+const getInviteBaseUrl = () => process.env.EXPO_PUBLIC_VITE_URL || ''
+
 export const buildInviteLink = (code) => {
     if (!code) return ''
-    const basePath = process.env.EXPO_PUBLIC_VITE_API_PATH || ''
-    return `${basePath}?code=${code}`
+    const baseUrl = getInviteBaseUrl().replace(/\/+$/, '')
+    if (!baseUrl) return ''
+    return `${baseUrl}?code=${code}`
 }
 
 const parseAgentInviteCode = (data) => {

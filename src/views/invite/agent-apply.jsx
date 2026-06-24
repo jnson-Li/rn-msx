@@ -9,7 +9,6 @@ import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import BottomCard from '@/components/BottomCard'
 import { useToast } from '@/hooks/useToast.jsx'
-import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import ChevronDownIcon from '@/assets/icon/ChevronDownIcon'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import { jsTheme } from '@/theme/jstheme'
@@ -242,7 +241,6 @@ const AgentApply = () => {
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
     const insets = useSafeAreaInsets()
-    const keyboardHeight = useKeyboardHeight()
     const inputFontStyle = useAppFontStyle({ fontFamily: 'regular', useFontForAllLanguages: true })
 
     const pickerSheetRef = useRef(null)
@@ -346,26 +344,25 @@ const AgentApply = () => {
     }, [form])
 
     const pickerConfig = activePicker ? pickerConfigMap[activePicker] : null
-    const footerHeight = pv(44) + pv(12) + Math.max(insets.bottom, pv(12))
 
     return (
         <View className="flex-1 bg-[--bg-color]">
-            <View className="flex-1" style={{ paddingBottom: keyboardHeight }}>
-                <KeyboardAwareScrollView
-                    className="flex-1"
-                    bounces={false}
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    enableOnAndroid
-                    enableAutomaticScroll
-                    keyboardOpeningTime={0}
-                    extraHeight={footerHeight + pv(24)}
-                    extraScrollHeight={footerHeight + pv(24)}
-                    contentContainerStyle={[
-                        styles.scrollContent,
-                        { paddingBottom: footerHeight + pv(24) },
-                    ]}
-                >
+            <KeyboardAwareScrollView
+                className="flex-1"
+                bounces={false}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                enableOnAndroid
+                enableAutomaticScroll
+                enableResetScrollToCoords={false}
+                keyboardOpeningTime={0}
+                extraHeight={pv(12)}
+                extraScrollHeight={pv(12)}
+                contentContainerStyle={[
+                    styles.scrollContent,
+                    { paddingBottom: Math.max(insets.bottom, pv(12)) + pv(12) },
+                ]}
+            >
                     <TextField
                         label={t('invite_agent_applicant_name')}
                         required
@@ -535,12 +532,7 @@ const AgentApply = () => {
                             </View>
                         </View>
                     </View>
-            </KeyboardAwareScrollView>
 
-            <View
-                className="bg-[--bg-color]"
-                style={[styles.footer, { paddingBottom: Math.max(insets.bottom, pv(12)) }]}
-            >
                 <AppButton
                     type={isFormValid ? 'green' : 'contrast'}
                     disabled={!isFormValid || submitting}
@@ -570,8 +562,7 @@ const AgentApply = () => {
                 >
                     {t('invite_agent_submit')}
                 </AppButton>
-            </View>
-            </View>
+            </KeyboardAwareScrollView>
 
             <BottomCard
                 ref={pickerSheetRef}
@@ -677,10 +668,6 @@ const styles = StyleSheet.create({
     errorText: {
         fontSize: pf(12),
         lineHeight: pv(16),
-    },
-    footer: {
-        paddingHorizontal: ps(20),
-        paddingTop: pv(12),
     },
     sheetContent: {
         gap: pv(22),
