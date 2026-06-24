@@ -244,8 +244,12 @@ export default function PersonalCenter({ navigation }) {
     const userInfo = useSelector((state) => state.user.userInfo)
     const theme = useSelector((state) => state.user.theme)
     const isLogin = useSelector((state) => state.user.isLoggedIn)
+    const userCenterCacheKey = useMemo(
+        () => `${i18n.language}:${isLogin ? userInfo?.id ?? '' : 'guest'}`,
+        [i18n.language, isLogin, userInfo?.id],
+    )
     const userCenterConfig = useSelector(
-        (state) => state.userCenter.configByLanguage[i18n.language],
+        (state) => state.userCenter.configByLanguage[userCenterCacheKey],
     )
     const userCenterCategories = userCenterConfig?.categories || []
     const colors = jsTheme[theme]
@@ -325,8 +329,8 @@ export default function PersonalCenter({ navigation }) {
 
     useEffect(() => {
         if (userCenterConfig) return
-
-        const language = i18n.language
+        // 已登录但 userInfo 尚未就绪时，避免用空 key 缓存错误菜单
+        if (isLogin && !userInfo?.id) return
 
         getUserCenterConfig()
             .then((res) => {
@@ -334,7 +338,7 @@ export default function PersonalCenter({ navigation }) {
                 const categories = Array.isArray(res?.data?.categories) ? res.data.categories : []
                 dispatch(
                     setUserCenterCategories({
-                        language,
+                        cacheKey: userCenterCacheKey,
                         categories,
                     }),
                 )
@@ -342,7 +346,7 @@ export default function PersonalCenter({ navigation }) {
             .catch((err) => {
                 console.log('[PersonalCenterConfig] failed:', err?.message || err)
             })
-    }, [dispatch, i18n.language, userCenterConfig])
+    }, [dispatch, isLogin, userCenterCacheKey, userCenterConfig, userInfo?.id])
 
     useEffect(() => {
         if (!userInfo?.email) return
