@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { View, Pressable, TextInput, StyleSheet } from 'react-native'
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
+import {
+    View,
+    Pressable,
+    TextInput,
+    StyleSheet,
+    ScrollView,
+    KeyboardAvoidingView,
+    Platform,
+    Keyboard,
+} from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +33,8 @@ const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
 
 const EXPERIENCE_MAX_LENGTH = 200
+const KEYBOARD_SCROLL_GAP = pv(96)
+const KEYBOARD_SCROLL_BOOST = pv(64)
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
@@ -158,6 +168,7 @@ const TextField = ({
     maxLength,
     style,
     errorText,
+    containerRef,
 }) => {
     const theme = useSelector((state) => state.user.theme)
     const palette = jsTheme[theme]
@@ -166,7 +177,7 @@ const TextField = ({
     const hasError = !!errorText
 
     return (
-        <View style={[styles.field, style]}>
+        <View ref={containerRef} style={[styles.field, style]}>
             {label ? <FieldLabel label={label} required={required} /> : null}
             <View
                 style={[
@@ -243,6 +254,12 @@ const AgentApply = () => {
     const insets = useSafeAreaInsets()
     const inputFontStyle = useAppFontStyle({ fontFamily: 'regular', useFontForAllLanguages: true })
 
+    const scrollRef = useRef(null)
+    const scrollViewportRef = useRef(null)
+    const scrollYRef = useRef(0)
+    const fieldRefs = useRef({})
+    const focusedFieldRef = useRef(null)
+    const keyboardMetricsRef = useRef({ height: 0, screenY: 0 })
     const pickerSheetRef = useRef(null)
     const isPickerVisibleRef = useRef(false)
 
@@ -263,6 +280,7 @@ const AgentApply = () => {
     const [activePicker, setActivePicker] = useState(null)
     const [fieldErrors, setFieldErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
+    const [keyboardVisible, setKeyboardVisible] = useState(false)
     const pickerConfigMap = useMemo(() => getPickerConfig(t), [t])
     const placeholderText = t('commonall_enterfield_text_please_enter')
 
@@ -271,9 +289,110 @@ const AgentApply = () => {
         setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: '' } : prev))
     }, [])
 
-    const handleFocus = useCallback((key) => setFocusedField(key), [])
+    const footerHeight = useMemo(
+        () => pv(44) + pv(12) + Math.max(insets.bottom, pv(12)),
+        [insets.bottom],
+    )
+
+    const scrollBottomPadding = useMemo(() => {
+        return footerHeight + (keyboardVisible ? KEYBOARD_SCROLL_GAP + KEYBOARD_SCROLL_BOOST : pv(8))
+    }, [footerHeight, keyboardVisible])
+
+    const setFieldRef = useCallback((key) => {
+        return (node) => {
+            if (node) {
+                fieldRefs.current[key] = node
+            } else {
+                delete fieldRefs.current[key]
+            }
+        }
+    }, [])
+
+    const scrollToFieldIfNeeded = useCallback((fieldKey) => {
+        const node = fieldRefs.current[fieldKey]
+        const viewportNode = scrollViewportRef.current
+        if (!node || !viewportNode || !scrollRef.current) return
+
+        node.measureInWindow((_x, fieldY, _w, fieldHeight) => {
+            viewportNode.measureInWindow((_sx, scrollWindowY, _sw, scrollWindowHeight) => {
+                const fieldBottomInViewport = fieldY + fieldHeight - scrollWindowY
+                const maxVisibleBottom = scrollWindowHeight - KEYBOARD_SCROLL_GAP
+                const overflow = fieldBottomInViewport - maxVisibleBottom
+
+                if (overflow > 0) {
+                    scrollRef.current?.scrollTo({
+                        y: scrollYRef.current + overflow + KEYBOARD_SCROLL_BOOST,
+                        animated: true,
+                    })
+                }
+            })
+        })
+    }, [])
+
+    const scheduleScrollToField = useCallback(
+        (fieldKey) => {
+            const firstDelay = Platform.OS === 'android' ? 180 : 80
+            const secondDelay = Platform.OS === 'android' ? 360 : 180
+            const timeoutIds = []
+
+            const runScroll = () => {
+                requestAnimationFrame(() => scrollToFieldIfNeeded(fieldKey))
+            }
+
+            timeoutIds.push(setTimeout(runScroll, firstDelay))
+            timeoutIds.push(setTimeout(runScroll, secondDelay))
+
+            return () => timeoutIds.forEach(clearTimeout)
+        },
+        [scrollToFieldIfNeeded],
+    )
+
+    const handleFocus = useCallback(
+        (key) => {
+            focusedFieldRef.current = key
+            setFocusedField(key)
+
+            if (keyboardMetricsRef.current.height > 0) {
+                scheduleScrollToField(key)
+            }
+        },
+        [scheduleScrollToField],
+    )
+
+    useEffect(() => {
+        const showSub = Keyboard.addListener('keyboardDidShow', (event) => {
+            const { height, screenY } = event.endCoordinates
+            keyboardMetricsRef.current = { height, screenY }
+            setKeyboardVisible(true)
+
+            const fieldKey = focusedFieldRef.current
+            if (!fieldKey) return
+
+            scheduleScrollToField(fieldKey)
+        })
+
+        const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+            keyboardMetricsRef.current = { height: 0, screenY: 0 }
+            setKeyboardVisible(false)
+        })
+
+        return () => {
+            showSub.remove()
+            hideSub.remove()
+        }
+    }, [scheduleScrollToField])
+
+    useEffect(() => {
+        if (!keyboardVisible || !focusedField) return
+
+        return scheduleScrollToField(focusedField)
+    }, [focusedField, keyboardVisible, scheduleScrollToField, scrollBottomPadding])
+
     const handleBlur = useCallback(
         (key) => {
+            if (focusedFieldRef.current === key) {
+                focusedFieldRef.current = null
+            }
             setFocusedField((prev) => (prev === key ? null : prev))
             if (!REQUIRED_TEXT_FIELDS.includes(key)) return
 
@@ -347,22 +466,23 @@ const AgentApply = () => {
 
     return (
         <View className="flex-1 bg-[--bg-color]">
-            <KeyboardAwareScrollView
-                className="flex-1"
-                bounces={false}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                enableOnAndroid
-                enableAutomaticScroll
-                enableResetScrollToCoords={false}
-                keyboardOpeningTime={0}
-                extraHeight={pv(12)}
-                extraScrollHeight={pv(12)}
-                contentContainerStyle={[
-                    styles.scrollContent,
-                    { paddingBottom: Math.max(insets.bottom, pv(12)) + pv(12) },
-                ]}
-            >
+            <KeyboardAvoidingView className="flex-1" behavior="padding">
+                <View ref={scrollViewportRef} className="flex-1" collapsable={false}>
+                    <ScrollView
+                        ref={scrollRef}
+                        className="flex-1"
+                        bounces={false}
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        scrollEventThrottle={16}
+                        onScroll={(event) => {
+                            scrollYRef.current = event.nativeEvent.contentOffset.y
+                        }}
+                        contentContainerStyle={[
+                            styles.scrollContent,
+                            { paddingBottom: scrollBottomPadding },
+                        ]}
+                    >
                     <TextField
                         label={t('invite_agent_applicant_name')}
                         required
@@ -374,6 +494,7 @@ const AgentApply = () => {
                         onBlur={handleBlur}
                         errorText={fieldErrors.name}
                         placeholder={placeholderText}
+                        containerRef={setFieldRef('name')}
                     />
 
                     <View style={styles.stackedGroup}>
@@ -389,6 +510,7 @@ const AgentApply = () => {
                             keyboardType="phone-pad"
                             errorText={fieldErrors.phone}
                             placeholder={placeholderText}
+                            containerRef={setFieldRef('phone')}
                         />
                         <TextField
                             label={t('invite_agent_contact_email')}
@@ -402,6 +524,7 @@ const AgentApply = () => {
                             keyboardType="email-address"
                             errorText={fieldErrors.email}
                             placeholder={placeholderText}
+                            containerRef={setFieldRef('email')}
                         />
                     </View>
 
@@ -418,6 +541,7 @@ const AgentApply = () => {
                             style={styles.rowItem}
                             errorText={fieldErrors.wechat}
                             placeholder={placeholderText}
+                            containerRef={setFieldRef('wechat')}
                         />
                         <TextField
                             label={t('invite_agent_telegram')}
@@ -431,6 +555,7 @@ const AgentApply = () => {
                             style={styles.rowItem}
                             errorText={fieldErrors.telegram}
                             placeholder={placeholderText}
+                            containerRef={setFieldRef('telegram')}
                         />
                     </View>
 
@@ -454,6 +579,7 @@ const AgentApply = () => {
                             onBlur={handleBlur}
                             style={styles.rowItem}
                             placeholder={placeholderText}
+                            containerRef={setFieldRef('country')}
                         />
                     </View>
 
@@ -486,9 +612,10 @@ const AgentApply = () => {
                         onFocus={handleFocus}
                         onBlur={handleBlur}
                         placeholder={placeholderText}
+                        containerRef={setFieldRef('media')}
                     />
 
-                    <View style={styles.field}>
+                    <View ref={setFieldRef('experience')} style={styles.field}>
                         <FieldLabel label={t('invite_agent_experience_desc_optional')} />
                         <View
                             style={[
@@ -532,37 +659,44 @@ const AgentApply = () => {
                             </View>
                         </View>
                     </View>
+                </ScrollView>
+                </View>
 
-                <AppButton
-                    type={isFormValid ? 'green' : 'contrast'}
-                    disabled={!isFormValid || submitting}
-                    loading={submitting}
-                    className="rounded-full"
-                    style={{ height: pv(44), minHeight: pv(44) }}
-                    textClassName="text-center"
-                    textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
-                    onPress={async () => {
-                        if (submitting || !isFormValid) return
-                        setSubmitting(true)
-                        try {
-                            const res = await submitAgentApplication(buildSubmitData(form))
-                            if (res && res.extra && res.extra.code === 0) {
-                                toast.show({
-                                    message: t('invite_agent_submit_success'),
-                                    type: 'success',
-                                })
-                                navigation.goBack()
-                            }
-                        } catch (error) {
-                            console.error('提交代理申请失败:', error)
-                        } finally {
-                            setSubmitting(false)
-                        }
-                    }}
+                <View
+                    className="bg-[--bg-color]"
+                    style={[styles.footer, { paddingBottom: Math.max(insets.bottom, pv(12)) }]}
                 >
-                    {t('invite_agent_submit')}
-                </AppButton>
-            </KeyboardAwareScrollView>
+                    <AppButton
+                        type={isFormValid ? 'green' : 'contrast'}
+                        disabled={!isFormValid || submitting}
+                        loading={submitting}
+                        className="rounded-full"
+                        style={{ height: pv(44), minHeight: pv(44) }}
+                        textClassName="text-center"
+                        textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
+                        onPress={async () => {
+                            if (submitting || !isFormValid) return
+                            setSubmitting(true)
+                            try {
+                                const res = await submitAgentApplication(buildSubmitData(form))
+                                if (res && res.extra && res.extra.code === 0) {
+                                    toast.show({
+                                        message: t('invite_agent_submit_success'),
+                                        type: 'success',
+                                    })
+                                    navigation.goBack()
+                                }
+                            } catch (error) {
+                                console.error('提交代理申请失败:', error)
+                            } finally {
+                                setSubmitting(false)
+                            }
+                        }}
+                    >
+                        {t('invite_agent_submit')}
+                    </AppButton>
+                </View>
+            </KeyboardAvoidingView>
 
             <BottomCard
                 ref={pickerSheetRef}
@@ -668,6 +802,10 @@ const styles = StyleSheet.create({
     errorText: {
         fontSize: pf(12),
         lineHeight: pv(16),
+    },
+    footer: {
+        paddingHorizontal: ps(20),
+        paddingTop: pv(12),
     },
     sheetContent: {
         gap: pv(22),
