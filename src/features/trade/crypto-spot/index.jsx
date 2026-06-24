@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { useIsFocused, useNavigation } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
@@ -21,7 +21,6 @@ import ShareModal from '@/components/ShareModal'
  */
 function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
     const navigation = useNavigation()
-    const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const shareModalRef = useRef(null)
 
@@ -111,10 +110,6 @@ function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
 
         return <CurrentEntrustment fillContainer />
     }, [])
-
-    if (!isFocused) {
-        return <View style={styles.container} />
-    }
 
     return (
         <View style={styles.container}>
