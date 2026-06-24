@@ -499,6 +499,15 @@ export default function WebViewProvider({ children }) {
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()
                                 }
+                                if (data.type === 'TGE') {
+                                    navigationRef.navigate('BottomTabs', {
+                                        screen: 'ContractPage',
+                                        params: {
+                                            mode: 'cryptoSpot',
+                                            symbol: 'MSX',
+                                        },
+                                    })
+                                }
 
                                 // if (data.type === 'TAB_BAR_HIDE') {
                                 //     emitter.emit('WALLET_H5_TAB_BAR', { hidden: true })
