@@ -24,6 +24,8 @@ export const TRADE_MODES = [
         marketListTab: 'spot',
         marketCategory: 'crypto',
         defaultSymbol: 'MSX',
+        // 固定交易对：该模式永远只交易 MSX，不受市场列表默认值/缓存影响
+        fixedSymbol: 'MSX',
     },
 ]
 
