@@ -9,9 +9,10 @@ const userCenterSlice = createSlice({
     initialState,
     reducers: {
         setUserCenterCategories(state, action) {
-            const { language = 'default', categories = [] } = action.payload || {}
+            const { cacheKey, language = 'default', categories = [] } = action.payload || {}
+            const key = cacheKey || language
 
-            state.configByLanguage[language] = {
+            state.configByLanguage[key] = {
                 categories,
                 updatedAt: Date.now(),
             }
