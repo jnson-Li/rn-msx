@@ -219,3 +219,12 @@ export const getCryptoContractProductDetail = (data, params) => {
         params,
     })
 }
+
+// 获取所有启用订单簿撮合的产品列表，支持按合约类型筛选 coType: 1-美股，2-港股，3-数字货币，0-全部
+export const getFuturesStockOrderBookList = (data) => {
+    return service({
+        url: '/api/v1/futures/stock/product/order-book-list',
+        method: 'post',
+        data,
+    })
+}
