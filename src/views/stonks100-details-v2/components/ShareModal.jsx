@@ -13,6 +13,7 @@ import bgPicThird from '@/assets/images/share/newBgThree.png'
 import QRCode from 'react-native-qrcode-svg'
 import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
+import { openXShare } from '@/utils/openXShare'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addressAbbreviationOther, truncateDecimals } from '@/utils/utils.js'
@@ -185,8 +186,8 @@ const ShareModal = ({}, ref) => {
         try {
             switch (to) {
                 case 'X':
-                    await Linking.openURL(
-                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
+                    await openXShare(
+                        `${shareText}\n${url}`,
                     )
                     break
                 case 'Telegram':

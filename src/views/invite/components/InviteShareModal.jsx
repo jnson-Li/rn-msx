@@ -10,6 +10,7 @@ import bgInvite from '@/assets/images/share/bgInvite.png'
 import QRCode from 'react-native-qrcode-svg'
 import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
+import { openXShare } from '@/utils/openXShare'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { scale, verticalScale } from '@/utils/size-matters'
@@ -121,16 +122,22 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
         return process.env.EXPO_PUBLIC_VITE_API_PATH || ''
     }, [])
 
+    const getInviteShareText = useCallback(() => {
+        if (!inviteLink) return ''
+        return `${sloganLines.join('\n')}\n${t('invite_share_invite_code')}: ${inviteCode}\n${inviteLink}`
+    }, [inviteCode, inviteLink, sloganLines, t])
+
     const handleNavigate = async (to) => {
         const shareText = sloganLines.join(' ')
         const shareUrl = getAppStoreUrl()
         try {
             switch (to) {
-                case 'X':
-                    await Linking.openURL(
-                        `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
-                    )
+                case 'X': {
+                    const inviteShareText = getInviteShareText()
+                    if (!inviteShareText) return
+                    await openXShare(inviteShareText)
                     break
+                }
                 case 'Telegram':
                     await Linking.openURL(
                         `https://t.me/share/url?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
@@ -145,8 +152,8 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
     }
 
     const handleCopyLink = () => {
-        if (!inviteLink) return
-        const shareText = `${sloganLines.join('\n')}\n${t('invite_share_invite_code')}: ${inviteCode}\n${inviteLink}`
+        const shareText = getInviteShareText()
+        if (!shareText) return
         useCopyToClipboard(shareText).then(() => {
             toast.show({ message: t('commonall_toast_text_copied'), type: 'success' })
         })
