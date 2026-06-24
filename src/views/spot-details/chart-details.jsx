@@ -18,8 +18,7 @@ import navigation from '@/navigation/navigation'
 import { emitter } from '@/utils/bus'
 import { HStack } from '@/components/ui'
 import TradeQuoteStatsPanel from '@/views/trade/components/TradeQuoteStatsPanel'
-import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
-import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
+import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
 import Separator from '@/components/Separator'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import {
@@ -221,7 +220,6 @@ const Stonks100ChartDetails = ({ route }) => {
     const { i18n, t } = useTranslation()
     const { height: windowHeight } = useWindowDimensions()
     const insets = useSafeAreaInsets()
-    const { market } = useTradeMarketRealtime()
     const { priceColorMode } = useSelector((state) => state.user)
     const fixedDarkPriceColorConfig = useMemo(
         () => getPriceColorModeConfig(priceColorMode, 'dark'),
@@ -261,10 +259,17 @@ const Stonks100ChartDetails = ({ route }) => {
         [insets.bottom],
     )
 
-    useSyncTradeRealtimeTarget({
-        mode: 'spot',
-        symbol: currentUS?.symbol || '',
-    })
+    // 数字货币现货：实时数据走新的 spot WS（ticker），不再使用老行情 socket
+    const spotTicker = useSpotTicker(currentUS?.symbol)
+    const market = useMemo(() => {
+        if (!spotTicker) return null
+        return {
+            symbol: spotTicker.symbol,
+            latestPrice: spotTicker.latestPrice,
+            change: spotTicker.change,
+            changePercent: spotTicker.changePercent,
+        }
+    }, [spotTicker])
 
     useEffect(() => {
         if (!routeSymbol) return
@@ -478,7 +483,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                 },
                             ]}
                         >
-                            <KLinePage symbol={currentUS?.symbol} type={1} />
+                            <KLinePage useNewKlineApi={true} symbol={currentUS?.symbol} type={1} />
                             <View
                                 pointerEvents="auto"
                                 accessibilityElementsHidden
@@ -494,7 +499,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         onPress={() => {
                             if (!currentUS?.symbol) return
                             navigation.navigateToBottomTab('ContractPage', {
-                                mode: 'spot',
+                                mode: 'cryptoSpot',
                                 symbol: currentUS.symbol,
                             })
                         }}
