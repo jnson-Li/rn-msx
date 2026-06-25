@@ -33,8 +33,8 @@ const pf = (n) => proportionalFontScale(n)
 
 const StatCard = ({ value, label }) => (
     <View
-        className="flex-1 bg-[--color-background-primary100] items-center justify-center"
-        style={{ borderRadius: ps(12), padding: ps(14), height: pv(78) }}
+        className="flex-1 bg-[--color-bg-rh] rounded-xl items-center justify-center"
+        style={{ padding: ps(14), height: pv(78) }}
     >
         <AppText
             className="font-bold text-[--color-text]"
@@ -124,7 +124,7 @@ const InviteInfoCard = ({ inviteLink, inviteCode, loading, onCopyLink, onCopyCod
 
     return (
         <View
-            className="bg-[--color-background-primary100]"
+            className="bg-[--color-bg-rh]"
             style={{ borderRadius: ps(12), padding: ps(14), gap: pv(20) }}
         >
             <CopyInfoRow
@@ -308,7 +308,7 @@ const Invite = () => {
                             />
 
                             <View
-                                className="bg-[--color-background-primary100] items-center justify-center"
+                                className="bg-[--color-bg-rh] items-center justify-center"
                                 style={{
                                     borderRadius: ps(12),
                                     padding: ps(14),

@@ -281,7 +281,6 @@ const AgentApply = () => {
     const [fieldErrors, setFieldErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
     const [keyboardVisible, setKeyboardVisible] = useState(false)
-    const [keyboardHeight, setKeyboardHeight] = useState(0)
     const pickerConfigMap = useMemo(() => getPickerConfig(t), [t])
     const placeholderText = t('commonall_enterfield_text_please_enter')
 
@@ -296,11 +295,12 @@ const AgentApply = () => {
     )
 
     const scrollBottomPadding = useMemo(() => {
-        return (
-            footerHeight +
-            (keyboardVisible ? keyboardHeight + KEYBOARD_SCROLL_GAP + KEYBOARD_SCROLL_BOOST : pv(8))
-        )
-    }, [footerHeight, keyboardHeight, keyboardVisible])
+        // KeyboardAvoidingView (behavior="padding") already lifts the content and footer
+        // above the keyboard, so we must NOT add the keyboard height again here, otherwise
+        // the scrollable area becomes far too large. We only need room for the footer plus a
+        // small gap so the last field can be scrolled clear of the footer.
+        return footerHeight + (keyboardVisible ? KEYBOARD_SCROLL_GAP : pv(8))
+    }, [footerHeight, keyboardVisible])
 
     const setFieldRef = useCallback((key) => {
         return (node) => {
@@ -312,30 +312,34 @@ const AgentApply = () => {
         }
     }, [])
 
-    const scrollToFieldIfNeeded = useCallback((fieldKey) => {
-        const node = fieldRefs.current[fieldKey]
-        const viewportNode = scrollViewportRef.current
-        if (!node || !viewportNode || !scrollRef.current) return
+    const scrollToFieldIfNeeded = useCallback(
+        (fieldKey) => {
+            const node = fieldRefs.current[fieldKey]
+            const viewportNode = scrollViewportRef.current
+            if (!node || !viewportNode || !scrollRef.current) return
 
-        node.measureInWindow((_x, fieldY, _w, fieldHeight) => {
-            viewportNode.measureInWindow((_sx, scrollWindowY, _sw, scrollWindowHeight) => {
-                const { screenY } = keyboardMetricsRef.current
-                const keyboardTopInViewport = screenY > 0 ? screenY - scrollWindowY : scrollWindowHeight
-                const footerTopInViewport = scrollWindowHeight - footerHeight
-                const fieldBottomInViewport = fieldY + fieldHeight - scrollWindowY
-                const maxVisibleBottom =
-                    Math.min(keyboardTopInViewport, footerTopInViewport) - KEYBOARD_SCROLL_GAP
-                const overflow = fieldBottomInViewport - maxVisibleBottom
+            node.measureInWindow((_x, fieldY, _w, fieldHeight) => {
+                viewportNode.measureInWindow((_sx, scrollWindowY, _sw, scrollWindowHeight) => {
+                    const { screenY } = keyboardMetricsRef.current
+                    const keyboardTopInViewport =
+                        screenY > 0 ? screenY - scrollWindowY : scrollWindowHeight
+                    const footerTopInViewport = scrollWindowHeight - footerHeight
+                    const fieldBottomInViewport = fieldY + fieldHeight - scrollWindowY
+                    const maxVisibleBottom =
+                        Math.min(keyboardTopInViewport, footerTopInViewport) - KEYBOARD_SCROLL_GAP
+                    const overflow = fieldBottomInViewport - maxVisibleBottom
 
-                if (overflow > 0) {
-                    scrollRef.current?.scrollTo({
-                        y: scrollYRef.current + overflow + KEYBOARD_SCROLL_BOOST,
-                        animated: true,
-                    })
-                }
+                    if (overflow > 0) {
+                        scrollRef.current?.scrollTo({
+                            y: scrollYRef.current + overflow + KEYBOARD_SCROLL_BOOST,
+                            animated: true,
+                        })
+                    }
+                })
             })
-        })
-    }, [footerHeight])
+        },
+        [footerHeight],
+    )
 
     const scheduleScrollToField = useCallback(
         (fieldKey) => {
@@ -376,7 +380,6 @@ const AgentApply = () => {
         const showSub = Keyboard.addListener(showEvent, (event) => {
             const { height, screenY } = event.endCoordinates
             keyboardMetricsRef.current = { height, screenY }
-            setKeyboardHeight(height)
             setKeyboardVisible(true)
 
             const fieldKey = focusedFieldRef.current
@@ -387,7 +390,6 @@ const AgentApply = () => {
 
         const hideSub = Keyboard.addListener(hideEvent, () => {
             keyboardMetricsRef.current = { height: 0, screenY: 0 }
-            setKeyboardHeight(0)
             setKeyboardVisible(false)
         })
 
@@ -498,183 +500,186 @@ const AgentApply = () => {
                             { paddingBottom: scrollBottomPadding },
                         ]}
                     >
-                    <TextField
-                        label={t('invite_agent_applicant_name')}
-                        required
-                        fieldKey="name"
-                        value={form.name}
-                        onChangeText={(text) => updateField('name', text)}
-                        focusedField={focusedField}
-                        onFocus={handleFocus}
-                        onBlur={handleBlur}
-                        errorText={fieldErrors.name}
-                        placeholder={placeholderText}
-                        containerRef={setFieldRef('name')}
-                    />
-
-                    <View style={styles.stackedGroup}>
                         <TextField
-                            label={t('invite_agent_contact_phone')}
+                            label={t('invite_agent_applicant_name')}
                             required
-                            fieldKey="phone"
-                            value={form.phone}
-                            onChangeText={(text) => updateField('phone', text)}
+                            fieldKey="name"
+                            value={form.name}
+                            onChangeText={(text) => updateField('name', text)}
                             focusedField={focusedField}
                             onFocus={handleFocus}
                             onBlur={handleBlur}
-                            keyboardType="phone-pad"
-                            errorText={fieldErrors.phone}
+                            errorText={fieldErrors.name}
                             placeholder={placeholderText}
-                            containerRef={setFieldRef('phone')}
+                            containerRef={setFieldRef('name')}
                         />
-                        <TextField
-                            label={t('invite_agent_contact_email')}
-                            required
-                            fieldKey="email"
-                            value={form.email}
-                            onChangeText={(text) => updateField('email', text)}
-                            focusedField={focusedField}
-                            onFocus={handleFocus}
-                            onBlur={handleBlur}
-                            keyboardType="email-address"
-                            errorText={fieldErrors.email}
-                            placeholder={placeholderText}
-                            containerRef={setFieldRef('email')}
-                        />
-                    </View>
 
-                    <View style={styles.rowGroup}>
-                        <TextField
-                            label={t('invite_agent_wechat')}
-                            required
-                            fieldKey="wechat"
-                            value={form.wechat}
-                            onChangeText={(text) => updateField('wechat', text)}
-                            focusedField={focusedField}
-                            onFocus={handleFocus}
-                            onBlur={handleBlur}
-                            style={styles.rowItem}
-                            errorText={fieldErrors.wechat}
-                            placeholder={placeholderText}
-                            containerRef={setFieldRef('wechat')}
-                        />
-                        <TextField
-                            label={t('invite_agent_telegram')}
-                            required
-                            fieldKey="telegram"
-                            value={form.telegram}
-                            onChangeText={(text) => updateField('telegram', text)}
-                            focusedField={focusedField}
-                            onFocus={handleFocus}
-                            onBlur={handleBlur}
-                            style={styles.rowItem}
-                            errorText={fieldErrors.telegram}
-                            placeholder={placeholderText}
-                            containerRef={setFieldRef('telegram')}
-                        />
-                    </View>
-
-                    <View style={styles.rowGroup}>
-                        <SelectField
-                            label={t('invite_agent_experience_title')}
-                            required
-                            fieldKey="agentExperience"
-                            value={form.agentExperience}
-                            options={getAgentExperienceOptions(t)}
-                            onOpen={handleOpenPicker}
-                            style={styles.rowItem}
-                        />
-                        <TextField
-                            label={t('invite_agent_country_optional')}
-                            fieldKey="country"
-                            value={form.country}
-                            onChangeText={(text) => updateField('country', text)}
-                            focusedField={focusedField}
-                            onFocus={handleFocus}
-                            onBlur={handleBlur}
-                            style={styles.rowItem}
-                            placeholder={placeholderText}
-                            containerRef={setFieldRef('country')}
-                        />
-                    </View>
-
-                    <View style={styles.rowGroup}>
-                        <SelectField
-                            label={t('invite_agent_kol_fans_title')}
-                            required
-                            fieldKey="kolFans"
-                            value={form.kolFans}
-                            options={KOL_FANS_OPTIONS}
-                            onOpen={handleOpenPicker}
-                            style={styles.rowItem}
-                        />
-                        <SelectField
-                            label={t('invite_agent_expected_promo_title')}
-                            fieldKey="expectedPromo"
-                            value={form.expectedPromo}
-                            options={getCountOptions(t)}
-                            onOpen={handleOpenPicker}
-                            style={styles.rowItem}
-                        />
-                    </View>
-
-                    <TextField
-                        label={t('invite_agent_media_optional')}
-                        fieldKey="media"
-                        value={form.media}
-                        onChangeText={(text) => updateField('media', text)}
-                        focusedField={focusedField}
-                        onFocus={handleFocus}
-                        onBlur={handleBlur}
-                        placeholder={placeholderText}
-                        containerRef={setFieldRef('media')}
-                    />
-
-                    <View ref={setFieldRef('experience')} style={styles.field}>
-                        <FieldLabel label={t('invite_agent_experience_desc_optional')} />
-                        <View
-                            style={[
-                                styles.inputBox,
-                                styles.inputBoxMultiline,
-                                styles.experienceBox,
-                                getInputBorderStyle(palette, {
-                                    isFocused: focusedField === 'experience',
-                                    hasError: false,
-                                }),
-                            ]}
-                            className="bg-[--color-bg-rh]"
-                        >
-                            <TextInput
-                                value={form.experience}
-                                onChangeText={(text) =>
-                                    updateField('experience', text.slice(0, EXPERIENCE_MAX_LENGTH))
-                                }
-                                onFocus={() => handleFocus('experience')}
-                                onBlur={() => handleBlur('experience')}
+                        <View style={styles.stackedGroup}>
+                            <TextField
+                                label={t('invite_agent_contact_phone')}
+                                required
+                                fieldKey="phone"
+                                value={form.phone}
+                                onChangeText={(text) => updateField('phone', text)}
+                                focusedField={focusedField}
+                                onFocus={handleFocus}
+                                onBlur={handleBlur}
+                                keyboardType="phone-pad"
+                                errorText={fieldErrors.phone}
                                 placeholder={placeholderText}
-                                placeholderTextColor={palette.colorTextSubtleWeak}
-                                multiline
-                                maxLength={EXPERIENCE_MAX_LENGTH}
-                                textAlignVertical="top"
-                                style={[
-                                    inputFontStyle,
-                                    styles.input,
-                                    styles.inputMultiline,
-                                    { color: palette.colorText },
-                                ]}
+                                containerRef={setFieldRef('phone')}
                             />
-                            <View style={styles.counterRow}>
-                                <AppText
-                                    className="text-[--color-text-subtle-weak]"
-                                    style={styles.counterText}
-                                    fontFamily="regular"
-                                >
-                                    {form.experience.length}/{EXPERIENCE_MAX_LENGTH}
-                                </AppText>
+                            <TextField
+                                label={t('invite_agent_contact_email')}
+                                required
+                                fieldKey="email"
+                                value={form.email}
+                                onChangeText={(text) => updateField('email', text)}
+                                focusedField={focusedField}
+                                onFocus={handleFocus}
+                                onBlur={handleBlur}
+                                keyboardType="email-address"
+                                errorText={fieldErrors.email}
+                                placeholder={placeholderText}
+                                containerRef={setFieldRef('email')}
+                            />
+                        </View>
+
+                        <View style={styles.rowGroup}>
+                            <TextField
+                                label={t('invite_agent_wechat')}
+                                required
+                                fieldKey="wechat"
+                                value={form.wechat}
+                                onChangeText={(text) => updateField('wechat', text)}
+                                focusedField={focusedField}
+                                onFocus={handleFocus}
+                                onBlur={handleBlur}
+                                style={styles.rowItem}
+                                errorText={fieldErrors.wechat}
+                                placeholder={placeholderText}
+                                containerRef={setFieldRef('wechat')}
+                            />
+                            <TextField
+                                label={t('invite_agent_telegram')}
+                                required
+                                fieldKey="telegram"
+                                value={form.telegram}
+                                onChangeText={(text) => updateField('telegram', text)}
+                                focusedField={focusedField}
+                                onFocus={handleFocus}
+                                onBlur={handleBlur}
+                                style={styles.rowItem}
+                                errorText={fieldErrors.telegram}
+                                placeholder={placeholderText}
+                                containerRef={setFieldRef('telegram')}
+                            />
+                        </View>
+
+                        <View style={styles.rowGroup}>
+                            <SelectField
+                                label={t('invite_agent_experience_title')}
+                                required
+                                fieldKey="agentExperience"
+                                value={form.agentExperience}
+                                options={getAgentExperienceOptions(t)}
+                                onOpen={handleOpenPicker}
+                                style={styles.rowItem}
+                            />
+                            <TextField
+                                label={t('invite_agent_country_optional')}
+                                fieldKey="country"
+                                value={form.country}
+                                onChangeText={(text) => updateField('country', text)}
+                                focusedField={focusedField}
+                                onFocus={handleFocus}
+                                onBlur={handleBlur}
+                                style={styles.rowItem}
+                                placeholder={placeholderText}
+                                containerRef={setFieldRef('country')}
+                            />
+                        </View>
+
+                        <View style={styles.rowGroup}>
+                            <SelectField
+                                label={t('invite_agent_kol_fans_title')}
+                                required
+                                fieldKey="kolFans"
+                                value={form.kolFans}
+                                options={KOL_FANS_OPTIONS}
+                                onOpen={handleOpenPicker}
+                                style={styles.rowItem}
+                            />
+                            <SelectField
+                                label={t('invite_agent_expected_promo_title')}
+                                fieldKey="expectedPromo"
+                                value={form.expectedPromo}
+                                options={getCountOptions(t)}
+                                onOpen={handleOpenPicker}
+                                style={styles.rowItem}
+                            />
+                        </View>
+
+                        <TextField
+                            label={t('invite_agent_media_optional')}
+                            fieldKey="media"
+                            value={form.media}
+                            onChangeText={(text) => updateField('media', text)}
+                            focusedField={focusedField}
+                            onFocus={handleFocus}
+                            onBlur={handleBlur}
+                            placeholder={placeholderText}
+                            containerRef={setFieldRef('media')}
+                        />
+
+                        <View ref={setFieldRef('experience')} style={styles.field}>
+                            <FieldLabel label={t('invite_agent_experience_desc_optional')} />
+                            <View
+                                style={[
+                                    styles.inputBox,
+                                    styles.inputBoxMultiline,
+                                    styles.experienceBox,
+                                    getInputBorderStyle(palette, {
+                                        isFocused: focusedField === 'experience',
+                                        hasError: false,
+                                    }),
+                                ]}
+                                className="bg-[--color-bg-rh]"
+                            >
+                                <TextInput
+                                    value={form.experience}
+                                    onChangeText={(text) =>
+                                        updateField(
+                                            'experience',
+                                            text.slice(0, EXPERIENCE_MAX_LENGTH),
+                                        )
+                                    }
+                                    onFocus={() => handleFocus('experience')}
+                                    onBlur={() => handleBlur('experience')}
+                                    placeholder={placeholderText}
+                                    placeholderTextColor={palette.colorTextSubtleWeak}
+                                    multiline
+                                    maxLength={EXPERIENCE_MAX_LENGTH}
+                                    textAlignVertical="top"
+                                    style={[
+                                        inputFontStyle,
+                                        styles.input,
+                                        styles.inputMultiline,
+                                        { color: palette.colorText },
+                                    ]}
+                                />
+                                <View style={styles.counterRow}>
+                                    <AppText
+                                        className="text-[--color-text-subtle-weak]"
+                                        style={styles.counterText}
+                                        fontFamily="regular"
+                                    >
+                                        {form.experience.length}/{EXPERIENCE_MAX_LENGTH}
+                                    </AppText>
+                                </View>
                             </View>
                         </View>
-                    </View>
-                </ScrollView>
+                    </ScrollView>
                 </View>
 
                 <View

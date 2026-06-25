@@ -15,10 +15,8 @@ import dayjs from 'dayjs'
 import AppText from '@/components/AppText'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import DateRangePickerSheet, { getDefaultDateRange } from '@/components/DateRangePickerSheet'
-import CalendarIcon from '@/assets/icon/accont/CalendarIcon'
-import useCommissionRebateRecords, {
-    getRecordItemKey,
-} from '../hooks/useCommissionRebateRecords'
+import CalendarIcon from '@/assets/icon/CalendarIcon'
+import useCommissionRebateRecords, { getRecordItemKey } from '../hooks/useCommissionRebateRecords'
 import { jsTheme } from '@/theme/jstheme'
 import {
     proportionalScale,

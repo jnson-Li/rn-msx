@@ -304,9 +304,7 @@ export default function DateRangePickerSheet({
             <Pressable
                 onPress={() => setEditing(field)}
                 className={`h-[30px] items-center justify-center bg-[--color-background-primary100] rounded-[8px] px-[16px] py-[6px] ${
-                    isActive
-                        ? 'border border-[--color-text]'
-                        : 'border border-transparent '
+                    isActive ? 'border border-[--color-text]' : 'border border-transparent '
                 }`}
                 style={{ width: dateFieldWidth }}
             >
@@ -401,7 +399,7 @@ export default function DateRangePickerSheet({
                     </View>
                 </View>
 
-                <View className=" w-full flex-row items-center mt-6 gap-[12px]">
+                <View className=" w-full flex-row items-center mt-8 gap-[12px]">
                     <View className="flex-1">
                         <Button
                             type="disable"
