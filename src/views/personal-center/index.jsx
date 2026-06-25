@@ -387,6 +387,13 @@ export default function PersonalCenter({ navigation }) {
                 })
                 return
             }
+            if (jumpType === 2 && /^https?:\/\//i.test(jumpUrl)) {
+                navigation?.navigate?.('WebActivityPage', {
+                    title: item?.title || '',
+                    webUrl: jumpUrl,
+                })
+                return
+            }
 
             switch (routeKey) {
                 case 'recharge':
