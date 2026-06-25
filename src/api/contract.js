@@ -11,9 +11,10 @@ export const getStockContractProducts = (data) => {
 }
 
 // 合约-股票-创建订单
-export const createStockContractOrder = (data) => {
+// 命中合约 WS v2 白名单时走 futures 下单接口，参数体一致；其余沿用老接口
+export const createStockContractOrder = (data, { isV2 = false } = {}) => {
     return service({
-        url: '/api/v1/co/stock/order/trade',
+        url: isV2 ? '/api/v1/futures/stock/order/trade' : '/api/v1/co/stock/order/trade',
         method: 'post',
         data,
     })
