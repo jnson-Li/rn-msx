@@ -310,7 +310,7 @@ export const RWAStock = React.memo(function RWAStock({
                                 className="font-[600] text-[--color-text]"
                                 useFontForAllLanguages
                             >
-                                {item.symbol + '.M'}
+                                {item.symbol}
                             </AppText>
                             <AppText
                                 fontFamily="medium"

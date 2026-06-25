@@ -52,6 +52,11 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
         return '--'
     }
 
+    const formatAvgFillPrice = (item) => {
+        if (Number(item?.type) === 2) return '-'
+        return formatNumberWithCommasFixed2(item?.avgPrice, '0.00')
+    }
+
     const isTradeHistoryMode = Number(statusFilter) === 2
 
     const getStockHisOrders = async () => {
@@ -162,7 +167,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item?.symbol ? `${item.symbol}.M` : ''}
+                                            {item?.symbol ? `${item.symbol}` : ''}
                                         </AppText>
                                         <AppText
                                             className="font-[500] text-[--color-text]"
@@ -265,7 +270,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {`${t('stonks_filled_quantity')} (${item?.symbol + '.M' || '--'})`}
+                                        {`${t('stonks_filled_quantity')} (${item?.symbol === 'MSX' ? item?.symbol : item?.symbol + '.M' || '--'})`}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text]"
@@ -308,6 +313,23 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         useFontForAllLanguages
                                     >
                                         {formatNumberWithCommasFixed2(item?.filledAmt, '0.00')}
+                                    </AppText>
+                                </HStack>
+                                <HStack className="items-center justify-between">
+                                    <AppText
+                                        className="text-[--color-text-weak]"
+                                        style={styles.metaText}
+                                        fontFamily="regular"
+                                    >
+                                        {`${t('stonks_average_fill_price')} (USDT)`}
+                                    </AppText>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.valueText}
+                                        fontFamily="medium"
+                                        useFontForAllLanguages
+                                    >
+                                        {formatAvgFillPrice(item)}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">

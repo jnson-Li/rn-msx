@@ -502,7 +502,7 @@ const Transaction = memo(({ currentUS }) => {
                             setBuyLoading(false)
                             tradeQuantityInputRef.current?.focus()
                             toast.show({
-                                message: t('stonks_trade_input_us_stock_quantity'),
+                                message: t('stonks_please_enter_amount'),
                                 type: 'error',
                             })
                             return
@@ -961,7 +961,7 @@ const Transaction = memo(({ currentUS }) => {
                                     ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
                                     : formatNumberWithCommasFixed2(buyAvailable) || '0.00'}
                                 {isSwapped && usSharesObj.symbol
-                                    ? ` ${usSharesObj.symbol}.M`
+                                    ? ` ${usSharesObj.symbol}`
                                     : ' USDT'}
                             </AppText>
                             {!isSwapped && (

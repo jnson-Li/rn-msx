@@ -105,10 +105,10 @@ function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
 
     const renderBottomContent = useCallback((tabKey) => {
         if (tabKey === 'holding') {
-            return <CurrentHoldings shareDialogRef={shareModalRef} />
+            return <CurrentHoldings shareDialogRef={shareModalRef} chartNavigationMode="navigate" />
         }
 
-        return <CurrentEntrustment fillContainer />
+        return <CurrentEntrustment fillContainer chartNavigationMode="navigate" />
     }, [])
 
     return (

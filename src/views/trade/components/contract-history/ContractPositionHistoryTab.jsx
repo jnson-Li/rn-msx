@@ -28,7 +28,15 @@ function formatPnl(value) {
         : String(truncateDecimalTrimZero(value, 2, true))
 }
 
-function TwoColRow({ leftLabel, leftValue, rightLabel, rightValue, highlight = false, leftValueClass, rightValueClass }) {
+function TwoColRow({
+    leftLabel,
+    leftValue,
+    rightLabel,
+    rightValue,
+    highlight = false,
+    leftValueClass,
+    rightValueClass,
+}) {
     const defaultClass = highlight ? 'text-[--color-text-up]' : 'text-[--color-text]'
     const leftClass = leftValueClass || defaultClass
     const rightClass = rightValueClass || defaultClass
