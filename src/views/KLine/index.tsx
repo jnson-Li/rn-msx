@@ -7,6 +7,7 @@ import { getKLineData, getKlineHistory } from '@/api/us-trade'
 import { getFuturesKlineHistory } from '@/api/contract'
 import contractV2SocketGateway from '@/features/trade/shared/services/contractV2SocketGateway'
 import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
+import { useSpotOrderBook } from '@/views/spot-details/hooks/useSpotOrderBook'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
 import { KLinePeriod } from './components/KLinePeriod'
@@ -567,6 +568,13 @@ export function KLinePage({
 
     // 新接口模式：订阅 spot WS ticker，用最新价实时驱动最后一根K线
     const spotTicker: any = useSpotTicker(useNewKlineApi ? symbol : '')
+    // 新接口模式：买卖一价走 spot 订单簿（老 socket 的 kline 推送不再使用）
+    const spotOrderBook = useSpotOrderBook(useNewKlineApi && !isContract ? symbol : '')
+    const displayAsk = useNewKlineApi
+        ? spotOrderBook.asks[spotOrderBook.asks.length - 1]?.[0]
+        : goodsRWA?.ask
+    const displayBid = useNewKlineApi ? spotOrderBook.bids[0]?.[0] : goodsRWA?.bid
+
     useEffect(() => {
         if (!useNewKlineApi || !isFocused) return
         applyRealtimePriceToChart(spotTicker?.latestPrice)
@@ -577,7 +585,6 @@ export function KLinePage({
         if (!isFocused) return
         goodsWebSocket()
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, period, loading, isFocused])
-
     if (!isFocused) {
         return <View style={[fixedDarkTheme as any, styles.page]} />
     }
@@ -606,7 +613,7 @@ export function KLinePage({
                             style={{ fontSize: 12, color: fixedDarkColors.downText }}
                             useFontForAllLanguages
                         >
-                            {formatNumberWithCommasFixed2(goodsRWA?.ask, '--')}
+                            {formatNumberWithCommasFixed2(displayAsk, '--')}
                         </AppText>
                         <AppText
                             style={{
@@ -630,7 +637,7 @@ export function KLinePage({
                             style={{ fontSize: 12, color: fixedDarkColors.upText }}
                             useFontForAllLanguages
                         >
-                            {formatNumberWithCommasFixed2(goodsRWA?.bid, '--')}
+                            {formatNumberWithCommasFixed2(displayBid, '--')}
                         </AppText>
                         <AppText
                             style={{
