@@ -15,7 +15,6 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { scale, verticalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
-import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from '@/components/ui/actionsheet'
 import {
     Modal,
     ModalBackdrop,
@@ -30,6 +29,7 @@ import ShareSaveIcon from '@/assets/icon/trade/ShareSaveIcon'
 import AppText from '@/components/AppText'
 import XIcon from '@/assets/icon/share/XIcon'
 import TgIcon from '@/assets/icon/share/TgIcon'
+import BottomCard from '@/components/BottomCard'
 
 const s = (n) => scale(n)
 const vs = (n) => verticalScale(n)
@@ -42,10 +42,7 @@ const FIGMA = {
     slotPaddingX: s(24),
     slotGap: vs(22),
     headerToSlotGap: vs(16),
-    dragAreaHeight: vs(35),
     titleAreaHeight: vs(24),
-    dragWidth: s(30),
-    dragHeight: s(3),
     modalTitleSize: s(16),
     logoWidth: s(105),
     logoHeight: vs(36),
@@ -70,6 +67,9 @@ const FIGMA = {
     qrBoxPaddingVertical: s(4),
     shareBtnGap: s(4),
 }
+
+const BOTTOM_CARD_PADDING_X = s(20)
+const SHEET_SLOT_PADDING_X = Math.max(FIGMA.slotPaddingX - BOTTOM_CARD_PADDING_X, 0)
 
 // bgInvite 为深色底图，卡片内文字颜色固定按设计稿
 const CARD_COLOR = {
@@ -123,25 +123,24 @@ const getInviteShareSloganKey = () => {
 
 const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
     const { t } = useTranslation()
-    const [isOpen, setIsOpen] = useState(false)
     const [sloganKey, setSloganKey] = useState(DEFAULT_INVITE_SHARE_SLOGAN_KEY)
     const [sloganLines, setSloganLines] = useState(() =>
         getSloganLines(t, DEFAULT_INVITE_SHARE_SLOGAN_KEY),
     )
     const toast = useToast()
     const imageRef = useRef(null)
+    const bottomSheetRef = useRef(null)
     const [showPermissionModal, setShowPermissionModal] = useState(false)
     const { theme } = useSelector((state) => state.user)
     const isLight = theme === 'light'
-    const dragIndicatorColor = isLight ? '#D9D9D9' : 'rgba(255,255,255,0.3)'
 
     const closeShareSheet = useCallback(() => {
-        setIsOpen(false)
+        bottomSheetRef.current?.close()
         setShowPermissionModal(false)
     }, [])
 
     const openPermissionSettingsModal = useCallback(() => {
-        setIsOpen(false)
+        bottomSheetRef.current?.close()
         setShowPermissionModal(true)
     }, [])
 
@@ -273,31 +272,17 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
             const nextSloganKey = getInviteShareSloganKey()
             setSloganKey(nextSloganKey)
             setSloganLines(getSloganLines(t, nextSloganKey))
-            setIsOpen(true)
+            requestAnimationFrame(() => {
+                bottomSheetRef.current?.open()
+            })
         },
         close: () => closeShareSheet(),
     }))
 
     return (
         <>
-            <Actionsheet isOpen={isOpen} onClose={closeShareSheet}>
-                <ActionsheetBackdrop className="bg-black/60" />
-                <ActionsheetContent className="rounded-t-[16px] border-0 bg-[--color-background-window] px-0">
-                    {/* Drag Indicator */}
-                    <View
-                        className="items-center justify-center"
-                        style={{ height: FIGMA.dragAreaHeight }}
-                    >
-                        <View
-                            style={{
-                                width: FIGMA.dragWidth,
-                                height: FIGMA.dragHeight,
-                                borderRadius: 100,
-                                backgroundColor: dragIndicatorColor,
-                            }}
-                        />
-                    </View>
-
+            <BottomCard ref={bottomSheetRef} name="inviteShare" scrollEnabled={false}>
+                <View>
                     {/* Title */}
                     <View
                         className="items-center justify-center"
@@ -317,7 +302,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                         style={{
                             marginTop: FIGMA.headerToSlotGap,
                             gap: FIGMA.slotGap,
-                            paddingHorizontal: FIGMA.slotPaddingX,
+                            paddingHorizontal: SHEET_SLOT_PADDING_X,
                         }}
                     >
                         {/* Share Card */}
@@ -371,13 +356,14 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
 
                                         {/* Title + illustration area */}
                                         <View
-                                            className="flex-row justify-between items-center"
+                                            className="flex-row justify-between items-end"
                                             style={{ minHeight: FIGMA.illustrationHeight }}
                                         >
                                             <View
                                                 style={{
                                                     width: FIGMA.titleColWidth,
                                                     paddingTop: FIGMA.titlePaddingTop,
+                                                    paddingBottom: vs(4),
                                                 }}
                                             >
                                                 <AppText
@@ -564,11 +550,8 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                             </View>
                         </HStack>
                     </View>
-
-                    {/* Bottom safe area */}
-                    <View style={{ height: Platform.OS === 'ios' ? 34 : 12, marginTop: 12 }} />
-                </ActionsheetContent>
-            </Actionsheet>
+                </View>
+            </BottomCard>
 
             <Modal
                 isOpen={showPermissionModal}
