@@ -52,11 +52,6 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
         return '--'
     }
 
-    const formatAvgFillPrice = (item) => {
-        if (Number(item?.type) === 2) return '-'
-        return formatNumberWithCommasFixed2(item?.avgPrice, '0.00')
-    }
-
     const isTradeHistoryMode = Number(statusFilter) === 2
 
     const getStockHisOrders = async () => {
@@ -197,6 +192,14 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     >
                                         {`${t('stonks_filled_full')}`}
                                     </AppText>
+                                ) : item.status == 3 ? (
+                                    <AppText
+                                        className="text-[--color-text-green-deep] font-[500]"
+                                        style={styles.statusText}
+                                        fontFamily="medium"
+                                    >
+                                        {`${t('stonks_partially_filled')}`}
+                                    </AppText>
                                 ) : (
                                     <AppText
                                         className="text-[--color-text] font-[500]"
@@ -260,7 +263,9 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {formatNumberWithCommasFixed2(item?.price, '0.00')}
+                                        {Number(item?.type) === 2 && Number(item?.price) === 0
+                                            ? '-'
+                                            : formatNumberWithCommasFixed2(item?.price, '0.00')}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
@@ -329,7 +334,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {formatAvgFillPrice(item)}
+                                        {formatNumberWithCommasFixed2(item?.avgPrice, '0.00')}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
