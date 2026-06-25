@@ -38,7 +38,7 @@ const FIGMA = {
     cardHeight: vs(401),
     cardRadius: s(10),
     cardPadding: s(20),
-    sectionGap: vs(30),
+    sectionGap: vs(24),
     slotPaddingX: s(24),
     slotGap: vs(22),
     headerToSlotGap: vs(16),
@@ -47,8 +47,8 @@ const FIGMA = {
     dragWidth: s(30),
     dragHeight: s(3),
     modalTitleSize: s(16),
-    logoWidth: s(75),
-    logoHeight: vs(26),
+    logoWidth: s(105),
+    logoHeight: vs(36),
     titleColWidth: s(138),
     titlePaddingTop: vs(0),
     titleFontSize: s(23),
@@ -61,6 +61,7 @@ const FIGMA = {
     qrTextGap: s(4),
     qrLabelSize: s(12),
     qrDescSize: s(14),
+    qrDescLineHeight: vs(18),
     qrBoxSize: s(56),
     qrCodeSize: s(49),
     qrBoxRadius: s(4),
@@ -84,16 +85,48 @@ const INVITE_SHARE_SLOGAN_KEYS = [
     'invite_share_slogan_3',
 ]
 
+const DEFAULT_INVITE_SHARE_SLOGAN_KEY = INVITE_SHARE_SLOGAN_KEYS[0]
+
+const INVITE_SHARE_SLOGAN_TEXT_STYLE = {
+    invite_share_slogan_1: {
+        fontSize: FIGMA.titleFontSize,
+        lineHeight: FIGMA.titleLineHeight,
+    },
+    invite_share_slogan_2: {
+        fontSize: s(18),
+        lineHeight: vs(26),
+    },
+    invite_share_slogan_3: {
+        fontSize: s(16),
+        lineHeight: vs(26),
+    },
+}
+
+// 测试阶段按 key 固定展示文案；测试结束后改为空字符串即可恢复随机文案。
+const TEST_INVITE_SHARE_SLOGAN_KEY = ''
+
 const getSloganLines = (t, key) => t(key).split('\n').filter(Boolean)
+
+const getSloganTextStyle = (key) =>
+    INVITE_SHARE_SLOGAN_TEXT_STYLE[key] ||
+    INVITE_SHARE_SLOGAN_TEXT_STYLE[DEFAULT_INVITE_SHARE_SLOGAN_KEY]
 
 const pickRandomSloganKey = () =>
     INVITE_SHARE_SLOGAN_KEYS[Math.floor(Math.random() * INVITE_SHARE_SLOGAN_KEYS.length)]
 
+const getInviteShareSloganKey = () => {
+    if (INVITE_SHARE_SLOGAN_KEYS.includes(TEST_INVITE_SHARE_SLOGAN_KEY)) {
+        return TEST_INVITE_SHARE_SLOGAN_KEY
+    }
+    return pickRandomSloganKey()
+}
+
 const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
     const { t } = useTranslation()
     const [isOpen, setIsOpen] = useState(false)
+    const [sloganKey, setSloganKey] = useState(DEFAULT_INVITE_SHARE_SLOGAN_KEY)
     const [sloganLines, setSloganLines] = useState(() =>
-        getSloganLines(t, INVITE_SHARE_SLOGAN_KEYS[0]),
+        getSloganLines(t, DEFAULT_INVITE_SHARE_SLOGAN_KEY),
     )
     const toast = useToast()
     const imageRef = useRef(null)
@@ -237,7 +270,9 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
 
     useImperativeHandle(ref, () => ({
         open: () => {
-            setSloganLines(getSloganLines(t, pickRandomSloganKey()))
+            const nextSloganKey = getInviteShareSloganKey()
+            setSloganKey(nextSloganKey)
+            setSloganLines(getSloganLines(t, nextSloganKey))
             setIsOpen(true)
         },
         close: () => closeShareSheet(),
@@ -348,8 +383,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                 <AppText
                                                     fontFamily="semibold"
                                                     style={{
-                                                        fontSize: FIGMA.titleFontSize,
-                                                        lineHeight: FIGMA.titleLineHeight,
+                                                        ...getSloganTextStyle(sloganKey),
                                                         color: CARD_COLOR.text,
                                                     }}
                                                 >
@@ -396,7 +430,13 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                 }}
                                             />
                                             <View className="flex-row justify-between items-center">
-                                                <View style={{ gap: FIGMA.qrTextGap }}>
+                                                <View
+                                                    style={{
+                                                        gap: FIGMA.qrTextGap,
+                                                        flex: 1,
+                                                        paddingRight: s(12),
+                                                    }}
+                                                >
                                                     <AppText
                                                         fontFamily="regular"
                                                         style={{
@@ -410,6 +450,7 @@ const InviteShareModal = ({ inviteCode = '', inviteLink = '' }, ref) => {
                                                         fontFamily="medium"
                                                         style={{
                                                             fontSize: FIGMA.qrDescSize,
+                                                            lineHeight: FIGMA.qrDescLineHeight,
                                                             color: CARD_COLOR.text,
                                                         }}
                                                     >
