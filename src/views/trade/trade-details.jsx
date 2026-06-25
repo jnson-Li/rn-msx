@@ -15,6 +15,7 @@ import Icon from '@/components/Icon'
 import { HStack, VStack } from '@/components/ui'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { queryContractDetail } from '@/api/contract'
 import { queryStockExtInfo, queryUsStocksDetail } from '@/api/us-trade'
@@ -167,6 +168,7 @@ function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInf
     const { t } = useTranslation()
     const { height: windowHeight } = useWindowDimensions()
     const precision = activeMode === 'spot' ? 2 : Number(contractDetail?.pricePrecision ?? 2)
+    const { isV2: isContractV2 } = useContractWsVersion(symbol)
     const chartHeight = useMemo(
         () => Math.round(windowHeight * CHART_HEIGHT_SCREEN_RATIO),
         [windowHeight],
@@ -190,6 +192,7 @@ function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInf
                 symbol={symbol}
                 type={resolveContractType(activeMode)}
                 isContract={activeMode !== 'spot'}
+                contractWsV2={activeMode !== 'spot' && isContractV2}
                 pricePrecision={contractDetail?.pricePrecision}
             />
             <View

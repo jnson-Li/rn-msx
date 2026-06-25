@@ -462,7 +462,7 @@ const Transaction = memo(({ currentUS }) => {
             .toFixed(6)
             .replace(/\.?0+$/, '')
         if (!q) return '--'
-        return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}.M` : q
+        return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}` : q
     }, [isSwapped, buyAvailable, currentPriceNum, priceType, priceLimitInput, usSharesObj?.symbol])
 
     const sellQuoteText = useMemo(() => {
@@ -592,8 +592,8 @@ const Transaction = memo(({ currentUS }) => {
         : !isLoggedIn
           ? `${t('commonall_modal_btn_sign_in')}/${t('commonall_modal_btn_log_in')}`
           : !isSwapped
-            ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
-            : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''}`
+            ? `${t('swaptrade_home_txs_buy')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}` : ''}`
+            : `${t('swaptrade_home_txs_sell')}  ${usSharesObj?.symbol ? `${usSharesObj.symbol}` : ''}`
     // const getStockDetail = async () => {
     //     try {
     //         const res = await queryUsStocksDetail(symbol, { lang: i18n.language })
@@ -692,7 +692,7 @@ const Transaction = memo(({ currentUS }) => {
         }
     }, [currentUS.symbol])
 
-    const symbolLabel = usSharesObj?.symbol ? `${usSharesObj.symbol}.M` : ''
+    const symbolLabel = usSharesObj?.symbol ? `${usSharesObj.symbol}` : ''
 
     const calculatedAmount = useMemo(() => {
         if (!usSharesInput || effectivePriceNum <= 0) return ''

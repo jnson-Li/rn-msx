@@ -30,7 +30,7 @@ export function getTradeHeaderDisplaySymbol(activeMode, symbol) {
 
     if (activeMode === 'cryptoSpot') {
         const cryptoBase = normalizeRwaChartSymbol(symbol)
-        return cryptoBase ? `${cryptoBase}.M / USDT` : undefined
+        return cryptoBase ? `${cryptoBase} / USDT` : undefined
     }
 
     const base = normalizeRwaChartSymbol(symbol)

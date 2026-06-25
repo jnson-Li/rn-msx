@@ -20,6 +20,7 @@ import ContractOrderTypeSelect from '@/features/trade/contract/components/Contra
 import ContractQuantityInputRow from '@/features/trade/contract/components/ContractQuantityInputRow'
 import ContractTakeProfitStopLossSection from '@/features/trade/contract/components/ContractTakeProfitStopLossSection'
 import { useContractOrderCalculations } from '@/features/trade/contract/hooks/useContractOrderCalculations'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import TradeContractSubmitDialog from '@/features/trade/contract/components/TradeContractSubmitDialog'
 import AvailableBalanceBottomSheet from '@/features/trade/contract/components/AvailableBalanceBottomSheet'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
@@ -53,6 +54,7 @@ export default function ContractOrderPanel({
     const sliderRef = useRef(null)
     const availableBottomSheetRef = useRef(null)
     const { setContractOrderQuantityUnit } = useTradeContractQuantityUnit()
+    const { isV2 } = useContractWsVersion(symbol)
 
     const handleQuantityUnitChange = useCallback(
         (nextUnit) => {
@@ -181,7 +183,7 @@ export default function ContractOrderPanel({
             }
 
             try {
-                const res = await createStockContractOrder(params)
+                const res = await createStockContractOrder(params, { isV2 })
                 if (res?.extra?.code === 0) {
                     toast.show({
                         message:
