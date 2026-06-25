@@ -450,6 +450,7 @@ const Invite = () => {
                 <AppButton
                     type="green"
                     className="flex-1 rounded-full"
+                    style={{ height: pv(44) }}
                     textClassName="text-center"
                     textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
                     onPress={() => inviteShareModalRef.current?.open()}
