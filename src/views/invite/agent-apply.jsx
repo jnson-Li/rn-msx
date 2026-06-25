@@ -33,7 +33,7 @@ const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
 
 const EXPERIENCE_MAX_LENGTH = 200
-const KEYBOARD_SCROLL_GAP = pv(96)
+const KEYBOARD_SCROLL_GAP = pv(24)
 const KEYBOARD_SCROLL_BOOST = pv(64)
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
@@ -281,6 +281,7 @@ const AgentApply = () => {
     const [fieldErrors, setFieldErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
     const [keyboardVisible, setKeyboardVisible] = useState(false)
+    const [keyboardHeight, setKeyboardHeight] = useState(0)
     const pickerConfigMap = useMemo(() => getPickerConfig(t), [t])
     const placeholderText = t('commonall_enterfield_text_please_enter')
 
@@ -295,8 +296,11 @@ const AgentApply = () => {
     )
 
     const scrollBottomPadding = useMemo(() => {
-        return footerHeight + (keyboardVisible ? KEYBOARD_SCROLL_GAP + KEYBOARD_SCROLL_BOOST : pv(8))
-    }, [footerHeight, keyboardVisible])
+        return (
+            footerHeight +
+            (keyboardVisible ? keyboardHeight + KEYBOARD_SCROLL_GAP + KEYBOARD_SCROLL_BOOST : pv(8))
+        )
+    }, [footerHeight, keyboardHeight, keyboardVisible])
 
     const setFieldRef = useCallback((key) => {
         return (node) => {
@@ -315,8 +319,12 @@ const AgentApply = () => {
 
         node.measureInWindow((_x, fieldY, _w, fieldHeight) => {
             viewportNode.measureInWindow((_sx, scrollWindowY, _sw, scrollWindowHeight) => {
+                const { screenY } = keyboardMetricsRef.current
+                const keyboardTopInViewport = screenY > 0 ? screenY - scrollWindowY : scrollWindowHeight
+                const footerTopInViewport = scrollWindowHeight - footerHeight
                 const fieldBottomInViewport = fieldY + fieldHeight - scrollWindowY
-                const maxVisibleBottom = scrollWindowHeight - KEYBOARD_SCROLL_GAP
+                const maxVisibleBottom =
+                    Math.min(keyboardTopInViewport, footerTopInViewport) - KEYBOARD_SCROLL_GAP
                 const overflow = fieldBottomInViewport - maxVisibleBottom
 
                 if (overflow > 0) {
@@ -327,12 +335,13 @@ const AgentApply = () => {
                 }
             })
         })
-    }, [])
+    }, [footerHeight])
 
     const scheduleScrollToField = useCallback(
         (fieldKey) => {
-            const firstDelay = Platform.OS === 'android' ? 180 : 80
+            const firstDelay = Platform.OS === 'android' ? 180 : 40
             const secondDelay = Platform.OS === 'android' ? 360 : 180
+            const thirdDelay = Platform.OS === 'android' ? 520 : 320
             const timeoutIds = []
 
             const runScroll = () => {
@@ -341,6 +350,7 @@ const AgentApply = () => {
 
             timeoutIds.push(setTimeout(runScroll, firstDelay))
             timeoutIds.push(setTimeout(runScroll, secondDelay))
+            timeoutIds.push(setTimeout(runScroll, thirdDelay))
 
             return () => timeoutIds.forEach(clearTimeout)
         },
@@ -360,9 +370,13 @@ const AgentApply = () => {
     )
 
     useEffect(() => {
-        const showSub = Keyboard.addListener('keyboardDidShow', (event) => {
+        const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
+        const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+
+        const showSub = Keyboard.addListener(showEvent, (event) => {
             const { height, screenY } = event.endCoordinates
             keyboardMetricsRef.current = { height, screenY }
+            setKeyboardHeight(height)
             setKeyboardVisible(true)
 
             const fieldKey = focusedFieldRef.current
@@ -371,8 +385,9 @@ const AgentApply = () => {
             scheduleScrollToField(fieldKey)
         })
 
-        const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+        const hideSub = Keyboard.addListener(hideEvent, () => {
             keyboardMetricsRef.current = { height: 0, screenY: 0 }
+            setKeyboardHeight(0)
             setKeyboardVisible(false)
         })
 

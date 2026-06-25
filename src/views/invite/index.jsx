@@ -80,7 +80,7 @@ const CopyInfoRow = ({ label, value, onCopy, copyable = false }) => (
     <View className="flex-row items-center" style={{ gap: ps(12) }}>
         <AppText
             className="text-[--color-text-subtle]"
-            style={{ fontSize: pf(12) }}
+            style={{ fontSize: pf(14) }}
             fontFamily="regular"
             useFontForAllLanguages
         >
@@ -98,7 +98,7 @@ const CopyInfoRow = ({ label, value, onCopy, copyable = false }) => (
                     <AppText
                         className="text-[--color-text]"
                         style={{
-                            fontSize: pf(12),
+                            fontSize: pf(14),
                             flexShrink: 1,
                             opacity: pressed && copyable ? 0.6 : 1,
                         }}
@@ -187,7 +187,7 @@ const Invite = () => {
         navigation.setOptions({
             headerRight: () => (
                 <Pressable onPress={() => navigation.navigate('CommissionRecord')}>
-                    <CardRecordIcon size={20} />
+                    <CardRecordIcon size={22} />
                 </Pressable>
             ),
         })
@@ -363,7 +363,7 @@ const Invite = () => {
                     style={{
                         gap: ps(4),
                         paddingVertical: pv(12),
-                        marginTop: pv(96),
+                        marginTop: pv(66),
                     }}
                 >
                     <ServiceIcon size={14} fill={palette.colorTextSubtleWeak} />
@@ -450,6 +450,7 @@ const Invite = () => {
                 <AppButton
                     type="green"
                     className="flex-1 rounded-full"
+                    style={{ height: pv(44) }}
                     textClassName="text-center"
                     textStyle={{ fontSize: pf(16), lineHeight: pv(22) }}
                     onPress={() => inviteShareModalRef.current?.open()}
