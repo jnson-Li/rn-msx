@@ -345,13 +345,13 @@ export default function withdrawalScreen({ route, navigation }) {
                 moneytime: '≈5 ' + t('account_asset_minutes'),
                 ChainId: '8453',
             },
-            // {
-            //     name: 'ETH (Ethereum)',
-            //     icon: EthLogo,
-            //     handlingfee: '0.00004 ETH≈ $30.748175',
-            //     moneytime: '≈5 ' + t('account_asset_minutes'),
-            //     ChainId: '1',
-            // },
+            {
+                name: 'ETH (Ethereum)',
+                icon: require('@/assets/images/chain-logo/ETH.png'),
+                handlingfee: '0.00004 ETH≈ $30.748175',
+                moneytime: '≈5 ' + t('account_asset_minutes'),
+                ChainId: '1',
+            },
             {
                 name: 'TRON (Tron)',
                 icon: require('@/assets/images/chain-logo/TRON.png'),
@@ -361,6 +361,9 @@ export default function withdrawalScreen({ route, navigation }) {
             },
         ]
     }, [])
+    const selectedNetwork = selectChain === null ? null : selectNetwork[selectChain]
+    const selectedChainId = selectedNetwork?.ChainId
+
     const get2FACodeValue = (value) => {
         setCode2FA(value)
     }
@@ -426,14 +429,14 @@ export default function withdrawalScreen({ route, navigation }) {
                 return true
             }
             // 如果选择的链为sol 则只验证 Solana 地址
-            if (selectChain === 0) {
+            if (selectedChainId === '501') {
                 try {
                     new PublicKey(trimmedValue)
                     return true
                 } catch (e) {
                     return t('account_asset_enter_correct_address')
                 }
-            } else if (selectChain === 3) {
+            } else if (selectedChainId === '1120') {
                 const trc20Regex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
                 const isTRC20Address = trc20Regex.test(trimmedValue)
 
@@ -450,7 +453,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 return t('stonks_please_enter_ethereum_address')
             }
         },
-        [withdrawalInfo.name, selectChain],
+        [selectChain, selectedChainId],
     )
 
     const buttonIsDisabled = useCallback(() => {
@@ -474,7 +477,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 ? amountNum <= withdrawableBalance + 1e-8
                 : false
         let isTronLimitValid = true
-        if (selectChain === 3) {
+        if (selectedChainId === '1120') {
             isTronLimitValid = amountNum <= 50000000
         }
         return Boolean(
@@ -490,6 +493,7 @@ export default function withdrawalScreen({ route, navigation }) {
         watch,
         handleAddressValidation,
         selectChain,
+        selectedChainId,
         withdrawalInfo.name,
         FIX_FEE,
         userProfile,

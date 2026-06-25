@@ -499,12 +499,36 @@ export default function WebViewProvider({ children }) {
                                 if (data.type === 'INJECTION_COMPLETE') {
                                     WebViewManager.markReady()
                                 }
-                                if (data.type === 'TGE') {
+                                if (data.type === 'cryptoSpot') {
                                     navigationRef.navigate('BottomTabs', {
                                         screen: 'ContractPage',
                                         params: {
                                             mode: 'cryptoSpot',
                                             symbol: 'MSX',
+                                        },
+                                    })
+                                }
+                                if (data.type === 'spot') {
+                                    navigationRef.navigate('BottomTabs', {
+                                        screen: 'ContractPage',
+                                        params: {
+                                            mode: 'spot',
+                                        },
+                                    })
+                                }
+                                if (data.type === 'rwaContract') {
+                                    navigationRef.navigate('BottomTabs', {
+                                        screen: 'ContractPage',
+                                        params: {
+                                            mode: 'rwaContract',
+                                        },
+                                    })
+                                }
+                                if (data.type === 'cryptoContract') {
+                                    navigationRef.navigate('BottomTabs', {
+                                        screen: 'ContractPage',
+                                        params: {
+                                            mode: 'cryptoContract',
                                         },
                                     })
                                 }
