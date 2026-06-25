@@ -1026,7 +1026,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 <AppText
                                     fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
-                                    style={[proportStyles.fs16, proportStyles.mb4]}
+                                    style={[proportStyles.fs16]}
                                 >
                                     {item.name}
                                 </AppText>
