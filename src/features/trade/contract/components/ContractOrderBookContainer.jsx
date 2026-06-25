@@ -5,6 +5,7 @@ import ContractOrderBookStepSheet from '@/features/trade/contract/components/Con
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/useContractOrderBookSnapshot'
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
 // 内部合并时多保留一些档位，避免只留 UI 可见 30 档后，长时间运行越来越不准。
@@ -190,7 +191,9 @@ function ContractOrderBookContainer({
     const wasConnectedRef = useRef(false)
     const hasConnectedOnceRef = useRef(false)
     const { orderBook, isConnected, setOrderBookStepFilter } = useTradeOrderBookRealtime()
-    const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
+    // 命中合约 WS v2 白名单时，档位/快照走 v2 接口
+    const { isV2 } = useContractWsVersion(symbol)
+    const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
     const [mergedOrderBook, setMergedOrderBook] = useState(null)
     const {
@@ -230,6 +233,7 @@ function ContractOrderBookContainer({
             symbol,
             contractType,
             step: orderBookPriceStep,
+            isV2,
         },
     )
 
@@ -378,20 +382,21 @@ function ContractOrderBookContainer({
     const displayOrderBook = useMemo(() => {
         if (!mergedOrderBook || stepDecimals == null) return mergedOrderBook
         const fmt = (price) => Number(price).toFixed(stepDecimals)
+        const asks = mergedOrderBook.asks ?? []
+        // 仅 v2：用完整盘口的最优卖一（asks 从高到低排序，最后一档即最低卖价）作为中间价下方小号价；
+        // 非 v2 保持老逻辑，沿用合并结果里的 midPriceSub。
+        const lowestAskPrice = isV2 && asks.length ? asks[asks.length - 1][0] : null
         return {
             ...mergedOrderBook,
-            asks: mergedOrderBook.asks?.map(([price, amount, ...rest]) => [
-                fmt(price),
-                amount,
-                ...rest,
-            ]),
+            midPriceSub: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
+            asks: asks.map(([price, amount, ...rest]) => [fmt(price), amount, ...rest]),
             bids: mergedOrderBook.bids?.map(([price, amount, ...rest]) => [
                 fmt(price),
                 amount,
                 ...rest,
             ]),
         }
-    }, [mergedOrderBook, stepDecimals])
+    }, [mergedOrderBook, stepDecimals, isV2])
 
     return (
         <>

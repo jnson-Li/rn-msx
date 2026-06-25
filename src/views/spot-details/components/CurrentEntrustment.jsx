@@ -275,7 +275,7 @@ const CurrentEntrustment = ({
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item.symbol}.M
+                                            {item.symbol}
                                         </AppText>
                                         <AppText
                                             className="text-[--color-text]"
@@ -359,7 +359,7 @@ const CurrentEntrustment = ({
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
-                                    ({item.symbol}.M)
+                                    ({item.symbol})
                                 </AppText>
                             </HStack>
                             <AppText

@@ -28,6 +28,7 @@ import OverviewTab from '@/views/stonks100-details-v2/components/OverviewTab'
 import NewsTab from '@/views/stonks100-details-v2/components/NewsTab'
 import FinanceTab from '@/views/stonks100-details-v2/components/FinanceTab'
 import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { resolveContractDetailsMode } from '@/features/trade/shared/utils/contractDetailsRoute'
 import TradeContractOverviewTab from '@/views/trade/components/TradeContractOverviewTab'
@@ -300,6 +301,7 @@ export default function TradeContractDetails({ route }) {
     )
     const precision = Number(detailContract?.pricePrecision ?? 2)
     const resolvedContractType = isRwaContractMode ? 1 : 3
+    const { isV2: isContractV2 } = useContractWsVersion(symbol)
 
     useSyncTradeRealtimeTarget({
         mode: activeMode,
@@ -552,6 +554,7 @@ export default function TradeContractDetails({ route }) {
                             symbol={symbol}
                             type={resolvedContractType}
                             isContract={true}
+                            contractWsV2={isContractV2}
                             pricePrecision={detailContract?.pricePrecision}
                         />
                         <View

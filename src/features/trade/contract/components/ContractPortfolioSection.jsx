@@ -26,6 +26,7 @@ import { useContractOneClickCloseConfirm } from '@/features/trade/contract/hooks
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
 import { getContractOrderRowQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useTradeContractQuantityUnit } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { lookupWhitelistConfig } from '@/features/trade/shared/utils/contractV2Whitelist'
 import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/userslices.js'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
@@ -56,6 +57,7 @@ export default function ContractPortfolioSection({
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
     )
+    const contractV2ConfigBySymbol = useSelector((state) => state.contractWsV2.configBySymbol)
     const { disableOneClickCloseConfirm, shouldConfirmOneClickClose } =
         useContractOneClickCloseConfirm()
 
@@ -182,7 +184,8 @@ export default function ContractPortfolioSection({
             }
 
             try {
-                const res = await cancelStockContractOrder({ orderId })
+                const isV2 = !!lookupWhitelistConfig(contractV2ConfigBySymbol, item?.symbol)
+                const res = await cancelStockContractOrder({ orderId }, { isV2 })
                 if (res?.extra?.code !== 0) {
                     toast.show({
                         message: res?.extra?.msg,
@@ -196,7 +199,7 @@ export default function ContractPortfolioSection({
                 console.error('[ContractPortfolioSection] cancel order failed:', error)
             }
         },
-        [portfolio, t, toast],
+        [contractV2ConfigBySymbol, portfolio, t, toast],
     )
 
     const executeOneClickClosePosition = useCallback(

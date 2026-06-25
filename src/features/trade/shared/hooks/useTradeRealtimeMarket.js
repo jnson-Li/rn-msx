@@ -6,6 +6,9 @@ import tradingSocketService from '@/features/trade/shared/services/socketservice
 import tradeSocketGateway, {
     isQuoteMessageForSubscriptionKey,
 } from '@/features/trade/shared/services/tradeSocketGateway'
+import contractV2SocketService from '@/features/trade/shared/services/contractV2SocketService'
+import contractV2SocketGateway from '@/features/trade/shared/services/contractV2SocketGateway'
+import { lookupWhitelistConfig } from '@/features/trade/shared/utils/contractV2Whitelist'
 const ORDER_BOOK_MAX_LEVELS = 30
 
 /** 设为 false 时不再订阅 depth / 不处理 order_book_update，订单簿无实时推送（排查性能或 WS 时可临时关） */
@@ -120,6 +123,19 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
     const period = useSelector((state) => state.user.period)
     const resolution = normalizeResolution(period)
 
+    // 合约 WS v2 白名单：合约模式（非现货）且命中白名单的 symbol 走 v2
+    const contractV2ConfigBySymbol = useSelector((state) => state.contractWsV2.configBySymbol)
+    const isV2 = useMemo(
+        () =>
+            mode !== 'spot' &&
+            mode !== 'cryptoSpot' &&
+            !!lookupWhitelistConfig(contractV2ConfigBySymbol, symbol),
+        [mode, contractV2ConfigBySymbol, symbol],
+    )
+    // 最近一次 book_ticker（最优买一/卖一），用于给 v2 订单簿补中间价
+    const bookTickerRef = useRef(null)
+    // 当前展示价（与顶栏一致），给 v2 订单簿中间价用
+    const latestPriceRef = useRef(null)
     const [market, setMarket] = useState(null)
     const [markPricesMap, setMarkPricesMap] = useState({})
     const [orderBookEntry, setOrderBookEntry] = useState({ data: null, forMode: null })
@@ -206,6 +222,87 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         [activeSymbols, mode, quoteSubscription],
     )
 
+    // v2 行情：把 ticker 归一化结果写入 market，并用 ticker.latestPrice 更新当前 symbol 标记价
+    const handleV2Ticker = useCallback(
+        (ticker) => {
+            if (!ticker || !quoteSubscription) return
+
+            const tickerSymbol = ticker.symbol ?? quoteSubscription.socketSymbol
+
+            latestPriceRef.current = ticker.latestPrice
+
+            // 标记价更新：顶栏/持仓/盘口都拿最新标记价
+            // if (tickerSymbol != null && hasValue(ticker.latestPrice)) {
+            //     setMarkPricesMap((prev) => {
+            //         if (prev[tickerSymbol] === ticker.latestPrice) return prev
+            //         return { ...prev, [tickerSymbol]: ticker.latestPrice }
+            //     })
+            //     markPriceStore.setPrice(tickerSymbol, ticker.latestPrice)
+            // }
+
+            // 直接展示 latestPrice 与 priceChangePercent，不做过滤/兜底
+            const nextMarket = {
+                raw: ticker.raw,
+                latestPrice: ticker.latestPrice,
+                change: ticker.change,
+                changePercent: ticker.changePercent,
+                symbol: tickerSymbol,
+                mode,
+            }
+            setMarket(nextMarket)
+
+            const subscriptionKey = quoteSubscriptionStorageKey(quoteSubscription)
+            if (subscriptionKey) {
+                quoteSnapshotByKeyRef.current.set(subscriptionKey, nextMarket)
+            }
+        },
+        [mode, quoteSubscription],
+    )
+
+    // v2 持仓标记价：来自每个持仓 symbol 的 @markPrice 流
+    const handleV2MarkPrice = useCallback(
+        (mp) => {
+            if (!mp || mp.symbol == null) return
+            const isActiveSymbol = createSymbolMatcher(activeSymbols)
+            if (!isActiveSymbol(mp.symbol)) return
+
+            setMarkPricesMap((prev) => {
+                if (prev[mp.symbol] === mp.markPrice) return prev
+                return { ...prev, [mp.symbol]: mp.markPrice }
+            })
+            markPriceStore.setPrice(mp.symbol, mp.markPrice)
+        },
+        [activeSymbols],
+    )
+
+    // v2 最优买一/卖一：仅缓存，供订单簿增量补中间价
+    const handleV2BookTicker = useCallback((bookTicker) => {
+        if (!bookTicker) return
+        bookTickerRef.current = { ask: bookTicker.ask, bid: bookTicker.bid }
+    }, [])
+
+    // v2 订单簿增量：无 step，中间价用最近一次 book_ticker 的最优卖价/买价补齐
+    const handleV2OrderBook = useCallback(
+        (orderBookPatch) => {
+            if (!orderBookPatch) return
+            const bt = bookTickerRef.current
+
+            const nextOrderBook = {
+                asks: orderBookPatch.asks || [],
+                bids: orderBookPatch.bids || [],
+                // midPrice: bt?.ask ?? null,
+                midPrice: latestPriceRef.current,
+                midPriceSub: bt?.bid ?? null,
+                step: null,
+                symbol: orderBookPatch.symbol ?? null,
+                lastUpdateIdStart: orderBookPatch.lastUpdateIdStart ?? null,
+                lastUpdateIdEnd: orderBookPatch.lastUpdateIdEnd ?? null,
+            }
+            setOrderBookEntry({ data: nextOrderBook, forMode: mode })
+        },
+        [mode],
+    )
+
     // 暴露给外部，用于设置只接收哪个 step 的订单簿消息；step 变化时清空旧数据避免脏数据残留
     const setOrderBookStepFilter = useCallback(
         (step) => {
@@ -248,19 +345,21 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
     useEffect(() => {
         if (!active) return
 
-        const unsubscribeStatus = tradingSocketService.subscribeStatus(setIsConnected)
+        const socketService = isV2 ? contractV2SocketService : tradingSocketService
 
-        tradingSocketService.connect().catch((error) => {
+        const unsubscribeStatus = socketService.subscribeStatus(setIsConnected)
+
+        socketService.connect().catch((error) => {
             setIsConnected(false)
             console.warn('[useTradeRealtimeMarket] connect failed:', error)
         })
 
         return () => {
             unsubscribeStatus?.()
-            tradingSocketService.disconnect(1000, 'Trade realtime inactive')
+            socketService.disconnect(1000, 'Trade realtime inactive')
             setIsConnected(false)
         }
-    }, [active])
+    }, [active, isV2])
 
     // 记录上一次的订阅目标，用于区分「切换交易对」和「持仓 marklist 变化」
     const prevQuoteSubscriptionRef = useRef(null)
@@ -295,6 +394,24 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         }
         prevQuoteSubscriptionRef.current = quoteSubscription
 
+        if (isV2) {
+            // v2：行情只订当前 symbol 的 @ticker；持仓实时价各自订 @markPrice
+            const unsubscribeTicker = contractV2SocketGateway.subscribeTicker(
+                quoteSubscription.socketSymbol,
+                handleV2Ticker,
+            )
+            const markPriceUnsubs = (marklist || [])
+                .filter(Boolean)
+                .map((markSymbol) =>
+                    contractV2SocketGateway.subscribeMarkPrice(markSymbol, handleV2MarkPrice),
+                )
+
+            return () => {
+                unsubscribeTicker?.()
+                markPriceUnsubs.forEach((unsub) => unsub?.())
+            }
+        }
+
         const unsubscribe = tradeSocketGateway.subscribeQuote(
             {
                 symbol: quoteSubscription.socketSymbol,
@@ -308,7 +425,15 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         return () => {
             unsubscribe?.()
         }
-    }, [handleQuoteData, active, marklist, quoteSubscription])
+    }, [
+        handleQuoteData,
+        handleV2Ticker,
+        handleV2MarkPrice,
+        isV2,
+        active,
+        marklist,
+        quoteSubscription,
+    ])
 
     useEffect(() => {
         if (!ENABLE_ORDER_BOOK_DEPTH_PUSH) {
@@ -317,13 +442,43 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             return
         }
 
+        if (!active) return
+
+        if (isV2) {
+            // v2：订单簿走 @order_book_update，并订 @book_ticker 补中间价
+            if (!symbol) {
+                activeDepthStreamRef.current = null
+                resetOrderBook()
+                return
+            }
+
+            const v2StreamKey = `v2:${symbol}`
+            if (activeDepthStreamRef.current !== v2StreamKey) {
+                activeDepthStreamRef.current = v2StreamKey
+                bookTickerRef.current = null
+                resetOrderBook()
+            }
+
+            const unsubscribeBookTicker = contractV2SocketGateway.subscribeBookTicker(
+                symbol,
+                handleV2BookTicker,
+            )
+            const unsubscribeOrderBook = contractV2SocketGateway.subscribeOrderBook(
+                symbol,
+                handleV2OrderBook,
+            )
+
+            return () => {
+                unsubscribeBookTicker?.()
+                unsubscribeOrderBook?.()
+            }
+        }
+
         if (!depthStream) {
             activeDepthStreamRef.current = null
             resetOrderBook()
             return
         }
-
-        if (!active) return
 
         if (activeDepthStreamRef.current !== depthStream) {
             activeDepthStreamRef.current = depthStream
@@ -335,7 +490,16 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         return () => {
             unsubscribe?.()
         }
-    }, [depthStream, handleDepthData, active, resetOrderBook])
+    }, [
+        isV2,
+        symbol,
+        depthStream,
+        handleDepthData,
+        handleV2OrderBook,
+        handleV2BookTicker,
+        active,
+        resetOrderBook,
+    ])
 
     return {
         market,

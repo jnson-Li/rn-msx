@@ -5,7 +5,7 @@ import { getStockContractOrderPriceScale } from '@/api/contract'
 
 // const CRYPTO_CONTRACT_TYPE = 3
 
-export function useContractOrderBookSteps({ symbol, contractType }) {
+export function useContractOrderBookSteps({ symbol, contractType, isV2 = false }) {
     const isFocused = useIsFocused()
     const [steps, setSteps] = useState([])
     const [loading, setLoading] = useState(false)
@@ -22,6 +22,7 @@ export function useContractOrderBookSteps({ symbol, contractType }) {
             const res = await getStockContractOrderPriceScale({
                 symbol: String(symbol),
                 coType: contractType,
+                isV2,
             })
             if (res?.extra?.code === 0 && Array.isArray(res?.data?.steps)) {
                 setSteps(res.data.steps)
@@ -36,7 +37,7 @@ export function useContractOrderBookSteps({ symbol, contractType }) {
         } finally {
             setLoading(false)
         }
-    }, [contractType, isFocused, symbol])
+    }, [contractType, isFocused, symbol, isV2])
 
     useEffect(() => {
         fetchSteps()
