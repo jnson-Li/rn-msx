@@ -5,6 +5,7 @@ import ContractOrderBookStepSheet from '@/features/trade/contract/components/Con
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/useContractOrderBookSnapshot'
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
 // 内部合并时多保留一些档位，避免只留 UI 可见 30 档后，长时间运行越来越不准。
@@ -184,7 +185,9 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
     const wasConnectedRef = useRef(false)
     const hasConnectedOnceRef = useRef(false)
     const { orderBook, isConnected, setOrderBookStepFilter } = useTradeOrderBookRealtime()
-    const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType })
+    // 命中合约 WS v2 白名单时，档位/快照走 v2 接口
+    const { isV2 } = useContractWsVersion(symbol)
+    const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
     const [mergedOrderBook, setMergedOrderBook] = useState(null)
     const {
@@ -224,6 +227,7 @@ function ContractOrderBookContainer({ height, symbol, contractType, amountSymbol
             symbol,
             contractType,
             step: orderBookPriceStep,
+            isV2,
         },
     )
 
