@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import { cancelStockContractOrder, getStockContractLimitOrders } from '@/api/contract'
+import { lookupWhitelistConfig } from '@/features/trade/shared/utils/contractV2Whitelist'
 import { emitter } from '@/utils/bus'
 import { useToast } from '@/hooks/useToast.jsx'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
@@ -94,6 +96,7 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
     const { t } = useTranslation()
     const toast = useToast()
     const cancelOrderClickRef = useRef({})
+    const contractV2ConfigBySymbol = useSelector((state) => state.contractWsV2.configBySymbol)
 
     const fetchOrdersPage = useCallback(async ({ page, pageSize }) => {
         const res = await getStockContractLimitOrders({ symbol: '', page, pageSize })
@@ -133,7 +136,8 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
             }
 
             try {
-                const res = await cancelStockContractOrder({ orderId })
+                const isV2 = !!lookupWhitelistConfig(contractV2ConfigBySymbol, item?.symbol)
+                const res = await cancelStockContractOrder({ orderId }, { isV2 })
                 if (res?.extra?.code !== 0) {
                     toast.show({ message: res?.extra?.msg, type: 'warning' })
                     return
@@ -145,7 +149,7 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
                 console.error('[ContractCurrentOrdersTab] cancel order failed:', error)
             }
         },
-        [onRefresh, t, toast],
+        [contractV2ConfigBySymbol, onRefresh, t, toast],
     )
 
     const renderItem = useCallback(

@@ -21,9 +21,10 @@ export const createStockContractOrder = (data, { isV2 = false } = {}) => {
 }
 
 // 合约-股票-取消订单
-export const cancelStockContractOrder = (data) => {
+// 命中合约 WS v2 白名单时走 futures 撤单接口，参数体一致；其余沿用老接口
+export const cancelStockContractOrder = (data, { isV2 = false } = {}) => {
     return service({
-        url: '/api/v1/co/stock/order/cancel',
+        url: isV2 ? '/api/v1/futures/stock/order/cancel' : '/api/v1/co/stock/order/cancel',
         method: 'post',
         data,
     })

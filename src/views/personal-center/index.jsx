@@ -486,7 +486,7 @@ export default function PersonalCenter({ navigation }) {
                         screen: 'ContractPage',
                         params: {
                             mode: 'cryptoContract',
-                            symbol: 'SOLUSDT',
+                            symbol: 'MSXUSDT',
                         },
                     })
                     break
