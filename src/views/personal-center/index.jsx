@@ -245,7 +245,7 @@ export default function PersonalCenter({ navigation }) {
     const theme = useSelector((state) => state.user.theme)
     const isLogin = useSelector((state) => state.user.isLoggedIn)
     const userCenterCacheKey = useMemo(
-        () => `${i18n.language}:${isLogin ? userInfo?.id ?? '' : 'guest'}`,
+        () => `${i18n.language}:${isLogin ? (userInfo?.id ?? '') : 'guest'}`,
         [i18n.language, isLogin, userInfo?.id],
     )
     const userCenterConfig = useSelector(
@@ -499,7 +499,7 @@ export default function PersonalCenter({ navigation }) {
                         screen: 'ContractPage',
                         params: {
                             mode: 'cryptoContract',
-                            symbol: 'MSXUSDT',
+                            symbol: 'SOLUSDT',
                         },
                     })
                     break
