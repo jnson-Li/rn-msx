@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
@@ -106,6 +107,7 @@ export default function DateRangePickerSheet({
 }) {
     const { t } = useTranslation()
     const { width: screenWidth } = useWindowDimensions()
+    const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
     const themeColors = jsTheme[theme]
     const sheetRef = useRef(null)
@@ -399,8 +401,15 @@ export default function DateRangePickerSheet({
                     </View>
                 </View>
 
-                <View className=" w-full flex-row items-center mt-8 gap-[12px]">
-                    <View className="flex-1">
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    marginTop: 'auto',
+                    paddingTop: 24,
+                    paddingBottom: Math.max(insets.bottom, 20),
+                }}>
+                    <View style={{ flex: 1 }}>
                         <Button
                             type="disable"
                             title={t('date_range_picker_reset')}
@@ -409,7 +418,7 @@ export default function DateRangePickerSheet({
                             onPress={handleReset}
                         />
                     </View>
-                    <View className="flex-1">
+                    <View style={{ flex: 1 }}>
                         <Button
                             type="black"
                             title={t('commonall_filter_btn_apply')}
