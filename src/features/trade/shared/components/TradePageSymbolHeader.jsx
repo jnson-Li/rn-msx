@@ -289,6 +289,7 @@ export default function TradePageSymbolHeader({
                 changePercent={displayChangePercent}
                 theme={theme}
                 badge={isSpotLike || spotCryptoDetailLayout ? undefined : contractBadge}
+                showFavoriteButton={!isCryptoSpot}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
                 onChartPress={handleChartPress}

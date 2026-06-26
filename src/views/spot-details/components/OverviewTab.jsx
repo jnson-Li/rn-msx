@@ -246,28 +246,34 @@ const OverviewTab = memo(
                         <VStack style={styles.indicatorList}>
                             {renderKeyIndicatorRow(
                                 t('stonks_detail_pe_ratio'),
-                                peRatio,
+                                '--',
+                                // peRatio,
                                 fmtNum(2),
                                 t('stonks_detail_pb_ratio'),
-                                overview.price_to_book,
+                                // overview.price_to_book,
+                                '--',
                                 fmtNum(2),
                                 isOverviewLoaded && isDetailLoaded,
                             )}
                             {renderKeyIndicatorRow(
                                 t('stonks_detail_total_shares'),
-                                overview.share_class_shares_outstanding,
+                                // overview.share_class_shares_outstanding,
+                                '--',
                                 fmtBigNumber,
                                 t('stonks_detail_total_market_cap'),
-                                overview.market_cap,
+                                // overview.market_cap,
+                                '--',
                                 fmtBigNumber,
                                 isOverviewLoaded,
                             )}
                             {renderKeyIndicatorRow(
                                 t('stonks_detail_52w_high'),
-                                overview.highest52weeks_price,
+                                // overview.highest52weeks_price,
+                                '--',
                                 fmtNum(2),
                                 t('stonks_detail_52w_low'),
-                                overview.lowest52weeks_price,
+                                // overview.lowest52weeks_price,
+                                '--',
                                 fmtNum(2),
                                 isOverviewLoaded,
                             )}

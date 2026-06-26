@@ -32,13 +32,20 @@ export default function TradePage({ route }) {
         (state) => state.tradeContract.accountState.positions || [],
     )
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
-    const visibleModes = useMemo(
-        () =>
-            hideRwaForRegion
-                ? TRADE_MODES.filter((item) => item.key !== 'spot' && item.key !== 'rwaContract')
-                : TRADE_MODES,
-        [hideRwaForRegion],
-    )
+    // const visibleModes = useMemo(
+    //     () =>
+    //         hideRwaForRegion
+    //             ? TRADE_MODES.filter((item) => item.key !== 'spot' && item.key !== 'rwaContract')
+    //             : TRADE_MODES,
+    //     [hideRwaForRegion],
+    // )
+    const visibleModes = useMemo(() => {
+        // 暂时隐藏「加密货币」(cryptoSpot) Tab，保留底层逻辑以便后续恢复
+        const modes = TRADE_MODES.filter((item) => item.key !== 'cryptoSpot')
+        return hideRwaForRegion
+            ? modes.filter((item) => item.key !== 'spot' && item.key !== 'rwaContract')
+            : modes
+    }, [hideRwaForRegion])
     const { symbol, setSymbolForMode, symbolsByMode } = useTradePageSymbol({
         mode: activeMode,
         initialSymbol,

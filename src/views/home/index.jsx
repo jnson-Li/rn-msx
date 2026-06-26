@@ -138,13 +138,20 @@ export default function HomePage() {
                             buildContractDetailsRouteParams(item),
                         )
                     } else if (category === 'crypto') {
-                        navigation.navigate(
-                            'ContractDetails',
-                            buildContractDetailsRouteParams({
+                        if (String(item.symbol).toUpperCase() === 'MSX') {
+                            navigation.navigate('CryptoSpotChartDetails', {
                                 ...item,
-                                marketCategoryKey: 'crypto',
-                            }),
-                        )
+                                symbol: item.symbol,
+                            })
+                        } else {
+                            navigation.navigate(
+                                'ContractDetails',
+                                buildContractDetailsRouteParams({
+                                    ...item,
+                                    marketCategoryKey: 'crypto',
+                                }),
+                            )
+                        }
                     }
                     queueMicrotask(() => setSearchVisible(false))
                 }}

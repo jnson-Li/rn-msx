@@ -162,7 +162,9 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item?.symbol ? `${item.symbol}` : ''}
+                                            {String(item.symbol).toUpperCase() == 'MSX'
+                                                ? item.symbol
+                                                : item.symbol + '.M'}
                                         </AppText>
                                         <AppText
                                             className="font-[500] text-[--color-text]"
@@ -264,8 +266,8 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         useFontForAllLanguages
                                     >
                                         {Number(item?.type) === 2 && Number(item?.price) === 0
-                                            ? '-'
-                                            : formatNumberWithCommasFixed2(item?.price, '0.00')}
+                                            ? '--'
+                                            : formatNumberWithCommasFixed2(item?.price, '--')}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
