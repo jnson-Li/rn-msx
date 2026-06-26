@@ -35,6 +35,15 @@ const pf = (n) => proportionalFontScale(n)
 const EXPERIENCE_MAX_LENGTH = 200
 const KEYBOARD_SCROLL_GAP = pv(24)
 const KEYBOARD_SCROLL_BOOST = pv(64)
+const IOS_KEYBOARD_SCROLL_BOOST = pv(240)
+const IOS_BOTTOM_FIELD_SPACER = pv(160)
+const IOS_BOTTOM_SPACER_FIELDS = ['media', 'experience']
+
+const debugKeyboard = (...args) => {
+    if (__DEV__) {
+        console.log('[AgentApplyKeyboard]', ...args)
+    }
+}
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
@@ -177,7 +186,7 @@ const TextField = ({
     const hasError = !!errorText
 
     return (
-        <View ref={containerRef} style={[styles.field, style]}>
+        <View ref={containerRef} style={[styles.field, style]} collapsable={false}>
             {label ? <FieldLabel label={label} required={required} /> : null}
             <View
                 style={[
@@ -190,7 +199,7 @@ const TextField = ({
                 <TextInput
                     value={value}
                     onChangeText={onChangeText}
-                    onFocus={() => onFocus(fieldKey)}
+                    onFocus={(event) => onFocus(fieldKey, event)}
                     onBlur={() => onBlur(fieldKey)}
                     placeholder={placeholder}
                     placeholderTextColor={palette.colorTextSubtleWeak}
@@ -259,6 +268,8 @@ const AgentApply = () => {
     const scrollYRef = useRef(0)
     const fieldRefs = useRef({})
     const focusedFieldRef = useRef(null)
+    const focusedInputTargetRef = useRef(null)
+    const keyboardScrollHandledRef = useRef(false)
     const keyboardMetricsRef = useRef({ height: 0, screenY: 0 })
     const pickerSheetRef = useRef(null)
     const isPickerVisibleRef = useRef(false)
@@ -277,6 +288,7 @@ const AgentApply = () => {
         experience: '',
     })
     const [focusedField, setFocusedField] = useState(null)
+    const [keyboardSpacerField, setKeyboardSpacerField] = useState(null)
     const [activePicker, setActivePicker] = useState(null)
     const [fieldErrors, setFieldErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
@@ -301,22 +313,143 @@ const AgentApply = () => {
         // last field can be scrolled clear of the footer.
         return footerHeight + (keyboardVisible ? KEYBOARD_SCROLL_GAP : pv(8))
     }, [footerHeight, keyboardVisible])
+    const bottomFieldSpacer =
+        Platform.OS === 'ios' &&
+        keyboardVisible &&
+        IOS_BOTTOM_SPACER_FIELDS.includes(keyboardSpacerField)
+            ? IOS_BOTTOM_FIELD_SPACER
+            : 0
 
     const setFieldRef = useCallback((key) => {
         return (node) => {
             if (node) {
                 fieldRefs.current[key] = node
+                debugKeyboard('field ref mounted', {
+                    key,
+                    platform: Platform.OS,
+                    mountedKeys: Object.keys(fieldRefs.current),
+                })
             } else {
                 delete fieldRefs.current[key]
+                debugKeyboard('field ref unmounted', {
+                    key,
+                    platform: Platform.OS,
+                    mountedKeys: Object.keys(fieldRefs.current),
+                })
             }
         }
     }, [])
 
+    const setScrollViewportRef = useCallback((node) => {
+        scrollViewportRef.current = node
+        debugKeyboard('viewport ref', {
+            platform: Platform.OS,
+            hasRef: !!node,
+        })
+    }, [])
+
+    const setScrollRef = useCallback((node) => {
+        scrollRef.current = node
+        debugKeyboard('scroll ref', {
+            platform: Platform.OS,
+            hasRef: !!node,
+            hasScrollTo: typeof node?.scrollTo,
+            hasGetScrollableNode: typeof node?.getScrollableNode,
+            hasGetScrollResponder: typeof node?.getScrollResponder,
+        })
+    }, [])
+
+    const scrollFocusedInputToKeyboard = useCallback((fieldKey, source = 'native-target') => {
+        const scrollNode = scrollRef.current
+        const scrollResponder = scrollNode?.getScrollResponder?.()
+        const target = focusedInputTargetRef.current
+        const scrollToKeyboard = scrollResponder?.scrollResponderScrollNativeHandleToKeyboard
+
+        debugKeyboard('native target scroll attempt', {
+            source,
+            fieldKey,
+            platform: Platform.OS,
+            hasScrollRef: !!scrollNode,
+            hasScrollResponder: !!scrollResponder,
+            hasScrollToKeyboard: typeof scrollToKeyboard,
+            nativeTarget: target,
+        })
+
+        if (!target || typeof scrollToKeyboard !== 'function') {
+            debugKeyboard('native target scroll skipped', {
+                source,
+                fieldKey,
+                hasTarget: !!target,
+                hasScrollToKeyboard: typeof scrollToKeyboard,
+            })
+            return false
+        }
+
+        const boost = Platform.OS === 'ios' ? IOS_KEYBOARD_SCROLL_BOOST : KEYBOARD_SCROLL_BOOST
+
+        scrollToKeyboard.call(scrollResponder, target, boost, true)
+        debugKeyboard('native target scroll called', {
+            source,
+            fieldKey,
+            nativeTarget: target,
+            boost,
+        })
+        return true
+    }, [])
+
     const scrollToFieldIfNeeded = useCallback(
-        (fieldKey) => {
+        (fieldKey, source = 'manual') => {
             const node = fieldRefs.current[fieldKey]
             const viewportNode = scrollViewportRef.current
-            if (!node || !viewportNode || !scrollRef.current) return
+            const scrollNode = scrollRef.current
+
+            debugKeyboard('scroll check start', {
+                source,
+                fieldKey,
+                platform: Platform.OS,
+                hasFieldNode: !!node,
+                hasViewportNode: !!viewportNode,
+                hasScrollRef: !!scrollNode,
+                scrollY: scrollYRef.current,
+                keyboardMetrics: keyboardMetricsRef.current,
+                footerHeight,
+                scrollBottomPadding,
+            })
+
+            if (!node || !viewportNode || !scrollNode) {
+                debugKeyboard('scroll check skipped: missing ref', {
+                    source,
+                    fieldKey,
+                    hasFieldNode: !!node,
+                    hasViewportNode: !!viewportNode,
+                    hasScrollRef: !!scrollNode,
+                })
+
+                const didNativeTargetScroll = scrollFocusedInputToKeyboard(
+                    fieldKey,
+                    `${source}:missing-ref-fallback`,
+                )
+
+                setTimeout(() => {
+                    const hasRecoveredRefs =
+                        !!fieldRefs.current[fieldKey] &&
+                        !!scrollViewportRef.current &&
+                        !!scrollRef.current
+
+                    debugKeyboard('scroll retry after missing ref', {
+                        source,
+                        fieldKey,
+                        hasRecoveredRefs,
+                    })
+
+                    if (hasRecoveredRefs) {
+                        scrollToFieldIfNeeded(fieldKey, `${source}:ref-retry`)
+                    } else if (!didNativeTargetScroll) {
+                        scrollFocusedInputToKeyboard(fieldKey, `${source}:native-target-retry`)
+                    }
+                }, 120)
+                return
+            }
 
             node.measureInWindow((_x, fieldY, _w, fieldHeight) => {
                 viewportNode.measureInWindow((_sx, scrollWindowY, _sw, scrollWindowHeight) => {
@@ -329,32 +462,69 @@ const AgentApply = () => {
                         Math.min(keyboardTopInViewport, footerTopInViewport) - KEYBOARD_SCROLL_GAP
                     const overflow = fieldBottomInViewport - maxVisibleBottom
 
+                    debugKeyboard('scroll measurement', {
+                        source,
+                        fieldKey,
+                        fieldY,
+                        fieldHeight,
+                        scrollWindowY,
+                        scrollWindowHeight,
+                        keyboardTopInViewport,
+                        footerTopInViewport,
+                        fieldBottomInViewport,
+                        maxVisibleBottom,
+                        overflow,
+                        currentScrollY: scrollYRef.current,
+                    })
+
                     if (overflow > 0) {
-                        scrollRef.current?.scrollTo({
-                            y: scrollYRef.current + overflow + KEYBOARD_SCROLL_BOOST,
+                        const nextY = scrollYRef.current + overflow + KEYBOARD_SCROLL_BOOST
+
+                        debugKeyboard('scrollTo called', {
+                            source,
+                            fieldKey,
+                            nextY,
+                            overflow,
+                            boost: KEYBOARD_SCROLL_BOOST,
+                        })
+
+                        scrollNode.scrollTo({
+                            y: nextY,
                             animated: true,
+                        })
+                    } else {
+                        debugKeyboard('scrollTo skipped: field already visible', {
+                            source,
+                            fieldKey,
+                            overflow,
                         })
                     }
                 })
             })
         },
-        [footerHeight],
+        [footerHeight, scrollBottomPadding, scrollFocusedInputToKeyboard],
     )
 
     const scheduleScrollToField = useCallback(
-        (fieldKey) => {
-            const firstDelay = Platform.OS === 'android' ? 180 : 250
-            const secondDelay = Platform.OS === 'android' ? 360 : 420
-            const thirdDelay = Platform.OS === 'android' ? 520 : 600
+        (fieldKey, source = 'schedule') => {
+            const delays = Platform.OS === 'ios' ? [160] : [180, 360, 520]
             const timeoutIds = []
 
-            const runScroll = () => {
-                requestAnimationFrame(() => scrollToFieldIfNeeded(fieldKey))
+            debugKeyboard('schedule scroll', {
+                source,
+                fieldKey,
+                platform: Platform.OS,
+                delays,
+                keyboardMetrics: keyboardMetricsRef.current,
+            })
+
+            const runScroll = (delay) => {
+                requestAnimationFrame(() => scrollToFieldIfNeeded(fieldKey, `${source}:${delay}`))
             }
 
-            timeoutIds.push(setTimeout(runScroll, firstDelay))
-            timeoutIds.push(setTimeout(runScroll, secondDelay))
-            timeoutIds.push(setTimeout(runScroll, thirdDelay))
+            delays.forEach((delay) => {
+                timeoutIds.push(setTimeout(() => runScroll(delay), delay))
+            })
 
             return () => timeoutIds.forEach(clearTimeout)
         },
@@ -362,18 +532,58 @@ const AgentApply = () => {
     )
 
     const handleFocus = useCallback(
-        (key) => {
+        (key, event) => {
+            const nativeTarget = event?.nativeEvent?.target
+            focusedInputTargetRef.current = nativeTarget
+
+            debugKeyboard('focus', {
+                key,
+                platform: Platform.OS,
+                nativeTarget,
+                keyboardMetrics: keyboardMetricsRef.current,
+                keyboardVisible,
+                currentScrollY: scrollYRef.current,
+                mountedKeys: Object.keys(fieldRefs.current),
+            })
+
             focusedFieldRef.current = key
             setFocusedField(key)
+            setKeyboardSpacerField(key)
+            keyboardScrollHandledRef.current = false
 
             if (keyboardMetricsRef.current.height > 0) {
-                scheduleScrollToField(key)
+                scheduleScrollToField(key, 'focus-keyboard-already-visible')
+            } else {
+                debugKeyboard('focus waiting for keyboard metrics', {
+                    key,
+                    platform: Platform.OS,
+                })
             }
         },
-        [scheduleScrollToField],
+        [keyboardVisible, scheduleScrollToField],
     )
 
     useEffect(() => {
+        const willShowSub = Keyboard.addListener('keyboardWillShow', (event) => {
+            keyboardScrollHandledRef.current = false
+            debugKeyboard('keyboardWillShow', {
+                platform: Platform.OS,
+                endCoordinates: event.endCoordinates,
+                duration: event.duration,
+                easing: event.easing,
+                focusedField: focusedFieldRef.current,
+            })
+        })
+        const willHideSub = Keyboard.addListener('keyboardWillHide', (event) => {
+            debugKeyboard('keyboardWillHide', {
+                platform: Platform.OS,
+                endCoordinates: event.endCoordinates,
+                duration: event.duration,
+                easing: event.easing,
+                focusedField: focusedFieldRef.current,
+            })
+        })
+
         // Use keyboardDidShow on both platforms so that keyboard metrics
         // and layout measurements are taken AFTER the keyboard animation completes.
         const showSub = Keyboard.addListener('keyboardDidShow', (event) => {
@@ -382,17 +592,41 @@ const AgentApply = () => {
             setKeyboardVisible(true)
 
             const fieldKey = focusedFieldRef.current
-            if (!fieldKey) return
+            debugKeyboard('keyboardDidShow', {
+                platform: Platform.OS,
+                endCoordinates: event.endCoordinates,
+                focusedField: fieldKey,
+            })
 
-            scheduleScrollToField(fieldKey)
+            if (!fieldKey) {
+                debugKeyboard('keyboardDidShow skipped: no focused field')
+                return
+            }
+
+            if (Platform.OS === 'ios' && keyboardScrollHandledRef.current) {
+                debugKeyboard('keyboardDidShow skipped: scroll already handled', { fieldKey })
+                return
+            }
+
+            keyboardScrollHandledRef.current = true
+            scheduleScrollToField(fieldKey, 'keyboardDidShow')
         })
 
         const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+            debugKeyboard('keyboardDidHide', {
+                platform: Platform.OS,
+                previousMetrics: keyboardMetricsRef.current,
+                focusedField: focusedFieldRef.current,
+            })
             keyboardMetricsRef.current = { height: 0, screenY: 0 }
             setKeyboardVisible(false)
+            setKeyboardSpacerField(null)
+            keyboardScrollHandledRef.current = false
         })
 
         return () => {
+            willShowSub.remove()
+            willHideSub.remove()
             showSub.remove()
             hideSub.remove()
         }
@@ -400,15 +634,37 @@ const AgentApply = () => {
 
     useEffect(() => {
         if (!keyboardVisible || !focusedField) return
+        if (Platform.OS === 'ios') {
+            debugKeyboard('state triggered scroll skipped on ios', {
+                focusedField,
+                keyboardVisible,
+                scrollBottomPadding,
+            })
+            return
+        }
 
-        return scheduleScrollToField(focusedField)
+        debugKeyboard('state triggered scroll', {
+            focusedField,
+            keyboardVisible,
+            scrollBottomPadding,
+        })
+
+        return scheduleScrollToField(focusedField, 'state-effect')
     }, [focusedField, keyboardVisible, scheduleScrollToField, scrollBottomPadding])
 
     const handleBlur = useCallback(
         (key) => {
+            debugKeyboard('blur', {
+                key,
+                platform: Platform.OS,
+                focusedFieldRef: focusedFieldRef.current,
+                keyboardMetrics: keyboardMetricsRef.current,
+            })
+
             if (focusedFieldRef.current === key) {
                 focusedFieldRef.current = null
             }
+            focusedInputTargetRef.current = null
             setFocusedField((prev) => (prev === key ? null : prev))
             if (!REQUIRED_TEXT_FIELDS.includes(key)) return
 
@@ -486,14 +742,29 @@ const AgentApply = () => {
                 className="flex-1"
                 behavior={Platform.OS === 'ios' ? 'height' : 'padding'}
             >
-                <View ref={scrollViewportRef} className="flex-1" collapsable={false}>
+                <View ref={setScrollViewportRef} className="flex-1" collapsable={false}>
                     <ScrollView
-                        ref={scrollRef}
+                        ref={setScrollRef}
                         className="flex-1"
+                        cssInterop={false}
                         bounces={false}
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
                         scrollEventThrottle={16}
+                        onLayout={(event) => {
+                            debugKeyboard('scroll layout', {
+                                platform: Platform.OS,
+                                layout: event.nativeEvent.layout,
+                            })
+                        }}
+                        onContentSizeChange={(width, height) => {
+                            debugKeyboard('scroll content size', {
+                                platform: Platform.OS,
+                                width,
+                                height,
+                                scrollBottomPadding,
+                            })
+                        }}
                         onScroll={(event) => {
                             scrollYRef.current = event.nativeEvent.contentOffset.y
                         }}
@@ -634,7 +905,11 @@ const AgentApply = () => {
                             containerRef={setFieldRef('media')}
                         />
 
-                        <View ref={setFieldRef('experience')} style={styles.field}>
+                        <View
+                            ref={setFieldRef('experience')}
+                            style={styles.field}
+                            collapsable={false}
+                        >
                             <FieldLabel label={t('invite_agent_experience_desc_optional')} />
                             <View
                                 style={[
@@ -656,7 +931,7 @@ const AgentApply = () => {
                                             text.slice(0, EXPERIENCE_MAX_LENGTH),
                                         )
                                     }
-                                    onFocus={() => handleFocus('experience')}
+                                    onFocus={(event) => handleFocus('experience', event)}
                                     onBlur={() => handleBlur('experience')}
                                     placeholder={placeholderText}
                                     placeholderTextColor={palette.colorTextSubtleWeak}
@@ -681,6 +956,9 @@ const AgentApply = () => {
                                 </View>
                             </View>
                         </View>
+                        {bottomFieldSpacer > 0 ? (
+                            <View pointerEvents="none" style={{ height: bottomFieldSpacer }} />
+                        ) : null}
                     </ScrollView>
                 </View>
 
