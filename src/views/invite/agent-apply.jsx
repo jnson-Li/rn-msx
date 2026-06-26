@@ -295,10 +295,10 @@ const AgentApply = () => {
     )
 
     const scrollBottomPadding = useMemo(() => {
-        // KeyboardAvoidingView (behavior="padding") already lifts the content and footer
-        // above the keyboard, so we must NOT add the keyboard height again here, otherwise
-        // the scrollable area becomes far too large. We only need room for the footer plus a
-        // small gap so the last field can be scrolled clear of the footer.
+        // KeyboardAvoidingView (behavior="height" on iOS / "padding" on Android) lifts
+        // the content and footer above the keyboard, so we must NOT add the keyboard
+        // height again here. We only need room for the footer plus a small gap so the
+        // last field can be scrolled clear of the footer.
         return footerHeight + (keyboardVisible ? KEYBOARD_SCROLL_GAP : pv(8))
     }, [footerHeight, keyboardVisible])
 
@@ -343,9 +343,9 @@ const AgentApply = () => {
 
     const scheduleScrollToField = useCallback(
         (fieldKey) => {
-            const firstDelay = Platform.OS === 'android' ? 180 : 40
-            const secondDelay = Platform.OS === 'android' ? 360 : 180
-            const thirdDelay = Platform.OS === 'android' ? 520 : 320
+            const firstDelay = Platform.OS === 'android' ? 180 : 250
+            const secondDelay = Platform.OS === 'android' ? 360 : 420
+            const thirdDelay = Platform.OS === 'android' ? 520 : 600
             const timeoutIds = []
 
             const runScroll = () => {
@@ -374,10 +374,9 @@ const AgentApply = () => {
     )
 
     useEffect(() => {
-        const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
-        const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
-
-        const showSub = Keyboard.addListener(showEvent, (event) => {
+        // Use keyboardDidShow on both platforms so that keyboard metrics
+        // and layout measurements are taken AFTER the keyboard animation completes.
+        const showSub = Keyboard.addListener('keyboardDidShow', (event) => {
             const { height, screenY } = event.endCoordinates
             keyboardMetricsRef.current = { height, screenY }
             setKeyboardVisible(true)
@@ -388,7 +387,7 @@ const AgentApply = () => {
             scheduleScrollToField(fieldKey)
         })
 
-        const hideSub = Keyboard.addListener(hideEvent, () => {
+        const hideSub = Keyboard.addListener('keyboardDidHide', () => {
             keyboardMetricsRef.current = { height: 0, screenY: 0 }
             setKeyboardVisible(false)
         })
@@ -483,7 +482,10 @@ const AgentApply = () => {
 
     return (
         <View className="flex-1 bg-[--bg-color]">
-            <KeyboardAvoidingView className="flex-1" behavior="padding">
+            <KeyboardAvoidingView
+                className="flex-1"
+                behavior={Platform.OS === 'ios' ? 'height' : 'padding'}
+            >
                 <View ref={scrollViewportRef} className="flex-1" collapsable={false}>
                     <ScrollView
                         ref={scrollRef}

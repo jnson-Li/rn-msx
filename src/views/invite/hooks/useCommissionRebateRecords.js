@@ -105,11 +105,14 @@ export default function useCommissionRebateRecords({
     const skipDateEffectRef = useRef(true)
     const [periodTotalRebate, setPeriodTotalRebate] = useState('0')
 
-    const updateAgentSummary = useCallback((res, pageIndex) => {
-        if (!isAgentUser || pageIndex !== 1) return
-        const payload = extractAgentPayload(res)
-        setPeriodTotalRebate(formatPeriodTotalRebate(payload?.period_total_rebate))
-    }, [isAgentUser])
+    const updateAgentSummary = useCallback(
+        (res, pageIndex) => {
+            if (!isAgentUser || pageIndex !== 1) return
+            const payload = extractAgentPayload(res)
+            setPeriodTotalRebate(formatPeriodTotalRebate(payload?.period_total_rebate))
+        },
+        [isAgentUser],
+    )
 
     const fetchList = useCallback(
         async (params) => {
@@ -124,10 +127,6 @@ export default function useCommissionRebateRecords({
                 wallet_address: WALLET_ADDRESS,
                 start_date: start_date ?? '',
                 end_date: end_date ?? '',
-            }
-
-            if (!isAgentUser) {
-                requestBody.uid = uid
             }
 
             let res

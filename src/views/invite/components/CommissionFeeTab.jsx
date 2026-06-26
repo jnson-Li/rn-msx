@@ -279,13 +279,15 @@ const CommissionFeeTab = ({ isAgentUser = false }) => {
             </View>
 
             {/* 日期选择器 */}
-            <DateRangePickerSheet
+            {isDatePickerOpen&&
+             <DateRangePickerSheet
                 isOpen={isDatePickerOpen}
                 onClose={() => setIsDatePickerOpen(false)}
                 onConfirm={handleDateConfirm}
                 startDate={dateRange.start}
                 endDate={dateRange.end}
-            />
+            />}
+           
         </View>
     )
 }
