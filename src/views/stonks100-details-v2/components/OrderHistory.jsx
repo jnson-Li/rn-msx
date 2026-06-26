@@ -162,7 +162,9 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item?.symbol ? `${item.symbol}` : ''}
+                                            {String(item.symbol).toUpperCase() == 'MSX'
+                                                ? item.symbol
+                                                : item.symbol + '.M'}
                                         </AppText>
                                         <AppText
                                             className="font-[500] text-[--color-text]"

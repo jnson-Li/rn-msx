@@ -305,12 +305,7 @@ const DetailHeader = ({
             change: currentUS?.todaysChange,
             change_prec: currentUS?.todaysChangePerc,
         })
-    }, [
-        currentUS?.symbol,
-        currentUS?.price,
-        currentUS?.todaysChange,
-        currentUS?.todaysChangePerc,
-    ])
+    }, [currentUS?.symbol, currentUS?.price, currentUS?.todaysChange, currentUS?.todaysChangePerc])
 
     const displayPrice = hasValue(goodsRWA?.close) ? goodsRWA.close : currentUS?.price
     const displayChange = hasValue(goodsRWA?.change) ? goodsRWA.change : currentUS?.todaysChange
@@ -367,7 +362,7 @@ const DetailHeader = ({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {`${currentUS.symbol + '.M'}`}
+                                    {`${currentUS.symbol + ' '}`}
                                 </AppText>
                                 <AppText
                                     className="font-[500] text-[--color-text]"
@@ -375,7 +370,7 @@ const DetailHeader = ({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    /USDT
+                                    / USDT
                                 </AppText>
                                 <Animated.View style={pickerArrowAnimatedStyle}>
                                     <Icon
@@ -433,7 +428,8 @@ const DetailHeader = ({
                         )}
                     </VStack>
                     <HStack className="items-center justify-end gap-2">
-                        {isLoggedIn ? (
+                        {/* msx 隐藏收藏 */}
+                        {/* {isLoggedIn ? (
                             <Pressable
                                 onPress={handleFollow}
                                 className="flex-row items-center justify-center"
@@ -441,7 +437,7 @@ const DetailHeader = ({
                             >
                                 <FavoriteIcon {...favoriteIconProps} isCheck={isFavorite} />
                             </Pressable>
-                        ) : null}
+                        ) : null} */}
 
                         {showChartButton ? (
                             <Pressable

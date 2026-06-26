@@ -105,16 +105,40 @@ const styles = StyleSheet.create({
     },
 })
 
+/**
+ * RWAStock 持仓项组件
+ *
+ * @param {object}   props
+ * @param {object}   props.item                       持仓数据
+ * @param {boolean}  [props.isLast=false]             是否为列表最后一项
+ * @param {Function} [props.onSharePress]             点击分享回调
+ * @param {Function} [props.onUnrealizedPnlLabelPress] 点击未实现盈亏标签回调
+ * @param {Function} [props.onCostPriceLabelPress]    点击成本价标签回调
+ * @param {'all'|'spot'|'crypto'} [props.source='all'] 组件使用来源，用于区分调用方：
+ *   - 'all'    全部（默认）
+ *   - 'spot'   现货
+ *   - 'crypto' 加密货币
+ */
 export const RWAStock = React.memo(function RWAStock({
     item,
     isLast = false,
     onSharePress,
     onUnrealizedPnlLabelPress,
     onCostPriceLabelPress,
+    source = 'all', // 来源：all-全部（默认） / spot-现货 / crypto-加密货币
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
+
+    // 根据来源过滤：spot 现货过滤掉 MSX；crypto 加密货币只保留 USDT 和 MSX；all 全部不过滤
+    const symbol = item?.symbol
+    if (source === 'spot' && symbol === 'MSX') {
+        return null
+    }
+    if (source === 'crypto' && symbol !== 'USDT' && symbol !== 'MSX') {
+        return null
+    }
 
     const formatStableUnavailable = (item) => {
         try {
@@ -310,7 +334,9 @@ export const RWAStock = React.memo(function RWAStock({
                                 className="font-[600] text-[--color-text]"
                                 useFontForAllLanguages
                             >
-                                {item.symbol}
+                                {String(item.symbol).toUpperCase() == 'MSX'
+                                    ? item.symbol
+                                    : item.symbol + '.M'}
                             </AppText>
                             <AppText
                                 fontFamily="medium"

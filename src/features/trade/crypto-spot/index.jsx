@@ -58,7 +58,11 @@ function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
             if (res?.extra?.code === 0) {
-                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
+                // 加密货币当前委托内容只保留 USDT、MSX，数量需同步过滤，避免与内容对不上
+                const list = Array.isArray(res.data)
+                    ? res.data.filter((item) => item?.symbol === 'USDT' || item?.symbol === 'MSX')
+                    : []
+                setOrderCount(list.length)
             }
         } catch (_) {}
     }, [isLoggedIn])
@@ -84,8 +88,17 @@ function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
     }, [fetchOrderCount])
 
     const goOrderHistory = useCallback(() => {
-        navigation.navigate('TradeOrders', { marketType: 'spot' })
+        navigation.navigate('TradeOrders', { marketType: 'spot', source: 'crypto' })
     }, [navigation])
+
+    // 加密货币持仓内容只保留 USDT 和 MSX，数量需同步过滤，避免与内容对不上
+    const cryptoHoldingCount = useMemo(
+        () =>
+            (myAcctPosList || []).filter(
+                (item) => item?.symbol === 'USDT' || item?.symbol === 'MSX',
+            ).length,
+        [myAcctPosList],
+    )
 
     const bottomTabs = useMemo(
         () => [
@@ -95,10 +108,10 @@ function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
             },
             {
                 key: 'holding',
-                label: `${t('stonks_assets_tab_title')} (${myAcctPosList?.length ?? 0})`,
+                label: `${t('stonks_assets_tab_title')} (${cryptoHoldingCount})`,
             },
         ],
-        [myAcctPosList?.length, orderCount, t],
+        [cryptoHoldingCount, orderCount, t],
     )
 
     const transactionPanel = useMemo(() => <Transaction currentUS={currentUS} />, [currentUS])
@@ -108,7 +121,7 @@ function CryptoSpotTradeView({ symbol, onSpotDetailSync }) {
             return <CurrentHoldings shareDialogRef={shareModalRef} chartNavigationMode="navigate" />
         }
 
-        return <CurrentEntrustment fillContainer chartNavigationMode="navigate" />
+        return <CurrentEntrustment fillContainer chartNavigationMode="navigate" source="crypto" />
     }, [])
 
     return (

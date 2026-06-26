@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
 import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +38,7 @@ const CurrentEntrustment = ({
     nestedInScrollView = true,
     removeBottomPadding = false,
     chartNavigationMode = 'replace',
+    source = 'all', // 来源：all-全部（默认） / spot-现货（过滤掉 MSX） / crypto-加密货币（只保留 USDT、MSX）
 }) => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
@@ -205,6 +206,18 @@ const CurrentEntrustment = ({
         return () => emitter.off('DEALS_DONE', getStockLimitOrders)
     }, [getStockLimitOrders])
 
+    // 根据来源过滤委托列表：spot 过滤掉 MSX；crypto 只保留 USDT、MSX；all 不过滤
+    const displayOrderList = useMemo(() => {
+        const list = currentOrderList || []
+        if (source === 'spot') {
+            return list.filter((item) => item?.symbol !== 'MSX')
+        }
+        if (source === 'crypto') {
+            return list.filter((item) => item?.symbol === 'USDT' || item?.symbol === 'MSX')
+        }
+        return list
+    }, [currentOrderList, source])
+
     const fillStyle = fillContainer
         ? nestedInScrollView
             ? styles.rootFillScroll
@@ -222,11 +235,11 @@ const CurrentEntrustment = ({
             style={[styles.root, fillStyle, removeBottomPadding && styles.rootNoBottomPadding]}
         >
             <FlatList
-                data={currentOrderList}
+                data={displayOrderList}
                 style={listStyle}
                 scrollEnabled={!nestedInScrollView}
                 contentContainerStyle={
-                    currentOrderList.length === 0
+                    displayOrderList.length === 0
                         ? loading
                             ? styles.loadingListContent
                             : styles.emptyListContent
@@ -369,6 +382,65 @@ const CurrentEntrustment = ({
                                 useFontForAllLanguages
                             >
                                 {item.volume}
+                            </AppText>
+                        </HStack>
+
+                        <HStack className="items-center justify-between">
+                            <HStack className="items-center">
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                >
+                                    {t('stonks_filled_quantity')}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
+                                    (
+                                    {String(item.symbol).toUpperCase() == 'MSX'
+                                        ? item.symbol
+                                        : item.symbol + '.M'}
+                                    )
+                                </AppText>
+                            </HStack>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.valueText}
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {Number(item.filledVol) > 0 ? item.filledVol : '--'}
+                            </AppText>
+                        </HStack>
+                        <HStack className="items-center justify-between">
+                            <HStack className="items-center">
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                >
+                                    {t('rwa_currency_unit_amt')}
+                                </AppText>
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.metaText}
+                                    fontFamily="regular"
+                                    useFontForAllLanguages
+                                >
+                                    (USDT)
+                                </AppText>
+                            </HStack>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.valueText}
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {Number(item.filledAmt) > 0 ? item.filledAmt : '--'}
                             </AppText>
                         </HStack>
                         {/* <HStack className="items-center justify-between">

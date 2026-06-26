@@ -61,18 +61,26 @@ const ASSET_BILL_TAB_MAP = {
     [ASSET_BILL_TABS.TRANSFER]: <AssetBillTransferTab />,
 }
 
-const SPOT_TAB_MAP = {
+// 当前委托内容会按来源过滤（spot 过滤掉 MSX / crypto 只保留 USDT、MSX），其余历史 tab 不受影响
+const buildSpotTabMap = (source) => ({
     [SPOT_TABS.CURRENT]: (
-        <CurrentEntrustment fillContainer nestedInScrollView={false} removeBottomPadding />
+        <CurrentEntrustment
+            fillContainer
+            nestedInScrollView={false}
+            removeBottomPadding
+            source={source}
+        />
     ),
     [SPOT_TABS.HISTORY_ORDER]: <OrderHistory fillContainer removeTopPadding />,
     [SPOT_TABS.TRADE_HISTORY]: <OrderHistory statusFilter={2} fillContainer removeTopPadding />,
-}
+})
 
 export default function TradeOrdersPage() {
     const { isLoggedIn } = useSelector((state) => state.user)
     const route = useRoute()
     const initialMarketType = route.params?.marketType ?? MARKET_TYPE.SPOT
+    // 来源：all-全部（默认） / spot-现货（过滤掉 MSX） / crypto-加密货币（只保留 USDT、MSX）
+    const source = route.params?.source ?? 'all'
     const [marketType, setMarketType] = useState(initialMarketType)
     const [activeTab, setActiveTab] = useState(() => {
         if (initialMarketType === MARKET_TYPE.CONTRACT) return CONTRACT_TABS.CURRENT_ORDERS
@@ -136,12 +144,19 @@ export default function TradeOrdersPage() {
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
             if (res?.extra?.code === 0) {
-                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
+                // 当前委托数量需与按来源过滤后的内容保持一致
+                let list = Array.isArray(res.data) ? res.data : []
+                if (source === 'spot') {
+                    list = list.filter((item) => item?.symbol !== 'MSX')
+                } else if (source === 'crypto') {
+                    list = list.filter((item) => item?.symbol === 'USDT' || item?.symbol === 'MSX')
+                }
+                setOrderCount(list.length)
             }
         } catch (_) {
             setOrderCount(0)
         }
-    }, [isLoggedIn])
+    }, [isLoggedIn, source])
 
     useEffect(() => {
         if (marketType !== MARKET_TYPE.SPOT) return
@@ -149,6 +164,8 @@ export default function TradeOrdersPage() {
         emitter.on('DEALS_DONE', fetchOrderCount)
         return () => emitter.off('DEALS_DONE', fetchOrderCount)
     }, [fetchOrderCount, i18n.language, marketType])
+
+    const spotTabMap = useMemo(() => buildSpotTabMap(source), [source])
 
     const contractTabMap = useMemo(
         () => ({
@@ -282,7 +299,7 @@ export default function TradeOrdersPage() {
 
             <View style={styles.listContainer}>
                 {isSpot
-                    ? SPOT_TAB_MAP[activeTab]
+                    ? spotTabMap[activeTab]
                     : isAssetBill
                       ? ASSET_BILL_TAB_MAP[activeTab]
                       : contractTabMap[activeTab]}
