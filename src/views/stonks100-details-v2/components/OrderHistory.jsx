@@ -266,8 +266,8 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         useFontForAllLanguages
                                     >
                                         {Number(item?.type) === 2 && Number(item?.price) === 0
-                                            ? '-'
-                                            : formatNumberWithCommasFixed2(item?.price, '0.00')}
+                                            ? '--'
+                                            : formatNumberWithCommasFixed2(item?.price, '--')}
                                     </AppText>
                                 </HStack>
                                 <HStack className="items-center justify-between">
