@@ -268,17 +268,18 @@ const Transaction = memo(({ currentUS }) => {
         const reg = /^\d*(\.\d{0,9})?$/
         if (reg.test(value)) {
             setPriceLimitInput(value)
+            const effectivePrice = Number(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
             if (isSwapped) {
-                if (usSharesInput <= 0) return
+                if (usSharesInput <= 0 || !effectivePrice) return
                 let bigNumberLegalTender = BigNumber(usSharesInput)
-                    .times(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
+                    .times(effectivePrice)
                     .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setLegalTenderInput(bigNumberLegalTender)
             } else {
-                if (legalTenderInput <= 0) return
+                if (legalTenderInput <= 0 || !effectivePrice) return
                 let bigNumberSharesInput = BigNumber(legalTenderInput)
-                    .div(priceType === 1 ? value || usSharesObj.price : usSharesObj.price)
+                    .div(effectivePrice)
                     .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setUsSharesInput(bigNumberSharesInput)
@@ -292,8 +293,13 @@ const Transaction = memo(({ currentUS }) => {
         if (reg.test(value)) {
             setLegalTenderInput(value) // 法币输入框
             if (value) {
+                const effectivePrice = Number(priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price)
+                if (!effectivePrice) {
+                    setUsSharesInput('')
+                    return
+                }
                 let bigNumberSharesInput = BigNumber(value)
-                    .div(priceType === 1 ? priceLimitInput || usSharesObj.price : usSharesObj.price)
+                    .div(effectivePrice)
                     .toFixed(5)
                     .replace(/\.?0+$/, '')
                 setUsSharesInput(bigNumberSharesInput || '')

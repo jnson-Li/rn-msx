@@ -121,6 +121,7 @@ const CurrentHoldings = ({ shareDialogRef }) => {
                 renderItem={({ item, index }) => (
                     <RWAStock
                         item={item}
+                        source={'crypto'}
                         isLast={index === sortedDataList.length - 1}
                         onSharePress={() => openShareModal(item)}
                         onUnrealizedPnlLabelPress={openUnrealizedPnlExplain}
