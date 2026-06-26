@@ -9,6 +9,7 @@ import {
     PanResponder,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
+import * as Linking from 'expo-linking'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
@@ -65,6 +66,20 @@ const parseWebViewMessage = (raw) => {
     } catch (error) {
         console.warn('H5 message parse failed:', error, raw)
         return null
+    }
+}
+
+const openExternalBrowser = async (url) => {
+    const targetUrl = typeof url === 'string' ? url.trim() : ''
+    if (!targetUrl) return
+
+    try {
+        const canOpen = await Linking.canOpenURL(targetUrl)
+        if (canOpen) {
+            await Linking.openURL(targetUrl)
+        }
+    } catch (error) {
+        console.warn('[WebViewProvider] open external browser failed:', error, targetUrl)
     }
 }
 
@@ -285,6 +300,9 @@ export default function WebViewProvider({ children }) {
                 case 'NAVIGATE':
                     console.log('[ NAVIGATE ] >', data.payload)
                     emitter.emit('NAVIGATE', data.payload)
+                    break
+                case 'OPEN_EXTERNAL_BROWSER':
+                    void openExternalBrowser(data.payload?.url)
                     break
                 case 'GO_BACK':
                     if (webviewControl.canGoBack()) {
