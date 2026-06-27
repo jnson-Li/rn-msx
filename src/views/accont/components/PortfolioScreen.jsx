@@ -20,6 +20,7 @@ import {
 import { useTradeContractQuantityUnit } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { proportionalScale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 const screenHeight = Dimensions.get('window').height
 const scaleUp = (size) => proportionalScale(size)
 
@@ -159,9 +160,8 @@ export const RWAStock = React.memo(function RWAStock({
         }
     }
     const handleClickSymbol = (symbol, type) => {
-        navigation.navigate('Stonks100ChartDetailsV2', {
-            symbol: symbol,
-        })
+        // MSX 走数字货币现货 K 线页，其它走 RWA 现货 K 线页（由 navigateToStonks100Chart 内部分流）
+        navigateToStonks100Chart(navigation, { symbol }, { mode: 'navigate' })
     }
 
     if (item.symbol === 'USDT') {

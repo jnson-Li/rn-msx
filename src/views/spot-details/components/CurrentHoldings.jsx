@@ -17,10 +17,7 @@ import CostPriceExplainModal from '@/views/accont/components/CostPriceExplainMod
 const formatDisplaySymbol = (symbol) => {
     const raw = String(symbol || '').trim()
     if (!raw) return '--'
-    if (raw === 'USDT' || raw === 'USD') return raw
-    if (raw.endsWith('.M')) return raw
-    if (/USDT$/i.test(raw) || /USD$/i.test(raw) || raw.includes('/')) return raw
-    return `${raw}.M`
+    return raw.replace(/\.M$/i, '')
 }
 
 const CurrentHoldings = ({ shareDialogRef }) => {

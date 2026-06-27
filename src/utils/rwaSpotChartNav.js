@@ -1,6 +1,7 @@
 import { StackActions } from '@react-navigation/native'
 
 const STONKS100_CHART_ROUTE = 'Stonks100ChartDetailsV2'
+const CRYPTO_SPOT_CHART_ROUTE = 'CryptoSpotChartDetails'
 
 /**
  * RWA 现货 K 线页（Stonks100ChartDetailsV2）导航参数
@@ -44,9 +45,14 @@ export const navigateToStonks100Chart = (navigation, item, options = {}) => {
     const params = buildStonks100ChartNavParams(item)
     if (!params) return
     const navigationMode = options?.mode || 'replace'
+    // MSX 走数字货币现货 K 线页（新接口），其它标的走 RWA 现货 K 线页
+    const targetRoute =
+        normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX'
+            ? CRYPTO_SPOT_CHART_ROUTE
+            : STONKS100_CHART_ROUTE
 
     if (navigationMode === 'navigate') {
-        navigation.navigate(STONKS100_CHART_ROUTE, params)
+        navigation.navigate(targetRoute, params)
         return
     }
 
@@ -55,21 +61,21 @@ export const navigateToStonks100Chart = (navigation, item, options = {}) => {
     if (typeof navigation?.getState === 'function' && typeof navigation?.dispatch === 'function') {
         const state = navigation.getState()
         const routes = state?.routes || []
-        const existingIndex = routes.findIndex((r) => r?.name === STONKS100_CHART_ROUTE)
+        const existingIndex = routes.findIndex((r) => r?.name === targetRoute)
         if (existingIndex !== -1) {
             const popCount = routes.length - 1 - existingIndex
             if (popCount > 0) {
                 navigation.dispatch(StackActions.pop(popCount))
             }
-            navigation.dispatch(StackActions.replace(STONKS100_CHART_ROUTE, params))
+            navigation.dispatch(StackActions.replace(targetRoute, params))
             return
         }
     }
 
     // 栈里没有 K 线页时，直接替换当前页，避免连续点击把页面栈越堆越深
     if (typeof navigation?.dispatch === 'function') {
-        navigation.dispatch(StackActions.replace(STONKS100_CHART_ROUTE, params))
+        navigation.dispatch(StackActions.replace(targetRoute, params))
         return
     }
-    navigation.navigate(STONKS100_CHART_ROUTE, params)
+    navigation.navigate(targetRoute, params)
 }
