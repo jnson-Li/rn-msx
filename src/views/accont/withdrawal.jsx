@@ -23,6 +23,7 @@ import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
+import { getTrialFundSummary } from '@/api/contract'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
@@ -32,6 +33,7 @@ import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import AppButton from '@/components/AppButton'
+import TransferTrialFundTipsSheet from '@/views/accont/components/TransferTrialFundTipsSheet'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -52,6 +54,11 @@ import { WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY } from '@/constants/storageKey
 
 const ADDRESS_TIP_STORAGE_KEY = WITHDRAW_ADDRESS_TIP_DISMISSED_UNTIL_KEY
 const ADDRESS_TIP_DISMISS_MS = 24 * 60 * 60 * 1000
+
+const ACCOUNT_TYPES = {
+    FUNDING: 3, // 资金账户
+    TRADING: 1, // 交易账户
+}
 
 const scaleUp = (size) => proportionalScale(size)
 
@@ -87,6 +94,8 @@ export default function withdrawalScreen({ route, navigation }) {
     const [showRiskModal, setShowRiskModal] = useState(false)
     const [riskConfirmed, setRiskConfirmed] = useState(false)
     const [hasPosition, setHasPosition] = useState(false)
+    const [trialFundSummary, setTrialFundSummary] = useState(null)
+    const [trialFundTipsOpen, setTrialFundTipsOpen] = useState(false)
     // 提现地址确认提示弹窗
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
     const [addressTipDontRemind, setAddressTipDontRemind] = useState(false)
@@ -258,6 +267,55 @@ export default function withdrawalScreen({ route, navigation }) {
     const requires2FACode = normalizedUserType === 2
     const hasResolvedUserType = normalizedUserType === 1 || normalizedUserType === 2
 
+    /** 提现来源账户：优先 route 透传，否则按 userType 推断（1=交易，2=资金） */
+    const accountType = useMemo(() => {
+        const fromRoute = withdrawalInfo?.accountType
+        if (fromRoute != null && fromRoute !== '') {
+            const n = Number(fromRoute)
+            if (Number.isFinite(n)) return n
+        }
+        if (normalizedUserType === 1) return ACCOUNT_TYPES.TRADING
+        if (normalizedUserType === 2) return ACCOUNT_TYPES.FUNDING
+        return null
+    }, [withdrawalInfo?.accountType, normalizedUserType])
+
+    const isTradingAccount = accountType === ACCOUNT_TYPES.TRADING
+
+    const availableTrialFund = useMemo(() => {
+        const value = Number(trialFundSummary?.availableTrialFund)
+        return Number.isFinite(value) && value > 0 ? value : 0
+    }, [trialFundSummary])
+
+    const shouldShowTrialFundTips = useMemo(() => {
+        return isTradingAccount && availableTrialFund > 0
+    }, [isTradingAccount, availableTrialFund])
+
+    useEffect(() => {
+        if (!isFocused || !isTradingAccount) {
+            setTrialFundSummary(null)
+            return
+        }
+        let cancelled = false
+        getTrialFundSummary()
+            .then((res) => {
+                if (cancelled) return
+                if (res.extra?.code === 0) {
+                    setTrialFundSummary(res.data ?? {})
+                } else {
+                    setTrialFundSummary(null)
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    console.log('获取体验金汇总失败', err)
+                    setTrialFundSummary(null)
+                }
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [isFocused, isTradingAccount])
+
     const FIX_FEE = useMemo(() => {
         // userType 为 2 时手续费 5，为 1 时手续费 0.5  统一手续费 0.5
         // return normalizedUserType === 2 ? 5 : 0.5
@@ -287,13 +345,13 @@ export default function withdrawalScreen({ route, navigation }) {
                 moneytime: '≈5 ' + t('account_asset_minutes'),
                 ChainId: '8453',
             },
-            // {
-            //     name: 'ETH (Ethereum)',
-            //     icon: EthLogo,
-            //     handlingfee: '0.00004 ETH≈ $30.748175',
-            //     moneytime: '≈5 ' + t('account_asset_minutes'),
-            //     ChainId: '1',
-            // },
+            {
+                name: 'ETH (Ethereum)',
+                icon: require('@/assets/images/chain-logo/ETH.png'),
+                handlingfee: '0.00004 ETH≈ $30.748175',
+                moneytime: '≈5 ' + t('account_asset_minutes'),
+                ChainId: '1',
+            },
             {
                 name: 'TRON (Tron)',
                 icon: require('@/assets/images/chain-logo/TRON.png'),
@@ -303,6 +361,9 @@ export default function withdrawalScreen({ route, navigation }) {
             },
         ]
     }, [])
+    const selectedNetwork = selectChain === null ? null : selectNetwork[selectChain]
+    const selectedChainId = selectedNetwork?.ChainId
+
     const get2FACodeValue = (value) => {
         setCode2FA(value)
     }
@@ -368,14 +429,14 @@ export default function withdrawalScreen({ route, navigation }) {
                 return true
             }
             // 如果选择的链为sol 则只验证 Solana 地址
-            if (selectChain === 0) {
+            if (selectedChainId === '501') {
                 try {
                     new PublicKey(trimmedValue)
                     return true
                 } catch (e) {
                     return t('account_asset_enter_correct_address')
                 }
-            } else if (selectChain === 3) {
+            } else if (selectedChainId === '1120') {
                 const trc20Regex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
                 const isTRC20Address = trc20Regex.test(trimmedValue)
 
@@ -392,7 +453,7 @@ export default function withdrawalScreen({ route, navigation }) {
                 return t('stonks_please_enter_ethereum_address')
             }
         },
-        [withdrawalInfo.name, selectChain],
+        [selectChain, selectedChainId],
     )
 
     const buttonIsDisabled = useCallback(() => {
@@ -416,8 +477,8 @@ export default function withdrawalScreen({ route, navigation }) {
                 ? amountNum <= withdrawableBalance + 1e-8
                 : false
         let isTronLimitValid = true
-        if (selectChain === 3) {
-            isTronLimitValid = amountNum <= 50000
+        if (selectedChainId === '1120') {
+            isTronLimitValid = amountNum <= 50000000
         }
         return Boolean(
             !(
@@ -432,6 +493,7 @@ export default function withdrawalScreen({ route, navigation }) {
         watch,
         handleAddressValidation,
         selectChain,
+        selectedChainId,
         withdrawalInfo.name,
         FIX_FEE,
         userProfile,
@@ -507,12 +569,7 @@ export default function withdrawalScreen({ route, navigation }) {
         ],
     )
 
-    const handleWithdrawPress = useCallback(() => {
-        if (userProfileLoading || !userProfile || !hasResolvedUserType) return
-        if (hasPosition && !riskConfirmed) {
-            setShowRiskModal(true)
-            return
-        }
+    const proceedWithdrawPress = useCallback(() => {
         const amount = getValues('amount')
         const isCanWithdraw = new BigNumber(amount).minus(FIX_FEE).isLessThan(0.1)
 
@@ -533,21 +590,39 @@ export default function withdrawalScreen({ route, navigation }) {
         bind2FACardRef.current?.open()
         // TODO: 打开底部弹窗，引导用户先完成认证并开启 2FA
     }, [
-        hasResolvedUserType,
-        userProfile,
-        userProfileLoading,
-        hasPosition,
-        riskConfirmed,
         getValues,
         FIX_FEE,
-        withdrawalInfo.name,
-        toast,
-        t,
         normalizedUserType,
         userProfile?.two_fa_enabled,
         handleSubmit,
         onSubmit,
     ])
+
+    const handleWithdrawPress = useCallback(() => {
+        if (userProfileLoading || !userProfile || !hasResolvedUserType) return
+        if (hasPosition && !riskConfirmed) {
+            setShowRiskModal(true)
+            return
+        }
+        if (shouldShowTrialFundTips) {
+            setTrialFundTipsOpen(true)
+            return
+        }
+        proceedWithdrawPress()
+    }, [
+        hasResolvedUserType,
+        userProfile,
+        userProfileLoading,
+        hasPosition,
+        riskConfirmed,
+        shouldShowTrialFundTips,
+        proceedWithdrawPress,
+    ])
+
+    const handleTrialFundTipsConfirm = useCallback(() => {
+        setTrialFundTipsOpen(false)
+        proceedWithdrawPress()
+    }, [proceedWithdrawPress])
 
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -821,7 +896,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             <View className="flex-row items-center justify-between">
                                 <Pressable onPress={handleNetworkFee}>
                                     <DashedUnderlineText
-                                        dotColor={jsTheme[theme].colorText}
+                                        dashColor={jsTheme[theme].colorText}
                                         style={[
                                             proportStyles.fs14,
                                             proportStyles.lh20,
@@ -951,7 +1026,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 <AppText
                                     fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
-                                    style={[proportStyles.fs16, proportStyles.mb4]}
+                                    style={[proportStyles.fs16]}
                                 >
                                     {item.name}
                                 </AppText>
@@ -1325,6 +1400,13 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
+            <TransferTrialFundTipsSheet
+                open={trialFundTipsOpen}
+                trialFundAmount={availableTrialFund}
+                contentKey="welfare_trial_fund_tips_withdraw_content"
+                onClose={() => setTrialFundTipsOpen(false)}
+                onConfirm={handleTrialFundTipsConfirm}
+            />
         </>
     )
 }

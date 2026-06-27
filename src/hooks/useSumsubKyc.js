@@ -3,7 +3,7 @@ import { NativeModules } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import SNSMobileSDK from '@sumsub/react-native-mobilesdk-module'
-import { sumsubKycGenToken, sumsubKycStatusV2 } from '@/api/auth.js'
+import { sumsubKycGenToken, sumsubKycStatusV2, userStatusKYC } from '@/api/auth.js'
 import { useToast } from '@/hooks/useToast.jsx'
 
 const KYC_STATUS = {
@@ -68,7 +68,7 @@ export function useSumsubKyc(options = {}) {
     const hasNativeModule = !!NativeModules?.SNSMobileSDKModule
     const KYC_STATUS_MESSAGE = {
         [KYC_STATUS.PASSED]: t('verified'),
-        [KYC_STATUS.IN_PROGRESS]: t('kyc_status_pending'),
+        // [KYC_STATUS.IN_PROGRESS]: t('kyc_status_pending'),
         [KYC_STATUS.FINAL_REJECT]: t('kyc_status_final_reject'),
     }
 
@@ -131,48 +131,53 @@ export function useSumsubKyc(options = {}) {
     }, [debug, fetchNewToken, hasNativeModule, language?.id])
 
     const ensureKycPassed = useCallback(async () => {
-        let status = null
         let statusRes = null
         try {
-            statusRes = await sumsubKycStatusV2()
+            if (type === 'userCenter') {
+                statusRes = await userStatusKYC()
+            } else {
+                statusRes = await sumsubKycStatusV2()
+            }
             console.log('[ statusRes ] >', statusRes)
-            status = extractKycStatus(statusRes)
         } catch (error) {
             console.warn('sumsubKycStatusV2 failed, fallback to sdk launch:', error)
         }
 
-        if (isSumsubEnableOff(extractSumsubEnable(statusRes))) {
+        if (statusRes.data.sumsub_enable === false) {
             return true
         }
 
-        if (status === KYC_STATUS.PASSED) {
+        if (statusRes.data.status === 2) {
             if (type === 'userCenter') {
                 toast?.show?.({
-                    message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                    message: t('verified'),
                 })
             }
             return true
         }
 
-        if (status === KYC_STATUS.FINAL_REJECT) {
+        if (statusRes.data.status === 6) {
             toast?.show?.({
-                message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                message: t('kyc_status_final_reject'),
             })
             return false
         }
-
+        let recheck = null
         try {
             await openSumsubKyc()
-            const recheck = await sumsubKycStatusV2()
-            if (isSumsubEnableOff(extractSumsubEnable(recheck))) {
+            if (type === 'userCenter') {
+                recheck = await userStatusKYC()
+            } else {
+                recheck = await sumsubKycStatusV2()
+            }
+            if (recheck.data.sumsub_enable === false) {
                 console.log('[ ensureKycPassed-recheck ] >', recheck)
                 return true
             }
-            const newStatus = extractKycStatus(recheck)
-            console.log('[ ensureKycPassed-newStatus ] >', newStatus)
-            if (newStatus === KYC_STATUS.PASSED) {
+            console.log('[ ensureKycPassed-recheck ] >', recheck)
+            if (recheck.data.status === 2) {
                 toast?.show?.({
-                    message: getKycStatusMessage(status, t('kyc_status_final_reject')),
+                    message: t('verified'),
                 })
                 return true
             }

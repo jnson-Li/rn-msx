@@ -330,3 +330,9 @@ export const sumsubKycStatusV2 = () => {
         method: 'get',
     })
 }
+export const userStatusKYC = () => {
+    return service({
+        url: `/api/v2/stock_kyc/userStatus`,
+        method: 'get',
+    })
+}

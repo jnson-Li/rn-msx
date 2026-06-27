@@ -12,6 +12,7 @@ import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import { getUserType } from '@/api/auth'
 import { xcardRechargeRate } from '@/api/xcard'
 import { getUserCenterConfig } from '@/api/user-center'
+import { setUserCenterCategories } from '@/store/slices/user-center-slice'
 import pkg from '../../../package.json'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
@@ -239,9 +240,18 @@ const HELP_ITEMS = [
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
+    const { t, i18n } = useTranslation()
     const userInfo = useSelector((state) => state.user.userInfo)
     const theme = useSelector((state) => state.user.theme)
     const isLogin = useSelector((state) => state.user.isLoggedIn)
+    const userCenterCacheKey = useMemo(
+        () => `${i18n.language}:${isLogin ? (userInfo?.id ?? '') : 'guest'}`,
+        [i18n.language, isLogin, userInfo?.id],
+    )
+    const userCenterConfig = useSelector(
+        (state) => state.userCenter.configByLanguage[userCenterCacheKey],
+    )
+    const userCenterCategories = userCenterConfig?.categories || []
     const colors = jsTheme[theme]
     const isFocused = useIsFocused()
     const isUserRechageRef = useRef(null)
@@ -253,10 +263,8 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
-    const [userCenterCategories, setUserCenterCategories] = useState([])
     console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
-    const { t, i18n } = useTranslation()
     const { requireLogin } = useRequireLogin()
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
@@ -320,27 +328,25 @@ export default function PersonalCenter({ navigation }) {
     )
 
     useEffect(() => {
-        let disposed = false
+        if (userCenterConfig) return
+        // 已登录但 userInfo 尚未就绪时，避免用空 key 缓存错误菜单
+        if (isLogin && !userInfo?.id) return
 
         getUserCenterConfig()
             .then((res) => {
                 console.log('[UserCenterConfig] >', res.data.categories)
                 const categories = Array.isArray(res?.data?.categories) ? res.data.categories : []
-                if (!disposed) {
-                    setUserCenterCategories(categories)
-                }
+                dispatch(
+                    setUserCenterCategories({
+                        cacheKey: userCenterCacheKey,
+                        categories,
+                    }),
+                )
             })
             .catch((err) => {
                 console.log('[PersonalCenterConfig] failed:', err?.message || err)
-                if (!disposed) {
-                    setUserCenterCategories([])
-                }
             })
-
-        return () => {
-            disposed = true
-        }
-    }, [i18n.language, theme])
+    }, [dispatch, isLogin, userCenterCacheKey, userCenterConfig, userInfo?.id])
 
     useEffect(() => {
         if (!userInfo?.email) return
@@ -357,34 +363,46 @@ export default function PersonalCenter({ navigation }) {
         })
     }, [isFocused, userInfo?.email])
 
+    const openTarget = useCallback(
+        async (url, title) => {
+            const parsed = await openBannerLink({
+                linkUrl: url,
+                navigation,
+                title: title || '',
+            })
+
+            if (parsed.type === 'unknown' || parsed.type === 'invalid') {
+                console.warn('[PersonalCenter] unsupported entry link:', url)
+            }
+            return parsed
+        },
+        [navigation],
+    )
     const handleConfiguredEntryPress = useCallback(
         async (item) => {
-            const jumpType = Number(item?.jump_type)
             const jumpUrl = normalizeRouteName(item?.jump_url)
             const routeKey = normalizeRouteKey(jumpUrl)
-
+            console.log('[ item地址 ] >', item)
             if (!jumpUrl) return
-
-            if (jumpUrl.startsWith('app://navigate/')) {
-                const parsed = await openBannerLink({
-                    linkUrl: jumpUrl,
-                    navigation,
-                    title: item?.title || '',
-                })
-
-                if (parsed.type === 'unknown' || parsed.type === 'invalid') {
-                    console.warn('[PersonalCenter] unsupported configured entry link:', jumpUrl)
-                }
+            const parsed = await openTarget(jumpUrl, item?.title || '')
+            if (parsed?.type === 'web' || parsed?.type === 'app' || parsed?.type === 'invalid') {
                 return
             }
 
-            if (jumpType === 1 || (jumpType === 3 && /^https?:\/\//i.test(jumpUrl))) {
-                navigation.navigate('ExternalWebPage', {
-                    webUrl: jumpUrl,
-                    title: item?.title || '',
-                })
-                return
-            }
+            // if (jumpType === 1 || (jumpType === 3 && /^https?:\/\//i.test(jumpUrl))) {
+            //     navigation.navigate('ExternalWebPage', {
+            //         webUrl: jumpUrl,
+            //         title: item?.title || '',
+            //     })
+            //     return
+            // }
+            // if (/^https?:\/\//i.test(jumpUrl)) {
+            //     navigation?.navigate?.('WebActivityPage', {
+            //         title: item?.title || '',
+            //         webUrl: jumpUrl,
+            //     })
+            //     return
+            // }
 
             switch (routeKey) {
                 case 'recharge':
@@ -523,11 +541,14 @@ export default function PersonalCenter({ navigation }) {
                 case 'card':
                     navigation.navigate('CardCenter')
                     break
+                case 'invite':
+                    navigation.navigate('Invite')
+                    break
                 default:
                     navigation.navigate(jumpUrl)
             }
         },
-        [navigation, userType],
+        [navigation, openTarget, userType],
     )
 
     const availableUserCenterCategories = useMemo(

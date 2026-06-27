@@ -13,6 +13,7 @@ const formatRwaContractDisplaySymbol = (symbol) => {
 /**
  * 交易页 / 详情页顶栏展示用交易对文案
  * - spot: symbol.M/USDT
+ * - cryptoSpot: symbol.M / USDT（数字货币现货，如 MSX.M / USDT）
  * - rwaContract: symbolUSDT
  * - cryptoContract: symbol（原样）
  */
@@ -25,6 +26,11 @@ export function getTradeHeaderDisplaySymbol(activeMode, symbol) {
 
     if (activeMode === 'rwaContract') {
         return formatRwaContractDisplaySymbol(symbol)
+    }
+
+    if (activeMode === 'cryptoSpot') {
+        const cryptoBase = normalizeRwaChartSymbol(symbol)
+        return cryptoBase ? `${cryptoBase} / USDT` : undefined
     }
 
     const base = normalizeRwaChartSymbol(symbol)

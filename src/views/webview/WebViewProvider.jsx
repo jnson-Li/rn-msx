@@ -9,6 +9,7 @@ import {
     PanResponder,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
+import * as Linking from 'expo-linking'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
@@ -42,6 +43,45 @@ export const webviewControl = {
 }
 
 const CUSTOM_WEBVIEW_KEY = '__custom__'
+const CONTRACT_TAB_MESSAGE_PARAMS = {
+    cryptoSpot: {
+        mode: 'cryptoSpot',
+        symbol: 'MSX',
+    },
+    spot: {
+        mode: 'spot',
+    },
+    rwaContract: {
+        mode: 'rwaContract',
+    },
+    cryptoContract: {
+        mode: 'cryptoContract',
+    },
+}
+
+const parseWebViewMessage = (raw) => {
+    try {
+        const data = JSON.parse(raw || '{}')
+        return data && typeof data === 'object' ? data : {}
+    } catch (error) {
+        console.warn('H5 message parse failed:', error, raw)
+        return null
+    }
+}
+
+const openExternalBrowser = async (url) => {
+    const targetUrl = typeof url === 'string' ? url.trim() : ''
+    if (!targetUrl) return
+
+    try {
+        const canOpen = await Linking.canOpenURL(targetUrl)
+        if (canOpen) {
+            await Linking.openURL(targetUrl)
+        }
+    } catch (error) {
+        console.warn('[WebViewProvider] open external browser failed:', error, targetUrl)
+    }
+}
 
 export default function WebViewProvider({ children }) {
     const { t } = useTranslation()
@@ -234,6 +274,52 @@ export default function WebViewProvider({ children }) {
             setWebLoading(false)
         },
         [logWebViewState, webSource?.uri],
+    )
+
+    const navigateToContractTab = useCallback((params) => {
+        navigationRef.navigate('BottomTabs', {
+            screen: 'ContractPage',
+            params,
+        })
+    }, [])
+
+    const handleWebViewMessage = useCallback(
+        (event) => {
+            const raw = event?.nativeEvent?.data
+            const data = parseWebViewMessage(raw)
+
+            if (!data?.type) return
+
+            const contractTabParams = CONTRACT_TAB_MESSAGE_PARAMS[data.type]
+            if (contractTabParams) {
+                navigateToContractTab(contractTabParams)
+                return
+            }
+
+            switch (data.type) {
+                case 'NAVIGATE':
+                    console.log('[ NAVIGATE ] >', data.payload)
+                    emitter.emit('NAVIGATE', data.payload)
+                    break
+                case 'OPEN_EXTERNAL_BROWSER':
+                    void openExternalBrowser(data.payload?.url)
+                    break
+                case 'GO_BACK':
+                    if (webviewControl.canGoBack()) {
+                        webviewControl.goBack()
+                    } else {
+                        emitter.emit('GO_BACK')
+                    }
+                    break
+                case 'INJECTION_COMPLETE':
+                    WebViewManager.markReady()
+                    break
+                default:
+                    logWebViewState('unhandled message', data)
+                    break
+            }
+        },
+        [logWebViewState, navigateToContractTab],
     )
 
     const handleRetry = useCallback(() => {
@@ -473,40 +559,7 @@ export default function WebViewProvider({ children }) {
                                     : undefined
                             }
                             onContentProcessDidTerminate={handleWebViewError}
-                            onMessage={(event) => {
-                                const raw = event?.nativeEvent?.data
-                                let data = {}
-                                try {
-                                    data = JSON.parse(raw || '{}')
-                                } catch (e) {
-                                    console.warn('H5 message parse failed:', e, raw)
-                                    return
-                                }
-
-                                if (data.type === 'NAVIGATE') {
-                                    console.log('[ NAVIGATE ] >', data.payload)
-                                    emitter.emit('NAVIGATE', data.payload)
-                                }
-
-                                if (data.type === 'GO_BACK') {
-                                    if (webviewControl.canGoBack()) {
-                                        webviewControl.goBack()
-                                    } else {
-                                        emitter.emit('GO_BACK')
-                                    }
-                                }
-
-                                if (data.type === 'INJECTION_COMPLETE') {
-                                    WebViewManager.markReady()
-                                }
-
-                                // if (data.type === 'TAB_BAR_HIDE') {
-                                //     emitter.emit('WALLET_H5_TAB_BAR', { hidden: true })
-                                // }
-                                // if (data.type === 'TAB_BAR_SHOW') {
-                                //     emitter.emit('WALLET_H5_TAB_BAR', { hidden: false })
-                                // }
-                            }}
+                            onMessage={handleWebViewMessage}
                             bounces={false}
                             overScrollMode="never"
                             contentMode="mobile"

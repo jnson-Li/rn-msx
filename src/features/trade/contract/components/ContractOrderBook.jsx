@@ -28,6 +28,7 @@ function ContractOrderBook({
     midPrice,
     midPriceSub,
     amountSymbolUnit = 'USDT',
+    pricePrecision = 2,
     priceScaleLabel = '1',
     priceScaleEnabled = false,
     onPriceScalePress,
@@ -108,15 +109,14 @@ function ContractOrderBook({
                             fontFamily="medium"
                             useFontForAllLanguages
                         >
-                            {formatNumberWithCommasFixed2(midPrice, '--', 2)}
+                            {formatNumberWithCommasFixed2(midPrice, '--', pricePrecision)}
                         </AppText>
                         <AppText
                             className="text-[--color-text-subtle]"
                             style={styles.midPriceSub}
                             useFontForAllLanguages
                         >
-                            {/* {midPriceSub || midPrice} */}
-                            {formatNumberWithCommasFixed2(midPriceSub || midPrice, '--', 2)}
+                            {formatNumberWithCommasFixed2(midPriceSub || midPrice, '--', pricePrecision)}
                         </AppText>
                     </View>
                 )}
@@ -310,6 +310,7 @@ export default memo(
         prev.asks === next.asks &&
         prev.bids === next.bids &&
         prev.amountSymbolUnit === next.amountSymbolUnit &&
+        prev.pricePrecision === next.pricePrecision &&
         prev.priceScaleLabel === next.priceScaleLabel &&
         prev.priceScaleEnabled === next.priceScaleEnabled &&
         prev.onPriceScalePress === next.onPriceScalePress,

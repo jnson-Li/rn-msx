@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
@@ -20,11 +21,13 @@ const WHEEL_VISIBLE_COUNT = 5
 const pad2 = (value) => String(value).padStart(2, '0')
 const formatDate = (date) => dayjs(date).format(DATE_FORMAT)
 
-const getPresetRange = (days, today) => {
+export const getPresetRange = (days, today = dayjs().startOf('day')) => {
     const end = today
     const start = today.subtract(days - 1, 'day')
     return { start: start.toDate(), end: end.toDate() }
 }
+
+export const getDefaultDateRange = (days = 7) => getPresetRange(days)
 
 const matchPreset = (start, end, today) => {
     const endDay = dayjs(end).startOf('day')
@@ -104,6 +107,7 @@ export default function DateRangePickerSheet({
 }) {
     const { t } = useTranslation()
     const { width: screenWidth } = useWindowDimensions()
+    const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
     const themeColors = jsTheme[theme]
     const sheetRef = useRef(null)
@@ -301,10 +305,8 @@ export default function DateRangePickerSheet({
         return (
             <Pressable
                 onPress={() => setEditing(field)}
-                className={`h-[30px] items-center justify-center rounded-[8px] px-[16px] py-[6px] ${
-                    isActive
-                        ? 'border border-[--color-text] bg-[--bg-color]'
-                        : 'border border-transparent bg-[--color-background-primary100]'
+                className={`h-[30px] items-center justify-center bg-[--color-background-primary100] rounded-[8px] px-[16px] py-[6px] ${
+                    isActive ? 'border border-[--color-text]' : 'border border-transparent '
                 }`}
                 style={{ width: dateFieldWidth }}
             >
@@ -352,10 +354,10 @@ export default function DateRangePickerSheet({
                                     <Pressable
                                         key={item.days}
                                         onPress={() => handlePresetPress(item.days)}
-                                        className={`h-[30px] flex-1 items-center justify-center rounded-[8px] border px-[12px] ${
+                                        className={`h-[30px] flex-1 items-center bg-[--color-background-primary100] justify-center rounded-[8px] border px-[12px] ${
                                             isSelected
-                                                ? 'border-[--color-text] bg-[--bg-color]'
-                                                : 'border-transparent bg-[--color-background-primary100]'
+                                                ? 'border-[--color-text]'
+                                                : 'border-transparent '
                                         }`}
                                     >
                                         <AppText
@@ -399,8 +401,15 @@ export default function DateRangePickerSheet({
                     </View>
                 </View>
 
-                <View className=" w-full flex-row items-center mt-6 gap-[12px]">
-                    <View className="flex-1">
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    marginTop: 'auto',
+                    paddingTop: 24,
+                    paddingBottom: Math.max(insets.bottom, 20),
+                }}>
+                    <View style={{ flex: 1 }}>
                         <Button
                             type="disable"
                             title={t('date_range_picker_reset')}
@@ -409,7 +418,7 @@ export default function DateRangePickerSheet({
                             onPress={handleReset}
                         />
                     </View>
-                    <View className="flex-1">
+                    <View style={{ flex: 1 }}>
                         <Button
                             type="black"
                             title={t('commonall_filter_btn_apply')}

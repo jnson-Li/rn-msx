@@ -391,7 +391,9 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                         <AccountActionPill
                             icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
                             label={t('account_asset_withdraw')}
-                            onPress={() => nav.navigate('SelectAssetScreen', { type: 'send' })}
+                            onPress={() =>
+                                nav.navigate('SelectAssetScreen', { type: 'send', accountType: 3 })
+                            }
                         />
                     )}
                     <AccountActionPill

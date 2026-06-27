@@ -25,6 +25,34 @@ export const queryUsStocksDetail = (data, params) => {
         params: params,
     })
 }
+// 获取现货订单簿价格步进（档位）
+export const getStockMarketPriceSteps = (symbol) => {
+    return service({
+        url: `/api/v1/stock/market/price-steps/${symbol}`,
+        method: 'get',
+    })
+}
+
+// 获取现货订单簿快照深度
+export const getStockMarketOrderbook = (symbol, params) => {
+    return service({
+        url: `/api/v1/stock/market/orderbook/${symbol}`,
+        method: 'get',
+        params,
+    })
+}
+
+// 历史K线（新接口，升序返回，时间从早到晚）
+// params: { symbol, interval, startTime?, endTime?, limit? }
+// interval: 1m,3m,5m,15m,30m,1h,2h,4h,6h,8h,12h,1d,3d,1w,1mo
+export const getKlineHistory = (params) => {
+    return service({
+        url: `/api/v1/kline`,
+        method: 'get',
+        params,
+    })
+}
+
 // 获取美股加密货币详情数据
 export const queryUsCryptoDetail = (data, params) => {
     return service({

@@ -12,6 +12,7 @@ import QRCode from 'react-native-qrcode-svg'
 import ViewShot from 'react-native-view-shot'
 // import * as MediaLibrary from 'expo-media-library'
 import * as Linking from 'expo-linking'
+import { openXShare } from '@/utils/openXShare'
 import { Heading } from '@/components/ui/heading'
 import { Icon as GUIcon, CloseIcon } from '@/components/ui/icon'
 import { Button, ButtonText } from '@/components/ui/button'
@@ -93,9 +94,7 @@ const ShareModal = ({ route }) => {
         try {
             switch (to) {
                 case 'X':
-                    await Linking.openURL(
-                        `https://x.com/intent/post?text=${encodeURIComponent(url)}`,
-                    )
+                    await openXShare(url)
                     break
                 case 'Telegram':
                     await Linking.openURL(

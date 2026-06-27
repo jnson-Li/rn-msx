@@ -525,15 +525,25 @@ export default function MarketScreen({ route }: Props) {
                             symbol: item.symbol.replace(/\.M$/i, ''),
                         })
                     } else if (category === 'contract') {
-                        navigation.navigate('ContractDetails', buildContractDetailsRouteParams(item))
-                    } else if (category === 'crypto') {
                         navigation.navigate(
                             'ContractDetails',
-                            buildContractDetailsRouteParams({
-                                ...item,
-                                marketCategoryKey: 'crypto',
-                            }),
+                            buildContractDetailsRouteParams(item),
                         )
+                    } else if (category === 'crypto') {
+                        if (String(item.symbol).toUpperCase() === 'MSX') {
+                            navigation.navigate('CryptoSpotChartDetails', {
+                                ...item,
+                                symbol: item.symbol,
+                            })
+                        } else {
+                            navigation.navigate(
+                                'ContractDetails',
+                                buildContractDetailsRouteParams({
+                                    ...item,
+                                    marketCategoryKey: 'crypto',
+                                }),
+                            )
+                        }
                     }
                     queueMicrotask(() => setSearchVisible(false))
                 }}

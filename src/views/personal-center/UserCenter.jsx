@@ -811,7 +811,7 @@ export default function UserCenter() {
                     value: truncateByChineseCharacterWidth(getDisplayName(userInfo)),
                     onPress: openNicknameSheet,
                 })}
-                {/* {renderRow({
+                {renderRow({
                     title: t('stonks_identity_verification'),
                     value: isKyc ? t('verified') : t('unverified'),
                     onPress: getKyc,
@@ -827,7 +827,7 @@ export default function UserCenter() {
                             </AppText>
                         </HStack>
                     ),
-                })} */}
+                })}
                 {renderRow({
                     title: t('logout'),
                     danger: true,

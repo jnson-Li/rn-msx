@@ -45,34 +45,31 @@ export const isEmpty = (value, treatZeroStringAsEmpty = false) => {
     return false
 }
 
-export const calculatePositionPnL = (position, markPrices)=>{
+export const calculatePositionPnL = (position, markPrices) => {
     // 如果没有对应的标记价格，直接返回原数据
     if (!markPrices || !markPrices[position.symbol]) {
-        return position;
+        return position
     }
 
-    const newMarkPrice = parseFloat(markPrices[position.symbol]);
-    const avgPrice = parseFloat(position.avgPrice);
-    const quantity = parseFloat(position.nowVolTotal);
-    const posMargin = parseFloat(position.posMargin);
-    const isLong = position.longFlag === 1;
+    const newMarkPrice = parseFloat(markPrices[position.symbol])
+    const avgPrice = parseFloat(position.avgPrice)
+    const quantity = parseFloat(position.nowVolTotal)
+    const posMargin = parseFloat(position.posMargin)
+    const isLong = position.longFlag === 1
 
     // 计算价格差
-    const priceDiff = isLong ? 
-        (newMarkPrice - avgPrice) : 
-        (avgPrice - newMarkPrice);
+    const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
 
-    // 计算未实现盈亏
-    const unrealizedPnL = priceDiff * quantity;
+    // 计算未实现盈亏（保留两位小数，四舍五入）
+    const unrealizedPnL = Math.round(priceDiff * quantity * 100) / 100
 
     // 回报率 = 未实现盈亏 / 仓位保证金（与持仓卡片展示的 posMargin 一致）
-    const returnRate = posMargin > 0 ? 
-        (unrealizedPnL / posMargin) * 100 : 0;
+    const returnRate = posMargin > 0 ? (unrealizedPnL / posMargin) * 100 : 0
 
     return {
         ...position,
         markPrice: newMarkPrice.toString(),
         pnl: unrealizedPnL.toFixed(2),
-        rateReturn: returnRate.toFixed(2)
-    };
+        rateReturn: returnRate.toFixed(2),
+    }
 }

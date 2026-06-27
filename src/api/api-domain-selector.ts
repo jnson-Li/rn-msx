@@ -10,6 +10,8 @@ const CACHE_TTL_MS = 5 * 60 * 60 * 1000
 const INSPECT_TIMEOUT_MS = 5000
 const TIMEOUT_RESELECT_THRESHOLD = 3
 const KLINE_WEBSOCKET_PATH = '/api/v1/ws/kline'
+// 合约 WS v2 的连接 path（host 仍走域名选择器）。如后端实际 path 不同，仅改此常量即可。
+const CONTRACT_V2_WEBSOCKET_PATH = '/api/v1/futures/ws'
 
 const PRODUCTION_WEBVIEW_DOMAIN_POOL = [
     'https://app1.fluxarazenqiopulseva.mobi',
@@ -220,6 +222,11 @@ export const getActiveWebSocketBaseURL = async () => {
 export const getActiveKlineWebSocketURL = async (attempt = 0) => {
     const activeWebSocketBaseURL = await getActiveWebSocketBaseURL()
     return `${activeWebSocketBaseURL}${KLINE_WEBSOCKET_PATH}?t=${attempt}`
+}
+
+export const getActiveContractV2WebSocketURL = async (attempt = 0) => {
+    const activeWebSocketBaseURL = await getActiveWebSocketBaseURL()
+    return `${activeWebSocketBaseURL}${CONTRACT_V2_WEBSOCKET_PATH}?t=${attempt}`
 }
 
 export const bootstrapApiDomain = () => {

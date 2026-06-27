@@ -54,11 +54,15 @@ import Stonks100Details from '@/views/stonks100-details'
 import Stonks100ChartDetails from '@/views/stonks100-details/chart-details'
 import Stonks100DetailsV2 from '@/views/stonks100-details-v2'
 import Stonks100ChartDetailsV2 from '@/views/stonks100-details-v2/chart-details'
+import CryptoSpotChartDetails from '@/views/spot-details/chart-details'
 import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
 import TradeOrdersPage from '@/views/trade/trade-orders'
 import TradeDetailsPage from '@/views/trade/trade-details'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 import WebGameIndex from '@/views/web-game'
+import Invite from '@/views/invite'
+import CommissionRecord from '@/views/invite/components/CommissionRecord'
+import AgentApply from '@/views/invite/agent-apply'
 
 function withSafeArea(Component, safeAreaProps) {
     return function Wrapped(props) {
@@ -149,6 +153,14 @@ export const publicRoutes = [
     {
         routeName: 'Stonks100ChartDetailsV2',
         component: Stonks100ChartDetailsV2,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        // 数字货币现货（cryptoSpot）专属 K线页，与 RWA 现货分开，使用新的历史K线接口
+        routeName: 'CryptoSpotChartDetails',
+        component: CryptoSpotChartDetails,
         headerShown: false,
         presentation: 'card',
         title: '',
@@ -489,5 +501,26 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'Invite',
+        component: Invite,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'CommissionRecord',
+        component: CommissionRecord,
+        headerShown: true,
+        presentation: 'card',
+        title: 'invite_commission_record_title',
+    },
+    {
+        routeName: 'AgentApply',
+        component: AgentApply,
+        headerShown: true,
+        presentation: 'card',
+        title: 'invite_join_agent_plan_title',
     },
 ]

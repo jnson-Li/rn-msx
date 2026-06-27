@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { EMPTY_TRADE_SYMBOL, TRADE_MODES } from '../constants/tradeModes'
+import { EMPTY_TRADE_SYMBOL, TRADE_MODES, getTradeModeConfig } from '../constants/tradeModes'
 
 function createInitialSymbols(initialMode, initialSymbol, defaultSymbolsByMode) {
     return TRADE_MODES.reduce(
         (acc, modeConfig) => {
             if (acc[modeConfig.key] === undefined) {
-                acc[modeConfig.key] = defaultSymbolsByMode?.[modeConfig.key] || EMPTY_TRADE_SYMBOL
+                acc[modeConfig.key] =
+                    defaultSymbolsByMode?.[modeConfig.key] ||
+                    modeConfig.defaultSymbol ||
+                    EMPTY_TRADE_SYMBOL
             }
             return acc
         },
         {
             [initialMode]:
-                initialSymbol || defaultSymbolsByMode?.[initialMode] || EMPTY_TRADE_SYMBOL,
+                initialSymbol ||
+                defaultSymbolsByMode?.[initialMode] ||
+                getTradeModeConfig(initialMode).defaultSymbol ||
+                EMPTY_TRADE_SYMBOL,
         },
     )
 }
@@ -41,7 +47,15 @@ export function useTradePageSymbol({ mode, initialSymbol, defaultSymbolsByMode }
         })
     }, [defaultSymbolsByMode])
 
-    const symbol = symbolsByMode[mode] || defaultSymbolsByMode?.[mode] || EMPTY_TRADE_SYMBOL
+    const modeConfig = getTradeModeConfig(mode)
+    const symbol =
+        // 固定交易对的模式（如数字货币现货仅 MSX）永远使用该值，
+        // 不受市场列表默认值 / 本地缓存 / 路由参数影响
+        modeConfig.fixedSymbol ||
+        symbolsByMode[mode] ||
+        defaultSymbolsByMode?.[mode] ||
+        modeConfig.defaultSymbol ||
+        EMPTY_TRADE_SYMBOL
 
     const setSymbolForMode = useCallback((targetMode, nextSymbol) => {
         if (!targetMode || !nextSymbol) return

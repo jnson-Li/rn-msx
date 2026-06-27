@@ -127,8 +127,10 @@ export interface AppExtraInfo {
   displayName?: string;
   /** 网页授权域名，多个用英文逗号分隔 */
   webAuthDomain?: string;
-  /** 划转弹窗主题：dark | light（优先级高于路由参数 theme） */
+  /** 划转弹窗 / H5 主题：dark | light（在 preferAppTheme 为 false 时，优先级高于路由参数 theme） */
   theme?: string;
+  /** true 时以 App 用户主题为准；未配置时回退客户端 PREFER_APP_THEME */
+  preferAppTheme?: boolean;
   /** H5 游戏首页地址（约定字段，优先级：webUrl > uri > homeUrl > h5Url） */
   webUrl?: string;
   uri?: string;

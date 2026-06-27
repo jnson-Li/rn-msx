@@ -11,18 +11,20 @@ export const getStockContractProducts = (data) => {
 }
 
 // 合约-股票-创建订单
-export const createStockContractOrder = (data) => {
+// 命中合约 WS v2 白名单时走 futures 下单接口，参数体一致；其余沿用老接口
+export const createStockContractOrder = (data, { isV2 = false } = {}) => {
     return service({
-        url: '/api/v1/co/stock/order/trade',
+        url: isV2 ? '/api/v1/futures/stock/order/trade' : '/api/v1/co/stock/order/trade',
         method: 'post',
         data,
     })
 }
 
 // 合约-股票-取消订单
-export const cancelStockContractOrder = (data) => {
+// 命中合约 WS v2 白名单时走 futures 撤单接口，参数体一致；其余沿用老接口
+export const cancelStockContractOrder = (data, { isV2 = false } = {}) => {
     return service({
-        url: '/api/v1/co/stock/order/cancel',
+        url: isV2 ? '/api/v1/futures/stock/order/cancel' : '/api/v1/co/stock/order/cancel',
         method: 'post',
         data,
     })
@@ -155,7 +157,8 @@ export const favoriteDelete = (params) => {
 // 获取合约详情
 export const queryContractDetail = (data, params) => {
     return service({
-        url: `/api/v1/stockhome/detail/${data}`,
+        // url: `/api/v1/stockhome/detail/${data}`,
+        url: `/api/v1/co/spot/product/detail/${data}`,
         method: 'get',
         params: params,
     })
@@ -188,11 +191,21 @@ export const contractTradeHistoryExport = (data = {}) => {
 }
 
 // 获取订单簿价格精度
-export const getStockContractOrderPriceScale = (params) => {
+// isV2=true 时走合约 WS v2 的价格档位接口（GET /api/v1/futures/market/price-steps/{symbol}）
+export const getStockContractOrderPriceScale = (params = {}) => {
+    const { isV2, symbol, ...rest } = params
+
+    if (isV2) {
+        return service({
+            url: `/api/v1/futures/market/price-steps/${symbol}`,
+            method: 'get',
+        })
+    }
+
     return service({
         url: '/api/v1/co/orderbook/steps',
         method: 'get',
-        params,
+        params: { symbol, ...rest },
     })
 }
 // 获取体验金汇总
@@ -204,17 +217,46 @@ export const getTrialFundSummary = () => {
 }
 
 // 获取订单簿价格精度快照
-export const getStockContractOrderPriceScaleSnapshot = (params) => {
+// isV2=true 时走合约 WS v2 的订单簿快照接口（GET /api/v1/futures/market/orderbook/{symbol}）
+export const getStockContractOrderPriceScaleSnapshot = (params = {}) => {
+    const { isV2, symbol, coType, step, with_id, depth } = params
+
+    if (isV2) {
+        return service({
+            url: `/api/v1/futures/market/orderbook/${symbol}`,
+            method: 'get',
+            params: { depth: depth ?? 100, with_id, step },
+        })
+    }
+
     return service({
         url: '/api/v1/co/orderbook/snapshot',
         method: 'get',
-        params,
+        params: { symbol, coType, step, with_id },
     })
 }
 // 获取加密货币产品详情
 export const getCryptoContractProductDetail = (data, params) => {
     return service({
         url: `/api/v1/crypto_coin/co/product/profile/${data}`,
+        method: 'get',
+        params,
+    })
+}
+
+// 获取所有启用订单簿撮合的产品列表，支持按合约类型筛选 coType: 1-美股，2-港股，3-数字货币，0-全部
+export const getFuturesStockOrderBookList = (data) => {
+    return service({
+        url: '/api/v1/futures/stock/product/order-book-list',
+        method: 'post',
+        data,
+    })
+}
+
+// 合约 WS v2-获取历史 K 线（参数：symbol / interval / startTime / endTime / limit）
+export const getFuturesKlineHistory = (params) => {
+    return service({
+        url: '/api/v1/futures/kline',
         method: 'get',
         params,
     })

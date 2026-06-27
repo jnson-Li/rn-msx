@@ -63,7 +63,11 @@ function SpotTradeView({ symbol, onSpotDetailSync }) {
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
             if (res?.extra?.code === 0) {
-                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
+                // 现货当前委托内容会过滤掉 MSX，数量需同步过滤，避免与内容对不上
+                const list = Array.isArray(res.data)
+                    ? res.data.filter((item) => item?.symbol !== 'MSX')
+                    : []
+                setOrderCount(list.length)
             }
         } catch (_) {}
     }, [isLoggedIn])
@@ -94,8 +98,14 @@ function SpotTradeView({ symbol, onSpotDetailSync }) {
     }, [fetchOrderCount])
 
     const goOrderHistory = useCallback(() => {
-        navigation.navigate('TradeOrders', { marketType: 'spot' })
+        navigation.navigate('TradeOrders', { marketType: 'spot', source: 'spot' })
     }, [navigation])
+
+    // 现货持仓内容会过滤掉 MSX，数量需同步过滤，避免与内容对不上
+    const spotHoldingCount = useMemo(
+        () => (myAcctPosList || []).filter((item) => item?.symbol !== 'MSX').length,
+        [myAcctPosList],
+    )
 
     const bottomTabs = useMemo(
         () => [
@@ -105,10 +115,10 @@ function SpotTradeView({ symbol, onSpotDetailSync }) {
             },
             {
                 key: 'holding',
-                label: `${t('stonks_assets_tab_title')} (${myAcctPosList?.length ?? 0})`,
+                label: `${t('stonks_assets_tab_title')} (${spotHoldingCount})`,
             },
         ],
-        [myAcctPosList?.length, orderCount, t],
+        [spotHoldingCount, orderCount, t],
     )
 
     const transactionPanel = useMemo(() => <Transaction currentUS={currentUS} />, [currentUS])
@@ -118,7 +128,7 @@ function SpotTradeView({ symbol, onSpotDetailSync }) {
             return <CurrentHoldings shareDialogRef={shareModalRef} />
         }
 
-        return <CurrentEntrustment fillContainer chartNavigationMode="navigate" />
+        return <CurrentEntrustment fillContainer chartNavigationMode="navigate" source="spot" />
     }, [])
 
     return (

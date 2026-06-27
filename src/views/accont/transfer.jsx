@@ -16,6 +16,7 @@ import {
     getTransferInfo,
     xcardTransferFee,
 } from '@/api/xcard'
+import { getTrialFundSummary } from '@/api/contract'
 import { HistoryIcon } from '@/assets/icon'
 import dayjs from 'dayjs'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -38,6 +39,7 @@ import {
 import Button from '@/components/Button'
 import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
+import TransferTrialFundTipsSheet from '@/views/accont/components/TransferTrialFundTipsSheet'
 
 /** 划转输入：去掉千分位逗号，保证接口与 Number/BigNumber 解析一致 */
 function normalizeTransferAmountInput(raw) {
@@ -56,6 +58,8 @@ const ACCOUNT_TYPES = {
 
 export default function Transfer({ route, navigation }) {
     const [transferInfo, setTransferInfo] = useState({}) // 划转信息
+    const [trialFundSummary, setTrialFundSummary] = useState(null) // 体验金汇总
+    const [trialFundTipsOpen, setTrialFundTipsOpen] = useState(false)
     const [amountInputFocused, setAmountInputFocused] = useState(null)
     const theme = useSelector((state) => state.user.theme)
     const {
@@ -156,6 +160,18 @@ export default function Transfer({ route, navigation }) {
                 })
                 .catch((err) => {
                     console.log('获取划转信息失败', err)
+                })
+            getTrialFundSummary()
+                .then((res) => {
+                    if (res.extra?.code === 0) {
+                        setTrialFundSummary(res.data ?? {})
+                    } else {
+                        setTrialFundSummary(null)
+                    }
+                })
+                .catch((err) => {
+                    console.log('获取体验金汇总失败', err)
+                    setTrialFundSummary(null)
                 })
             setValue('transferAmount', '')
         }, [route.params?.fromType, route.params?.toType, setValue, accountOptions]),
@@ -273,56 +289,81 @@ export default function Transfer({ route, navigation }) {
         return formatNumberWithCommasFixed2(availableTransferBalance, '0.00')
     }, [availableTransferBalance])
 
-    const onSubmit = useCallback(
-        ({ twoFACode, tradePwd }) => {
-            if (submitInFlightRef.current) return
-            const amt = normalizeTransferAmountInput(transferAmount)
-            if (!amt) return
+    const availableTrialFund = useMemo(() => {
+        const value = Number(trialFundSummary?.availableTrialFund)
+        return Number.isFinite(value) && value > 0 ? value : 0
+    }, [trialFundSummary])
 
-            submitInFlightRef.current = true
-            setSubmitLocked(true)
+    /** 交易账户 → 资金账户，且体验金不为 0 时需弹温馨提示 */
+    const shouldShowTrialFundTips = useMemo(() => {
+        return (
+            fromAccount.value === ACCOUNT_TYPES.TRADING &&
+            toAccount.value === ACCOUNT_TYPES.FUNDING &&
+            availableTrialFund > 0
+        )
+    }, [fromAccount, toAccount, availableTrialFund])
 
-            const params = {
-                fromType: fromAccount.value,
-                toType: toAccount.value,
-                transferAmt: amt,
-            }
-            submitTransferInfo(params)
-                .then((res) => {
-                    if (res.extra.code == 0) {
-                        let param = {
-                            applyTime: dayjs().valueOf(),
-                            fromAcctType: fromAccount.value,
-                            status: 1,
-                            toAcctType: toAccount.value,
-                            toAmt: truncateDecimalTrimZero(res.data.toAmt, 2),
-                        }
-                        navigation.navigate('TransferState', param)
-                    } else {
-                        toast.show({
-                            message: res.extra.msg,
-                            type: 'error',
-                            duration: 2000,
-                            position: 'top',
-                            offset: -80,
-                        })
+    const executeTransfer = useCallback(() => {
+        if (submitInFlightRef.current) return
+        const amt = normalizeTransferAmountInput(transferAmount)
+        if (!amt) return
+
+        submitInFlightRef.current = true
+        setSubmitLocked(true)
+
+        const params = {
+            fromType: fromAccount.value,
+            toType: toAccount.value,
+            transferAmt: amt,
+        }
+        submitTransferInfo(params)
+            .then((res) => {
+                if (res.extra.code == 0) {
+                    let param = {
+                        applyTime: dayjs().valueOf(),
+                        fromAcctType: fromAccount.value,
+                        status: 1,
+                        toAcctType: toAccount.value,
+                        toAmt: truncateDecimalTrimZero(res.data.toAmt, 2),
                     }
-                })
-                .catch(() => {})
-                .finally(() => {
-                    submitInFlightRef.current = false
-                    setSubmitLocked(false)
-                })
-        },
-        [fromAccount, toAccount, transferAmount, navigation, toast],
-    )
+                    navigation.navigate('TransferState', param)
+                } else {
+                    toast.show({
+                        message: res.extra.msg,
+                        type: 'error',
+                        duration: 2000,
+                        position: 'top',
+                        offset: -80,
+                    })
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                submitInFlightRef.current = false
+                setSubmitLocked(false)
+            })
+    }, [fromAccount, toAccount, transferAmount, navigation, toast])
+
+    const handleTransferPress = useCallback(() => {
+        if (shouldShowTrialFundTips) {
+            setTrialFundTipsOpen(true)
+            return
+        }
+        executeTransfer()
+    }, [shouldShowTrialFundTips, executeTransfer])
+
+    const handleTrialFundTipsConfirm = useCallback(() => {
+        setTrialFundTipsOpen(false)
+        executeTransfer()
+    }, [executeTransfer])
 
     return (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-            <View
-                className="flex-col justify-between flex-1"
-                style={[proportStyles.ph20, proportStyles.pt10]}
-            >
+        <View className="flex-1">
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+                <View
+                    className="flex-col justify-between flex-1"
+                    style={[proportStyles.ph20, proportStyles.pt10]}
+                >
                 <View className="flex flex-col" style={proportStyles.gap20}>
                     <View className="relative flex flex-col w-full" style={proportStyles.gap12}>
                         <View
@@ -575,14 +616,21 @@ export default function Transfer({ route, navigation }) {
                         textStyle={styles.authButtonText}
                         textClassName="font-semibold"
                         disabled={!transferAmount || watchState().show || submitLocked}
-                        onPress={onSubmit}
+                        onPress={handleTransferPress}
                         type="withdraw"
                     >
                         {t('ok_component_okline_common_confirm') + t('account_asset_transfer')}
                     </AppButton>
                 </View>
             </View>
-        </TouchableWithoutFeedback>
+            </TouchableWithoutFeedback>
+            <TransferTrialFundTipsSheet
+                open={trialFundTipsOpen}
+                trialFundAmount={availableTrialFund}
+                onClose={() => setTrialFundTipsOpen(false)}
+                onConfirm={handleTrialFundTipsConfirm}
+            />
+        </View>
     )
 }
 

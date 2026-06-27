@@ -86,6 +86,13 @@ export default ({ config }) => {
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: false,
             infoPlist: {
+                ...config?.ios?.infoPlist,
+                LSApplicationQueriesSchemes: [
+                    ...new Set([
+                        ...(config?.ios?.infoPlist?.LSApplicationQueriesSchemes ?? []),
+                        'twitter',
+                    ]),
+                ],
                 ITSAppUsesNonExemptEncryption: false,
 
                 NSLocationWhenInUseUsageDescription:

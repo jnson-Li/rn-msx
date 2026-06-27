@@ -27,6 +27,7 @@ const hasValue = (value) => value !== undefined && value !== null && value !== '
 const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     displaySymbol,
     price,
+    precision,
     change,
     changePercent,
     isFavorite = false,
@@ -129,11 +130,7 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     useFontForAllLanguages
                                 >
                                     {'$' +
-                                        formatNumberWithCommasFixed2(
-                                            price,
-                                            '--',
-                                            activeMode == 'spot' ? 2 : undefined,
-                                        )}
+                                        formatNumberWithCommasFixed2(price, '--', precision, false)}
                                 </AppText>
                             ) : (
                                 renderSkeleton(styles.priceSkeleton)

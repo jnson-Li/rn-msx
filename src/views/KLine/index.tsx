@@ -3,7 +3,11 @@ import { ActivityIndicator, StyleSheet, View, Platform } from 'react-native'
 import { KLineChart, KLineState, IndexdDrawType, VolChartType } from 'rn-kline'
 import type { KLineChartRef, KLineChartProps } from 'rn-kline'
 import { type IPeriod } from './config'
-import { getKLineData } from '@/api/us-trade'
+import { getKLineData, getKlineHistory } from '@/api/us-trade'
+import { getFuturesKlineHistory } from '@/api/contract'
+import contractV2SocketGateway from '@/features/trade/shared/services/contractV2SocketGateway'
+import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
+import { useSpotOrderBook } from '@/views/spot-details/hooks/useSpotOrderBook'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
 import { KLinePeriod } from './components/KLinePeriod'
@@ -78,7 +82,16 @@ const WEEK_START_UTC_MONDAY_SEC = 4 * 86400
 /** MA/BOLL 图例距主图区域上边缘（rn-kline: mainLegendMarginTop） */
 const KLINE_MAIN_LEGEND_MARGIN_TOP = proportionalVerticalScale(8)
 
-export function KLinePage({ symbol, type, isContract = false, pricePrecision }) {
+export function KLinePage({
+    symbol,
+    type,
+    isContract = false,
+    pricePrecision,
+    // 传入 true 时使用新的历史K线接口（GET /api/v1/kline，升序返回）；不传则走老接口
+    useNewKlineApi = false,
+    // 传入 true 时走合约 WS v2：历史用 /api/futures/kline，实时用 v2 的 @kline_{interval} 流
+    contractWsV2 = false,
+}) {
     const { t, i18n } = useTranslation()
     const isFocused = useIsFocused()
     const [loading, setLoading] = useState(true)
@@ -118,6 +131,29 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                 high: h,
                 close: c,
                 low: l,
+                id: t / 1000,
+                time: t / 1000,
+            }
+        }
+        return newData
+    }
+
+    // 新接口（/api/v1/kline）已按时间升序返回，字段同为 {t,o,h,l,c,v}，直接顺序映射，无需反转
+    const klineDataFormatterAsc = (res: any) => {
+        const arr = res.data
+        const len = arr.length
+        const newData = new Array(len)
+
+        for (let i = 0; i < len; i++) {
+            const it = arr[i]
+            const t = it.t
+
+            newData[i] = {
+                vol: +it.v,
+                open: +it.o,
+                high: +it.h,
+                close: +it.c,
+                low: +it.l,
                 id: t / 1000,
                 time: t / 1000,
             }
@@ -176,20 +212,37 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         }
         setLoading(true)
         try {
-            // const res = await fetch_kline_list(period)
-            const res = await getKLineData({
-                symbol: symbol,
-                kType: period == 'time' ? '1m' : period,
-                sType: type,
-                pageIndex: 1,
-                pageSize: 600,
-            })
+            const interval = period == 'time' ? '1m' : period
+            // contractWsV2 走合约 v2 历史接口；useNewKlineApi 走数字货币现货新接口；否则老接口
+            const res = contractWsV2
+                ? await getFuturesKlineHistory({
+                      symbol: symbol,
+                      interval,
+                      limit: 600,
+                  })
+                : useNewKlineApi
+                  ? await getKlineHistory({
+                        symbol: symbol,
+                        interval,
+                        limit: 600,
+                    })
+                  : await getKLineData({
+                        symbol: symbol,
+                        kType: interval,
+                        sType: type,
+                        pageIndex: 1,
+                        pageSize: 600,
+                    })
             if (requestSeq !== requestSeqRef.current) return
             // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
                 return
             }
-            const newData = klineDataFormatter(res)
+            // v2 与现货新接口都返回升序 {t,o,h,l,c,v}，直接顺序映射
+            const newData =
+                contractWsV2 || useNewKlineApi
+                    ? klineDataFormatterAsc(res)
+                    : klineDataFormatter(res)
             kLineRef.current?.resetData(newData, true, Platform.OS !== 'android')
         } catch (err) {
             if (requestSeq !== requestSeqRef.current) return
@@ -321,6 +374,97 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         // newgoodsRWA.id < last.id：乱序包，直接丢弃
     }
 
+    // 新接口模式：用 spot WS 的 ticker 最新价更新「最后一根」K线
+    // 新 WS 没有逐根 K线推送，只有 ticker(最新价)，因此仅维护当前桶的 close/high/low
+    const applyRealtimePriceToChart = (priceRaw: any) => {
+        if (!isFocused || loading) return
+        const price = Number(priceRaw)
+        if (!Number.isFinite(price) || price <= 0) return
+
+        const list = kLineRef.current?.getData()
+        if (!list || list.length < 1) return
+
+        const p = period === 'time' ? '1m' : period
+        const nowSec = Math.floor(Date.now() / 1000)
+        const bucketId = toBucketId(nowSec, p)
+
+        const last = list[list.length - 1]
+        const lastId = Number(last?.id)
+        if (!Number.isFinite(lastId)) return
+
+        // 同一根：更新收盘价并维护当根高低
+        if (bucketId === lastId) {
+            const updatedItem = {
+                vol: Number(last.vol) || 0,
+                open: Number(last.open),
+                high: Math.max(Number(last.high), price),
+                low: Math.min(Number(last.low), price),
+                close: price,
+                id: lastId,
+                time: lastId,
+            }
+            kLineRef.current?.changeLast(updatedItem)
+            return
+        }
+
+        // 新桶：开盘=最高=最低=收盘=最新价
+        const step = periodToSec(p)
+        const isNextBucket = bucketId === lastId + step
+        const isNewerBigBucket =
+            (p === '1d' || p === '1w' || p === '1mo' || p === '1y') && bucketId > lastId
+
+        if (isNextBucket || isNewerBigBucket) {
+            const newItem = {
+                vol: 0,
+                open: price,
+                high: price,
+                low: price,
+                close: price,
+                id: bucketId,
+                time: bucketId,
+            }
+            kLineRef.current?.addNewData(newItem)
+        }
+    }
+
+    // 合约 v2：用 @kline_{interval} 流的完整 OHLC 驱动最后一根（同桶 changeLast，新桶 addNewData）
+    const applyV2KlineToChart = (kline: any) => {
+        if (!isFocused || loading || !kline) return
+
+        const list = kLineRef.current?.getData()
+        if (!list || list.length < 1) return
+
+        const close = Number(kline.close)
+        if (!Number.isFinite(close)) return
+
+        const idSec = Math.floor(Number(kline.time) / 1000)
+        if (!Number.isFinite(idSec)) return
+
+        const item = {
+            vol: Number(kline.volume) || 0,
+            open: Number(kline.open),
+            high: Number(kline.high),
+            low: Number(kline.low),
+            close,
+            id: idSec,
+            time: idSec,
+        }
+
+        const last = list[list.length - 1]
+        const lastId = Number(last?.id)
+        if (!Number.isFinite(lastId)) return
+
+        if (item.id === lastId) {
+            kLineRef.current?.changeLast(item)
+            return
+        }
+
+        if (item.id > lastId) {
+            kLineRef.current?.addNewData(item)
+        }
+        // item.id < lastId：乱序，丢弃
+    }
+
     // const onLoadingHistory = async () => {
     //     if (isLoadingHistory.current) return
     //     isLoadingHistory.current = true
@@ -381,9 +525,27 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         return () => {
             requestSeqRef.current += 1
         }
-    }, [period, symbol, type, isFocused])
+    }, [period, symbol, type, isFocused, useNewKlineApi, contractWsV2])
+    // 合约 v2：订阅 @kline_{interval} 流实时驱动图表
     useEffect(() => {
-        if (!isFocused) return
+        if (!contractWsV2 || !isFocused || !symbol) return
+
+        const interval = period === 'time' ? '1m' : period
+        const unsubscribe = contractV2SocketGateway.subscribeKline(
+            symbol,
+            interval,
+            (kline: any) => {
+                applyV2KlineToChart(kline)
+            },
+        )
+
+        return () => unsubscribe?.()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [contractWsV2, isFocused, symbol, period, loading])
+
+    useEffect(() => {
+        // 新接口 / 合约 v2 模式下不监听老 socket 的 kline 推送
+        if (!isFocused || useNewKlineApi || contractWsV2) return
 
         const handler = (e: any) => {
             if (!isKlineMessageForSymbol(e, symbol)) return
@@ -402,13 +564,27 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
         }
         emitter.on('kline', handler)
         return () => emitter.off('kline', handler)
-    }, [symbol, period, isFocused])
+    }, [symbol, period, isFocused, useNewKlineApi, contractWsV2])
+
+    // 新接口模式：订阅 spot WS ticker，用最新价实时驱动最后一根K线
+    const spotTicker: any = useSpotTicker(useNewKlineApi ? symbol : '')
+    // 新接口模式：买卖一价走 spot 订单簿（老 socket 的 kline 推送不再使用）
+    const spotOrderBook = useSpotOrderBook(useNewKlineApi && !isContract ? symbol : '')
+    const displayAsk = useNewKlineApi
+        ? spotOrderBook.asks[spotOrderBook.asks.length - 1]?.[0]
+        : goodsRWA?.ask
+    const displayBid = useNewKlineApi ? spotOrderBook.bids[0]?.[0] : goodsRWA?.bid
+
+    useEffect(() => {
+        if (!useNewKlineApi || !isFocused) return
+        applyRealtimePriceToChart(spotTicker?.latestPrice)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [useNewKlineApi, isFocused, spotTicker?.latestPrice, period, loading])
 
     useEffect(() => {
         if (!isFocused) return
         goodsWebSocket()
     }, [goodsRWA?.close, goodsRWA?.volume, goodsRWA?.timestamp, period, loading, isFocused])
-
     if (!isFocused) {
         return <View style={[fixedDarkTheme as any, styles.page]} />
     }
@@ -437,7 +613,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             style={{ fontSize: 12, color: fixedDarkColors.downText }}
                             useFontForAllLanguages
                         >
-                            {formatNumberWithCommasFixed2(goodsRWA?.ask, '--')}
+                            {formatNumberWithCommasFixed2(displayAsk, '--')}
                         </AppText>
                         <AppText
                             style={{
@@ -461,7 +637,7 @@ export function KLinePage({ symbol, type, isContract = false, pricePrecision }) 
                             style={{ fontSize: 12, color: fixedDarkColors.upText }}
                             useFontForAllLanguages
                         >
-                            {formatNumberWithCommasFixed2(goodsRWA?.bid, '--')}
+                            {formatNumberWithCommasFixed2(displayBid, '--')}
                         </AppText>
                         <AppText
                             style={{

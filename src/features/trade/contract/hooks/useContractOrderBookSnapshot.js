@@ -4,7 +4,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { getStockContractOrderPriceScaleSnapshot } from '@/api/contract'
 
 // 拉取订单簿快照，作为完整订单簿的初始基线。
-export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
+export function useContractOrderBookSnapshot({ symbol, contractType, step, isV2 = false }) {
     const isFocused = useIsFocused()
     const [orderBook, setOrderBook] = useState({
         asks: [],
@@ -29,6 +29,7 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
                 coType: contractType,
                 step,
                 with_id: true,
+                isV2,
             })
 
             if (requestId !== requestIdRef.current) return
@@ -50,7 +51,7 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step }) {
             if (requestId !== requestIdRef.current) return
             console.warn('[useContractOrderBookSnapshot] fetch failed:', error)
         }
-    }, [isFocused, symbol, contractType, step])
+    }, [isFocused, symbol, contractType, step, isV2])
 
     useEffect(() => {
         requestIdRef.current += 1
