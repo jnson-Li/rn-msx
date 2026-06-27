@@ -9,6 +9,11 @@ import { getActiveWebSocketBaseURL } from '@/api/api-domain-selector'
 const SPOT_WS_PATH = '/api/v1/spot/ws'
 const RECONNECT_BASE_DELAY = 3000
 const MAX_RECONNECT_DELAY = 30000
+// 心跳发送间隔(ms):每隔该时间向服务端发送一次 { action: 'ping' }
+const HEARTBEAT_INTERVAL = 20000
+// 连接空闲超时(ms):超过该时间未收到任何消息,判定为半开/僵尸连接,主动断开并触发重连
+// 需小于服务端的「70 秒无消息自动断开」,留出余量
+const HEARTBEAT_TIMEOUT = 60000
 
 class SpotSocketService {
     constructor() {
@@ -22,11 +27,14 @@ class SpotSocketService {
         this.reconnectTimer = null
         this.reconnectAttempts = 0
         this.connectionToken = 0
+        this.heartbeatTimer = null
+        this.lastMessageAt = 0
 
         AppState.addEventListener('change', (nextState) => {
             if (nextState === 'background') {
                 this.manuallyClosed = true
                 this.clearReconnectTimer()
+                this.stopHeartbeat()
                 this.connectionToken += 1
                 if (this.ws) {
                     const socket = this.ws
@@ -81,6 +89,31 @@ class SpotSocketService {
         }
     }
 
+    startHeartbeat() {
+        this.stopHeartbeat()
+        this.lastMessageAt = Date.now()
+        this.heartbeatTimer = setInterval(() => {
+            if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return
+            // 看门狗:超过空闲超时仍未收到任何消息,判定连接已死,主动断开触发重连
+            if (Date.now() - this.lastMessageAt > HEARTBEAT_TIMEOUT) {
+                const socket = this.ws
+                this.stopHeartbeat()
+                try {
+                    socket.close(4000, 'Heartbeat timeout')
+                } catch (_) {}
+                return
+            }
+            this.send({ action: 'ping' })
+        }, HEARTBEAT_INTERVAL)
+    }
+
+    stopHeartbeat() {
+        if (this.heartbeatTimer) {
+            clearInterval(this.heartbeatTimer)
+            this.heartbeatTimer = null
+        }
+    }
+
     async resolveSocketUrl() {
         const base = await getActiveWebSocketBaseURL()
         return `${base}${SPOT_WS_PATH}`
@@ -121,15 +154,23 @@ class SpotSocketService {
                             this.isConnecting = false
                             this.reconnectAttempts = 0
                             this.pendingConnectPromise = null
+                            this.startHeartbeat()
                             this.emitStatus()
                             resolve()
                         }
 
                         ws.onmessage = (event) => {
                             if (!isCurrent()) return
+                            // 收到任何消息(含 pong)都视为连接存活,刷新空闲计时
+                            this.lastMessageAt = Date.now()
                             try {
                                 const data = JSON.parse(event.data)
-                                if (data?.action === 'pong' || data?.type === 'pong') return
+                                if (
+                                    data?.event === 'pong' ||
+                                    data?.action === 'pong' ||
+                                    data?.type === 'pong'
+                                )
+                                    return
                                 this.emitMessage(data)
                             } catch (_) {}
                         }
@@ -148,6 +189,7 @@ class SpotSocketService {
 
                         ws.onclose = () => {
                             if (!isCurrent()) return
+                            this.stopHeartbeat()
                             this.ws = null
                             this.isConnected = false
                             this.isConnecting = false
