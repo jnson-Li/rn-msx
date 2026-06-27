@@ -363,41 +363,46 @@ export default function PersonalCenter({ navigation }) {
         })
     }, [isFocused, userInfo?.email])
 
+    const openTarget = useCallback(
+        async (url, title) => {
+            const parsed = await openBannerLink({
+                linkUrl: url,
+                navigation,
+                title: title || '',
+            })
+
+            if (parsed.type === 'unknown' || parsed.type === 'invalid') {
+                console.warn('[PersonalCenter] unsupported entry link:', url)
+            }
+            return parsed
+        },
+        [navigation],
+    )
     const handleConfiguredEntryPress = useCallback(
         async (item) => {
-            const jumpType = Number(item?.jump_type)
             const jumpUrl = normalizeRouteName(item?.jump_url)
             const routeKey = normalizeRouteKey(jumpUrl)
-
+            console.log('[ item地址 ] >', item)
             if (!jumpUrl) return
-
-            if (jumpUrl.startsWith('app://navigate/')) {
-                const parsed = await openBannerLink({
-                    linkUrl: jumpUrl,
-                    navigation,
-                    title: item?.title || '',
-                })
-
-                if (parsed.type === 'unknown' || parsed.type === 'invalid') {
-                    console.warn('[PersonalCenter] unsupported configured entry link:', jumpUrl)
-                }
+            const parsed = await openTarget(jumpUrl, item?.title || '')
+            if (parsed?.type === 'web' || parsed?.type === 'app' || parsed?.type === 'invalid') {
                 return
             }
 
-            if (jumpType === 1 || (jumpType === 3 && /^https?:\/\//i.test(jumpUrl))) {
-                navigation.navigate('ExternalWebPage', {
-                    webUrl: jumpUrl,
-                    title: item?.title || '',
-                })
-                return
-            }
-            if (jumpType === 2 && /^https?:\/\//i.test(jumpUrl)) {
-                navigation?.navigate?.('WebActivityPage', {
-                    title: item?.title || '',
-                    webUrl: jumpUrl,
-                })
-                return
-            }
+            // if (jumpType === 1 || (jumpType === 3 && /^https?:\/\//i.test(jumpUrl))) {
+            //     navigation.navigate('ExternalWebPage', {
+            //         webUrl: jumpUrl,
+            //         title: item?.title || '',
+            //     })
+            //     return
+            // }
+            // if (/^https?:\/\//i.test(jumpUrl)) {
+            //     navigation?.navigate?.('WebActivityPage', {
+            //         title: item?.title || '',
+            //         webUrl: jumpUrl,
+            //     })
+            //     return
+            // }
 
             switch (routeKey) {
                 case 'recharge':
@@ -543,7 +548,7 @@ export default function PersonalCenter({ navigation }) {
                     navigation.navigate(jumpUrl)
             }
         },
-        [navigation, userType],
+        [navigation, openTarget, userType],
     )
 
     const availableUserCenterCategories = useMemo(
