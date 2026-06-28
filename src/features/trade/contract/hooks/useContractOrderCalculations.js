@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { calculateActualMargin } from '@/views/contract/utils'
+import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 function toSafeNumber(value) {
     const nextValue = Number(value)
@@ -14,7 +15,8 @@ function formatAmount(value, decimals = 2) {
 }
 
 function toDisplayAmount(value, decimals = 2) {
-    return toSafeNumber(formatAmount(value, decimals).replace(/,/g, ''))
+    // 这里走截断（向零截断），不做四舍五入，避免展示值大于实际可用。
+    return toSafeNumber(formatNumberWithCommasFixed2(value, '0.00', decimals))
 }
 
 function formatPlain(value, decimals = 6) {
@@ -182,9 +184,9 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         [requiredMargin],
     )
 
-    // 保证金展示统一为 USDT。
+    // 保证金展示统一为 USDT，走截断（不四舍五入），与可用余额口径一致。
     const marginDisplayText = useMemo(
-        () => `${formatAmount(requiredMargin, 2)} USDT`,
+        () => `${formatNumberWithCommasFixed2(requiredMargin, '0.00', 2)} USDT`,
         [requiredMargin],
     )
 

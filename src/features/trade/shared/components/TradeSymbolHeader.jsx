@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     },
     symbolText: {
         fontSize: scaleUpFont(20),
-        lineHeight: scaleUpFont(26),
+        // lineHeight: scaleUpFont(26),
     },
     symbolTextWeak: {
         fontSize: scaleUpFont(17),
