@@ -24,9 +24,7 @@ export const canNavigateRwaSpotChart = (symbol) => {
 export const findRwaStockInList = (list, symbol) => {
     const target = normalizeRwaChartSymbol(symbol)
     if (!target || !Array.isArray(list)) return null
-    return (
-        list.find((item) => normalizeRwaChartSymbol(item?.symbol) === target) ?? null
-    )
+    return list.find((item) => normalizeRwaChartSymbol(item?.symbol) === target) ?? null
 }
 
 /** 构建 navigate('Stonks100ChartDetailsV2', payload) 的 params */
@@ -45,6 +43,10 @@ export const navigateToStonks100Chart = (navigation, item, options = {}) => {
     const params = buildStonks100ChartNavParams(item)
     if (!params) return
     const navigationMode = options?.mode || 'replace'
+
+    // 特殊处理 MSX暂时不让跳
+    if (normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX') return
+
     // MSX 走数字货币现货 K 线页（新接口），其它标的走 RWA 现货 K 线页
     const targetRoute =
         normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX'
