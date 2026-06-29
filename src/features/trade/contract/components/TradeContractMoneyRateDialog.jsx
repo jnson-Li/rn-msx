@@ -65,7 +65,7 @@ function TradeContractMoneyRateDialog(props, ref) {
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                         >
-                            0.3000% / -0.3000%
+                            2.000% / -2.000%
                         </AppText>
                     </View>
 
