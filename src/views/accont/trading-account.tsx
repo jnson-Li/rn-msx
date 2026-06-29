@@ -19,6 +19,7 @@ import { xcardRechargeRate } from '@/api/xcard'
 import { assetSnapshot } from '@/api/accont'
 import { stockMySpotPos } from '@/api/us-trade'
 import { formatNumberWithCommasFixed2, truncateDecimalTrimZero } from '@/utils/utils'
+import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
@@ -318,12 +319,15 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const showTradingAssetColumnHeaders = spotItems.length > 0 && displaySpotItems.length > 0
 
     const renderRow = (item: SpotPositionItem, index: number, listLen: number) => {
-        const isUsdt = String(item.symbol || '').toUpperCase() === 'USDT'
-        const symLabel = isUsdt ? 'USDT' : `${item.symbol || ''}.M`
+        const symbolUpper = String(item.symbol || '').toUpperCase()
+        const isUsdt = symbolUpper === 'USDT'
+        const isMsx = symbolUpper === 'MSX'
+        const isRowDisabled = isUsdt || isMsx
+        const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX / USDT' : `${item.symbol || ''}.M`
         const qtyLine = showBalance ? '***' : String(item.balance ?? '0')
         const onRowPress = () => {
-            if (!isUsdt && item.symbol) {
-                nav.navigate('Stonks100ChartDetailsV2', { symbol: item.symbol })
+            if (!isRowDisabled && item.symbol) {
+                navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
             }
         }
 
@@ -358,7 +362,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
             <Pressable
                 key={String(item.symbol) + index}
                 onPress={onRowPress}
-                disabled={isUsdt}
+                disabled={isRowDisabled}
                 className={`flex-col ${index < listLen - 1 ? 'border-b border-[--color-border-header]' : ''}`}
                 style={proportStyles.pv14}
             >
