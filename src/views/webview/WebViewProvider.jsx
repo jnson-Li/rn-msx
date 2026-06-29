@@ -26,6 +26,9 @@ import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
 import { navigationRef } from '@/navigation/navigation'
+import * as MediaLibrary from 'expo-media-library'
+import * as FileSystemLegacy from 'expo-file-system/legacy'
+import { useToast } from '@/hooks/useToast.jsx'
 
 export const webviewControl = {
     show: () => {},
@@ -108,7 +111,7 @@ export default function WebViewProvider({ children }) {
     const [insetsBottom, setInsetsBottom] = useState(0)
     const canGoBackRef = useRef(false)
     const loadErrorRef = useRef(false)
-
+    const toast = useToast()
     const shouldLoadWebView = Boolean(token && webApi)
 
     const markLoadFailed = useCallback(() => {
@@ -283,6 +286,31 @@ export default function WebViewProvider({ children }) {
         })
     }, [])
 
+    async function saveBase64ImageToAlbum({ dataUrl, fileName = 'share-image.png' }) {
+        const permission = await MediaLibrary.requestPermissionsAsync(true)
+        if (!permission.granted) {
+            toast.show({
+                message: t('common_permission_photograph'),
+            })
+            return
+        }
+
+        const base64 = dataUrl.replace(/^data:image\/\w+;base64,/, '')
+
+        const fileUri = FileSystemLegacy.cacheDirectory + fileName
+
+        await FileSystemLegacy.writeAsStringAsync(fileUri, base64, {
+            encoding: FileSystemLegacy.EncodingType.Base64,
+        })
+
+        await MediaLibrary.saveToLibraryAsync(fileUri)
+
+        toast.show({
+            message: t('picture_saved__album'),
+            type: 'success',
+        })
+    }
+
     const handleWebViewMessage = useCallback(
         (event) => {
             const raw = event?.nativeEvent?.data
@@ -314,6 +342,14 @@ export default function WebViewProvider({ children }) {
                 case 'INJECTION_COMPLETE':
                     WebViewManager.markReady()
                     break
+
+                case 'SAVE_IMAGE':
+                    // console.log('[ RN接收SAVE_IMAGE ] >', action, params)
+                    void saveBase64ImageToAlbum(data.params).catch((error) => {
+                        console.warn('[WebViewProvider] save image failed:', error)
+                    })
+                    break
+
                 default:
                     logWebViewState('unhandled message', data)
                     break
