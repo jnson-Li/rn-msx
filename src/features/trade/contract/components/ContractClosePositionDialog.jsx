@@ -28,6 +28,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { jsTheme } from '@/theme/jstheme'
 
 const numberSteps = [0, 25, 50, 75, 100]
@@ -53,6 +54,7 @@ function ContractClosePositionDialog(_, ref) {
     const { animatedStyle: entrustTypeArrowAnimatedStyle, syncArrow: syncEntrustTypeArrow } =
         useBottomSheetArrowAnimation()
 
+    const { isV2 } = useContractWsVersion(currentPosition.symbol)
     const liveMarkPrice = useMarkPrice(currentPosition.symbol)
     const realTimeMarkPrice = useMemo(() => {
         const value = parseFloat(liveMarkPrice ?? currentPosition.markPrice)
@@ -337,7 +339,7 @@ function ContractClosePositionDialog(_, ref) {
 
         try {
             setSubmitting(true)
-            const res = await createStockContractOrder(params)
+            const res = await createStockContractOrder(params, { isV2 })
             if (res.extra.code == 0) {
                 toast.show({
                     message:
@@ -371,6 +373,7 @@ function ContractClosePositionDialog(_, ref) {
         closePositionData.quantity,
         currentPosition,
         entrustType.key,
+        isV2,
         onSuccess,
         positionNumber,
         realTimeMarkPrice,
