@@ -269,7 +269,7 @@ function ContractStopProfitDialog(_, ref) {
     }))
 
     return (
-        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges} snapPoints={['72%']} enableDynamicSizing={false}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View>
                     <View style={proportStyles.pb22}>

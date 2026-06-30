@@ -299,3 +299,66 @@ index 1947c96..b3838e3 100644
    // 设置十字线跟随手势移动/显示收盘价 ⚠️暂时忽略 crossFollowTouch
    // 设置y轴上Label与视图右边距 ⚠️暂时忽略 yLabelMarginBorder
    // 设置背景色顶部颜色
+diff --git a/node_modules/rn-kline/ios/KlineAdapter.mm b/node_modules/rn-kline/ios/KlineAdapter.mm
+index 0000000..0000000 100644
+--- a/node_modules/rn-kline/ios/KlineAdapter.mm
++++ b/node_modules/rn-kline/ios/KlineAdapter.mm
+@@ -69,6 +69,15 @@
+ 
+ - (void)resetData:(nonnull NSArray *)list resetShowPosition:(nonnull NSNumber *)resetShowPosition resetLastAnim:(nonnull NSNumber *)resetLastAnim
+ {
++  if (list.count == 0) {
++    [[KLineStateManager manager] setDatas:@[]];
++    KLineChartView *chart = [KLineStateManager manager].klineChart;
++    if (chart != nil) {
++      chart.scrollX = 0;
++    }
++    return;
++  }
++
+   NSMutableArray *datas = [[NSMutableArray alloc] init];
+   for (int i = 0; i < list.count; i++) {
+     NSDictionary *item = list[i];
+diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+index 0000000..0000000 100644
+--- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
++++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
+@@ -64,6 +64,15 @@
+ 
+ - (void)setDatas:(NSArray<KLineModel *> *)datas {
+     _datas = datas;
++    if (datas.count == 0) {
++        self.didApplyInitialRightBlank = NO;
++        _scrollX = 0;
++        _lastScrollX = 0;
++        if (_displayLink) {
++            [_displayLink invalidate];
++            _displayLink = nil;
++        }
++    }
+     [self initIndicatirs];
+     self.painterView.datas = datas;
+ }
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
+index 0000000..0000000 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
+@@ -2240,6 +2240,18 @@
+             //当前没数据默认加载数据
+             int tempDataCount = dataAdapter.getCount();
+ 
++            if (tempDataCount == 0) {
++                BaseKChartView.this.points = points;
++                setItemsCount(0);
++                lastPrice = 0;
++                lastVol = 0;
++                overScroller.forceFinished(true);
++                changeTranslated(getInitialRightBlankTranslate());
++                needRender = true;
++                invalidate();
++                return;
++            }
++
+             if (currentCount == 0) { //原没有数据
+                 BaseKChartView.this.points = points;
+                 setItemsCount(tempDataCount);
