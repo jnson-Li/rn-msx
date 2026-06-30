@@ -236,6 +236,7 @@ export function KLinePage({
             if (requestSeq !== requestSeqRef.current) return
             // console.log('[ k线数据res ] >', res.data)
             if (!res || !res.data || !res.data.length) {
+                kLineRef.current?.resetData([], true, Platform.OS !== 'android')
                 return
             }
             // v2 与现货新接口都返回升序 {t,o,h,l,c,v}，直接顺序映射
