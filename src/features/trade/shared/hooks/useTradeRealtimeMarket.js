@@ -76,7 +76,7 @@ function sortOrderLevels(levels, side) {
 function normalizeQuoteData(data, subscription, mode) {
     return {
         raw: data,
-        latestPrice: data.close,
+        latestPrice: data.tickerPrice,
         change: data.change,
         changePercent: data.change_prec,
         symbol: subscription?.socketSymbol,
@@ -229,7 +229,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
 
             const tickerSymbol = ticker.symbol ?? quoteSubscription.socketSymbol
 
-            latestPriceRef.current = ticker.latestPrice
+            latestPriceRef.current = ticker.markPrice
 
             // 标记价更新：顶栏/持仓/盘口都拿最新标记价
             // if (tickerSymbol != null && hasValue(ticker.latestPrice)) {
@@ -243,7 +243,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             // 直接展示 latestPrice 与 priceChangePercent，不做过滤/兜底
             const nextMarket = {
                 raw: ticker.raw,
-                latestPrice: ticker.latestPrice,
+                latestPrice: ticker.markPrice,
                 change: ticker.change,
                 changePercent: ticker.changePercent,
                 symbol: tickerSymbol,
@@ -286,7 +286,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         (orderBookPatch) => {
             if (!orderBookPatch) return
             const bt = bookTickerRef.current
-
             const nextOrderBook = {
                 asks: orderBookPatch.asks || [],
                 bids: orderBookPatch.bids || [],
@@ -356,7 +355,11 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
 
         return () => {
             unsubscribeStatus?.()
-            socketService.disconnect(1000, 'Trade realtime inactive')
+            // v2 为共享连接：首页 miniTicker、交易页 ticker/订单簿共用 contractV2SocketService。
+            // 交易页失活时只退订 stream，不能 disconnect，否则首页/行情列表价格会断。
+            if (!isV2) {
+                socketService.disconnect(1000, 'Trade realtime inactive')
+            }
             setIsConnected(false)
         }
     }, [active, isV2])

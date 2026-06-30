@@ -132,7 +132,7 @@ export function useContractAccountState({ symbol, contractType }) {
             if (cancelled) return
             timerId = setInterval(() => {
                 void refresh()
-            }, 4000)
+            }, 12000)
         }
 
         void setup()

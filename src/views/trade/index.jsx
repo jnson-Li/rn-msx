@@ -12,6 +12,7 @@ import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSy
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
 import SharedContractConfigBar from '@/features/trade/contract/components/SharedContractConfigBar'
+import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import SpotTradeView from '@/features/trade/spot'
 import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
@@ -199,26 +200,44 @@ export default function TradePage({ route }) {
         }
     }, [activeMode, symbol])
 
-    // content 只在模式或品种切换时重建，不再依赖高频的 market / orderBook
-    const content = useMemo(() => {
-        if (activeMode === 'rwaContract') {
-            return <RwaContractView symbol={symbol} />
-        }
+    const isContractMode = activeMode === 'rwaContract' || activeMode === 'cryptoContract'
+    const contractType =
+        activeMode === 'rwaContract' ? 1 : activeMode === 'cryptoContract' ? 3 : null
+    // 合约账户状态在交易页顶层统一轮询，下单区与底部持仓区共用，避免重复请求 pos/list、summary。
+    const accountState = useContractAccountState({
+        symbol: isContractMode ? symbol : undefined,
+        contractType,
+    })
 
-        if (activeMode === 'cryptoContract') {
-            return <CryptoContractView symbol={symbol} />
-        }
-
+    // 现货类 content 只在模式或品种切换时重建；合约区单独渲染以便注入共享 accountState。
+    const nonContractContent = useMemo(() => {
         if (activeMode === 'cryptoSpot') {
             return <CryptoSpotView symbol={symbol} onSpotDetailSync={setSpotDetail} />
         }
 
-        return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />
+        if (activeMode === 'spot') {
+            return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />
+        }
+
+        return null
     }, [activeMode, symbol])
 
-    const isContractMode = activeMode === 'rwaContract' || activeMode === 'cryptoContract'
+    const content = isContractMode ? (
+        activeMode === 'rwaContract' ? (
+            <RwaContractView symbol={symbol} accountState={accountState} />
+        ) : (
+            <CryptoContractView symbol={symbol} accountState={accountState} />
+        )
+    ) : (
+        nonContractContent
+    )
+
     const contractBottom = isContractMode ? (
-        <SharedContractPortfolioBottom mode={activeMode} symbol={symbol} />
+        <SharedContractPortfolioBottom
+            mode={activeMode}
+            symbol={symbol}
+            accountState={accountState}
+        />
     ) : null
     const contractStickyHeader = isContractMode ? (
         <SharedContractConfigBar mode={activeMode} symbol={symbol} />

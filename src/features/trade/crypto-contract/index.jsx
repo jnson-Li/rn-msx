@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
-import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
@@ -16,7 +15,7 @@ import {
     useTradeMarketRealtime,
 } from '@/features/trade/shared/context/TradeRealtimeContext'
 
-function CryptoContractView({ symbol }) {
+function CryptoContractView({ symbol, accountState }) {
     const { market } = useTradeMarketRealtime()
     const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const { t } = useTranslation()
@@ -24,10 +23,6 @@ function CryptoContractView({ symbol }) {
     const quantityUnit = getContractQuantityUnit('cryptoContract', symbol)
     // const mockMarket = useContractMarketMock(symbol)
     const { config } = useContractSymbolConfig({
-        symbol,
-        contractType: 3,
-    })
-    const accountState = useContractAccountState({
         symbol,
         contractType: 3,
     })

@@ -27,6 +27,8 @@ import ContractPickerFilterTabs from './components/ContractPickerFilterTabs'
 import ContractPickerList from './components/ContractPickerList'
 import FavoriteRecommendGrid from '@/components/market/FavoriteRecommendGrid'
 import useContractPickerFavoriteRecommend from './hooks/useContractPickerFavoriteRecommend'
+import { useMiniTickerQuoteMap, getContractPickerItemKey } from '@/features/market/realtime/useMiniTickerQuoteMap'
+import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 
 const FIXED_DARK_THEME_NAME = 'dark'
 
@@ -135,6 +137,13 @@ const ContractDialogV2 = forwardRef(
                     }
                 }),
             [dataState.list, favoriteOptimisticMap],
+        )
+
+        const isWsQuoteEnabled = useMarketWsQuoteEnabled()
+        const liveQuoteMap = useMiniTickerQuoteMap(
+            displayList,
+            getContractPickerItemKey,
+            isWsQuoteEnabled,
         )
 
         const tagOptions = useMemo(() => {
@@ -418,6 +427,7 @@ const ContractDialogV2 = forwardRef(
                             ) : (
                                 <ContractPickerList
                                     list={displayList}
+                                    quoteMap={isWsQuoteEnabled ? liveQuoteMap : undefined}
                                     loading={dataState.loading}
                                     error={dataState.error}
                                     keyword={controller.keywordInput}

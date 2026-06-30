@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { AppState } from 'react-native'
-import { useDispatch } from 'react-redux'
-import type { AppDispatch } from '@/store'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '@/store'
 import { getMarketList } from '@/api/market-home'
+import { selectMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 import {
     fetchMarketListFailure,
     fetchMarketListStart,
@@ -36,6 +37,7 @@ export default function useMarketPolling({
     initialFetchSilent = false,
 }: UseMarketPollingParams) {
     const dispatch = useDispatch<AppDispatch>()
+    const isWsQuoteEnabled = useSelector((state: RootState) => selectMarketWsQuoteEnabled(state))
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const appStateRef = useRef(AppState.currentState)
     const prevSilentRefreshKeyRef = useRef(silentRefreshKey)
@@ -97,6 +99,7 @@ export default function useMarketPolling({
                 )
             } finally {
                 if (
+                    !isWsQuoteEnabled &&
                     generation === pollingGenerationRef.current &&
                     enabled &&
                     appStateRef.current === 'active'
@@ -108,8 +111,26 @@ export default function useMarketPolling({
                 }
             }
         },
-        [clearTimer, dispatch, scene, tab, category, tags, sort, enabled, refreshInterval],
+        [
+            clearTimer,
+            dispatch,
+            scene,
+            tab,
+            category,
+            tags,
+            sort,
+            enabled,
+            refreshInterval,
+            isWsQuoteEnabled,
+        ],
     )
+
+    useEffect(() => {
+        if (!isWsQuoteEnabled) return
+
+        pollingGenerationRef.current += 1
+        clearTimer()
+    }, [isWsQuoteEnabled, clearTimer])
 
     useEffect(() => {
         if (!enabled) {
