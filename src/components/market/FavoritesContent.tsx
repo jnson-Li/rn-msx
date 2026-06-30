@@ -264,8 +264,9 @@ export default function FavoritesContent({
     ])
 
     useEffect(() => {
-        if (isWsQuoteEnabled) return
-        setQuoteMap((prev) => mergeQuoteMap(prev, list))
+        if (!isWsQuoteEnabled) {
+            setQuoteMap((prev) => mergeQuoteMap(prev, list))
+        }
 
         const nextMembershipKey = getFavoriteMembershipKey(list)
         const nextFavIdOrderKey = getFavoriteFavIdOrderKey(list)

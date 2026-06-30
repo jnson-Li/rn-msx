@@ -26,6 +26,7 @@ export function useContractFundingRate({ symbol, contractType }) {
         } catch (error) {
             if (error.name !== 'AbortError') {
                 console.warn('[useContractFundingRate] fetch failed:', error)
+                setMoneyRate({})
             }
         }
     }, [contractType, isFocused, symbol])

@@ -229,7 +229,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
 
             const tickerSymbol = ticker.symbol ?? quoteSubscription.socketSymbol
 
-            latestPriceRef.current = ticker.markPrice
+            latestPriceRef.current = ticker.latestPrice
 
             // 标记价更新：顶栏/持仓/盘口都拿最新标记价
             // if (tickerSymbol != null && hasValue(ticker.latestPrice)) {
@@ -243,7 +243,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             // 直接展示 latestPrice 与 priceChangePercent，不做过滤/兜底
             const nextMarket = {
                 raw: ticker.raw,
-                latestPrice: ticker.markPrice,
+                latestPrice: ticker.latestPrice,
                 change: ticker.change,
                 changePercent: ticker.changePercent,
                 symbol: tickerSymbol,

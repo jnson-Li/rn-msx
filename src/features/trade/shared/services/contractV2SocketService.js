@@ -5,8 +5,12 @@ import { getActiveContractV2WebSocketURL } from '@/api/api-domain-selector'
 /**
  * 合约 WS v2 专用连接（与老的 K 线/交易 socketservice 独立）。
  * 地址：域名选择器 host + 合约 v2 path。无鉴权。
- * 心跳 / 重连 / 前后台逻辑对齐老的 socketservice。
  */
+// 心跳发送间隔(ms): 每隔该时间向服务端发送一次 { action: 'ping' }
+const HEARTBEAT_INTERVAL = 15000
+// 连接空闲超时(ms): 超过该时间未收到任何消息, 判定为半开/僵尸连接, 主动断开并触发重连
+const HEARTBEAT_TIMEOUT = 30000
+
 const SOCKET_LOG = {
     CONNECT: true,
     CLOSE: true,
@@ -28,11 +32,7 @@ class ContractV2SocketService {
         this.reconnectAttempts = 0
         this.reconnectInterval = 10000
         this.maxReconnectDelay = 60000
-        this.heartbeatInterval = 15000
-        this.heartbeatTimeout = 10000
         this.heartbeatTimer = null
-        this.heartbeatTimeoutTimer = null
-        this.lastHeartbeatAt = 0
         this.lastMessageAt = 0
         this.url = ''
         this.connectionToken = 0
@@ -89,11 +89,31 @@ class ContractV2SocketService {
         }
     }
 
-    clearHeartbeatTimeout() {
-        if (this.heartbeatTimeoutTimer) {
-            clearTimeout(this.heartbeatTimeoutTimer)
-            this.heartbeatTimeoutTimer = null
-        }
+    startHeartbeat() {
+        this.stopHeartbeat()
+        this.lastMessageAt = Date.now()
+        this.heartbeatTimer = setInterval(() => {
+            if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return
+
+            const idleMs = Date.now() - this.lastMessageAt
+            if (idleMs > HEARTBEAT_TIMEOUT) {
+                if (SOCKET_LOG.HEARTBEAT) {
+                    console.warn('[ContractV2WebSocket] heartbeat timeout, closing socket', {
+                        idleMs,
+                        heartbeatTimeout: HEARTBEAT_TIMEOUT,
+                    })
+                }
+
+                const socket = this.ws
+                this.stopHeartbeat()
+                try {
+                    socket.close(4000, 'Heartbeat timeout')
+                } catch (_) {}
+                return
+            }
+
+            this.send({ action: 'ping' })
+        }, HEARTBEAT_INTERVAL)
     }
 
     stopHeartbeat() {
@@ -101,50 +121,11 @@ class ContractV2SocketService {
             clearInterval(this.heartbeatTimer)
             this.heartbeatTimer = null
         }
-        this.clearHeartbeatTimeout()
-        this.lastHeartbeatAt = 0
     }
 
     async resolveSocketUrl() {
         this.url = await getActiveContractV2WebSocketURL(this.reconnectAttempts)
         return this.url
-    }
-
-    markMessageReceived() {
-        this.lastMessageAt = Date.now()
-        this.clearHeartbeatTimeout()
-    }
-
-    sendHeartbeat() {
-        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return
-
-        this.lastHeartbeatAt = Date.now()
-        this.send({ action: 'ping', t: this.lastHeartbeatAt })
-
-        this.clearHeartbeatTimeout()
-        this.heartbeatTimeoutTimer = setTimeout(() => {
-            const lastMessageDelta = Date.now() - (this.lastMessageAt || 0)
-            if (lastMessageDelta <= this.heartbeatTimeout) return
-
-            if (SOCKET_LOG.HEARTBEAT) {
-                console.warn('[ContractV2WebSocket] heartbeat timeout, closing socket', {
-                    lastMessageDelta,
-                    heartbeatTimeout: this.heartbeatTimeout,
-                })
-            }
-
-            if (this.ws) {
-                this.ws.close(4000, 'Heartbeat timeout')
-            }
-        }, this.heartbeatTimeout)
-    }
-
-    startHeartbeat() {
-        this.stopHeartbeat()
-        this.markMessageReceived()
-        this.heartbeatTimer = setInterval(() => {
-            this.sendHeartbeat()
-        }, this.heartbeatInterval)
     }
 
     emitStatus() {
@@ -224,7 +205,6 @@ class ContractV2SocketService {
                             this.isConnecting = false
                             this.reconnectAttempts = 0
                             this.pendingConnectPromise = null
-                            this.lastMessageAt = Date.now()
                             this.emitStatus()
                             this.startHeartbeat()
 
@@ -237,10 +217,17 @@ class ContractV2SocketService {
 
                         ws.onmessage = (event) => {
                             if (!isCurrentConnection()) return
+                            // 收到任何消息(含 pong)都视为连接存活, 刷新空闲计时
+                            this.lastMessageAt = Date.now()
                             try {
                                 const data = JSON.parse(event.data)
-                                this.markMessageReceived()
-                                if (data?.action === 'pong' || data?.type === 'pong') return
+                                if (
+                                    data?.event === 'pong' ||
+                                    data?.action === 'pong' ||
+                                    data?.type === 'pong'
+                                ) {
+                                    return
+                                }
                                 this.emitMessage(data)
                             } catch (error) {
                                 if (SOCKET_LOG.ERROR) {
