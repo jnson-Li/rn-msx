@@ -54,8 +54,12 @@ function buildMarketListRequest(params: FetchMarketListParams) {
             ? MARKET_BOARD_LIMIT_BY_SCENE.market
             : MARKET_BOARD_LIMIT_BY_SCENE[params.scene]
 
+    const isCryptoSpot = params.category === 'crypto'
+
+    const url = isCryptoSpot ? '/api/v1/stockhome/market_board_spot' : '/api/v1/stockhome/market_board'
+
     return {
-        url: '/api/v1/stockhome/market_board',
+        url,
         params: {
             tab: resolveBoardTab(params.tab),
             product: resolveBoardProduct(params.category),
