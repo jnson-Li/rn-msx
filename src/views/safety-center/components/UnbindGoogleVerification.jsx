@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { Image } from 'expo-image'
 import QRCode from 'react-native-qrcode-svg'
 import { useTranslation } from 'react-i18next'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { useSelector } from 'react-redux'
@@ -30,6 +30,7 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 
 const getResponseCode = (response) => response?.extra?.code ?? response?.code
 const getResponseMsg = (response) => response?.extra?.msg ?? response?.msg
@@ -89,6 +90,10 @@ const styles = StyleSheet.create({
     helperButtonText: {
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalVerticalScale(16),
+    },
+    lostTipButton: {
+        alignSelf: 'flex-start',
+        marginTop: proportionalVerticalScale(24),
     },
     primaryButton: {
         marginTop: proportionalVerticalScale(32),
@@ -159,18 +164,19 @@ const styles = StyleSheet.create({
 const UnbindGoogleVerification = () => {
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
+    const route = useRoute()
     const insets = useSafeAreaInsets()
     const refreshUserProfile = useRefreshUserProfile()
     const { userInfo } = useSelector((state) => state.user)
     const toast = useToast()
     const { copyToClipboard } = useCopyText()
-    const [step, setStep] = useState(1)
+    const [step, setStep] = useState(route.params?.step ?? 1)
     const [codeLoading, setCodeLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
     const [firstMAC, setFirstMAC] = useState(false)
     const [noticeOpen, setNoticeOpen] = useState(false)
-    const [mode, setMode] = useState('replace')
-    const [googleSecret, setGoogleSecret] = useState(null)
+    const [mode, setMode] = useState(route.params?.mode ?? 'replace')
+    const [googleSecret, setGoogleSecret] = useState(route.params?.googleSecret ?? null)
     const [bindLoading, setBindLoading] = useState(false)
     const [MACCodeModal, setMACCodeModal] = useState(false)
     const timerRef = useRef(null)
@@ -364,6 +370,18 @@ const UnbindGoogleVerification = () => {
             title: titleTitle,
         })
     }, [navigation, titleTitle])
+
+    useEffect(() => {
+        if (route.params?.step) {
+            setStep(route.params.step)
+        }
+        if (route.params?.googleSecret) {
+            setGoogleSecret(route.params.googleSecret)
+        }
+        if (route.params?.mode) {
+            setMode(route.params.mode)
+        }
+    }, [route.params?.step, route.params?.googleSecret, route.params?.mode])
 
     useEffect(() => {
         return () => {
@@ -568,6 +586,17 @@ const UnbindGoogleVerification = () => {
                                 />
                             )}
                         />
+
+                        <Pressable
+                            style={styles.lostTipButton}
+                            onPress={() =>
+                                navigation.push('LostAuthenticatorVerification', { mode })
+                            }
+                        >
+                            <DashedUnderlineText style={{ fontSize: proportionalFontScale(14) }}>
+                                {t_local.stonks_authenticator_app_lost_tip}
+                            </DashedUnderlineText>
+                        </Pressable>
 
                         <AppButton
                             type="green"

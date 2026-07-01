@@ -46,7 +46,7 @@ const FIGMA = {
     modalTitleSize: s(16),
     logoWidth: s(105),
     logoHeight: vs(36),
-    titleColWidth: s(138),
+    titleColWidth: s(142),
     titlePaddingTop: vs(0),
     titleFontSize: s(23),
     titleLineHeight: vs(33),
@@ -103,7 +103,7 @@ const INVITE_SHARE_SLOGAN_TEXT_STYLE = {
 }
 
 // 测试阶段按 key 固定展示文案；测试结束后改为空字符串即可恢复随机文案。
-const TEST_INVITE_SHARE_SLOGAN_KEY = ''
+const TEST_INVITE_SHARE_SLOGAN_KEY = 'invite_share_slogan_1'
 
 const getSloganLines = (t, key) => t(key).split('\n').filter(Boolean)
 

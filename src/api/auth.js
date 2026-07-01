@@ -202,6 +202,22 @@ export const unbind2FA = (data) => {
         data,
     })
 }
+// 验证器丢失申请解绑2FA
+export const disableLost2FA = (data) => {
+    return service({
+        url: `/api/v1/2fa/disable-lost`,
+        method: 'post',
+        data,
+    })
+}
+// 撤销验证器丢失解绑申请
+export const cancelDisableLost2FA = () => {
+    return service({
+        url: `/api/v1/2fa/disable-lost/cancel`,
+        method: 'post',
+        data: {},
+    })
+}
 export const togglePayPassword = (data) => {
     return service({
         url: `/api/v1/trade-pwd/toggle`,
