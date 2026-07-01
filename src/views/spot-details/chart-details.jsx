@@ -483,7 +483,12 @@ const Stonks100ChartDetails = ({ route }) => {
                                 },
                             ]}
                         >
-                            <KLinePage useNewKlineApi={true} symbol={currentUS?.symbol} type={1} />
+                            <KLinePage
+                                key={`${normalizeRwaChartSymbol(currentUS?.symbol)}-1`}
+                                useNewKlineApi={true}
+                                symbol={currentUS?.symbol}
+                                type={1}
+                            />
                             <View
                                 pointerEvents="auto"
                                 accessibilityElementsHidden

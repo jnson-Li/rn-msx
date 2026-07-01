@@ -63,7 +63,7 @@ const BottomCard = forwardRef(
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
 
-        const maxHeight = screenHeight - insets.top - 20
+        const maxHeight = screenHeight - insets.top
         const bottomPadding = insets.bottom > 0 ? insets.bottom + 20 : 20
 
         // 帧级键盘高度，用于动态高度弹窗的底部 padding 动画

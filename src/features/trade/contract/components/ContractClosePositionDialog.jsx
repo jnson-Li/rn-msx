@@ -40,6 +40,7 @@ function ContractClosePositionDialog(_, ref) {
     const bottomSheetRef = useRef(null)
     const clearQuantityOnNextChangeRef = useRef(false)
     const isManualInputRef = useRef(false)
+    const isPriceManuallyClearedRef = useRef(false)
     const [onSuccess, setOnSuccess] = useState(null)
     const [currentPosition, setCurrentPosition] = useState({})
     const [closePositionData, setClosePositionData] = useState({
@@ -130,6 +131,7 @@ function ContractClosePositionDialog(_, ref) {
 
     useEffect(() => {
         if (entrustType.key === 'limitPrice' && realTimeMarkPrice) {
+            if (isPriceManuallyClearedRef.current) return
             setClosePositionData((prev) => {
                 if (prev.price) return prev
                 return {
@@ -384,6 +386,7 @@ function ContractClosePositionDialog(_, ref) {
 
     const handleBottomChanges = useCallback((visible) => {
         if (!visible) {
+            isPriceManuallyClearedRef.current = false
             setClosePositionData({
                 price: '',
                 quantity: '',
@@ -397,6 +400,7 @@ function ContractClosePositionDialog(_, ref) {
 
     useImperativeHandle(ref, () => ({
         open: (currentPosition, callback) => {
+            isPriceManuallyClearedRef.current = false
             setCurrentPosition(currentPosition || {})
             setOnSuccess(() => callback)
             setClosePositionData({
@@ -472,12 +476,18 @@ function ContractClosePositionDialog(_, ref) {
                                             label={`${t('investment_price')} (USDT)`}
                                             value={closePositionData.price}
                                             onChangeText={(text) => {
+                                                const formatted = formatDecimalInput(
+                                                    text,
+                                                    Number(currentPosition.pricePrecision || 2),
+                                                )
+                                                if (formatted === '') {
+                                                    isPriceManuallyClearedRef.current = true
+                                                } else {
+                                                    isPriceManuallyClearedRef.current = false
+                                                }
                                                 setClosePositionData((prev) => ({
                                                     ...prev,
-                                                    price: formatDecimalInput(
-                                                        text,
-                                                        Number(currentPosition.pricePrecision || 2),
-                                                    ),
+                                                    price: formatted,
                                                 }))
                                             }}
                                             className="!bg-[--color-background-primary50]"
@@ -543,6 +553,13 @@ function ContractClosePositionDialog(_, ref) {
                                                     <Pressable
                                                         key={item.key}
                                                         onPress={() => {
+                                                            if (item.key === 'limitPrice') {
+                                                                isPriceManuallyClearedRef.current = false
+                                                                setClosePositionData((prev) => ({
+                                                                    ...prev,
+                                                                    price: '',
+                                                                }))
+                                                            }
                                                             setEntrustTypeKey(item.key)
                                                             setIsEntrustTypeMenuOpen(false)
                                                         }}
