@@ -1,12 +1,16 @@
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react'
-import { View } from 'react-native'
+import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
+import { Keyboard, Pressable, TouchableWithoutFeedback, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
 import AppText from '@/components/AppText'
+import { Checkbox, CheckboxIcon, CheckboxIndicator } from '@/components/ui/checkbox'
+import { CheckIcon } from '@/components/ui/icon'
 import { proportStyles } from '@/styles/proportStyles'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
+import { updateUserPreference } from '@/api/user-preference'
+import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 
 const SIDE_META = {
     long: {
@@ -27,12 +31,27 @@ const SIDE_META = {
     },
 }
 
-function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
+function TradeContractSubmitDialog({ side = 'long', summary, onConfirm, contractAlertEnabled = true }, ref) {
     const { t } = useTranslation()
     const bottomSheetRef = useRef(null)
     const [submitting, setSubmitting] = useState(false)
+    const refreshUserProfile = useRefreshUserProfile()
     const meta = SIDE_META[side] || SIDE_META.long
     const orderType = summary?.orderType || 'market'
+
+    const handleContractAlertToggle = useCallback(async () => {
+        const newValue = contractAlertEnabled ? 0 : 1
+        try {
+            const res = await updateUserPreference({
+                contract_alert: newValue,
+            })
+            if (res?.extra?.code === 0) {
+                await refreshUserProfile()
+            }
+        } catch (error) {
+            console.warn('[TradeContractSubmitDialog] update preference failed:', error)
+        }
+    }, [contractAlertEnabled, refreshUserProfile])
 
     useImperativeHandle(ref, () => ({
         open: () => bottomSheetRef.current?.open(),
@@ -41,10 +60,12 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
 
     return (
         <BottomCard ref={bottomSheetRef}>
-            <View
-                className="flex-col"
-                style={[proportStyles.gap20, proportStyles.mb20, proportStyles.pt12]}
-            >
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View>
+                <View
+                    className="flex-col"
+                    style={[proportStyles.gap20, proportStyles.mb20, proportStyles.pt12]}
+                >
                 {/* <AppText
                     fontFamily="medium"
                     className="text-[--color-text] font-[600]"
@@ -121,9 +142,40 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
                     />
                     <SummaryRow label={t('stonks_margin')} value={summary?.marginText || '--'} />
                 </View>
-            </View>
 
-            <View className="border-t border-[--color-background-primary100] pt-[20px]">
+                <View className="flex-row items-center" style={[proportStyles.gap8, proportStyles.mt4]}>
+                    <Checkbox
+                        value="contract-submit-alert"
+                        size="sm"
+                        isChecked={!contractAlertEnabled}
+                        onChange={handleContractAlertToggle}
+                    >
+                        <CheckboxIndicator
+                            className={
+                                !contractAlertEnabled
+                                    ? 'border-0 bg-[--color-text]'
+                                    : 'border border-[--color-icon-subtle] bg-[--bg-color]'
+                            }
+                        >
+                            <CheckboxIcon as={CheckIcon} className="text-[--bg-color]" />
+                        </CheckboxIndicator>
+                    </Checkbox>
+                    <Pressable
+                        onPress={handleContractAlertToggle}
+                        hitSlop={8}
+                    >
+                        <AppText
+                            fontFamily="regular"
+                            className="text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('contract_open_confirm_dont_show_again')}
+                        </AppText>
+                    </Pressable>
+                </View>
+                </View>
+
+                <View className="border-t border-[--color-background-primary100] pt-[20px]">
                 <Button
                     title={t(meta.buttonTitleKey)}
                     type={side === 'long' ? 'green' : 'red'}
@@ -143,7 +195,9 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
                         }
                     }}
                 />
+                </View>
             </View>
+            </TouchableWithoutFeedback>
         </BottomCard>
     )
 }

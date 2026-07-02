@@ -44,6 +44,7 @@ export default function ContractOrderPanel({
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
+    const userInfo = useSelector((state) => state.user.userInfo)
     const { requireLogin, isLoggedIn } = useRequireLogin()
     const { handleDepositPress, bindCardPopProps } = useDepositAction()
     const toast = useToast()
@@ -80,7 +81,7 @@ export default function ContractOrderPanel({
     const isSubmitDisabled = isLoggedIn && isInsufficientBalance
     const shouldShowLiquidationPrice = isLoggedIn && calculations.shouldShowLiquidation
 
-    const handleButtonPress = (dialogRef) => {
+    const handleButtonPress = (dialogRef, side) => {
         if (!isLoggedIn) {
             requireLogin(() => {})
             return
@@ -92,6 +93,12 @@ export default function ContractOrderPanel({
         }
 
         if (isInsufficientBalance) return
+
+        if (userInfo?.preference?.contract_alert === 0) {
+            handleSubmit(side)
+            return
+        }
+
         dialogRef.current?.open()
     }
 
@@ -340,7 +347,7 @@ export default function ContractOrderPanel({
                         variant="buy"
                         theme={theme}
                         disabled={isSubmitDisabled}
-                        onPress={() => handleButtonPress(longDialogRef)}
+                        onPress={() => handleButtonPress(longDialogRef, 'long')}
                     />
 
                     <View style={styles.tradeInfoRow}>
@@ -372,7 +379,7 @@ export default function ContractOrderPanel({
                         variant="sell"
                         theme={theme}
                         disabled={isSubmitDisabled}
-                        onPress={() => handleButtonPress(shortDialogRef)}
+                        onPress={() => handleButtonPress(shortDialogRef, 'short')}
                     />
                 </View>
 
@@ -391,12 +398,14 @@ export default function ContractOrderPanel({
                 side="long"
                 summary={submitSummary}
                 onConfirm={() => handleSubmit('long')}
+                contractAlertEnabled={userInfo?.preference?.contract_alert !== 0}
             />
             <TradeContractSubmitDialog
                 ref={shortDialogRef}
                 side="short"
                 summary={submitSummary}
                 onConfirm={() => handleSubmit('short')}
+                contractAlertEnabled={userInfo?.preference?.contract_alert !== 0}
             />
             <CardBindingPop
                 open={bindCardPopProps.open}
