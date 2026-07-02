@@ -66,6 +66,7 @@ const translations = {
             '为保证您的资金安全，我们将设置24h冷静期，在此期间您可以随时撤销解绑流程。',
         stonks_authenticator_app_cancel_unbind: '撤销解绑',
         stonks_authenticator_app_cancel_unbind_success: '已撤销解绑',
+        stonks_authenticator_app_unbind_completed_cancel_failed: '解绑已完成，撤销失败',
 
         stonks_total_asset_valuation: '总资产估值',
         stonks_today_fund_change: '今日资金变动',
@@ -257,6 +258,7 @@ const translations = {
             '為保證您的資金安全，我們將設置24h冷靜期，在此期間您可以隨時撤銷解綁流程。',
         stonks_authenticator_app_cancel_unbind: '撤銷解綁',
         stonks_authenticator_app_cancel_unbind_success: '已撤銷解綁',
+        stonks_authenticator_app_unbind_completed_cancel_failed: '解綁已完成，撤銷失敗',
 
         stonks_login_register: '登入／註冊',
         stonks_total_asset_valuation: '總資產估值',
@@ -454,6 +456,8 @@ const translations = {
             'To protect your funds, a 24-hour cooling-off period applies. You may cancel the unbinding process at any time during this period.',
         stonks_authenticator_app_cancel_unbind: 'Cancel Unbinding',
         stonks_authenticator_app_cancel_unbind_success: 'Unbinding cancelled',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Unbinding completed. Cancellation failed',
 
         stonks_login_register: 'Login / Register',
         stonks_total_asset_valuation: 'Total Asset Valuation',
@@ -677,6 +681,8 @@ const translations = {
             '資金の安全のため、24時間のクーリングオフ期間を設けます。この期間中はいつでも解除手続きを取り消せます。',
         stonks_authenticator_app_cancel_unbind: '解除を取り消す',
         stonks_authenticator_app_cancel_unbind_success: '解除を取り消しました',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            '連携解除は完了しました。取り消しに失敗しました',
 
         stonks_login_register: 'ログイン／登録',
         stonks_total_asset_valuation: '総資産評価額',
@@ -899,6 +905,8 @@ const translations = {
             '자금 안전을 위해 24시간 유예 기간이 적용됩니다. 이 기간 동안 언제든지 해제 절차를 취소할 수 있습니다.',
         stonks_authenticator_app_cancel_unbind: '해제 취소',
         stonks_authenticator_app_cancel_unbind_success: '해제가 취소되었습니다',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            '연동 해제가 완료되었습니다. 취소에 실패했습니다',
 
         stonks_login_register: '로그인 / 회원가입',
         stonks_google_auth_setup: 'Google 인증기 설정',
@@ -1112,6 +1120,8 @@ const translations = {
             'Для защиты ваших средств установлен 24-часовой период ожидания. В этот период вы можете отменить отвязку в любое время.',
         stonks_authenticator_app_cancel_unbind: 'Отменить отвязку',
         stonks_authenticator_app_cancel_unbind_success: 'Отвязка отменена',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Отвязка завершена. Отмена не удалась',
 
         stonks_login_register: 'Вход / Регистрация',
         stonks_google_auth_setup: 'Настроить Google Authenticator',
@@ -1335,6 +1345,8 @@ const translations = {
             'Para proteger sus fondos, se aplicará un período de reflexión de 24 horas. Durante este período puede cancelar el proceso de desvinculación en cualquier momento.',
         stonks_authenticator_app_cancel_unbind: 'Cancelar desvinculación',
         stonks_authenticator_app_cancel_unbind_success: 'Desvinculación cancelada',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Desvinculación completada. No se pudo cancelar',
 
         stonks_login_register: 'Iniciar sesión / Registrarse',
 
@@ -1560,6 +1572,8 @@ const translations = {
             'Para proteger seus fundos, será aplicado um período de reflexão de 24 horas. Durante esse período, você pode cancelar o processo de desvinculação a qualquer momento.',
         stonks_authenticator_app_cancel_unbind: 'Cancelar desvinculação',
         stonks_authenticator_app_cancel_unbind_success: 'Desvinculação cancelada',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Desvinculação concluída. Falha ao cancelar',
 
         stonks_total_asset_valuation: 'Avaliação total de ativos',
         stonks_today_fund_change: 'Variação de fundos de hoje',
@@ -1781,6 +1795,8 @@ const translations = {
             'เพื่อความปลอดภัยของเงินทุนของคุณ เราจะตั้งระยะเวลารอคอย 24 ชั่วโมง คุณสามารถยกเลิกการยกเลิกการผูกได้ตลอดช่วงเวลานี้',
         stonks_authenticator_app_cancel_unbind: 'ยกเลิกการยกเลิกการผูก',
         stonks_authenticator_app_cancel_unbind_success: 'ยกเลิกการยกเลิกการผูกแล้ว',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'ยกเลิกการผูกเสร็จสมบูรณ์แล้ว การยกเลิกล้มเหลว',
 
         stonks_login_register: 'เข้าสู่ระบบ / สมัครสมาชิก',
         stonks_login_google_email_recommend: 'แนะนำให้ใช้บัญชีอีเมล Google',
@@ -1983,6 +1999,8 @@ const translations = {
             'Để bảo vệ tài sản của bạn, chúng tôi sẽ thiết lập thời gian chờ 24 giờ. Trong thời gian này, bạn có thể hủy quy trình hủy liên kết bất cứ lúc nào.',
         stonks_authenticator_app_cancel_unbind: 'Hủy bỏ hủy liên kết',
         stonks_authenticator_app_cancel_unbind_success: 'Đã hủy bỏ hủy liên kết',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Hủy liên kết đã hoàn tất. Hủy bỏ thất bại',
 
         stonks_login_register: 'Đăng nhập / Đăng ký',
         stonks_total_asset_valuation: 'Định giá tổng tài sản',

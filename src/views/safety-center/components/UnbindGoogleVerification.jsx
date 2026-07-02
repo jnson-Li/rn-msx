@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import FormInput from '@/components/FormInput'
@@ -19,6 +19,7 @@ import { Button, ButtonText } from '@/components/ui/button'
 import useCopyText from '@/hooks/useCopyText'
 import { useToast } from '@/hooks/useToast.jsx'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
+import { setUserInfo } from '@/store/slices/userslices'
 import translations from '@/views/login/components/code-info'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
 import validator from '@/assets/images/google/validator.png'
@@ -166,6 +167,7 @@ const UnbindGoogleVerification = () => {
     const navigation = useNavigation()
     const route = useRoute()
     const insets = useSafeAreaInsets()
+    const dispatch = useDispatch()
     const refreshUserProfile = useRefreshUserProfile()
     const { userInfo } = useSelector((state) => state.user)
     const toast = useToast()
@@ -350,7 +352,10 @@ const UnbindGoogleVerification = () => {
                     email_code: code,
                 })
                 if (getResponseCode(response) === 0) {
-                    await fetchLatestUserInfo()
+                    if (response?.data) {
+                        dispatch(setUserInfo({ ...userInfo, ...response.data }))
+                    }
+                    await refreshUserProfile()
                     showToast(t_local.stonks_authenticator_app_unbind_success, 'success')
                     navigation.goBack()
                 } else {

@@ -20,6 +20,9 @@ import {
 const getResponseCode = (response) => response?.extra?.code ?? response?.code
 const getResponseMsg = (response) => response?.extra?.msg ?? response?.msg
 
+const isUnbindAlreadyCompleted = (data) =>
+    data?.two_fa_enabled === false && data?.disable_pending === false
+
 const styles = StyleSheet.create({
     page: {
         flex: 1,
@@ -92,6 +95,17 @@ const PendingDisable2FA = () => {
         try {
             setCancelLoading(true)
             const response = await cancelDisableLost2FA()
+
+            if (isUnbindAlreadyCompleted(response?.data)) {
+                await refreshUserProfile()
+                toast.show({
+                    message: t_local.stonks_authenticator_app_unbind_completed_cancel_failed,
+                    type: 'error',
+                })
+                goBackToUserCenter()
+                return
+            }
+
             if (getResponseCode(response) === 0) {
                 await refreshUserProfile()
                 toast.show({
@@ -130,6 +144,7 @@ const PendingDisable2FA = () => {
     useFocusEffect(
         useCallback(() => {
             Keyboard.dismiss()
+            refreshUserProfile()
 
             const onBackPress = () => {
                 goBackToUserCenter()
@@ -138,7 +153,7 @@ const PendingDisable2FA = () => {
 
             const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress)
             return () => subscription.remove()
-        }, [goBackToUserCenter]),
+        }, [goBackToUserCenter, refreshUserProfile]),
     )
 
     return (
