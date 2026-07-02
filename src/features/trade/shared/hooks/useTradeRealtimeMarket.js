@@ -76,7 +76,7 @@ function sortOrderLevels(levels, side) {
 function normalizeQuoteData(data, subscription, mode) {
     return {
         raw: data,
-        latestPrice: data.tickerPrice,
+        latestPrice: data.close,
         change: data.change,
         changePercent: data.change_prec,
         symbol: subscription?.socketSymbol,
