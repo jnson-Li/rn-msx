@@ -459,13 +459,14 @@ export default function PreferenceSettings() {
                     </AppText>
                     <View style={styles.switchWrap}>
                         <TouchableSwitch
-                            containerWidth={50}
+                             containerWidth={36}
                             containerHeight={20}
-                            toggleWidth={26}
-                            toggleHeight={18}
-                            travelDistance={22}
-                            toggleColor={jsTheme[activeColorScheme].bgColor}
+                            toggleWidth={16}
+                            toggleHeight={16}
+                            travelDistance={18}
                             activeColor={jsTheme[activeColorScheme].colorTextGreenDeep}
+                            toggleColor={activeColorScheme === 'light' ? '#FFFFFF' : (userInfo?.preference?.one_click_close == 1 ? '#000000' : '#FFFFFF')}
+                            containerColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
                             isChecked={userInfo?.preference?.one_click_close == 1}
                             onToggle={toggleOneClickCloseConfirm}
                             disabled={loading}
@@ -483,16 +484,18 @@ export default function PreferenceSettings() {
                         style={[styles.settingLabel, styles.switchSettingLabel]}
                         fontFamily="medium"
                     >
-                        {t('account_asset_contract_open_confirm', { defaultValue: '合约开仓二次确认' })}
+                        {t('account_asset_contract_open_confirm', {
+                            defaultValue: '合约开仓二次确认',
+                        })}
                     </AppText>
                     <View style={styles.switchWrap}>
                         <TouchableSwitch
-                            containerWidth={50}
+                            containerWidth={36}
                             containerHeight={20}
-                            toggleWidth={26}
-                            toggleHeight={18}
-                            travelDistance={22}
-                            toggleColor={jsTheme[activeColorScheme].bgColor}
+                            toggleWidth={16}
+                            toggleHeight={16}
+                            travelDistance={18}
+                            toggleColor={activeColorScheme === 'light' ? '#FFFFFF' : (userInfo?.preference?.contract_alert === 1 ? '#000000' : '#FFFFFF')}
                             containerColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
                             activeColor={jsTheme[activeColorScheme].colorTextGreenDeep}
                             isChecked={userInfo?.preference?.contract_alert === 1}
