@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/core'
+import { useFocusEffect } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -472,9 +473,11 @@ export default function UserCenter() {
         }
     }, [refreshUserProfile])
 
-    useEffect(() => {
-        loadUserProfile()
-    }, [loadUserProfile])
+    useFocusEffect(
+        useCallback(() => {
+            loadUserProfile()
+        }, [loadUserProfile]),
+    )
 
     useEffect(() => {
         return () => {

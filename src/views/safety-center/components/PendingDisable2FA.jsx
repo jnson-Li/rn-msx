@@ -8,7 +8,6 @@ import AppText from '@/components/AppText'
 import BackIcon from '@/assets/icon/BackIcon'
 import UnbindSuccessIcon from '@/assets/icon/accont/UnbindSuccessIcon'
 import { useToast } from '@/hooks/useToast.jsx'
-import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import translations from '@/views/login/components/code-info'
 import { cancelDisableLost2FA } from '@/api/auth'
 import {
@@ -72,7 +71,6 @@ const PendingDisable2FA = () => {
     const navigation = useNavigation()
     const insets = useSafeAreaInsets()
     const toast = useToast()
-    const refreshUserProfile = useRefreshUserProfile()
     const [cancelLoading, setCancelLoading] = useState(false)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
@@ -97,7 +95,6 @@ const PendingDisable2FA = () => {
             const response = await cancelDisableLost2FA()
 
             if (isUnbindAlreadyCompleted(response?.data)) {
-                await refreshUserProfile()
                 toast.show({
                     message: t_local.stonks_authenticator_app_unbind_completed_cancel_failed,
                     type: 'error',
@@ -107,7 +104,6 @@ const PendingDisable2FA = () => {
             }
 
             if (getResponseCode(response) === 0) {
-                await refreshUserProfile()
                 toast.show({
                     message: t_local.stonks_authenticator_app_cancel_unbind_success,
                     type: 'success',
@@ -144,7 +140,6 @@ const PendingDisable2FA = () => {
     useFocusEffect(
         useCallback(() => {
             Keyboard.dismiss()
-            refreshUserProfile()
 
             const onBackPress = () => {
                 goBackToUserCenter()
@@ -153,7 +148,7 @@ const PendingDisable2FA = () => {
 
             const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress)
             return () => subscription.remove()
-        }, [goBackToUserCenter, refreshUserProfile]),
+        }, [goBackToUserCenter]),
     )
 
     return (
