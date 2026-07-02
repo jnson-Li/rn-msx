@@ -3,6 +3,7 @@ import { Dimensions, Platform, StyleSheet, Pressable, View, useColorScheme } fro
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
+import { useFocusEffect } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { VStack } from '@/components/ui'
@@ -155,6 +156,20 @@ export default function PreferenceSettings() {
         return typeof cachedValue === 'boolean' ? cachedValue : true
     })
     const refreshUserProfile = useRefreshUserProfile()
+
+    const loadUserProfile = useCallback(async () => {
+        try {
+            await refreshUserProfile()
+        } catch (error) {
+            console.log('[PreferenceSettings] refresh profile failed:', error?.message || error)
+        }
+    }, [refreshUserProfile])
+
+    useFocusEffect(
+        useCallback(() => {
+            loadUserProfile()
+        }, [loadUserProfile]),
+    )
 
     const systemColorScheme = useColorScheme()
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
