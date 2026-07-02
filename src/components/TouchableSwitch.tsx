@@ -38,7 +38,7 @@ const TouchableSwitch = (props: any) => {
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.1,
             shadowRadius: 2,
-            transform: [{ translateX: 1 }],
+            transform: [{ translateX: 3 }],
         },
         toggleOn: {
             transform: [{ translateX: travelDistance || 18 }],
