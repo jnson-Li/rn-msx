@@ -43,6 +43,8 @@ import EditAvatar from '@/views/personal-center/EditAvatar'
 import SafetyCenter from '@/views/safety-center'
 import GoogleVerification from '@/views/safety-center/components/GoogleVerification'
 import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
+import LostAuthenticatorVerification from '@/views/safety-center/components/LostAuthenticatorVerification'
+import PendingDisable2FA from '@/views/safety-center/components/PendingDisable2FA'
 import GlobalTransfer from '@/views/global-transfer'
 import WebActivityIndex from '@/views/web-activity'
 import ExternalWebIndex from '@/views/external-web'
@@ -295,6 +297,20 @@ export const publicRoutes = [
     {
         routeName: 'UnbindGoogleVerification',
         component: UnbindGoogleVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'LostAuthenticatorVerification',
+        component: LostAuthenticatorVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'PendingDisable2FA',
+        component: PendingDisable2FA,
         headerShown: true,
         presentation: 'card',
         title: '',

@@ -617,6 +617,10 @@ export default function UserCenter() {
         }
     }, [navigation, userInfo?.two_fa_enabled])
 
+    const pendingDisable2FAHandler = useCallback(() => {
+        navigation.push('PendingDisable2FA')
+    }, [navigation])
+
     const openPhishingExplainSheet = useCallback(() => {
         phishingExplainSheetRef.current?.open()
     }, [])
@@ -882,8 +886,14 @@ export default function UserCenter() {
                 })}
                 {renderRow({
                     title: tLocal.stonks_authenticator_app,
-                    value: userInfo?.two_fa_enabled ? t('status_bound') : tLocal.security_unbound,
-                    onPress: googleverificationHandler,
+                    value: userInfo?.disable_pending
+                        ? tLocal.stonks_authenticator_app_cancel_unbind
+                        : userInfo?.two_fa_enabled
+                          ? t('status_bound')
+                          : tLocal.security_unbound,
+                    onPress: userInfo?.disable_pending
+                        ? pendingDisable2FAHandler
+                        : googleverificationHandler,
                 })}
                 <AppText
                     className="text-[--color-text-subtle] border-[--color-border-line]"
@@ -926,6 +936,7 @@ export default function UserCenter() {
         ),
         [
             googleverificationHandler,
+            pendingDisable2FAHandler,
             handleChangeLoginPassword,
             handleCopyEmail,
             hasPhishingCode,
@@ -937,6 +948,8 @@ export default function UserCenter() {
             tLocal.security_login_password,
             tLocal.security_unbound,
             tLocal.stonks_authenticator_app,
+            tLocal.stonks_authenticator_app_cancel_unbind,
+            userInfo?.disable_pending,
             userInfo?.email,
             userInfo?.two_fa_enabled,
         ],
