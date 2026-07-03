@@ -398,14 +398,12 @@ export default function ContractOrderPanel({
                 side="long"
                 summary={submitSummary}
                 onConfirm={() => handleSubmit('long')}
-                contractAlertEnabled={userInfo?.preference?.contract_alert !== 0}
             />
             <TradeContractSubmitDialog
                 ref={shortDialogRef}
                 side="short"
                 summary={submitSummary}
                 onConfirm={() => handleSubmit('short')}
-                contractAlertEnabled={userInfo?.preference?.contract_alert !== 0}
             />
             <CardBindingPop
                 open={bindCardPopProps.open}
