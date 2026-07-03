@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
 import { Keyboard, Pressable, TouchableWithoutFeedback, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
 
 import BottomCard from '@/components/BottomCard'
 import Button from '@/components/Button'
@@ -10,7 +11,7 @@ import { CheckIcon } from '@/components/ui/icon'
 import { proportStyles } from '@/styles/proportStyles'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import { updateUserPreference } from '@/api/user-preference'
-import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
+import { setUserInfo } from '@/store/slices/userslices'
 
 const SIDE_META = {
     long: {
@@ -31,27 +32,39 @@ const SIDE_META = {
     },
 }
 
-function TradeContractSubmitDialog({ side = 'long', summary, onConfirm, contractAlertEnabled = true }, ref) {
+function TradeContractSubmitDialog({ side = 'long', summary, onConfirm }, ref) {
     const { t } = useTranslation()
+    const dispatch = useDispatch()
+    const { userInfo } = useSelector((state) => state.user)
     const bottomSheetRef = useRef(null)
     const [submitting, setSubmitting] = useState(false)
-    const refreshUserProfile = useRefreshUserProfile()
+    const [dontShowAgain, setDontShowAgain] = useState(false)
     const meta = SIDE_META[side] || SIDE_META.long
     const orderType = summary?.orderType || 'market'
 
-    const handleContractAlertToggle = useCallback(async () => {
-        const newValue = contractAlertEnabled ? 0 : 1
-        try {
-            const res = await updateUserPreference({
-                contract_alert: newValue,
-            })
-            if (res?.extra?.code === 0) {
-                await refreshUserProfile()
-            }
-        } catch (error) {
-            console.warn('[TradeContractSubmitDialog] update preference failed:', error)
+    const handleBottomChanges = useCallback((visible) => {
+        if (!visible) {
+            setDontShowAgain(false)
         }
-    }, [contractAlertEnabled, refreshUserProfile])
+    }, [])
+
+    const disableContractAlert = useCallback(async () => {
+        dispatch(
+            setUserInfo({
+                ...userInfo,
+                preference: {
+                    ...(userInfo?.preference || {}),
+                    contract_alert: 0,
+                },
+            }),
+        )
+
+        try {
+            await updateUserPreference({ contract_alert: 0 })
+        } catch (error) {
+            console.warn('[TradeContractSubmitDialog] sync disable preference failed:', error)
+        }
+    }, [dispatch, userInfo])
 
     useImperativeHandle(ref, () => ({
         open: () => bottomSheetRef.current?.open(),
@@ -59,7 +72,7 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm, contract
     }))
 
     return (
-        <BottomCard ref={bottomSheetRef}>
+        <BottomCard ref={bottomSheetRef} handleChanges={handleBottomChanges}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
             <View>
                 <View
@@ -147,12 +160,12 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm, contract
                     <Checkbox
                         value="contract-submit-alert"
                         size="sm"
-                        isChecked={!contractAlertEnabled}
-                        onChange={handleContractAlertToggle}
+                        isChecked={dontShowAgain}
+                        onChange={setDontShowAgain}
                     >
                         <CheckboxIndicator
                             className={
-                                !contractAlertEnabled
+                                dontShowAgain
                                     ? 'border-0 bg-[--color-text]'
                                     : 'border border-[--color-icon-subtle] bg-[--bg-color]'
                             }
@@ -161,7 +174,7 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm, contract
                         </CheckboxIndicator>
                     </Checkbox>
                     <Pressable
-                        onPress={handleContractAlertToggle}
+                        onPress={() => setDontShowAgain((prev) => !prev)}
                         hitSlop={8}
                     >
                         <AppText
@@ -186,6 +199,9 @@ function TradeContractSubmitDialog({ side = 'long', summary, onConfirm, contract
                         if (submitting) return
                         setSubmitting(true)
                         try {
+                            if (dontShowAgain) {
+                                void disableContractAlert()
+                            }
                             const shouldClose = await onConfirm?.()
                             if (shouldClose !== false) {
                                 bottomSheetRef.current?.close()
