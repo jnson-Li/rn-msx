@@ -65,6 +65,7 @@ function CryptoContractView({ symbol, accountState }) {
                 symbol={symbol}
                 contractType={3}
                 pricePrecision={Number(currentContract?.pricePrecision ?? 2)}
+                volPrecision={Number(currentContract?.volPrecision ?? 3)}
             />
         </View>
     )

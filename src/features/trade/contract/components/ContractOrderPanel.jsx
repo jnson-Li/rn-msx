@@ -25,8 +25,10 @@ import TradeContractSubmitDialog from '@/features/trade/contract/components/Trad
 import AvailableBalanceBottomSheet from '@/features/trade/contract/components/AvailableBalanceBottomSheet'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
+import { formatDecimalInput } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
+const AMOUNT_PRECISION = 2
 const scaleUpFont = (size) => proportionalFontScale(size)
 
 export default function ContractOrderPanel({
@@ -41,6 +43,7 @@ export default function ContractOrderPanel({
     symbol,
     contractType,
     pricePrecision = 2,
+    volPrecision = 3,
 }) {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
@@ -66,11 +69,20 @@ export default function ContractOrderPanel({
         [form.handleQuantityUnitChange, setContractOrderQuantityUnit],
     )
 
+    const handleQuantityChange = useCallback(
+        (text) => {
+            const precision = form.quantityUnit === 'USDT' ? AMOUNT_PRECISION : volPrecision
+            form.handleQuantityChange?.(formatDecimalInput(text, precision))
+        },
+        [form.handleQuantityChange, form.quantityUnit, volPrecision],
+    )
+
     const calculations = useContractOrderCalculations({
         form,
         accountState,
         currentPrice,
         holdMarginRate,
+        quantityPrecision: volPrecision,
     })
 
     const hasQuantity = !!form.quantity && Number(form.quantity) > 0
@@ -267,7 +279,7 @@ export default function ContractOrderPanel({
                                 : t('rwa_currency_unit_qty')
                         }
                         title={t('rwa_currency_unit_title')}
-                        onChangeText={form.handleQuantityChange}
+                        onChangeText={handleQuantityChange}
                         onUnitChange={handleQuantityUnitChange}
                     />
 

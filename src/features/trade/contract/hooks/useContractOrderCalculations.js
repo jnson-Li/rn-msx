@@ -24,7 +24,16 @@ function formatPlain(value, decimals = 6) {
     return nextValue.toFixed(decimals).replace(/\.?0+$/, '')
 }
 
-export function useContractOrderCalculations({ form, accountState, currentPrice, holdMarginRate }) {
+const DEFAULT_QUANTITY_PRECISION = 3
+const AMOUNT_PRECISION = 2
+
+export function useContractOrderCalculations({
+    form,
+    accountState,
+    currentPrice,
+    holdMarginRate,
+    quantityPrecision = DEFAULT_QUANTITY_PRECISION,
+}) {
     // 可用余额由账户状态统一提供；当前口径是“余额 + 负向未实现盈亏”。
     const availableBalance = useMemo(
         () => toSafeNumber(accountState?.availableBalance),
@@ -77,7 +86,7 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         const totalAmount = maxOpenAmount * (toSafeNumber(form.amountPercent) / 100)
 
         if (form.quantityUnit === 'USDT') {
-            form.setQuantity(formatPlain(totalAmount, 2))
+            form.setQuantity(formatPlain(totalAmount, AMOUNT_PRECISION))
             return
         }
 
@@ -86,7 +95,7 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
             return
         }
 
-        form.setQuantity(formatPlain(totalAmount / effectivePrice, 9))
+        form.setQuantity(formatPlain(totalAmount / effectivePrice, quantityPrecision))
     }, [
         effectivePrice,
         form?.amountPercent,
@@ -94,6 +103,7 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
         form?.quantityInputSource,
         form?.setQuantity,
         maxOpenAmount,
+        quantityPrecision,
     ])
 
     // 当前输入对应的总金额：
@@ -172,11 +182,11 @@ export function useContractOrderCalculations({ form, accountState, currentPrice,
     // - 数量模式展示最大可开数量
     const maxDisplayText = useMemo(() => {
         if (form?.quantityUnit === 'USDT') {
-            return `${formatAmount(maxOpenAmount, 2)} USDT`
+            return `${formatAmount(maxOpenAmount, AMOUNT_PRECISION)} USDT`
         }
 
-        return `${formatPlain(maxOpenQuantity, 6)} ${form?.quantityUnit || ''}`.trim()
-    }, [form?.quantityUnit, maxOpenAmount, maxOpenQuantity])
+        return `${formatPlain(maxOpenQuantity, quantityPrecision)} ${form?.quantityUnit || ''}`.trim()
+    }, [form?.quantityUnit, maxOpenAmount, maxOpenQuantity, quantityPrecision])
 
     // 与 UI 展示一致的两位小数保证金，用于强平价等“跟展示走”的判断。
     const displayRequiredMargin = useMemo(
