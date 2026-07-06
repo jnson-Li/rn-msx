@@ -23,7 +23,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useMarkPrice } from '@/features/trade/contract/utils/markPriceStore'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import FloatingTextInput from '@/components/FloatingTextInput'
-import { formatDecimalInput, truncateDecimals } from '@/utils/utils'
+import { formatDecimalInput, truncateDecimals, truncateDecimals3 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
@@ -55,7 +55,8 @@ function ContractClosePositionDialog(_, ref) {
     const { animatedStyle: entrustTypeArrowAnimatedStyle, syncArrow: syncEntrustTypeArrow } =
         useBottomSheetArrowAnimation()
 
-    const { isV2 } = useContractWsVersion(currentPosition.symbol)
+    const { isV2, config: contractConfig } = useContractWsVersion(currentPosition.symbol)
+    const volPrecision = Number(contractConfig?.volPrecision ?? 3)
     const liveMarkPrice = useMarkPrice(currentPosition.symbol)
     const realTimeMarkPrice = useMemo(() => {
         const value = parseFloat(liveMarkPrice ?? currentPosition.markPrice)
@@ -183,12 +184,7 @@ function ContractClosePositionDialog(_, ref) {
             return getSliderDisplayText(currentAmount) || currentAmount
         }
         return currentAmount
-    }, [
-        closePositionData.quantity,
-        currentPosition.nowAmtTotal,
-        getSliderDisplayText,
-        inputSource,
-    ])
+    }, [closePositionData.quantity, currentPosition.nowAmtTotal, getSliderDisplayText, inputSource])
 
     const clearQuantityInput = useCallback(() => {
         setInputSource('manual')
@@ -322,11 +318,14 @@ function ContractClosePositionDialog(_, ref) {
 
         const isCloseAll =
             positionNumber === 100 || inputAmount >= maxAmount * 0.9999 || closeRatio === 1
-        const closeQuantity = isCloseAll
+        const closeQuantityRaw = isCloseAll
             ? totalVolume
             : orderPrice > 0
               ? Math.min(inputAmount / orderPrice, totalVolume)
               : totalVolume * closeRatio
+        const closeQuantity = isCloseAll
+            ? totalVolume
+            : Number(truncateDecimals3(closeQuantityRaw, volPrecision))
 
         const params = {
             symbol: currentPosition?.symbol,
@@ -376,6 +375,7 @@ function ContractClosePositionDialog(_, ref) {
         currentPosition,
         entrustType.key,
         isV2,
+        volPrecision,
         onSuccess,
         positionNumber,
         realTimeMarkPrice,
