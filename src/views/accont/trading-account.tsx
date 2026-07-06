@@ -322,13 +322,11 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         const symbolUpper = String(item.symbol || '').toUpperCase()
         const isUsdt = symbolUpper === 'USDT'
         const isMsx = symbolUpper === 'MSX'
-        const isRowDisabled = isUsdt || isMsx
+        // const isRowDisabled = isUsdt || isMsx
         const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX / USDT' : `${item.symbol || ''}.M`
         const qtyLine = showBalance ? '***' : String(item.balance ?? '0')
         const onRowPress = () => {
-            if (!isRowDisabled && item.symbol) {
-                navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
-            }
+            navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
         }
 
         const rightPrimary = showBalance
@@ -362,7 +360,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
             <Pressable
                 key={String(item.symbol) + index}
                 onPress={onRowPress}
-                disabled={isRowDisabled}
+                disabled={isUsdt}
                 className={`flex-col ${index < listLen - 1 ? 'border-b border-[--color-border-header]' : ''}`}
                 style={proportStyles.pv14}
             >

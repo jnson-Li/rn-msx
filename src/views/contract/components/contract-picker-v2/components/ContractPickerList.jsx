@@ -81,6 +81,7 @@ const ContractPickerList = memo(function ContractPickerList({
     onPressItem,
     onToggleFavorite,
     favoritePendingMap = {},
+    quoteMap,
     onRetry,
     forceDark = false,
 }) {
@@ -116,25 +117,29 @@ const ContractPickerList = memo(function ContractPickerList({
     }, [])
 
     const renderItem = useCallback(
-        ({ item }) => (
-            <ContractPickerListRow
-                item={item}
-                keyword={keyword}
-                searchHighlightColor={searchHighlightColor}
-                language={language}
-                activeCategory={activeCategory}
-                onPressItem={onPressItem}
-                onToggleFavorite={onToggleFavorite}
-                isFavoritePending={
-                    !!favoritePendingMap[
-                        `${String(item?.symbol ?? '').replace(/\.M$/i, '')}:${Number(
-                            item?.product ?? item?.favoriteType ?? item?.type ?? 0,
-                        )}`
-                    ]
-                }
-                forceDark={forceDark}
-            />
-        ),
+        ({ item }) => {
+            const itemKey = keyExtractor(item)
+            return (
+                <ContractPickerListRow
+                    item={item}
+                    quote={quoteMap?.[itemKey]}
+                    keyword={keyword}
+                    searchHighlightColor={searchHighlightColor}
+                    language={language}
+                    activeCategory={activeCategory}
+                    onPressItem={onPressItem}
+                    onToggleFavorite={onToggleFavorite}
+                    isFavoritePending={
+                        !!favoritePendingMap[
+                            `${String(item?.symbol ?? '').replace(/\.M$/i, '')}:${Number(
+                                item?.product ?? item?.favoriteType ?? item?.type ?? 0,
+                            )}`
+                        ]
+                    }
+                    forceDark={forceDark}
+                />
+            )
+        },
         [
             activeCategory,
             forceDark,
@@ -143,7 +148,9 @@ const ContractPickerList = memo(function ContractPickerList({
             onPressItem,
             onToggleFavorite,
             favoritePendingMap,
+            quoteMap,
             searchHighlightColor,
+            keyExtractor,
         ],
     )
 

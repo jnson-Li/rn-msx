@@ -14,6 +14,9 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import FavoriteRecommendGrid from './FavoriteRecommendGrid'
 import MarketCategoryTabs from './MarketCategoryTabs'
 import MarketList from './MarketList'
+import { useMiniTickerQuoteMap } from '@/features/market/realtime/useMiniTickerQuoteMap'
+import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
+import { getMarketFavoriteQuoteKey } from '@/utils/marketListItemKey'
 import { t } from 'i18next'
 import { proportionalVerticalScale } from '@/utils/size-matters'
 
@@ -180,11 +183,18 @@ export default function FavoritesContent({
 }: Props) {
     const dispatch = useDispatch<AppDispatch>()
     const favoriteState = useSelector((state: RootState) => state.favorite)
+    const isWsQuoteEnabled = useMarketWsQuoteEnabled()
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
     const [recommendLoading, setRecommendLoading] = useState(false)
     const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
     const [orderedList, setOrderedList] = useState(list)
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
+    const liveQuoteMap = useMiniTickerQuoteMap(
+        orderedList,
+        getMarketFavoriteQuoteKey,
+        isWsQuoteEnabled,
+    )
+    const effectiveQuoteMap = isWsQuoteEnabled ? liveQuoteMap : quoteMap
     const [externalResetUnlockKey, setExternalResetUnlockKey] = useState('')
     const lastSyncedMembershipKeyRef = useRef('')
     const lastIncomingFavIdOrderKeyRef = useRef(getFavoriteFavIdOrderKey(list))
@@ -254,7 +264,9 @@ export default function FavoritesContent({
     ])
 
     useEffect(() => {
-        setQuoteMap((prev) => mergeQuoteMap(prev, list))
+        if (!isWsQuoteEnabled) {
+            setQuoteMap((prev) => mergeQuoteMap(prev, list))
+        }
 
         const nextMembershipKey = getFavoriteMembershipKey(list)
         const nextFavIdOrderKey = getFavoriteFavIdOrderKey(list)
@@ -306,7 +318,7 @@ export default function FavoritesContent({
         lastSyncedMembershipKeyRef.current = nextMembershipKey
         lastIncomingFavIdOrderKeyRef.current = nextFavIdOrderKey
         setOrderedList((prev) => reconcileFavoriteItemsByStableOrder(prev, list))
-    }, [activeCategory, list, orderedList, scene, sortUnlockKey])
+    }, [activeCategory, isWsQuoteEnabled, list, orderedList, scene, sortUnlockKey])
 
     const handleDragSortEnd = useCallback(
         async (nextVisibleList: any[]) => {
@@ -417,7 +429,7 @@ export default function FavoritesContent({
             <MarketList
                 scrollEnabled={scrollEnabled}
                 items={visibleDisplayList}
-                quoteMap={quoteMap}
+                quoteMap={effectiveQuoteMap}
                 loading={loading}
                 error={error}
                 hasRequested={hasRequested}

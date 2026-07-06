@@ -4,7 +4,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 import MarketSwipeFollowTabs from './MarketSwipeFollowTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
-import MarketList from './MarketList'
+import MarketListWithLiveQuotes from './MarketListWithLiveQuotes'
 import FavoritesContent from './FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
@@ -229,7 +229,7 @@ export default function HomeMarketSection({
                     onInteractionChange={handleCategoryTabsInteractionChange}
                 />
 
-                <MarketList
+                <MarketListWithLiveQuotes
                     scrollEnabled={false}
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}

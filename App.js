@@ -5,6 +5,7 @@ import RootRouter from '@/navigation'
 // [REGION-RWA-FILTER] 回退：删下一行 import
 import RegionCountryBootstrap from '@/components/RegionCountryBootstrap'
 import ContractWsV2Bootstrap from '@/components/ContractWsV2Bootstrap'
+import MiniTickerBootstrap from '@/features/market/realtime/MiniTickerBootstrap'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { appStore, persistor } from '@/store/index'
@@ -27,6 +28,7 @@ export default function App() {
                 {/* [REGION-RWA-FILTER] 回退：删下一行组件 */}
                 <RegionCountryBootstrap />
                 <ContractWsV2Bootstrap />
+                <MiniTickerBootstrap />
                 <SafeAreaProvider>
                     <GestureHandlerRootView>
                         <GluestackUIProvider>

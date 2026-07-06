@@ -214,7 +214,8 @@ export default function ContractPortfolioSection({
                 coType: item?.coType,
             }
             try {
-                const res = await createStockContractOrder(params)
+                const isV2 = !!lookupWhitelistConfig(contractV2ConfigBySymbol, item?.symbol)
+                const res = await createStockContractOrder(params, { isV2 })
                 if (res?.extra?.code !== 0) {
                     toast.show({
                         message: res?.extra?.msg,
@@ -230,7 +231,7 @@ export default function ContractPortfolioSection({
                 console.error('[ContractPortfolioSection] one click close failed:', error)
             }
         },
-        [portfolio, t, toast],
+        [contractV2ConfigBySymbol, portfolio, t, toast],
     )
 
     const handleOneClickClosePosition = useCallback(

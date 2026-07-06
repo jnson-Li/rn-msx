@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
-import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
@@ -16,7 +15,7 @@ import {
     useTradeMarketRealtime,
 } from '@/features/trade/shared/context/TradeRealtimeContext'
 
-function RwaContractView({ symbol }) {
+function RwaContractView({ symbol, accountState }) {
     const { market } = useTradeMarketRealtime()
     const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const { t } = useTranslation()
@@ -25,10 +24,6 @@ function RwaContractView({ symbol }) {
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
     // const mockMarket = useContractMarketMock(displaySymbol)
     const { config } = useContractSymbolConfig({
-        symbol,
-        contractType: 1,
-    })
-    const accountState = useContractAccountState({
         symbol,
         contractType: 1,
     })
@@ -71,6 +66,7 @@ function RwaContractView({ symbol }) {
                 symbol={symbol}
                 contractType={1}
                 pricePrecision={Number(currentContract?.pricePrecision ?? 2)}
+                volPrecision={Number(currentContract?.volPrecision ?? 3)}
             />
         </View>
     )

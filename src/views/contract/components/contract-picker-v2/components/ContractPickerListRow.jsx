@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-import { truncateDecimalTrimZero } from '@/utils/utils.js'
+import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils.js'
 import { jsTheme } from '@/theme/jstheme'
 import {
     getMarketRowPrimarySymbol,
@@ -151,6 +151,7 @@ function HighlightLabel({ text, keyword, highlightColor, style, className, numbe
 
 const ContractPickerListRow = memo(function ContractPickerListRow({
     item,
+    quote,
     keyword,
     searchHighlightColor = '#BCFF2F',
     language,
@@ -164,16 +165,27 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     const { theme, priceColorConfig } = useSelector((state) => state.user)
     const isFavorite =
         item?.is_favorite === 1 || item?.isFavorite === 1 || item?.isFavorite === true
-    const price = Number(item?.price ?? item?.lastPrice ?? 0)
-    const changePct = Number(item?.todaysChangePerc ?? item?.changePct ?? 0)
+    const price = Number(quote?.price ?? quote?.lastPrice ?? item?.price ?? item?.lastPrice ?? 0)
+    const changePct = Number(
+        quote?.changePct ??
+            quote?.todaysChangePerc ??
+            item?.todaysChangePerc ??
+            item?.changePct ??
+            0,
+    )
     const changeColor =
         changePct > 0
             ? priceColorConfig?.upColor || '#00C805'
             : changePct < 0
               ? priceColorConfig?.downColor || '#FF5000'
               : jsTheme[theme].colorTextSubtle
-    const pricePrecision = Number(item?.pricePrecision ?? 2)
     const product = getItemProduct(item)
+    const priceText = `$${formatNumberWithCommasFixed2(
+        price,
+        '--',
+        product === 1 ? 2 : undefined,
+    )}`
+    const changeText = `${changePct > 0 ? '+' : ''}${truncateDecimals2(changePct, 2)}%`
     const primarySymbol = getMarketRowPrimarySymbol(item, activeCategory)
     const subtitleText = getMarketRowSubtitle(item, language)
     const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(item, activeCategory)
@@ -281,7 +293,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                         }}
                         useFontForAllLanguages
                     >
-                        {'$' + truncateDecimalTrimZero(price, pricePrecision)}
+                        {priceText}
                     </AppText>
                     <AppText
                         fontFamily="medium"
@@ -292,7 +304,7 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                         }}
                         useFontForAllLanguages
                     >
-                        {`${changePct > 0 ? '+' : ''}${truncateDecimalTrimZero(changePct, 2)}%`}
+                        {changeText}
                     </AppText>
                 </View>
             </Pressable>

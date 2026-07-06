@@ -45,7 +45,7 @@ export function useSpotTicker(symbol) {
                 tradeCount: result.n,
                 eventTime: result.E,
             })
-            console.log('最新行情数据>>>>>>>>', result)
+            // console.log('最新行情数据>>>>>>>>', result)
         })
 
         return () => unsubscribe()

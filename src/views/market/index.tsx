@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Keyboard, StyleSheet, Pressable, ScrollView, Text, View } from 'react-native'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
-import MarketList from '@/components/market/MarketList'
+import MarketListWithLiveQuotes from '@/components/market/MarketListWithLiveQuotes'
 import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
@@ -454,7 +454,7 @@ export default function MarketScreen({ route }: Props) {
                     />
                 ) : null}
 
-                <MarketList
+                <MarketListWithLiveQuotes
                     limit={10}
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}

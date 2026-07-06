@@ -1,3 +1,5 @@
+import { normalizeV2MiniTickerArr } from '@/features/market/realtime/miniTickerNormalizer'
+
 import contractV2SocketService from './contractV2SocketService'
 
 /**
@@ -10,7 +12,10 @@ import contractV2SocketService from './contractV2SocketService'
  *  - {symbol}@order_book_update   订单簿增量
  *  - {symbol}@book_ticker         最优买一/卖一
  *  - {symbol}@markPrice           标记价（持仓）
+ *  - !miniTicker@arr@3000ms       全市场 mini 行情（首页/行情/弹窗）
  */
+
+export const MINI_TICKER_ARR_STREAM = '!miniTicker@arr@3000ms'
 
 // 把 stream 统一成大写 symbol 的 key，规避大小写差异导致的分发丢失。
 function normalizeStreamKey(stream) {
@@ -42,6 +47,9 @@ function resolveStreamKeyFromMessage(data) {
     }
     if (data.action === 'book_ticker' && data.result?.s) {
         return normalizeStreamKey(`${data.result.s}@book_ticker`)
+    }
+    if (data.channel === 'miniTickerArr' || String(data.stream || '').includes('miniTicker')) {
+        return normalizeStreamKey(MINI_TICKER_ARR_STREAM)
     }
 
     return null
@@ -229,6 +237,13 @@ class ContractV2SocketGateway {
             // console.log('msg>>>>>>>>>>>>>>>', msg)
             const normalized = normalizeV2MarkPrice(msg)
             if (normalized) callback(normalized)
+        })
+    }
+
+    subscribeMiniTickerArr(callback) {
+        return this.subscribeStream(MINI_TICKER_ARR_STREAM, (msg) => {
+            const normalized = normalizeV2MiniTickerArr(msg)
+            if (normalized.length) callback(normalized)
         })
     }
 }
