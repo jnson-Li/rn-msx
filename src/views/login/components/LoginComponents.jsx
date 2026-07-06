@@ -7,21 +7,15 @@ import { useNavigation } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import {
-    sendEmailCode,
     xcardUserLoginV2,
     getUserType,
-    xcardUserLoginV2VerifyPassword,
     setLoginPassword,
     xcardUserV3SendLoginCode,
 } from '@/api/auth'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import {
-    setIsLoggedIn,
-    setLoginOrRegister,
-    setUserType,
-} from '@/store/slices/userslices'
+import { setIsLoggedIn, setLoginOrRegister, setUserType } from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import AliyunCaptcha from '@/components/AliyunCaptcha'
@@ -114,7 +108,7 @@ const styles = StyleSheet.create({
     },
     sendCodeText: {
         fontSize: proportionalFontScale(12),
-        lineHeight: proportionalVerticalScale(16),
+        // lineHeight: proportionalVerticalScale(16),
     },
     actionButton: {
         marginTop: proportionalVerticalScale(32),
@@ -279,21 +273,21 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     }
 
     // 发送验证码
-    const handleSendCode = async () => {
-        if (codeLoading) return
+    const handleSendCode = async (values = {}) => {
+        if (codeLoading) return false
 
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
 
             const currentFormData = getValues()
-            const targetEmail = formData.email || currentFormData.email
+            const targetEmail = values.email || formData.email || currentFormData.email
             const encryptedPwd = await md5Password(
-                formData.password || currentFormData.password || '',
+                values.password || currentFormData.password || formData.password || '',
             )
 
             const captchaResult = await aliyunCaptchaRef.current?.verify()
-            if (!captchaResult?.captchaVerifyParam) return
+            if (!captchaResult?.captchaVerifyParam) return false
 
             const response = await xcardUserV3SendLoginCode({
                 email: targetEmail,
@@ -310,13 +304,14 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                 setFirstMAC(true)
                 startCountdown()
-                return
+                return true
             }
 
             toast.show({
                 message: response.extra.msg || t('change_email_error_send_failed'),
                 type: 'error',
             })
+            return false
         } catch (error) {
             console.error('发送验证码失败:', error)
 
@@ -324,6 +319,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 message: t('change_email_error_send_failed'),
                 type: 'error',
             })
+            return false
         } finally {
             setCodeLoading(false)
         }
@@ -411,18 +407,9 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 }
             } else if (step === 2) {
                 const allData = { ...formData, ...normalizedValues }
-                const encryptedPwd = await md5Password(allData.password || '')
-                const res = await xcardUserLoginV2VerifyPassword({
-                    email: allData.email,
-                    pwd: encryptedPwd,
-                })
-                if (res.extra.code === 0) {
+                const codeSent = await handleSendCode(allData)
+                if (codeSent) {
                     setStep(3)
-                } else {
-                    toast.show({
-                        message: res.extra.msg || t_local.stonks_login_failed_retry,
-                        type: 'error',
-                    })
                 }
             } else if (step === 3) {
                 const allData = { ...formData, ...normalizedValues }
