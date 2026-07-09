@@ -18,6 +18,7 @@ import WebViewSync from '@/views/webview/WebViewSync'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 import AppVersionGateProvider from '@/components/AppVersionGate'
 import ModalStackProvider from '@/components/ModalStackProvider'
+import { OpenAccountAuthProvider } from '@/bridges/open-account-auth'
 // import { bootstrapApiDomain } from '@/api/api-domain-selector'
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
 // bootstrapApiDomain()
@@ -35,8 +36,10 @@ export default function App() {
                             <WebViewProvider>
                                 <ModalStackProvider>
                                     <AppVersionGateProvider>
-                                        <WebViewSync />
-                                        <RootRouter />
+                                        <OpenAccountAuthProvider>
+                                            <WebViewSync />
+                                            <RootRouter />
+                                        </OpenAccountAuthProvider>
                                     </AppVersionGateProvider>
                                 </ModalStackProvider>
                             </WebViewProvider>
