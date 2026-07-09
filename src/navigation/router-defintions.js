@@ -62,6 +62,7 @@ import TradeOrdersPage from '@/views/trade/trade-orders'
 import TradeDetailsPage from '@/views/trade/trade-details'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 import WebGameIndex from '@/views/web-game'
+import ThirdPartyAccountAuthDemo from '@/views/third-party-account-auth-demo'
 import Invite from '@/views/invite'
 import CommissionRecord from '@/views/invite/components/CommissionRecord'
 import AgentApply from '@/views/invite/agent-apply'
@@ -517,6 +518,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: '',
+    },
+    {
+        routeName: 'ThirdPartyAccountAuthDemo',
+        component: ThirdPartyAccountAuthDemo,
+        headerShown: true,
+        presentation: 'card',
+        title: 'Open Account Auth Demo',
     },
     {
         routeName: 'Invite',

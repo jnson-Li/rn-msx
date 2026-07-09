@@ -237,6 +237,19 @@ const HELP_ITEMS = [
         needLogin: false,
     },
 ]
+
+const DEV_TEST_USER_CENTER_CATEGORY = {
+    code: 'dev-test',
+    name: '开发测试',
+    entries: [
+        {
+            title: '授权 Demo',
+            jump_url: 'ThirdPartyAccountAuthDemo',
+            need_login: 0,
+        },
+    ],
+}
+
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
@@ -551,20 +564,24 @@ export default function PersonalCenter({ navigation }) {
         [navigation, openTarget, userType],
     )
 
-    const availableUserCenterCategories = useMemo(
-        () =>
-            userCenterCategories
-                .map((category) => ({
-                    ...category,
-                    entries: Array.isArray(category?.entries)
-                        ? category.entries.filter(
-                              (entry) => isLogin || Number(entry?.need_login) !== 1,
-                          )
-                        : [],
-                }))
-                .filter((category) => category.entries.length > 0),
-        [isLogin, userCenterCategories],
-    )
+    const availableUserCenterCategories = useMemo(() => {
+        const categories = userCenterCategories
+            .map((category) => ({
+                ...category,
+                entries: Array.isArray(category?.entries)
+                    ? category.entries.filter(
+                          (entry) => isLogin || Number(entry?.need_login) !== 1,
+                      )
+                    : [],
+            }))
+            .filter((category) => category.entries.length > 0)
+
+        if (__DEV__) {
+            return [...categories, DEV_TEST_USER_CENTER_CATEGORY]
+        }
+
+        return categories
+    }, [isLogin, userCenterCategories])
 
     const renderGridItem = (item, categoryCode, index) => {
         const iconUri = theme === 'dark' ? item?.icon_night || item?.icon_day : item?.icon_day
