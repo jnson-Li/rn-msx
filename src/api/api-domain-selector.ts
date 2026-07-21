@@ -14,9 +14,12 @@ const KLINE_WEBSOCKET_PATH = '/api/v1/ws/kline'
 const CONTRACT_V2_WEBSOCKET_PATH = '/api/v1/futures/ws'
 
 const PRODUCTION_WEBVIEW_DOMAIN_POOL = [
-    'https://app1.fluxarazenqiopulseva.mobi',
-    'https://app2.nexlyravortixlumora.tech',
-    'https://app3.orbitexnovaraechoza.site',
+    // 'https://app1.fluxarazenqiopulseva.mobi',
+    // 'https://app2.nexlyravortixlumora.tech',
+    // 'https://app3.orbitexnovaraechoza.site',
+    'https://app1.fdahuiugga2da9cc.com',
+    'https://app1.skuyigbjda999adx.com',
+    'https://app1.jkioujhgga8888kkox.com',
 ]
 
 type CachedApiDomain = {

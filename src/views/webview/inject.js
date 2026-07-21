@@ -1,3 +1,5 @@
+import { buildWebViewHeaderHookScript } from '@/utils/webview-header-hook'
+
 const defaultLanguage = { id: 'en', title: 'English' }
 
 export function getInjectScript({
@@ -5,6 +7,7 @@ export function getInjectScript({
     theme = 'light',
     language = defaultLanguage,
     url = 'xcard',
+    headers = {},
 } = {}) {
     const safeToken = JSON.stringify(String(token ?? ''))
     const safeTheme = JSON.stringify(String(theme ?? 'light'))
@@ -15,6 +18,7 @@ export function getInjectScript({
         url === 'xcard' ? 'xcard' : url === 'ipo' ? '/ipo' : '/global-transfer',
     )
     return `
+    ${buildWebViewHeaderHookScript(headers)}
     (function () {
         function send(type, payload) {
             if (!window.ReactNativeWebView || !window.ReactNativeWebView.postMessage) return;
