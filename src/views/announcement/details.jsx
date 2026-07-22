@@ -20,7 +20,7 @@ import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
 import { openBannerLink } from '@/utils/bannerLink'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com'])
 const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
 
@@ -235,10 +235,7 @@ const AnnouncementDetails = ({ route }) => {
                         row.reduce((total, cell) => total + (cell.colSpan || 1), 0),
                     ),
                 )
-                const tableWidth = Math.max(
-                    contentWidth,
-                    proportionalScale(columnCount * 88),
-                )
+                const tableWidth = Math.max(contentWidth, proportionalScale(columnCount * 88))
 
                 if (rows.length === 0) return null
 
