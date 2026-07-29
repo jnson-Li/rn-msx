@@ -193,11 +193,9 @@ export function TransferAuthModal({
         [colors],
     )
 
-    const title = request?.type === 'deposit' ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm')
-    const riskTips = displayInfo?.riskTips ?? [
-        t('web_game_transfer_default_tip_1'),
-        t('web_game_transfer_default_tip_2'),
-    ]
+    const title =
+        request?.type === 'deposit' ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm')
+    const riskTips = [t('web_game_transfer_default_tip_1'), t('web_game_transfer_default_tip_2')]
     const securityVerification = precheckResult?.securityVerification
     const isBlocked = precheckResult != null && !precheckResult.canConfirm
     const blockedReason = precheckResult?.blockReason ?? securityVerification?.blockedReason ?? ''
@@ -217,7 +215,10 @@ export function TransferAuthModal({
         !isBlocked
     const codeValid = !needs2FA || /^\d{6}$/.test(verificationCode)
     const confirmDisabled = loading || precheckLoading || isBlocked || !codeValid
-    const transferTargetName = request?.type === 'deposit' ?(appInfo?.extraInfo?.displayName ?? request?.appId ?? ''):(t('web_game_msx_account'))
+    const transferTargetName =
+        request?.type === 'deposit'
+            ? (appInfo?.extraInfo?.displayName ?? request?.appId ?? '')
+            : t('web_game_msx_account')
 
     useEffect(() => {
         if (visible) {
