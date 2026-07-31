@@ -19,8 +19,8 @@ import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { openBannerLink } from '@/utils/bannerLink'
 
-const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const STOCK_ICON_REPLACE_DOMAINS = ['https://testv2.test9529.xyz', 'https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com', 'x.msx.com'])
 const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
 
