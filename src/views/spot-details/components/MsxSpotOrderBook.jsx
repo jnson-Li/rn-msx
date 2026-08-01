@@ -5,6 +5,7 @@ import ContractOrderBook from '@/features/trade/contract/components/ContractOrde
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale } from '@/utils/size-matters'
+import { aggregateLevels } from '@/features/trade/shared/utils/orderBookAggregate'
 
 // 由步进字符串推断小数位，例如 "0.0001" -> 4
 function stepDecimals(step) {

@@ -112,7 +112,7 @@ function ContractOrderBook({
                             useFontForAllLanguages
                         >
                             {formatNumberWithCommasFixed2(
-                                midPrice || market?.latestPrice,
+                                midPrice || market?.markPrice,
                                 '--',
                                 pricePrecision,
                             )}
