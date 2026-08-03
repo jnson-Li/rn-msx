@@ -624,7 +624,7 @@ export default function TradeContractDetails({ route }) {
                             ticker={market}
                             tickerPrice={market?.latestPrice}
                             symbol={symbol}
-                            icons={detailContract?.icons ?? detailContract?.logo}
+                            icons={detailContract?.icon ?? detailContract?.logo}
                             product={detailContract?.product ?? (isRwaContractMode ? 2 : 3)}
                             onContentVisibleChange={onOpeningContentVisibleChange}
                         >
