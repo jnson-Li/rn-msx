@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
@@ -62,6 +62,14 @@ export default function ContractPortfolioSection({
     const contractV2ConfigBySymbol = useSelector((state) => state.contractWsV2.configBySymbol)
     const { disableOneClickCloseConfirm, shouldConfirmOneClickClose } =
         useContractOneClickCloseConfirm()
+        
+    const userInfo = useSelector((state) => state.user.userInfo)
+    const useMsxFeeFromPreference = Boolean(userInfo?.preference?.useMsxFee)
+    const [useMsxFee, setUseMsxFee] = useState(useMsxFeeFromPreference)
+
+    useEffect(() => {
+        setUseMsxFee(Boolean(userInfo?.preference?.useMsxFee))
+    }, [userInfo?.preference?.useMsxFee])
 
     const goOrderHistory = useCallback(() => {
         navigation.navigate('TradeOrders', { marketType: 'contract' })
@@ -227,6 +235,7 @@ export default function ContractPortfolioSection({
                 side: item?.longFlag,
                 vol: item?.nowVolTotal,
                 coType: item?.coType,
+                useMsxFee,
             }
             try {
                 const isV2 = !!lookupWhitelistConfig(contractV2ConfigBySymbol, item?.symbol)
