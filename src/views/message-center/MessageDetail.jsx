@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
 import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
 import AppText from '@/components/AppText'
+import ArticleTable from '@/components/ArticleTable'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import LoadFailed from '@/components/LoadFailed'
 import { ArrowRightIcon } from '@/assets/icon'
@@ -54,6 +55,7 @@ const ArticleImgRenderer = (props) => {
 
 const articleRenderers = {
     img: ArticleImgRenderer,
+    table: ArticleTable,
 }
 
 // 两个详情接口字段名不完全一致，统一成页面使用的 actualTitle / actualContent
@@ -82,7 +84,7 @@ const MessageDetail = ({ route }) => {
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
-    const articleHtmlProps = createArticleRenderHtmlProps({
+    const { tableProps, ...articleHtmlProps } = createArticleRenderHtmlProps({
         textColor: htmlTextColor,
         weakTextColor: theme === 'dark' ? 'rgba(250, 250, 250, 0.72)' : '#666666',
         linkColor: '#4a99e9',
@@ -305,6 +307,7 @@ const MessageDetail = ({ route }) => {
                             a: {
                                 onPress: handleMessageLinkPress,
                             },
+                            table: tableProps,
                         }}
                         {...articleHtmlProps}
                     />

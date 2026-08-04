@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
 import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
 import AppText from '@/components/AppText'
+import ArticleTable from '@/components/ArticleTable'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -82,6 +83,7 @@ const ArticleImgRenderer = (props) => {
 
 const articleRenderers = {
     img: ArticleImgRenderer,
+    table: ArticleTable,
 }
 
 const styles = StyleSheet.create({
@@ -142,7 +144,7 @@ const NewsDetails = ({ route }) => {
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
-    const articleHtmlProps = createArticleRenderHtmlProps({
+    const { tableProps, ...articleHtmlProps } = createArticleRenderHtmlProps({
         textColor: htmlTextColor,
         weakTextColor: theme === 'dark' ? 'rgba(250, 250, 250, 0.72)' : '#666666',
         linkColor: '#4a99e9',
@@ -313,6 +315,7 @@ const NewsDetails = ({ route }) => {
                             a: {
                                 onPress: handleNewsLinkPress,
                             },
+                            table: tableProps,
                         }}
                         {...articleHtmlProps}
                     />
