@@ -156,7 +156,7 @@ export default ({ config }) => {
                 backgroundColor: '#000000',
             },
             package: getAndroidIdentifier(),
-            // googleServicesFile: './assets/google-services.json',
+            googleServicesFile: './assets/google-services.json',
             // edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
