@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
     },
 })
 
-const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const STOCK_ICON_REPLACE_DOMAINS = ['https://testv2.test9529.xyz', 'https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 
 const normalizeStockIconSrc = (src?: string | number | null) => {
     if (typeof src !== 'string') {

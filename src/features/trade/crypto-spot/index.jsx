@@ -163,7 +163,10 @@ function CryptoSpotTradeView({
         (tabKey) => {
             if (tabKey === 'holding') {
                 return (
-                    <CurrentHoldings shareDialogRef={shareModalRef} chartNavigationMode="navigate" />
+                    <CurrentHoldings
+                        shareDialogRef={shareModalRef}
+                        chartNavigationMode="navigate"
+                    />
                 )
             }
 

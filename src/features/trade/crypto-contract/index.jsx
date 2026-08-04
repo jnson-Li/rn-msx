@@ -17,12 +17,7 @@ import {
 import { mergeOpeningSeed } from '@/features/opening-countdown'
 import { proportionalVerticalScale } from '@/utils/size-matters'
 
-function CryptoContractView({
-    symbol,
-    accountState,
-    openingSeed,
-    onOpeningContentVisibleChange,
-}) {
+function CryptoContractView({ symbol, accountState, openingSeed, onOpeningContentVisibleChange }) {
     const { market } = useTradeMarketRealtime()
     const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const { t } = useTranslation()
@@ -66,7 +61,7 @@ function CryptoContractView({
                 ticker={market}
                 tickerPrice={market?.latestPrice ?? bestPrice}
                 symbol={symbol}
-                icons={currentContract?.icons ?? currentContract?.logo}
+                icons={currentContract?.icon ?? currentContract?.logo}
                 product={currentContract?.product ?? 3}
                 style={styles.countdownPanel}
                 onContentVisibleChange={onOpeningContentVisibleChange}

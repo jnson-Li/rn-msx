@@ -83,7 +83,7 @@ function appendH5QueryParams(uri, { language, theme } = {}) {
 
     const qs = params.toString()
     const separator = uri.includes('?') ? '&' : '?'
-    return `${uri}${separator}${qs}`
+    return `${uri}${separator}${qs}&t=${Date.now()}`
 }
 
 export default function WebGameIndex() {

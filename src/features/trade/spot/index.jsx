@@ -25,13 +25,10 @@ function SpotTradeView({ symbol, openingSeed, onSpotDetailSync, onOpeningContent
     const { t, i18n } = useTranslation()
     const shareModalRef = useRef(null)
     const { market } = useTradeMarketRealtime()
-
     const { myAcctPosList } = useSelector((state) => state.deal)
     const { isLoggedIn } = useSelector((state) => state.user)
 
-    const [currentUS, setCurrentUS] = useState(() =>
-        mergeOpeningSeed({ symbol }, openingSeed),
-    )
+    const [currentUS, setCurrentUS] = useState(() => mergeOpeningSeed({ symbol }, openingSeed))
     const [activeBottomTab, setActiveBottomTab] = useState('entrust')
     const [orderCount, setOrderCount] = useState(0)
 
