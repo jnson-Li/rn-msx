@@ -73,7 +73,6 @@ export function useTransferAuth({
     (request: TransferAuthRequest): TransferDisplayInfo => {
       const isDeposit = request.type === 'deposit';
       const appName = appInfo?.extraInfo?.displayName ?? request.appId;
-      console.log('defaultDisplayInfo', request);
       return {
         title: t('web_game_confirm_transfer'),
         subtitle: appName ?? t('web_game_transfer_subtitle'),

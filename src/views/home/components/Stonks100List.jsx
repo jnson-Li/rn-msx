@@ -40,7 +40,6 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
     const [refreshing, setRefreshing] = useState(false)
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
-    console.log('[ Stonks100ListscrollEnabled ] >', scrollEnabled)
     const [orderType, setOrderType] = useState('')
     const countRef = useRef(0)
     const timerAccectRef = useRef(null)
@@ -53,11 +52,9 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
             const dy = y - prevInnerY.value
             const hh = Math.round(headerHeight.value)
             prevInnerY.value = y
-            console.log('[ 现货y子组件 ] >', y, dy, outerScrollY.value, hh)
             // 向上滚动（dy > 0）驱动外层上推
             if (y > 0 && dy > 0 && outerScrollY.value < hh) {
                 const nextOuter = Math.min(hh, outerScrollY.value + dy)
-                console.log('[ 现货子组件上滑 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 prevInnerY.value = 0
@@ -66,7 +63,6 @@ const Stonks100List = ({ Stext = '', outerScrollY, headerHeight, outerRef, scrol
             // 向下 overscroll，驱动外层下拉
             if (y < 0 && outerScrollY.value > 0) {
                 const nextOuter = Math.max(0, outerScrollY.value + y)
-                console.log('[ 现货子组件下拉 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 prevInnerY.value = 0

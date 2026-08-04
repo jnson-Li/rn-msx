@@ -37,6 +37,7 @@ import { Dimensions, Keyboard, Platform, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { proportStyles } from '@/styles/proportStyles'
+import { scale } from '@/utils/size-matters'
 const BottomCard = forwardRef(
     (
         {
@@ -53,18 +54,30 @@ const BottomCard = forwardRef(
             stackBehavior = 'replace',
             name,
             themeOverride,
+            // 覆盖内容容器的默认内边距（默认 ph20 + pt4）；数组后置生效，可覆盖默认值
+            contentStyle,
         },
         ref,
     ) => {
         const bottomSheetRef = useRef(null)
         const appTheme = useSelector((state) => state.user.theme)
         const theme = themeOverride ?? appTheme
+        const themeColors = jsTheme[theme]
         const insets = useSafeAreaInsets()
         const screenHeight = Dimensions.get('window').height
         const keyboardHeight = useSelector((state) => state.globle.keyboardHeight)
 
         const maxHeight = screenHeight - insets.top
         const bottomPadding = insets.bottom > 0 ? insets.bottom + 20 : 20
+
+        // 内容区必须有背景色，否则 Android 上点击非按钮区域会把弹窗关掉：
+        // RNGH 的 GestureHandlerOrchestrator 在派发触摸时，遇到「没有背景的 ViewGroup」
+        // 不会把它当成触摸目标（shouldHandlerlessViewBecomeTouchTarget），
+        // 会继续往同级的 backdrop 找，命中 pressBehavior="close" 直接 dismiss。
+        // 内容层默认只有 enableContentPanningGesture 带来的 Pan handler 兜底，
+        // 分享弹窗等场景关掉了该手势，整块内容区就都会穿透。
+        // 这里的颜色和 backgroundStyle 一致，视觉上没有变化。
+        const sheetBackgroundColor = theme === 'dark' ? '#141415' : '#ffffff'
 
         // 帧级键盘高度，用于动态高度弹窗的底部 padding 动画
         const keyboardHeightAnim = useSharedValue(0)
@@ -185,31 +198,48 @@ const BottomCard = forwardRef(
                 keyboardBehavior={keyboardBehavior}
                 keyboardBlurBehavior="restore"
                 handleIndicatorStyle={{
-                    backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : '#D9D9D9',
+                    backgroundColor: themeColors.colorTextDisabled,
                 }}
                 backgroundStyle={{
-                    backgroundColor: theme === 'dark' ? '#141415' : '#ffffff',
-                    borderRadius: 25,
+                    backgroundColor: sheetBackgroundColor,
+                    borderRadius: scale(25),
                 }}
                 backdropComponent={renderBackdrop}
             >
                 {finalSnapPoints.length > 0 && scrollEnabled ? (
                     // 固定高度 + 可滚动
                     <BottomSheetScrollView contentContainerStyle={{ paddingBottom: bottomPadding }}>
-                        <View style={[proportStyles.ph20, proportStyles.pt4]}>{children}</View>
+                        <View style={[proportStyles.ph20, proportStyles.pt4, contentStyle]}>
+                            {children}
+                        </View>
                     </BottomSheetScrollView>
                 ) : finalSnapPoints.length > 0 ? (
                     // 固定高度 + 不可滚动
-                    <BottomSheetView style={{ flex: 1, paddingBottom: bottomPadding }}>
-                        <View style={[proportStyles.ph20, proportStyles.pt4, { flex: 1 }]}>
+                    <BottomSheetView
+                        style={{
+                            flex: 1,
+                            paddingBottom: bottomPadding,
+                            backgroundColor: sheetBackgroundColor,
+                        }}
+                    >
+                        <View
+                            style={[
+                                proportStyles.ph20,
+                                proportStyles.pt4,
+                                { flex: 1 },
+                                contentStyle,
+                            ]}
+                        >
                             {children}
                         </View>
                     </BottomSheetView>
                 ) : (
                     // 动态高度：底部 padding 跟随键盘实时变化，弹窗自动上移
-                    <BottomSheetView>
+                    <BottomSheetView style={{ backgroundColor: sheetBackgroundColor }}>
                         <Animated.View style={keyboardPaddingStyle}>
-                            <View style={[proportStyles.ph20, proportStyles.pt4]}>{children}</View>
+                            <View style={[proportStyles.ph20, proportStyles.pt4, contentStyle]}>
+                                {children}
+                            </View>
                         </Animated.View>
                     </BottomSheetView>
                 )}

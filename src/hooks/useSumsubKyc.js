@@ -122,7 +122,6 @@ export function useSumsubKyc(options = {}) {
 
             sdkRef.current = sdk
             const result = await sdk.launch()
-            console.log('Sumsub launch result:', result)
             return result
         } finally {
             sdkRef.current = null
@@ -138,7 +137,6 @@ export function useSumsubKyc(options = {}) {
             } else {
                 statusRes = await sumsubKycStatusV2()
             }
-            console.log('[ statusRes ] >', statusRes)
         } catch (error) {
             console.warn('sumsubKycStatusV2 failed, fallback to sdk launch:', error)
         }
@@ -171,10 +169,8 @@ export function useSumsubKyc(options = {}) {
                 recheck = await sumsubKycStatusV2()
             }
             if (recheck.data.sumsub_enable === false) {
-                console.log('[ ensureKycPassed-recheck ] >', recheck)
                 return true
             }
-            console.log('[ ensureKycPassed-recheck ] >', recheck)
             if (recheck.data.status === 2) {
                 toast?.show?.({
                     message: t('verified'),

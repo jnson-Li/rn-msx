@@ -11,11 +11,8 @@ const TransferTrialFundTipsSheet = ({
     open,
     onClose,
     onConfirm,
-    trialFundAmount = 0,
-    contentKey = 'welfare_trial_fund_tips_content',
 }) => {
     const { t } = useTranslation()
-    const formattedAmount = formatNumberWithCommasFixed2(trialFundAmount, '0.00')
 
     const handleConfirm = useCallback(() => {
         onConfirm?.()
@@ -30,26 +27,23 @@ const TransferTrialFundTipsSheet = ({
         >
             <View style={[proportStyles.ph24, styles.modalTopSpace]}>
                 <View className="flex-col" style={styles.modalGap}>
-                    <View className="flex-row items-center justify-center">
+                    <AppText
+                        fontFamily="regular"
+                        className="text-[--color-text] leading-normal"
+                        style={[proportStyles.fs14]}
+                        useFontForAllLanguages
+                    >
+                        {t('welfare_trial_fund_tips_confirm_line1')}
                         <AppText
                             fontFamily="medium"
-                            className="text-[--color-text] font-[600]"
-                            style={proportStyles.fs18}
+                            className="text-[--color-text] leading-normal"
+                            style={[proportStyles.fs14]}
                             useFontForAllLanguages
                         >
-                            {t('welfare_trial_fund_tips_title')}
+                            {t('welfare_trial_fund_tips_confirm_line2')}
                         </AppText>
-                    </View>
-                    <View className="flex-row">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text] font-[400] leading-normal"
-                            style={proportStyles.fs14}
-                            useFontForAllLanguages
-                        >
-                            {t(contentKey, { amount: formattedAmount })}
-                        </AppText>
-                    </View>
+                        {t('welfare_trial_fund_tips_confirm_line3')}
+                    </AppText>
                     <Pressable
                         style={{ marginHorizontal: -ps(24) }}
                         className="flex-row justify-center border-[--color-border-line] border-t"
@@ -60,7 +54,7 @@ const TransferTrialFundTipsSheet = ({
                             className="text-[--color-text] font-[500]"
                             style={[proportStyles.fs16, proportStyles.lh17, styles.modalButtonText]}
                         >
-                            {t('account_asset_ok')}
+                            {t('stonks_got_it')}
                         </AppText>
                     </Pressable>
                 </View>

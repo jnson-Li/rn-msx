@@ -237,7 +237,6 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         setSpotLoading(true)
         return stockMySpotPos({ page: 1, pageSize: 100, use: 2 })
             .then((res) => {
-                console.log('fetchSpot res', res?.data?.items)
                 const raw = Array.isArray(res?.data?.items) ? res.data.items : []
                 const items = raw as SpotPositionItem[]
                 setSpotItems(
@@ -322,13 +321,11 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         const symbolUpper = String(item.symbol || '').toUpperCase()
         const isUsdt = symbolUpper === 'USDT'
         const isMsx = symbolUpper === 'MSX'
-        const isRowDisabled = isUsdt || isMsx
-        const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX / USDT' : `${item.symbol || ''}.M`
+        // const isRowDisabled = isUsdt || isMsx
+        const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX' : `${item.symbol || ''}.M`
         const qtyLine = showBalance ? '***' : String(item.balance ?? '0')
         const onRowPress = () => {
-            if (!isRowDisabled && item.symbol) {
-                navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
-            }
+            navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
         }
 
         const rightPrimary = showBalance
@@ -362,7 +359,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
             <Pressable
                 key={String(item.symbol) + index}
                 onPress={onRowPress}
-                disabled={isRowDisabled}
+                disabled={isUsdt}
                 className={`flex-col ${index < listLen - 1 ? 'border-b border-[--color-border-header]' : ''}`}
                 style={proportStyles.pv14}
             >
@@ -601,7 +598,11 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 open={historyPickerOpen}
                 onClose={() => setHistoryPickerOpen(false)}
                 onSelect={(marketType) => {
-                    nav.navigate('TradeOrders', { marketType })
+                    if (marketType === 'ipo') {
+                        nav.navigate('IpoRecord')
+                    } else {
+                        nav.navigate('TradeOrders', { marketType })
+                    }
                 }}
             />
         </View>

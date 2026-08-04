@@ -9,6 +9,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { formatDecimalInput, getDecimalInputMaxLength } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -17,10 +18,15 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 export default function TradePriceInputRow({
     value,
     unit = 'USDT',
+    pricePrecision = 2,
     onChangeText,
     onBestPricePress,
 }) {
     const { t } = useTranslation()
+
+    const handleChangeText = (text) => {
+        onChangeText?.(formatDecimalInput(text, pricePrecision))
+    }
 
     return (
         <View style={styles.row}>
@@ -28,11 +34,14 @@ export default function TradePriceInputRow({
                 <FloatingTextInput
                     label={`${t('rwa_price_label')} (${unit})`}
                     value={value}
-                    onChangeText={onChangeText}
+                    onChangeText={handleChangeText}
                     className="!bg-[--background-color-bg-rh]"
                     containerStyle={styles.priceInput}
                     inputHeight={18}
                     labelStyle={styles.labelStyle}
+                    inputFieldProps={{
+                        maxLength: getDecimalInputMaxLength(value, pricePrecision),
+                    }}
                 />
             </View>
 

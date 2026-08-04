@@ -73,7 +73,6 @@ const Announcement = () => {
                 pageSize: PAGE_SIZE,
                 classKey: 'system_msg',
             })
-            console.log('[ 下拉加载更多res ] >', res)
             if (res?.extra?.code === 0) {
                 const nextList = res.data?.list ?? []
                 const total = Number(res.data?.count ?? 0)

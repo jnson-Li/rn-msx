@@ -60,7 +60,6 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
             return Number(maxAdjustableMargin)
         } else {
             // 减少保证金
-            // console.log('减少保证金', currentPosition.posMargin, currentPosition.useMargin)
             // 检查 posMargin 是否等于 useMargin
             if (Number(currentPosition.posMargin) <= Number(currentPosition.useMargin)) {
                 // 如果相等，则不允许减少保证金
@@ -300,7 +299,6 @@ const ContractAdjustMarginDialog = forwardRef((props, ref) => {
                         defaultSelectedKey={changeSelected.key}
                         onSelect={(opction) => {
                             setChangeSelected(opction)
-                            // console.log('选中:', key, opction)
                         }}
                     />
 

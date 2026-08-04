@@ -1,3 +1,5 @@
+import { pickOpeningRouteParams } from '@/features/opening-countdown'
+
 const CONTRACT_DETAIL_MODES = new Set(['rwaContract', 'cryptoContract'])
 
 const normalizeModeValue = (value) => String(value || '').trim()
@@ -60,10 +62,12 @@ export function normalizeContractDetailsSymbol(input = {}, mode) {
 }
 
 // 统一生成 ContractDetails 路由参数，保证至少带上稳定的 symbol + mode。
+// 开盘字段一并带上（含列表门闸伪造的已开盘），避免详情首屏闪倒计时。
 export function buildContractDetailsRouteParams(input = {}) {
     const mode = resolveContractDetailsMode(input)
     const symbol = normalizeContractDetailsSymbol(input, mode)
-    const params = { symbol, mode }
+    const openingParams = pickOpeningRouteParams(input)
+    const params = { symbol, mode, ...openingParams }
     const marketCategoryKey = normalizeModeValue(input.marketCategoryKey)
 
     // crypto 现货列表会借用同一个详情页，但只有在最终仍是 cryptoContract 时才保留该标记，

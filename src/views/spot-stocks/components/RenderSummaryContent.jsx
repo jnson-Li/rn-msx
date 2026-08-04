@@ -22,7 +22,6 @@ const RenderSummaryContent = memo(({ symbol }) => {
         }
     }, [symbol, i18n.language])
 
-    // console.log('[ USdetailInfo ] >', detailInfo, i18n.language)
     const getStockDetail = async () => {
         try {
             const res = await queryUsStocksDetail(symbol, { lang: i18n.language })

@@ -172,9 +172,7 @@ export default function EditAvatar() {
                     content_type: contentType,
                 })
                 const data = presignRes?.data
-                console.log('[EditAvatar] presignRes >', presignRes.extra)
                 if (presignRes.extra.code != 0) {
-                    console.log('[EditAvatar] entered presign error branch')
                     toast.show({
                         message: presignRes.extra.msg || t('avatar_upload_failed'),
                         type: 'error',
@@ -193,7 +191,6 @@ export default function EditAvatar() {
                 }
 
                 const confirmRes = await confirmAvatar({ file_url: data.file_url })
-                console.log('[EditAvatar] uploadResponse >', confirmRes)
                 await refreshUserProfile()
                 setAvatarReloadKey(Date.now())
                 toast.show({
@@ -201,7 +198,6 @@ export default function EditAvatar() {
                     type: 'success',
                 })
             } catch (error) {
-                console.log('[EditAvatar] upload failed:', error?.message || error)
                 toast.show({
                     message: t('avatar_upload_failed'),
                     type: 'error',

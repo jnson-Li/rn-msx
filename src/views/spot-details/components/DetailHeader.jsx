@@ -52,6 +52,7 @@ const DetailHeader = ({
     showChartButton = true,
     forceContractDialogDark = false,
     forceFavoriteDark = false,
+    isLoading = false,
 }) => {
     const [goodsRWA, setGoodsRWA] = useState({})
     // const isFocused = useIsFocused()
@@ -342,14 +343,17 @@ const DetailHeader = ({
                 </Pressable>
                 {!showChartButton && (
                     <View className="flex-row items-center justify-center">
-                        <Blurred3DBadge
-                            src={currentUS?.icons}
-                            containerSize={scaleUp(28)}
-                            size={scaleUp(28)}
-                            symbol={currentUS?.symbol}
-                            forceDark
-                            circular
-                        />
+                        {isLoading ? (
+                            renderSkeleton(styles.iconSkeleton)
+                        ) : (
+                            <Blurred3DBadge
+                                src={currentUS?.icons}
+                                containerSize={scaleUp(28)}
+                                size={scaleUp(28)}
+                                symbol={currentUS?.symbol}
+                                circular
+                            />
+                        )}
                     </View>
                 )}
                 <HStack className="items-center justify-between flex-1" style={styles.leftContent}>
@@ -484,6 +488,11 @@ const styles = StyleSheet.create({
     symbolTextWeak: {
         fontSize: scaleUpFont(17),
         lineHeight: scaleUpFont(24),
+    },
+    iconSkeleton: {
+        width: scaleUp(28),
+        height: scaleUp(28),
+        borderRadius: scaleUp(14),
     },
     headerTitleSkeleton: {
         width: scaleUp(116),

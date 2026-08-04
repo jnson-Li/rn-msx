@@ -202,6 +202,22 @@ export const unbind2FA = (data) => {
         data,
     })
 }
+// 验证器丢失申请解绑2FA
+export const disableLost2FA = (data) => {
+    return service({
+        url: `/api/v1/2fa/disable-lost`,
+        method: 'post',
+        data,
+    })
+}
+// 撤销验证器丢失解绑申请
+export const cancelDisableLost2FA = () => {
+    return service({
+        url: `/api/v1/2fa/disable-lost/cancel`,
+        method: 'post',
+        data: {},
+    })
+}
 export const togglePayPassword = (data) => {
     return service({
         url: `/api/v1/trade-pwd/toggle`,
@@ -334,5 +350,66 @@ export const userStatusKYC = () => {
     return service({
         url: `/api/v2/stock_kyc/userStatus`,
         method: 'get',
+    })
+}
+
+// 退出登录
+export const logout = () => {
+    return service({
+        url: `/api/v1/auth/logout`,
+        method: 'post',
+    })
+}
+
+// 退出指定设备
+export const logoutDevice = (data) => {
+    return service({
+        url: `/api/v1/auth/logout/device`,
+        method: 'post',
+        data,
+    })
+}
+
+// 记录账户活动
+export const recordAccountActivity = (data) => {
+    return service({
+        url: `/api/v1/user/account-activity/record`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取登录历史列表
+export const getLoginHistoryList = (data) => {
+    return service({
+        url: `/api/v1/user/account-activity/login-list`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取安全操作历史列表
+export const getSecurityHistoryList = (data) => {
+    return service({
+        url: `/api/v1/user/account-activity/security-list`,
+        method: 'post',
+        data,
+    })
+}
+
+// 获取已登录设备列表
+export const getLoggedInDevices = () => {
+    return service({
+        url: `/api/v1/user/account-activity/logged-in-devices`,
+        method: 'get',
+    })
+}
+
+// 获取已退出设备列表（分页）
+export const getLoggedOutDevices = (data) => {
+    return service({
+        url: `/api/v1/user/account-activity/logged-out-devices`,
+        method: 'post',
+        data,
     })
 }

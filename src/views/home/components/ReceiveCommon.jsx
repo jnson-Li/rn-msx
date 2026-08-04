@@ -75,14 +75,12 @@ export default function ReceiveCommon({ navigation, close }) {
     const [currentChain, setCurrentChain] = useState(chainList[0])
     const [addressConfigInfo, setAddressConfigInfo] = useState({ evm_address: '', sol_address: '' })
     const [sendModule, setSendModule] = useState(false)
-    console.log('[ currentChain ] >', currentChain)
     useEffect(() => {
         getAddress()
     }, [sendModule])
     const getAddress = () => {
         getDepositAddress()
             .then((res) => {
-                console.log('[ getAddress ] >', res)
                 if (res.extra.code == 0) {
                     setAddressConfigInfo({
                         evm_address: res.data.evm_address,
@@ -160,7 +158,6 @@ export default function ReceiveCommon({ navigation, close }) {
                 }}
                 onSelect={(opction) => {
                     setCurrentCoinList(opction)
-                    // console.log('选中:', key, opction)
                     if (opction.key === 'Stonks100') {
                         setCurrentChain(chainList[0])
                         setDisablChain(true)
@@ -226,8 +223,6 @@ export default function ReceiveCommon({ navigation, close }) {
                 defaultSelectedKey={currentChain.key}
                 onSelect={(opction) => {
                     setCurrentChain(opction)
-
-                    // console.log('选中:', opction)
                 }}
             />
 

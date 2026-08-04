@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 import { getMarketList } from '@/api/market-home'
+import { selectMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 
 // 按 Tab/分类/标签/排序 生成缓存 key（不含 keyword，搜索只走本地过滤）
 function makeCacheKey(primaryTab, category, tag, sortState) {
@@ -13,7 +15,9 @@ function makeCacheKey(primaryTab, category, tag, sortState) {
 }
 
 function normalizeText(value) {
-    return String(value ?? '').trim().toLowerCase()
+    return String(value ?? '')
+        .trim()
+        .toLowerCase()
 }
 
 function patchFavoriteStatus(item, nextFavorite) {
@@ -29,7 +33,9 @@ function isSameMarketIdentity(left, right) {
     const leftProduct = Number(left?.product ?? left?.favoriteType ?? left?.type ?? 0)
     const rightProduct = Number(right?.product ?? right?.favoriteType ?? right?.type ?? 0)
 
-    return String(left?.symbol ?? '') === String(right?.symbol ?? '') && leftProduct === rightProduct
+    return (
+        String(left?.symbol ?? '') === String(right?.symbol ?? '') && leftProduct === rightProduct
+    )
 }
 
 /** 拉取市场列表：多路缓存、轮询刷新、本地搜索、收藏乐观更新 */
@@ -41,6 +47,7 @@ export default function useContractPickerV2Data({
     keyword,
     enabled, // 弹窗可见时才请求/轮询
 }) {
+    const isWsQuoteEnabled = useSelector(selectMarketWsQuoteEnabled)
     const [cacheMap, setCacheMap] = useState({})
     const pollingTimerRef = useRef(null)
     const requestVersionRef = useRef(0) // 丢弃过期响应，避免快速切换 Tab 数据错乱
@@ -123,9 +130,9 @@ export default function useContractPickerV2Data({
         fetchData()
     }, [enabled, fetchData])
 
-    // 弹窗可见时每 5 秒静默刷新价格
+    // v1：弹窗可见时每 5 秒静默刷新价格；v2 价格走 miniTicker WS
     useEffect(() => {
-        if (!enabled) return undefined
+        if (!enabled || isWsQuoteEnabled) return undefined
 
         if (pollingTimerRef.current) {
             clearInterval(pollingTimerRef.current)
@@ -141,7 +148,7 @@ export default function useContractPickerV2Data({
                 pollingTimerRef.current = null
             }
         }
-    }, [enabled, fetchData])
+    }, [enabled, fetchData, isWsQuoteEnabled])
 
     const activeEntry = cacheMap[activeKey] ?? {
         list: [],

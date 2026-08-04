@@ -263,7 +263,6 @@ const StepSelector = React.memo(
 
                 // 更新最终值
                 runOnJS(updateValue)(finalValue, true)
-                console.log(`Final value set: ${finalValue}`)
             })
             .onFinalize(() => {
                 'worklet'

@@ -64,8 +64,6 @@ const PositionListItem = React.memo(
                 const usedMargin = parseFloat(item.posMargin)
                 const isLong = item.longFlag === 1
 
-                // console.log("usedMargin>>>>>>>>>>>>>>>>>>",usedMargin);
-
                 // 计算价格差
                 const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
                 // 计算未实现盈亏
@@ -121,7 +119,6 @@ const PositionListItem = React.memo(
                 },
             })
         }
-        // console.log('item>>>>>>>>>>>>>>>>', item)
         return (
             <View
                 className="bg-[--color-background-primary50]"
@@ -521,8 +518,6 @@ export default function MyPosition({
 
     const handleShare = useCallback(
         (item) => {
-            console.log('handleShare>>>', item)
-
             shareDialogRef.current?.open({
                 ...item,
                 entrance: 'myPosition',
@@ -543,7 +538,6 @@ export default function MyPosition({
         const total = Object.values(initialPnlMap).reduce((sum, val) => sum + val, 0)
 
         cacleRealtimePnlAndBalance(total)
-        console.log('total', total)
 
         // 清理定时器
         return () => {

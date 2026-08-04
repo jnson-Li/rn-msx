@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 
 import { getStockContractPositions, getTrialFundSummary } from '@/api/contract'
 import { setTradeContractAccountState } from '@/store/slices/trade-contract-slice'
+import { emitter } from '@/utils/bus'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 
 function toSafeNumber(value) {
@@ -17,14 +18,12 @@ function formatUsdtAmount(value) {
     return formatNumberWithCommasFixed2(value, '0.00', 2)
 }
 
-// 拉取合约账户持仓/余额，写入 Redux。仅缺 symbol 或 contractType 时清零；页面失焦不刷空也不立刻重拉，回焦跳过首次请求后继续 4s 轮询。
+// 拉取合约账户持仓/余额，写入 Redux。仅缺 symbol 或 contractType 时清零；页面失焦不刷空，回焦立刻重拉后继续轮询。
 export function useContractAccountState({ symbol, contractType }) {
     const isFocused = useIsFocused()
     const dispatch = useDispatch()
     const accountState = useSelector((state) => state.tradeContract.accountState)
     const [loading, setLoading] = useState(false)
-    const prevFocusedRef = useRef(false)
-    const skipImmediateRefreshAfterBlurRef = useRef(false)
     // 保存最新的 Redux accountState，供接口失败时回退使用（避免污染 refresh 的依赖导致轮询频繁重建）
     const accountStateRef = useRef(accountState)
     useEffect(() => {
@@ -82,7 +81,7 @@ export function useContractAccountState({ symbol, contractType }) {
         }
     }, [contractType, dispatch, symbol])
 
-    // 聚焦时首轮 + 定时轮询；失焦停表，不把 Redux 置空（手动 refresh() 可随时拉取）。
+    // 聚焦时立刻拉一次 + 定时轮询；失焦停表，不把 Redux 置空（手动 refresh() 可随时拉取）。
     useEffect(() => {
         let timerId = null
         let cancelled = false
@@ -108,37 +107,40 @@ export function useContractAccountState({ symbol, contractType }) {
                     availableBalanceText: '0.00 USDT',
                 }),
             )
-            prevFocusedRef.current = false
             return cleanup
         }
 
         if (!isFocused) {
-            if (prevFocusedRef.current) {
-                skipImmediateRefreshAfterBlurRef.current = true
-            }
-            prevFocusedRef.current = false
             return cleanup
         }
 
-        prevFocusedRef.current = true
-
-        const skipImmediate = skipImmediateRefreshAfterBlurRef.current
-        skipImmediateRefreshAfterBlurRef.current = false
-
         async function setup() {
-            if (!skipImmediate && !cancelled) {
+            if (!cancelled) {
                 await refresh()
             }
             if (cancelled) return
             timerId = setInterval(() => {
                 void refresh()
-            }, 4000)
+            }, 12000)
         }
 
         void setup()
 
         return cleanup
     }, [contractType, dispatch, isFocused, refresh, symbol])
+
+    // 合约记录页撤单等会发 DEALS_DONE；失焦时也刷新 Redux，返回交易页时止盈止损等字段已是最新
+    useEffect(() => {
+        if (!symbol || !contractType) return undefined
+
+        const onDealsDone = () => {
+            void refresh()
+        }
+        emitter.on('DEALS_DONE', onDealsDone)
+        return () => {
+            emitter.off('DEALS_DONE', onDealsDone)
+        }
+    }, [contractType, refresh, symbol])
 
     return {
         loading,

@@ -134,7 +134,6 @@ const Validator2FA = () => {
             })
             return
         }
-        console.log('[ type------ ] >')
         if (BindLoading) {
             return
         }
@@ -143,7 +142,6 @@ const Validator2FA = () => {
             const response = await enable2FA({
                 email_code: oldCode,
             })
-            console.log('[ response.data ] >', response.data)
             if (response.extra.code == 0 && response.data) {
                 // 保存返回的数据
                 setSecret(response.data.secret)

@@ -410,7 +410,6 @@ const AnnouncementDetails = ({ route }) => {
                 classKey: 'system_msg',
                 langKey: i18n.language,
             })
-            console.log('[ res公告 ] >', res.data)
             if (res?.extra?.code === 0) {
                 setAnnouncementDetails(res.data ?? {})
             }

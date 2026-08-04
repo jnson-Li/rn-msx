@@ -165,7 +165,6 @@ export const RWAStock = React.memo(function RWAStock({
     }
 
     if (item.symbol === 'USDT') {
-        console.log(item)
         return (
             <View className="flex-col">
                 <View className="flex-row" style={proportStyles.pb12}>

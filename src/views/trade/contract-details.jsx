@@ -5,7 +5,7 @@ import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import NetworkError from '@/assets/icon/NetworkError'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import {
@@ -21,8 +21,9 @@ import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context'
 import Icon from '@/components/Icon'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import { setCurrentContract } from '@/store/slices/contractslices'
-import { vars } from 'nativewind'
 import { KLinePage } from '@/views/KLine'
+import OpeningCountdownPanel from '@/components/OpeningCountdownPanel'
+import { pickOpeningRouteParams, useOpeningQuoteMask } from '@/features/opening-countdown'
 import TradeQuoteStatsPanel from '@/views/trade/components/TradeQuoteStatsPanel'
 import OverviewTab from '@/views/stonks100-details-v2/components/OverviewTab'
 import NewsTab from '@/views/stonks100-details-v2/components/NewsTab'
@@ -40,26 +41,20 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
-const FIXED_DARK_THEME = vars({
-    '--bg-color': '#000000',
-    '--color-text': '#ffffff',
-    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
-    '--color-text-up': '#00C805',
-    '--color-text-down': '#FF5000',
-    '--color-text-perpetual': '#FEAE2B',
-    '--color-bg-perpetual-t16': 'rgba(254, 174, 43, 0.20)',
-    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
-})
-
-const FIXED_DARK_COLORS = {
-    background: '#000000',
-    text: '#ffffff',
-    subtleText: 'rgba(255, 255, 255, 0.5)',
-    borderLine: 'rgba(255, 255, 255, 0.12)',
-}
+import { getDetailPageColors } from '@/theme/detailTheme'
 
 const EDGE_BACK_GESTURE_WIDTH = 28
 const CHART_HEIGHT_SCREEN_RATIO = 0.7
+
+// 详情请求失败后的后台指数避让重试参数
+const DETAIL_RETRY_BASE_DELAY = 1000
+const DETAIL_RETRY_MAX_DELAY = 30000
+
+// 模块级内存缓存：保存每个标的最近一次成功的详情数据。
+// 因为退出详情页会卸载组件、组件内的 ref/state 都会丢失，所以要放在模块级，
+// 这样「再次进入同一标的」时即使断网请求失败，也能回填上一次缓存数据，用户无感。
+const contractDetailCache = new Map()
+const getContractDetailCacheKey = (layout, sym) => `${layout}:${String(sym || '')}`
 
 const CHART_TABS = {
     QUOTE: 'quote',
@@ -211,6 +206,14 @@ export default function TradeContractDetails({ route }) {
     const { t, i18n } = useTranslation()
     const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
+    // 详情页跟随全局主题（原来这里强制深色，浅色模式下整页仍然是黑的）
+    const theme = useSelector((state) => state.user.theme)
+    const priceColorConfig = useSelector((state) => state.user.priceColorConfig)
+    const colors = useMemo(
+        () => getDetailPageColors(theme, priceColorConfig),
+        [theme, priceColorConfig],
+    )
+    const isDarkTheme = theme !== 'light'
     const fetchSeqRef = useRef(0)
     const { height: windowHeight } = useWindowDimensions()
     const { market } = useTradeMarketRealtime()
@@ -250,7 +253,7 @@ export default function TradeContractDetails({ route }) {
         return null
     })
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
-    const [detailLoading, setDetailLoading] = useState(false)
+    const [detailLoading, setDetailLoading] = useState(true)
     const [extInfo, setExtInfo] = useState(null)
     const [extLoading, setExtLoading] = useState(false)
     const [detailRequestFailed, setDetailRequestFailed] = useState(false)
@@ -283,10 +286,10 @@ export default function TradeContractDetails({ route }) {
         () => marketCategoryKey === 'crypto',
         [marketCategoryKey],
     )
-    const tabs = useMemo(
-        () => (isRwaContractMode ? FULL_TAB_LIST : QUOTE_TAB_LIST),
-        [isRwaContractMode],
-    )
+    const tabs = useMemo(() => {
+        if (isRwaContractMode) return FULL_TAB_LIST
+        return QUOTE_TAB_LIST
+    }, [isRwaContractMode])
     const extInfoSymbol = useMemo(
         () => normalizeRwaChartSymbol(detailContract?.symbol || symbol),
         [detailContract?.symbol, symbol],
@@ -299,14 +302,32 @@ export default function TradeContractDetails({ route }) {
         () => Math.max(insets.bottom, proportionalVerticalScale(12)),
         [insets.bottom],
     )
-    const precision = Number(detailContract?.pricePrecision ?? 2)
+    // 详情数据返回前不强制精度：传 undefined 让报价按原值展示（不截断成 2 位），
+    // 等详情接口返回后再用后端的 pricePrecision 格式化。
+    const precision =
+        detailContract?.pricePrecision == null ? undefined : Number(detailContract.pricePrecision)
     const resolvedContractType = isRwaContractMode ? 1 : 3
     const { isV2: isContractV2 } = useContractWsVersion(symbol)
+
+    // ⚠️ marklist 必须保持引用稳定：写成 [symbol] 字面量的话，每次行情推送触发的重渲染都会
+    // 生成新数组 -> useSyncTradeRealtimeTarget 的 useFocusEffect 重新执行 -> setTarget 换掉
+    // target 对象 -> useTradeRealtimeMarket 的订阅 effect 依赖变化 -> 退订+重订。
+    // 实测每秒约 3 帧 subscribe/unsubscribe 打在 /ws 上，且连接一直不断（所以 ?t= 恒为 0）。
+    // 与 trade/index.jsx、trade-details.jsx 保持同一套写法。
+    const marklist = useMemo(() => (symbol ? [symbol] : []), [symbol])
 
     useSyncTradeRealtimeTarget({
         mode: activeMode,
         symbol: symbol || '',
+        marklist,
     })
+
+    const { maskQuoteForOpening, onOpeningContentVisibleChange } = useOpeningQuoteMask(
+        symbol,
+        detailContract,
+        routeContractInfo,
+        route.params,
+    )
 
     useEffect(() => {
         if (!routeSymbol) return
@@ -341,24 +362,6 @@ export default function TradeContractDetails({ route }) {
                 symbol: nextSymbol,
                 marketCategoryKey: selection?.category,
             })
-            // console.log('[TradeContractDetails] handleContractSymbolSelect', {
-            //     currentSymbol: symbol,
-            //     currentSelectedMode: selectedMode,
-            //     nextSymbol,
-            //     selection,
-            //     resolvedNextMode: nextMode,
-            //     item: item
-            //         ? {
-            //               symbol: item?.symbol,
-            //               name: item?.name,
-            //               nameZh: item?.nameZh,
-            //               product: item?.product,
-            //               favoriteType: item?.favoriteType,
-            //               type: item?.type,
-            //               coType: item?.coType,
-            //           }
-            //         : null,
-            // })
             setSymbol(nextSymbol)
             if (nextMode) {
                 setSelectedMode(nextMode)
@@ -379,72 +382,119 @@ export default function TradeContractDetails({ route }) {
     const handleTradePress = useCallback(() => {
         if (!symbol) return
         const mode = resolvedContractType === 1 ? 'rwaContract' : 'cryptoContract'
+        const openingSource = detailContract ?? routeContractInfo ?? route.params
         navigation.navigateToBottomTab('ContractPage', {
             mode,
             symbol,
+            ...pickOpeningRouteParams(openingSource),
         })
-    }, [resolvedContractType, symbol])
+    }, [detailContract, resolvedContractType, route.params, routeContractInfo, symbol])
 
     useEffect(() => {
         if (!symbol) return
 
         const fetchSeq = ++fetchSeqRef.current
         let isActive = true
+        let retryTimer = null
+        let attempt = 0
         const canUsePreview =
             contractPreview?.symbol && String(contractPreview.symbol) === String(symbol)
+        const detailLayout = isSpotCryptoDetailLayout
+            ? 'spot'
+            : isRwaContractMode
+              ? 'rwa'
+              : 'crypto'
+        const cacheKey = getContractDetailCacheKey(detailLayout, symbol)
 
         if (canUsePreview) {
             const previewDetail = normalizeDetailResponse(contractPreview, symbol)
             setDetailContract(previewDetail)
             dispatch(setCurrentContract({ ...previewDetail }))
         } else {
-            setDetailContract(null)
+            // 没有预览数据时，优先回填该标的上一次成功的缓存数据（如有），避免断网/失败白屏
+            const cachedDetail = contractDetailCache.get(cacheKey)
+            if (cachedDetail) {
+                setDetailContract(cachedDetail)
+                dispatch(setCurrentContract({ ...cachedDetail }))
+            } else {
+                setDetailContract(null)
+            }
         }
 
         setDetailRequestFailed(false)
         setDetailLoading(true)
 
         const detailLangParams = { lang: i18n.language }
-        let fetchDetail
-        let apiName
-        if (isSpotCryptoDetailLayout) {
-            const spotSymbol =
-                formatMarketCryptoSpotBaseSymbol(symbol) || String(symbol || '').trim()
-            fetchDetail = queryUsCryptoDetail(symbol, detailLangParams)
-            apiName = 'queryUsCryptoDetail'
-        } else if (isRwaContractMode) {
-            fetchDetail = queryContractDetail(symbol, detailLangParams)
-            apiName = 'queryContractDetail'
-        } else {
-            fetchDetail = getStockContractDetailBySymbol(symbol)
-            apiName = 'getStockContractDetailBySymbol'
+        const requestDetail = () => {
+            if (isSpotCryptoDetailLayout) {
+                return {
+                    promise: queryUsCryptoDetail(symbol, detailLangParams),
+                    apiName: 'queryUsCryptoDetail',
+                }
+            }
+            if (isRwaContractMode) {
+                return {
+                    promise: queryContractDetail(symbol, detailLangParams),
+                    apiName: 'queryContractDetail',
+                }
+            }
+            return {
+                promise: getStockContractDetailBySymbol(symbol),
+                apiName: 'getStockContractDetailBySymbol',
+            }
         }
 
-        fetchDetail
-            .then((res) => {
-                if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                if (res?.extra?.code !== 0 || !res?.data) {
-                    setDetailRequestFailed(true)
-                    return
-                }
-                const normalizedDetail = normalizeDetailResponse(res.data, symbol)
-                setDetailRequestFailed(false)
-                setDetailContract(normalizedDetail)
-                dispatch(setCurrentContract({ ...normalizedDetail }))
-            })
-            .catch((err) => {
-                if (!isActive || fetchSeq !== fetchSeqRef.current) return
-                console.warn(`[ContractDetails] ${apiName} error:`, err)
-                setDetailRequestFailed(true)
-            })
-            .finally(() => {
-                if (isActive && fetchSeq === fetchSeqRef.current) {
+        const scheduleRetry = () => {
+            // 首次失败立即重试一次，之后按指数避让在后台持续重试，页面保留上一次数据，用户无感
+            const delay =
+                attempt <= 1
+                    ? 0
+                    : Math.min(
+                          DETAIL_RETRY_BASE_DELAY * Math.pow(2, attempt - 2),
+                          DETAIL_RETRY_MAX_DELAY,
+                      )
+            retryTimer = setTimeout(runFetch, delay)
+        }
+
+        const handleFailure = (apiName, err) => {
+            if (!isActive || fetchSeq !== fetchSeqRef.current) return
+            console.warn(`[ContractDetails] ${apiName} error (attempt ${attempt}):`, err)
+            // 首次请求返回后即结束 loading；失败时不覆盖已有数据，仅在无数据时暴露错误态
+            setDetailLoading(false)
+            setDetailRequestFailed(true)
+            scheduleRetry()
+        }
+
+        function runFetch() {
+            if (!isActive || fetchSeq !== fetchSeqRef.current) return
+            attempt += 1
+            const { promise, apiName } = requestDetail()
+            promise
+                .then((res) => {
+                    if (!isActive || fetchSeq !== fetchSeqRef.current) return
+                    if (res?.extra?.code !== 0 || !res?.data) {
+                        handleFailure(apiName, new Error('invalid detail response'))
+                        return
+                    }
+                    const normalizedDetail = normalizeDetailResponse(res.data, symbol)
+                    contractDetailCache.set(cacheKey, normalizedDetail)
+                    setDetailRequestFailed(false)
                     setDetailLoading(false)
-                }
-            })
+                    setDetailContract(normalizedDetail)
+                    dispatch(setCurrentContract({ ...normalizedDetail }))
+                })
+                .catch((err) => {
+                    handleFailure(apiName, err)
+                })
+        }
+
+        runFetch()
 
         return () => {
             isActive = false
+            if (retryTimer) {
+                clearTimeout(retryTimer)
+            }
         }
     }, [
         contractPreview,
@@ -540,6 +590,9 @@ export default function TradeContractDetails({ route }) {
                     extInfo={extInfo}
                     market={market}
                     precision={precision}
+                    // HTTP 详情未完成前保持骨架，避免 WS/预览价先闪再按精度重绘
+                    httpQuoteReady={!detailLoading && !!detailContract && !detailRequestFailed}
+                    maskQuoteForOpening={maskQuoteForOpening}
                 />
                 {/* 图表优先使用路由 symbol 首帧渲染，避免先显示旧标的再切换。 */}
                 {symbol ? (
@@ -549,14 +602,41 @@ export default function TradeContractDetails({ route }) {
                             { height: chartHeight, minHeight: chartHeight },
                         ]}
                     >
-                        <KLinePage
-                            key={`${symbol}-${resolvedContractType}`}
+                        <OpeningCountdownPanel
+                            mode={isRwaContractMode ? 'rwaContract' : 'cryptoContract'}
+                            source={detailContract ?? routeContractInfo ?? route.params}
+                            openTime={
+                                detailContract?.open_time ??
+                                detailContract?.openTime ??
+                                routeContractInfo?.open_time ??
+                                routeContractInfo?.openTime ??
+                                route.params?.open_time ??
+                                route.params?.openTime
+                            }
+                            openStatus={
+                                detailContract?.open_status ??
+                                detailContract?.openStatus ??
+                                routeContractInfo?.open_status ??
+                                routeContractInfo?.openStatus ??
+                                route.params?.open_status ??
+                                route.params?.openStatus
+                            }
+                            ticker={market}
+                            tickerPrice={market?.latestPrice}
                             symbol={symbol}
-                            type={resolvedContractType}
-                            isContract={true}
-                            contractWsV2={isContractV2}
-                            pricePrecision={detailContract?.pricePrecision}
-                        />
+                            icons={detailContract?.icons ?? detailContract?.logo}
+                            product={detailContract?.product ?? (isRwaContractMode ? 2 : 3)}
+                            onContentVisibleChange={onOpeningContentVisibleChange}
+                        >
+                            <KLinePage
+                                key={`${symbol}-${resolvedContractType}`}
+                                symbol={symbol}
+                                type={resolvedContractType}
+                                isContract={true}
+                                contractWsV2={isContractV2}
+                                pricePrecision={detailContract?.pricePrecision}
+                            />
+                        </OpeningCountdownPanel>
                         <View
                             pointerEvents="auto"
                             accessibilityElementsHidden
@@ -575,12 +655,15 @@ export default function TradeContractDetails({ route }) {
                     textStyle={styles.tradeButtonText}
                     textClassName=""
                     onPress={handleTradePress}
-                    type="darkdeal"
+                    // contrast 会跟随主题反色（浅色=黑底白字/深色=白底黑字）；
+                    // 原来的 darkdeal 在浅色主题下是白底白字，等于按钮消失
+                    type="contrast"
                 >
                     {t('commonall_enterfield_btn_trade')}
                 </AppButton>
             ) : (
                 <View
+                    className="bg-[--color-border-line]"
                     style={[
                         styles.bottomAction,
                         styles.spotDisabledBar,
@@ -591,6 +674,7 @@ export default function TradeContractDetails({ route }) {
                     accessibilityState={{ disabled: true }}
                 >
                     <AppText
+                        className="text-[--color-text-subtle]"
                         fontFamily="medium"
                         style={styles.spotDisabledBarText}
                         useFontForAllLanguages
@@ -658,10 +742,10 @@ export default function TradeContractDetails({ route }) {
                     style={styles.emptyStateWrap}
                     className="flex-col items-center justify-center"
                 >
-                    <NoDataIcon size={96} fill="rgba(255, 255, 255, 0.40)" />
+                    <NoDataIcon size={96} fill={colors.subtleWeakText} />
                     <AppText
                         className="text-[12px] font-[400] text-center mt-[20px]"
-                        style={[styles.emptyText, { color: FIXED_DARK_COLORS.subtleText }]}
+                        style={[styles.emptyText, { color: colors.subtleText }]}
                         fontFamily="regular"
                     >
                         {t('common_no_related_data')}
@@ -671,20 +755,15 @@ export default function TradeContractDetails({ route }) {
         )
     }
 
-    const showLoadErrorState = detailRequestFailed && !detailLoading // && !detailContract
+    // 有数据（含上一次成功的数据）时不展示错误页，后台会持续指数避让重试；仅无数据时兜底错误页
+    const showLoadErrorState = detailRequestFailed && !detailLoading && !detailContract
 
     return (
-        <View
-            style={[
-                FIXED_DARK_THEME,
-                styles.root,
-                { backgroundColor: FIXED_DARK_COLORS.background },
-            ]}
-        >
+        <View style={[styles.root, { backgroundColor: colors.background }]}>
             <StatusBar
-                style="light"
+                style={isDarkTheme ? 'light' : 'dark'}
                 translucent={true}
-                backgroundColor={FIXED_DARK_COLORS.background}
+                backgroundColor={colors.background}
             />
 
             <HStack
@@ -700,7 +779,7 @@ export default function TradeContractDetails({ route }) {
                         symbol={symbol}
                         contractDetailOverride={detailContract}
                         onContractSymbolSelect={handleContractSymbolSelect}
-                        forceContractDialogDark
+                        forceContractDialogDark={isDarkTheme}
                         disableSymbolPicker={isSpotCryptoDetailLayout}
                         spotCryptoDetailLayout={isSpotCryptoDetailLayout}
                         showChartButton={false}
@@ -715,14 +794,14 @@ export default function TradeContractDetails({ route }) {
                 <View style={styles.errorStateWrap}>
                     <NetworkError size={112} />
                     <AppText
-                        style={styles.errorStateTitle}
+                        style={[styles.errorStateTitle, { color: colors.text }]}
                         className="text-center"
                         fontFamily="regular"
                     >
                         {t('market_list_error_title')}
                     </AppText>
                     <AppText
-                        style={[styles.errorStateDesc, { color: FIXED_DARK_COLORS.subtleText }]}
+                        style={[styles.errorStateDesc, { color: colors.subtleText }]}
                         className="text-center"
                         fontFamily="regular"
                     >
@@ -745,7 +824,7 @@ export default function TradeContractDetails({ route }) {
                             // styles.tabBarWrap,
                             {
                                 borderBottomWidth: StyleSheet.hairlineWidth,
-                                borderBottomColor: FIXED_DARK_COLORS.borderLine,
+                                borderBottomColor: colors.borderLine,
                             },
                         ]}
                     >
@@ -769,8 +848,8 @@ export default function TradeContractDetails({ route }) {
                                             {
                                                 color:
                                                     activeTab === tab.key
-                                                        ? FIXED_DARK_COLORS.text
-                                                        : FIXED_DARK_COLORS.subtleText,
+                                                        ? colors.text
+                                                        : colors.subtleText,
                                             },
                                         ]}
                                         fontFamily="medium"
@@ -781,7 +860,7 @@ export default function TradeContractDetails({ route }) {
                                         <View
                                             style={[
                                                 styles.tabActiveDash,
-                                                { backgroundColor: FIXED_DARK_COLORS.text },
+                                                { backgroundColor: colors.text },
                                             ]}
                                         />
                                     ) : null}
@@ -876,13 +955,13 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     spotDisabledBar: {
-        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+        // 底色改走 --color-border-line（深色值与原来的 rgba(255,255,255,0.12) 完全一致）
         alignItems: 'center',
         justifyContent: 'center',
     },
     spotDisabledBarText: {
+        // 文字色改走 --color-text-subtle（深色值与原来的 rgba(255,255,255,0.5) 完全一致）
         fontSize: proportionalFontScale(16),
-        color: 'rgba(255, 255, 255, 0.5)',
     },
     emptyStateWrap: {
         flex: 1,
@@ -899,7 +978,6 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(20),
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(22),
-        color: FIXED_DARK_COLORS.text,
     },
     errorStateDesc: {
         marginTop: proportionalVerticalScale(8),

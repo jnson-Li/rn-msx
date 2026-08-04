@@ -5,6 +5,23 @@ import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
+import OpeningCountdown from '@/components/OpeningCountdown'
+import {
+    ListOpeningCountdownProvider,
+    resolveSearchStatusInfoRequestItem,
+    useEnqueueOpeningCountdownOnExpire,
+    useListOpeningCountdownContext,
+} from '@/features/opening-countdown'
+import {
+    useMiniTickerQuoteMap,
+} from '@/features/market/realtime/useMiniTickerQuoteMap'
+import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
+import {
+    getSearchMiniTickerItemKey,
+    normalizeSearchMiniTickerItem,
+    normalizeSearchMiniTickerList,
+    resolveSearchMiniTickerCategoryHint,
+} from '@/features/market/realtime/searchMiniTicker'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
 import {
@@ -18,6 +35,10 @@ import dayjs from 'dayjs'
 import SearchResultEmpty from '@/assets/icon/search/SearchResultEmpty'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import {
+    isMiniTickerDashPlaceholder,
+    MINI_TICKER_DASH,
+} from '@/features/market/realtime/miniTickerUtils'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import {
     getItemProduct,
@@ -195,31 +216,80 @@ const CategoryTab = ({ activeKey, onTabChange }) => {
     )
 }
 
-const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => {
+const TradingItem = ({
+    item,
+    keyword,
+    category,
+    quote,
+    isWsQuoteEnabled = false,
+    onPress,
+    onToggleFavorite,
+}) => {
     const { theme, priceColorConfig } = useSelector((state) => state.user)
 
     const colors = jsTheme[theme]
     const { i18n, t } = useTranslation()
     const language = i18n.resolvedLanguage ?? i18n.language
-    const change = item.chg_pct ?? 0
+    const livePrice = quote?.price ?? quote?.lastPrice
+    const liveChange = quote?.changePct ?? quote?.todaysChangePerc
+    const isLivePriceDash = isMiniTickerDashPlaceholder(livePrice)
+    const isLiveChangeDash = isMiniTickerDashPlaceholder(liveChange)
+    // WS 命中后推什么展示什么（含 "--" / 价格为 0）；未命中回退 HTTP
+    const price =
+        isWsQuoteEnabled && quote != null
+            ? isLivePriceDash
+                ? MINI_TICKER_DASH
+                : Number(livePrice ?? 0)
+            : (item.price ?? livePrice)
+    const change =
+        isWsQuoteEnabled && quote != null && liveChange != null && liveChange !== ''
+            ? isLiveChangeDash
+                ? MINI_TICKER_DASH
+                : Number(liveChange)
+            : (item.chg_pct ?? Number(liveChange) ?? 0)
+    const isChangeDash = isMiniTickerDashPlaceholder(change)
     const changeColor =
-        change > 0
-            ? priceColorConfig?.upColor || colors.colorTextUp
-            : change < 0
-              ? priceColorConfig?.downColor || colors.colorTextDown
-              : colors.colorTextSubtle
-    const changeText =
-        change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
+        isChangeDash
+            ? colors.colorTextSubtle
+            : change > 0
+              ? priceColorConfig?.upColor || colors.colorTextUp
+              : change < 0
+                ? priceColorConfig?.downColor || colors.colorTextDown
+                : colors.colorTextSubtle
+    const changeText = isChangeDash
+        ? '--%'
+        : change > 0
+          ? `+${Number(change).toFixed(2)}%`
+          : change < 0
+            ? `${Number(change).toFixed(2)}%`
+            : '0.00%'
     const showFavorite = category !== 'crypto'
     const product = item.product ?? (category === 'crypto' ? 3 : category === 'contract' ? 2 : 1)
-    const symbolItem = { ...item, product: getItemProduct({ ...item, product }) }
-    const activeCategoryKey = resolveSearchActiveCategoryKey(category)
+    const symbolItem = { ...item, product }
+    const activeCategoryKey =
+        category === 'crypto' ? 'crypto' : category === 'contract' ? 'crypto_futures' : 'rwa'
     const primarySymbol = getMarketRowPrimarySymbol(symbolItem, activeCategoryKey)
     const subtitleText = getMarketRowSubtitle(symbolItem, language)
     const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
     const showPerpetualTag = shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
     const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem)
     const highlightColor = colors.colorTextGreenDeep
+    const rowItem = useMemo(
+        () => normalizeSearchMiniTickerItem(item, category) || { ...item, __searchCategory: category },
+        [item, category],
+    )
+    const countdownCtx = useListOpeningCountdownContext()
+    const { showCountdown: showOpeningCountdown, openTime: gateOpenTime } =
+        countdownCtx?.getRowCountdownState?.(rowItem) ?? {
+            showCountdown: false,
+            openTime: undefined,
+        }
+    useEnqueueOpeningCountdownOnExpire({
+        enabled: !!showOpeningCountdown,
+        openTime: gateOpenTime,
+        item: rowItem,
+        enqueueExpired: countdownCtx?.enqueueExpired,
+    })
 
     const renderSymbolBlock = () => {
         if (!useStackedLayout) {
@@ -299,7 +369,14 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
 
     return (
         <Pressable
-            onPress={() => onPress?.(item)}
+            onPress={() => {
+                const enriched = countdownCtx?.enrichItemForNavigation?.(rowItem) ?? rowItem
+                onPress?.({
+                    ...item,
+                    openStatus: enriched.openStatus ?? enriched.open_status ?? item.openStatus,
+                    open_status: enriched.open_status ?? enriched.openStatus ?? item.open_status,
+                })
+            }}
             style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -322,22 +399,28 @@ const TradingItem = ({ item, keyword, category, onPress, onToggleFavorite }) => 
                 />
             </View>
             <View style={{ flex: 1, marginLeft: 10, minWidth: 0 }}>{renderSymbolBlock()}</View>
-            <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
-                <AppText
-                    style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                >
-                    ${formatNumberWithCommasFixed2(item.price, '--')}
-                </AppText>
-                <AppText
-                    style={{ fontSize: 12, color: changeColor, marginTop: 2 }}
-                    fontFamily="regular"
-                    useFontForAllLanguages
-                >
-                    {changeText}
-                </AppText>
-            </View>
+            {showOpeningCountdown ? (
+                <View style={{ marginRight: showFavorite ? 12 : 0 }}>
+                    <OpeningCountdown targetTimestamp={gateOpenTime} />
+                </View>
+            ) : (
+                <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
+                    <AppText
+                        style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
+                        ${formatNumberWithCommasFixed2(price, '--')}
+                    </AppText>
+                    <AppText
+                        style={{ fontSize: 12, color: changeColor, marginTop: 2 }}
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
+                        {changeText}
+                    </AppText>
+                </View>
+            )}
             {showFavorite && (
                 <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item, category)}>
                     <FavoriteIcon isCheck={item.is_collect === 1} />
@@ -455,14 +538,81 @@ const SearchResultList = ({
     onSearchResultsChange,
     onToast,
     onRequireLogin,
+    enabled = true,
 }) => {
     const [activeTab, setActiveTab] = useState('all')
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
+    const isWsQuoteEnabled = useMarketWsQuoteEnabled()
 
     const isAllTab = activeTab === 'all'
+
+    const rwaQuoteItems = useMemo(
+        () => normalizeSearchMiniTickerList(searchResults?.rwa, 'rwa'),
+        [searchResults?.rwa],
+    )
+    const cryptoQuoteItems = useMemo(
+        () => normalizeSearchMiniTickerList(searchResults?.crypto, 'crypto'),
+        [searchResults?.crypto],
+    )
+    const contractQuoteItems = useMemo(
+        () => normalizeSearchMiniTickerList(searchResults?.contract, 'contract'),
+        [searchResults?.contract],
+    )
+
+    const allTradingItems = useMemo(
+        () => [...rwaQuoteItems, ...cryptoQuoteItems, ...contractQuoteItems],
+        [rwaQuoteItems, cryptoQuoteItems, contractQuoteItems],
+    )
+
+    const rwaQuoteMap = useMiniTickerQuoteMap(
+        rwaQuoteItems,
+        getSearchMiniTickerItemKey,
+        isWsQuoteEnabled,
+        resolveSearchMiniTickerCategoryHint('rwa'),
+    )
+    const cryptoQuoteMap = useMiniTickerQuoteMap(
+        cryptoQuoteItems,
+        getSearchMiniTickerItemKey,
+        isWsQuoteEnabled,
+        resolveSearchMiniTickerCategoryHint('crypto'),
+    )
+    const contractQuoteMap = useMiniTickerQuoteMap(
+        contractQuoteItems,
+        getSearchMiniTickerItemKey,
+        isWsQuoteEnabled,
+        resolveSearchMiniTickerCategoryHint('contract'),
+    )
+
+    const quoteMapByCategory = useMemo(
+        () => ({
+            rwa: rwaQuoteMap,
+            crypto: cryptoQuoteMap,
+            contract: contractQuoteMap,
+        }),
+        [rwaQuoteMap, cryptoQuoteMap, contractQuoteMap],
+    )
+
+    const mergedQuoteMap = useMemo(
+        () => ({
+            ...rwaQuoteMap,
+            ...cryptoQuoteMap,
+            ...contractQuoteMap,
+        }),
+        [rwaQuoteMap, cryptoQuoteMap, contractQuoteMap],
+    )
+
+    const resolveRequestItem = useCallback(
+        ({ item }) =>
+            resolveSearchStatusInfoRequestItem({
+                scene: 'all',
+                category: item?.__searchCategory,
+                item,
+            }),
+        [],
+    )
 
     const updateCollectState = useCallback(
         (category, symbol, isCollect) => {
@@ -569,67 +719,89 @@ const SearchResultList = ({
     if (!searchResults) return null
 
     const isEmpty = sections.length === 0
-    // console.log('[search] sections >', sections[0].items)
     return (
-        <View style={{ flex: 1 }}>
-            <CategoryTab activeKey={activeTab} onTabChange={setActiveTab} />
-            {isEmpty ? (
-                <View style={{ flex: 1, alignItems: 'center', paddingTop: 150 }}>
-                    <SearchResultEmpty />
-                    <AppText
-                        style={{ fontSize: 14, color: colors.colorTextSubtle, marginTop: 22 }}
-                        fontFamily="regular"
+        <ListOpeningCountdownProvider
+            mainTabKey="search"
+            categoryKey={activeTab}
+            quoteMap={mergedQuoteMap}
+            getItemKey={getSearchMiniTickerItemKey}
+            items={allTradingItems}
+            enabled={enabled}
+            resolveRequestItem={resolveRequestItem}
+        >
+            <View style={{ flex: 1 }}>
+                <CategoryTab activeKey={activeTab} onTabChange={setActiveTab} />
+                {isEmpty ? (
+                    <View style={{ flex: 1, alignItems: 'center', paddingTop: 150 }}>
+                        <SearchResultEmpty />
+                        <AppText
+                            style={{ fontSize: 14, color: colors.colorTextSubtle, marginTop: 22 }}
+                            fontFamily="regular"
+                        >
+                            {t('search_no_results')}
+                        </AppText>
+                    </View>
+                ) : (
+                    <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{ paddingBottom: 20 }}
                     >
-                        {t('search_no_results')}
-                    </AppText>
-                </View>
-            ) : (
-                <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingBottom: 20 }}
-                >
-                    {sections.map(({ key, items, hasMore }) => {
-                        const titleKey = SECTION_TITLE_KEY[key]
-                        const isTrading = TRADING_KEYS.has(key)
+                        {sections.map(({ key, items, hasMore }) => {
+                            const titleKey = SECTION_TITLE_KEY[key]
+                            const isTrading = TRADING_KEYS.has(key)
 
-                        return (
-                            <CategorySection
-                                key={key}
-                                title={t(titleKey)}
-                                showViewMore={hasMore}
-                                onViewMore={() => {
-                                    if (onViewMore) {
-                                        onViewMore(key)
-                                    } else {
-                                        setActiveTab(key)
-                                    }
-                                }}
-                            >
-                                {items.map((item, idx) =>
-                                    isTrading ? (
-                                        <TradingItem
-                                            key={`${key}-${item.symbol}-${idx}`}
-                                            item={item}
-                                            keyword={searchText}
-                                            category={key}
-                                            onPress={() => onItemPress?.(item, key)}
-                                            onToggleFavorite={handleToggleFavorite}
-                                        />
-                                    ) : (
-                                        <InfoItem
-                                            key={`${key}-${item.id}`}
-                                            item={item}
-                                            keyword={searchText}
-                                            onPress={() => onInfoPress?.(item, key)}
-                                        />
-                                    ),
-                                )}
-                            </CategorySection>
-                        )
-                    })}
-                </ScrollView>
-            )}
-        </View>
+                            return (
+                                <CategorySection
+                                    key={key}
+                                    title={t(titleKey)}
+                                    showViewMore={hasMore}
+                                    onViewMore={() => {
+                                        if (onViewMore) {
+                                            onViewMore(key)
+                                        } else {
+                                            setActiveTab(key)
+                                        }
+                                    }}
+                                >
+                                    {items.map((item, idx) =>
+                                        isTrading ? (
+                                            <TradingItem
+                                                key={`${key}-${item.symbol}-${idx}`}
+                                                item={item}
+                                                keyword={searchText}
+                                                category={key}
+                                                isWsQuoteEnabled={isWsQuoteEnabled}
+                                                quote={
+                                                    quoteMapByCategory[key]?.[
+                                                        getSearchMiniTickerItemKey(
+                                                            normalizeSearchMiniTickerItem(
+                                                                item,
+                                                                key,
+                                                            ) || item,
+                                                        )
+                                                    ]
+                                                }
+                                                onPress={(navItem) =>
+                                                    onItemPress?.(navItem ?? item, key)
+                                                }
+                                                onToggleFavorite={handleToggleFavorite}
+                                            />
+                                        ) : (
+                                            <InfoItem
+                                                key={`${key}-${item.id}`}
+                                                item={item}
+                                                keyword={searchText}
+                                                onPress={() => onInfoPress?.(item, key)}
+                                            />
+                                        ),
+                                    )}
+                                </CategorySection>
+                            )
+                        })}
+                    </ScrollView>
+                )}
+            </View>
+        </ListOpeningCountdownProvider>
     )
 }
 

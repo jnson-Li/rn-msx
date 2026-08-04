@@ -34,7 +34,6 @@ async function registerForPushNotificationsAsync() {
         }
         const projectId =
             Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId
-        console.log('[ projectId ] >', projectId)
         if (!projectId) {
             handleRegistrationError('Project ID not found')
         }
@@ -44,7 +43,6 @@ async function registerForPushNotificationsAsync() {
                     projectId,
                 })
             ).data
-            console.log('pushTokenString', pushTokenString)
             return pushTokenString
         } catch (e) {
             handleRegistrationError(`${e}`)
@@ -94,7 +92,6 @@ export default function useNotifications() {
         const responseListener = Notifications.addNotificationResponseReceivedListener(
             (response) => {
                 setNotificationResponse(response)
-                console.log('Notification clicked:', response)
             },
         )
 

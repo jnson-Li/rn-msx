@@ -135,7 +135,6 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
 
     const handleSendSubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
             send({
                 action: 'subscribe',
                 symbol: `${
@@ -151,7 +150,6 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
     }
     const handleSendUnsubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
             send({
                 action: 'unsubscribe',
                 symbol: `${
@@ -218,10 +216,7 @@ const DetailHeader = ({ currentUS, showChartButton = true }) => {
         </SkeletonLoading>
     )
 
-    // console.log('[ searchValue ] >', searchValue)
     // console.warn('[ index---currentUS ] >', currentUS)
-
-    // console.log('[ usSharesInput ] >', usSharesInput)
 
     return (
         <HStack className="items-center justify-between w-full" style={styles.container}>

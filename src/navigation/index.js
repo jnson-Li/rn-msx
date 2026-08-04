@@ -21,6 +21,10 @@ import TradeRealtimeScope, {
     isTradeRealtimeRouteActive,
 } from '@/features/trade/shared/context/TradeRealtimeScope'
 
+// 必须放在组件外：写在 RootRouter 内部会让每次 render 都生成新的 Navigator 组件类型，
+// React 会把整棵导航树卸载重挂（退出登录时 resetAppSession 触发 render，登录页因此挂载两次）
+const RootNavigator = createNativeStackNavigator()
+
 const BOTTOM_TAB_ROUTES = new Set([
     'HomePage',
     'MarketPage',
@@ -139,9 +143,9 @@ function CustomHeader({ back, navigation, options, themeVars }) {
 }
 
 export default function RootRouter() {
-    const RootNavigator = createNativeStackNavigator()
     const { t } = useTranslation()
-    const { theme } = useSelector((state) => state.user)
+    // 只订阅 theme：整块订阅 state.user 会让 resetAppSession 等动作无谓地重渲染整个导航树
+    const theme = useSelector((state) => state.user.theme)
     const lastBackPressTimeRef = useRef(0)
     const [tradeRoutesActive, setTradeRoutesActive] = useState(false)
 

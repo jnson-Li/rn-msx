@@ -3,6 +3,7 @@ import { Dimensions, Platform, StyleSheet, Pressable, View, useColorScheme } fro
 import { useSelector, useDispatch } from 'react-redux'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
+import { useFocusEffect } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { VStack } from '@/components/ui'
@@ -156,16 +157,28 @@ export default function PreferenceSettings() {
     })
     const refreshUserProfile = useRefreshUserProfile()
 
+    const loadUserProfile = useCallback(async () => {
+        try {
+            await refreshUserProfile()
+        } catch (error) {
+            console.log('[PreferenceSettings] refresh profile failed:', error?.message || error)
+        }
+    }, [refreshUserProfile])
+
+    useFocusEffect(
+        useCallback(() => {
+            loadUserProfile()
+        }, [loadUserProfile]),
+    )
+
     const systemColorScheme = useColorScheme()
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
     const colors = jsTheme[activeColorScheme]
-    console.log('[ 当前主题 ] >', systemColorScheme, followTheSystem, theme)
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
     const colorStyleCardRef = useRef(null)
     const [loading, setLoading] = useState(false)
     const [activeSheet, setActiveSheet] = useState(null)
-    console.log('[ PreferenceSettings ] >', userInfo)
     const themeOptions = useMemo(
         () => [
             {
@@ -310,7 +323,6 @@ export default function PreferenceSettings() {
         if (activeSheet) return
         colorStyleCardRef.current?.open()
     }, [activeSheet])
-
     const toggleOneClickCloseConfirm = useCallback(async () => {
         setLoading(true)
         try {
@@ -331,6 +343,56 @@ export default function PreferenceSettings() {
                 type: 'error',
             })
             console.error('One click close preference change error:', error)
+        } finally {
+            setLoading(false)
+        }
+    }, [dispatch, toast])
+
+    const toggleContractAlert = useCallback(async () => {
+        setLoading(true)
+        try {
+            const res = await updateUserPreference({
+                contract_alert: userInfo?.preference?.contract_alert !== 0 ? 0 : 1,
+            })
+            if (res.extra.code == 0) {
+                await refreshUserProfile()
+            } else {
+                toast.show({
+                    message: 'Failed to update preference. Please try again.',
+                    type: 'error',
+                })
+            }
+        } catch (error) {
+            toast.show({
+                message: 'Failed to update preference. Please try again.',
+                type: 'error',
+            })
+            console.error('Contract alert preference change error:', error)
+        } finally {
+            setLoading(false)
+        }
+    }, [dispatch, toast])
+
+    const toggleSpotAlert = useCallback(async () => {
+        setLoading(true)
+        try {
+            const res = await updateUserPreference({
+                spot_alert: userInfo?.preference?.spot_alert !== 0 ? 0 : 1,
+            })
+            if (res.extra.code == 0) {
+                await refreshUserProfile()
+            } else {
+                toast.show({
+                    message: 'Failed to update preference. Please try again.',
+                    type: 'error',
+                })
+            }
+        } catch (error) {
+            toast.show({
+                message: 'Failed to update preference. Please try again.',
+                type: 'error',
+            })
+            console.error('Spot alert preference change error:', error)
         } finally {
             setLoading(false)
         }
@@ -411,20 +473,80 @@ export default function PreferenceSettings() {
                     </AppText>
                     <View style={styles.switchWrap}>
                         <TouchableSwitch
-                            containerWidth={50}
+                             containerWidth={36}
                             containerHeight={20}
-                            toggleWidth={26}
-                            toggleHeight={18}
-                            travelDistance={22}
-                            toggleColor={jsTheme[activeColorScheme].bgColor}
-                            containerColor={jsTheme[activeColorScheme].colorTextGreenDeep}
-                            activeColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
+                            toggleWidth={16}
+                            toggleHeight={16}
+                            travelDistance={18}
+                            activeColor={jsTheme[activeColorScheme].colorTextGreenDeep}
+                            toggleColor={activeColorScheme === 'light' ? '#FFFFFF' : (userInfo?.preference?.one_click_close == 1 ? '#000000' : '#FFFFFF')}
+                            containerColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
                             isChecked={userInfo?.preference?.one_click_close == 1}
                             onToggle={toggleOneClickCloseConfirm}
                             disabled={loading}
                         ></TouchableSwitch>
                     </View>
                 </Pressable>
+
+                <Pressable
+                    className="flex flex-row items-center justify-between"
+                    style={styles.settingRow}
+                    disabled={loading}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={[styles.settingLabel, styles.switchSettingLabel]}
+                        fontFamily="medium"
+                    >
+                        {t('account_asset_contract_open_confirm', {
+                            defaultValue: '合约开仓二次确认',
+                        })}
+                    </AppText>
+                    <View style={styles.switchWrap}>
+                        <TouchableSwitch
+                            containerWidth={36}
+                            containerHeight={20}
+                            toggleWidth={16}
+                            toggleHeight={16}
+                            travelDistance={18}
+                            toggleColor={activeColorScheme === 'light' ? '#FFFFFF' : (userInfo?.preference?.contract_alert === 1 ? '#000000' : '#FFFFFF')}
+                            containerColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
+                            activeColor={jsTheme[activeColorScheme].colorTextGreenDeep}
+                            isChecked={userInfo?.preference?.contract_alert === 1}
+                            onToggle={toggleContractAlert}
+                            disabled={loading}
+                        ></TouchableSwitch>
+                    </View>
+                </Pressable>
+
+                {/* <Pressable
+                    className="flex flex-row items-center justify-between"
+                    style={styles.settingRow}
+                    disabled={loading}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={[styles.settingLabel, styles.switchSettingLabel]}
+                        fontFamily="medium"
+                    >
+                        {t('account_asset_spot_open_confirm', { defaultValue: '现货开仓二次确认' })}
+                    </AppText>
+                    <View style={styles.switchWrap}>
+                        <TouchableSwitch
+                            containerWidth={50}
+                            containerHeight={20}
+                            toggleWidth={26}
+                            toggleHeight={18}
+                            travelDistance={22}
+                            toggleColor={jsTheme[activeColorScheme].bgColor}
+                            containerColor={jsTheme[activeColorScheme].colorBackgroundPrimary300}
+                            activeColor={jsTheme[activeColorScheme].colorTextGreenDeep}
+                            isChecked={userInfo?.preference?.spot_alert === 1}
+                            onToggle={toggleSpotAlert}
+                            disabled={loading}
+                        ></TouchableSwitch>
+                    </View>
+                </Pressable> */}
             </VStack>
 
             <BottomCard

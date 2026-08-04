@@ -173,7 +173,9 @@ const StageSliderReanimated = React.forwardRef<StageSliderRef, Props>(
         const tooltipOpacity = useSharedValue(0)
         const layoutReady = trackWidth > 0
         const r = circleRadius
-        const paddingH = r
+        const thumbRadius = dotSize / 2
+        // 内边距需同时容纳刻度圆点与拇指，避免滑到两端时被父级 overflow 裁切
+        const paddingH = Math.max(r, thumbRadius)
         const effectiveWidth = Math.max(0, trackWidth - paddingH * 2)
         const centerY = trackHeight / 2
 
@@ -283,17 +285,25 @@ const StageSliderReanimated = React.forwardRef<StageSliderRef, Props>(
 
         // 拇指（中心对齐）
         const thumbStyle = useAnimatedStyle(() => ({
-            left: progressX.value - r,
-            top: dotSize,
+            left: progressX.value - thumbRadius,
+            top: centerY - thumbRadius,
             width: dotSize,
             height: dotSize,
-            borderRadius: dotSize / 2,
+            borderRadius: thumbRadius,
         }))
 
-        // 提示显隐
-        const tooltipStyle = useAnimatedStyle(() => ({
-            opacity: tooltipOpacity.value,
-        }))
+        // 提示：靠近两端时水平偏移，避免被父级 overflow / 右侧面板裁切
+        const tooltipWidth = 36
+        const tooltipStyle = useAnimatedStyle(() => {
+            const half = tooltipWidth / 2
+            const idealLeft = progressX.value - half
+            const maxLeft = Math.max(0, trackWidth - tooltipWidth)
+            const clampedLeft = wClamp(idealLeft, 0, maxLeft)
+            return {
+                opacity: tooltipOpacity.value,
+                transform: [{ translateX: clampedLeft - idealLeft }],
+            }
+        })
 
         const onLayout = (e: LayoutChangeEvent) => setTrackWidth(e.nativeEvent.layout.width)
 

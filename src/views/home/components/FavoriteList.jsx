@@ -55,18 +55,15 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
     const [orderType, setOrderType] = useState('')
     const countRef = useRef(0)
     const prevInnerY = useSharedValue(0)
-    console.log('[ scrollEnabled ] >', isFull, scrollEnabled)
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
             const y = Math.round(e.contentOffset.y)
             const dy = y - prevInnerY.value
             const hh = Math.round(headerHeight.value)
             prevInnerY.value = y
-            console.log('[ 关注子组件 ] >', y, dy, outerScrollY.value, hh)
             // 向上滚动（dy > 0）驱动外层上推
             if (y > 0 && dy > 0 && outerScrollY.value < hh) {
                 const nextOuter = Math.min(hh, outerScrollY.value + dy)
-                console.log('[ 关注组件上滑 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 prevInnerY.value = 0
@@ -75,7 +72,6 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
             // 向下 overscroll，驱动外层下拉
             if (y < 0 && outerScrollY.value > 0) {
                 const nextOuter = Math.max(0, outerScrollY.value + y)
-                console.log('[ 关注组件下拉 ] >', nextOuter)
                 scrollTo(outerRef, 0, nextOuter, false)
                 outerScrollY.value = nextOuter
                 prevInnerY.value = 0
@@ -158,7 +154,6 @@ const FavoriteList = ({ Stext = '', outerScrollY, headerHeight, outerRef, scroll
             })
                 .then((res) => {
                     if (!isMountedRef.current) return
-                    console.log('[ RWA关注列表 ] >', typeof res.data?.total)
                     if (res.data.data.length && res.data.data.length > 0) {
                         setStonkFavoriteList(res.data.data)
                         // pageRef.current = res.data.data.length

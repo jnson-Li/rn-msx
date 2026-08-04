@@ -37,9 +37,9 @@ const HomeDrawer = () => {
     // const bottomCardRef = useRef(null)
     const { t, i18n } = useTranslation()
     const [logOutModal, setLogOutModal] = useState(false)
+    const [loggingOut, setLoggingOut] = useState(false)
 
     // const [languageModal, setLanguageModal] = useState(false)
-    console.log('[ HomeDrawerlanguage ] >', language)
     // const connectWellet = async () => {
     //     const deepLink = `okx://wallet/dapp_sign?type=personal_sign&message=${
     //         message
@@ -55,12 +55,19 @@ const HomeDrawer = () => {
     //     setLanguageModal(false)
     // }
     const logOut = async () => {
-        setLogOutModal(false)
-        await clearSessionAndLogout()
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
+        if (loggingOut) return
+
+        // 弹窗保持打开并置为 loading，退出接口有网络往返，先关弹窗会让用户以为没点上
+        setLoggingOut(true)
+        try {
+            // 跳转登录页由 clearSessionAndLogout 内部统一处理，这里不要再 reset 一次
+            await clearSessionAndLogout()
+        } finally {
+            // 成功路径下本页已被 reset 卸载，setState 是空操作；
+            // 这里主要兜底异常路径，避免弹窗永远卡在 loading
+            setLoggingOut(false)
+            setLogOutModal(false)
+        }
     }
     return (
         <SafeAreaView className="w-full h-full">
@@ -187,6 +194,8 @@ const HomeDrawer = () => {
                     onClose={() => {
                         setLogOutModal(false)
                     }}
+                    closeOnOverlayClick={!loggingOut}
+                    isKeyboardDismissable={!loggingOut}
                     size="md"
                 >
                     <ModalBackdrop className="bg-[#222]" />
@@ -210,6 +219,7 @@ const HomeDrawer = () => {
                         </ModalBody>
                         <ModalFooter>
                             <Button
+                                isDisabled={loggingOut}
                                 onPress={() => {
                                     setLogOutModal(false)
                                 }}
@@ -220,13 +230,18 @@ const HomeDrawer = () => {
                             </Button>
                             <Button
                                 className="ml-2 border rounded-full"
+                                isDisabled={loggingOut}
                                 onPress={() => {
                                     logOut()
                                 }}
                             >
-                                <ButtonText className="text-[--color-text-error]">
-                                    {t('ok_component_okline_common_confirm')}
-                                </ButtonText>
+                                {loggingOut ? (
+                                    <ButtonSpinner className="text-[--color-text-error]" />
+                                ) : (
+                                    <ButtonText className="text-[--color-text-error]">
+                                        {t('ok_component_okline_common_confirm')}
+                                    </ButtonText>
+                                )}
                             </Button>
                         </ModalFooter>
                     </ModalContent>

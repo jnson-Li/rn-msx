@@ -55,7 +55,6 @@ export default function TransferRecord() {
                 return newList
             })
             .catch((err) => {
-                console.log('获取划转记录失败', err)
                 setLoading(false)
                 setHasMore(false)
             })

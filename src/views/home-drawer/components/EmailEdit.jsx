@@ -107,7 +107,6 @@ const EmailEdit = () => {
                 email: email,
                 code_type: codeType,
             })
-            console.log('[ response ] >', response)
             if (response.extra.code === 0) {
                 toast.show({
                     message: t('bind_email_success_sent'),
@@ -157,7 +156,6 @@ const EmailEdit = () => {
             })
             return
         }
-        console.log('[ type------ ] >')
 
         if (loginLoading) {
             return

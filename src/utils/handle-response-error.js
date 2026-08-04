@@ -1,4 +1,4 @@
-import { forceLogoutToLogin } from '@/utils/logout'
+import { forceLogoutToLogin, isLoggingOut } from '@/utils/logout'
 
 let globalToast = null
 let tFunc = null
@@ -86,10 +86,18 @@ async function handleUnauthorizedLogout(error) {
         }, 1000)
     }
 }
-export function handleResponseError(error) {
-    console.error('[ handleResponseError ] >', error)
+export function handleResponseError(error, config) {
+    // 带上请求方法和地址，否则 401 日志只有响应体，看不出是哪个接口打的
+    const requestLabel = config
+        ? `${String(config.method || 'get').toUpperCase()} ${config.baseURL || ''}${config.url || ''}`
+        : '<unknown request>'
+    console.error('[ handleResponseError ] >', requestLabel, error)
 
     const code = safeGetCode(error)
+
+    // 退出登录过程中各页面残留的轮询/在途请求会陆续返回 401，
+    // 此时再走一次强退会重复 reset 到登录页（iOS 上表现为登录页闪两次）
+    if (code === 401 && isLoggingOut()) return
 
     if (code === 401) {
         handleUnauthorizedLogout(error).catch((logoutError) => {

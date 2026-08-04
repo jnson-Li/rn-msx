@@ -74,8 +74,10 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
     const [isAdjustTypeMenuOpen, setIsAdjustTypeMenuOpen] = useState(false)
     const [maxAdjustableMargin, setMaxAdjustableMargin] = useState(0)
     const [marginNumber, setMarginNumber] = useState('')
+    const [submitting, setSubmitting] = useState(false)
     const bottomSheetRef = useRef(null)
     const onSuccessRef = useRef(null)
+    const submittingRef = useRef(false)
     const { animatedStyle: adjustTypeArrowAnimatedStyle, syncArrow: syncAdjustTypeArrow } =
         useBottomSheetArrowAnimation()
     const inputFontStyle = useAppFontStyle({
@@ -83,7 +85,7 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
         useFontForAllLanguages: true,
     })
     const toast = useToast()
-    const isConfirmDisabled = toSafeNumber(marginNumber) <= 0
+    const isConfirmDisabled = toSafeNumber(marginNumber) <= 0 || submitting
     const isReduceMarginDisabled =
         subtractAbsInOrder(currentPosition.posMargin, currentPosition.useMargin) <= 0
 
@@ -172,14 +174,18 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
         }
         setMarginNumber('')
         setIsAdjustTypeMenuOpen(false)
+        submittingRef.current = false
+        setSubmitting(false)
         onSuccessRef.current = null
     }
 
     const handleCorfirm = () => {
-        if (isConfirmDisabled) {
+        if (isConfirmDisabled || submittingRef.current) {
             return
         }
 
+        submittingRef.current = true
+        setSubmitting(true)
         const params = {
             posId: currentPosition.id,
             amt: marginNumber,
@@ -203,6 +209,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
                     toast.show({
                         message: res.extra.msg,
                     })
+                    submittingRef.current = false
+                    setSubmitting(false)
                 }
             })
             .catch(() => {
@@ -214,6 +222,8 @@ const ContractAdjustMarginDialog = forwardRef(({ availableBalance = 0, balance }
                         marginNumber +
                         'USDT',
                 })
+                submittingRef.current = false
+                setSubmitting(false)
             })
     }
 

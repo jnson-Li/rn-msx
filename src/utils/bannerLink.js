@@ -84,7 +84,6 @@ const mapToAccessibleWebUrl = async (url) => {
         const search = parsed.search || ''
         route = `${path}${search}`
     }
-    console.log('parsed>>>>>>>>>>>>>>>>', parsed, `${normalizedBase}/#${route}`)
     return `${normalizedBase}/#${route}`
 }
 
@@ -149,7 +148,6 @@ export const parseBannerLinkUrl = (linkUrl) => {
 
 export const openBannerLink = async ({ linkUrl, navigation, title }) => {
     const parsed = parseBannerLinkUrl(linkUrl)
-    console.log('[openBannerLink] parsed:', parsed)
     if (parsed.type === 'app') {
         navigation?.navigate?.(parsed.routeName, parsed.navigationParams)
         return parsed

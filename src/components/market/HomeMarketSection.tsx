@@ -4,7 +4,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 import MarketSwipeFollowTabs from './MarketSwipeFollowTabs'
 import MarketCategoryTabs from './MarketCategoryTabs'
-import MarketList from './MarketList'
+import MarketListWithLiveQuotes from './MarketListWithLiveQuotes'
 import FavoritesContent from './FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
@@ -156,10 +156,6 @@ export default function HomeMarketSection({
         initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 
-    // useEffect(() => {
-    //     console.log('[ activeCache.list.length ] >', activeCache.list, activeTab)
-    // }, [activeCache.list.length, activeTab])
-
     const shouldShowFooterButton =
         homeRoutes.length > 0 &&
         ((activeTab === 'favorites' && activeCache.list.length > 0) || activeTab !== 'favorites')
@@ -229,13 +225,14 @@ export default function HomeMarketSection({
                     onInteractionChange={handleCategoryTabsInteractionChange}
                 />
 
-                <MarketList
+                <MarketListWithLiveQuotes
                     scrollEnabled={false}
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
                     limit={7}
+                    mainTabKey={sceneTab === 'favorites' ? 'favorites' : sceneTab}
                     activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}

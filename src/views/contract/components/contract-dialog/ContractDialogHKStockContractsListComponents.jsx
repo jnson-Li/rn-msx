@@ -135,7 +135,6 @@ const HKStockContractsListComponents = React.memo(
 
             return () => {
                 if (intervalId) {
-                    console.log('港股清除定时器')
                     clearInterval(intervalId)
                 }
             }

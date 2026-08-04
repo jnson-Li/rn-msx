@@ -5,6 +5,7 @@ export function getInjectScript({
     theme = 'light',
     language = defaultLanguage,
     url = 'xcard',
+    userAgent = '',
 } = {}) {
     const safeToken = JSON.stringify(String(token ?? ''))
     const safeTheme = JSON.stringify(String(theme ?? 'light'))
@@ -14,6 +15,8 @@ export function getInjectScript({
     const safeUrl = JSON.stringify(
         url === 'xcard' ? 'xcard' : url === 'ipo' ? '/ipo' : '/global-transfer',
     )
+    const safeUserAgent = JSON.stringify(String(userAgent ?? ''))
+
     return `
     (function () {
         function send(type, payload) {
@@ -28,11 +31,14 @@ export function getInjectScript({
             window.APP_ENV = 'expo';
 
             localStorage.setItem('token', ${safeToken});
+            window.token = ${safeToken};
             localStorage.setItem('theme', ${safeTheme});
+            localStorage.setItem('user-agent', ${safeUserAgent});
 
             var __appLang = ${safeLanguage};
 
             window.APP_EMBED_ENTRY = ${safeUrl};
+            window.APP_USER_AGENT = ${safeUserAgent};
 
             localStorage.setItem('language', __appLang.id);
 
@@ -46,6 +52,10 @@ export function getInjectScript({
 
             window.dispatchEvent(new CustomEvent('APP_LANGUAGE_CHANGE', {
                 detail: { language: __appLang.id }
+            }));
+
+            window.dispatchEvent(new CustomEvent('APP_USER_AGENT_CHANGE', {
+                detail: { userAgent: ${safeUserAgent} }
             }));
 
             // RN -> H5 通信入口

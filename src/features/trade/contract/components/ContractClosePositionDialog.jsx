@@ -23,11 +23,12 @@ import { useToast } from '@/hooks/useToast.jsx'
 import { useMarkPrice } from '@/features/trade/contract/utils/markPriceStore'
 import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import FloatingTextInput from '@/components/FloatingTextInput'
-import { formatDecimalInput, truncateDecimals } from '@/utils/utils'
+import { formatDecimalInput, truncateDecimals, truncateDecimals3 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { jsTheme } from '@/theme/jstheme'
 
 const numberSteps = [0, 25, 50, 75, 100]
@@ -54,6 +55,14 @@ function ContractClosePositionDialog(_, ref) {
     const { animatedStyle: entrustTypeArrowAnimatedStyle, syncArrow: syncEntrustTypeArrow } =
         useBottomSheetArrowAnimation()
 
+    const { isV2, config: contractConfig } = useContractWsVersion(currentPosition.symbol)
+    // 有配置才截断小数；没有 volPrecision 时不做数量精度限制，避免小仓位被截成 0
+    const volPrecision = useMemo(() => {
+        const raw = contractConfig?.volPrecision
+        if (raw === '' || raw == null) return null
+        const precision = Number(raw)
+        return Number.isFinite(precision) && precision >= 0 ? precision : null
+    }, [contractConfig?.volPrecision])
     const liveMarkPrice = useMarkPrice(currentPosition.symbol)
     const realTimeMarkPrice = useMemo(() => {
         const value = parseFloat(liveMarkPrice ?? currentPosition.markPrice)
@@ -181,12 +190,7 @@ function ContractClosePositionDialog(_, ref) {
             return getSliderDisplayText(currentAmount) || currentAmount
         }
         return currentAmount
-    }, [
-        closePositionData.quantity,
-        currentPosition.nowAmtTotal,
-        getSliderDisplayText,
-        inputSource,
-    ])
+    }, [closePositionData.quantity, currentPosition.nowAmtTotal, getSliderDisplayText, inputSource])
 
     const clearQuantityInput = useCallback(() => {
         setInputSource('manual')
@@ -202,10 +206,12 @@ function ContractClosePositionDialog(_, ref) {
         ({ nativeEvent }) => {
             if (nativeEvent?.key !== 'Backspace') return
             if (!closePositionData.quantity) return
+            // 手动模式下让 Backspace 逐字符删除，不一次性清空
+            if (inputSource !== 'slider') return
             clearQuantityOnNextChangeRef.current = true
             clearQuantityInput()
         },
-        [clearQuantityInput, closePositionData.quantity],
+        [clearQuantityInput, closePositionData.quantity, inputSource],
     )
 
     const handleQuantityChange = useCallback(
@@ -308,23 +314,46 @@ function ContractClosePositionDialog(_, ref) {
             entrustType.key === 'limitPrice'
                 ? Number(closePositionData.price)
                 : Number(realTimeMarkPrice)
-        const currentTotalAmount = totalVolume * Number(realTimeMarkPrice)
 
-        // 计算平仓比例并夹在 0~1，避免精度问题导致“差一点点没平完”
-        let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
-        if (closeRatio > 0.999999) {
-            closeRatio = 1
-        } else if (closeRatio < 0 || Number.isNaN(closeRatio)) {
-            closeRatio = 0
+        let closeQuantity
+        if (inputSource === 'slider') {
+            // 滑杆：始终按持仓数量 × 百分比，避免限价过低时「金额÷限价」被截断成接近全平
+            const isCloseAll = positionNumber >= 100
+            if (isCloseAll) {
+                closeQuantity = totalVolume
+            } else {
+                const sliderRatio = Math.max(0, Math.min(100, Number(positionNumber) || 0)) / 100
+                const rawQuantity = totalVolume * sliderRatio
+                closeQuantity =
+                    volPrecision == null
+                        ? rawQuantity
+                        : Number(truncateDecimals3(rawQuantity, volPrecision))
+            }
+        } else {
+            // 手动输入：按原逻辑「USDT 金额 ÷ 价格」换算成交量
+            const currentTotalAmount = totalVolume * Number(realTimeMarkPrice)
+
+            // 计算平仓比例并夹在 0~1，避免精度问题导致“差一点点没平完”
+            let closeRatio = currentTotalAmount > 0 ? inputAmount / currentTotalAmount : 0
+            if (closeRatio > 0.999999) {
+                closeRatio = 1
+            } else if (closeRatio < 0 || Number.isNaN(closeRatio)) {
+                closeRatio = 0
+            }
+
+            const isCloseAll =
+                positionNumber === 100 || inputAmount >= maxAmount * 0.9999 || closeRatio === 1
+            const closeQuantityRaw = isCloseAll
+                ? totalVolume
+                : orderPrice > 0
+                  ? Math.min(inputAmount / orderPrice, totalVolume)
+                  : totalVolume * closeRatio
+            closeQuantity = isCloseAll
+                ? totalVolume
+                : volPrecision == null
+                  ? closeQuantityRaw
+                  : Number(truncateDecimals3(closeQuantityRaw, volPrecision))
         }
-
-        const isCloseAll =
-            positionNumber === 100 || inputAmount >= maxAmount * 0.9999 || closeRatio === 1
-        const closeQuantity = isCloseAll
-            ? totalVolume
-            : orderPrice > 0
-              ? Math.min(inputAmount / orderPrice, totalVolume)
-              : totalVolume * closeRatio
 
         const params = {
             symbol: currentPosition?.symbol,
@@ -339,7 +368,7 @@ function ContractClosePositionDialog(_, ref) {
 
         try {
             setSubmitting(true)
-            const res = await createStockContractOrder(params)
+            const res = await createStockContractOrder(params, { isV2 })
             if (res.extra.code == 0) {
                 toast.show({
                     message:
@@ -373,6 +402,9 @@ function ContractClosePositionDialog(_, ref) {
         closePositionData.quantity,
         currentPosition,
         entrustType.key,
+        inputSource,
+        isV2,
+        volPrecision,
         onSuccess,
         positionNumber,
         realTimeMarkPrice,

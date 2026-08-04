@@ -33,6 +33,13 @@ export const fmtPercentRaw = (v) => {
 
 const trimZero = (s) => s.replace(/\.?0+$/, '')
 
+/** 截断到指定小数位（不四舍五入），再补齐位数供 trimZero 使用 */
+const toFixedTrunc = (n, digits = 2) => {
+    const factor = 10 ** digits
+    // +1e-10 避免 1.23 * 100 === 122.999... 这类浮点误差导致少截一位
+    return (Math.trunc(n * factor + 1e-10) / factor).toFixed(digits)
+}
+
 const isCJKLang = (locale) => locale === 'zh' || locale === 'zh_TW'
 
 // 本地化货币金额：中文用 万/亿/万亿+元，英文用 $+K/M/B/T
@@ -65,16 +72,16 @@ export const fmtLocaleBigNumber = (v, locale) => {
     const sign = n < 0 ? '-' : ''
 
     if (isCJKLang(locale)) {
-        if (abs < 1e4) return `${sign}${trimZero(abs.toFixed(2))}`
-        if (abs >= 1e12) return `${sign}${trimZero((abs / 1e12).toFixed(2))}万亿`
-        if (abs >= 1e8) return `${sign}${trimZero((abs / 1e8).toFixed(2))}亿`
-        return `${sign}${trimZero((abs / 1e4).toFixed(2))}万`
+        if (abs < 1e4) return `${sign}${trimZero(toFixedTrunc(abs))}`
+        if (abs >= 1e12) return `${sign}${trimZero(toFixedTrunc(abs / 1e12))}万亿`
+        if (abs >= 1e8) return `${sign}${trimZero(toFixedTrunc(abs / 1e8))}亿`
+        return `${sign}${trimZero(toFixedTrunc(abs / 1e4))}万`
     }
-    if (abs < 1e3) return `${sign}${trimZero(abs.toFixed(2))}`
-    if (abs >= 1e12) return `${sign}${trimZero((abs / 1e12).toFixed(2))}T`
-    if (abs >= 1e9) return `${sign}${trimZero((abs / 1e9).toFixed(2))}B`
-    if (abs >= 1e6) return `${sign}${trimZero((abs / 1e6).toFixed(2))}M`
-    return `${sign}${trimZero((abs / 1e3).toFixed(2))}K`
+    if (abs < 1e3) return `${sign}${trimZero(toFixedTrunc(abs))}`
+    if (abs >= 1e12) return `${sign}${trimZero(toFixedTrunc(abs / 1e12))}T`
+    if (abs >= 1e9) return `${sign}${trimZero(toFixedTrunc(abs / 1e9))}B`
+    if (abs >= 1e6) return `${sign}${trimZero(toFixedTrunc(abs / 1e6))}M`
+    return `${sign}${trimZero(toFixedTrunc(abs / 1e3))}K`
 }
 
 // income_statements/balance_sheets/cash_flow_statements 后端可能返回单对象，也可能是 { items: [...] }

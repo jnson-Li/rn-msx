@@ -87,7 +87,6 @@ export default function ContractTabsContent({
                 posList: res?.data.posList || [],
             }
             setCurrentMyPosition(positionData)
-            // console.log('positionData', positionData);
 
             currentMyPositionRef.current = positionData // 更新当前持仓
 

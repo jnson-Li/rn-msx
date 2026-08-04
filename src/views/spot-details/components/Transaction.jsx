@@ -37,7 +37,11 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { formatNumberMany, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
+import {
+    formatDecimalInput,
+    formatNumberMany,
+    formatNumberWithCommasFixed2,
+} from '@/utils/utils.js'
 import StageSliderReanimated from '@/components/StageSliderReanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
@@ -49,6 +53,10 @@ import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import MsxSpotOrderBook from './MsxSpotOrderBook'
+import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
+import { useSpotOrderBook } from '@/views/spot-details/hooks/useSpotOrderBook'
+
+import FeeDeduction from '@/components/FeeDeductionSheet'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -58,12 +66,48 @@ const ENABLE_NEW_KYC_CHECK = true
 /** 个股详情：status === 2 表示已下架 */
 const delistedFromStockDetail = (us) => Number(us?.status) === 2
 
+/** asks/bids 均为价格从高到低；买一=最高买价，卖一=最低卖价 */
+const pickBestBid = (bids) => {
+    if (!Array.isArray(bids)) return null
+    for (const level of bids) {
+        const price = Number(level?.[0])
+        const qty = Number(level?.[1])
+        if (Number.isFinite(price) && price > 0 && Number.isFinite(qty) && qty > 0) return price
+    }
+    return null
+}
+
+const pickBestAsk = (asks) => {
+    if (!Array.isArray(asks) || asks.length === 0) return null
+    for (let i = asks.length - 1; i >= 0; i -= 1) {
+        const price = Number(asks[i]?.[0])
+        const qty = Number(asks[i]?.[1])
+        if (Number.isFinite(price) && price > 0 && Number.isFinite(qty) && qty > 0) return price
+    }
+    return null
+}
+
+const formatOrderSize = (value) =>
+    BigNumber(value)
+        .decimalPlaces(8, BigNumber.ROUND_DOWN)
+        .toFixed(8)
+        .replace(/\.?0+$/, '')
+
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
     const isScreenFocused = useIsFocused()
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { t, i18n } = useTranslation()
+    const spotTicker = useSpotTicker(currentUS?.symbol)
+    const {
+        steps: orderBookSteps,
+        selectedStep: orderBookSelectedStep,
+        setSelectedStep: setOrderBookSelectedStep,
+        asks: orderBookAsks,
+        bids: orderBookBids,
+        latestPrice: orderBookLatestPrice,
+    } = useSpotOrderBook(currentUS?.symbol)
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
@@ -105,6 +149,13 @@ const Transaction = memo(({ currentUS }) => {
     const currencySheetRef = useRef(null)
     const orderTypeArrowRotate = useSharedValue(0)
     const currencyArrowRotate = useSharedValue(0)
+
+    const useMsxFeeFromPreference = Boolean(userInfo?.preference?.useMsxFee)
+    const [useMsxFee, setUseMsxFee] = useState(useMsxFeeFromPreference)
+
+    useEffect(() => {
+        setUseMsxFee(Boolean(userInfo?.preference?.useMsxFee))
+    }, [userInfo?.preference?.useMsxFee])
 
     useEffect(() => {
         orderTypeArrowRotate.value = withTiming(showOrderTypeSheet ? 180 : 0, {
@@ -190,8 +241,6 @@ const Transaction = memo(({ currentUS }) => {
             return !notUsTradeTime
         }
     }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
-    // console.log('[ 最大余额legalTenderObj ] >', legalTenderObj)
-    // console.log('[ 最大余额usSharesObj ] >', usSharesObj)
     const getIsTrade = async () => {
         // MSX 代币全天 24 小时可交易，不受美股休市时段限制，始终允许下单
         setNotUsTradeTime(false)
@@ -262,53 +311,51 @@ const Transaction = memo(({ currentUS }) => {
         // dispatch(setAllUsSharesList(res.data.data))
     }
 
-    // console.log('[ usSharesInput ] >', usSharesInput)
-
     const resolveTradePriceForCalc = (limitInput) => {
-        const raw =
-            priceType === 1
-                ? limitInput !== '' && limitInput != null
-                    ? limitInput
-                    : usSharesObj?.price
-                : usSharesObj?.price
-        const num = Number(raw)
-        if (!Number.isFinite(num) || num <= 0) return null
-        return raw
+        // 限价优先输入价；市价/兜底：WS ticker > 详情价 > 持仓价
+        // 持仓 usSharesObj.price 常为 "0"，不能单独用来换算
+        const candidates =
+            priceType === 1 && limitInput !== '' && limitInput != null
+                ? [limitInput, spotTicker?.latestPrice, currentUS?.price, usSharesObj?.price]
+                : [spotTicker?.latestPrice, currentUS?.price, usSharesObj?.price]
+        for (const candidate of candidates) {
+            const n = Number(candidate)
+            if (Number.isFinite(n) && n > 0) return n
+        }
+        return null
     }
 
     const handlepriceLimitInput = (value) => {
-        const reg = /^\d*(\.\d{0,9})?$/
-        if (reg.test(value)) {
-            setPriceLimitInput(value)
-            const tradePrice = resolveTradePriceForCalc(value)
-            if (isSwapped) {
-                if (usSharesInput <= 0) return
-                if (!tradePrice) {
-                    setLegalTenderInput('')
-                    return
-                }
-                let bigNumberLegalTender = BigNumber(usSharesInput)
-                    .times(tradePrice)
-                    .toFixed(5)
-                    .replace(/\.?0+$/, '')
-                setLegalTenderInput(bigNumberLegalTender)
-            } else {
-                if (legalTenderInput <= 0) return
-                if (!tradePrice) {
-                    setUsSharesInput('')
-                    return
-                }
-                let bigNumberSharesInput = BigNumber(legalTenderInput)
-                    .div(tradePrice)
-                    .toFixed(5)
-                    .replace(/\.?0+$/, '')
-                setUsSharesInput(bigNumberSharesInput || '')
+        const precision = Number(currentUS?.pricePrecision ?? 2)
+        const formatted = formatDecimalInput(value, precision)
+        setPriceLimitInput(formatted)
+        const tradePrice = resolveTradePriceForCalc(formatted)
+        if (isSwapped) {
+            if (usSharesInput <= 0) return
+            if (!tradePrice) {
+                setLegalTenderInput('')
+                return
             }
+            let bigNumberLegalTender = BigNumber(usSharesInput)
+                .times(tradePrice)
+                .toFixed(5)
+                .replace(/\.?0+$/, '')
+            setLegalTenderInput(bigNumberLegalTender)
+        } else {
+            if (legalTenderInput <= 0) return
+            if (!tradePrice) {
+                setUsSharesInput('')
+                return
+            }
+            let bigNumberSharesInput = BigNumber(legalTenderInput)
+                .div(tradePrice)
+                .toFixed(5)
+                .replace(/\.?0+$/, '')
+            setUsSharesInput(bigNumberSharesInput || '')
         }
     }
 
     const handleLegalTenderInput = (value) => {
-        // console.log('[ value ] >', value)
         const reg = /^\d*(\.\d{0,9})?$/
         if (reg.test(value)) {
             setLegalTenderInput(value) // 法币输入框
@@ -375,29 +422,47 @@ const Transaction = memo(({ currentUS }) => {
         )
     }, [navigation, requireLogin, depositUserType])
 
+    const pickPositivePrice = useCallback((...candidates) => {
+        for (const candidate of candidates) {
+            const n = Number(candidate)
+            if (Number.isFinite(n) && n > 0) return n
+        }
+        return 0
+    }, [])
+
     const applyAmountPercent = useCallback(
         (pct) => {
             const roundedPct = Math.round(Number(pct) || 0)
-            // StageSlider 在重渲染时会回调当前百分比；拦截重复值，避免把输入反复覆盖/清空
+            // StageSlider 在重渲染时会回调当前百分比；拦截「已成功回填」的重复值，避免覆盖输入
             if (lastSliderPctRef.current === roundedPct) return
-            lastSliderPctRef.current = roundedPct
             if (roundedPct <= 0) {
+                lastSliderPctRef.current = roundedPct
                 setLegalTenderInput('')
                 setUsSharesInput('')
                 return
             }
 
             const ratio = BigNumber(pct).div(100)
+            // 优先限价输入 / 行情价，持仓 price 可能为 "0" 不能盖住真实价
             const pxNum =
                 priceType === 1
-                    ? Number(priceLimitInput || usSharesObj?.price || currentUS?.price || 0)
-                    : Number(usSharesObj?.price || currentUS?.price || 0)
-            if (!pxNum || pxNum <= 0) return
+                    ? pickPositivePrice(
+                          priceLimitInput,
+                          spotTicker?.latestPrice,
+                          currentUS?.price,
+                          usSharesObj?.price,
+                      )
+                    : pickPositivePrice(
+                          spotTicker?.latestPrice,
+                          currentUS?.price,
+                          usSharesObj?.price,
+                      )
 
             if (!isSwapped) {
                 const buyMax = toSafeNumber(legalTenderObj?.useBalance ?? coAcctBalance)
                 const max = BigNumber(buyMax || 0)
                 if (max.lte(0)) {
+                    // 余额未就绪：不写入 lastSliderPctRef，待数据到达后可重试回填
                     setLegalTenderInput('')
                     setUsSharesInput('')
                     return
@@ -407,13 +472,19 @@ const Transaction = memo(({ currentUS }) => {
                     .decimalPlaces(8, BigNumber.ROUND_DOWN)
                     .toFixed(8)
                     .replace(/\.?0+$/, '')
+                // 买入主字段是成交金额，不依赖价格
                 setLegalTenderInput(amtStr || '')
-                const shares = BigNumber(amtStr || 0)
-                    .div(pxNum)
-                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
-                    .toFixed(8)
-                    .replace(/\.?0+$/, '')
-                setUsSharesInput(shares || '')
+                if (pxNum > 0) {
+                    const shares = BigNumber(amtStr || 0)
+                        .div(pxNum)
+                        .decimalPlaces(8, BigNumber.ROUND_DOWN)
+                        .toFixed(8)
+                        .replace(/\.?0+$/, '')
+                    setUsSharesInput(shares || '')
+                } else {
+                    setUsSharesInput('')
+                }
+                lastSliderPctRef.current = roundedPct
             } else {
                 const max = BigNumber(usSharesObj.useBalance ?? usSharesObj.balance ?? 0)
                 if (max.lte(0)) {
@@ -426,13 +497,19 @@ const Transaction = memo(({ currentUS }) => {
                     .decimalPlaces(8, BigNumber.ROUND_DOWN)
                     .toFixed(8)
                     .replace(/\.?0+$/, '')
+                // 卖出主字段是数量，不依赖价格
                 setUsSharesInput(volStr || '')
-                const usdStr = BigNumber(volStr || 0)
-                    .times(pxNum)
-                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
-                    .toFixed(8)
-                    .replace(/\.?0+$/, '')
-                setLegalTenderInput(usdStr || '')
+                if (pxNum > 0) {
+                    const usdStr = BigNumber(volStr || 0)
+                        .times(pxNum)
+                        .decimalPlaces(8, BigNumber.ROUND_DOWN)
+                        .toFixed(8)
+                        .replace(/\.?0+$/, '')
+                    setLegalTenderInput(usdStr || '')
+                } else {
+                    setLegalTenderInput('')
+                }
+                lastSliderPctRef.current = roundedPct
             }
         },
         [
@@ -441,9 +518,11 @@ const Transaction = memo(({ currentUS }) => {
             legalTenderObj?.useBalance,
             usSharesObj,
             currentUS?.price,
+            spotTicker?.latestPrice,
             priceType,
             priceLimitInput,
             toSafeNumber,
+            pickPositivePrice,
         ],
     )
     const handleSliderStageChange = useCallback(
@@ -460,17 +539,26 @@ const Transaction = memo(({ currentUS }) => {
     )
 
     const effectivePriceNum = useMemo(() => {
-        const p =
-            priceType === 1
-                ? Number(priceLimitInput || usSharesObj?.price || currentUS?.price || 0)
-                : Number(usSharesObj?.price || currentUS?.price || 0)
-        return Number.isFinite(p) ? p : 0
-    }, [priceType, priceLimitInput, usSharesObj?.price, currentUS?.price])
+        return priceType === 1
+            ? pickPositivePrice(
+                  priceLimitInput,
+                  spotTicker?.latestPrice,
+                  currentUS?.price,
+                  usSharesObj?.price,
+              )
+            : pickPositivePrice(spotTicker?.latestPrice, currentUS?.price, usSharesObj?.price)
+    }, [
+        priceType,
+        priceLimitInput,
+        usSharesObj?.price,
+        currentUS?.price,
+        spotTicker?.latestPrice,
+        pickPositivePrice,
+    ])
 
     const currentPriceNum = useMemo(() => {
-        const p = Number(usSharesObj?.price || currentUS?.price || 0)
-        return Number.isFinite(p) ? p : 0
-    }, [usSharesObj?.price, currentUS?.price])
+        return pickPositivePrice(spotTicker?.latestPrice, currentUS?.price, usSharesObj?.price)
+    }, [spotTicker?.latestPrice, usSharesObj?.price, currentUS?.price, pickPositivePrice])
 
     const buyAvailable = useMemo(
         () => toSafeNumber(legalTenderObj?.useBalance ?? coAcctBalance),
@@ -487,23 +575,45 @@ const Transaction = memo(({ currentUS }) => {
         if (!Number.isFinite(buyPriceNum) || buyPriceNum <= 0) return '--'
         const q = BigNumber(buyAvailable)
             .div(buyPriceNum)
-            .decimalPlaces(6, BigNumber.ROUND_DOWN)
-            .toFixed(6)
-            .replace(/\.?0+$/, '')
-        if (!q) return '--'
+            .decimalPlaces(2, BigNumber.ROUND_DOWN)
+            .toFixed(2)
+        if (!q || Number(q) <= 0) return '--'
         return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}` : q
     }, [isSwapped, buyAvailable, currentPriceNum, priceType, priceLimitInput, usSharesObj?.symbol])
 
+    // 可卖专用最新价：优先 spot WS ticker，其次详情价 / 持仓价
+    const sellLatestPriceNum = useMemo(() => {
+        const p = Number(spotTicker?.latestPrice || currentUS?.price || usSharesObj?.price || 0)
+        return Number.isFinite(p) ? p : 0
+    }, [spotTicker?.latestPrice, currentUS?.price, usSharesObj?.price])
+
     const sellQuoteText = useMemo(() => {
-        if (!isSwapped || !usSharesInput || effectivePriceNum <= 0) return '--'
-        return (
-            BigNumber(usSharesInput)
-                .times(effectivePriceNum)
-                .decimalPlaces(4, BigNumber.ROUND_DOWN)
-                .toFixed(4)
-                .replace(/\.?0+$/, '') + ' USDT'
-        )
-    }, [isSwapped, usSharesInput, effectivePriceNum])
+        // 可卖金额：
+        // - 市价卖出：持仓数量 * 最新价
+        // - 限价卖出：持仓数量 * 输入限价
+        if (!isSwapped) return '--'
+        const sellPriceNum = priceType === 1 ? Number(priceLimitInput || 0) : sellLatestPriceNum
+        if (!Number.isFinite(sellPriceNum) || sellPriceNum <= 0) return '--'
+        const holdQty = toSafeNumber(usSharesObj?.useBalance ?? usSharesObj?.balance ?? 0)
+        if (holdQty <= 0) return '--'
+        const q = BigNumber(holdQty)
+            .times(sellPriceNum)
+            .decimalPlaces(2, BigNumber.ROUND_DOWN)
+            .toFixed(2)
+        if (!q || Number(q) <= 0) return '--'
+        return `${q} USDT`
+    }, [
+        isSwapped,
+        priceType,
+        priceLimitInput,
+        sellLatestPriceNum,
+        usSharesObj?.useBalance,
+        usSharesObj?.balance,
+        toSafeNumber,
+    ])
+
+    const bestAskPrice = useMemo(() => pickBestAsk(orderBookAsks), [orderBookAsks])
+    const bestBidPrice = useMemo(() => pickBestBid(orderBookBids), [orderBookBids])
 
     const handlePlaceOrder = () => {
         Keyboard.dismiss()
@@ -517,16 +627,31 @@ const Transaction = memo(({ currentUS }) => {
                 // }
                 // if (biometricIdentification) authentication()
                 try {
-                    if (ENABLE_NEW_KYC_CHECK) {
-                        const kycPassed = await ensureKycPassed()
-                        console.log('[ kycPassed ] >', kycPassed)
-                        if (!kycPassed) {
+                    // 币币合约交易不进行kyc检查
+                    // if (ENABLE_NEW_KYC_CHECK) {
+                    //     const kycPassed = await ensureKycPassed()
+                    //     console.log('[ kycPassed ] >', kycPassed)
+                    //     if (!kycPassed) {
+                    //         setBuyLoading(false)
+                    //         return
+                    //     }
+                    // }
+
+                    const isMarketOrder = priceType === 0
+                    const marketUsesAmount = isMarketOrder && marketInputMode === 'amount'
+                    const marketUsesQuantity = isMarketOrder && marketInputMode === 'quantity'
+
+                    if (marketUsesAmount || (!isMarketOrder && !isSwapped)) {
+                        if (!legalTenderInput || Number(legalTenderInput) <= 0) {
                             setBuyLoading(false)
+                            tradeAmountInputRef.current?.focus()
+                            toast.show({
+                                message: t('stonks_please_enter_amount'),
+                                type: 'error',
+                            })
                             return
                         }
-                    }
-
-                    if (isSwapped) {
+                    } else if (marketUsesQuantity || (!isMarketOrder && isSwapped)) {
                         if (!usSharesInput || Number(usSharesInput) <= 0) {
                             setBuyLoading(false)
                             tradeQuantityInputRef.current?.focus()
@@ -536,33 +661,72 @@ const Transaction = memo(({ currentUS }) => {
                             })
                             return
                         }
-                    } else if (!legalTenderInput || Number(legalTenderInput) <= 0) {
-                        setBuyLoading(false)
-                        tradeAmountInputRef.current?.focus()
-                        toast.show({
-                            message: t('stonks_please_enter_amount'),
-                            type: 'error',
-                        })
-                        return
                     }
+
                     if (priceType === 1 && !priceLimitInput) {
                         setBuyLoading(false)
                         toast.show({
                             message: t('stonks_trade_input_price'),
                             type: 'error',
                         })
-                        console.log('[ stonks_trade_input_price ] >')
                         return
                     }
+
+                    let orderPrice
+                    let orderVol
+                    let orderAmt
+
+                    if (isMarketOrder) {
+                        // 市价：买入用卖一，卖出用买一（与盘口 order_book 同源，未步进聚合）
+                        const marketPrice = isSwapped ? bestBidPrice : bestAskPrice
+                        if (!(Number.isFinite(marketPrice) && marketPrice > 0)) {
+                            setBuyLoading(false)
+                            toast.show({
+                                message: i18n.language?.startsWith('zh')
+                                    ? '无法获取盘口价格'
+                                    : 'Unable to get order book price',
+                                type: 'error',
+                            })
+                            return
+                        }
+
+                        if (marketInputMode === 'amount') {
+                            orderAmt = Number(legalTenderInput)
+                            orderVol = Number(
+                                formatOrderSize(BigNumber(orderAmt).div(marketPrice)),
+                            )
+                        } else {
+                            orderVol = Number(usSharesInput)
+                            orderAmt = Number(
+                                formatOrderSize(BigNumber(orderVol).times(marketPrice)),
+                            )
+                        }
+
+                        if (!(orderVol > 0 && orderAmt > 0)) {
+                            setBuyLoading(false)
+                            toast.show({
+                                message: t('stonks_please_enter_amount'),
+                                type: 'error',
+                            })
+                            return
+                        }
+
+                        orderPrice = marketPrice
+                    } else {
+                        orderPrice = priceLimitInput || usSharesObj.price
+                        orderVol = isSwapped ? usSharesInput : 0
+                        orderAmt = isSwapped ? 0 : Number(legalTenderInput)
+                    }
+
                     const res = await stockTrade({
                         symbol: usSharesObj.symbol,
                         side: isSwapped ? 'SELL' : 'BUY',
-                        price: priceType === 1 ? priceLimitInput || usSharesObj.price : 0,
-                        vol: isSwapped ? usSharesInput : 0,
-                        amt: isSwapped ? 0 : Number(legalTenderInput),
-                        entrustType: priceType === 0 ? 2 : 1, // 委托类型：1 limit，2 market
+                        price: orderPrice,
+                        vol: orderVol,
+                        amt: orderAmt,
+                        entrustType: isMarketOrder ? 2 : 1, // 委托类型：1 limit，2 market
+                        useMsxFee,
                     })
-                    console.log('[ 现货交易返回 ] >', res)
                     if (res.extra.code == 0) {
                         toast.show({
                             message:
@@ -640,7 +804,6 @@ const Transaction = memo(({ currentUS }) => {
     const getStockMyAcctPos = async () => {
         try {
             const res = await stockMySpotPos({ symbol: '', userId: 1 })
-            console.log('[ getStockMyAcctPosres ] >', res.data)
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
                 return
@@ -700,6 +863,7 @@ const Transaction = memo(({ currentUS }) => {
 
     useEffect(() => {
         setPriceLimitInput('')
+        lastSliderPctRef.current = -1
         getIsTrade()
         getQueryUsStocksList()
         if (currentUS.symbol) {
@@ -970,6 +1134,14 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     )}
 
+                    {/* 手续费抵扣 */}
+                    <FeeDeduction
+                        symbol={usSharesObj?.symbol || currentUS?.symbol || '--'}
+                        isSpot={true}
+                        enabled={useMsxFee}
+                        onChange={setUseMsxFee}
+                    />
+
                     {/* 可用 */}
                     <HStack className="items-center justify-between w-full" style={styles.infoLine}>
                         <AppText
@@ -987,8 +1159,12 @@ const Transaction = memo(({ currentUS }) => {
                                 useFontForAllLanguages
                             >
                                 {isSwapped
-                                    ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
-                                    : formatNumberWithCommasFixed2(buyAvailable) || '0.00'}
+                                    ? formatNumberWithCommasFixed2(
+                                          usSharesObj?.useBalance ?? usSharesObj?.balance,
+                                          '0.00',
+                                          2,
+                                      )
+                                    : formatNumberWithCommasFixed2(buyAvailable, '0.00', 2)}
                                 {isSwapped && usSharesObj.symbol
                                     ? ` ${usSharesObj.symbol}`
                                     : ' USDT'}
@@ -1129,7 +1305,15 @@ const Transaction = memo(({ currentUS }) => {
                 <MsxSpotOrderBook
                     symbol={currentUS?.symbol}
                     height={recentTradesHeight}
-                    currentPrice={currentUS?.price}
+                    // 盘口 mid：优先订单簿侧 @ticker；否则与顶栏同源（HTTP market/ticker close → 详情价）
+                    currentPrice={spotTicker?.latestPrice ?? currentUS?.price}
+                    pricePrecision={currentUS?.pricePrecision}
+                    steps={orderBookSteps}
+                    selectedStep={orderBookSelectedStep}
+                    setSelectedStep={setOrderBookSelectedStep}
+                    asks={orderBookAsks}
+                    bids={orderBookBids}
+                    latestPrice={orderBookLatestPrice}
                 />
             </View>
 

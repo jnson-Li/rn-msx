@@ -22,7 +22,6 @@ const ContractDialogContractListItem = React.memo(
                   borderColor: isFavorite ? '#FEAE2B' : undefined,
               }
 
-        // console.log('item>>>>>>>>>>>>', item)
         return (
             <View className="flex-row items-center">
                 <Pressable hitSlop={styles.favoriteHitSlop} onPress={() => onPressFavorite?.(item)}>

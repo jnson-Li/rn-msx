@@ -139,10 +139,6 @@ function ContractLeverageDialog(props, ref) {
         setMarks(newMarks)
     }, [currentContract?.leverTypes])
 
-    useEffect(() => {
-        console.log('Marks updated:', marks)
-    }, [marks])
-
     return (
         <BottomCard ref={ref} handleChanges={handleBottomChanges}>
             <AppText

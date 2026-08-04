@@ -49,6 +49,27 @@ import { OrderBookViewSellIcon, OrderBookViewBuyIcon } from './OrderBookViewIcon
 import CalendarIcon from './accont/CalendarIcon'
 import SwapIcon from './SwapIcon'
 import CardIcon from './CardIcon'
+import AccessKeyIcon from './pass-key/AccessKeyIcon'
+import BiometricIcon from './pass-key/BiometricIcon'
+import UmbrellaIcon from './pass-key/UmbrellaIcon'
+import MultiDeviceIcon from './pass-key/MultiDeviceIcon'
+import KeyIcon from './pass-key/KeyIcon'
+import ThreeDotsIcon from './pass-key/ThreeDotsIcon'
+import EditIcon from './pass-key/EditIcon'
+import DeleteIcon from './pass-key/DeleteIcon'
+import SecurityStarIcon from './pass-key/SecurityStarIcon'
+import PassKeyIcon from './pass-key/PassKeyIcon'
+import GoogleAuthenticatorIcon from './GoogleAuthenticatorIcon'
+import EmailIcon from './EmailIcon'
+import AndroidIcon from './AndroidIcon'
+import AndroidBlockIcon from './AndroidBlockIcon'
+import AppleIcon from './AppleIcon'
+import WarningIcon from './WarningIcon'
+import WarningIcon2 from './WarningIcon2'
+import WarningTriangleIcon from './WarningTriangleIcon'
+import AlertIcon from './AlertIcon'
+import ArrowRightIcon from './ArrowRightIcon'
+
 export {
     FavoriteIcon,
     InfoLogin,
@@ -108,5 +129,25 @@ export {
     OrderBookViewBuyIcon,
     CalendarIcon,
     SwapIcon,
-    CardIcon
+    CardIcon,
+    AccessKeyIcon,
+    BiometricIcon,
+    UmbrellaIcon,
+    MultiDeviceIcon,
+    KeyIcon,
+    ThreeDotsIcon,
+    EditIcon,
+    DeleteIcon,
+    SecurityStarIcon,
+    PassKeyIcon,
+    GoogleAuthenticatorIcon,
+    EmailIcon,
+    AndroidIcon,
+    AndroidBlockIcon,
+    AppleIcon,
+    WarningIcon,
+    WarningIcon2,
+    WarningTriangleIcon,
+    AlertIcon,
+    ArrowRightIcon,
 }

@@ -114,7 +114,6 @@ const StockContractsList = ({
                 search: Stext,
             })
                 .then((res) => {
-                    console.log('[ RWA合约列表] >', contractStonkList.length, res.data?.count)
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
                         // pageRef.current = res.data.list.length

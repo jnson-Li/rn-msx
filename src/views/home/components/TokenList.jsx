@@ -147,7 +147,6 @@ const TokenList = (props) => {
         }
         getTokenList({ chain: currentChain.ChainId, page: 1, type: activeTab })
             .then((res) => {
-                console.log('getTokenList', res)
                 if (res.data && res.data.length > 0) {
                     dispatch(setTokenListStore(res.data))
                 } else {
@@ -187,13 +186,10 @@ const TokenList = (props) => {
     //             setDataLoading(false)
     //         })
     // }
-    // console.log('[ envImg ] >', envImg)
     const loadMore = () => {
         getTokenList({ chain: currentChain.ChainId, page: page, type: activeTab })
             .then((newData) => {
                 if (newData.data.length && newData.data.length > 0) {
-                    // console.log('[ tokenList-tokenList ] >', tokenList[0])
-                    // console.log('[ tokenList-newData ] >', newData.data[0])
                     const uniqueArray = Object.values(
                         [...tokenList, ...newData.data].reduce((acc, obj) => {
                             acc[obj.id] = obj // 以 id 为键，后出现的会覆盖前者
@@ -252,7 +248,6 @@ const TokenList = (props) => {
                         dropdownStyle={{ top: 40, left: 10, width: 80 }}
                         onSelect={(opction) => {
                             setEntrustType(opction)
-                            // console.log('选中:', opction)
                         }}
                     />
 
@@ -334,7 +329,6 @@ const TokenList = (props) => {
                     onSelect={(opction) => {
                         setCurrentChain(opction)
                         dispatch(setChainId(opction.ChainId))
-                        console.log('[ 变了 ] >', opction.ChainId)
                     }}
                 />
             </View>

@@ -3,10 +3,17 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
-import { queryUsStocksDetail, queryUsStocksList, queryStockExtInfo } from '@/api/us-trade.js'
+import {
+    queryUsStocksDetail,
+    queryUsStocksList,
+    queryStockExtInfo,
+    queryUsCryptoProductDetail,
+} from '@/api/us-trade.js'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 import DetailHeader from './components/DetailHeader'
 import { KLinePage } from '../KLine'
+import OpeningCountdownPanel from '@/components/OpeningCountdownPanel'
+import { pickOpeningRouteParams, useOpeningQuoteMask } from '@/features/opening-countdown'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -30,12 +37,11 @@ import {
 } from '@/components/ui/actionsheet'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import NetworkError from '@/assets/icon/NetworkError'
-import OverviewTab from './components/OverviewTab'
 import NewsTab from './components/NewsTab'
 import FinanceTab from './components/FinanceTab'
+import TradeContractOverviewTab from '@/views/trade/components/TradeContractOverviewTab'
 import AppText from '@/components/AppText'
 import { useSelector } from 'react-redux'
-import { vars } from 'nativewind'
 import Animated, {
     Easing,
     useAnimatedStyle,
@@ -43,28 +49,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated'
 import { getPriceColorModeConfig } from '@/utils/priceColorMode'
-
-const getFixedDarkTheme = (priceColorConfig = {}) =>
-    vars({
-        '--bg-color': '#000000',
-        '--color-text': '#ffffff',
-        '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
-        '--color-text-up': priceColorConfig.upColor || '#00C805',
-        '--color-text-down': priceColorConfig.downColor || '#FF5000',
-        '--color-text-green-deep': '#bcff2f',
-        '--color-background-primary100': '#333333',
-        '--color-border-line': 'rgba(255, 255, 255, 0.12)',
-        '--color-text-weak': 'rgba(255, 255, 255, 0.7)',
-    })
-
-const getFixedDarkColors = (priceColorConfig = {}) => ({
-    background: '#000000',
-    text: '#ffffff',
-    subtleText: 'rgba(255, 255, 255, 0.5)',
-    upText: priceColorConfig.upColor || '#00C805',
-    downText: priceColorConfig.downColor || '#FF5000',
-    borderLine: 'rgba(255, 255, 255, 0.12)',
-})
+import { getDetailPageColors } from '@/theme/detailTheme'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 const EDGE_BACK_GESTURE_WIDTH = 28
@@ -179,7 +164,6 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(20),
         fontSize: proportionalFontScale(16),
         lineHeight: proportionalFontScale(22),
-        color: '#ffffff',
     },
     errorStateDesc: {
         marginTop: proportionalVerticalScale(8),
@@ -220,19 +204,17 @@ const Stonks100ChartDetails = ({ route }) => {
     const { i18n, t } = useTranslation()
     const { height: windowHeight } = useWindowDimensions()
     const insets = useSafeAreaInsets()
-    const { priceColorMode } = useSelector((state) => state.user)
-    const fixedDarkPriceColorConfig = useMemo(
-        () => getPriceColorModeConfig(priceColorMode, 'dark'),
-        [priceColorMode],
+    // 详情页跟随全局主题（原来这里强制深色，浅色模式下整页仍然是黑的）
+    const { priceColorMode, theme } = useSelector((state) => state.user)
+    const priceColorConfig = useMemo(
+        () => getPriceColorModeConfig(priceColorMode, theme),
+        [priceColorMode, theme],
     )
-    const fixedDarkTheme = useMemo(
-        () => getFixedDarkTheme(fixedDarkPriceColorConfig),
-        [fixedDarkPriceColorConfig],
+    const colors = useMemo(
+        () => getDetailPageColors(theme, priceColorConfig),
+        [theme, priceColorConfig],
     )
-    const fixedDarkColors = useMemo(
-        () => getFixedDarkColors(fixedDarkPriceColorConfig),
-        [fixedDarkPriceColorConfig],
-    )
+    const isDarkTheme = theme !== 'light'
     const [currentUS, setCurrentUS] = useState(() =>
         detailInfo && typeof detailInfo === 'object' ? detailInfo : {},
     )
@@ -243,6 +225,7 @@ const Stonks100ChartDetails = ({ route }) => {
     const [detailRequestFailed, setDetailRequestFailed] = useState(false)
     const [extInfo, setExtInfo] = useState(null)
     const [extLoading, setExtLoading] = useState(false)
+    const [cryptoProductDetail, setCryptoProductDetail] = useState(null)
     const [refreshNonce, setRefreshNonce] = useState(0)
     const [retryingError, setRetryingError] = useState(false)
     const [tabLayouts, setTabLayouts] = useState({})
@@ -260,16 +243,12 @@ const Stonks100ChartDetails = ({ route }) => {
     )
 
     // 数字货币现货：实时数据走新的 spot WS（ticker），不再使用老行情 socket
-    const spotTicker = useSpotTicker(currentUS?.symbol)
-    const market = useMemo(() => {
-        if (!spotTicker) return null
-        return {
-            symbol: spotTicker.symbol,
-            latestPrice: spotTicker.latestPrice,
-            change: spotTicker.change,
-            changePercent: spotTicker.changePercent,
-        }
-    }, [spotTicker])
+    const market = useSpotTicker(currentUS?.symbol)
+    const { maskQuoteForOpening, onOpeningContentVisibleChange } = useOpeningQuoteMask(
+        routeSymbol,
+        currentUS,
+        detailInfo,
+    )
 
     useEffect(() => {
         if (!routeSymbol) return
@@ -387,7 +366,6 @@ const Stonks100ChartDetails = ({ route }) => {
                 if (!symbol) return
 
                 const detailRes = await queryUsStocksDetail(symbol, { lang: i18n.language })
-                console.log('[ detailRes?.extra?.code ] >', detailRes?.data)
                 if (detailRes?.extra?.code == 0) {
                     setDetailRequestFailed(false)
                     setCurrentUS((prev) => ({
@@ -445,6 +423,33 @@ const Stonks100ChartDetails = ({ route }) => {
         }
     }, [currentUS?.symbol, i18n.language, refreshNonce])
 
+    useEffect(() => {
+        let cancelled = false
+        const sym = currentUS?.symbol
+        if (!sym) return undefined
+
+        setCryptoProductDetail(null)
+
+        queryUsCryptoProductDetail(sym)
+            .then((res) => {
+                if (cancelled) return
+                if (res?.extra?.code === 0 || res?.code === 0) {
+                    setCryptoProductDetail(res?.data ?? null)
+                } else {
+                    setCryptoProductDetail(null)
+                }
+            })
+            .catch((error) => {
+                if (!cancelled) {
+                    console.warn('[CryptoSpotChartDetails] fetchCryptoProductDetail error:', error)
+                }
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [currentUS?.symbol, refreshNonce])
+
     const handleDetailRetry = useCallback(() => {
         setRetryingError(true)
         setDetailRequestFailed(false)
@@ -468,11 +473,14 @@ const Stonks100ChartDetails = ({ route }) => {
                         keyboardShouldPersistTaps="handled"
                     >
                         <TradeQuoteStatsPanel
-                            activeMode="spot"
+                            activeMode="cryptoSpot"
                             stockDetail={currentUS}
                             extInfo={extInfo}
                             market={market}
-                            precision={2}
+                            precision={currentUS?.pricePrecision}
+                            // HTTP 详情未完成前保持骨架，避免 WS/预览价先闪再按精度重绘
+                            httpQuoteReady={!detailLoading && !detailRequestFailed}
+                            maskQuoteForOpening={maskQuoteForOpening}
                         />
                         <View
                             style={[
@@ -483,12 +491,36 @@ const Stonks100ChartDetails = ({ route }) => {
                                 },
                             ]}
                         >
-                            <KLinePage
-                                key={`${normalizeRwaChartSymbol(currentUS?.symbol)}-1`}
-                                useNewKlineApi={true}
+                            <OpeningCountdownPanel
+                                mode="cryptoSpot"
+                                source={currentUS}
+                                openTime={
+                                    currentUS?.open_time ??
+                                    currentUS?.openTime ??
+                                    detailInfo?.open_time ??
+                                    detailInfo?.openTime
+                                }
+                                openStatus={
+                                    currentUS?.open_status ??
+                                    currentUS?.openStatus ??
+                                    detailInfo?.open_status ??
+                                    detailInfo?.openStatus
+                                }
+                                ticker={market}
+                                tickerPrice={market?.latestPrice}
                                 symbol={currentUS?.symbol}
-                                type={1}
-                            />
+                                icons={currentUS?.icons}
+                                product={currentUS?.product ?? 3}
+                                onContentVisibleChange={onOpeningContentVisibleChange}
+                            >
+                                <KLinePage
+                                    key={`${normalizeRwaChartSymbol(currentUS?.symbol)}-1`}
+                                    useNewKlineApi={true}
+                                    symbol={currentUS?.symbol}
+                                    type={1}
+                                    pricePrecision={currentUS?.pricePrecision}
+                                />
+                            </OpeningCountdownPanel>
                             <View
                                 pointerEvents="auto"
                                 accessibilityElementsHidden
@@ -506,9 +538,13 @@ const Stonks100ChartDetails = ({ route }) => {
                             navigation.navigateToBottomTab('ContractPage', {
                                 mode: 'cryptoSpot',
                                 symbol: currentUS.symbol,
+                                ...pickOpeningRouteParams({
+                                    ...(detailInfo || {}),
+                                    ...(currentUS || {}),
+                                }),
                             })
                         }}
-                        type="darkdeal"
+                        type="contrast"
                     >
                         {t('commonall_enterfield_btn_trade')}
                     </AppButton>
@@ -518,15 +554,12 @@ const Stonks100ChartDetails = ({ route }) => {
 
         if (activeTab === CHART_TABS.OVERVIEW) {
             return (
-                <View style={styles.tabPanel}>
-                    <OverviewTab
-                        symbol={currentUS?.symbol}
-                        currentUS={currentUS}
-                        extInfo={extInfo}
-                        loading={detailLoading}
-                        extLoading={extLoading}
-                    />
-                </View>
+                <TradeContractOverviewTab
+                    symbol={currentUS?.symbol}
+                    activeMode="cryptoSpot"
+                    contractDetail={currentUS}
+                    cryptoProductDetail={cryptoProductDetail}
+                />
             )
         }
 
@@ -552,10 +585,10 @@ const Stonks100ChartDetails = ({ route }) => {
                     style={styles.emptyStateWrap}
                     className="flex-col items-center justify-center"
                 >
-                    <NoDataIcon size={96} fill={'rgba(255, 255, 255, 0.40)'} />
+                    <NoDataIcon size={96} fill={colors.subtleWeakText} />
                     <AppText
                         className="text-[12px] font-[400] text-center mt-[20px]"
-                        style={[styles.noDataText, { color: fixedDarkColors.subtleText }]}
+                        style={[styles.noDataText, { color: colors.subtleText }]}
                         fontFamily="regular"
                     >
                         {t('common_no_related_data')}
@@ -579,31 +612,28 @@ const Stonks100ChartDetails = ({ route }) => {
         <SafeAreaView
             edges={['top']}
             className="flex-1"
-            style={[
-                fixedDarkTheme,
-                styles.safeArea,
-                { backgroundColor: fixedDarkColors.background },
-            ]}
+            style={[styles.safeArea, { backgroundColor: colors.background }]}
         >
-            <StatusBar style="light" translucent={true} />
+            <StatusBar style={isDarkTheme ? 'light' : 'dark'} translucent={true} />
             <DetailHeader
                 currentUS={currentUS}
                 showChartButton={false}
-                forceContractDialogDark
-                forceFavoriteDark
+                forceContractDialogDark={isDarkTheme}
+                forceFavoriteDark={isDarkTheme}
+                isLoading={detailLoading}
             />
             {showLoadErrorState ? (
                 <View style={styles.errorStateWrap}>
                     <NetworkError size={112} />
                     <AppText
-                        style={styles.errorStateTitle}
+                        style={[styles.errorStateTitle, { color: colors.text }]}
                         className="text-center"
                         fontFamily="regular"
                     >
                         {t('market_list_error_title')}
                     </AppText>
                     <AppText
-                        style={[styles.errorStateDesc, { color: fixedDarkColors.subtleText }]}
+                        style={[styles.errorStateDesc, { color: colors.subtleText }]}
                         className="text-center"
                         fontFamily="regular"
                     >
@@ -626,7 +656,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             // styles.tabScrollContainer,
                             {
                                 borderBottomWidth: StyleSheet.hairlineWidth,
-                                borderBottomColor: fixedDarkColors.borderLine,
+                                borderBottomColor: colors.borderLine,
                             },
                         ]}
                     >
@@ -666,8 +696,8 @@ const Stonks100ChartDetails = ({ route }) => {
                                                     {
                                                         color:
                                                             activeTab === tab.key
-                                                                ? fixedDarkColors.text
-                                                                : fixedDarkColors.subtleText,
+                                                                ? colors.text
+                                                                : colors.subtleText,
                                                     },
                                                 ]}
                                                 fontFamily="medium"
@@ -679,7 +709,7 @@ const Stonks100ChartDetails = ({ route }) => {
                                                     style={[
                                                         styles.tabActiveDash,
                                                         {
-                                                            backgroundColor: fixedDarkColors.text,
+                                                            backgroundColor: colors.text,
                                                         },
                                                     ]}
                                                 />
@@ -702,21 +732,18 @@ const Stonks100ChartDetails = ({ route }) => {
                 <ActionsheetBackdrop className="bg-[#000000]" />
                 <ActionsheetContent
                     className="border-0"
-                    style={{ backgroundColor: fixedDarkColors.background }}
+                    style={{ backgroundColor: colors.background }}
                 >
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator
-                            style={[
-                                styles.dragIndicator,
-                                { backgroundColor: fixedDarkColors.text },
-                            ]}
+                            style={[styles.dragIndicator, { backgroundColor: colors.text }]}
                         />
                     </ActionsheetDragIndicatorWrapper>
                     <View className="w-full">
                         <HStack className="items-center justify-between w-full">
                             <AppText
                                 className="font-[500]"
-                                style={[styles.sheetTitle, { color: fixedDarkColors.text }]}
+                                style={[styles.sheetTitle, { color: colors.text }]}
                                 fontFamily="medium"
                                 useFontForAllLanguages
                             >

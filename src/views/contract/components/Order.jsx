@@ -89,7 +89,6 @@ const calculateLiquidationPricesHelper = (
 // 用户输入状态
 const useOrderInput = (initialValue = {}) => {
     const [userInputInfo, setUserInputInfo] = useState(initialValue)
-    // console.log('userInputInfo??????????????????', userInputInfo)
     const updateField = useCallback((field, value) => {
         setUserInputInfo((prev) => ({
             ...prev,
@@ -113,7 +112,6 @@ const BalanceDisplay = React.memo(({ isFocused, onChangeBalance }) => {
     useEffect(() => {
         if (!isFocused) return
         unsubscribe.current = pubSub.subscribe('balanceData', (data) => {
-            // console.log('balanceData', data)
             setAvailableBalance(data?.availableBalance)
             onChangeBalance(data?.availableBalance)
         })
@@ -284,7 +282,6 @@ const Order = ({
         fontFamily: 'regular',
         useFontForAllLanguages: true,
     })
-    // console.log('contractData', contractData)
     // 使用 useMemo 优化 options 计算
     const options = useMemo(
         () => [

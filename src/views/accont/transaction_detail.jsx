@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import usdtLogo from '@/assets/images/chain-logo/USDT.png'
 import usdcLogo from '@/assets/images/chain-logo/USDC.png'
+import usdgLogo from '@/assets/images/chain-logo/USDG.png'
 import {
     getRechargeCategoryLabel,
     isMsxRechargeDetailCategory,
@@ -289,7 +290,6 @@ export default function TransactionDetail({ route, navigation }) {
             </View>
         )
     }
-    console.log('[ Transaction Detail ] >', record)
     const status = getStatusText(record.status, record.statusScheme)
     const isWithdraw = record.type === 1
     const amountPrefix = record.type === 2 ? '+' : '-'
@@ -306,6 +306,8 @@ export default function TransactionDetail({ route, navigation }) {
                             <Image source={usdtLogo} style={styles.coinIcon} />
                         ) : record.coin === 'USDC' ? (
                             <Image source={usdcLogo} style={styles.coinIcon} />
+                        ) : record.coin === 'USDG' ? (
+                            <Image source={usdgLogo} style={styles.coinIcon} />
                         ) : (
                             <Blurred3DBadge
                                 symbol={record.coin}

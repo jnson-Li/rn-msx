@@ -60,16 +60,16 @@ service.interceptors.request.use(
             }
             // await httpMetric.start()
 
-            console.log(
-                [
-                    '[HTTP Request]',
-                    `method: ${(config.method || 'get').toUpperCase()}`,
-                    `url: ${buildFullUrl(config)}`,
-                    `params: ${safeStringify(config.params ?? null)}`,
-                    `data: ${safeStringify(config.data ?? null)}`,
-                    `headers: ${safeStringify(config.headers ?? null)}`,
-                ].join('\n'),
-            )
+            // console.log(
+            //     [
+            //         '[HTTP Request]',
+            //         `method: ${(config.method || 'get').toUpperCase()}`,
+            //         `url: ${buildFullUrl(config)}`,
+            //         `params: ${safeStringify(config.params ?? null)}`,
+            //         `data: ${safeStringify(config.data ?? null)}`,
+            //         `headers: ${safeStringify(config.headers ?? null)}`,
+            //     ].join('\n'),
+            // )
             PendingQueen.addPending(config)
 
             return config
@@ -110,7 +110,7 @@ service.interceptors.response.use(
             let { code, msg, data: responseData } = data
             responseData = data?.data ?? {}
             if (code === 401) {
-                handleResponseError(data)
+                handleResponseError(data, response.config)
                 return Promise.reject({
                     code,
                     message: msg,
@@ -131,18 +131,18 @@ service.interceptors.response.use(
 
     async (error) => {
         try {
-            console.log(
-                [
-                    '[HTTP Error]',
-                    `method: ${(error?.config?.method || 'get').toUpperCase()}`,
-                    `url: ${buildFullUrl(error?.config)}`,
-                    `message: ${error?.message || 'Unknown error'}`,
-                    `response: ${safeStringify(error?.response?.data ?? null)}`,
-                ].join('\n'),
-            )
+            // console.log(
+            //     [
+            //         '[HTTP Error]',
+            //         `method: ${(error?.config?.method || 'get').toUpperCase()}`,
+            //         `url: ${buildFullUrl(error?.config)}`,
+            //         `message: ${error?.message || 'Unknown error'}`,
+            //         `response: ${safeStringify(error?.response?.data ?? null)}`,
+            //     ].join('\n'),
+            // )
             // console.error('[ 请求error ] >', error?.response)
             if (axios.isCancel(error)) {
-                console.log('请求被取消:', error.message)
+                // console.log('请求被取消:', error.message)
                 return new Promise(() => {})
             }
 
@@ -153,12 +153,15 @@ service.interceptors.response.use(
             // 这里捕捉到真正的 HTTP 401
             if (error?.response?.status === 401) {
                 const responseData = error?.response?.data ?? {}
-                handleResponseError({
-                    code: 401,
-                    msg: responseData?.msg || responseData?.message,
-                    data: responseData,
-                    response: error.response,
-                })
+                handleResponseError(
+                    {
+                        code: 401,
+                        msg: responseData?.msg || responseData?.message,
+                        data: responseData,
+                        response: error.response,
+                    },
+                    error.config,
+                )
                 return Promise.reject({
                     code: 401,
                     message: responseData?.msg || responseData?.message || error?.message,

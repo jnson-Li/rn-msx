@@ -37,7 +37,7 @@ const CrossChainBridge = () => {
                     }}
                     contentFit="contain"
                 />
-                <TouchableOpacity onPress={() => console.log('[ 111] >', 111)}>
+                <TouchableOpacity onPress={() => {}}>
                     <Icon size={24} className=" text-[--color-text]" icon="&#xe62c;" />
                 </TouchableOpacity>
             </View>
@@ -106,7 +106,7 @@ const CrossChainBridge = () => {
                             zIndex: 2,
                         }}
                         className="w-9 h-9 bg-[--bg-color] rounded-full items-center justify-center"
-                        onPress={() => console.log('[ 111] >', 222)}
+                        onPress={() => {}}
                     >
                         <Icon size={18} className=" text-[--color-text]" icon="&#xe656;" />
                     </TouchableOpacity>
@@ -172,7 +172,7 @@ const CrossChainBridge = () => {
                         <Text className="text-[--color-text] text-[14px]">
                             钱包02-(0x372h3283d....cd3a)
                         </Text>
-                        <TouchableOpacity onPress={() => console.log('[ 111] >', 222)}>
+                        <TouchableOpacity onPress={() => {}}>
                             <Icon size={20} className=" text-[--color-text]" icon="&#xe62c;" />
                         </TouchableOpacity>
                     </HStack>

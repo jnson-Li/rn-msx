@@ -37,7 +37,6 @@ const Stonks100Details = ({ route }) => {
     const dispatch = useDispatch()
     const [currentUS, setCurrentUS] = useState({})
     const [activeTabIndex, setActiveTabIndex] = useState(0)
-    // console.log('[ index---Stonks100Details ] >', detailInfo, currentUS)
 
     const warmStonksListCache = useCallback(async () => {
         try {
@@ -55,7 +54,6 @@ const Stonks100Details = ({ route }) => {
         try {
             const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
             if (res.extra.code == 0) {
-                // console.log('[ res.data个股详情 ] >', res.data)
                 setCurrentUS(res.data)
                 return true
             }
@@ -80,7 +78,6 @@ const Stonks100Details = ({ route }) => {
         })
     }
     const fetchData = async () => {
-        console.log('[ detailInfo ]', detailInfo, '< [ detailInfo] ] >')
         if (detailInfo && typeof detailInfo === 'object') {
             if (Object.keys(detailInfo)?.length > 1) {
                 setCurrentUS(detailInfo)

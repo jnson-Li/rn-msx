@@ -20,13 +20,14 @@ export const ACCOUNT_HISTORY_MARKET_TYPE = {
     ASSET_BILL: 'asset_bill',
     SPOT: 'spot',
     CONTRACT: 'contract',
+    IPO: 'ipo',
 }
 
 /**
  * @param {Object} props
  * @param {boolean} props.open
  * @param {() => void} props.onClose
- * @param {(marketType: 'asset_bill'|'spot'|'contract') => void} props.onSelect
+ * @param {(marketType: 'asset_bill'|'spot'|'contract'|'ipo') => void} props.onSelect
  * @param {string} [props.title]
  * @param {AccountHistoryPickerOption[]} [props.options]
  */
@@ -63,6 +64,12 @@ export default function AccountHistoryPickerSheet({
                 title: `${t('tab_bar_text_contract')}${t('account_asset_records')}`,
                 subtitle: t('account_history_contract_desc'),
                 marketType: ACCOUNT_HISTORY_MARKET_TYPE.CONTRACT,
+            },
+            {
+                id: 'ipo',
+                title: t('ipo_record_title'),
+                subtitle: t('account_history_ipo_desc'),
+                marketType: ACCOUNT_HISTORY_MARKET_TYPE.IPO,
             },
         ],
         [t],

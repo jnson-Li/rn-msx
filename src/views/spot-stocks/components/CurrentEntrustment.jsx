@@ -27,7 +27,6 @@ const CurrentEntrustment = ({ outerScrollY, headerHeight, outerRef, scrollEnable
         setLoading(true)
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
-            console.log('[ 当前委托 ] >', res.data)
             if (res && res.extra.code === 0) {
                 setCurrentOrderList(res.data)
             }

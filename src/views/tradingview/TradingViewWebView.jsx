@@ -41,7 +41,6 @@ const TradingViewWebView = (props) => {
         },
         [onChangeInterval],
     )
-    // console.log('[ webViewInjectorRef.current ] >', webViewInjectorRef.current)
     // 处理 WebView 消息
     const handleWebViewMessage = useCallback(
         (event) => {
@@ -68,15 +67,10 @@ const TradingViewWebView = (props) => {
                         changeInterval(resolution)
                         break
                     case 'UNSUBSCRIBE_BARS':
-                        const { unSubscriberUID } = data
-                        console.log('UNSUBSCRIBE_BARS>>>>>>>>', unSubscriberUID)
                         break
-                    default:
-                        console.log('Unknown WebView message:', data)
                 }
             } catch (error) {
                 console.error('Failed to parse WebView message:', error)
-                console.log('Raw message:', event.nativeEvent.data)
             }
         },
         [changeInterval],
@@ -90,7 +84,6 @@ const TradingViewWebView = (props) => {
                 initializationRef.current = true
 
                 if (webViewInjectorRef.current && detail?.symbol) {
-                    console.log('Initializing TradingView with symbol:', detail.symbol)
                     webViewInjectorRef.current.initTradingView({
                         interval,
                         theme,
@@ -112,8 +105,6 @@ const TradingViewWebView = (props) => {
             detail?.symbol &&
             detail.symbol !== lastSymbolRef.current
         ) {
-            console.log('Symbol changed from', lastSymbolRef.current, 'to', detail.symbol)
-
             webViewInjectorRef.current.setSymbol(detail.symbol)
             webViewInjectorRef.current.initTradingView({
                 interval,
@@ -140,7 +131,6 @@ const TradingViewWebView = (props) => {
             webViewInjectorRef.current.sendMessageToWeb(wsData)
             // }, 50) // 50ms 防抖
         }
-        console.log('wsData>>>>>>>>', wsData)
         // return () => {
         //     if (wsDataTimeoutRef.current) {
         //         clearTimeout(wsDataTimeoutRef.current)

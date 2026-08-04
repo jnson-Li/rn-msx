@@ -41,7 +41,9 @@ const formatPeriodLabel = (item, t, lang) => {
     // return `${year} ${annualLabel}`
 }
 
-const ModuleDivider = () => <View style={styles.moduleDivider} />
+const ModuleDivider = () => (
+    <View className="bg-[--color-border-line]" style={styles.moduleDivider} />
+)
 
 const FinanceTab = memo(({ extInfo, loading = false }) => {
     const { t, i18n } = useTranslation()
@@ -337,7 +339,7 @@ const styles = StyleSheet.create({
     moduleDivider: {
         height: StyleSheet.hairlineWidth,
         width: '100%',
-        backgroundColor: 'rgba(255,255,255,0.12)',
+        // 颜色改走 --color-border-line（深色值与原来的 rgba(255,255,255,0.12) 完全一致）
         marginVertical: pv(12),
     },
 })

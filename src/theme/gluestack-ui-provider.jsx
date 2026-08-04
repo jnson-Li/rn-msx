@@ -119,8 +119,6 @@ export function GluestackUIProvider(props) {
         dispatch(setPriceColorMode(priceColorMode))
     }, [dispatch, priceColorConfig?.downColor, priceColorConfig?.upColor, priceColorMode, theme])
 
-    console.log('[ colorScheme ] >', colorScheme, theme, followTheSystem)
-    // console.log('[ locale ] >', isFirstOpenApp, language, locale)
     useEffect(() => {
         if (Platform.OS !== 'android') return
         ;(async () => {
@@ -153,7 +151,6 @@ export function GluestackUIProvider(props) {
                 } else {
                     i18n.changeLanguage(language.id)
                     await AsyncStorage.setItem('language', JSON.stringify(language))
-                    console.log('[ GluestackUIProviderlanguage ] >', language)
                 }
             } catch (error) {
                 console.error('Error setting language:', error)

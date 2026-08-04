@@ -319,7 +319,6 @@ export default function Calendar({ navigation }) {
                     })
                 }
             } catch (err) {
-                console.log('获取分红日历失败', err)
                 if (reqId !== requestIdRef.current) return
                 if (!append) {
                     setDividendStateByFilter((prev) => {

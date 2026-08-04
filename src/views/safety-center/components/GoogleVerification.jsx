@@ -29,6 +29,8 @@ import translations from '@/views/login/components/code-info'
 import validator from '@/assets/images/google/validator.png'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
 import { setup2FA, enable2FA, sendEmailCode } from '@/api/auth'
+import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
+import { navigateToUserCenterSecurityTab } from '@/utils/userCenterSecurityNav'
 import CodePromptModal from './CodePromptModal'
 import {
     proportionalScale,
@@ -284,6 +286,7 @@ const GoogleVerification = () => {
 
     const setup2FAHandler = async ({ code }) => {
         if (bindLoading) return
+        Keyboard.dismiss()
         try {
             setBindLoading(true)
             const response = await setup2FA({
@@ -306,6 +309,7 @@ const GoogleVerification = () => {
 
     const verification2FA = async ({ googlecode }) => {
         if (bindLoading) return
+        Keyboard.dismiss()
         try {
             setBindLoading(true)
             const response = await enable2FA({
@@ -314,8 +318,12 @@ const GoogleVerification = () => {
             })
             if (getResponseCode(response) === 0) {
                 await refreshUserProfile()
-                showToast(t_local.stonks_authenticator_app_bind_success, 'success')
-                navigation.goBack()
+                recordAccountActivity(ActivityType.BIND_2FA)
+                // showToast(t_local.stonks_authenticator_app_bind_success, 'success')
+                // navigation.goBack()
+                navigateToUserCenterSecurityTab(navigation, {
+                    successToast: t_local.stonks_authenticator_app_bind_success,
+                })
             } else {
                 showToast(getResponseMsg(response) || t_local.stonks_valid_captcha_6digits)
             }

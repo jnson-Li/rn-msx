@@ -86,12 +86,10 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
         //     })
         //     return
         // }
-        console.log('params', params)
 
         createStockContractOrder(params)
             .then((res) => {
                 if (res.extra.code === 0) {
-                    console.log('[ res ] >', res)
                     if (contract.contractOrderType === 'limit') {
                         toast.show({
                             message: t('stonks_order_placed'),
@@ -111,7 +109,6 @@ const ContractPositionBuyDialog = forwardRef((props, ref) => {
                     }
                     showdata.resetSliderAndInput?.()
                 } else {
-                    console.log('[ res ] >', res)
                     toast.show({
                         message: res.extra.msg,
                         // type: 'error',

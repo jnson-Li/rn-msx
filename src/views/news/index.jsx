@@ -125,7 +125,6 @@ const News = () => {
                 place_type: 1, // 位置
                 article_size: 3, // 文章数量
             })
-            console.log('[ 新闻数据 ] >', res.data.list[0])
             if (res.extra.code == 0 && res.data.list) {
                 setNewsArticles(res.data.list)
             }

@@ -45,7 +45,7 @@ export const navigateToStonks100Chart = (navigation, item, options = {}) => {
     const navigationMode = options?.mode || 'replace'
 
     // 特殊处理 MSX暂时不让跳
-    if (normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX') return
+    // if (normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX') return
 
     // MSX 走数字货币现货 K 线页（新接口），其它标的走 RWA 现货 K 线页
     const targetRoute =

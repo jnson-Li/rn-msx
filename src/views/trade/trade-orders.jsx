@@ -125,6 +125,11 @@ export default function TradeOrdersPage() {
     }, [])
 
     const handleSelectMarketType = useCallback((type) => {
+        if (type === 'ipo') {
+            marketTypeSheetRef.current?.close()
+            navigation.navigate('IpoRecord')
+            return
+        }
         setMarketType(type)
         if (type === MARKET_TYPE.CONTRACT) {
             setActiveTab(CONTRACT_TABS.CURRENT_ORDERS)
@@ -134,7 +139,7 @@ export default function TradeOrdersPage() {
             setActiveTab(SPOT_TABS.CURRENT)
         }
         marketTypeSheetRef.current?.close()
-    }, [])
+    }, [navigation])
 
     const fetchOrderCount = useCallback(async () => {
         if (!isLoggedIn) {
@@ -356,6 +361,18 @@ export default function TradeOrdersPage() {
                     {marketType === MARKET_TYPE.CONTRACT && (
                         <ChooseIcon size={proportionalScale(16)} />
                     )}
+                </Pressable>
+                <Pressable
+                    style={[styles.sheetOptionRow, styles.sheetOptionRowNoBorder]}
+                    onPress={() => handleSelectMarketType('ipo')}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.sheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {t('ipo_record_title')}
+                    </AppText>
                 </Pressable>
             </BottomCard>
 

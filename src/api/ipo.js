@@ -89,3 +89,36 @@ export const getIpoMyAsset = (data = {}) => {
         data,
     })
 }
+
+// 获取我的申购记录列表
+export const getIpoSubscribeRecordList = (params = {}) => {
+    return service({
+        url: '/api/v1/ipo/asset/subscription/list',
+        method: 'get',
+        params: {
+            status: 0,
+            ...params,
+        },
+    })
+}
+
+// 获取 IPO 订单详情
+export const getIpoOrderInfo = (params = {}) => {
+    return service({
+        url: '/api/v1/ipo/asset/order/info',
+        method: 'get',
+        params,
+    })
+}
+
+// 获取我的赎回记录列表
+export const getIpoRedeemRecordList = (params = {}) => {
+    return service({
+        url: '/api/v1/ipo/asset/redemption/list',
+        method: 'get',
+        params: {
+            status: 0,
+            ...params,
+        },
+    })
+}

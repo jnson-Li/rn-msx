@@ -92,7 +92,6 @@ const HomeHead = ({ navigation }) => {
 
     const getStockMyAcctPos = useCallback(async () => {
         const res = await getStockhomeAssets({ days: 7 })
-        console.log('[ 我的持仓首页 ] >', res.data)
 
         if (res.extra.code == 0) {
             // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {

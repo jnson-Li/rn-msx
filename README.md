@@ -6,24 +6,21 @@
    ```
    git checkout main
    ```
-环境安装
+打包准备
    ```
-   npm install -g eas-cli
-   eas env:pull  # 选择 production
-   yarn install
-   rm -rf ios
-   expo prebuild --platform ios --clean
+    eas env:pull
+    yarn install
+    rm -rf ios
+    expo prebuild --platform ios --clean
    ```
-版本打包
+打包
    ```
-   git pull
-   #package.json修改版本号和 buildNumber(提交testflight后,buildNumber需要改变,不能重复提交)
-   eas build --platform ios --profile production
+    #package.json修改版本号和buildNumber
+    eas build --platform ios --profile production
    ```
-提交苹果后台(testflight)
+提交苹果后台
    ```
     eas submit --platform ios
-    # 选择最近打包的那个任务
    ```
 
 

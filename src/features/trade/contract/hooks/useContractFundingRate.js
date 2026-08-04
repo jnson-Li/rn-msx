@@ -4,9 +4,12 @@ import { useIsFocused } from '@react-navigation/native'
 import { getContractFundingRate } from '@/api/contract'
 import { useCountDown } from '@/hooks/useCountDown'
 
+const POLL_INTERVAL = 5000
+
 export function useContractFundingRate({ symbol, contractType }) {
     const isFocused = useIsFocused()
     const countdownTimeoutRef = useRef(null)
+    const pollIntervalRef = useRef(null)
     const [moneyRate, setMoneyRate] = useState({})
 
     const { hours, minutes, seconds } = useCountDown(moneyRate?.fundingTime || 0, true)
@@ -21,20 +24,36 @@ export function useContractFundingRate({ symbol, contractType }) {
                 symbol: String(symbol),
             })
             if (res?.data) {
-                setMoneyRate(res.data)
+                setMoneyRate((prev) => {
+                    // 费率未变化时不更新，避免倒计时被重置
+                    if (prev?.fundingRate === res.data.fundingRate) return prev
+                    return res.data
+                })
             }
         } catch (error) {
             if (error.name !== 'AbortError') {
                 console.warn('[useContractFundingRate] fetch failed:', error)
+                // 网络错误时保留上一次数据，不清空
             }
         }
     }, [contractType, isFocused, symbol])
 
     useEffect(() => {
-        if (symbol) {
+        if (!symbol || !isFocused) return
+
+        fetchFundingRate()
+
+        pollIntervalRef.current = setInterval(() => {
             fetchFundingRate()
+        }, POLL_INTERVAL)
+
+        return () => {
+            if (pollIntervalRef.current) {
+                clearInterval(pollIntervalRef.current)
+                pollIntervalRef.current = null
+            }
         }
-    }, [fetchFundingRate, symbol])
+    }, [fetchFundingRate, symbol, isFocused])
 
     useEffect(() => {
         if (hours > 0 || minutes > 0 || seconds > 1) return

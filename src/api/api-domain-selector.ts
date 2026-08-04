@@ -34,6 +34,13 @@ const normalizeBaseURL = (value: string) => value.replace(/\/+$/, '')
 
 const isProductionApi = () => normalizeBaseURL(API_ENV_FLAG_URL) === normalizeBaseURL(PROD_API_URL)
 
+/**
+ * 是否连的正式环境。以 API 域名判断，不看 EXPO_PUBLIC_APP_VARIANT：
+ * production / production-android / preview-pro 三个 profile 都指向正式域名，
+ * 按 variant 名判断会漏掉后两个（正式 WAF 会 403）。
+ */
+export const isProductionApiEnv = () => isProductionApi()
+
 const isProductionWebViewDomain = (baseURL: string) => {
     const normalizedBaseURL = normalizeBaseURL(baseURL)
     return PRODUCTION_WEBVIEW_DOMAIN_POOL.some(

@@ -82,11 +82,9 @@ const OrderHistoryCard = React.memo(({ item }) => {
                 <OrderInfoRow
                     label={t('commonall_enterfield_title_type')}
                     value={
-                        item.orderType == 1
-                            ? t('stonks_limit_order')
-                            : item.orderType == 2
-                              ? t('stonks_market_order')
-                              : ''
+                        Number(item?.triggerType) === 2 ? t('stonks_take_profit_order') : 
+                        Number(item?.triggerType) === 3 ? t('stonks_stop_loss_order') : 
+                        Number(item?.orderType) === 1 ? t('stonks_limit_order') : t('stonks_market_order')
                     }
                 />
                 <OrderInfoRow label={t('swaptrade_home_txs_price')} value={item?.avgPrice} />

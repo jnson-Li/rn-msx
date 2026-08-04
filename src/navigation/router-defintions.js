@@ -1,3 +1,4 @@
+import { Pressable } from 'react-native'
 import SafeArealayout from '@/layout/safe-area-layout'
 import BottomTabs from '@/navigation/bottom-tabs'
 import ContractDetails from '@/views/contract/contract-details'
@@ -40,9 +41,14 @@ import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import UserCenter from '@/views/personal-center/UserCenter'
 import EditAvatar from '@/views/personal-center/EditAvatar'
+import AccountActivity from '@/views/personal-center/components/AccountActivity'
+import DeviceManagement from '@/views/personal-center/components/DeviceManagement'
+import DeviceDetail from '@/views/personal-center/components/DeviceDetail'
 import SafetyCenter from '@/views/safety-center'
 import GoogleVerification from '@/views/safety-center/components/GoogleVerification'
 import UnbindGoogleVerification from '@/views/safety-center/components/UnbindGoogleVerification'
+import LostAuthenticatorVerification from '@/views/safety-center/components/LostAuthenticatorVerification'
+import PendingDisable2FA from '@/views/safety-center/components/PendingDisable2FA'
 import GlobalTransfer from '@/views/global-transfer'
 import WebActivityIndex from '@/views/web-activity'
 import ExternalWebIndex from '@/views/external-web'
@@ -58,11 +64,29 @@ import CryptoSpotChartDetails from '@/views/spot-details/chart-details'
 import Stonks100HistoryOrdersV2 from '@/views/stonks100-details-v2/history-orders'
 import TradeOrdersPage from '@/views/trade/trade-orders'
 import TradeDetailsPage from '@/views/trade/trade-details'
+import IpoRecordPage from '@/views/ipo-record'
+import IpoSubscribeDetail from '@/views/ipo-record/subscribeDetail'
+import IpoRedeemDetail from '@/views/ipo-record/redeemDetail'
 import ContractOrderDetail from '@/views/trade/components/contract-history/ContractOrderDetail'
 import WebGameIndex from '@/views/web-game'
 import Invite from '@/views/invite'
 import CommissionRecord from '@/views/invite/components/CommissionRecord'
 import AgentApply from '@/views/invite/agent-apply'
+import PassKey from '@/views/pass-key'
+import PassKeySecurityVerification from '@/views/pass-key/PassKeySecurityVerification'
+import PassKeys from '@/views/pass-key/PassKeys'
+import AddNewPassKey from '@/views/pass-key/AddNewPassKey'
+import RequirementAddNewPassKey from '@/views/pass-key/RequirementAddNewPassKey'
+import VerifyAddNewPassKey from '@/views/pass-key/VerifyAddNewPassKey'
+import EditPassKeyName from '@/views/pass-key/EditPassKeyName'
+import NotAllowedPassKey from '@/views/pass-key/NotAllowedPassKey'
+import PassKeyUnsupported from '@/views/pass-key/PassKeyUnsupported'
+import MessageCenter from '@/views/message-center'
+import ClassifyMessageList from '@/views/message-center/ClassifyMessageList'
+import MessageDetail from '@/views/message-center/MessageDetail'
+import CleanIcon from '@/assets/icon/message-center/CleanIcon'
+import { emitter } from '@/utils/bus'
+import { scale } from '@/utils/size-matters'
 
 function withSafeArea(Component, safeAreaProps) {
     return function Wrapped(props) {
@@ -187,6 +211,27 @@ export const publicRoutes = [
         title: '',
     },
     {
+        routeName: 'IpoRecord',
+        component: IpoRecordPage,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'IpoSubscribeDetail',
+        component: IpoSubscribeDetail,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'IpoRedeemDetail',
+        component: IpoRedeemDetail,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
         routeName: 'ContractOrderDetail',
         component: ContractOrderDetail,
         headerShown: true,
@@ -295,6 +340,20 @@ export const publicRoutes = [
     {
         routeName: 'UnbindGoogleVerification',
         component: UnbindGoogleVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'LostAuthenticatorVerification',
+        component: LostAuthenticatorVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'PendingDisable2FA',
+        component: PendingDisable2FA,
         headerShown: true,
         presentation: 'card',
         title: '',
@@ -440,8 +499,92 @@ export const publicRoutes = [
         title: '',
     },
     {
+        routeName: 'PassKey',
+        component: PassKey,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'PassKeySecurityVerification',
+        component: PassKeySecurityVerification,
+        headerShown: true,
+        presentation: 'card',
+        title: 'personal_center_security_verification_title',
+    },
+    {
+        routeName: 'PassKeys',
+        component: PassKeys,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'AddNewPassKey',
+        component: AddNewPassKey,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'RequirementAddNewPasskey',
+        component: RequirementAddNewPassKey,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'VerifyAddNewPassKey',
+        component: VerifyAddNewPassKey,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'EditPassKeyName',
+        component: EditPassKeyName,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'NotAllowedPassKey',
+        component: NotAllowedPassKey,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'PassKeyUnsupported',
+        component: PassKeyUnsupported,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
         routeName: 'EditAvatar',
         component: EditAvatar,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'AccountActivity',
+        component: AccountActivity,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'DeviceManagement',
+        component: DeviceManagement,
+        headerShown: false,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'DeviceDetail',
+        component: DeviceDetail,
         headerShown: false,
         presentation: 'card',
         title: '',
@@ -522,5 +665,35 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'invite_join_agent_plan_title',
+    },
+    {
+        routeName: 'MessageCenter',
+        component: MessageCenter,
+        headerShown: true,
+        presentation: 'card',
+        title: 'msg_center_title',
+        headerRight: () => (
+            <Pressable
+                onPress={() => emitter.emit('MESSAGE_CENTER_CLEAN')}
+                hitSlop={8}
+                style={{ width: scale(22), height: scale(22) }}
+            >
+                <CleanIcon />
+            </Pressable>
+        ),
+    },
+    {
+        routeName: 'ClassifyMessageList',
+        component: ClassifyMessageList,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
+    },
+    {
+        routeName: 'MessageDetail',
+        component: MessageDetail,
+        headerShown: true,
+        presentation: 'card',
+        title: '',
     },
 ]

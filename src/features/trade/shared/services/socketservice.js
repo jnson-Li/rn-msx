@@ -285,13 +285,6 @@ class SocketService {
                             this.emitStatus()
                             this.startHeartbeat()
 
-                            if (SOCKET_LOG.CONNECT) {
-                                console.log('[TradingWebSocket] connected', {
-                                    url: socketUrl,
-                                    readyState: this.getReadyStateLabel(),
-                                })
-                            }
-
                             resolve()
                         }
 
@@ -430,13 +423,6 @@ class SocketService {
             this.reconnectInterval * Math.pow(1.5, this.reconnectAttempts),
             this.maxReconnectDelay,
         )
-
-        if (SOCKET_LOG.RECONNECT) {
-            console.log('[TradingWebSocket] schedule reconnect', {
-                attempt: nextAttempt,
-                delay,
-            })
-        }
 
         this.reconnectTimer = setTimeout(() => {
             this.reconnectTimer = null

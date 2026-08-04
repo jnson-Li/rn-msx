@@ -6,7 +6,8 @@ export function syncToken(token) {
     WebViewManager.inject(`
         try {
             localStorage.setItem('token', ${safeToken});
-            
+            window.token = ${safeToken};
+
             window.dispatchEvent(new CustomEvent('APP_TOKEN_CHANGE', {
                 detail: { token: ${safeToken} }  
             }));

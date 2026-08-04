@@ -52,8 +52,6 @@ const StocksDetails = ({ route, navigation }) => {
     // const [refreshing, setRefreshing] = useState(false)
     const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
 
-    // console.log('[ 收到messages ] >', isConnected, currentUS?.price, goodsRWA)
-    console.log('StocksDetails', goodsRWA, currentUS)
     const routes = useMemo(() => {
         return [
             {
@@ -75,7 +73,6 @@ const StocksDetails = ({ route, navigation }) => {
 
     const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
         onMessage: (message) => {
-            // console.log('Received:', message)
             setGoodsRWA(message)
             emitter.emit('kline', message)
         },
@@ -85,8 +82,6 @@ const StocksDetails = ({ route, navigation }) => {
         autoReconnect: true,
         reconnectInterval: 10000,
     })
-    // console.log('[ 收到messages ] >', isConnected, currentUS?.price, goodsRWA)
-    // console.log('[ detailInfo ] >', detailInfo, currentUS)
     // const onRefresh = useCallback(() => {
     //     setRefreshing(true)
     //     wait(2000).then(async () => {
@@ -96,7 +91,6 @@ const StocksDetails = ({ route, navigation }) => {
     // }, [detailInfo?.symbol])
     const handleSendSubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
             send({
                 action: 'subscribe',
                 symbol: `${
@@ -112,7 +106,6 @@ const StocksDetails = ({ route, navigation }) => {
     }
     const handleSendUnsubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
             send({
                 action: 'unsubscribe',
                 symbol: `${

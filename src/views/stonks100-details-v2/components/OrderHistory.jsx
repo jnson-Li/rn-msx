@@ -78,7 +78,6 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                 setOrderHistoryList([])
             }
         } catch (error) {
-            console.log(error)
             setOrderHistoryList([])
         } finally {
             setLoading(false)
@@ -386,7 +385,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         style={styles.metaText}
                                         fontFamily="regular"
                                     >
-                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol + '.M' ?? ''})`}
+                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol === 'MSX' ? item?.symbol : item?.symbol + '.M' || '--'})`}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text]"

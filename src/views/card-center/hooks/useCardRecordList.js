@@ -80,13 +80,9 @@ export default function useCardRecordList({ typeKey = 'all', dateRange } = {}) {
             }
 
             try {
-                console.log('[CardCenterRecord] request params:', requestParams)
-
                 const res = await getCardCouponCenterRecords(requestParams)
 
                 if (requestId !== requestIdRef.current) return
-
-                console.log('[CardCenterRecord] response:', res)
 
                 const list = res?.extra?.code === 0 ? extractRecordList(res) : []
 

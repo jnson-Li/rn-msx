@@ -9,6 +9,13 @@ import tradeSocketGateway, {
 import contractV2SocketService from '@/features/trade/shared/services/contractV2SocketService'
 import contractV2SocketGateway from '@/features/trade/shared/services/contractV2SocketGateway'
 import { lookupWhitelistConfig } from '@/features/trade/shared/utils/contractV2Whitelist'
+import { DEDICATED_TRADE_TICKER_SOURCE } from '@/features/opening-countdown/tradeTickerSources'
+import {
+    OPEN_STATUS_NOT_OPENED,
+    OPEN_STATUS_OPENED,
+    normalizeOpenStatus,
+} from '@/features/opening-countdown/openingFields'
+
 const ORDER_BOOK_MAX_LEVELS = 30
 
 /** 设为 false 时不再订阅 depth / 不处理 order_book_update，订单簿无实时推送（排查性能或 WS 时可临时关） */
@@ -74,6 +81,9 @@ function sortOrderLevels(levels, side) {
 
 // 把原始行情消息整理成共享状态需要的结构。
 function normalizeQuoteData(data, subscription, mode) {
+    const openStatus = normalizeOpenStatus(data?.open_status ?? data?.openStatus)
+    const openTimeRaw = data?.open_time ?? data?.openTime
+    const openTimeNum = Number(openTimeRaw)
     return {
         raw: data,
         latestPrice: data.close,
@@ -81,6 +91,11 @@ function normalizeQuoteData(data, subscription, mode) {
         changePercent: data.change_prec,
         symbol: subscription?.socketSymbol,
         mode,
+        openStatus,
+        open_status: openStatus,
+        openTime: Number.isFinite(openTimeNum) && openTimeNum > 0 ? openTimeNum : undefined,
+        open_time: Number.isFinite(openTimeNum) && openTimeNum > 0 ? openTimeNum : undefined,
+        _source: DEDICATED_TRADE_TICKER_SOURCE.TRADE_QUOTE,
     }
 }
 
@@ -181,11 +196,15 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
                 return
             }
 
+            const openStatus = normalizeOpenStatus(data?.open_status ?? data?.openStatus)
+            const hasOpeningFields =
+                openStatus === OPEN_STATUS_OPENED || openStatus === OPEN_STATUS_NOT_OPENED
+
             const hasQuoteFields =
                 hasValue(data.close) || hasValue(data.change) || hasValue(data.change_prec)
-            if (!hasQuoteFields) return
-            // 防止0的情况
-            if (Number(data.close) === 0) return
+            if (!hasQuoteFields && !hasOpeningFields) return
+            // 无开盘字段时仍过滤 close=0；有开盘字段时放行（推什么展示什么）
+            if (!hasOpeningFields && Number(data.close) === 0) return
             const nextMarket = normalizeQuoteData(data, quoteSubscription, mode)
             setMarket(nextMarket)
             if (subscriptionKey) {
@@ -248,6 +267,11 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
                 changePercent: ticker.changePercent,
                 symbol: tickerSymbol,
                 mode,
+                openStatus: ticker.openStatus,
+                open_status: ticker.open_status ?? ticker.openStatus,
+                openTime: ticker.openTime,
+                open_time: ticker.open_time ?? ticker.openTime,
+                _source: DEDICATED_TRADE_TICKER_SOURCE.CONTRACT_V2_TICKER,
             }
             setMarket(nextMarket)
 
@@ -286,7 +310,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         (orderBookPatch) => {
             if (!orderBookPatch) return
             const bt = bookTickerRef.current
-
             const nextOrderBook = {
                 asks: orderBookPatch.asks || [],
                 bids: orderBookPatch.bids || [],
@@ -356,7 +379,11 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
 
         return () => {
             unsubscribeStatus?.()
-            socketService.disconnect(1000, 'Trade realtime inactive')
+            // v2 为共享连接：首页 miniTicker、交易页 ticker/订单簿共用 contractV2SocketService。
+            // 交易页失活时只退订 stream，不能 disconnect，否则首页/行情列表价格会断。
+            if (!isV2) {
+                socketService.disconnect(1000, 'Trade realtime inactive')
+            }
             setIsConnected(false)
         }
     }, [active, isV2])

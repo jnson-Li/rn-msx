@@ -25,7 +25,6 @@ class WebViewInjector {
         // showBuySell = options.showBuySell || false,
         // showBuyText = options.showBuyText || '买入',
         // showSellText = options.showSellText || '卖出',
-        console.log('config>>>>>>>>>>>>>>', config)
 
         const tradingviewConfig = {
             ...config,
@@ -187,8 +186,6 @@ class WebViewInjector {
             周线: '1W',
             月线: '1M',
         }
-        console.log('hhhhhhhhhhhhhhhhhh', interval)
-
         this.setResolution(intervalMap[interval])
     }
 }

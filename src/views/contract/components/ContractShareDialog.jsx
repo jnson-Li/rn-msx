@@ -217,16 +217,12 @@ const ContractShareDialog = ({}, ref) => {
                 <>
                     {(selectValue === 'profit' || selectValue === 'profitAndRate') && (
                         <View>
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[12px] text-[--color-text-subtle]"
-                            >
+                            <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                                 {selectValue === 'profit'
                                     ? t('stonks_unrealized_pnl')
                                     : t('share_pnl_and_rate')}
                             </AppText>
-                            <AppText
-                                fontFamily="medium"
+                            <AppText fontFamily="medium"
                                 className={`text-[24px] font-[600] ${getValueClass(
                                     currentPosition?.pnlAmt,
                                 )}`}
@@ -242,14 +238,10 @@ const ContractShareDialog = ({}, ref) => {
                     )}
                     {(selectValue === 'profitRate' || selectValue === 'profitAndRate') && (
                         <View>
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[12px] text-[--color-text-subtle]"
-                            >
+                            <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                                 {selectValue === 'profitRate' && t('stonks_return_rate')}
                             </AppText>
-                            <AppText
-                                fontFamily="medium"
+                            <AppText fontFamily="medium"
                                 className={`${
                                     selectValue !== 'profitAndRate' ? 'text-[24px]' : 'text-[16px]'
                                 } font-[600] ${getValueClass(currentPosition?.pnlRatio)}`}
@@ -282,8 +274,7 @@ const ContractShareDialog = ({}, ref) => {
                               : t('share_pnl_and_rate')}
                     </AppText>
                     {(selectValue === 'profit' || selectValue === 'profitAndRate') && (
-                        <AppText
-                            fontFamily="medium"
+                        <AppText fontFamily="medium"
                             className={`text-[24px] font-[600] ${getValueClass(pnlValue)}`}
                             useFontForAllLanguages
                         >
@@ -295,8 +286,7 @@ const ContractShareDialog = ({}, ref) => {
                         </AppText>
                     )}
                     {(selectValue === 'profitRate' || selectValue === 'profitAndRate') && (
-                        <AppText
-                            fontFamily="medium"
+                        <AppText fontFamily="medium"
                             className={`${
                                 selectValue === 'profitAndRate' ? 'text-[16px]' : 'text-[24px]'
                             } font-[600] ${getValueClass(rateValue)}`}
@@ -320,14 +310,10 @@ const ContractShareDialog = ({}, ref) => {
             return (
                 <View className="flex flex-col gap-[12px]">
                     <View className="flex flex-col gap-[4px]">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[12px] text-[--color-text-subtle]"
-                        >
+                        <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                             {t('stonks_cost_price')}
                         </AppText>
-                        <AppText
-                            fontFamily="medium"
+                        <AppText fontFamily="medium"
                             className="text-[14px] font-[500] text-[#fff]"
                             useFontForAllLanguages
                         >
@@ -335,14 +321,10 @@ const ContractShareDialog = ({}, ref) => {
                         </AppText>
                     </View>
                     <View className="flex flex-col gap-[4px]">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[12px] text-[--color-text-subtle]"
-                        >
+                        <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                             {t('stonks_latest_price')}
                         </AppText>
-                        <AppText
-                            fontFamily="medium"
+                        <AppText fontFamily="medium"
                             className="text-[14px] font-[500] text-[#fff]"
                             useFontForAllLanguages
                         >
@@ -361,14 +343,10 @@ const ContractShareDialog = ({}, ref) => {
             return (
                 <View className="flex flex-col gap-[12px]">
                     <View className="flex flex-col gap-[4px]">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[12px] text-[--color-text-subtle]"
-                        >
+                        <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                             {t('stonks_opening_prices')}
                         </AppText>
-                        <AppText
-                            fontFamily="medium"
+                        <AppText fontFamily="medium"
                             className="text-[14px] font-[500] text-[#fff]"
                             useFontForAllLanguages
                         >
@@ -376,14 +354,10 @@ const ContractShareDialog = ({}, ref) => {
                         </AppText>
                     </View>
                     <View className="flex flex-col gap-[4px]">
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[12px] text-[--color-text-subtle]"
-                        >
+                        <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                             {t('stonks_closing_price')}
                         </AppText>
-                        <AppText
-                            fontFamily="medium"
+                        <AppText fontFamily="medium"
                             className="text-[14px] font-[500] text-[#fff]"
                             useFontForAllLanguages
                         >
@@ -400,11 +374,7 @@ const ContractShareDialog = ({}, ref) => {
                     <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                         {t('stonks_opening_prices')}
                     </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[14px] font-[500] text-[#fff]"
-                        useFontForAllLanguages
-                    >
+                    <AppText fontFamily="medium" className="text-[14px] font-[500] text-[#fff]" useFontForAllLanguages>
                         ${currentPosition?.avgPrice}
                     </AppText>
                 </View>
@@ -412,11 +382,7 @@ const ContractShareDialog = ({}, ref) => {
                     <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                         {t('stonks_mark_price')}
                     </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[14px] font-[500] text-[#fff]"
-                        useFontForAllLanguages
-                    >
+                    <AppText fontFamily="medium" className="text-[14px] font-[500] text-[#fff]" useFontForAllLanguages>
                         ${currentPosition?.markPrice}
                     </AppText>
                 </View>
@@ -561,8 +527,7 @@ const ContractShareDialog = ({}, ref) => {
                         <View className="mt-[20px] flex flex-col gap-[24px]">
                             <View className="flex flex-col gap-[4px]">
                                 <View className="flex-row items-center gap-[4px]">
-                                    <AppText
-                                        fontFamily="medium"
+                                    <AppText fontFamily="medium"
                                         className="text-[16px] font-[600] text-white"
                                         useFontForAllLanguages
                                     >
@@ -573,25 +538,18 @@ const ContractShareDialog = ({}, ref) => {
                                               }`}
                                     </AppText>
                                     {!isUSTrade && (
-                                        <AppText
-                                            fontFamily="medium"
-                                            className="text-[16px] font-[600] text-white"
-                                        >
+                                        <AppText fontFamily="medium" className="text-[16px] font-[600] text-white">
                                             {t('commonall_filter_dropdown_perpetual')}
                                         </AppText>
                                     )}
                                 </View>
                                 {isUSTrade ? (
-                                    <AppText
-                                        fontFamily="medium"
-                                        className="text-[12px] font-[500] text-[--color-text-subtle]"
-                                    >
+                                    <AppText fontFamily="medium" className="text-[12px] font-[500] text-[--color-text-subtle]">
                                         {t('trade_chart_function_filter_options_spot')}
                                     </AppText>
                                 ) : (
                                     <HStack className="items-center">
-                                        <AppText
-                                            fontFamily="medium"
+                                        <AppText fontFamily="medium"
                                             className={`pr-[6px] ${
                                                 currentPosition?.longFlag == 1
                                                     ? 'text-[--color-text-up]'
@@ -602,14 +560,10 @@ const ContractShareDialog = ({}, ref) => {
                                                 ? t('stonks_open_long')
                                                 : t('stonks_open_short')}
                                         </AppText>
-                                        <AppText
-                                            fontFamily="medium"
-                                            className="text-[10px] text-[--color-text-subtle]"
-                                        >
+                                        <AppText fontFamily="medium" className="text-[10px] text-[--color-text-subtle]">
                                             |
                                         </AppText>
-                                        <AppText
-                                            fontFamily="medium"
+                                        <AppText fontFamily="medium"
                                             className="pl-[6px] text-[12px] font-[500] text-[--color-text-subtle]"
                                             useFontForAllLanguages
                                         >
@@ -628,10 +582,7 @@ const ContractShareDialog = ({}, ref) => {
                                     className="flex-col self-end gap-[4px] flex-1"
                                     // style={{ backgroundColor: 'red' }}
                                 >
-                                    <AppText
-                                        fontFamily="medium"
-                                        className="text-[12px] text-[--color-text-subtle]"
-                                    >
+                                    <AppText fontFamily="medium" className="text-[12px] text-[--color-text-subtle]">
                                         {t('share_join_text')}
                                     </AppText>
                                     <AppText fontFamily="medium" className="font-[500] text-[#fff]">
@@ -735,10 +686,7 @@ const ContractShareDialog = ({}, ref) => {
                                             <View className="h-[8px] w-[8px] rounded-full bg-[--color-text]" />
                                         )}
                                     </View>
-                                    <AppText
-                                        fontFamily="medium"
-                                        className="text-[14px] text-[--color-text-subtle]"
-                                    >
+                                    <AppText fontFamily="medium" className="text-[14px] text-[--color-text-subtle]">
                                         {item.label}
                                     </AppText>
                                 </Pressable>
@@ -760,10 +708,7 @@ const ContractShareDialog = ({}, ref) => {
                                     icon="&#xe64e;"
                                 />
                             </Pressable>
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle] text-[12px] text-nowrap"
-                            >
+                            <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 {`${t('swaptrade_share_text_save_image')}`}
                             </AppText>
                         </View>
@@ -778,10 +723,7 @@ const ContractShareDialog = ({}, ref) => {
                                     icon="&#xe64d;"
                                 />
                             </Pressable>
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle] text-[12px] text-nowrap"
-                            >
+                            <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 {`${t('commonall_enterfield_btn_copy_link')}`}
                             </AppText>
                         </View>
@@ -796,10 +738,7 @@ const ContractShareDialog = ({}, ref) => {
                                     icon="&#xe64f;"
                                 />
                             </Pressable>
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle] text-[12px] text-nowrap"
-                            >
+                            <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 X
                             </AppText>
                         </View>
@@ -814,10 +753,7 @@ const ContractShareDialog = ({}, ref) => {
                                     icon="&#xe650;"
                                 />
                             </Pressable>
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle] text-[12px] text-nowrap"
-                            >
+                            <AppText fontFamily="medium" className="text-[--color-text-subtle] text-[12px] text-nowrap">
                                 Telegram
                             </AppText>
                         </View>

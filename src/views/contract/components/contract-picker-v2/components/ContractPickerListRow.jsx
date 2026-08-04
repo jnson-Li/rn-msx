@@ -3,9 +3,18 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import AppText from '@/components/AppText'
+import OpeningCountdown from '@/components/OpeningCountdown'
+import {
+    useEnqueueOpeningCountdownOnExpire,
+    useListOpeningCountdownContext,
+} from '@/features/opening-countdown'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-import { truncateDecimalTrimZero } from '@/utils/utils.js'
+import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils.js'
+import {
+    isMiniTickerDashPlaceholder,
+    MINI_TICKER_DASH,
+} from '@/features/market/realtime/miniTickerUtils'
 import { jsTheme } from '@/theme/jstheme'
 import {
     getMarketRowPrimarySymbol,
@@ -151,6 +160,7 @@ function HighlightLabel({ text, keyword, highlightColor, style, className, numbe
 
 const ContractPickerListRow = memo(function ContractPickerListRow({
     item,
+    quote,
     keyword,
     searchHighlightColor = '#BCFF2F',
     language,
@@ -164,21 +174,52 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     const { theme, priceColorConfig } = useSelector((state) => state.user)
     const isFavorite =
         item?.is_favorite === 1 || item?.isFavorite === 1 || item?.isFavorite === true
-    const price = Number(item?.price ?? item?.lastPrice ?? 0)
-    const changePct = Number(item?.todaysChangePerc ?? item?.changePct ?? 0)
+    const priceSource = quote?.price ?? quote?.lastPrice ?? item?.price ?? item?.lastPrice ?? 0
+    const changeSource =
+        quote?.changePct ??
+        quote?.todaysChangePerc ??
+        item?.todaysChangePerc ??
+        item?.changePct ??
+        0
+    const isPriceDash = isMiniTickerDashPlaceholder(priceSource)
+    const isChangeDash = isMiniTickerDashPlaceholder(changeSource)
+    const price = isPriceDash ? MINI_TICKER_DASH : Number(priceSource)
+    const changePct = isChangeDash ? MINI_TICKER_DASH : Number(changeSource)
     const changeColor =
-        changePct > 0
-            ? priceColorConfig?.upColor || '#00C805'
-            : changePct < 0
-              ? priceColorConfig?.downColor || '#FF5000'
-              : jsTheme[theme].colorTextSubtle
-    const pricePrecision = Number(item?.pricePrecision ?? 2)
+        isChangeDash
+            ? jsTheme[theme].colorTextSubtle
+            : Number(changePct) > 0
+              ? priceColorConfig?.upColor || '#00C805'
+              : Number(changePct) < 0
+                ? priceColorConfig?.downColor || '#FF5000'
+                : jsTheme[theme].colorTextSubtle
     const product = getItemProduct(item)
+    const priceText = `$${formatNumberWithCommasFixed2(
+        price,
+        '--',
+        product === 1 ? 2 : undefined,
+    )}`
+    const changeText = isChangeDash
+        ? '--%'
+        : `${Number(changePct) > 0 ? '+' : ''}${truncateDecimals2(changePct, 2)}%`
     const primarySymbol = getMarketRowPrimarySymbol(item, activeCategory)
     const subtitleText = getMarketRowSubtitle(item, language)
     const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(item, activeCategory)
     const showPerpetualTag = shouldShowMarketRowPerpetualTag(item, activeCategory)
     const useStackedLayout = usesMarketRowStackedSymbolLayout(item)
+    const quoteLastPrice = quote?.price ?? quote?.lastPrice
+    const countdownCtx = useListOpeningCountdownContext()
+    const { showCountdown: showOpeningCountdown, openTime: gateOpenTime } =
+        countdownCtx?.getRowCountdownState?.(item) ?? {
+            showCountdown: false,
+            openTime: undefined,
+        }
+    useEnqueueOpeningCountdownOnExpire({
+        enabled: !!showOpeningCountdown,
+        openTime: gateOpenTime,
+        item,
+        enqueueExpired: countdownCtx?.enqueueExpired,
+    })
 
     const renderSymbolBlock = () => {
         if (!useStackedLayout) {
@@ -245,18 +286,22 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
 
     return (
         <View style={styles.row}>
-            <Pressable
-                style={styles.favoriteWrap}
-                disabled={isFavoritePending}
-                onPress={() => onToggleFavorite(item, isFavorite)}
-            >
-                <FavoriteIcon
-                    isCheck={isFavorite}
-                    fill={isFavorite ? '#FEAE2B' : forceDark ? '#000000' : undefined}
-                    borderColor={isFavorite ? '#FEAE2B' : forceDark ? '#FFFFFF' : undefined}
-                />
-            </Pressable>
-            <Pressable style={styles.content} onPress={() => onPressItem(item)}>
+            {activeCategory !== 'crypto' && 
+                <Pressable
+                    style={styles.favoriteWrap}
+                    disabled={isFavoritePending}
+                    onPress={() => onToggleFavorite(item, isFavorite)}
+                >
+                    <FavoriteIcon
+                        isCheck={isFavorite}
+                        fill={isFavorite ? '#FEAE2B' : forceDark ? '#000000' : undefined}
+                        borderColor={isFavorite ? '#FEAE2B' : forceDark ? '#FFFFFF' : undefined}
+                    />
+                </Pressable>
+            }
+            <Pressable style={styles.content} onPress={() => onPressItem(
+                countdownCtx?.enrichItemForNavigation?.(item) ?? item,
+            )}>
                 <View className="flex-row items-center" style={styles.left}>
                     <View style={styles.iconWrap}>
                         <Blurred3DBadge
@@ -272,28 +317,34 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
                 </View>
 
                 <View style={styles.right}>
-                    <AppText
-                        fontFamily="medium"
-                        className="text-[--color-text]"
-                        style={{
-                            fontSize: proportionalFontScale(14),
-                            lineHeight: proportionalFontScale(20),
-                        }}
-                        useFontForAllLanguages
-                    >
-                        {'$' + truncateDecimalTrimZero(price, pricePrecision)}
-                    </AppText>
-                    <AppText
-                        fontFamily="medium"
-                        style={{
-                            fontSize: proportionalFontScale(12),
-                            lineHeight: proportionalFontScale(16),
-                            color: changeColor,
-                        }}
-                        useFontForAllLanguages
-                    >
-                        {`${changePct > 0 ? '+' : ''}${truncateDecimalTrimZero(changePct, 2)}%`}
-                    </AppText>
+                    {showOpeningCountdown ? (
+                        <OpeningCountdown targetTimestamp={gateOpenTime} />
+                    ) : (
+                        <>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text]"
+                                style={{
+                                    fontSize: proportionalFontScale(14),
+                                    lineHeight: proportionalFontScale(20),
+                                }}
+                                useFontForAllLanguages
+                            >
+                                {priceText}
+                            </AppText>
+                            <AppText
+                                fontFamily="medium"
+                                style={{
+                                    fontSize: proportionalFontScale(12),
+                                    lineHeight: proportionalFontScale(16),
+                                    color: changeColor,
+                                }}
+                                useFontForAllLanguages
+                            >
+                                {changeText}
+                            </AppText>
+                        </>
+                    )}
                 </View>
             </Pressable>
         </View>

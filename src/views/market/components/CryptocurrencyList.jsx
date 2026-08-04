@@ -80,7 +80,6 @@ const CryptocurrencyList = ({
     const [hasMore, setHasMore] = useState(true)
     const totalRef = useRef(50)
     const timerAccectRef = useRef(null) // 定时器引用
-    console.log('[ 加密货币列表] >', totalRef.current)
 
     const getData = useCallback(
         (isMore) => {
@@ -88,7 +87,6 @@ const CryptocurrencyList = ({
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
-                    console.log('[ 加密货币列表] >', res)
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
                     } else {

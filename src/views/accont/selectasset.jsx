@@ -32,7 +32,6 @@ export default function SelectAssetScreen({ route, navigation }) {
             headerRight: () => (
                 <TouchableOpacity
                     onPress={() => {
-                        console.log('type', type)
                         // navigation.navigate('HistoryPop', {
                         //   name: t('stonks_receive_history'),
                         //   type, // send:充币记录  receive:提币记录
@@ -67,6 +66,11 @@ export default function SelectAssetScreen({ route, navigation }) {
                     subtitle: 'USDC Coin',
                     logo: require('@/assets/images/chain-logo/USDC.png'),
                 },
+                // {
+                //     name: 'USDG',
+                //     subtitle: 'Global Dollar',
+                //     logo: require('@/assets/images/chain-logo/USDG.png'),
+                // },
             ])
         }
     }, [type])

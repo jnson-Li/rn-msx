@@ -60,7 +60,6 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
         const bootstrapFavorites = async () => {
             try {
                 const recommendRes = await getFavoriteRecommendList()
-                console.log('[ recommendRes ] >', recommendRes.data.list.length)
                 dispatch(
                     setRecommendList(
                         (recommendRes.data.list ?? []).map((item, index) => ({
@@ -92,7 +91,6 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
                     pageSize: 10,
                     classKey: 'system_msg',
                 })
-                console.log('[ getAnnouncementPageres ] >', res)
                 if (res?.extra?.code === 0) {
                     setAnnouncementList(
                         (res.data?.list ?? [])

@@ -20,13 +20,7 @@ import { formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import { scale, verticalScale, proportionalScale } from '@/utils/size-matters'
 import { useSelector } from 'react-redux'
 import PagerView from 'react-native-pager-view'
-import {
-    Actionsheet,
-    ActionsheetBackdrop,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet'
+import BottomCard from '@/components/BottomCard'
 import {
     Modal,
     ModalBackdrop,
@@ -77,8 +71,8 @@ const ShareModal = ({}, ref) => {
     const [url, setUrl] = useState('')
     const [selectValue, setSelectValue] = useState('profit')
     const [currentIndex, setCurrentIndex] = useState(0)
-    const [isOpen, setIsOpen] = useState(false)
     const toast = useToast()
+    const bottomSheetRef = useRef(null)
     const imageRefList = useRef({})
     const imageRef = useRef(null)
     const pagerRef = useRef(null)
@@ -95,12 +89,12 @@ const ShareModal = ({}, ref) => {
     const { theme } = useSelector((state) => state.user)
 
     const closeShareSheet = useCallback(() => {
-        setIsOpen(false)
+        bottomSheetRef.current?.close()
         setShowPermissionModal(false)
     }, [])
 
     const openPermissionSettingsModal = useCallback(() => {
-        setIsOpen(false)
+        bottomSheetRef.current?.close()
         setShowPermissionModal(true)
     }, [])
 
@@ -370,7 +364,7 @@ const ShareModal = ({}, ref) => {
             setSelectValue('profit')
             setCurrentIndex(0)
             getUsTradeCode()
-            setIsOpen(true)
+            bottomSheetRef.current?.open()
             setTimeout(() => {
                 pagerRef.current?.setPageWithoutAnimation?.(0)
             }, 100)
@@ -511,169 +505,156 @@ const ShareModal = ({}, ref) => {
 
     return (
         <>
-            <Actionsheet isOpen={isOpen} onClose={closeShareSheet}>
-                <ActionsheetBackdrop className="bg-black/60" />
-                <ActionsheetContent className="rounded-t-[28px] border-0 bg-[--color-background-window] px-0">
-                    <ActionsheetDragIndicatorWrapper className="pt-2">
-                        <ActionsheetDragIndicator className="mb-4 h-1 w-12 rounded-full bg-[--color-icon-weak]" />
-                    </ActionsheetDragIndicatorWrapper>
-
-                    <View className="px-5 pt-1" style={{ maxHeight: 700 }}>
-                        <View style={{ paddingBottom: 16 }}>
-                            <AppText
-                                className="text-[16px] text-center font-[600] text-[--color-text]"
-                                fontFamily="semibold"
-                            >
-                                {t('stonks_share_modal_header')}
-                            </AppText>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                            <View
-                                style={{ borderRadius: proportionalScale(12), overflow: 'hidden' }}
-                            >
-                                <PagerView
-                                    ref={pagerRef}
-                                    initialPage={0}
-                                    style={{
-                                        width: cardWidth,
-                                        height: SHARE_PAGER_HEIGHT,
-                                        backgroundColor: 'black',
-                                    }}
-                                    scrollEnabled={true}
-                                    onPageSelected={onPageSelected}
-                                >
-                                    {imgList.map((item, index) => (
-                                        <View key={index} collapsable={false}>
-                                            {renderH5InfoContent(item, index)}
-                                        </View>
-                                    ))}
-                                </PagerView>
+            <BottomCard
+                ref={bottomSheetRef}
+                name="share-modal"
+                scrollEnabled={false}
+                enableContentPanningGesture={false}
+            >
+                <View style={{ paddingBottom: 16 }}>
+                    <AppText
+                        className="text-[16px] text-center font-[600] text-[--color-text]"
+                        fontFamily="semibold"
+                    >
+                        {t('stonks_share_modal_header')}
+                    </AppText>
+                </View>
+                <View
+                    style={{ borderRadius: proportionalScale(12), overflow: 'hidden' }}
+                >
+                    <PagerView
+                        ref={pagerRef}
+                        initialPage={0}
+                        style={{
+                            width: cardWidth,
+                            height: SHARE_PAGER_HEIGHT,
+                            backgroundColor: 'black',
+                        }}
+                        scrollEnabled={true}
+                        onPageSelected={onPageSelected}
+                    >
+                        {imgList.map((item, index) => (
+                            <View key={index} collapsable={false}>
+                                {renderH5InfoContent(item, index)}
                             </View>
-                            <HStack className="items-center justify-center mt-2 py-[4px] gap-[12px]">
-                                {imgList.map((_, index) => (
-                                    <Pressable
-                                        key={index}
-                                        hitSlop={8}
-                                        className="items-center justify-center py-[5px]"
-                                        onPress={() => handleDotPress(index)}
-                                    >
-                                        <View
-                                            className={`h-[6px] w-[6px] rounded-full ${
-                                                currentIndex === index
-                                                    ? 'bg-[--color-text]'
-                                                    : 'bg-[--color-text-disabled]'
-                                            }`}
-                                        />
-                                    </Pressable>
-                                ))}
-                            </HStack>
+                        ))}
+                    </PagerView>
+                </View>
+                <HStack className="items-center justify-center mt-2 py-[4px] gap-[12px]">
+                    {imgList.map((_, index) => (
+                        <Pressable
+                            key={index}
+                            hitSlop={8}
+                            className="items-center justify-center py-[5px]"
+                            onPress={() => handleDotPress(index)}
+                        >
+                            <View
+                                className={`h-[6px] w-[6px] rounded-full ${
+                                    currentIndex === index
+                                        ? 'bg-[--color-text]'
+                                        : 'bg-[--color-text-disabled]'
+                                }`}
+                            />
+                        </Pressable>
+                    ))}
+                </HStack>
 
-                            <View className="mt-3 flex-col gap-[32px]">
-                                <VStack className="flex-col gap-[12px]">
+                <View className="mt-3 flex-col gap-[32px] pb-4">
+                    <VStack className="flex-col gap-[12px]">
+                        <AppText
+                            className="text-[--color-text-subtle] text-[14px] leading-normal"
+                            fontFamily="regular"
+                        >
+                            {t('share_select_info')}
+                        </AppText>
+                        <HStack className="flex-wrap gap-[20px]">
+                            {items.map((item) => (
+                                <Pressable
+                                    key={item.value}
+                                    className="flex-row items-center"
+                                    onPress={() => setSelectValue(item.value)}
+                                >
+                                    <View
+                                        className={`mr-[6px] h-[14px] w-[14px] items-center justify-center rounded-full border ${
+                                            selectValue === item.value
+                                                ? 'border-[--color-text] border-[4px]'
+                                                : 'border-[--color-text-subtle]'
+                                        }`}
+                                    />
                                     <AppText
-                                        className="text-[--color-text-subtle] text-[14px] leading-normal"
+                                        className={`text-[14px] ${selectValue === item.value ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
                                         fontFamily="regular"
                                     >
-                                        {t('share_select_info')}
+                                        {item.label}
                                     </AppText>
-                                    <HStack className="flex-wrap gap-[20px]">
-                                        {items.map((item) => (
-                                            <Pressable
-                                                key={item.value}
-                                                className="flex-row items-center"
-                                                onPress={() => setSelectValue(item.value)}
-                                            >
-                                                <View
-                                                    className={`mr-[6px] h-[14px] w-[14px] items-center justify-center rounded-full border ${
-                                                        selectValue === item.value
-                                                            ? 'border-[--color-text] border-[4px]'
-                                                            : 'border-[--color-text-subtle]'
-                                                    }`}
-                                                />
-                                                <AppText
-                                                    className={`text-[14px] ${selectValue === item.value ? 'text-[--color-text]' : 'text-[--color-text-weak]'}`}
-                                                    fontFamily="regular"
-                                                >
-                                                    {item.label}
-                                                </AppText>
-                                            </Pressable>
-                                        ))}
-                                    </HStack>
-                                </VStack>
+                                </Pressable>
+                            ))}
+                        </HStack>
+                    </VStack>
 
-                                <HStack className="items-start justify-between px-[10px] gap-[16px]">
-                                    <View className="flex flex-col gap-[4px] items-center">
-                                        <Pressable
-                                            className={`flex items-center justify-center w-[44px] h-[44px] rounded-full cursor-pointer ${theme === 'light' ? 'bg-[#55B813]' : 'bg-[--color-background-primary100]'}`}
-                                            onPress={() => checkHandle()}
-                                        >
-                                            <ShareSaveIcon
-                                                className="text-white"
-                                                size={scale(24)}
-                                            />
-                                        </Pressable>
-                                        <AppText
-                                            className="text-[--color-text] text-[14px] text-nowrap"
-                                            fontFamily="regular"
-                                        >
-                                            {t('swaptrade_share_text_save_image')}
-                                        </AppText>
-                                    </View>
-
-                                    <View className="flex flex-col gap-[4px] items-center">
-                                        <Pressable
-                                            className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
-                                            onPress={() => handleNavigate('X')}
-                                        >
-                                            <XIcon size={20} />
-                                        </Pressable>
-                                        <AppText
-                                            className="text-[--color-text] text-[14px] text-nowrap"
-                                            fontFamily="regular"
-                                            useFontForAllLanguages
-                                        >
-                                            X
-                                        </AppText>
-                                    </View>
-                                    <View className="flex flex-col gap-[4px] items-center">
-                                        <Pressable
-                                            className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[#51aae4]' : 'bg-[--color-background-primary100]'}`}
-                                            onPress={() => handleNavigate('Telegram')}
-                                        >
-                                            <TgIcon size={22} />
-                                        </Pressable>
-                                        <AppText
-                                            className="text-[--color-text] text-[14px] text-nowrap"
-                                            fontFamily="regular"
-                                            useFontForAllLanguages
-                                        >
-                                            Telegram
-                                        </AppText>
-                                    </View>
-                                    <View className="flex flex-col gap-[4px] items-center">
-                                        <Pressable
-                                            className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
-                                            onPress={handleCopyLink}
-                                        >
-                                            <Icon
-                                                className="text-white"
-                                                size={scale(24)}
-                                                icon="&#xe64d;"
-                                            />
-                                        </Pressable>
-                                        <AppText
-                                            className="text-[--color-text] text-[14px] text-nowrap"
-                                            fontFamily="regular"
-                                        >
-                                            {t('colisting_share_btn_copy_link')}
-                                        </AppText>
-                                    </View>
-                                </HStack>
-                            </View>
+                    <HStack className="items-start justify-between px-[10px] gap-[16px]">
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px] rounded-full cursor-pointer ${theme === 'light' ? 'bg-[#55B813]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={() => checkHandle()}
+                            >
+                                <ShareSaveIcon className="text-white" size={scale(24)} />
+                            </Pressable>
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                            >
+                                {t('swaptrade_share_text_save_image')}
+                            </AppText>
                         </View>
-                    </View>
-                </ActionsheetContent>
-            </Actionsheet>
+
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={() => handleNavigate('X')}
+                            >
+                                <XIcon size={20} />
+                            </Pressable>
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
+                                X
+                            </AppText>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[#51aae4]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={() => handleNavigate('Telegram')}
+                            >
+                                <TgIcon size={22} />
+                            </Pressable>
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                                useFontForAllLanguages
+                            >
+                                Telegram
+                            </AppText>
+                        </View>
+                        <View className="flex flex-col gap-[4px] items-center">
+                            <Pressable
+                                className={`flex items-center justify-center w-[44px] h-[44px] rounded-full ${theme === 'light' ? 'bg-[--color-text]' : 'bg-[--color-background-primary100]'}`}
+                                onPress={handleCopyLink}
+                            >
+                                <Icon className="text-white" size={scale(24)} icon="&#xe64d;" />
+                            </Pressable>
+                            <AppText
+                                className="text-[--color-text] text-[14px] text-nowrap"
+                                fontFamily="regular"
+                            >
+                                {t('colisting_share_btn_copy_link')}
+                            </AppText>
+                        </View>
+                    </HStack>
+                </View>
+            </BottomCard>
 
             <Modal
                 isOpen={showPermissionModal}

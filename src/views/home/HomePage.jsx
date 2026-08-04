@@ -81,24 +81,15 @@ export default function HomePage() {
     const outerScrollEnabled = useSharedValue(false)
     const { height } = Dimensions.get('window')
 
-    console.log('[ scrollEnabled ] >', scrollEnabled)
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
             const y = Math.round(e.contentOffset.y)
             const hh = Math.round(headerHeight.value)
             const dy = y - outerScrollY.value
-            console.log(
-                'ScrollView滚动距离:' + y,
-                '头部高度:' + hh,
-                outerScrollY.value,
-                scrollEnabled,
-            )
             if (y < hh) {
-                // console.log('ScrollView接近子列表:', y, hh)
                 outerScrollEnabled.value = false
                 outerScrollY.value = y
             } else {
-                // console.log('子列表到位:', outerScrollY.value)
                 outerScrollEnabled.value = true
                 outerScrollY.value = hh
                 scrollTo(outerRef, 0, hh, false)
@@ -109,7 +100,6 @@ export default function HomePage() {
     useAnimatedReaction(
         () => outerScrollEnabled.value,
         (enabled) => {
-            console.log('[ enabled ] >', enabled)
             runOnJS(setScrollEnabled)(enabled)
         },
     )

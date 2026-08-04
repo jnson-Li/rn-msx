@@ -71,8 +71,6 @@ export default function Button({
 
     const backgroundColor = bgColorMap[type]
 
-    // console.log('backgroundColor', backgroundColor)
-
     const borderColorMap = {
         green: priceColorConfig?.upColor || '#00C805',
         red: priceColorConfig?.downColor || '#FF5000',

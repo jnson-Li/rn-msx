@@ -6,6 +6,7 @@ import AppText from '@/components/AppText'
 import NetworkError from '@/assets/icon/NetworkError'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import SortToggle from '@/components/SortToggle'
+import { ListOpeningCountdownProvider } from '@/features/opening-countdown'
 import ContractPickerListRow from './ContractPickerListRow'
 import { getContractPickerCategories } from '../contractPickerV2.config'
 import {
@@ -81,8 +82,10 @@ const ContractPickerList = memo(function ContractPickerList({
     onPressItem,
     onToggleFavorite,
     favoritePendingMap = {},
+    quoteMap,
     onRetry,
     forceDark = false,
+    enabled = true,
 }) {
     const { t } = useTranslation()
 
@@ -116,25 +119,29 @@ const ContractPickerList = memo(function ContractPickerList({
     }, [])
 
     const renderItem = useCallback(
-        ({ item }) => (
-            <ContractPickerListRow
-                item={item}
-                keyword={keyword}
-                searchHighlightColor={searchHighlightColor}
-                language={language}
-                activeCategory={activeCategory}
-                onPressItem={onPressItem}
-                onToggleFavorite={onToggleFavorite}
-                isFavoritePending={
-                    !!favoritePendingMap[
-                        `${String(item?.symbol ?? '').replace(/\.M$/i, '')}:${Number(
-                            item?.product ?? item?.favoriteType ?? item?.type ?? 0,
-                        )}`
-                    ]
-                }
-                forceDark={forceDark}
-            />
-        ),
+        ({ item }) => {
+            const itemKey = keyExtractor(item)
+            return (
+                <ContractPickerListRow
+                    item={item}
+                    quote={quoteMap?.[itemKey]}
+                    keyword={keyword}
+                    searchHighlightColor={searchHighlightColor}
+                    language={language}
+                    activeCategory={activeCategory}
+                    onPressItem={onPressItem}
+                    onToggleFavorite={onToggleFavorite}
+                    isFavoritePending={
+                        !!favoritePendingMap[
+                            `${String(item?.symbol ?? '').replace(/\.M$/i, '')}:${Number(
+                                item?.product ?? item?.favoriteType ?? item?.type ?? 0,
+                            )}`
+                        ]
+                    }
+                    forceDark={forceDark}
+                />
+            )
+        },
         [
             activeCategory,
             forceDark,
@@ -143,7 +150,9 @@ const ContractPickerList = memo(function ContractPickerList({
             onPressItem,
             onToggleFavorite,
             favoritePendingMap,
+            quoteMap,
             searchHighlightColor,
+            keyExtractor,
         ],
     )
 
@@ -183,8 +192,10 @@ const ContractPickerList = memo(function ContractPickerList({
         </View>
     )
 
+    let content = null
+
     if (loading && list.length === 0) {
-        return (
+        content = (
             <View className="flex-1">
                 {header}
                 <View style={styles.loadingWrap}>
@@ -192,10 +203,8 @@ const ContractPickerList = memo(function ContractPickerList({
                 </View>
             </View>
         )
-    }
-
-    if (error && list.length === 0) {
-        return (
+    } else if (error && list.length === 0) {
+        content = (
             <View className="flex-1">
                 {header}
                 <View style={styles.emptyWrap}>
@@ -219,10 +228,8 @@ const ContractPickerList = memo(function ContractPickerList({
                 </View>
             </View>
         )
-    }
-
-    if (list.length === 0) {
-        return (
+    } else if (list.length === 0) {
+        content = (
             <View className="flex-1">
                 {header}
                 <View style={styles.emptyWrap}>
@@ -236,29 +243,42 @@ const ContractPickerList = memo(function ContractPickerList({
                 </View>
             </View>
         )
+    } else {
+        content = (
+            <View className="flex-1">
+                {header}
+                <View style={styles.listContainer}>
+                    <FlatList
+                        data={list}
+                        keyExtractor={keyExtractor}
+                        renderItem={renderItem}
+                        contentContainerStyle={styles.listContent}
+                        showsVerticalScrollIndicator={false}
+                        removeClippedSubviews={false}
+                        initialNumToRender={12}
+                        maxToRenderPerBatch={10}
+                        windowSize={10}
+                        updateCellsBatchingPeriod={50}
+                        nestedScrollEnabled={Platform.OS === 'android'}
+                        overScrollMode={Platform.OS === 'android' ? 'never' : 'auto'}
+                        bounces={Platform.OS !== 'android'}
+                    />
+                </View>
+            </View>
+        )
     }
 
     return (
-        <View className="flex-1">
-            {header}
-            <View style={styles.listContainer}>
-                <FlatList
-                    data={list}
-                    keyExtractor={keyExtractor}
-                    renderItem={renderItem}
-                    contentContainerStyle={styles.listContent}
-                    showsVerticalScrollIndicator={false}
-                    removeClippedSubviews={false}
-                    initialNumToRender={12}
-                    maxToRenderPerBatch={10}
-                    windowSize={10}
-                    updateCellsBatchingPeriod={50}
-                    nestedScrollEnabled={Platform.OS === 'android'}
-                    overScrollMode={Platform.OS === 'android' ? 'never' : 'auto'}
-                    bounces={Platform.OS !== 'android'}
-                />
-            </View>
-        </View>
+        <ListOpeningCountdownProvider
+            mainTabKey={primaryTab}
+            categoryKey={activeCategory}
+            quoteMap={quoteMap}
+            getItemKey={keyExtractor}
+            items={list}
+            enabled={enabled}
+        >
+            {content}
+        </ListOpeningCountdownProvider>
     )
 })
 

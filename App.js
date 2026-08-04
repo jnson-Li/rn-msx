@@ -5,6 +5,8 @@ import RootRouter from '@/navigation'
 // [REGION-RWA-FILTER] 回退：删下一行 import
 import RegionCountryBootstrap from '@/components/RegionCountryBootstrap'
 import ContractWsV2Bootstrap from '@/components/ContractWsV2Bootstrap'
+import MiniTickerBootstrap from '@/features/market/realtime/MiniTickerBootstrap'
+import ServerClockBootstrap from '@/features/server-clock/ServerClockBootstrap'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { appStore, persistor } from '@/store/index'
@@ -17,7 +19,6 @@ import WebViewSync from '@/views/webview/WebViewSync'
 import { GluestackUIProvider } from '@/theme/gluestack-ui-provider'
 import AppVersionGateProvider from '@/components/AppVersionGate'
 import ModalStackProvider from '@/components/ModalStackProvider'
-import { OpenAccountAuthProvider } from '@/bridges/open-account-auth'
 // import { bootstrapApiDomain } from '@/api/api-domain-selector'
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
 // bootstrapApiDomain()
@@ -28,16 +29,16 @@ export default function App() {
                 {/* [REGION-RWA-FILTER] 回退：删下一行组件 */}
                 <RegionCountryBootstrap />
                 <ContractWsV2Bootstrap />
+                <ServerClockBootstrap />
+                <MiniTickerBootstrap />
                 <SafeAreaProvider>
                     <GestureHandlerRootView>
                         <GluestackUIProvider>
                             <WebViewProvider>
                                 <ModalStackProvider>
                                     <AppVersionGateProvider>
-                                        <OpenAccountAuthProvider>
-                                            <WebViewSync />
-                                            <RootRouter />
-                                        </OpenAccountAuthProvider>
+                                        <WebViewSync />
+                                        <RootRouter />
                                     </AppVersionGateProvider>
                                 </ModalStackProvider>
                             </WebViewProvider>

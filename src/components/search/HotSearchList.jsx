@@ -1,12 +1,32 @@
-import React from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { View, Pressable, FlatList, StyleSheet } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import AppText from '@/components/AppText'
+import OpeningCountdown from '@/components/OpeningCountdown'
+import {
+    ListOpeningCountdownProvider,
+    resolveSearchStatusInfoRequestItem,
+    useEnqueueOpeningCountdownOnExpire,
+    useListOpeningCountdownContext,
+} from '@/features/opening-countdown'
+import {
+    useMiniTickerQuoteMap,
+} from '@/features/market/realtime/useMiniTickerQuoteMap'
+import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
+import {
+    getSearchMiniTickerItemKey,
+    normalizeSearchMiniTickerItem,
+    resolveHotSearchCategory,
+} from '@/features/market/realtime/searchMiniTicker'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
+import {
+    isMiniTickerDashPlaceholder,
+    MINI_TICKER_DASH,
+} from '@/features/market/realtime/miniTickerUtils'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import {
     getItemProduct,
@@ -23,7 +43,7 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 const scaleUp = (size) => proportionalScale(size)
 
 const resolveHotActiveCategoryKey = (item) => {
-    if (item?.__hotCategory === 'crypto') return 'crypto'
+    if (item?.__hotCategory === 'crypto' || item?.__searchCategory === 'crypto') return 'crypto'
     return 'all'
 }
 
@@ -63,22 +83,54 @@ const styles = StyleSheet.create({
     },
 })
 
-const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = true }) => {
+const HotSearchItem = ({
+    item,
+    index,
+    quote,
+    isWsQuoteEnabled = false,
+    onPress,
+    onToggleFavorite,
+    showFavorite = true,
+}) => {
     const { theme, priceColorConfig } = useSelector((state) => state.user)
     const { i18n, t } = useTranslation()
     const language = i18n.resolvedLanguage ?? i18n.language
     const colors = jsTheme[theme]
     const rankNum = index + 1
     const rankColor = index < 3 ? RANK_COLORS[index] : colors.colorTextSubtle
-    const change = item.chg_pct ?? 0
+    const livePrice = quote?.price ?? quote?.lastPrice
+    const liveChange = quote?.changePct ?? quote?.todaysChangePerc
+    const isLivePriceDash = isMiniTickerDashPlaceholder(livePrice)
+    const isLiveChangeDash = isMiniTickerDashPlaceholder(liveChange)
+    // WS 命中后推什么展示什么（含 "--" / 价格为 0）；未命中回退 HTTP
+    const price =
+        isWsQuoteEnabled && quote != null
+            ? isLivePriceDash
+                ? MINI_TICKER_DASH
+                : Number(livePrice ?? 0)
+            : item.price
+    const change =
+        isWsQuoteEnabled && quote != null && liveChange != null && liveChange !== ''
+            ? isLiveChangeDash
+                ? MINI_TICKER_DASH
+                : Number(liveChange)
+            : (item.chg_pct ?? 0)
+    const isChangeDash = isMiniTickerDashPlaceholder(change)
     const changeColor =
-        change > 0
-            ? priceColorConfig?.upColor || colors.colorTextUp
-            : change < 0
-              ? priceColorConfig?.downColor || colors.colorTextDown
-              : colors.colorTextSubtle
-    const changeText =
-        change > 0 ? `+${change.toFixed(2)}%` : change < 0 ? `${change.toFixed(2)}%` : '0.00%'
+        isChangeDash
+            ? colors.colorTextSubtle
+            : change > 0
+              ? priceColorConfig?.upColor || colors.colorTextUp
+              : change < 0
+                ? priceColorConfig?.downColor || colors.colorTextDown
+                : colors.colorTextSubtle
+    const changeText = isChangeDash
+        ? '--%'
+        : change > 0
+          ? `+${Number(change).toFixed(2)}%`
+          : change < 0
+            ? `${Number(change).toFixed(2)}%`
+            : '0.00%'
     const product = getItemProduct({ ...item, product: item.product ?? 1 })
     const symbolItem = { ...item, product }
     const activeCategoryKey = resolveHotActiveCategoryKey(item)
@@ -87,6 +139,19 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
     const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
     const showPerpetualTag = shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
     const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem)
+
+    const countdownCtx = useListOpeningCountdownContext()
+    const { showCountdown: showOpeningCountdown, openTime: gateOpenTime } =
+        countdownCtx?.getRowCountdownState?.(item) ?? {
+            showCountdown: false,
+            openTime: undefined,
+        }
+    useEnqueueOpeningCountdownOnExpire({
+        enabled: !!showOpeningCountdown,
+        openTime: gateOpenTime,
+        item,
+        enqueueExpired: countdownCtx?.enqueueExpired,
+    })
 
     const renderSymbolBlock = () => {
         if (!useStackedLayout) {
@@ -137,7 +202,7 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
                                     lineHeight: scaleUpFont(14),
                                 }}
                             >
-                                {t('trade_pricelist_subtab_perpetual')}
+                                {t('search_contract_perp')}
                             </AppText>
                         </View>
                     ) : null}
@@ -160,12 +225,15 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
 
     return (
         <Pressable
-            onPress={() => onPress?.(item)}
+            onPress={() => {
+                const enriched = countdownCtx?.enrichItemForNavigation?.(item) ?? item
+                onPress?.(enriched)
+            }}
             style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                minHeight: 60,
-                paddingVertical: 8,
+                minHeight: 56,
+                paddingVertical: 7,
                 paddingHorizontal: 16,
             }}
         >
@@ -204,22 +272,28 @@ const HotSearchItem = ({ item, index, onPress, onToggleFavorite, showFavorite = 
 
             <View style={{ flex: 1, marginLeft: 12, minWidth: 0 }}>{renderSymbolBlock()}</View>
 
-            <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
-                <AppText
-                    style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                >
-                    ${formatNumberWithCommasFixed2(item.price, '--')}
-                </AppText>
-                <AppText
-                    style={{ fontSize: 12, color: changeColor, marginTop: 2 }}
-                    fontFamily="regular"
-                    useFontForAllLanguages
-                >
-                    {changeText}
-                </AppText>
-            </View>
+            {showOpeningCountdown ? (
+                <View style={{ marginRight: showFavorite ? 12 : 0 }}>
+                    <OpeningCountdown targetTimestamp={gateOpenTime} />
+                </View>
+            ) : (
+                <View style={{ alignItems: 'flex-end', marginRight: showFavorite ? 12 : 0 }}>
+                    <AppText
+                        style={{ fontSize: 14, fontWeight: '500', color: colors.colorText }}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                    >
+                        ${formatNumberWithCommasFixed2(price, '--')}
+                    </AppText>
+                    <AppText
+                        style={{ fontSize: 12, color: changeColor, marginTop: 2 }}
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                    >
+                        {changeText}
+                    </AppText>
+                </View>
+            )}
 
             {showFavorite ? (
                 <Pressable hitSlop={8} onPress={() => onToggleFavorite?.(item)}>
@@ -236,47 +310,97 @@ const HotSearchList = ({
     onToggleFavorite,
     ListHeaderComponent,
     showFavorite = true,
+    enabled = true,
 }) => {
     const theme = useSelector((state) => state.user.theme)
     const colors = jsTheme[theme]
     const { t } = useTranslation()
+    const isWsQuoteEnabled = useMarketWsQuoteEnabled()
+
+    const quoteItems = useMemo(() => {
+        if (!Array.isArray(data)) return []
+        return data
+            .map((item) => {
+                const category = resolveHotSearchCategory(item)
+                return normalizeSearchMiniTickerItem(item, category)
+            })
+            .filter(Boolean)
+    }, [data])
+
+    // 热搜可能混有现货/合约：hint 置空，走 item.marketCategoryKey / product 分仓
+    const quoteMap = useMiniTickerQuoteMap(
+        quoteItems,
+        getSearchMiniTickerItemKey,
+        isWsQuoteEnabled,
+        '',
+    )
+
+    const getItemKey = useCallback((item) => {
+        const category = resolveHotSearchCategory(item)
+        const normalized = normalizeSearchMiniTickerItem(item, category)
+        return normalized ? getSearchMiniTickerItemKey(normalized) : String(item?.symbol ?? '')
+    }, [])
+
+    const resolveRequestItem = useCallback(
+        ({ item }) => resolveSearchStatusInfoRequestItem({ scene: 'hot', item }),
+        [],
+    )
 
     if (!data || data.length === 0) return ListHeaderComponent || null
 
     return (
-        <FlatList
-            data={data}
-            keyExtractor={(item, index) => `${item.symbol}-${index}`}
-            ListHeaderComponent={
-                <>
-                    {ListHeaderComponent}
-                    <AppText
-                        style={{
-                            fontSize: 16,
-                            fontWeight: '600',
-                            color: colors.colorText,
-                            paddingHorizontal: 16,
-                            paddingTop: 20,
-                            paddingBottom: 12,
-                        }}
-                        fontFamily="semibold"
-                    >
-                        {t('search_hot_search')}
-                    </AppText>
-                </>
-            }
-            renderItem={({ item, index }) => (
-                <HotSearchItem
-                    item={item}
-                    index={index}
-                    onPress={onItemPress}
-                    onToggleFavorite={onToggleFavorite}
-                    showFavorite={showFavorite}
-                />
-            )}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
-        />
+        <ListOpeningCountdownProvider
+            mainTabKey="search_hot"
+            categoryKey="rwa"
+            quoteMap={quoteMap}
+            getItemKey={getItemKey}
+            items={quoteItems}
+            enabled={enabled}
+            resolveRequestItem={resolveRequestItem}
+        >
+            <FlatList
+                data={data}
+                keyExtractor={(item, index) => `${item.symbol}-${index}`}
+                ListHeaderComponent={
+                    <>
+                        {ListHeaderComponent}
+                        <AppText
+                            style={{
+                                fontSize: 16,
+                                fontWeight: '600',
+                                color: colors.colorText,
+                                paddingHorizontal: 16,
+                                paddingTop: 20,
+                                paddingBottom: 12,
+                            }}
+                            fontFamily="semibold"
+                        >
+                            {t('search_hot_search')}
+                        </AppText>
+                    </>
+                }
+                renderItem={({ item, index }) => {
+                    const category = resolveHotSearchCategory(item)
+                    const normalized = normalizeSearchMiniTickerItem(item, category)
+                    const quote = normalized
+                        ? quoteMap[getSearchMiniTickerItemKey(normalized)]
+                        : undefined
+                    return (
+                        <HotSearchItem
+                            item={normalized || item}
+                            index={index}
+                            quote={quote}
+                            isWsQuoteEnabled={isWsQuoteEnabled}
+                            onPress={onItemPress}
+                            onToggleFavorite={onToggleFavorite}
+                            showFavorite={showFavorite}
+                        />
+                    )
+                }}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 20 }}
+            />
+        </ListOpeningCountdownProvider>
     )
 }
 

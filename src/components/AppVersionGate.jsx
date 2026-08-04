@@ -41,7 +41,6 @@ export default function AppVersionGateProvider({ children }) {
     const loadAppVersion = useCallback(async () => {
         try {
             const res = await checkAppVersion()
-            console.log('[AppVersionCheck] >', res)
             const nextVersionInfo = res?.data
             await AsyncStorage.setItem(
                 APP_VERSION_CHECK_CACHE_KEY,

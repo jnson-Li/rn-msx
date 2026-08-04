@@ -45,6 +45,8 @@ const userSlice = createSlice({
             state.token = action.payload
         },
         setUserInfo: (state, action) => {
+            // 未登录时拒绝回写，避免登出后在途请求把头像等用户信息重新灌进 store
+            if (!state.isLoggedIn) return
             state.userInfo = action.payload
             const priceColorMode = action.payload?.preference?.price_color_mode
             const oneClickClose = action.payload?.preference?.one_click_close

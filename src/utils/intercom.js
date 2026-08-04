@@ -170,9 +170,6 @@ export const showCustomerService = async () => {
     if (presentingPromise) return presentingPromise
 
     presentingPromise = (async () => {
-        const total = Date.now()
-        console.log('[intercom][timing] ---- showCustomerService start ----')
-
         await timeIt('ensureIntercomAutoConfigured', () => ensureIntercomAutoConfigured())
 
         try {
@@ -205,10 +202,6 @@ export const showCustomerService = async () => {
         } catch (error) {
             console.error('[intercom] showCustomerService failed:', error)
         }
-
-        console.log(
-            `[intercom][timing] ---- showCustomerService done in ${Date.now() - total}ms ----`,
-        )
     })()
 
     try {

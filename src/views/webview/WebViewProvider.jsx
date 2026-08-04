@@ -15,14 +15,14 @@ import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { syncWebViewInsets } from './sync'
+import { syncToken, syncWebViewInsets } from './sync'
 import { jsTheme } from '@/theme/jstheme'
 import {
     getScaledTabBarBaseHeight,
     getScaledTabBarProtrusionHeight,
 } from '@/navigation/tab-bar-constants'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
-import { isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
+import { getAppUserAgent, isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
 import { navigationRef } from '@/navigation/navigation'
@@ -112,7 +112,10 @@ export default function WebViewProvider({ children }) {
     const canGoBackRef = useRef(false)
     const loadErrorRef = useRef(false)
     const toast = useToast()
-    const shouldLoadWebView = Boolean(token && webApi)
+    // token 初始为 null（尚未从 storage 读取），读取后为 '' (未登录) 或真实值 (已登录)。
+    // 用 token !== null 作为「token 已就绪」信号：未登录(need_login=0 的公开页)也能加载，
+    // 同时保证已登录用户等 token 就绪后再挂载 WebView，避免注入脚本缺失 token。
+    const shouldLoadWebView = Boolean(webApi) && token !== null
 
     const markLoadFailed = useCallback(() => {
         loadErrorRef.current = true
@@ -130,9 +133,9 @@ export default function WebViewProvider({ children }) {
         navigationRef.goBack()
     }, [])
 
-    const logWebViewState = useCallback((label, extra = {}) => {
-        // console.log(`[WebViewProvider] ${label}`, extra)
-    }, [])
+    const logWebViewState = useCallback((label, extra = {}) => {}, [])
+
+    const appUserAgent = useMemo(() => getAppUserAgent(), [])
 
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
@@ -141,8 +144,9 @@ export default function WebViewProvider({ children }) {
                 theme,
                 language,
                 url: webKey,
+                userAgent: appUserAgent,
             }),
-        [token, theme, language, webKey],
+        [token, theme, language, webKey, appUserAgent],
     )
 
     useEffect(() => {
@@ -164,17 +168,28 @@ export default function WebViewProvider({ children }) {
         }
     }, [logWebViewState])
 
+    // 登录/登出后：先读到真实 token，再同步给 H5。
+    // 旧逻辑在 isLoggedIn=true 时立刻 reload，此时 RN 侧 token 往往还是 ''，
+    // injectedJavaScriptBeforeContentLoaded 会带着空 token 跑完；之后 setToken 也不会
+    // 自动重挂 WebView，H5 就会一直按未登录态判断。
     useEffect(() => {
+        let cancelled = false
+
         const syncTokenFromStorage = async () => {
             const storedToken = await AsyncStorage.getItem('token')
-            setToken(storedToken || '')
-        }
+            if (cancelled) return
 
-        if (isLoggedIn) {
-            ref.current?.reload?.()
+            const nextToken = storedToken || ''
+            setToken(nextToken)
+            // 已挂载页面不会重跑 beforeContentLoaded，主动写入 localStorage 并派发 APP_TOKEN_CHANGE
+            syncToken(nextToken)
         }
 
         syncTokenFromStorage()
+
+        return () => {
+            cancelled = true
+        }
     }, [isLoggedIn])
 
     useEffect(() => {
@@ -326,7 +341,6 @@ export default function WebViewProvider({ children }) {
 
             switch (data.type) {
                 case 'NAVIGATE':
-                    console.log('[ NAVIGATE ] >', data.payload)
                     emitter.emit('NAVIGATE', data.payload)
                     break
                 case 'OPEN_EXTERNAL_BROWSER':
@@ -344,7 +358,6 @@ export default function WebViewProvider({ children }) {
                     break
 
                 case 'SAVE_IMAGE':
-                    // console.log('[ RN接收SAVE_IMAGE ] >', action, params)
                     void saveBase64ImageToAlbum(data.params).catch((error) => {
                         console.warn('[WebViewProvider] save image failed:', error)
                     })
@@ -446,6 +459,13 @@ export default function WebViewProvider({ children }) {
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
+            // 同 URL 重新进入时，用 injectJS replace 回到入口，避免 remount 白屏
+            if (uri === customWebUri && ref.current) {
+                ref.current.injectJavaScript(`
+                    window.location.replace(${JSON.stringify(uri)});
+                    true;
+                `)
+            }
             setCustomWebUri(uri || '')
             setWebKey(CUSTOM_WEBVIEW_KEY)
         }
@@ -524,7 +544,6 @@ export default function WebViewProvider({ children }) {
         webSource?.uri,
     ])
 
-    console.log('webSource', webSource?.uri)
     return (
         <View style={{ flex: 1 }}>
             <View style={{ flex: 1 }}>{children}</View>
@@ -547,7 +566,7 @@ export default function WebViewProvider({ children }) {
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
-                            key={`webview-${webKey}-${webApi}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
+                            key={`webview-${webKey}-${webApi}-${token ? 'auth' : 'guest'}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {
@@ -555,6 +574,7 @@ export default function WebViewProvider({ children }) {
                                 }
                             }}
                             source={webSource}
+                            userAgent={appUserAgent}
                             style={[
                                 { flex: 1, backgroundColor: palette.bgColor },
                                 obscuringWebView && { opacity: 0 },

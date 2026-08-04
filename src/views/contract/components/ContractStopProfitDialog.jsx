@@ -176,7 +176,6 @@ const ContractStopProfitDialog = forwardRef((props, ref) => {
     // 价格验证函数 v2
     const validatePrice = useCallback((price, priceType, position) => {
         const { markPrice, longFlag } = position // 用 markPrice
-        console.log('[ validatePrice ] >', price, priceType, position)
 
         const numPrice = parseFloat(price)
         const currentPrice = parseFloat(markPrice) // 基准改为当前价

@@ -543,7 +543,11 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                 open={historyPickerOpen}
                 onClose={() => setHistoryPickerOpen(false)}
                 onSelect={(marketType) => {
-                    nav.navigate('TradeOrders', { marketType })
+                    if (marketType === 'ipo') {
+                        nav.navigate('IpoRecord')
+                    } else {
+                        nav.navigate('TradeOrders', { marketType })
+                    }
                 }}
             />
         </View>

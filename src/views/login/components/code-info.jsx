@@ -13,6 +13,12 @@ const translations = {
         stonks_welcome_to_msx: '欢迎来到 MSX',
         stonks_input_email_suggestion: '输入邮箱 (建议使用谷歌邮箱)',
         stonks_bind_xcard: '绑定 X Card（选填）',
+        stonks_bind_optional: '绑定 (选填)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: '邀请码',
+        stonks_bind_xcard_option: '绑定 X Card',
+        stonks_input_bind_xcard: '输入绑定 X Card卡号',
+        stonks_input_bind_invite: '输入绑定邀请码',
         stonks_optional_fill: '如果没有，可暂不填写',
         stonks_input_xcard_number: '输入您的 X Card卡号',
         stonks_invalid_xcard_number: '请输入正确的 X Card卡号',
@@ -60,6 +66,13 @@ const translations = {
         stonks_authenticator_app_change_success: '身份验证器App更换成功',
         stonks_authenticator_app_change_withdraw_limit: '更换身份验证器App后24小时禁止提币与转汇',
         stonks_authenticator_app_key_backup_tip: '2. 密钥用于找回身份验证器App，请妥善保存',
+        stonks_authenticator_app_lost_tip: '验证器丢失，无法获取验证码？',
+        stonks_authenticator_app_unbind_pending_title: '解绑成功',
+        stonks_authenticator_app_unbind_pending_tip:
+            '为保证您的资金安全，我们将设置24h冷静期，在此期间您可以随时撤销解绑流程。',
+        stonks_authenticator_app_cancel_unbind: '撤销解绑',
+        stonks_authenticator_app_cancel_unbind_success: '已撤销解绑',
+        stonks_authenticator_app_unbind_completed_cancel_failed: '解绑已完成，撤销失败',
 
         stonks_total_asset_valuation: '总资产估值',
         stonks_today_fund_change: '今日资金变动',
@@ -197,6 +210,12 @@ const translations = {
         stonks_welcome_to_msx: '歡迎來到 MSX',
         stonks_input_email_suggestion: '輸入信箱 (建議使用 Gmail)',
         stonks_bind_xcard: '綁定 X Card（選填）',
+        stonks_bind_optional: '綁定 (選填)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: '邀請碼',
+        stonks_bind_xcard_option: '綁定 X Card',
+        stonks_input_bind_xcard: '輸入綁定 X Card卡號',
+        stonks_input_bind_invite: '輸入綁定邀請碼',
         stonks_optional_fill: '若沒有，可暫不填寫',
         stonks_input_xcard_number: '輸入您的 X Card卡號',
         stonks_invalid_xcard_number: '請輸入正確的 X Card卡號',
@@ -245,6 +264,13 @@ const translations = {
         stonks_authenticator_app_change_success: '身份驗證器App更換成功',
         stonks_authenticator_app_change_withdraw_limit: '更換身份驗證器App後24小時內禁止提幣與轉匯',
         stonks_authenticator_app_key_backup_tip: '2. 金鑰用於找回身份驗證器App，請妥善保存',
+        stonks_authenticator_app_lost_tip: '驗證器遺失，無法獲取驗證碼？',
+        stonks_authenticator_app_unbind_pending_title: '解綁成功',
+        stonks_authenticator_app_unbind_pending_tip:
+            '為保證您的資金安全，我們將設置24h冷靜期，在此期間您可以隨時撤銷解綁流程。',
+        stonks_authenticator_app_cancel_unbind: '撤銷解綁',
+        stonks_authenticator_app_cancel_unbind_success: '已撤銷解綁',
+        stonks_authenticator_app_unbind_completed_cancel_failed: '解綁已完成，撤銷失敗',
 
         stonks_login_register: '登入／註冊',
         stonks_total_asset_valuation: '總資產估值',
@@ -383,6 +409,12 @@ const translations = {
         stonks_welcome_to_msx: 'Welcome to MSX',
         stonks_input_email_suggestion: 'Enter Email (Gmail recommended)',
         stonks_bind_xcard: 'Bind X Card (optional)',
+        stonks_bind_optional: 'Bind (optional)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: 'Invite code',
+        stonks_bind_xcard_option: 'Bind X Card',
+        stonks_input_bind_xcard: 'Enter X Card number',
+        stonks_input_bind_invite: 'Enter invite code',
         stonks_optional_fill: 'If not available, you may skip',
         stonks_input_xcard_number: 'Enter your X Card number',
         stonks_invalid_xcard_number: 'Please enter a valid X Card number',
@@ -435,6 +467,15 @@ const translations = {
             'Withdrawals and transfers are disabled for 24 hours after changing the Authenticator App',
         stonks_authenticator_app_key_backup_tip:
             '2. The key is used to recover the Authenticator App. Please keep it safe',
+        stonks_authenticator_app_lost_tip:
+            'Authenticator lost, cannot get verification code?',
+        stonks_authenticator_app_unbind_pending_title: 'Unbinding Successful',
+        stonks_authenticator_app_unbind_pending_tip:
+            'To protect your funds, a 24-hour cooling-off period applies. You may cancel the unbinding process at any time during this period.',
+        stonks_authenticator_app_cancel_unbind: 'Cancel Unbinding',
+        stonks_authenticator_app_cancel_unbind_success: 'Unbinding cancelled',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Unbinding completed. Cancellation failed',
 
         stonks_login_register: 'Login / Register',
         stonks_total_asset_valuation: 'Total Asset Valuation',
@@ -599,6 +640,12 @@ const translations = {
         stonks_welcome_to_msx: 'MSXへようこそ',
         stonks_input_email_suggestion: 'メールアドレスを入力（Gmail推奨）',
         stonks_bind_xcard: 'X Cardを連携（任意）',
+        stonks_bind_optional: '連携（任意）',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: '招待コード',
+        stonks_bind_xcard_option: 'X Cardを連携',
+        stonks_input_bind_xcard: 'X Card番号を入力',
+        stonks_input_bind_invite: '招待コードを入力',
         stonks_optional_fill: 'お持ちでない場合は入力不要です',
         stonks_input_xcard_number: 'X Card番号を入力',
         stonks_invalid_xcard_number: '正しいX Card番号を入力してください',
@@ -651,6 +698,15 @@ const translations = {
             '認証アプリ変更後24時間は出金および送金が制限されます',
         stonks_authenticator_app_key_backup_tip:
             '2. このキーは認証アプリの復元に使用されます。安全に保管してください',
+        stonks_authenticator_app_lost_tip:
+            '認証アプリを紛失し、確認コードを取得できませんか？',
+        stonks_authenticator_app_unbind_pending_title: '連携解除に成功しました',
+        stonks_authenticator_app_unbind_pending_tip:
+            '資金の安全のため、24時間のクーリングオフ期間を設けます。この期間中はいつでも解除手続きを取り消せます。',
+        stonks_authenticator_app_cancel_unbind: '解除を取り消す',
+        stonks_authenticator_app_cancel_unbind_success: '解除を取り消しました',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            '連携解除は完了しました。取り消しに失敗しました',
 
         stonks_login_register: 'ログイン／登録',
         stonks_total_asset_valuation: '総資産評価額',
@@ -814,6 +870,12 @@ const translations = {
         stonks_welcome_to_msx: 'MSX에 오신 것을 환영합니다',
         stonks_input_email_suggestion: '이메일 입력 (Gmail 권장)',
         stonks_bind_xcard: 'X Card 연결(선택 사항)',
+        stonks_bind_optional: '연결(선택 사항)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: '초대 코드',
+        stonks_bind_xcard_option: 'X Card 연결',
+        stonks_input_bind_xcard: 'X Card 번호 입력',
+        stonks_input_bind_invite: '초대 코드 입력',
         stonks_optional_fill: '없으면 입력하지 않아도 됩니다',
         stonks_input_xcard_number: 'X Card 번호 입력',
         stonks_invalid_xcard_number: '올바른 X Card 번호를 입력하세요',
@@ -866,6 +928,15 @@ const translations = {
             '인증 앱 변경 후 24시간 동안 출금 및 이체가 제한됩니다',
         stonks_authenticator_app_key_backup_tip:
             '2. 이 키는 인증 앱 복구에 사용됩니다. 안전하게 보관하세요',
+        stonks_authenticator_app_lost_tip:
+            '인증 앱을 분실하여 인증 코드를 받을 수 없습니까?',
+        stonks_authenticator_app_unbind_pending_title: '연동 해제 성공',
+        stonks_authenticator_app_unbind_pending_tip:
+            '자금 안전을 위해 24시간 유예 기간이 적용됩니다. 이 기간 동안 언제든지 해제 절차를 취소할 수 있습니다.',
+        stonks_authenticator_app_cancel_unbind: '해제 취소',
+        stonks_authenticator_app_cancel_unbind_success: '해제가 취소되었습니다',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            '연동 해제가 완료되었습니다. 취소에 실패했습니다',
 
         stonks_login_register: '로그인 / 회원가입',
         stonks_google_auth_setup: 'Google 인증기 설정',
@@ -1020,6 +1091,12 @@ const translations = {
         stonks_welcome_to_msx: 'Добро пожаловать в MSX',
         stonks_input_email_suggestion: 'Введите email (рекомендуется Gmail)',
         stonks_bind_xcard: 'Привязать X Card (необязательно)',
+        stonks_bind_optional: 'Привязка (необязательно)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: 'Код приглашения',
+        stonks_bind_xcard_option: 'Привязать X Card',
+        stonks_input_bind_xcard: 'Введите номер X Card',
+        stonks_input_bind_invite: 'Введите код приглашения',
         stonks_optional_fill: 'Если нет, можно не заполнять',
         stonks_input_xcard_number: 'Введите номер X Card',
         stonks_invalid_xcard_number: 'Введите корректный номер X Card',
@@ -1072,6 +1149,15 @@ const translations = {
             'Вывод и переводы будут недоступны в течение 24 часов после смены аутентификатора',
         stonks_authenticator_app_key_backup_tip:
             '2. Ключ используется для восстановления приложения-аутентификатора. Храните его в безопасности',
+        stonks_authenticator_app_lost_tip:
+            'Потеряли аутентификатор и не можете получить код?',
+        stonks_authenticator_app_unbind_pending_title: 'Отвязка успешна',
+        stonks_authenticator_app_unbind_pending_tip:
+            'Для защиты ваших средств установлен 24-часовой период ожидания. В этот период вы можете отменить отвязку в любое время.',
+        stonks_authenticator_app_cancel_unbind: 'Отменить отвязку',
+        stonks_authenticator_app_cancel_unbind_success: 'Отвязка отменена',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Отвязка завершена. Отмена не удалась',
 
         stonks_login_register: 'Вход / Регистрация',
         stonks_google_auth_setup: 'Настроить Google Authenticator',
@@ -1234,6 +1320,12 @@ const translations = {
         stonks_welcome_to_msx: 'Bienvenido a MSX',
         stonks_input_email_suggestion: 'Ingrese correo electrónico (se recomienda Gmail)',
         stonks_bind_xcard: 'Vincular X Card (opcional)',
+        stonks_bind_optional: 'Vincular (opcional)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: 'Código de invitación',
+        stonks_bind_xcard_option: 'Vincular X Card',
+        stonks_input_bind_xcard: 'Ingrese el número de X Card',
+        stonks_input_bind_invite: 'Ingrese el código de invitación',
         stonks_optional_fill: 'Si no tiene, puede omitirlo',
         stonks_input_xcard_number: 'Ingrese su número de X Card',
         stonks_invalid_xcard_number: 'Ingrese un número válido de X Card',
@@ -1288,6 +1380,15 @@ const translations = {
             'Los retiros y transferencias se deshabilitan durante 24 horas después de cambiar el autenticador',
         stonks_authenticator_app_key_backup_tip:
             '2. La clave se utiliza para recuperar la aplicación de autenticación. Guárdela de forma segura',
+        stonks_authenticator_app_lost_tip:
+            '¿Perdió el autenticador y no puede obtener el código de verificación?',
+        stonks_authenticator_app_unbind_pending_title: 'Desvinculación exitosa',
+        stonks_authenticator_app_unbind_pending_tip:
+            'Para proteger sus fondos, se aplicará un período de reflexión de 24 horas. Durante este período puede cancelar el proceso de desvinculación en cualquier momento.',
+        stonks_authenticator_app_cancel_unbind: 'Cancelar desvinculación',
+        stonks_authenticator_app_cancel_unbind_success: 'Desvinculación cancelada',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Desvinculación completada. No se pudo cancelar',
 
         stonks_login_register: 'Iniciar sesión / Registrarse',
 
@@ -1454,6 +1555,12 @@ const translations = {
         stonks_welcome_to_msx: 'Bem-vindo à MSX',
         stonks_input_email_suggestion: 'Inserir e-mail (Gmail recomendado)',
         stonks_bind_xcard: 'Vincular X Card (opcional)',
+        stonks_bind_optional: 'Vincular (opcional)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: 'Código de convite',
+        stonks_bind_xcard_option: 'Vincular X Card',
+        stonks_input_bind_xcard: 'Inserir número do X Card',
+        stonks_input_bind_invite: 'Inserir código de convite',
         stonks_optional_fill: 'Se não tiver, pode deixar em branco',
         stonks_input_xcard_number: 'Inserir número do X Card',
         stonks_invalid_xcard_number: 'Insira um número válido de X Card',
@@ -1506,6 +1613,15 @@ const translations = {
             'Saques e transferências ficam indisponíveis por 24 horas após a alteração do autenticador',
         stonks_authenticator_app_key_backup_tip:
             '2. A chave é usada para recuperar o aplicativo autenticador. Guarde-a com segurança',
+        stonks_authenticator_app_lost_tip:
+            'Perdeu o autenticador e não consegue obter o código de verificação?',
+        stonks_authenticator_app_unbind_pending_title: 'Desvinculação bem-sucedida',
+        stonks_authenticator_app_unbind_pending_tip:
+            'Para proteger seus fundos, será aplicado um período de reflexão de 24 horas. Durante esse período, você pode cancelar o processo de desvinculação a qualquer momento.',
+        stonks_authenticator_app_cancel_unbind: 'Cancelar desvinculação',
+        stonks_authenticator_app_cancel_unbind_success: 'Desvinculação cancelada',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Desvinculação concluída. Falha ao cancelar',
 
         stonks_total_asset_valuation: 'Avaliação total de ativos',
         stonks_today_fund_change: 'Variação de fundos de hoje',
@@ -1668,6 +1784,12 @@ const translations = {
         stonks_welcome_to_msx: 'ยินดีต้อนรับสู่ MSX',
         stonks_input_email_suggestion: 'กรอกอีเมล (แนะนำ Gmail)',
         stonks_bind_xcard: 'เชื่อมต่อ X Card (ไม่บังคับ)',
+        stonks_bind_optional: 'เชื่อมต่อ (ไม่บังคับ)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: 'รหัสเชิญ',
+        stonks_bind_xcard_option: 'เชื่อมต่อ X Card',
+        stonks_input_bind_xcard: 'กรอกหมายเลข X Card',
+        stonks_input_bind_invite: 'กรอกรหัสเชิญ',
         stonks_optional_fill: 'หากไม่มี สามารถเว้นว่างได้',
         stonks_input_xcard_number: 'กรอกหมายเลข X Card ของคุณ',
         stonks_invalid_xcard_number: 'กรุณากรอกหมายเลข X Card ให้ถูกต้อง',
@@ -1720,6 +1842,15 @@ const translations = {
             'หลังจากเปลี่ยนแอปยืนยันตัวตน จะไม่สามารถถอนหรือโอนเงินได้เป็นเวลา 24 ชั่วโมง',
         stonks_authenticator_app_key_backup_tip:
             '2. คีย์นี้ใช้สำหรับกู้คืนแอปยืนยันตัวตน กรุณาเก็บรักษาอย่างปลอดภัย',
+        stonks_authenticator_app_lost_tip:
+            'สูญเสียแอปยืนยันตัวตน ไม่สามารถรับรหัสยืนยันได้?',
+        stonks_authenticator_app_unbind_pending_title: 'ยกเลิกการผูกสำเร็จ',
+        stonks_authenticator_app_unbind_pending_tip:
+            'เพื่อความปลอดภัยของเงินทุนของคุณ เราจะตั้งระยะเวลารอคอย 24 ชั่วโมง คุณสามารถยกเลิกการยกเลิกการผูกได้ตลอดช่วงเวลานี้',
+        stonks_authenticator_app_cancel_unbind: 'ยกเลิกการยกเลิกการผูก',
+        stonks_authenticator_app_cancel_unbind_success: 'ยกเลิกการยกเลิกการผูกแล้ว',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'ยกเลิกการผูกเสร็จสมบูรณ์แล้ว การยกเลิกล้มเหลว',
 
         stonks_login_register: 'เข้าสู่ระบบ / สมัครสมาชิก',
         stonks_login_google_email_recommend: 'แนะนำให้ใช้บัญชีอีเมล Google',
@@ -1863,6 +1994,12 @@ const translations = {
         stonks_welcome_to_msx: 'Chào mừng đến với MSX',
         stonks_input_email_suggestion: 'Nhập email (khuyến nghị Gmail)',
         stonks_bind_xcard: 'Liên kết X Card (không bắt buộc)',
+        stonks_bind_optional: 'Liên kết (không bắt buộc)',
+        stonks_bind_type_xcard: 'X Card',
+        stonks_bind_type_invite: 'Mã mời',
+        stonks_bind_xcard_option: 'Liên kết X Card',
+        stonks_input_bind_xcard: 'Nhập số X Card',
+        stonks_input_bind_invite: 'Nhập mã mời',
         stonks_optional_fill: 'Nếu không có, có thể bỏ qua',
         stonks_input_xcard_number: 'Nhập số X Card của bạn',
         stonks_invalid_xcard_number: 'Vui lòng nhập số X Card hợp lệ',
@@ -1915,6 +2052,15 @@ const translations = {
             'Không thể rút và chuyển tiền trong vòng 24 giờ sau khi thay đổi ứng dụng xác thực',
         stonks_authenticator_app_key_backup_tip:
             '2. Khóa được sử dụng để khôi phục ứng dụng xác thực. Vui lòng lưu trữ cẩn thận',
+        stonks_authenticator_app_lost_tip:
+            'Mất ứng dụng xác thực, không thể nhận mã xác minh?',
+        stonks_authenticator_app_unbind_pending_title: 'Hủy liên kết thành công',
+        stonks_authenticator_app_unbind_pending_tip:
+            'Để bảo vệ tài sản của bạn, chúng tôi sẽ thiết lập thời gian chờ 24 giờ. Trong thời gian này, bạn có thể hủy quy trình hủy liên kết bất cứ lúc nào.',
+        stonks_authenticator_app_cancel_unbind: 'Hủy bỏ hủy liên kết',
+        stonks_authenticator_app_cancel_unbind_success: 'Đã hủy bỏ hủy liên kết',
+        stonks_authenticator_app_unbind_completed_cancel_failed:
+            'Hủy liên kết đã hoàn tất. Hủy bỏ thất bại',
 
         stonks_login_register: 'Đăng nhập / Đăng ký',
         stonks_total_asset_valuation: 'Định giá tổng tài sản',

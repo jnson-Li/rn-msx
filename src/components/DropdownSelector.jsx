@@ -68,32 +68,12 @@ const DropdownSelector = ({
             buttonRef.current.measure((x, y, width, height, pageX, pageY) => {
                 const adjustedTop = pageY + height + 8
                 const adjustedLeft = pageX
-                // console.log(
-                //     '[ (x, y, width, height, pageX, pageY)  ] >',
-                //     x,
-                //     y,
-                //     width,
-                //     height,
-                //     pageX,
-                //     pageY,
-                // )
                 // 检查是否超出屏幕底部
                 const dropdownHeight = options.length * 40 // 预估每项高度
                 const finalTop =
                     adjustedTop + dropdownHeight > windowHeight - 50
                         ? pageY - dropdownHeight - 8 // 改为向上展开
                         : adjustedTop
-                // console.log(
-                //     '[ adjustedTop+adjustedLeft ] >',
-                //     'adjustedTop',
-                //     adjustedTop,
-                //     'adjustedLeft',
-                //     adjustedLeft,
-                //     'finalTop',
-                //     finalTop,
-                //     'dropdownHeight',
-                //     dropdownHeight,
-                // )
 
                 setDropdownPosition({
                     top: adjustedTop,

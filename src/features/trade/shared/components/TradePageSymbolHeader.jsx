@@ -20,6 +20,7 @@ import {
     normalizeRwaChartSymbol,
 } from '@/utils/rwaSpotChartNav'
 import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
+import { isMiniTickerDashPlaceholder } from '@/features/market/realtime/miniTickerUtils'
 // import ContractDialog, {
 //     CONTRACT_DIALOG_INITIAL_TAB,
 // } from '@/views/contract/components/ContractDialog'
@@ -41,6 +42,7 @@ export default function TradePageSymbolHeader({
     compact = false,
     disableSymbolPicker = false,
     spotCryptoDetailLayout = false,
+    maskQuoteForOpening = false,
 }) {
     const { market } = useTradeMarketRealtime()
     const theme = useSelector((state) => state.user.theme)
@@ -80,6 +82,13 @@ export default function TradePageSymbolHeader({
     const hasValue = useCallback(
         (value) => value !== undefined && value !== null && value !== '',
         [],
+    )
+    const hasNumericQuote = useCallback(
+        (value) =>
+            hasValue(value) &&
+            !isMiniTickerDashPlaceholder(value) &&
+            Number.isFinite(Number(value)),
+        [hasValue],
     )
     const isSameContractSymbol = useCallback(
         (left, right) => String(left || '').trim() === String(right || '').trim(),
@@ -135,11 +144,12 @@ export default function TradePageSymbolHeader({
         }, [fetchSpotFavoriteStatus]),
     )
 
-    // useEffect(() => {
-    //     if (activeMode !== 'spot') return
+    useEffect(() => {
+        if (!isSpotLike) return
+        if (favoritesVersion === 0) return
 
-    //     fetchSpotFavoriteStatus()
-    // }, [activeMode, favoritesVersion, fetchSpotFavoriteStatus])
+        fetchSpotFavoriteStatus()
+    }, [isSpotLike, favoritesVersion, fetchSpotFavoriteStatus])
 
     const handleSpotFavoritePress = useCallback(() => {
         requireLogin(
@@ -194,7 +204,10 @@ export default function TradePageSymbolHeader({
             // 进详情前同步路由，与交易页 Tab 一致
             nav.setParams({ mode: activeMode, symbol: routeSymbol })
             // 数字货币现货走自己的 K线页（新接口），与 RWA 现货分开
-            nav.navigate(isCryptoSpot ? 'CryptoSpotChartDetails' : 'Stonks100ChartDetailsV2', params)
+            nav.navigate(
+                isCryptoSpot ? 'CryptoSpotChartDetails' : 'Stonks100ChartDetailsV2',
+                params,
+            )
             return
         }
         if (!symbol) return
@@ -216,43 +229,59 @@ export default function TradePageSymbolHeader({
         : contractDetail?.icon
 
     const displayPrice = isCryptoSpot
-        ? hasValue(spotTicker?.latestPrice)
+        ? hasNumericQuote(spotTicker?.latestPrice)
             ? spotTicker.latestPrice
-            : spotPreview?.price
+            : isMiniTickerDashPlaceholder(spotTicker?.latestPrice)
+              ? spotTicker.latestPrice
+              : spotPreview?.price
         : isSpotLike
-          ? hasValue(market?.latestPrice) &&
+          ? hasNumericQuote(market?.latestPrice) &&
             normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
               ? market.latestPrice
-              : spotPreview?.price
-          : hasValue(market?.latestPrice)
+              : isMiniTickerDashPlaceholder(market?.latestPrice) &&
+                  normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
+                ? market.latestPrice
+                : spotPreview?.price
+          : hasNumericQuote(market?.latestPrice)
             ? market.latestPrice
-            : contractDetail?.price
+            : isMiniTickerDashPlaceholder(market?.latestPrice)
+              ? market.latestPrice
+              : contractDetail?.price
 
     const displayChange = isCryptoSpot
-        ? hasValue(spotTicker?.change)
+        ? hasNumericQuote(spotTicker?.change)
             ? spotTicker.change
-            : spotPreview?.todaysChange
+            : isMiniTickerDashPlaceholder(spotTicker?.change)
+              ? spotTicker.change
+              : spotPreview?.todaysChange
         : isSpotLike
-          ? hasValue(market?.change) &&
+          ? hasNumericQuote(market?.change) &&
             normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
               ? market.change
               : spotPreview?.todaysChange
-          : hasValue(market?.change)
+          : hasNumericQuote(market?.change)
             ? market.change
             : contractDetail?.diffValue
 
     const displayChangePercent = isCryptoSpot
-        ? hasValue(spotTicker?.changePercent)
+        ? hasNumericQuote(spotTicker?.changePercent)
             ? spotTicker.changePercent
-            : spotPreview?.todaysChangePerc
+            : isMiniTickerDashPlaceholder(spotTicker?.changePercent)
+              ? spotTicker.changePercent
+              : spotPreview?.todaysChangePerc
         : isSpotLike
-          ? hasValue(market?.changePercent) &&
+          ? hasNumericQuote(market?.changePercent) &&
             normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
               ? market.changePercent
-              : spotPreview?.todaysChangePerc
-          : hasValue(market?.changePercent)
+              : isMiniTickerDashPlaceholder(market?.changePercent) &&
+                  normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(symbol)
+                ? market.changePercent
+                : spotPreview?.todaysChangePerc
+          : hasNumericQuote(market?.changePercent)
             ? market.changePercent
-            : contractDetail?.upDownsScope
+            : isMiniTickerDashPlaceholder(market?.changePercent)
+              ? market.changePercent
+              : contractDetail?.upDownsScope
 
     const isFavorite = isSpotLike
         ? spotIsFavorite
@@ -275,21 +304,40 @@ export default function TradePageSymbolHeader({
               : activeMode === 'rwaContract'
                 ? 'rwa_futures'
                 : 'crypto_futures'
-    const precision = isSpotLike
-        ? spotPreview?.pricePrecision
-        : contractDetail?.pricePrecision
+    const precision = isSpotLike ? spotPreview?.pricePrecision : contractDetail?.pricePrecision
+
+    // 顶栏价格/涨跌骨架：等 HTTP 详情就绪后再展示（WS 可先到，但不提前揭骨架）
+    const isHttpQuoteReady = isSpotLike
+        ? !!symbol && spotDetail?.symbol === symbol && spotDetail?.__httpDetailReady === true
+        : !!contractDetail
+
+    const resolvedPrice = !isHttpQuoteReady
+        ? undefined
+        : maskQuoteForOpening || isMiniTickerDashPlaceholder(displayPrice)
+          ? '--'
+          : displayPrice
+    const resolvedChange = !isHttpQuoteReady
+        ? undefined
+        : maskQuoteForOpening
+          ? '--'
+          : displayChange
+    const resolvedChangePercent = !isHttpQuoteReady
+        ? undefined
+        : maskQuoteForOpening || isMiniTickerDashPlaceholder(displayChangePercent)
+          ? '--'
+          : displayChangePercent
 
     return (
         <>
             <TradeSymbolHeader
                 displaySymbol={displaySymbol}
-                price={displayPrice}
-                precision={precision}
-                change={displayChange}
-                changePercent={displayChangePercent}
+                price={resolvedPrice}
+                precision={isHttpQuoteReady ? precision : undefined}
+                change={resolvedChange}
+                changePercent={resolvedChangePercent}
                 theme={theme}
                 badge={isSpotLike || spotCryptoDetailLayout ? undefined : contractBadge}
-                showFavoriteButton={!isCryptoSpot}
+                showFavoriteButton={!isCryptoSpot && !disableSymbolPicker}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
                 onChartPress={handleChartPress}

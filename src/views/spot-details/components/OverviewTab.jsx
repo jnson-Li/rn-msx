@@ -36,7 +36,9 @@ const cleanIntroText = (raw) =>
         .replace(/\\t/g, '\t')
         .replace(/^[\s\u3000]+|[\s\u3000]+$/g, '')
 
-const ModuleDivider = () => <View style={styles.moduleDivider} />
+const ModuleDivider = () => (
+    <View className="bg-[--color-border-line04]" style={styles.moduleDivider} />
+)
 
 const OverviewTab = memo(
     ({
@@ -317,7 +319,7 @@ const OverviewTab = memo(
                             symbol: currentUS.symbol,
                         })
                     }}
-                    type="darkdeal"
+                    type="contrast"
                 >
                     {t('commonall_enterfield_btn_trade')}
                 </AppButton>
@@ -349,7 +351,7 @@ const styles = StyleSheet.create({
     moduleDivider: {
         height: StyleSheet.hairlineWidth,
         width: '100%',
-        backgroundColor: 'rgba(255,255,255,0.04)',
+        // 颜色改走 --color-border-line04（深色值与原来的 rgba(255,255,255,0.04) 完全一致）
         marginVertical: pv(12),
     },
     indicatorList: {

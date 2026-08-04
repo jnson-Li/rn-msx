@@ -1,3 +1,6 @@
+import { normalizeV2MiniTickerArr } from '@/features/market/realtime/miniTickerNormalizer'
+import { normalizeOpenStatus } from '@/features/opening-countdown/openingFields'
+
 import contractV2SocketService from './contractV2SocketService'
 
 /**
@@ -10,7 +13,10 @@ import contractV2SocketService from './contractV2SocketService'
  *  - {symbol}@order_book_update   订单簿增量
  *  - {symbol}@book_ticker         最优买一/卖一
  *  - {symbol}@markPrice           标记价（持仓）
+ *  - !miniTicker@arr@3000ms       全市场 mini 行情（首页/行情/弹窗）
  */
+
+export const MINI_TICKER_ARR_STREAM = '!miniTicker@arr@3000ms'
 
 // 把 stream 统一成大写 symbol 的 key，规避大小写差异导致的分发丢失。
 function normalizeStreamKey(stream) {
@@ -43,6 +49,9 @@ function resolveStreamKeyFromMessage(data) {
     if (data.action === 'book_ticker' && data.result?.s) {
         return normalizeStreamKey(`${data.result.s}@book_ticker`)
     }
+    if (data.channel === 'miniTickerArr' || String(data.stream || '').includes('miniTicker')) {
+        return normalizeStreamKey(MINI_TICKER_ARR_STREAM)
+    }
 
     return null
 }
@@ -52,6 +61,9 @@ function resolveStreamKeyFromMessage(data) {
 export function normalizeV2Ticker(message) {
     const d = message?.data
     if (!d) return null
+    const openStatus = normalizeOpenStatus(d.open_status ?? d.openStatus)
+    const openTimeRaw = d.open_time ?? d.openTime
+    const openTimeNum = Number(openTimeRaw)
     return {
         raw: message,
         symbol: d.symbol,
@@ -63,6 +75,10 @@ export function normalizeV2Ticker(message) {
         low24h: d.low24h,
         volume24h: d.volume24h,
         timestamp: d.timestamp ?? message?.timestamp ?? null,
+        openStatus,
+        open_status: openStatus,
+        openTime: Number.isFinite(openTimeNum) && openTimeNum > 0 ? openTimeNum : undefined,
+        open_time: Number.isFinite(openTimeNum) && openTimeNum > 0 ? openTimeNum : undefined,
     }
 }
 
@@ -197,7 +213,6 @@ class ContractV2SocketGateway {
 
     subscribeTicker(symbol, callback) {
         return this.subscribeStream(`${symbol}@ticker`, (msg) => {
-            // console.log('实时行情>>>>>>>>>>>>', msg)
             const normalized = normalizeV2Ticker(msg)
             if (normalized) callback(normalized)
         })
@@ -226,9 +241,15 @@ class ContractV2SocketGateway {
 
     subscribeMarkPrice(symbol, callback) {
         return this.subscribeStream(`${symbol}@markPrice`, (msg) => {
-            // console.log('msg>>>>>>>>>>>>>>>', msg)
             const normalized = normalizeV2MarkPrice(msg)
             if (normalized) callback(normalized)
+        })
+    }
+
+    subscribeMiniTickerArr(callback) {
+        return this.subscribeStream(MINI_TICKER_ARR_STREAM, (msg) => {
+            const normalized = normalizeV2MiniTickerArr(msg)
+            if (normalized.length) callback(normalized)
         })
     }
 }

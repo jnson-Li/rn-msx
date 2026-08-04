@@ -155,7 +155,6 @@ const SearchPanel = ({
         try {
             if (!isSpecialHotUser) {
                 const res = await getSearchHotList()
-                // console.log('[search] hot list >', res?.data?.list[0])
                 const list = res?.data?.list ?? (Array.isArray(res?.data) ? res.data : null)
                 setHotList(Array.isArray(list) ? list : [])
                 setHideHotFavorite(false)
@@ -282,6 +281,18 @@ const SearchPanel = ({
         onClose?.()
     }, [onClose])
 
+    const handleSubmitSearch = useCallback(() => {
+        const typed = searchText.trim()
+        if (typed) return
+        
+        // 无输入时，用热搜占位词发起搜索（去掉 🔥 前缀）
+        const hintKeyword = String(hintText || '')
+            .replace(/^🔥\s*/, '')
+            .trim()
+        if (!hintKeyword) return
+        setSearchText(hintKeyword)
+    }, [searchText, hintText])
+
     const hasInput = searchText.trim().length > 0
 
     if (!visible) return null
@@ -336,6 +347,7 @@ const SearchPanel = ({
                             },
                         ]}
                         returnKeyType="search"
+                        onSubmitEditing={handleSubmitSearch}
                     />
                     {hasInput && (
                         <Pressable hitSlop={8} onPress={() => setSearchText('')}>
@@ -362,6 +374,7 @@ const SearchPanel = ({
                     onSearchResultsChange={setSearchResults}
                     onToast={showToast}
                     onRequireLogin={(action) => requireLogin(action, undefined, () => onClose?.())}
+                    enabled={visible}
                 />
             ) : hotLoading ? (
                 <SearchSkeleton />
@@ -371,6 +384,7 @@ const SearchPanel = ({
                     onItemPress={(item) => onItemPress?.(item, item?.__hotCategory || 'rwa')}
                     onToggleFavorite={handleHotToggleFavorite}
                     showFavorite={!hideHotFavorite}
+                    enabled={visible}
                     ListHeaderComponent={
                         <SearchHistory
                             history={history}

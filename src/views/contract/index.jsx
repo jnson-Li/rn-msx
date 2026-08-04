@@ -56,11 +56,9 @@ export default function ContractPage({ route, navigation }) {
         async (symbol) => {
             if (!symbol) return
             const _fetchedAt = Date.now()
-            // console.log('symbol1111111111111111', symbol)
             try {
                 const res = await getStockContractDetailBySymbol(symbol)
                 dispatch(setCurrentContract({ ...res.data, _fetchedAt }))
-                // console.log('setCurrentContract>>>>>>>>>>>>>>', res.data)
             } catch (err) {
                 console.log('setCurrentContract>>>>>>>>>>>>>>', err)
             }
@@ -88,7 +86,6 @@ export default function ContractPage({ route, navigation }) {
             return
         }
 
-        // console.log('initialSymbolRef', symbol, currentContract?.symbol)
         if (symbol) {
             fetchContractDetail(symbol)
         }

@@ -127,3 +127,12 @@ export const submitAgentApplication = (data) => {
         data,
     })
 }
+
+// 绑定邀请码
+export const bindInviteCode = (data) => {
+    return service({
+        url: `/api/v1/binding/invite-code`,
+        method: 'post',
+        data,
+    })
+}

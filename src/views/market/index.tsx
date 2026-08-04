@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Keyboard, StyleSheet, Pressable, ScrollView, Text, View } from 'react-native'
 import type { AppDispatch } from '@/store'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
-import MarketList from '@/components/market/MarketList'
+import MarketListWithLiveQuotes from '@/components/market/MarketListWithLiveQuotes'
 import FavoritesContent from '@/components/market/FavoritesContent'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
@@ -454,12 +454,13 @@ export default function MarketScreen({ route }: Props) {
                     />
                 ) : null}
 
-                <MarketList
+                <MarketListWithLiveQuotes
                     limit={10}
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
+                    mainTabKey={sceneTab}
                     activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
@@ -530,6 +531,9 @@ export default function MarketScreen({ route }: Props) {
                             buildContractDetailsRouteParams(item),
                         )
                     } else if (category === 'crypto') {
+                        // TODO: 后期改造 — 搜索「数字货币」不应只特判 MSX；
+                        // 目前仅 MSX 跳转数字货币现货 K 线详情页（CryptoSpotChartDetails），
+                        // 其它币种仍进合约详情。与行情现货数字货币列表对 MSX 的特殊处理保持一致。
                         if (String(item.symbol).toUpperCase() === 'MSX') {
                             navigation.navigate('CryptoSpotChartDetails', {
                                 ...item,

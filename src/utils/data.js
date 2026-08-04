@@ -50,6 +50,59 @@ export function getFormatTime(date) {
 }
 
 /**
+ * 根据时间戳返回相对当前时间的展示字符串
+ * 规则：
+ *  - 1 分钟内：X秒前
+ *  - 1 分钟 ~ 1 小时：X分钟前
+ *  - 1 小时 ~ 24 小时：X小时前
+ *  - 超过 24 小时且在昨天：昨天 HH:mm
+ *  - 昨天之前但在今年内：MM-DD HH:mm
+ *  - 跨年：YYYY-MM-DD HH:mm
+ * @param {string|number|Date} date - 目标时间（毫秒时间戳 / 日期）
+ * @param {(key: string, options?: any) => string} t - i18n 翻译函数
+ * @returns {string} 格式化后的相对时间字符串，输入无效时返回空字符串
+ */
+export function formatRelativeTime(date, t) {
+    if (!date) return ''
+
+    const target = dayjs(date)
+    if (!target.isValid()) return ''
+
+    const now = dayjs()
+
+    // 1 分钟内
+    const diffSeconds = now.diff(target, 'second')
+    if (diffSeconds < 60) {
+        return t('time_seconds_ago', { count: Math.max(diffSeconds, 0) })
+    }
+
+    // 1 分钟 ~ 1 小时
+    const diffMinutes = now.diff(target, 'minute')
+    if (diffMinutes < 60) {
+        return t('time_minutes_ago', { count: diffMinutes })
+    }
+
+    // 1 小时 ~ 24 小时
+    const diffHours = now.diff(target, 'hour')
+    if (diffHours < 24) {
+        return t('time_hours_ago', { count: diffHours })
+    }
+
+    // 超过 24 小时且在昨天
+    if (target.isSame(now.subtract(1, 'day'), 'day')) {
+        return t('time_yesterday', { time: target.format('HH:mm') })
+    }
+
+    // 昨天之前但在今年内
+    if (target.isSame(now, 'year')) {
+        return target.format('MM-DD HH:mm')
+    }
+
+    // 跨年
+    return target.format('YYYY-MM-DD HH:mm')
+}
+
+/**
  * 根据时间戳计算并返回格式化的时间字符串
  * @param {number} timestamp - 时间戳（单位：毫秒）
  * @returns {string} 格式化后的时间字符串，例如 "45秒"、"2分钟30秒"、"1小时20分钟"、"2天5小时" 或 "3个月"
