@@ -56,7 +56,7 @@ function buildMarketListRequest(params: FetchMarketListParams) {
 
     const isCryptoSpot = params.category === 'crypto'
 
-    const url = isCryptoSpot ? '/api/v1/stockhome/market_board_spot' : '/api/v1/stockhome/market_board'
+    const url = '/api/v1/stockhome/market_board'
 
     return {
         url,

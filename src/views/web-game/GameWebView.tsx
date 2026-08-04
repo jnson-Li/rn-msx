@@ -22,7 +22,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTranslation } from 'react-i18next'
 
 import { useToast } from '@/hooks/useToast.jsx'
-import { INJECT_SCRIPT, parseBridgeMessage } from './sdk/OAuthBridge'
+import { INJECT_SCRIPT } from './sdk/OAuthBridge'
 import {
     ensureSavePhotoPermission,
     parseSaveImageMessage,
@@ -52,7 +52,6 @@ import type {
     TransferAuthModalThemeMode,
 } from './sdk/types'
 import { jsTheme } from '@/theme/jstheme'
-import { getDeviceInfo } from '@/utils/device-info'
 
 const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
 
@@ -122,20 +121,16 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     const toast = useToast() as { show: (options: Record<string, unknown>) => void } | null
     const themeColors = useMemo(() => jsTheme[theme], [theme])
     const webViewRef = useRef<WebView>(null)
+    const appInfoRef = useRef<AppDisplayInfo | null>(null)
+    const checkedAppIdRef = useRef<string | null>(null)
     const [loadState, setLoadState] = useState<LoadState>('checking')
     const [blockError, setBlockError] = useState<DomainBlockError | null>(null)
     const [appInfo, setAppInfo] = useState<AppDisplayInfo | null>(null)
     const [containerReady, setContainerReady] = useState(false)
     const [webLoading, setWebLoading] = useState(true)
+    const [initialLoadDone, setInitialLoadDone] = useState(false)
 
     const webAuthDomain = useMemo(() => getWebAuthDomain(appInfo?.extraInfo), [appInfo?.extraInfo])
-
-    const webViewHeaders = useMemo(
-        () => ({
-            ...getDeviceInfo(),
-        }),
-        [],
-    )
 
     const blockMessage = useMemo(() => {
         if (!blockError) return ''
@@ -146,28 +141,43 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     }, [blockError, t])
 
     useEffect(() => {
+        setInitialLoadDone(false)
+        setWebLoading(true)
+    }, [uri])
+
+    useEffect(() => {
         let cancelled = false
 
+        const applyDomainValidation = (detail: AppDisplayInfo | null) => {
+            const check = validateUrlAgainstWebAuthDomain(uri, getWebAuthDomain(detail?.extraInfo))
+            if (!check.ok) {
+                setBlockError({ code: check.code, hostname: check.hostname })
+                setLoadState('blocked')
+                return
+            }
+
+            setLoadState('ready')
+        }
+
         async function checkDomain() {
-            setLoadState('checking')
             setBlockError(null)
+
+            const canReuseAppInfo = checkedAppIdRef.current === appId && appInfoRef.current
+            if (canReuseAppInfo) {
+                applyDomainValidation(appInfoRef.current)
+                return
+            }
+
+            setLoadState('checking')
 
             try {
                 const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, appId)
                 if (cancelled) return
+
+                appInfoRef.current = detail
+                checkedAppIdRef.current = appId
                 setAppInfo(detail)
-
-                const check = validateUrlAgainstWebAuthDomain(
-                    uri,
-                    getWebAuthDomain(detail.extraInfo),
-                )
-                if (!check.ok) {
-                    setBlockError({ code: check.code, hostname: check.hostname })
-                    setLoadState('blocked')
-                    return
-                }
-
-                setLoadState('ready')
+                applyDomainValidation(detail)
             } catch (err) {
                 if (cancelled) return
                 // 若获取 App 详情失败（如网络问题）直接放行，由 WebView 自身处理
@@ -351,33 +361,8 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             void handleSaveImageMessage(rawData).then((handled) => {
                 if (handled) return
 
-                const bridgeMessage = parseBridgeMessage(rawData)
-
-                console.log('[GameWebView] WebView onMessage raw data:', rawData)
-
-                if (!bridgeMessage) {
-                    console.log('[GameWebView] ignored non-bridge message:', rawData)
-                }
-
-                if (bridgeMessage?.type === 'requestTransferAuth') {
-                    console.log('[GameWebView] received transfer bridge message:', {
-                        type: bridgeMessage.payload.type,
-                        appId: bridgeMessage.payload.appId,
-                        openId: bridgeMessage.payload.openId,
-                        outOrderNo: bridgeMessage.payload.outOrderNo,
-                        amount: bridgeMessage.payload.amount,
-                        asset: bridgeMessage.payload.asset,
-                    })
-                }
-
                 handleOAuthMessage(rawData, webViewRef)
                 handleTransferMessage(rawData, webViewRef)
-
-                if (bridgeMessage?.type === 'requestTransferAuth') {
-                    console.log('[GameWebView] transfer bridge message dispatched:', {
-                        outOrderNo: bridgeMessage.payload.outOrderNo,
-                    })
-                }
             })
         },
         [handleOAuthMessage, handleSaveImageMessage, handleTransferMessage],
@@ -398,7 +383,33 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
         )
     }
 
-    const showLoading = loadState === 'checking' || !containerReady || webLoading
+    const showLoading = loadState === 'checking' || !containerReady || (webLoading && !initialLoadDone)
+
+    const handleWebViewLoadStart = useCallback(() => {
+        if (!initialLoadDone) {
+            setWebLoading(true)
+        }
+    }, [initialLoadDone])
+
+    const handleWebViewLoadEnd = useCallback(() => {
+        setWebLoading(false)
+        setInitialLoadDone(true)
+    }, [])
+
+    const handleWebViewNavigationStateChange = useCallback(
+        (navState: { loading?: boolean }) => {
+            if (navState.loading === false) {
+                setWebLoading(false)
+                setInitialLoadDone(true)
+                return
+            }
+
+            if (!initialLoadDone && navState.loading) {
+                setWebLoading(true)
+            }
+        },
+        [initialLoadDone],
+    )
 
     return (
         <View
@@ -413,7 +424,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                 <>
                     <WebView
                         ref={webViewRef}
-                        source={{ uri, headers: webViewHeaders }}
+                        source={{ uri }}
                         style={[styles.webView, { backgroundColor: themeColors.bgColor }]}
                         containerStyle={[
                             styles.webViewContainer,
@@ -428,8 +439,9 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                         setSupportMultipleWindows
                         onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
                         onOpenWindow={onOpenWindow}
-                        onLoadStart={() => setWebLoading(true)}
-                        onLoadEnd={() => setWebLoading(false)}
+                        onLoadStart={handleWebViewLoadStart}
+                        onLoadEnd={handleWebViewLoadEnd}
+                        onNavigationStateChange={handleWebViewNavigationStateChange}
                     />
                 </>
             ) : null}

@@ -88,23 +88,31 @@ export default function TradeContractConfigBar({
 
     return (
         <>
-            <HStack className="items-center justify-between w-full" style={[proportStyles.gap12]}>
+            {/* 与下方下单区 tradeColumn/orderBookColumn 同宽：60%/40% + gap14 + flexShrink */}
+            <HStack
+                className="items-center justify-between w-full"
+                style={{ gap: scaleUp(14) }}
+            >
                 <View
                     className="flex-row items-center justify-between"
-                    style={[proportStyles.gap6, { width: '60%' }]}
+                    style={[
+                        proportStyles.gap6,
+                        { width: '60%', flexShrink: 1, minWidth: 0 },
+                    ]}
                 >
                     <Pressable
                         onPress={handleOpenMarginModeDialog}
                         style={[
                             proportStyles.br8,
                             configButtonBaseStyle,
-                            { width: '60%', flex: 1 },
+                            { flex: 1, minWidth: 0 },
                         ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
                             fontFamily="medium"
                             className="text-[--color-text] font-[500]"
+                            numberOfLines={1}
                             style={[proportStyles.fs14, { includeFontPadding: false }]}
                         >
                             {openMarginModeText}
@@ -120,7 +128,11 @@ export default function TradeContractConfigBar({
 
                     <Pressable
                         onPress={handleOpenLeverageDialog}
-                        style={[proportStyles.br8, configButtonBaseStyle, { width: scaleUp(68) }]}
+                        style={[
+                            proportStyles.br8,
+                            configButtonBaseStyle,
+                            { width: scaleUp(68), flexShrink: 0 },
+                        ]}
                         className="flex-row items-center justify-between bg-[--background-color-bg-rh]"
                     >
                         <AppText
@@ -143,8 +155,8 @@ export default function TradeContractConfigBar({
 
                 <Pressable
                     onPress={() => requireLogin(() => moneyRateRef?.current?.open(moneyRate ?? {}))}
-                    className="flex-col items-end flex-1 flex-nowrap"
-                    style={{ width: '40%' }}
+                    className="flex-col items-end flex-nowrap"
+                    style={{ width: '40%', flexShrink: 1, minWidth: 0 }}
                 >
                     <DashedUnderlineText subtle style={{ marginBottom: scaleUpVertical(2) }}>
                         <AppText
@@ -162,7 +174,8 @@ export default function TradeContractConfigBar({
                         useFontForAllLanguages
                         style={proportStyles.fs12}
                     >
-                        {(moneyRate?.fundingRate || 0) + '%'} / {hours}:{minutes}:{seconds}
+                        {(moneyRate?.fundingRate == null ? '--' : moneyRate.fundingRate) + '%'} /{' '}
+                        {hours}:{minutes}:{seconds}
                     </AppText>
                 </Pressable>
             </HStack>

@@ -78,13 +78,16 @@ export function buildWebViewHeaderHookScript(headers = {}) {
   };
 
   XMLHttpRequest.prototype.send = function () {
-    try {
-      Object.keys(HEADERS).forEach(function (key) {
-        if (!this.__msxHeaderKeys[String(key).toLowerCase()]) {
-          origSetRequestHeader.call(this, key, HEADERS[key]);
+    var xhr = this;
+    Object.keys(HEADERS).forEach(function (key) {
+      // 逐个 try：某个头的值非法（如 User-Agent 这类 forbidden header）不能连累后面的
+      // my-stonks-device-id，缺它会被正式环境 Cloudflare 拦成 403。
+      try {
+        if (!xhr.__msxHeaderKeys || !xhr.__msxHeaderKeys[String(key).toLowerCase()]) {
+          origSetRequestHeader.call(xhr, key, HEADERS[key]);
         }
-      }, this);
-    } catch (e) {}
+      } catch (e) {}
+    });
     return origSend.apply(this, arguments);
   };
 })();

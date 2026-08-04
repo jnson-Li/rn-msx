@@ -28,7 +28,6 @@ function MyChart() {
             .onEnd(() => setActiveIndex(null)) // 手指抬起后复原
             .runOnJS(true)
 
-    // console.log('[ DATA ] >', DATA())
     return (
         <View style={{ height: 200 }}>
             <PolarChart
@@ -48,7 +47,6 @@ function MyChart() {
 function MyCustomSlice({ slice }: { slice: PieSliceData }) {
     // 👇 use the hook to generate a path object.
     const path = useSlicePath({ slice })
-    console.log('[ slice ] >', slice)
     /* 👇 experiment with any other customizations you want */
     return <Path path={path} color={slice.color} style="fill" />
 }

@@ -237,19 +237,6 @@ const HELP_ITEMS = [
         needLogin: false,
     },
 ]
-
-const DEV_TEST_USER_CENTER_CATEGORY = {
-    code: 'dev-test',
-    name: '开发测试',
-    entries: [
-        {
-            title: '授权 Demo',
-            jump_url: 'ThirdPartyAccountAuthDemo',
-            need_login: 0,
-        },
-    ],
-}
-
 export default function PersonalCenter({ navigation }) {
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
@@ -276,18 +263,19 @@ export default function PersonalCenter({ navigation }) {
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
-    console.log('[ userInfo ] >', userInfo)
     const toast = useToast()
     const { requireLogin } = useRequireLogin()
     const [appVersionInfo, setAppVersionInfo] = useState(null)
     const hasNewVersion = hasNewAppVersion(appVersionInfo?.latestVersion, pkg.version)
     const displayName =
         userInfo?.preference?.nickname || obfuscateEmail(userInfo?.email || '') || 'MSX'
-    const avatarSource = userInfo?.preference?.avatar
-        ? { uri: userInfo.preference.avatar }
-        : theme === 'light'
-          ? avatarLight
-          : avatarDark
+    // 未登录时强制默认头像，避免登出后残留 userInfo 仍展示旧头像
+    const avatarSource =
+        isLogin && userInfo?.preference?.avatar
+            ? { uri: userInfo.preference.avatar }
+            : theme === 'light'
+              ? avatarLight
+              : avatarDark
     const isKyc = userInfo?.kyc === true
 
     useLayoutEffect(() => {
@@ -325,7 +313,6 @@ export default function PersonalCenter({ navigation }) {
                         setAppVersionInfo(versionInfo || null)
                     }
                 } catch (error) {
-                    console.log('[PersonalCenterAppVersionCache] failed:', error?.message || error)
                     if (!disposed) {
                         setAppVersionInfo(null)
                     }
@@ -347,7 +334,6 @@ export default function PersonalCenter({ navigation }) {
 
         getUserCenterConfig()
             .then((res) => {
-                console.log('[UserCenterConfig] >', res.data.categories)
                 const categories = Array.isArray(res?.data?.categories) ? res.data.categories : []
                 dispatch(
                     setUserCenterCategories({
@@ -365,7 +351,6 @@ export default function PersonalCenter({ navigation }) {
         if (!userInfo?.email) return
         getUserType({ email: userInfo?.email })
             .then((res) => {
-                console.log('[ getUserType ] >', res)
                 setUserType(res.data?.userType) //res.data?.userType
             })
             .catch((err) => {
@@ -395,7 +380,6 @@ export default function PersonalCenter({ navigation }) {
         async (item) => {
             const jumpUrl = normalizeRouteName(item?.jump_url)
             const routeKey = normalizeRouteKey(jumpUrl)
-            console.log('[ item地址 ] >', item)
             if (!jumpUrl) return
             const parsed = await openTarget(jumpUrl, item?.title || '')
             if (parsed?.type === 'web' || parsed?.type === 'app' || parsed?.type === 'invalid') {
@@ -564,24 +548,20 @@ export default function PersonalCenter({ navigation }) {
         [navigation, openTarget, userType],
     )
 
-    const availableUserCenterCategories = useMemo(() => {
-        const categories = userCenterCategories
-            .map((category) => ({
-                ...category,
-                entries: Array.isArray(category?.entries)
-                    ? category.entries.filter(
-                          (entry) => isLogin || Number(entry?.need_login) !== 1,
-                      )
-                    : [],
-            }))
-            .filter((category) => category.entries.length > 0)
-
-        if (__DEV__) {
-            return [...categories, DEV_TEST_USER_CENTER_CATEGORY]
-        }
-
-        return categories
-    }, [isLogin, userCenterCategories])
+    const availableUserCenterCategories = useMemo(
+        () =>
+            userCenterCategories
+                .map((category) => ({
+                    ...category,
+                    entries: Array.isArray(category?.entries)
+                        ? category.entries.filter(
+                              (entry) => isLogin || Number(entry?.need_login) !== 1,
+                          )
+                        : [],
+                }))
+                .filter((category) => category.entries.length > 0),
+        [isLogin, userCenterCategories],
+    )
 
     const renderGridItem = (item, categoryCode, index) => {
         const iconUri = theme === 'dark' ? item?.icon_night || item?.icon_day : item?.icon_day
@@ -650,7 +630,11 @@ export default function PersonalCenter({ navigation }) {
                     }}
                 >
                     <Image
-                        key={`${userInfo?.preference?.avatar}-${String(userInfo?.preference?.ut)}`}
+                        key={
+                            isLogin
+                                ? `${userInfo?.preference?.avatar}-${String(userInfo?.preference?.ut)}`
+                                : `guest-${theme}`
+                        }
                         source={avatarSource}
                         style={styles.avatar}
                         cachePolicy="none"

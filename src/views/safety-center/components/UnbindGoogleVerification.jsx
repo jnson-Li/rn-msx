@@ -24,6 +24,7 @@ import translations from '@/views/login/components/code-info'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
 import validator from '@/assets/images/google/validator.png'
 import { unbind2FA, replace2FA, sendEmailCode, setup2FA } from '@/api/auth'
+import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import CodePromptModal from './CodePromptModal'
 import {
     proportionalScale,
@@ -32,6 +33,7 @@ import {
 } from '@/utils/size-matters'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
+import { navigateToUserCenterSecurityTab } from '@/utils/userCenterSecurityNav'
 
 const getResponseCode = (response) => response?.extra?.code ?? response?.code
 const getResponseMsg = (response) => response?.extra?.msg ?? response?.msg
@@ -264,8 +266,12 @@ const UnbindGoogleVerification = () => {
             })
             if (getResponseCode(response) === 0) {
                 await fetchLatestUserInfo()
-                showToast(t_local.stonks_authenticator_app_change_success, 'success')
-                navigation.goBack()
+                recordAccountActivity(ActivityType.REBIND_2FA)
+                // showToast(t_local.stonks_authenticator_app_change_success, 'success')
+                // navigation.goBack()
+                navigateToUserCenterSecurityTab(navigation, {
+                    successToast: t_local.stonks_authenticator_app_change_success,
+                })
             } else {
                 showToast(getResponseMsg(response) || t('change_email_error_send_failed'))
             }
@@ -355,7 +361,8 @@ const UnbindGoogleVerification = () => {
                     if (response?.data) {
                         dispatch(setUserInfo({ ...userInfo, ...response.data }))
                     }
-                    await refreshUserProfile()
+                    await fetchLatestUserInfo()
+                    recordAccountActivity(ActivityType.UNBIND_2FA)
                     showToast(t_local.stonks_authenticator_app_unbind_success, 'success')
                     navigation.goBack()
                 } else {

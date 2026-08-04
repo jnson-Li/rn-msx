@@ -75,7 +75,6 @@ const AccountSecurity = ({ showPageTitle = true, loginStack = 'AccountSecurity' 
     useEffect(() => {
         getUserInfo()
     }, [])
-    // console.log('[ userInfo ] >', userInfo)
     // const onSwitchChange = (isOpen) => {
     //     console.log('[ isOpen ] >', isOpen)
     //     if (!isOpen) {

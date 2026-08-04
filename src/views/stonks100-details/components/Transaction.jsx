@@ -122,8 +122,6 @@ const Transaction = memo(({ currentUS }) => {
             return stonksTermsConfirmation && !notUsTradeTime
         }
     }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
-    // console.log('[ 最大余额legalTenderObj ] >', legalTenderObj)
-    // console.log('[ 最大余额usSharesObj ] >', usSharesObj)
     const swapTexts = () => {
         topOffset.value = withTiming(isSwapped ? 0 : ExchangeDistance, { duration: 300 })
         bottomOffset.value = withTiming(isSwapped ? 0 : -ExchangeDistance, { duration: 300 })
@@ -192,8 +190,6 @@ const Transaction = memo(({ currentUS }) => {
         // dispatch(setAllUsSharesList(res.data.data))
     }
 
-    // console.log('[ usSharesInput ] >', usSharesInput)
-
     const handlepriceLimitInput = (value) => {
         const reg = /^\d*(\.\d{0,9})?$/
         if (reg.test(value)) {
@@ -217,7 +213,6 @@ const Transaction = memo(({ currentUS }) => {
     }
 
     const handleLegalTenderInput = (value) => {
-        // console.log('[ value ] >', value)
         const reg = /^\d*(\.\d{0,9})?$/
         if (reg.test(value)) {
             setLegalTenderInput(value) // 法币输入框
@@ -297,7 +292,6 @@ const Transaction = memo(({ currentUS }) => {
                 // if (biometricIdentification) authentication()
                 try {
                     const resKYC = await queryKycStatus()
-                    console.log('[ resKYC ] >', resKYC)
 
                     if (resKYC.extra.code == 0 && [1, 2, 3].includes(resKYC.data)) {
                         switch (resKYC.data) {
@@ -328,7 +322,6 @@ const Transaction = memo(({ currentUS }) => {
                             message: t('stonks_trade_input_us_stock_quantity'),
                             type: 'error',
                         })
-                        console.log('[ stonks_trade_input_us_stock_quantity ] >')
                         return
                     }
                     if (priceType === 1 && !priceLimitInput) {
@@ -337,7 +330,6 @@ const Transaction = memo(({ currentUS }) => {
                             message: t('stonks_trade_input_price'),
                             type: 'error',
                         })
-                        console.log('[ stonks_trade_input_price ] >')
                         return
                     }
                     const res = await stockTrade({
@@ -348,7 +340,6 @@ const Transaction = memo(({ currentUS }) => {
                         amt: isSwapped ? 0 : Number(legalTenderInput),
                         entrustType: priceType === 0 ? 2 : 1, // 委托类型：1 limit，2 market
                     })
-                    console.log('[ 现货交易返回 ] >', res)
                     if (res.extra.code == 0) {
                         toast.show({
                             message: t('swaptrade_orders_text_details_success'),
@@ -396,7 +387,6 @@ const Transaction = memo(({ currentUS }) => {
     const getStockMyAcctPos = async () => {
         try {
             const res = await stockMySpotPos({ symbol: '', userId: 1 })
-            console.log('[ getStockMyAcctPosres ] >', res.data)
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
                 return

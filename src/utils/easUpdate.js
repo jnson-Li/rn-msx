@@ -107,12 +107,10 @@ if (!TaskManager.isTaskDefined(BACKGROUND_TASK_NAME)) {
     TaskManager.defineTask(BACKGROUND_TASK_NAME, async () => {
         try {
             if (!Updates.isEnabled) {
-                console.log('[EAS Update] expo-updates is disabled for current build')
                 return Promise.resolve()
             }
 
             const update = await Updates.checkForUpdateAsync()
-            console.log('[EAS Update] update available:', update.isAvailable)
 
             if (!update.isAvailable) {
                 return Promise.resolve()
@@ -132,7 +130,6 @@ if (!TaskManager.isTaskDefined(BACKGROUND_TASK_NAME)) {
 export const setupBackgroundUpdates = async () => {
     try {
         if (!Updates.isEnabled) {
-            console.log('[EAS Update] expo-updates is disabled for current build')
             return
         }
 

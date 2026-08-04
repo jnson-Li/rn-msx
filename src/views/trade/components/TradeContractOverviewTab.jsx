@@ -244,21 +244,29 @@ function buildOverviewMetricRows(detail, rawFlags, t, options) {
 
 function buildOverviewViewModel({ symbol, cryptoProductDetail, contractDetail, language, t }) {
     const detail = cryptoProductDetail || {}
+    // profile 不通时，用详情接口数据（contractDetail / currentUS）兜底 symbol 与头像
+    const fallback = contractDetail || {}
     const descriptions = detail.descriptions
     const rawFlags = detail.rawFlags
     const baseSymbol =
         detail.baseCoin ||
-        formatMarketCryptoSpotBaseSymbol(symbol || detail.symbol) ||
+        fallback.baseCoin ||
+        formatMarketCryptoSpotBaseSymbol(symbol || detail.symbol || fallback.symbol) ||
         symbol ||
+        fallback.symbol ||
         PLACEHOLDER
     const introLanguage = resolveOverviewLanguage(descriptions, language)
+    const intro = String(descriptions?.[introLanguage] || '').trim()
 
     return {
         baseSymbol,
-        displayName: detail.baseCoin || '',
-        zhName: detail.nameZh || detail.name_zh || '',
-        iconSrc: detail.icon ?? contractDetail?.icon ?? null,
-        intro: descriptions?.[introLanguage] || '',
+        displayName: detail.baseCoin || fallback.baseCoin || '',
+        zhName: detail.nameZh || detail.name_zh || fallback.nameZh || fallback.name_zh || '',
+        // 头像兜底：详情接口可能只返回 icon（RWA/币币合约），无 icons 时用 icon
+        iconSrc: detail.icon ?? fallback.icons ?? fallback.icon ?? null,
+        // 返回数据没有介绍文案时用 --
+        intro: intro || PLACEHOLDER,
+        hasIntro: Boolean(intro),
         metricRows: buildOverviewMetricRows(detail, rawFlags, t, {
             language,
             baseSymbol,
@@ -333,7 +341,6 @@ function TradeContractOverviewTab({
                             containerSize={ps(32)}
                             size={ps(32)}
                             symbol={viewModel.baseSymbol}
-                            forceDark
                             circular
                         />
                         <HStack style={styles.assetTitleRow}>
@@ -377,7 +384,7 @@ function TradeContractOverviewTab({
                     >
                         {t('trade_contract_overview_about', { symbol: viewModel.baseSymbol })}
                     </AppText>
-                    {viewModel.intro ? (
+                    {viewModel.hasIntro ? (
                         <VStack style={styles.introContent}>
                             <View style={styles.introBodyWrapper}>
                                 <AppText
@@ -437,7 +444,16 @@ function TradeContractOverviewTab({
                                 </Pressable>
                             ) : null}
                         </VStack>
-                    ) : null}
+                    ) : (
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.aboutBody}
+                            fontFamily="regular"
+                            useFontForAllLanguages
+                        >
+                            {viewModel.intro}
+                        </AppText>
+                    )}
                 </VStack>
             </ScrollView>
 
@@ -453,12 +469,15 @@ function TradeContractOverviewTab({
                             symbol,
                         })
                     }}
-                    type="darkdeal"
+                    // contrast 会跟随主题反色（浅色=黑底白字/深色=白底黑字）；
+                    // 原来的 darkdeal 在浅色主题下是白底白字，等于按钮消失
+                    type="contrast"
                 >
                     {t('commonall_enterfield_btn_trade')}
                 </AppButton>
             ) : (
                 <View
+                    className="bg-[--color-border-line]"
                     style={[
                         styles.tradeButton,
                         styles.spotDisabledBar,
@@ -469,6 +488,7 @@ function TradeContractOverviewTab({
                     accessibilityState={{ disabled: true }}
                 >
                     <AppText
+                        className="text-[--color-text-subtle]"
                         fontFamily="medium"
                         style={styles.spotDisabledBarText}
                         useFontForAllLanguages
@@ -588,13 +608,13 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     spotDisabledBar: {
-        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+        // 底色改走 --color-border-line（深色值与原来的 rgba(255,255,255,0.12) 完全一致）
         alignItems: 'center',
         justifyContent: 'center',
     },
     spotDisabledBarText: {
+        // 文字色改走 --color-text-subtle（深色值与原来的 rgba(255,255,255,0.5) 完全一致）
         fontSize: pf(16),
-        color: 'rgba(255, 255, 255, 0.5)',
     },
     divider: {
         height: StyleSheet.hairlineWidth,

@@ -1,34 +1,90 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { View, Text, Image } from 'react-native'
+import { useCallback, useEffect, useState } from 'react'
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native'
 import { useSelector } from 'react-redux'
 import WalletH5Page from './components/WalletH5Page'
-import UnDevelopDark from '@/assets/images/undeveloped/undevelop_dark.png'
-import UnDevelopLight from '@/assets/images/undeveloped/undevelop_light.png'
 import { ComingSoonIcon } from '@/assets/icon'
+import NetworkError from '@/assets/icon/NetworkError'
 import { getUserType } from '@/api/auth'
 import { useTranslation } from 'react-i18next'
 import { proportStyles } from '@/styles/proportStyles'
-import { useFocusEffect, useIsFocused } from '@react-navigation/core'
+import { useIsFocused } from '@react-navigation/core'
+import AppButton from '@/components/AppButton'
+import AppText from '@/components/AppText'
+import {
+    proportionalFontScale,
+    proportionalScale,
+    proportionalVerticalScale,
+} from '@/utils/size-matters'
+
 export default function Wallet() {
     const userInfo = useSelector((state) => state.user.userInfo)
     const [userType, setUserType] = useState(null)
-    const { theme } = useSelector((state) => state.user)
+    const [loading, setLoading] = useState(true)
     const isFocused = useIsFocused()
     const { t } = useTranslation()
 
-    useEffect(() => {
-        getUserType({ email: userInfo?.email })
+    const fetchUserType = useCallback(() => {
+        if (!userInfo?.email) {
+            setLoading(false)
+            return
+        }
+
+        setLoading(true)
+        getUserType({ email: userInfo.email })
             .then((res) => {
-                console.log('[ getUserType ] >', res)
                 setUserType(res.data?.userType)
             })
             .catch((err) => {
                 console.log('获取用户来源失败', err)
             })
-    }, [isFocused, userInfo?.email])
+            .finally(() => {
+                setLoading(false)
+            })
+    }, [userInfo?.email])
 
-    // 确保获取到用户类型
-    if (!userType) return null
+    useEffect(() => {
+        fetchUserType()
+    }, [isFocused, fetchUserType])
+
+    // 未拿到用户类型：加载中 / 失败兜底引导刷新
+    if (userType == null) {
+        return (
+            <View className="flex-1 px-[20px]">
+                <View className="flex-1 flex-col items-center justify-center">
+                    {loading ? (
+                        <ActivityIndicator size="large" color="#999" />
+                    ) : (
+                        <>
+                            <NetworkError size={proportionalScale(112)} />
+                            <AppText
+                                style={styles.errorTitle}
+                                className="text-center text-[--color-text]"
+                                fontFamily="regular"
+                            >
+                                {t('market_list_error_title')}
+                            </AppText>
+                            <AppText
+                                style={styles.errorDesc}
+                                className="text-center text-[--color-text-subtle]"
+                                fontFamily="regular"
+                            >
+                                {t('market_list_error_network_retry')}
+                            </AppText>
+                            <AppButton
+                                type="gray"
+                                onPress={fetchUserType}
+                                className="rounded-full"
+                                style={styles.reloadButton}
+                                textStyle={styles.reloadButtonText}
+                            >
+                                {t('commonall_btn_reload')}
+                            </AppButton>
+                        </>
+                    )}
+                </View>
+            </View>
+        )
+    }
 
     if (userType === 2) {
         return <WalletH5Page />
@@ -37,11 +93,6 @@ export default function Wallet() {
     return (
         <View className="flex-1 px-[20px]">
             <View className="flex-1 flex-col items-center justify-center">
-                {/* <Image
-                    source={theme === 'dark' ? UnDevelopDark : UnDevelopLight}
-                    style={{ width: 130, height: 130 }}
-                    resizeMode="contain"
-                /> */}
                 <ComingSoonIcon />
                 <Text
                     style={{ width: '70%', ...proportStyles.fontSize14, ...proportStyles.mt23 }}
@@ -53,3 +104,26 @@ export default function Wallet() {
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    errorTitle: {
+        marginTop: proportionalScale(4),
+        fontSize: proportionalFontScale(17),
+        lineHeight: proportionalFontScale(24),
+    },
+    errorDesc: {
+        marginTop: proportionalScale(8),
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalFontScale(19),
+    },
+    reloadButton: {
+        height: proportionalVerticalScale(40),
+        paddingHorizontal: proportionalScale(32),
+        marginTop: proportionalScale(20),
+        minWidth: proportionalScale(140),
+    },
+    reloadButtonText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalFontScale(20),
+    },
+})

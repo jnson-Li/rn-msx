@@ -14,6 +14,7 @@ import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 import { scale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { CONTRACT_DIALOG_DARK_THEME } from '../contract-dialog/contractDialogDarkTheme'
 import {
     getContractPickerTags,
@@ -144,6 +145,7 @@ const ContractDialogV2 = forwardRef(
             displayList,
             getContractPickerItemKey,
             isWsQuoteEnabled,
+            controller.activeCategory,
         )
 
         const tagOptions = useMemo(() => {
@@ -170,25 +172,20 @@ const ContractDialogV2 = forwardRef(
                     controller.primaryTab,
                     controller.activeCategory,
                 )
-                // console.log('[ContractDialogV2] handleSelectItem', {
-                //     primaryTab: controller.primaryTab,
-                //     activeCategory: controller.activeCategory,
-                //     activeTag: controller.activeTag,
-                //     item: {
-                //         symbol: item?.symbol,
-                //         name: item?.name,
-                //         nameZh: item?.nameZh,
-                //         product: item?.product,
-                //         favoriteType: item?.favoriteType,
-                //         type: item?.type,
-                //         coType: item?.coType,
-                //     },
-                //     selectionMeta,
-                // })
 
-                // 现货·数字货币：交易页无该分类，统一进详情（不走 onSelect 切合约模式）
+                // 现货·数字货币：与行情列表/搜索一致 — MSX 进 CryptoSpotChartDetails，其它进合约详情
                 if (selectionMeta.selectionMode === 'cryptoSpot') {
                     ref.current?.close()
+                    const baseSymbol =
+                        formatMarketCryptoSpotBaseSymbol(selectionMeta.symbol) ||
+                        String(selectionMeta.symbol || '').trim()
+                    if (baseSymbol.toUpperCase() === 'MSX') {
+                        navigation.navigate('CryptoSpotChartDetails', {
+                            ...item,
+                            symbol: baseSymbol,
+                        })
+                        return
+                    }
                     navigation.navigate(
                         'ContractDetails',
                         buildContractDetailsRouteParams({
@@ -279,7 +276,6 @@ const ContractDialogV2 = forwardRef(
                                 await favoriteAdd({
                                     symbol: favoriteSymbol,
                                     type: favoriteType,
-                                    silent: true,
                                 })
                                 toast.show?.({
                                     message: t('stonks_add_favorite'),
@@ -289,7 +285,6 @@ const ContractDialogV2 = forwardRef(
                                 await favoriteDelete({
                                     symbol: favoriteSymbol,
                                     type: favoriteType,
-                                    silent: true,
                                 })
                                 toast.show?.({
                                     message: t('stonks_remove_favorite'),
@@ -442,6 +437,7 @@ const ContractDialogV2 = forwardRef(
                                     favoritePendingMap={favoritePendingMap}
                                     onRetry={dataState.refetch}
                                     forceDark={forceDark}
+                                    enabled={isVisible}
                                 />
                             )}
                         </View>

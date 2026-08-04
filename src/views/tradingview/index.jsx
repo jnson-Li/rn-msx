@@ -18,7 +18,6 @@ const TradingView = React.memo(({ symbol, theme = 'light', wsData, isRWA }) => {
     const [symbolDetail, setSymbolDetail] = useState({})
     const [loading, setLoading] = useState(false)
     const prevSymbolRef = useRef(null)
-    // console.log('[ sysymbolDetail ] >', symbol, symbolDetail)
     // 处理时间间隔变化
     const onChangeInterval = useCallback(
         (newInterval) => {

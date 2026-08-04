@@ -158,7 +158,6 @@ const RWAContractsListComponents = React.memo(
 
             return () => {
                 if (intervalId) {
-                    console.log('RWA清除定时器')
                     clearInterval(intervalId)
                 }
             }

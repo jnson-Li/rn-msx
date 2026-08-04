@@ -6,8 +6,6 @@ import ContractOrderBookStepSheet from '@/features/trade/contract/components/Con
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale } from '@/utils/size-matters'
 
-import { useSpotOrderBook } from '../hooks/useSpotOrderBook'
-
 // 由步进字符串推断小数位，例如 "0.0001" -> 4
 function stepDecimals(step) {
     const str = String(step ?? '')
@@ -40,9 +38,7 @@ function aggregateLevels(levels = [], step, side) {
         if (!Number.isFinite(price) || !Number.isFinite(amount) || amount <= 0) return
 
         const units =
-            side === 'ask'
-                ? Math.ceil(price / stepNum - 1e-9)
-                : Math.floor(price / stepNum + 1e-9)
+            side === 'ask' ? Math.ceil(price / stepNum - 1e-9) : Math.floor(price / stepNum + 1e-9)
         const bucketPrice = (units * stepNum).toFixed(decimals)
         buckets.set(bucketPrice, (buckets.get(bucketPrice) || 0) + amount)
     })
@@ -53,14 +49,21 @@ function aggregateLevels(levels = [], step, side) {
 }
 
 /**
- * MSX 现货订单簿（盘口）。
- * 数据来源：
- * - 价格步进：REST /api/v1/stock/market/price-steps/{symbol}
- * - 初始快照：REST /api/v1/stock/market/orderbook/{symbol}
- * - 实时增量/最新价：spot 专用 WS（{symbol}@order_book_update / {symbol}@ticker）
- * 合并基于全精度原始价位，展示时按所选步长聚合。
+ * MSX 现货订单簿（盘口）展示层。
+ * 深度数据由父组件通过 useSpotOrderBook 订阅后传入，避免与下单区重复订阅。
  */
-function MsxSpotOrderBook({ symbol, height, currentPrice }) {
+function MsxSpotOrderBook({
+    symbol,
+    height,
+    currentPrice,
+    pricePrecision = 2,
+    steps = [],
+    selectedStep = null,
+    setSelectedStep,
+    asks = [],
+    bids = [],
+    latestPrice = null,
+}) {
     const stepSheetRef = useRef(null)
     const {
         animatedStyle: stepArrowAnimatedStyle,
@@ -69,9 +72,6 @@ function MsxSpotOrderBook({ symbol, height, currentPrice }) {
     } = useBottomSheetArrowAnimation()
 
     const baseSymbol = useMemo(() => String(symbol || '').replace(/\.M$/i, ''), [symbol])
-
-    const { steps, selectedStep, setSelectedStep, asks, bids, latestPrice } =
-        useSpotOrderBook(symbol)
 
     const midPrice = latestPrice ?? currentPrice
 
@@ -83,11 +83,22 @@ function MsxSpotOrderBook({ symbol, height, currentPrice }) {
         () => aggregateLevels(bids, selectedStep, 'bid'),
         [bids, selectedStep],
     )
+    const midPriceSub = useMemo(
+        () => displayAsks?.[displayAsks.length - 1]?.[0] ?? midPrice,
+        [displayAsks, midPrice],
+    )
 
     const handleStepPress = useCallback(() => {
         openStepArrow()
         stepSheetRef.current?.open()
     }, [openStepArrow])
+
+    const handleSelectStep = useCallback(
+        (step) => {
+            setSelectedStep?.(step)
+        },
+        [setSelectedStep],
+    )
 
     return (
         <View style={[styles.container, typeof height === 'number' && height > 0 && { height }]}>
@@ -96,8 +107,9 @@ function MsxSpotOrderBook({ symbol, height, currentPrice }) {
                 asks={displayAsks}
                 bids={displayBids}
                 midPrice={midPrice}
-                midPriceSub={midPrice}
+                midPriceSub={midPriceSub}
                 amountSymbolUnit={baseSymbol || 'MSX'}
+                pricePrecision={Number(pricePrecision ?? 2)}
                 priceScaleLabel={selectedStep ?? '--'}
                 priceScaleEnabled={steps.length > 0}
                 priceScaleArrowAnimatedStyle={stepArrowAnimatedStyle}
@@ -107,7 +119,7 @@ function MsxSpotOrderBook({ symbol, height, currentPrice }) {
                 ref={stepSheetRef}
                 steps={steps}
                 selectedStep={selectedStep}
-                onSelect={setSelectedStep}
+                onSelect={handleSelectStep}
                 onOpenChange={syncStepArrow}
             />
         </View>
@@ -119,7 +131,6 @@ const styles = StyleSheet.create({
         flex: 1,
         minHeight: 0,
         marginLeft: proportionalScale(8),
-        overflow: 'hidden',
     },
 })
 

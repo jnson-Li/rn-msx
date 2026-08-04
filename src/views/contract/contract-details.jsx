@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { HStack } from '@/components/ui'
 import Stonk100Details from '@/views/contract/components/Stonk100Details'
 import AppText from '@/components/AppText'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import navigation from '@/navigation/navigation'
 import { getStockContractDetailBySymbol } from '@/api/contract'
@@ -17,21 +17,7 @@ import ContractHeader from '@/views/contract/components/ContractHeader'
 import { useTradingData } from '@/hooks/useTradingData'
 import { setCurrentContract } from '@/store/slices/contractslices'
 import BackIcon from '@/assets/icon/BackIcon'
-import { vars } from 'nativewind'
-
-const FIXED_DARK_COLORS = vars({
-    '--bg-color': '#000000',
-    '--color-text': '#ffffff',
-    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
-    '--color-text-up': '#00C805',
-    '--color-text-down': '#FF5000',
-    '--color-text-perpetual': '#FEAE2B',
-    '--color-bg-perpetual-t16': 'rgba(254, 174, 43, 0.20)',
-    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
-})
-
-const FIXED_DARK_BACKGROUND = '#000000'
-const FIXED_DARK_TEXT = '#ffffff'
+import { getDetailPageColors } from '@/theme/detailTheme'
 
 export default function ContractDetails({ route }) {
     const bottomCardRef = useRef(null)
@@ -40,6 +26,14 @@ export default function ContractDetails({ route }) {
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
     const dispatch = useDispatch()
+    // 详情页跟随全局主题（原来这里强制深色，浅色模式下整页仍然是黑的）
+    const theme = useSelector((state) => state.user.theme)
+    const priceColorConfig = useSelector((state) => state.user.priceColorConfig)
+    const colors = useMemo(
+        () => getDetailPageColors(theme, priceColorConfig),
+        [theme, priceColorConfig],
+    )
+    const isDarkTheme = theme !== 'light'
     const fetchSeqRef = useRef(0)
     const routeContractInfo = route.params?.contractInfo
     const detailSymbol = route.params?.symbol
@@ -137,22 +131,26 @@ export default function ContractDetails({ route }) {
     )
 
     return (
-        <View style={[FIXED_DARK_COLORS, { flex: 1, backgroundColor: FIXED_DARK_BACKGROUND }]}>
-            <StatusBar style="light" translucent={true} backgroundColor={FIXED_DARK_BACKGROUND} />
+        <View style={{ flex: 1, backgroundColor: colors.background }}>
+            <StatusBar
+                style={isDarkTheme ? 'light' : 'dark'}
+                translucent={true}
+                backgroundColor={colors.background}
+            />
             <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}>
                 <HStack
                     className="items-center w-full gap-1 px-4"
                     style={{ paddingTop: insets.top }}
                 >
                     <Pressable className="font-bold" onPress={handleBackPress}>
-                        <BackIcon fill={FIXED_DARK_TEXT} />
+                        <BackIcon fill={colors.text} />
                     </Pressable>
                     <View style={{ flex: 1 }}>
                         <ContractHeader
                             contractInfo={headerContract}
                             spotCryptoDetailLayout={isSpotCryptoDetailLayout}
                             onFavoriteChange={setIsFavorite}
-                            forceFavoriteDark
+                            forceFavoriteDark={isDarkTheme}
                             contractPickerOpen={contractPickerOpen}
                             onPressOpen={
                                 isSpotCryptoDetailLayout
@@ -172,14 +170,14 @@ export default function ContractDetails({ route }) {
                         <View style={{ alignSelf: 'flex-start' }}>
                             <AppText
                                 className="text-[16px]"
-                                style={{ color: FIXED_DARK_TEXT }}
+                                style={{ color: colors.text }}
                                 fontFamily="medium"
                             >
                                 {t('commonall_resultpage_title_details')}
                             </AppText>
                             <View
                                 className="mt-3 h-[2px]"
-                                style={{ backgroundColor: FIXED_DARK_TEXT }}
+                                style={{ backgroundColor: colors.text }}
                             />
                         </View>
                     </View>
@@ -194,7 +192,7 @@ export default function ContractDetails({ route }) {
             <ContractDialog
                 ref={bottomCardRef}
                 onContractPickerOpenChange={setContractPickerOpen}
-                forceDark
+                forceDark={isDarkTheme}
                 initialActiveTab={
                     headerContract && headerContract.type == 1
                         ? CONTRACT_DIALOG_INITIAL_TAB.RWA_FUTURES

@@ -4,9 +4,14 @@ import { useIsFocused } from '@react-navigation/native'
 import { getStockMarketOrderbook, getStockMarketPriceSteps } from '@/api/us-trade'
 
 import spotSocketGateway from '../services/spotSocketGateway'
-import { applyDiff, applySnapshot, createEmptyBook, toSortedArrays } from '../utils/spotOrderBookMerge'
+import {
+    applyDiff,
+    applySnapshot,
+    createEmptyBook,
+    toSortedArrays,
+} from '../utils/spotOrderBookMerge'
 
-const SNAPSHOT_DEPTH = 50
+const SNAPSHOT_DEPTH = 100
 // 增量重连/缺口后重新拉快照的最小间隔，防止抖动时频繁请求
 const RESYNC_COOLDOWN = 800
 

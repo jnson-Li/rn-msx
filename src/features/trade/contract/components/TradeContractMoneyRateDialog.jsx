@@ -46,7 +46,7 @@ function TradeContractMoneyRateDialog(props, ref) {
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                         >
-                            {moneyRate?.period}
+                            {moneyRate?.period ?? '--'}
                             {t('stonks_hours')}
                         </AppText>
                     </View>
@@ -65,7 +65,7 @@ function TradeContractMoneyRateDialog(props, ref) {
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                         >
-                            2.000% / -2.000%
+                            {moneyRate?.fundingRateCap ?? '--'} / {moneyRate?.fundingRateFloor ?? '--'}
                         </AppText>
                     </View>
 
@@ -83,7 +83,7 @@ function TradeContractMoneyRateDialog(props, ref) {
                             style={proportStyles.fs14}
                             useFontForAllLanguages
                         >
-                            {(moneyRate?.fundingRate ? moneyRate?.fundingRate : '--') + '%'}
+                            {(moneyRate?.fundingRate == null ? '--' : moneyRate.fundingRate) + '%'}
                         </AppText>
                     </View>
                 </View>
@@ -97,7 +97,7 @@ function TradeContractMoneyRateDialog(props, ref) {
                     className="text-[--color-text] leading-normal"
                     style={proportStyles.fs12}
                 >
-                    {t('stonks_desc_text').replaceAll('8', moneyRate?.period)}
+                    {t('stonks_desc_text').replaceAll('8', String(moneyRate?.period ?? '--'))}
                 </AppText>
             </View>
 

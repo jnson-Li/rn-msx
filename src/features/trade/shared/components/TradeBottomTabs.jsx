@@ -11,6 +11,8 @@ export default function TradeBottomTabs({
     renderContent,
     rightAction,
     belowTabs,
+    // 为 true 时各 tab 内容常挂载、仅隐藏非激活项，避免切回时列表 remount 把数量闪成 0
+    keepMounted = false,
 }) {
     const activeTab = tabs.find((item) => item.key === activeKey) || tabs[0]
 
@@ -49,7 +51,22 @@ export default function TradeBottomTabs({
 
             {belowTabs ? <View style={styles.belowTabs}>{belowTabs}</View> : null}
 
-            <View style={styles.content}>{renderContent?.(activeTab?.key)}</View>
+            <View style={styles.content}>
+                {keepMounted
+                    ? tabs.map((item) => {
+                          const isActive = item.key === activeTab?.key
+                          return (
+                              <View
+                                  key={item.key}
+                                  style={isActive ? undefined : styles.hiddenTab}
+                                  pointerEvents={isActive ? 'auto' : 'none'}
+                              >
+                                  {renderContent?.(item.key)}
+                              </View>
+                          )
+                      })
+                    : renderContent?.(activeTab?.key)}
+            </View>
         </View>
     )
 }
@@ -88,5 +105,8 @@ const styles = StyleSheet.create({
     },
     content: {
         minHeight: proportionalScale(300),
+    },
+    hiddenTab: {
+        display: 'none',
     },
 })

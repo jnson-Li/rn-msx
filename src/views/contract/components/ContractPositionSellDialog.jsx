@@ -97,7 +97,6 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                     }
                     showdata.resetSliderAndInput?.()
                 } else {
-                    console.log('合约交易失败', res)
                     toast.show({
                         message: res.extra.msg,
                         // type: 'error',
@@ -138,8 +137,6 @@ const ContractPositionSellDialog = forwardRef((props, ref) => {
                 limitOrderChange,
                 posListChange,
             })
-            // console.log('showdata', mode, totalAmount)
-
             bottomSheetRef.current?.open()
         },
     }))

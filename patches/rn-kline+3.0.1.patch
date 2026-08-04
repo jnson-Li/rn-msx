@@ -1,5 +1,17 @@
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/KlineAdapterModule.kt b/node_modules/rn-kline/android/src/main/java/com/kline/KlineAdapterModule.kt
+index a432bc2..8f195df 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/KlineAdapterModule.kt
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/KlineAdapterModule.kt
+@@ -22,6 +22,7 @@ class KlineAdapterModule(reactContext: ReactApplicationContext) :
+     entity.close = data.getDouble("close").toFloat()
+     entity.volume = data.getDouble("vol").toFloat()
+     entity.date = data.getDouble("id").toLong()
++    if (data.hasKey("isPad")) entity.isPad = data.getBoolean("isPad")
+     return entity
+   }
+ 
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
-index c3c4344..3c606b3 100644
+index c3c4344..0063093 100644
 --- a/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
 +++ b/node_modules/rn-kline/android/src/main/java/com/kline/KlineViewManager.kt
 @@ -21,6 +21,7 @@ import com.kline.adapter.KLineChartAdapter
@@ -14,7 +26,7 @@ index c3c4344..3c606b3 100644
      _container = layout.findViewById(R.id.kLineContainer)
      _container?.visibility = View.VISIBLE;
      _chartView = _container?.findViewById(R.id.kLineChart)
-+    _chartView?.setVolFormatter(VolValueFormatter("%.2f"))
++    _chartView?.setVolFormatter(VolValueFormatter("%.3f"))
      _chartView?.setAdapter(adapter)
      _chartView?.setSlidListener(object : SlidListener {
        override fun onSlidLeft() {
@@ -28,42 +40,245 @@ index c3c4344..3c606b3 100644
 -        return String.format(format, value)
 -      }
 -    })
-+    _chartView?.setVolFormatter(VolValueFormatter(format ?: "%.2f"))
++    _chartView?.setVolFormatter(VolValueFormatter(format ?: "%.3f"))
    }
  
    @ReactProp(name = "dateTimeFormatter")
+@@ -453,6 +450,11 @@ class KlineViewManager : ViewGroupManager<LinearLayout>(),
+   override fun setBackgroundFillBottomColor(view: LinearLayout?, value: String?) {
+     if (value == null) return
+     _chartView?.setBackGroundFillBottomColor(value.toColorInt())
++    // renderBackground() 只填到 indexRect.bottom，底部日期栏那条 chartPaddingBottom
++    // 不会被填充，露出的是 layout/kline_chart.xml 里写死的 android:background="#18181A"。
++    // 深色页看不出来，浅色主题下就是白底图表下方一条黑条。这里让 View 背景跟随下发的
++    // 底部填充色，保持整块图表同色。
++    _chartView?.setBackgroundColor(value.toColorInt())
+   }
+ 
+   @ReactProp(name = "timeLineColor")
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/adapter/KLineChartAdapter.java b/node_modules/rn-kline/android/src/main/java/com/kline/adapter/KLineChartAdapter.java
+index 95f14fd..39a3836 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/adapter/KLineChartAdapter.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/adapter/KLineChartAdapter.java
+@@ -63,6 +63,11 @@ public class KLineChartAdapter<T extends KLineEntity> extends BaseKLineChartAdap
+         return dataSource.get(position).getDate();
+     }
+ 
++    public boolean isPad(int position) {
++        if (position < 0 || position >= dataSource.size()) return false;
++        return dataSource.get(position).isPad();
++    }
++
+     /**
+      * 重置K线数据
+      *
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
+index 2841f5a..0c2b082 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
+@@ -1522,10 +1522,23 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+ 
+     }
+ 
++    /** 该位置是否为 padSparsePeriodBars 补的占位 K 线（上市前空位，不可选中/不绘制） */
++    public boolean isPadItem(int position) {
++        if (dataAdapter instanceof com.kline.adapter.KLineChartAdapter) {
++            return ((com.kline.adapter.KLineChartAdapter<?>) dataAdapter).isPad(position);
++        }
++        return false;
++    }
++
+     @Override
+     public void onSelectedChange(MotionEvent e) {
+         if (null != points && points.length > 0) {
+             int index = calculateSelectedX(e.getX());
++            if (isPadItem(index)) {
++                showSelected = false;
++                invalidate();
++                return;
++            }
+             setSelectedIndex(index);
+             selectedY = e.getY();
+             int temp = index * indexInterval;
+@@ -1788,6 +1801,20 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+                     break;
+             }
+         }
++        // 可见区间内没有任何 K 线参与计算（切换周期瞬间数据为空、或可见区间退化成 0 根）时，
++        // 上面这些累加器仍是 Float 极值种子（CALC_*_WITH_SHOW 用 Float.MIN/MAX_VALUE 打底），
++        // 直接拿去算刻度会得到 1e38 级别的 Y 轴数字和 Infinity。这里回落到最新价。
++        if (mainMaxValue < mainMinValue) {
++            float fallback = getLastPrice() > 0 ? getLastPrice() : 1f;
++            mainMaxValue = fallback;
++            mainMinValue = fallback;
++            mainHighMaxValue = fallback;
++            mainLowMinValue = fallback;
++            volMaxValue = 0.01f;
++            volMinValue = 0;
++            indexMaxValue = 1f;
++            mChildMinValue = 0;
++        }
+         if (null == maxMinDeal) {
+             if (mainMaxValue == mainMinValue) {
+                 //当最大值和最小值都相等的时候 分别增大最大值和 减小最小值
+@@ -1890,9 +1917,9 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+     public int indexOfTranslateX(float translateX) {
+         float dataLength = getDataLength();
+         if (dataLength < renderWidth) {
+-            return (int) ((translateX + canvasTranslateX) / chartItemWidth / scaleX + 0.5);
++            return (int) (translateX / chartItemWidth / scaleX + 0.5);
+         } else {
+-            return (int) (translateX / chartItemWidth / getScaleX());
++            return (int) (translateX / chartItemWidth / getScaleX() + 0.5);
+         }
+     }
+ 
+@@ -2240,6 +2267,18 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+             //当前没数据默认加载数据
+             int tempDataCount = dataAdapter.getCount();
+ 
++            if (tempDataCount == 0) {
++                BaseKChartView.this.points = points;
++                setItemsCount(0);
++                lastPrice = 0;
++                lastVol = 0;
++                overScroller.forceFinished(true);
++                changeTranslated(getInitialRightBlankTranslate());
++                needRender = true;
++                invalidate();
++                return;
++            }
++
+             if (currentCount == 0) { //原没有数据
+                 BaseKChartView.this.points = points;
+                 setItemsCount(tempDataCount);
+@@ -2272,6 +2311,14 @@ public abstract class BaseKChartView extends ScrollAndScaleView {
+ 
+         @Override
+         public void onInvalidated() {
++            // 切周期/币对 resetData 时清除选中态：选中态松手后会保留，不清会整份带到新数据上，
++            // 并按同一个 index 指到另一根完全无关的 K 线（还可能越界 -> renderSelected 直接崩）。
++            // 只有 KLineChartAdapter.resetData 会走到这里（notifyDataWillChanged 的唯一调用方），
++            // changeLast/changeItem/addNewData 等实时推送只走 notifyDataSetChanged，
++            // 所以用户长按出来的十字线不会被 WS 行情打断。对齐 iOS：
++            // ios/KlineAdapter.mm resetData 开头的 [selChart clearSelectedState]。
++            clearSelectedState();
++            selectedY = 0;
+             overScroller.forceFinished(true);
+             needRender = false;
+             //设置当前为0防止切换时出现莫名多一根柱子
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java
+index 41b67e0..669bad4 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/ScrollAndScaleView.java
+@@ -352,6 +352,18 @@ public abstract class ScrollAndScaleView extends RelativeLayout implements
+         this.selectedIndex = selectedIndex;
+     }
+ 
++    /**
++     * 清除选中态（十字线 + 选中信息框）。
++     * 选中态在松手后会保留，所以切周期/币对 resetData 时必须主动清掉。
++     * isTapShow 是 private，只能在本类清：漏掉它会让下一次长按选中后「单击取消」失效
++     * （onSingleTapUp 会走到重新选中分支），且拖动会被误判成取消选中并滚动图表。
++     */
++    protected void clearSelectedState() {
++        showSelected = false;
++        isTapShow = false;
++        setSelectedIndex(-1);
++    }
++
+     /**
+      * 是否在触摸中
+      *
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java b/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java
 new file mode 100644
-index 0000000..18c0313
+index 0000000..bbb6443
 --- /dev/null
 +++ b/node_modules/rn-kline/android/src/main/java/com/kline/formatter/VolValueFormatter.java
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,36 @@
 +package com.kline.formatter;
 +
 +import java.util.Locale;
 +
 +/**
 + * 成交量格式化，与 iOS BaseChartRenderer.volFormat 规则一致。
++ * 成交量不做固定精度补零：格式化后去掉小数尾部多余的 0 和孤立小数点
++ * （0.00→0、1.50M→1.5M、1.45M/30.08 不变）。
 + */
 +public class VolValueFormatter implements IValueFormatter {
 +
 +    private final String baseFormat;
 +
 +    public VolValueFormatter(String baseFormat) {
-+        this.baseFormat = (baseFormat == null || baseFormat.isEmpty()) ? "%.2f" : baseFormat;
++        this.baseFormat = (baseFormat == null || baseFormat.isEmpty()) ? "%.3f" : baseFormat;
++    }
++
++    private static String trimZeros(String s) {
++        if (s.indexOf('.') < 0) return s;
++        int end = s.length();
++        while (end > 0 && s.charAt(end - 1) == '0') end--;
++        if (end > 0 && s.charAt(end - 1) == '.') end--;
++        return s.substring(0, end);
 +    }
 +
 +    @Override
 +    public String format(double value) {
 +        if (value > 10000 && value < 999999) {
-+            return String.format(Locale.US, baseFormat + "K", value / 1000);
++            return trimZeros(String.format(Locale.US, baseFormat, value / 1000)) + "K";
 +        }
 +        if (value > 1000000) {
-+            return String.format(Locale.US, baseFormat + "M", value / 1000000);
++            return trimZeros(String.format(Locale.US, baseFormat, value / 1000000)) + "M";
 +        }
-+        return String.format(Locale.US, baseFormat, value);
++        return trimZeros(String.format(Locale.US, baseFormat, value));
 +    }
 +}
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/model/KLineEntity.java b/node_modules/rn-kline/android/src/main/java/com/kline/model/KLineEntity.java
+index ea834e2..5de7926 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/model/KLineEntity.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/model/KLineEntity.java
+@@ -133,6 +133,15 @@ public abstract class KLineEntity implements ICandle, IMACD, IKDJ, IRSI, IVolume
+         return MA10Volume;
+     }
+ 
++    /** 占位 K 线：JS padSparsePeriodBars 补的上市前空位，默认 false，占位由 setPad 置真 */
++    private boolean isPad = false;
++    public boolean isPad() {
++        return isPad;
++    }
++    public void setPad(boolean isPad) {
++        this.isPad = isPad;
++    }
++
+     private float maOne = Float.MIN_VALUE;
+ 
+     private float maTwo = Float.MIN_VALUE;
+diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java
+index 138c878..232735b 100644
+--- a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java
++++ b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/MainRenderer.java
+@@ -87,6 +87,9 @@ public class MainRenderer extends BaseRenderer {
+ 
+     @Override
+     public void render(Canvas canvas, float lastX, float curX, @NonNull BaseKChartView view, int position, float... values) {
++        if (view.isPadItem(position)) {
++            return;
++        }
+         if (view.getKlineStatus() == Status.KLINE_SHOW_TIME_LINE) {
+             if (position == itemCount - 1) {
+                 float lastClosePrice = values[Constants.INDEX_CLOSE];
+@@ -258,8 +261,10 @@ public class MainRenderer extends BaseRenderer {
+ 
+         int index = view.getSelectedIndex();
+ 
+-        // 详情面板展示完整时间
+-        strings[0] = view.getTimeStr(index);
++        // 详情面板的时间必须和 X 轴、以及 iOS 端用同一个 dateTimeFormatter。
++        // 原来的 getTimeStr 硬编码 "MM/dd HH:mm"，完全无视 JS 下发的 dateTimeFormatter，
++        // 于是月线上 Android 显示 "07/01 09:00"、iOS 显示 "2026-07"，两端对不上。
++        strings[0] = view.getTime(index);
+         strings[1] = getValueFormatter().format(values[Constants.INDEX_OPEN]);
+         strings[2] = getValueFormatter().format(values[Constants.INDEX_HIGH]);
+         strings[3] = getValueFormatter().format(values[Constants.INDEX_LOW]);
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java b/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java
 index 1977f7f..48f815d 100644
 --- a/node_modules/rn-kline/android/src/main/java/com/kline/renderer/VolumeRenderer.java
@@ -78,7 +293,7 @@ index 1977f7f..48f815d 100644
          } else if (close >= open) {//涨
              canvas.drawRect(curX - r, top, curX + r, bottom, increasePaint);
 diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
-index 915350b..d42a65b 100644
+index 915350b..57476f3 100644
 --- a/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
 +++ b/node_modules/rn-kline/android/src/main/java/com/kline/view/KChartView.java
 @@ -52,6 +52,8 @@ import java.util.Set;
@@ -102,7 +317,16 @@ index 915350b..d42a65b 100644
                  setMACDWidth(array.getDimension(R.styleable.KChartView_macdWidth, 10));
                  setDIFColor(array.getColor(R.styleable.KChartView_difColor, Color.parseColor("#F6DC93")));
                  setDEAColor(array.getColor(R.styleable.KChartView_deaColor, Color.parseColor("#61D1C0")));
-@@ -1134,6 +1137,8 @@ public class KChartView extends BaseKChartView {
+@@ -880,6 +883,8 @@ public class KChartView extends BaseKChartView {
+      */
+     public KChartView setMainValueFormatter(IValueFormatter valueFormatter) {
+         mainRenderer.setValueFormatter(valueFormatter);
++        // iOS 端 MACD 等指标图例也复用 mainValueFormatter，Android 需同步以保两端精度一致
++        setIndexValueFormatter(valueFormatter);
+         return this;
+     }
+ 
+@@ -1134,6 +1139,8 @@ public class KChartView extends BaseKChartView {
      public KChartView setIncreaseColor(int color) {
          mainRenderer.setIncreaseColor(color);
          volumeRenderer.setIncreaseColor(color);
@@ -111,7 +335,7 @@ index 915350b..d42a65b 100644
          return this;
      }
  
-@@ -1146,6 +1151,8 @@ public class KChartView extends BaseKChartView {
+@@ -1146,6 +1153,8 @@ public class KChartView extends BaseKChartView {
      public KChartView setDecreaseColor(int color) {
          mainRenderer.setDecreaseColor(color);
          volumeRenderer.setDecreaseColor(color);
@@ -121,10 +345,10 @@ index 915350b..d42a65b 100644
      }
  
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
-index 779a813..9ff7758 100644
+index 779a813..865dda8 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
 +++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.h
-@@ -91,6 +91,10 @@ NS_ASSUME_NONNULL_BEGIN
+@@ -91,6 +91,13 @@ NS_ASSUME_NONNULL_BEGIN
  
  @property(nonatomic,assign) CGFloat legendMarginLeft;
  
@@ -132,14 +356,64 @@ index 779a813..9ff7758 100644
 +
 +@property(nonatomic, assign) BOOL hideMarketInfoBox;
 +
++/** 清除点击/长按选中态（十字线+信息框）；重置历史数据时调用，避免旧选中带到新数据 */
++- (void)clearSelectedState;
++
  @end
  
  NS_ASSUME_NONNULL_END
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-index 72f387b..28689c4 100644
+index 72f387b..4c7ae9b 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-@@ -241,6 +241,16 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+@@ -22,10 +22,13 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+ @property(nonatomic,strong) KLineInfoView *infoView;
+ 
+ @property(nonatomic,strong) UIPanGestureRecognizer *panGesture;
++@property(nonatomic,strong) UITapGestureRecognizer *tapGesture;
+ @property(nonatomic,strong) UILongPressGestureRecognizer *longPressGesture;
+ @property(nonatomic,strong) UIPinchGestureRecognizer *pinchGesture;
+ @property(nonatomic,assign) BOOL panGestureAxisLocked;
+ @property(nonatomic,assign) BOOL panGestureIsHorizontal;
++/** 是否由点击触发选中（对齐 Android isTapShow） */
++@property(nonatomic,assign) BOOL isTapShow;
+ 
+ @property(nonatomic,assign) CGFloat maxScroll;
+ @property(nonatomic,assign) CGFloat minScroll;
+@@ -64,6 +67,15 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+ 
+ - (void)setDatas:(NSArray<KLineModel *> *)datas {
+     _datas = datas;
++    if (datas.count == 0) {
++        self.didApplyInitialRightBlank = NO;
++        _scrollX = 0;
++        _lastScrollX = 0;
++        if (_displayLink) {
++            [_displayLink invalidate];
++            _displayLink = nil;
++        }
++    }
+     [self initIndicatirs];
+     self.painterView.datas = datas;
+ }
+@@ -77,10 +89,16 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+     _isLongPress = isLongPress;
+     self.painterView.isLongPress = isLongPress;
+     if(!isLongPress) {
++        self.isTapShow = NO;
+         [self.infoView removeFromSuperview];
+     }
+ }
+ 
++- (void)clearSelectedState {
++    self.isTapShow = NO;
++    self.isLongPress = NO;
++}
++
+ -(void)setScrollX:(CGFloat)scrollX {
+     _scrollX = scrollX;
+     self.painterView.scrollX = scrollX;
+@@ -241,6 +259,16 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
    self.painterView.mainValueFormatter = mainValueFormatter;
  }
  
@@ -156,7 +430,7 @@ index 72f387b..28689c4 100644
  - (instancetype)initWithFrame:(CGRect)frame
  {
      self = [super initWithFrame:frame];
-@@ -255,6 +265,8 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+@@ -255,6 +283,8 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
          _painterView = [[KLinePainterView alloc] initWithFrame:self.bounds datas:_datas scrollX:_scrollX isLine:_isLine scaleX:_scaleX isLongPress:_isLongPress mainState:_mainState secondaryState:_secondaryState];
          _painterView.baseCandleWidth = [self effectiveBaseCandleWidth];
          _painterView.legendMarginLeft = _legendMarginLeft;
@@ -165,11 +439,138 @@ index 72f387b..28689c4 100644
          [self addSubview:_painterView];
           __weak typeof(self) weakSelf = self;
          _painterView.showInfoBlock = ^(KLineModel * _Nonnull model, BOOL isLeft) {
+@@ -270,9 +300,14 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+         _panGesture = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragKlineEvent:)];
+         _panGesture.delegate = self;
+         _panGesture.cancelsTouchesInView = YES;
++        _tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapKlineEvent:)];
++        _tapGesture.delegate = self;
+         _longPressGesture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPressKlineEvent:)];
++        // 缩短长按阈值，滑动时更快进入选中并跟随十字线
++        _longPressGesture.minimumPressDuration = 0.25;
+         _pinchGesture = [[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(secalXEvent:)];
+         [_painterView addGestureRecognizer:_panGesture];
++        [_painterView addGestureRecognizer:_tapGesture];
+         [_painterView addGestureRecognizer:_longPressGesture];
+         [_painterView addGestureRecognizer:_pinchGesture];
+     }
+@@ -417,6 +452,10 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+             self.panGestureAxisLocked = NO;
+             self.panGestureIsHorizontal = NO;
+             _isDrag = NO;
++            // 点击选中后开始拖动：取消选中并恢复滚动（对齐 Android isTapShow）
++            if (self.isTapShow && self.isLongPress) {
++                [self clearSelectedState];
++            }
+         } break;
+         case UIGestureRecognizerStateChanged:
+         {
+@@ -424,11 +463,30 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+                 return;
+             }
+             CGPoint point = [gesture locationInView:self.painterView];
++            // 长按选中后横向滑动：移动十字线，不滚动图表
++            if (self.isLongPress && !self.isTapShow) {
++                // 拖入占位/越界区域：清除选中，恢复滚动（对齐 Android 命中占位即清除）
++                if (![self.painterView canSelectAtX:point.x]) {
++                    [self clearSelectedState];
++                    return;
++                }
++                self.longPressX = point.x;
++                self.isLongPress = YES; // 触发重绘
++                return;
++            }
+             CGFloat dragX = point.x - _dragbeginX;
+             self.scrollX = [self clamp:_lastScrollX + dragX min:_minScroll max:_maxScroll];
+         } break;
+         case UIGestureRecognizerStateEnded:
+         {
++            // 十字线拖动结束：不启动惯性滚动，否则图表会在十字线下滑走，
++            // 信息框与十字线指向的 K 线错位（对齐 Android onFling 的 !showSelected 拦截）
++            if (self.isLongPress && !self.isTapShow) {
++                self.panGestureAxisLocked = NO;
++                self.panGestureIsHorizontal = NO;
++                _isDrag = NO;
++                break;
++            }
+             if (!self.panGestureIsHorizontal) {
+                 self.panGestureAxisLocked = NO;
+                 self.panGestureIsHorizontal = NO;
+@@ -459,22 +517,58 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+     
+ }
+ 
++-(void)tapKlineEvent:(UITapGestureRecognizer *)gesture {
++    if (gesture.state != UIGestureRecognizerStateEnded) {
++        return;
++    }
++    CGPoint point = [gesture locationInView:self.painterView];
++    // 对齐 Android SELECT_BOTH：
++    // - 长按选中后再点：取消选中
++    // - 未选中 / 点击选中：显示并停留
++    if (self.isLongPress && !self.isTapShow) {
++        [self clearSelectedState];
++        return;
++    }
++    // 点在占位/越界区域：不进入选中态（该 K 线画不出来，选中会变成隐形十字线并吞掉图例）
++    if (![self.painterView canSelectAtX:point.x]) {
++        [self clearSelectedState];
++        return;
++    }
++    self.isTapShow = YES;
++    self.longPressX = point.x;
++    self.isLongPress = YES;
++}
++
+ -(void)longPressKlineEvent:(UILongPressGestureRecognizer *)gesture {
+     switch (gesture.state) {
+         case UIGestureRecognizerStateBegan:
+         {
+             CGPoint point = [gesture locationInView:self.painterView];
++            // 占位/越界区域不可长按选中（对齐 Android onSelectedChange 的占位拦截）
++            if (![self.painterView canSelectAtX:point.x]) {
++                [self clearSelectedState];
++                break;
++            }
++            self.isTapShow = NO;
+             self.longPressX = point.x;
+             self.isLongPress = YES;
+         } break;
+         case UIGestureRecognizerStateChanged:
+         {
+             CGPoint point = [gesture locationInView:self.painterView];
++            if (![self.painterView canSelectAtX:point.x]) {
++                [self clearSelectedState];
++                break;
++            }
++            self.isTapShow = NO;
+             self.longPressX = point.x;
+             self.isLongPress = YES;
+         } break;
+         case UIGestureRecognizerStateEnded:
+-            self.isLongPress = NO;
++        case UIGestureRecognizerStateCancelled:
++        case UIGestureRecognizerStateFailed:
++            // 松手后保持详情与十字线（对齐 Android，不在 ACTION_UP 清除）
++            break;
+         default:
+             break;
+     }
+@@ -483,6 +577,9 @@ static const CGFloat kKLinePanVerticalDominanceRatio = 2.0;
+     switch (gesture.state) {
+         case UIGestureRecognizerStateBegan: {
+             _isScale = true;
++            if (self.isLongPress) {
++                [self clearSelectedState];
++            }
+             if(_displayLink) {
+                 [_displayLink invalidate];
+                 _displayLink = nil;
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
-index 02942e8..c662d78 100644
+index 02942e8..cc39f0a 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.h
-@@ -80,6 +80,12 @@ NS_ASSUME_NONNULL_BEGIN
+@@ -80,6 +80,15 @@ NS_ASSUME_NONNULL_BEGIN
  
  @property(nonatomic,assign) CGFloat legendMarginLeft;
  
@@ -179,14 +580,120 @@ index 02942e8..c662d78 100644
 +/** 是否隐藏长按信息框，默认 NO */
 +@property(nonatomic, assign) BOOL hideMarketInfoBox;
 +
++/** 该横坐标能否选中：越界或 isPad 占位 K 线不可选中 */
++- (BOOL)canSelectAtX:(CGFloat)selectX;
++
  @property(nonatomic,copy) void(^showInfoBlock)(KLineModel *model, BOOL isLeft);
  
  - (instancetype)initWithFrame:(CGRect)frame
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
-index d6dffbe..e57cf2f 100644
+index d6dffbe..ae01f04 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
-@@ -619,10 +619,79 @@
+@@ -12,6 +12,18 @@
+ #import "SecondaryChartRenderer.h"
+ #import "ChartStyle.h"
+ #import "NSString+Rect.h"
++#import <math.h> // isnan：MA 未计算态用 NAN 占位
++
++/// 见 ChartStyle.h：图表配色本来只有深色一套写死的 #define，这里存运行期主题标记。
++BOOL gKLineChartLightTheme = NO;
++
++/// 用背景色的感知亮度判断浅色主题（0.5 为界，和 W3C 的相对亮度近似公式一致）。
++static BOOL KLineColorIsLight(UIColor *color) {
++    if (color == nil) { return NO; }
++    CGFloat r = 0, g = 0, b = 0, a = 0;
++    if (![color getRed:&r green:&g blue:&b alpha:&a]) { return NO; }
++    return (0.299 * r + 0.587 * g + 0.114 * b) > 0.5;
++}
+ 
+ @interface KLinePainterView()
+ @property(nonatomic,assign) CGFloat displayHeight;
+@@ -104,6 +116,9 @@
+ 
+ -(void)setBackgroundFillTopColor:(UIColor *)backgroundFillTopColor{
+   _backgroundFillTopColor = backgroundFillTopColor;
++  // 背景色是 RN 侧唯一一个「一定会下发」的主题信号，用它反推浅色/深色，
++  // 让 ChartStyle.h 里的 ThemeColor() 宏跟着切换（坐标轴文字、十字线、最高最低价标签等）。
++  gKLineChartLightTheme = KLineColorIsLight(backgroundFillTopColor);
+   [self setNeedsDisplay];
+ }
+ 
+@@ -262,7 +277,8 @@
+         self.volMa1Color = [UIColor colorWithCGColor:ChartColors_ma5Color.CGColor];
+         self.volMa2Color = [UIColor colorWithCGColor:ChartColors_ma10Color.CGColor];
+         self.valueFormatter = @"%.03f";
+-        self.volFormatter = @"%.03f";
++        // JS 不再下发 volFormatter，原生默认必须与 Android VolValueFormatter("%.3f") 一致
++        self.volFormatter = @"%.3f";
+         self.dateTimeFormatter = @"MM-dd HH:mm";
+         self.mainValueFormatter = @"%.03f";
+     }
+@@ -373,19 +389,20 @@
+         CGFloat maxPrice = item.high;
+         CGFloat minPrice = item.low;
+         if (_mainState == MainStateMA) {
+-        if(item.MA5Price != 0){
++        // 用 isnan 判断「未计算」：算出来的 MA=0 要计入量程；且 NAN 一旦进 MAX/MIN 会把量程整段污染成 NAN
++        if(!isnan(item.MA5Price)){
+           maxPrice = MAX(maxPrice, item.MA5Price);
+           minPrice = MIN(minPrice, item.MA5Price);
+         }
+-        if(item.MA10Price != 0){
++        if(!isnan(item.MA10Price)){
+           maxPrice = MAX(maxPrice, item.MA10Price);
+           minPrice = MIN(minPrice, item.MA10Price);
+         }
+-        if(item.MA20Price != 0){
++        if(!isnan(item.MA20Price)){
+           maxPrice = MAX(maxPrice, item.MA20Price);
+           minPrice = MIN(minPrice, item.MA20Price);
+         }
+-        if(item.MA30Price != 0){
++        if(!isnan(item.MA30Price)){
+           maxPrice = MAX(maxPrice, item.MA30Price);
+           minPrice = MIN(minPrice, item.MA30Price);
+         }
+@@ -417,8 +434,20 @@
+ 
+ -(void)getSecondaryMaxMinValue:(KLineModel *)item {
+     if (_secondaryState == SecondaryStateMacd) {
+-      _mSecondaryMaxValue = MAX(_mSecondaryMaxValue, MAX(item.macd, MAX(item.dif, item.dea)));
+-      _mSecondaryMinValue = MIN(_mSecondaryMinValue, MIN(item.macd, MIN(item.dif, item.dea)));
++      // 预热区 DIF/DEA 为 NAN，必须逐项 isnan 跳过，否则 NAN 会污染 MACD 副图的自动缩放范围。
++      // macd 始终为实数（预热区为 0），保证 MAX/MIN 恒有有效参与项，不会出现全 NAN 窗口。
++      if (!isnan(item.macd)) {
++        _mSecondaryMaxValue = MAX(_mSecondaryMaxValue, item.macd);
++        _mSecondaryMinValue = MIN(_mSecondaryMinValue, item.macd);
++      }
++      if (!isnan(item.dif)) {
++        _mSecondaryMaxValue = MAX(_mSecondaryMaxValue, item.dif);
++        _mSecondaryMinValue = MIN(_mSecondaryMinValue, item.dif);
++      }
++      if (!isnan(item.dea)) {
++        _mSecondaryMaxValue = MAX(_mSecondaryMaxValue, item.dea);
++        _mSecondaryMinValue = MIN(_mSecondaryMinValue, item.dea);
++      }
+     } else if (_secondaryState == SecondaryStateKDJ) {
+       _mSecondaryMaxValue = MAX(_mSecondaryMaxValue, MAX(item.k, MAX(item.d, item.j)));
+       _mSecondaryMinValue = MIN(_mSecondaryMinValue, MIN(item.k, MIN(item.d, item.j)));
+@@ -475,6 +504,7 @@
+ -(void)drawChart:(CGContextRef)context {
+     for (NSUInteger index = _startIndex; index <= _stopIndex; index++) {
+         KLineModel *curPoint = self.datas[index];
++        if (curPoint.isPad) { continue; }
+         CGFloat itemWidth = _candleWidth + ChartStyle_canldeMargin;
+         CGFloat curX = (CGFloat)(index - _startIndex) * itemWidth + _startX;
+         CGFloat _curX = self.frame.size.width - curX - _candleWidth / 2;
+@@ -552,6 +582,7 @@
+     NSUInteger index = [self calculateIndexWithSelectX:self.longPressX];
+     if([self outRangeIndex:index]) { return; }
+     KLineModel *point = self.datas[index];
++    if (point.isPad) { return; }
+     CGFloat itemWidth = _candleWidth + ChartStyle_canldeMargin;
+     CGFloat curX = self.frame.size.width - ((index - self.startIndex) * itemWidth + self.startX + self.candleWidth / 2);
+     CGContextSetStrokeColorWithColor(context, ChartColors_crossHlineColor.CGColor);
+@@ -619,10 +650,88 @@
      CGContextAddRect(context, CGRectMake(curX - dateRect.size.width / 2 - datepadding, CGRectGetMinY(self.dateRect), dateRect.size.width + datepadding * 2, dateRect.size.height + datepadding * 2));
      CGContextDrawPath(context, kCGPathFillStroke);
      [self.mainRenderer drawText:dateText atPoint:CGPointMake(curX - dateRect.size.width  / 2, CGRectGetMinY(self.dateRect) + datepadding) fontSize:ChartStyle_defaultTextSize textColor: [UIColor whiteColor]];
@@ -204,7 +711,7 @@ index d6dffbe..e57cf2f 100644
 +    }
 +
 +    NSString *priceFormat = self.mainValueFormatter.length > 0 ? self.mainValueFormatter : @"%.2f";
-+    NSString *volFormat = self.volFormatter.length > 0 ? self.volFormatter : @"%.2f";
++    NSString *volFormat = self.volFormatter.length > 0 ? self.volFormatter : @"%.3f";
 +    CGFloat diff = curPoint.close - curPoint.open;
 +    NSString *sign = diff >= 0 ? @"+" : @"-";
 +    UIColor *changeColor = diff >= 0 ? (self.increaseColor ?: ChartColors_upColor) : (self.decreaseColor ?: ChartColors_dnColor);
@@ -228,10 +735,8 @@ index d6dffbe..e57cf2f 100644
 +    CGFloat lineHeight = fontSize + 4;
 +    CGFloat maxWidth = 0;
 +
-+    NSMutableArray<NSString *> *lines = [NSMutableArray arrayWithCapacity:8];
 +    for (NSInteger i = 0; i < 8; i++) {
 +        NSString *line = [NSString stringWithFormat:@"%@%@", self.selectedInfoLabels[i], values[i]];
-+        [lines addObject:line];
 +        CGRect rect = [line getRectWithFontSize:fontSize];
 +        maxWidth = MAX(maxWidth, rect.size.width);
 +    }
@@ -250,14 +755,25 @@ index d6dffbe..e57cf2f 100644
 +    CGContextSetLineWidth(context, 0.5);
 +    CGContextStrokePath(context);
 +
++    // 标签左对齐、数值右对齐，与 Android MainRenderer.drawSelector 保持一致。
++    // 之前把「标签+数值」拼成一整行左对齐，而标签宽度不一（开/高/低/收 是 1 个字，
++    // 涨跌额/涨跌幅/成交量 是 3 个字），数值列因此参差不齐。
++    // 盒宽仍然按拼接后的整行取 max，所以右对齐的数值不可能压到标签上。
++    CGFloat right = left + maxWidth;
 +    CGFloat y = top + padding;
 +    for (NSInteger i = 0; i < 8; i++) {
 +        UIColor *textColor = [UIColor whiteColor];
 +        if (i == 5 || i == 6) {
 +            textColor = changeColor;
 +        }
-+        [self.mainRenderer drawText:lines[i]
++        NSString *value = values[i];
++        CGFloat valueWidth = [value getRectWithFontSize:fontSize].size.width;
++        [self.mainRenderer drawText:self.selectedInfoLabels[i]
 +                            atPoint:CGPointMake(left + padding, y)
++                           fontSize:fontSize
++                          textColor:textColor];
++        [self.mainRenderer drawText:value
++                            atPoint:CGPointMake(right - padding - valueWidth, y)
 +                           fontSize:fontSize
 +                          textColor:textColor];
 +        y += lineHeight;
@@ -267,6 +783,516 @@ index d6dffbe..e57cf2f 100644
  -(void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint {
      [_mainRenderer drawTopText:context curPoint:curPoint mainValueFormatter:_mainValueFormatter volFormatter:_volFormatter];
      if(_volRenderer != nil) {
+@@ -765,6 +874,15 @@
+     }
+ }
+ 
++// 该横坐标能否选中：越界或 isPad 占位 K 线不可选中。
++// KLineChartView 手势入口用：避免选中态落在「画不出来」的 K 线上，
++// 造成看不见的十字线劫持横向滚动 / 图例被吞（对齐 Android onSelectedChange 的占位拦截）。
++-(BOOL)canSelectAtX:(CGFloat)selectX {
++    NSUInteger index = [self calculateIndexWithSelectX:selectX];
++    if ([self outRangeIndex:index]) { return NO; }
++    return !((KLineModel *)self.datas[index]).isPad;
++}
++
+ -(NSString *)calculateDateText:(NSTimeInterval)time {
+     NSDate *date = [NSDate dateWithTimeIntervalSince1970:time];
+     NSDateFormatter *formater = [[NSDateFormatter alloc] init];
+diff --git a/node_modules/rn-kline/ios/KLineChart/Model/KLineModel.h b/node_modules/rn-kline/ios/KLineChart/Model/KLineModel.h
+index 9f50891..438281c 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Model/KLineModel.h
++++ b/node_modules/rn-kline/ios/KLineChart/Model/KLineModel.h
+@@ -22,6 +22,8 @@ NS_ASSUME_NONNULL_BEGIN
+ @property(nonatomic,assign) CGFloat amount;
+ @property(nonatomic,assign) CGFloat count;
+ @property(nonatomic,assign) double id;
++/** 占位 K 线标记：padSparsePeriodBars 为上市前补的空位，原生绘制/十字线跳过 */
++@property(nonatomic,assign) BOOL isPad;
+ 
+ @property(nonatomic,assign) CGFloat MA5Price;
+ @property(nonatomic,assign) CGFloat MA10Price;
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
+index a7769f4..7e382a4 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/BaseChartRenderer.m
+@@ -109,16 +109,26 @@
+     return _scaleY * (_maxValue - value) + CGRectGetMinY(_chartRect) + _topPadding;
+ }
+ 
++// 成交量不做固定精度补零：格式化后去掉小数尾部多余的 0 和孤立小数点
++// （0.00→0、1.50M→1.5M、1.45M/30.08 不变），与 Android VolValueFormatter 规则一致。
++static NSString *KLineTrimTrailingZeros(NSString *s) {
++    if ([s rangeOfString:@"."].location == NSNotFound) { return s; }
++    NSUInteger end = s.length;
++    while (end > 0 && [s characterAtIndex:end - 1] == '0') { end--; }
++    if (end > 0 && [s characterAtIndex:end - 1] == '.') { end--; }
++    return [s substringToIndex:end];
++}
++
+ -(NSString *)volFormat:(CGFloat)value
+           volFormatter:(NSString *)volFormatter{
+     if (value > 10000 && value < 999999) {
+          CGFloat d = value / 1000;
+-         return  [NSString stringWithFormat:[volFormatter stringByAppendingString: @"K"],d];
++         return [KLineTrimTrailingZeros([NSString stringWithFormat:volFormatter,d]) stringByAppendingString:@"K"];
+        } else if (value > 1000000) {
+          CGFloat d = value / 1000000;
+-         return [NSString stringWithFormat:[volFormatter stringByAppendingString: @"M"],d];
++         return [KLineTrimTrailingZeros([NSString stringWithFormat:volFormatter,d]) stringByAppendingString:@"M"];
+        }
+-       return [NSString stringWithFormat:volFormatter,value];
++       return KLineTrimTrailingZeros([NSString stringWithFormat:volFormatter,value]);
+     
+ }
+ 
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
+index 7be7014..0a49563 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/MainChartRenderer.m
+@@ -9,6 +9,7 @@
+ #import "MainChartRenderer.h"
+ #import "ChartStyle.h"
+ #import "NSString+Rect.h"
++#import <math.h> // isnan / NAN：MA 未计算态用 NAN 占位
+ @interface MainChartRenderer()
+ @property(nonatomic,assign) BOOL isLine;
+ @property(nonatomic,assign) CGFloat contentPadding;
+@@ -37,6 +38,18 @@
+             self.scaleY = newscaly;
+             self.maxValue += value;
+             self.minValue -= value;
++            // 价格轴不应出现负数刻度。Android 端 BaseKChartView.calcValues() 对同一段 padding
++            // 有 `padding < mainMinValue ? mainMinValue - padding : 0` 的兜底，iOS 缺了这一步，
++            // 于是 min 很小时（新币首月 low=0.10452，或被后端全 0 占位 K 线拉到 0）
++            // 会画出 -0.687 这种负价格刻度，且与 Android 表现不一致。
++            // 注意不能只把 minValue 夹到 0：drawRightText 用 `position/scaleY + minValue` 生成刻度，
++            // getY 用 `scaleY*(maxValue-value)`，两者要求 maxValue-minValue == height/scaleY。
++            // 所以这里把区间整体上移（max、min 加同一个量），宽度不变 => 刻度与 K 线不会错位，
++            // 且只向上扩展，不可能裁掉任何一根 K 线。
++            if (self.minValue < 0) {
++                self.maxValue -= self.minValue;
++                self.minValue = 0;
++            }
+         }
+     }
+     return self;
+@@ -133,13 +146,15 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+ }
+ 
+ - (void)drawMaLine:(CGContextRef)context lastPoit:(KLineModel *)lastPoint curPoint:(KLineModel *)curPoint curX:(CGFloat)curX {
+-    if(curPoint.MA5Price != 0) {
++    // 用 isnan 区分「未计算」与「算出来就是 0」：MA 恰为 0（上市前全 0 段）也要连线，
++    // 否则该段 MA 线会断开（与 Android 不一致）。两端都已计算才连线，避免把 NAN 传给 getY。
++    if(!isnan(curPoint.MA5Price) && !isnan(lastPoint.MA5Price)) {
+         [self drawLine:context lastValue:lastPoint.MA5Price curValue:curPoint.MA5Price curX:curX color:self.ma1Color ?: [UIColor colorWithCGColor:ChartColors_ma5Color.CGColor]];
+     }
+-    if(curPoint.MA10Price != 0) {
++    if(!isnan(curPoint.MA10Price) && !isnan(lastPoint.MA10Price)) {
+            [self drawLine:context lastValue:lastPoint.MA10Price curValue:curPoint.MA10Price curX:curX color:self.ma2Color ?: [UIColor colorWithCGColor:ChartColors_ma10Color.CGColor]];
+     }
+-    if(curPoint.MA30Price != 0) {
++    if(!isnan(curPoint.MA30Price) && !isnan(lastPoint.MA30Price)) {
+            [self drawLine:context lastValue:lastPoint.MA30Price curValue:curPoint.MA30Price curX:curX color:self.ma3Color ?: [UIColor colorWithCGColor:ChartColors_ma30Color.CGColor]];
+     }
+ }
+@@ -173,6 +188,13 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+     if(open > close) {
+         color = increaseColor;
+     }
++    // 对齐 Android renderCandle 的平 K 线分支（close - 1，用涨色）：
++    // open==close 时 iOS 的实体是零长度线段，CoreGraphics 什么都不画，
++    // 后端全 0 占位区间看起来像没有数据；这里强制 1pt 实体让它可见。
++    else if (open == close) {
++        color = increaseColor;
++        close = open - 1;
++    }
+     
+     CGContextSetStrokeColorWithColor(context, color.CGColor);
+     CGContextSetLineWidth(context, ChartStyle_candleLineWidth);
+@@ -192,17 +214,17 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+  mainValueFormatter:(NSString *)mainValueFormatter
+        volFormatter:(NSString *)volFormatter{
+     NSMutableAttributedString *topAttributeText = [[NSMutableAttributedString alloc] init];
+-    if(curPoint.MA5Price != 0) {
++    if(!isnan(curPoint.MA5Price)) { // isnan=未计算才隐藏图例；算出来是 0 也照常显示
+         NSString *str = [[NSString stringWithFormat:[@"MA5:" stringByAppendingString: mainValueFormatter],curPoint.MA5Price] stringByAppendingString:@"    "];
+         NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: self.ma1Color ?: [UIColor colorWithCGColor:ChartColors_ma5Color.CGColor]}];
+         [topAttributeText appendAttributedString:attr];
+     }
+-    if(curPoint.MA10Price != 0) {
++    if(!isnan(curPoint.MA10Price)) {
+         NSString *str = [[NSString stringWithFormat:[@"MA10:" stringByAppendingString: mainValueFormatter],curPoint.MA10Price] stringByAppendingString:@"    "];
+         NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: self.ma2Color ?: [UIColor colorWithCGColor:ChartColors_ma10Color.CGColor]}];
+         [topAttributeText appendAttributedString:attr];
+     }
+-    if(curPoint.MA30Price != 0) {
++    if(!isnan(curPoint.MA30Price)) {
+         NSString *str = [NSString stringWithFormat:[@"MA30:" stringByAppendingString: mainValueFormatter],curPoint.MA30Price];
+         NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: self.ma3Color ?: [UIColor colorWithCGColor:ChartColors_ma30Color.CGColor]}];
+         [topAttributeText appendAttributedString:attr];
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
+index a5cfb33..31cfc6d 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/SecondaryChartRenderer.m
+@@ -9,6 +9,7 @@
+ #import "SecondaryChartRenderer.h"
+ #import "ChartStyle.h"
+ #import "NSString+Rect.h"
++#import <math.h> // isnan：MACD 预热区 DIF/DEA 用 NAN 占位，需据此跳过连线与图例
+ 
+ @interface SecondaryChartRenderer()
+ 
+@@ -97,7 +98,9 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+ {
+     CGFloat maxdY = [self getY:curPoint.macd];
+     CGFloat zeroy = [self getY:0];
+-    if(curPoint.macd > 0) {
++    // 对齐 Android MACDRenderer.drawMACD 的取色边界（macd >= 0 用涨色）：
++    // iOS 原来用 macd > 0，macd 恰好为 0 的柱子会被判成跌色，与安卓相反。
++    if(curPoint.macd >= 0) {
+          CGContextSetStrokeColorWithColor(context, increaseColor.CGColor);
+     } else {
+         CGContextSetStrokeColorWithColor(context, decreaseColor.CGColor);
+@@ -107,10 +110,11 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+     CGContextAddLineToPoint(context, curX, zeroy);
+     CGContextDrawPath(context, kCGPathStroke);
+     if(lastPoint != nil) {
+-        if(curPoint.dif != 0) {
++        // 预热区 DIF/DEA 为 NAN（未计算）；两端都算出来了才连线，避免连到 NAN 端点
++        if(!isnan(curPoint.dif) && !isnan(lastPoint.dif)) {
+              [self drawLine:context lastValue:lastPoint.dif curValue:curPoint.dif curX:curX color:ChartColors_difColor];
+         }
+-        if(curPoint.dea != 0) {
++        if(!isnan(curPoint.dea) && !isnan(lastPoint.dea)) {
+              [self drawLine:context lastValue:lastPoint.dea curValue:curPoint.dea curX:curX color:ChartColors_deaColor];
+         }
+     }
+@@ -146,12 +150,12 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+                  NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_macdColor}];
+                  [topAttributeText appendAttributedString:attr];
+              }
+-            if(curPoint.dif != 0) {
++            if(!isnan(curPoint.dif)) {
+                  NSString *str = [[NSString stringWithFormat:[@"DIF:" stringByAppendingString: mainValueFormatter], curPoint.dif] stringByAppendingString:@"    "];
+                  NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_difColor}];
+                  [topAttributeText appendAttributedString:attr];
+              }
+-            if(curPoint.dea != 0) {
++            if(!isnan(curPoint.dea)) {
+                  NSString *str = [NSString stringWithFormat:[@"DEA:" stringByAppendingString: mainValueFormatter], curPoint.dea];
+                  NSAttributedString *attr = [[NSAttributedString alloc] initWithString:str attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:ChartStyle_defaultTextSize],NSForegroundColorAttributeName: ChartColors_deaColor}];
+                  [topAttributeText appendAttributedString:attr];
+diff --git a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
+index 3ef9839..f2a984d 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
++++ b/node_modules/rn-kline/ios/KLineChart/Renderer/VolChartRenderer.m
+@@ -54,9 +54,18 @@ timeLineEndRadius:(CGFloat) timeLineEndRadius
+       increaseColor:(UIColor *) increaseColor
+       decreaseColor:(UIColor *) decreaseColor
+ {
++    // 成交量为 0 不画柱：可见区间全是 0 量 K 线时（新币上市前的接口占位区），
++    // BaseChartRenderer 的 diff==0 兜底会把量程设为 [-1,+1]，getY(0) 落在面板中部，
++    // 每根 0 量柱都会被画成半高红柱，看起来像一堵假成交量墙。0 量本就无柱可画，直接跳过。
++    if (curPoint.vol == 0) {
++        return;
++    }
+     CGFloat top = [self getY:curPoint.vol];
+     CGContextSetLineWidth(context, self.candleWidth);
+-    if(curPoint.close > curPoint.open) {
++    // 对齐安卓 VolumeRenderer：close >= open 记涨色（平盘/十字星 close==open 也算涨，用涨色）。
++    // iOS 原用 close > open（严格），导致 close==open 的平盘量柱落到跌色（红），与安卓相反——
++    // 新币上市初期大量 open==close 的平盘 K 线，成交量柱在 iOS 上全被画红，安卓却是绿。
++    if(curPoint.close >= curPoint.open) {
+         CGContextSetStrokeColorWithColor(context, increaseColor.CGColor);
+     } else {
+         CGContextSetStrokeColorWithColor(context, decreaseColor.CGColor);
+diff --git a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
+index 94c19b6..b3e66a2 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
++++ b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
+@@ -10,8 +10,19 @@
+ 
+ #define Color(rgbValue)  [UIColor rgbFromHex:rgbValue]
+ 
++/**
++ * 浅色主题开关。
++ *
++ * 这套图表的配色本来全是编译期 #define，只有深色底一套；RN 侧又只接了 31 个 prop
++ * （Android 接了 118 个），坐标轴文字/十字线/最高最低价标签这些根本没有 prop 可传，
++ * 浅色页面上会出现白字白线。为避免新增一堆没接线的 prop，这里从「已经接了线的」
++ * backgroundFillTopColor 反推主题：背景亮 => 浅色。由 KLinePainterView 在设置背景色时更新。
++ */
++extern BOOL gKLineChartLightTheme;
++#define ThemeColor(darkHex, lightHex)  (gKLineChartLightTheme ? Color(lightHex) : Color(darkHex))
++
+   //背景颜色
+-#define ChartColors_bgColor   Color(0xff06141D)
++#define ChartColors_bgColor   ThemeColor(0xff06141D, 0xffffffff)
+ #define ChartColors_kLineColor   Color(0xff4C86CD)
+ #define ChartColors_gridColor   Color(0xff4c5c74)
+ #define ChartColors_ma5Color   Color(0xffC9B885)
+@@ -32,38 +43,38 @@
+ 
+ #define ChartColors_wrColor   Color(0xffD2D2B4)
+ 
+-#define ChartColors_yAxisTextColor   Color(0xff70839E)  //右边y轴刻度
+-#define ChartColors_xAxisTextColor   Color(0xff60738E)  //下方时间刻度
++#define ChartColors_yAxisTextColor   ThemeColor(0xff70839E, 0xff8d8d8d)  //右边y轴刻度
++#define ChartColors_xAxisTextColor   ThemeColor(0xff60738E, 0xff8d8d8d)  //下方时间刻度
+ 
+-#define ChartColors_maxMinTextColor   Color(0xffffffff)  //最大最小值的颜色
++#define ChartColors_maxMinTextColor   ThemeColor(0xffffffff, 0xff000000)  //最大最小值的颜色
+ 
+ //深度颜色
+ #define ChartColors_depthBuyColor   Color(0xff60A893)
+ #define ChartColors_depthSellColor   Color(0xffC15866)
+ 
+ //选中后显示值边框颜色
+-#define ChartColors_markerBorderColor   Color(0xffFFFFFF)
++#define ChartColors_markerBorderColor   ThemeColor(0xffFFFFFF, 0xffDDDDDD)
+ 
+ //选中后显示值背景的填充颜色
+-#define ChartColors_markerBgColor   Color(0xff0D1722)
++#define ChartColors_markerBgColor   ThemeColor(0xff0D1722, 0xffFFFFFF)
+ 
+ //实时线颜色等
+-#define ChartColors_realTimeBgColor   Color(0xffffffff)
+-#define ChartColors_rightRealTimeTextColor   Color(0xff000000)
++#define ChartColors_realTimeBgColor   ThemeColor(0xffffffff, 0xff000000)
++#define ChartColors_rightRealTimeTextColor   ThemeColor(0xff000000, 0xffffffff)
+ 
+-#define ChartColors_realTimeTextBorderColor   Color(0xffffffff)
+-#define ChartColors_realTimeTextColor   Color(0xffffffff)
++#define ChartColors_realTimeTextBorderColor   ThemeColor(0xffffffff, 0xff333333)
++#define ChartColors_realTimeTextColor   ThemeColor(0xffffffff, 0xff000000)
+ 
+ //实时线
+-#define ChartColors_realTimeLineColor   Color(0xffffffff)
++#define ChartColors_realTimeLineColor   ThemeColor(0xffffffff, 0xff333333)
+ #define ChartColors_realTimeLongLineColor   Color(0xff4C86CD)
+ 
+ 
+ //表格右边文字颜色
+-#define ChartColors_reightTextColor   Color(0xff70839E)
+-#define ChartColors_bottomDateTextColor   Color(0xff70839E)
++#define ChartColors_reightTextColor   ThemeColor(0xff70839E, 0xff8d8d8d)
++#define ChartColors_bottomDateTextColor   ThemeColor(0xff70839E, 0xff8d8d8d)
+ 
+-#define ChartColors_crossHlineColor   Color(0x1FFFFFFF)
++#define ChartColors_crossHlineColor   ThemeColor(0x1FFFFFFF, 0x1F000000)
+ 
+ static CGFloat dd = 11.0;
+ //点与点的距离（）不用这种方式实现
+diff --git a/node_modules/rn-kline/ios/KLineChart/Util/DataUtil.m b/node_modules/rn-kline/ios/KLineChart/Util/DataUtil.m
+index a157c23..9cbd835 100644
+--- a/node_modules/rn-kline/ios/KLineChart/Util/DataUtil.m
++++ b/node_modules/rn-kline/ios/KLineChart/Util/DataUtil.m
+@@ -45,10 +45,11 @@
+     if (isLast && dataList.count > 1) {
+       i = dataList.count - 1;
+       KLineModel *data = dataList[dataList.count - 2];
+-      ma5 = data.MA5Price * 5;
+-      ma10 = data.MA10Price * 10;
+-      ma20 = data.MA20Price * 20;
+-      ma30 = data.MA30Price * 30;
++      // 上一根若仍是未计算态(NAN 占位)，按 0 起算，保持与原逻辑一致并避免 NAN 传播
++      ma5 = (isnan(data.MA5Price) ? 0 : data.MA5Price) * 5;
++      ma10 = (isnan(data.MA10Price) ? 0 : data.MA10Price) * 10;
++      ma20 = (isnan(data.MA20Price) ? 0 : data.MA20Price) * 20;
++      ma30 = (isnan(data.MA30Price) ? 0 : data.MA30Price) * 30;
+ //      ma60 = data.MA60Price * 60;
+     }
+     for (; i < dataList.count; i++) {
+@@ -66,7 +67,11 @@
+         ma5 -= dataList[i - 5].close;
+         entity.MA5Price = ma5 / 5;
+       } else {
+-        entity.MA5Price = 0;
++        // 前 period-1 根「未计算出 MA」用 NAN 占位，区别于「真实算出来就是 0」
++        // （如上市前全 0 段 MA=0）。原来用 0 占位，绘制端 `!=0` 判断会把真实的
++        // MA=0 段也当成没值跳过，导致 iOS 的 MA 线在全 0 段断开；Android 用
++        // Float.MIN_VALUE 占位、按 `!=MIN_VALUE` 判断，MA=0 照样连线，故 Android 正常。
++        entity.MA5Price = NAN;
+       }
+       if (i == 9) {
+         entity.MA10Price = ma10 / 10;
+@@ -74,7 +79,7 @@
+         ma10 -= dataList[i - 10].close;
+         entity.MA10Price = ma10 / 10;
+       } else {
+-        entity.MA10Price = 0;
++        entity.MA10Price = NAN; // 未计算态用 NAN 占位（见上方 MA5 说明）
+       }
+       if (i == 19) {
+         entity.MA20Price = ma20 / 20;
+@@ -82,7 +87,7 @@
+         ma20 -= dataList[i - 20].close;
+         entity.MA20Price = ma20 / 20;
+       } else {
+-        entity.MA20Price = 0;
++        entity.MA20Price = NAN; // 未计算态用 NAN 占位（见上方 MA5 说明）
+       }
+       if (i == 29) {
+         entity.MA30Price = ma30 / 30;
+@@ -90,7 +95,7 @@
+         ma30 -= dataList[i - 30].close;
+         entity.MA30Price = ma30 / 30;
+       } else {
+-        entity.MA30Price = 0;
++        entity.MA30Price = NAN; // 未计算态用 NAN 占位（见上方 MA5 说明）
+       }
+ //      if (i == 59) {
+ //        entity.MA60Price = ma60 / 60;
+@@ -134,48 +139,75 @@
+ }
+ 
+ +(void)calcMACD:(NSArray<KLineModel *> *)dataList isLast:(BOOL)isLast {
++    // 对齐安卓 DataTools.calcMACD / calculateEma / calculateDea：
++    //  1) EMA 用「前 N 根收盘价的 SMA」播种（iOS 原来只用第 0 根收盘价播种）；
++    //  2) 预热区 —— i<26-1 的 DIF、i<26+9-2 的 DEA 记为「未计算」(NAN 占位)，MACD 柱记 0。
++    // iOS 原实现无预热、从第 1 根就出值，导致最左侧/上市前区域画出安卓压根不画的
++    // MACD 柱（EMA 衰减期 ema12<ema26 → dif<0 → 多为负值/红色）。此处补齐预热即可对齐。
++    const NSInteger s = 12;              // 短周期 EMA
++    const NSInteger l = 26;              // 长周期 EMA
++    const NSInteger m = 9;               // DEA 平滑周期
++    const NSInteger warmup = m + l - 2;  // 33：index 不足此数的 MACD 柱一律 0（零高度不可见）
++    NSInteger count = dataList.count;
+  
+-    double ema12 = 0;
+-     double ema26 = 0;
+-     double dif = 0;
+-     double dea = 0;
+-     double macd = 0;
++    double ema12 = 0, ema26 = 0, preDea = 0;
++    NSInteger i = 0;
+ 
+-     int i = 0;
+-     if (isLast && dataList.count > 1) {
+-       i = dataList.count - 1;
+-       KLineModel *data = dataList[dataList.count - 2];
+-       dif = data.dif;
+-       dea = data.dea;
+-       macd = data.macd;
+-       ema12 = data.ema12;
+-       ema26 = data.ema26;
+-     }
++    // isLast 增量更新：仅当「上一根」已越过预热区，才沿用其 EMA/DEA 继续递推；
++    // 否则（数据太短、上一根仍在预热区）退回从头整算，避免用未播种的 EMA 递推出错值。
++    if (isLast && count >= 2 && (count - 2) >= warmup) {
++        i = count - 1;
++        KLineModel *prev = dataList[count - 2];
++        ema12 = prev.ema12;
++        ema26 = prev.ema26;
++        preDea = prev.dea;
++    }
+ 
+-     for (; i < dataList.count; i++) {
+-       KLineModel *entity = dataList[i];
+-       CGFloat closePrice = entity.close;
+-       if (i == 0) {
+-         ema12 = closePrice;
+-         ema26 = closePrice;
+-       } else {
+-         // EMA（12） = 前一日EMA（12） X 11/13 + 今日收盘价 X 2/13
+-         ema12 = ema12 * 11 / 13 + closePrice * 2 / 13;
+-         // EMA（26） = 前一日EMA（26） X 25/27 + 今日收盘价 X 2/27
+-         ema26 = ema26 * 25 / 27 + closePrice * 2 / 27;
+-       }
+-       // DIF = EMA（12） - EMA（26） 。
+-       // 今日DEA = （前一日DEA X 8/10 + 今日DIF X 2/10）
+-       // 用（DIF-DEA）*2即为MACD柱状图。
+-       dif = ema12 - ema26;
+-       dea = dea * 8 / 10 + dif * 2 / 10;
+-       macd = (dif - dea) * 2;
+-       entity.dif = dif;
+-       entity.dea = dea;
+-       entity.macd = macd;
+-       entity.ema12 = ema12;
+-       entity.ema26 = ema26;
+-     }
++    for (; i < count; i++) {
++        KLineModel *entity = dataList[i];
++
++        // —— EMA12：i+1==s 用前 s 根收盘价 SMA 播种；之后标准递推（权重 2/(s+1)，等价 iOS 原 2/13）——
++        if (i + 1 == s) {
++            double sum = 0;
++            for (NSInteger k = 0; k < s; k++) sum += dataList[k].close;
++            ema12 = sum / s;
++        } else if (i + 1 > s) {
++            ema12 = (ema12 * (s - 1) + entity.close * 2) / (s + 1);
++        }
++        // —— EMA26：i+1==l 用前 l 根收盘价 SMA 播种；之后标准递推 ——
++        if (i + 1 == l) {
++            double sum = 0;
++            for (NSInteger k = 0; k < l; k++) sum += dataList[k].close;
++            ema26 = sum / l;
++        } else if (i + 1 > l) {
++            ema26 = (ema26 * (l - 1) + entity.close * 2) / (l + 1);
++        }
++
++        // —— DIF：i>=l-1 才成立，否则未计算(NAN)。——
++        double dif = (i >= l - 1) ? (ema12 - ema26) : NAN;
++        entity.dif = dif;
++
++        // —— DEA：i==warmup 用前 m 根 DIF 的 SMA 播种；i>warmup 标准递推；预热区内 NAN。——
++        double dea;
++        if (i == warmup) {
++            double sum = 0;
++            for (NSInteger k = l - 1; k <= warmup; k++) sum += dataList[k].dif;
++            dea = sum / m;
++            preDea = dea;
++        } else if (i > warmup) {
++            dea = (preDea * (m - 1) + dif * 2) / (m + 1);
++            preDea = dea;
++        } else {
++            dea = NAN;
++        }
++        entity.dea = dea;
++
++        // —— MACD 柱：预热区(i<warmup)记 0（零高度不可见，对齐安卓）；之后 (DIF-DEA)*2（沿用 iOS 原倍数）——
++        entity.macd = (i >= warmup) ? ((dif - dea) * 2) : 0;
++
++        entity.ema12 = ema12;
++        entity.ema26 = ema26;
++    }
+ }
+ 
+ +(void)calcVolumeMA:(NSArray<KLineModel *> *)dataList isLast:(BOOL)isLast {
+diff --git a/node_modules/rn-kline/ios/KlineAdapter.mm b/node_modules/rn-kline/ios/KlineAdapter.mm
+index a505afc..3146e42 100644
+--- a/node_modules/rn-kline/ios/KlineAdapter.mm
++++ b/node_modules/rn-kline/ios/KlineAdapter.mm
+@@ -69,6 +69,21 @@ RCT_EXPORT_MODULE()
+ 
+ - (void)resetData:(nonnull NSArray *)list resetShowPosition:(nonnull NSNumber *)resetShowPosition resetLastAnim:(nonnull NSNumber *)resetLastAnim
+ {
++  // 重置历史数据（切周期/币对）时清除选中态：现在选中态在松手后会保留，
++  // 不清除会把旧十字线/信息框带到新数据上（changeLast 实时 tick 不走这里，不受影响）
++  KLineChartView *selChart = [KLineStateManager manager].klineChart;
++  if (selChart != nil) {
++    [selChart clearSelectedState];
++  }
++  if (list.count == 0) {
++    [[KLineStateManager manager] setDatas:@[]];
++    KLineChartView *chart = [KLineStateManager manager].klineChart;
++    if (chart != nil) {
++      chart.scrollX = 0;
++    }
++    return;
++  }
++
+   NSMutableArray *datas = [[NSMutableArray alloc] init];
+   for (int i = 0; i < list.count; i++) {
+     NSDictionary *item = list[i];
+@@ -79,6 +94,7 @@ RCT_EXPORT_MODULE()
+     bar.close = [item[@"close"] floatValue];
+     bar.vol = [item[@"vol"] floatValue];
+     bar.id = [item[@"id"] doubleValue];
++    bar.isPad = [item[@"isPad"] boolValue];
+     [datas addObject:bar];
+   }
+   // iOS 需要倒序
 diff --git a/node_modules/rn-kline/ios/KlineView.mm b/node_modules/rn-kline/ios/KlineView.mm
 index 1947c96..b3838e3 100644
 --- a/node_modules/rn-kline/ios/KlineView.mm
@@ -299,66 +1325,3 @@ index 1947c96..b3838e3 100644
    // 设置十字线跟随手势移动/显示收盘价 ⚠️暂时忽略 crossFollowTouch
    // 设置y轴上Label与视图右边距 ⚠️暂时忽略 yLabelMarginBorder
    // 设置背景色顶部颜色
-diff --git a/node_modules/rn-kline/ios/KlineAdapter.mm b/node_modules/rn-kline/ios/KlineAdapter.mm
-index 0000000..0000000 100644
---- a/node_modules/rn-kline/ios/KlineAdapter.mm
-+++ b/node_modules/rn-kline/ios/KlineAdapter.mm
-@@ -69,6 +69,15 @@
- 
- - (void)resetData:(nonnull NSArray *)list resetShowPosition:(nonnull NSNumber *)resetShowPosition resetLastAnim:(nonnull NSNumber *)resetLastAnim
- {
-+  if (list.count == 0) {
-+    [[KLineStateManager manager] setDatas:@[]];
-+    KLineChartView *chart = [KLineStateManager manager].klineChart;
-+    if (chart != nil) {
-+      chart.scrollX = 0;
-+    }
-+    return;
-+  }
-+
-   NSMutableArray *datas = [[NSMutableArray alloc] init];
-   for (int i = 0; i < list.count; i++) {
-     NSDictionary *item = list[i];
-diff --git a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-index 0000000..0000000 100644
---- a/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-+++ b/node_modules/rn-kline/ios/KLineChart/KLineChartView.m
-@@ -64,6 +64,15 @@
- 
- - (void)setDatas:(NSArray<KLineModel *> *)datas {
-     _datas = datas;
-+    if (datas.count == 0) {
-+        self.didApplyInitialRightBlank = NO;
-+        _scrollX = 0;
-+        _lastScrollX = 0;
-+        if (_displayLink) {
-+            [_displayLink invalidate];
-+            _displayLink = nil;
-+        }
-+    }
-     [self initIndicatirs];
-     self.painterView.datas = datas;
- }
-diff --git a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-index 0000000..0000000 100644
---- a/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-+++ b/node_modules/rn-kline/android/src/main/java/com/kline/base/BaseKChartView.java
-@@ -2240,6 +2240,18 @@
-             //当前没数据默认加载数据
-             int tempDataCount = dataAdapter.getCount();
- 
-+            if (tempDataCount == 0) {
-+                BaseKChartView.this.points = points;
-+                setItemsCount(0);
-+                lastPrice = 0;
-+                lastVol = 0;
-+                overScroller.forceFinished(true);
-+                changeTranslated(getInitialRightBlankTranslate());
-+                needRender = true;
-+                invalidate();
-+                return;
-+            }
-+
-             if (currentCount == 0) { //原没有数据
-                 BaseKChartView.this.points = points;
-                 setItemsCount(tempDataCount);

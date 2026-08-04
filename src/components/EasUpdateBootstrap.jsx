@@ -21,7 +21,6 @@ export default function EasUpdateBootstrap() {
                 if (disposed || !result?.applied) return
 
                 const label = formatUpdateDisplayLabel(result.currentInfo)
-                console.log('[EAS Update] applied:', result)
 
                 toast.show({
                     message: `热更新已生效 ${label}`,

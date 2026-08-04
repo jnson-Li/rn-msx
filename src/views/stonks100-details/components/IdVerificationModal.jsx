@@ -63,8 +63,6 @@ const IdVerificationModal = ({ close, statusKYC, setType }) => {
         passport: t('stonks_take_entire_passport_photo_page'),
     }
 
-    console.log('requestPermission', status)
-
     const deleteImage = (index) => {
         const newArr = images.filter((_, i) => i !== index)
         setImages(newArr)

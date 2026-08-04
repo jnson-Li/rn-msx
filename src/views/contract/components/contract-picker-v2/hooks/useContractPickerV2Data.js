@@ -15,7 +15,9 @@ function makeCacheKey(primaryTab, category, tag, sortState) {
 }
 
 function normalizeText(value) {
-    return String(value ?? '').trim().toLowerCase()
+    return String(value ?? '')
+        .trim()
+        .toLowerCase()
 }
 
 function patchFavoriteStatus(item, nextFavorite) {
@@ -31,7 +33,9 @@ function isSameMarketIdentity(left, right) {
     const leftProduct = Number(left?.product ?? left?.favoriteType ?? left?.type ?? 0)
     const rightProduct = Number(right?.product ?? right?.favoriteType ?? right?.type ?? 0)
 
-    return String(left?.symbol ?? '') === String(right?.symbol ?? '') && leftProduct === rightProduct
+    return (
+        String(left?.symbol ?? '') === String(right?.symbol ?? '') && leftProduct === rightProduct
+    )
 }
 
 /** 拉取市场列表：多路缓存、轮询刷新、本地搜索、收藏乐观更新 */

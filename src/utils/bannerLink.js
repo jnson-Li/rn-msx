@@ -5,18 +5,18 @@ const APP_NAVIGATE_PREFIX = 'app://navigate/'
 // 是否自家地址
 const INTERNAL_WEB_HOSTS = new Set([
     'x.msx.com',
-    'app1.fdahuiugga2da9cc.com',
-    'app1.skuyigbjda999adx.com',
-    'app1.jkioujhgga8888kkox.com',
+    'app1.fluxarazenqiopulseva.mobi',
+    'app2.nexlyravortixlumora.tech',
+    'app3.orbitexnovaraechoza.site',
 ])
 
 // 正式免翻墙
 const ACCESSIBLE_WEB_HOSTS = new Set([
     'x.msx.com',
     'msx.com',
-    'app1.fdahuiugga2da9cc.com',
-    'app1.skuyigbjda999adx.com',
-    'app1.jkioujhgga8888kkox.com',
+    'app1.fluxarazenqiopulseva.mobi',
+    'app2.nexlyravortixlumora.tech',
+    'app3.orbitexnovaraechoza.site',
 ])
 
 const addEnvHost = (value) => {
@@ -84,7 +84,6 @@ const mapToAccessibleWebUrl = async (url) => {
         const search = parsed.search || ''
         route = `${path}${search}`
     }
-    console.log('parsed>>>>>>>>>>>>>>>>', parsed, `${normalizedBase}/#${route}`)
     return `${normalizedBase}/#${route}`
 }
 
@@ -149,7 +148,6 @@ export const parseBannerLinkUrl = (linkUrl) => {
 
 export const openBannerLink = async ({ linkUrl, navigation, title }) => {
     const parsed = parseBannerLinkUrl(linkUrl)
-    console.log('[openBannerLink] parsed:', parsed)
     if (parsed.type === 'app') {
         navigation?.navigate?.(parsed.routeName, parsed.navigationParams)
         return parsed

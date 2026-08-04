@@ -136,7 +136,6 @@ const CryptoCurrencyListComponents = React.memo(
 
             return () => {
                 if (intervalId) {
-                    console.log('加密货币清除定时器')
                     clearInterval(intervalId)
                 }
             }

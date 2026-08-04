@@ -1,16 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native'
+import {
+    ActivityIndicator,
+    Keyboard,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    TextInput,
+    View,
+} from 'react-native'
 import { Image } from 'expo-image'
+import { isAndroidPasskeySupported } from '@/utils/passkeySupport'
 import { useNavigation } from '@react-navigation/core'
-import { useFocusEffect } from '@react-navigation/native'
+import { useFocusEffect, useRoute } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { SceneMap } from 'react-native-tab-view'
 import { HStack, VStack } from '@/components/ui'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
+import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
 import BottomCard from '@/components/BottomCard'
 import BackuconV2 from '@/assets/icon/BackuconV2'
@@ -24,6 +34,8 @@ import RightCheck from '@/assets/icon/security_code/RightCheck'
 import avatarLight from '@/assets/images/homeImgs/avatar.png'
 import avatarDark from '@/assets/images/homeImgs/avatar_dark.png'
 import UserCenterTabs from '@/views/personal-center/components/UserCenterTabs'
+import InviteCodeBindSheet from '@/views/personal-center/components/InviteCodeBindSheet'
+import SecurityVerificationRequiredPopup from '@/views/personal-center/components/SecurityVerificationRequiredPopup'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { obfuscateEmail } from '@/utils/utils'
 import { truncateByChineseCharacterWidth } from '@/utils/marketRowSymbolDisplay'
@@ -32,6 +44,7 @@ import { useToast } from '@/hooks/useToast.jsx'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { updateUserProfile } from '@/api/user-profile'
 import { bindPhishingCode, sendEmailCodeVerify } from '@/api/auth'
+import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import { clearServiceToken } from '@/utils/intercom'
 import { clearSessionAndLogout } from '@/utils/logout'
 import { setUserInfo } from '@/store/slices/userslices'
@@ -45,8 +58,11 @@ import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
+    scale,
 } from '@/utils/size-matters'
 import AppButton from '@/components/AppButton'
+import { isSupported as isPasskeySupported } from 'react-native-passkeys'
+import NormalKeyIcon from '@/assets/icon/pass-key/NormalKeyIcon'
 
 const styles = StyleSheet.create({
     page: {
@@ -105,6 +121,21 @@ const styles = StyleSheet.create({
     tabContent: {
         paddingHorizontal: proportionalScale(16),
     },
+    tabScroll: {
+        flex: 1,
+    },
+    tabScrollContent: {
+        paddingBottom: proportionalVerticalScale(24),
+    },
+    tabsWrap: {
+        flex: 1,
+    },
+    securityScroll: {
+        flex: 1,
+    },
+    securityScrollContent: {
+        paddingBottom: proportionalVerticalScale(24),
+    },
     row: {
         minHeight: proportionalVerticalScale(44),
         flexDirection: 'row',
@@ -144,19 +175,21 @@ const styles = StyleSheet.create({
         paddingTop: proportionalVerticalScale(4),
     },
     sheetTitle: {
-        fontSize: proportionalFontScale(18),
+        fontSize: proportionalFontScale(16),
         fontWeight: '500',
-        marginBottom: proportionalVerticalScale(28),
+        textAlign: 'center',
+        marginBottom: proportionalVerticalScale(16),
     },
     nicknameInput: {
         borderRadius: proportionalScale(10),
         paddingHorizontal: proportionalScale(20),
-        paddingVertical: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(12),
+        height: proportionalVerticalScale(42),
         fontSize: proportionalFontScale(14),
         fontWeight: '500',
     },
     nicknameTip: {
-        marginTop: proportionalVerticalScale(20),
+        marginTop: proportionalVerticalScale(16),
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(22),
     },
@@ -203,20 +236,10 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalFontScale(22),
     },
-    securitySectionTitle1: {
-        marginTop: proportionalVerticalScale(12),
-        marginBottom: proportionalVerticalScale(12),
-        fontSize: proportionalFontScale(13),
-        lineHeight: proportionalFontScale(18),
-        paddingBottom: proportionalVerticalScale(14),
-    },
     securitySectionTitle: {
-        marginTop: proportionalVerticalScale(14),
-        marginBottom: proportionalVerticalScale(10),
-        paddingTop: proportionalVerticalScale(14),
-        borderTopWidth: 1,
-        fontSize: proportionalFontScale(13),
-        lineHeight: proportionalFontScale(18),
+        paddingVertical: scale(12),
+        borderBottomWidth: 1,
+        fontSize: scale(12),
     },
     recommendBadge: {
         marginLeft: proportionalScale(8),
@@ -423,6 +446,7 @@ const Arrow = () => (
 
 export default function UserCenter() {
     const navigation = useNavigation()
+    const route = useRoute()
     const dispatch = useDispatch()
     const insets = useSafeAreaInsets()
     const { t, i18n } = useTranslation()
@@ -430,12 +454,14 @@ export default function UserCenter() {
     const { userInfo, theme, userType } = useSelector((state) => state.user)
     const tLocal = translations[i18n.language] || translations.en
     const nicknameSheetRef = useRef(null)
+    const inviteCodeSheetRef = useRef(null)
     const phishingExplainSheetRef = useRef(null)
+    const securityVerificationRequiredPopupRef = useRef(null)
     const aliyunCaptchaRef = useRef(null)
     const nicknameDraftRef = useRef(userInfo?.preference?.nickname || '')
     const phishingCountdownTimerRef = useRef(null)
     const uidCopyCooldownUntilRef = useRef(0)
-    const [tabIndex, setTabIndex] = useState(0)
+    const [tabIndex, setTabIndex] = useState(() => (route.params?.initialTab === 'security' ? 1 : 0))
     const [nickname, setNickname] = useState(userInfo?.preference?.nickname || '')
     const [nicknameInputKey, setNicknameInputKey] = useState(0)
     const [savingNickname, setSavingNickname] = useState(false)
@@ -446,8 +472,25 @@ export default function UserCenter() {
     const [bindingPhishingCode, setBindingPhishingCode] = useState(false)
     const [phishingCountdown, setPhishingCountdown] = useState(0)
     const [logOutModal, setLogOutModal] = useState(false)
+    const [loggingOut, setLoggingOut] = useState(false)
     const [changePwdNoticeOpen, setChangePwdNoticeOpen] = useState(false)
     const isKyc = userInfo?.kyc === true
+    const showInviteCodeBind = useMemo(() => {
+        if (userInfo?.user_type === 'agent') return false
+        if (userType?.userType === 2) return false
+        if (userInfo?.preference?.referrer_id) return false
+        if (!userInfo?.created_at) return false
+        const createdAt = new Date(userInfo.created_at)
+        const now = new Date()
+        const diffDays = (now - createdAt) / (1000 * 60 * 60 * 24)
+        if (diffDays > 15) return false
+        return true
+    }, [
+        userInfo?.user_type,
+        userType?.userType,
+        userInfo?.preference?.referrer_id,
+        userInfo?.created_at,
+    ])
     const refreshUserProfile = useRefreshUserProfile()
     const { ensureKycPassed } = useSumsubKyc({ levelName: 'id-only', type: 'userCenter' })
     const savedPhishingCode = normalizePhishingCode(userInfo?.phishing_code)
@@ -456,6 +499,7 @@ export default function UserCenter() {
     const phishingLengthValid = isValidPhishingLength(phishingCode)
     const phishingFormatValid = isValidPhishingFormat(phishingCode)
     const phishingCodeValid = phishingLengthValid && phishingFormatValid
+    const hasPassKey = userInfo?.passkey_enabled === true
 
     const routes = useMemo(
         () => [
@@ -473,10 +517,25 @@ export default function UserCenter() {
         }
     }, [refreshUserProfile])
 
+    useEffect(() => {
+        if (route.params?.initialTab !== 'security') return
+        setTabIndex(1)
+        navigation.setParams({ initialTab: undefined })
+    }, [navigation, route.params?.initialTab])
+
     useFocusEffect(
         useCallback(() => {
+            const successToast = route.params?.successToast
+            if (successToast) {
+                toast.show({
+                    message: successToast,
+                    type: 'success',
+                })
+                navigation.setParams({ successToast: undefined })
+            }
+
             loadUserProfile()
-        }, [loadUserProfile]),
+        }, [loadUserProfile, navigation, route.params?.successToast, toast]),
     )
 
     useEffect(() => {
@@ -557,9 +616,12 @@ export default function UserCenter() {
         setNicknameInputKey((key) => key + 1)
         nicknameSheetRef.current?.open()
     }, [userInfo?.preference?.nickname])
+
+    const openInviteCodeSheet = useCallback(() => {
+        inviteCodeSheetRef.current?.open()
+    }, [])
     const getKyc = useCallback(async () => {
-        const kycPassed = await ensureKycPassed()
-        console.log('[UserCenter] getKyc >', kycPassed)
+        await ensureKycPassed()
         await loadUserProfile()
     }, [userInfo?.kyc])
 
@@ -570,7 +632,6 @@ export default function UserCenter() {
         setSavingNickname(true)
         try {
             const result = await updateUserProfile({ nickname: nextNickname })
-            console.log('[UserCenter] saveNickname >', result)
             if (result.extra.code == 0) {
                 dispatch(
                     setUserInfo({
@@ -628,6 +689,50 @@ export default function UserCenter() {
         phishingExplainSheetRef.current?.open()
     }, [])
 
+    const handlePassKeyPress = useCallback(async () => {
+        const iosVersion = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : null
+        const androidApiLevel = Platform.OS === 'android' ? Number(Platform.Version) : null
+        const isUnsupportedOS =
+            (iosVersion !== null && iosVersion < 16) ||
+            (androidApiLevel !== null && androidApiLevel < 28)
+
+        if (isUnsupportedOS) {
+            navigation.navigate('NotAllowedPassKey')
+            return
+        }
+
+        if (!isPasskeySupported()) {
+            navigation.navigate('PassKeyUnsupported')
+            return
+            // toast.show({ message: t('passkey_device_not_supported'), type: 'error' })
+        }
+
+        if (hasPassKey) {
+            navigation.navigate('PassKeys')
+            return
+        }
+
+        // Android 上国产（无稳定 GMS）品牌或无可用凭证提供方的设备，无法创建通行密钥
+        if (Platform.OS === 'android') {
+            const supported = await isAndroidPasskeySupported()
+            if (!supported) {
+                navigation.navigate('PassKeyUnsupported')
+                return
+            }
+        }
+
+        if (userInfo?.two_fa_enabled) {
+            navigation.navigate('PassKey')
+        } else {
+            securityVerificationRequiredPopupRef.current?.open()
+        }
+    }, [navigation, userInfo?.two_fa_enabled, hasPassKey])
+
+    const handleSetupAuthenticator = useCallback(() => {
+        securityVerificationRequiredPopupRef.current?.close()
+        googleverificationHandler()
+    }, [googleverificationHandler])
+
     const openPhishingInput = useCallback(() => {
         resetPhishingCountdown()
         setPhishingCode('')
@@ -668,7 +773,6 @@ export default function UserCenter() {
                 code_type: 'set_phishing_code',
                 captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
-            console.log('[sendPhishingEmailCode] >', response)
             if (response?.extra?.code === 0) {
                 toast.show({
                     message: t('bind_email_success_sent'),
@@ -726,9 +830,13 @@ export default function UserCenter() {
                 email_code: emailCode,
                 phishing_code: phishingCode,
             })
-            console.log('[SetPhishingCode] >', response)
             if (response?.extra?.code === 0) {
                 await refreshUserProfile()
+                recordAccountActivity(
+                    hasPhishingCode
+                        ? ActivityType.UPDATE_PHISHING_CODE
+                        : ActivityType.SET_PHISHING_CODE,
+                )
                 toast.show({
                     message: t('personal_center_phishing_set_success'),
                     type: 'success',
@@ -762,16 +870,23 @@ export default function UserCenter() {
     ])
 
     const logOut = useCallback(async () => {
-        setLogOutModal(false)
-        await clearServiceToken()
-        dispatch(resetMarketUiState())
-        dispatch(clearAllMarketData())
-        await clearSessionAndLogout()
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
-    }, [dispatch, navigation])
+        if (loggingOut) return
+
+        // 弹窗保持打开并置为 loading，退出接口有网络往返，先关弹窗会让用户以为没点上
+        setLoggingOut(true)
+        try {
+            await clearServiceToken()
+            dispatch(resetMarketUiState())
+            dispatch(clearAllMarketData())
+            // 跳转登录页由 clearSessionAndLogout 内部统一处理，这里不要再 reset 一次
+            await clearSessionAndLogout()
+        } finally {
+            // 成功路径下本页已被 reset 卸载，setState 是空操作；
+            // 这里主要兜底异常路径，避免弹窗永远卡在 loading
+            setLoggingOut(false)
+            setLogOutModal(false)
+        }
+    }, [dispatch, loggingOut])
 
     const renderRow = useCallback(({ title, value, onPress, danger, right }) => {
         const content = (
@@ -807,142 +922,268 @@ export default function UserCenter() {
 
     const ProfileScene = useCallback(
         () => (
-            <VStack style={styles.tabContent}>
-                {renderRow({
-                    title: t('personal_center_user_id'),
-                    value: userInfo?.id || '--',
-                    onPress: handleCopyUid,
-                })}
-                {renderRow({
-                    title: t('personal_center_display_name'),
-                    value: truncateByChineseCharacterWidth(getDisplayName(userInfo)),
-                    onPress: openNicknameSheet,
-                })}
-                {renderRow({
-                    title: t('stonks_identity_verification'),
-                    value: isKyc ? t('verified') : t('unverified'),
-                    onPress: getKyc,
-                    right: (
-                        <HStack className="items-center">
-                            {!isKyc && <View style={styles.kycDot} />}
-                            <AppText
-                                className="text-[--color-text-weak]"
-                                style={styles.rowValue}
-                                fontFamily="regular"
-                            >
-                                {isKyc ? t('verified') : t('unverified')}
-                            </AppText>
-                        </HStack>
-                    ),
-                })}
-                {renderRow({
-                    title: t('logout'),
-                    danger: true,
-                    onPress: () => setLogOutModal(true),
-                    right: <View />,
-                })}
-            </VStack>
+            <ScrollView
+                style={styles.tabScroll}
+                contentContainerStyle={styles.tabScrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+            >
+                <VStack style={styles.tabContent}>
+                    {renderRow({
+                        title: t('personal_center_user_id'),
+                        value: userInfo?.id || '--',
+                        onPress: handleCopyUid,
+                    })}
+                    {renderRow({
+                        title: t('personal_center_display_name'),
+                        value: truncateByChineseCharacterWidth(getDisplayName(userInfo)),
+                        onPress: openNicknameSheet,
+                    })}
+
+                    {renderRow({
+                        title: t('stonks_identity_verification'),
+                        value: isKyc ? t('verified') : t('unverified'),
+                        onPress: getKyc,
+                        right: (
+                            <HStack className="items-center">
+                                {!isKyc && <View style={styles.kycDot} />}
+                                <AppText
+                                    className="text-[--color-text-weak]"
+                                    style={styles.rowValue}
+                                    fontFamily="regular"
+                                >
+                                    {isKyc ? t('verified') : t('unverified')}
+                                </AppText>
+                            </HStack>
+                        ),
+                    })}
+
+                    {showInviteCodeBind &&
+                        renderRow({
+                            title: t('invite_share_invite_code'),
+                            value: t('personal_center_invite_code_go_bind'),
+                            onPress: openInviteCodeSheet,
+                            right: (
+                                <HStack className="items-center">
+                                    <View style={styles.kycDot} />
+                                    <AppText
+                                        className="text-[--color-text-weak]"
+                                        style={styles.rowValue}
+                                        fontFamily="regular"
+                                    >
+                                        {t('personal_center_invite_code_go_bind')}
+                                    </AppText>
+                                </HStack>
+                            ),
+                        })}
+
+                    {renderRow({
+                        title: t('logout'),
+                        danger: true,
+                        onPress: () => setLogOutModal(true),
+                        right: <View />,
+                    })}
+                </VStack>
+            </ScrollView>
         ),
-        [handleCopyUid, isKyc, openNicknameSheet, renderRow, t, userInfo],
+        [
+            handleCopyUid,
+            showInviteCodeBind,
+            isKyc,
+            openInviteCodeSheet,
+            openNicknameSheet,
+            renderRow,
+            t,
+            userInfo,
+        ],
     )
 
     const SecurityScene = useCallback(
         () => (
-            <VStack style={styles.tabContent}>
-                {!hasPhishingCode && (
-                    <Pressable
-                        style={[styles.recommendCard]}
-                        onPress={openPhishingInput}
-                        className="border border-[--color-border-line]"
-                    >
-                        <Shield size={proportionalScale(26)} />
-                        <View>
-                            <AppText
-                                className="text-[--color-text]"
-                                style={styles.recommendText}
-                                fontFamily="regular"
-                            >
-                                {t('personal_center_phishing_recommend_tip')}
-                            </AppText>
-                            <AppText style={[styles.recommendText, styles.recommendLink]}>
-                                {t('personal_center_phishing_code')}
-                            </AppText>
-                        </View>
-                    </Pressable>
-                )}
-                <AppText
-                    className="text-[--color-text-subtle] border-b border-[--color-border-line]"
-                    style={[styles.securitySectionTitle1]}
-                    fontFamily="regular"
-                >
-                    {t('personal_center_verification_methods')}
-                </AppText>
-                {renderRow({
-                    title: t('commonall_enterfield_title_email'),
-                    value: obfuscateEmail(userInfo?.email || '--'),
-                    onPress: handleCopyEmail,
-                })}
-                {renderRow({
-                    title: tLocal.security_login_password,
-                    value: t('commonall_action_modify'),
-                    onPress: handleChangeLoginPassword,
-                })}
-                {renderRow({
-                    title: tLocal.stonks_authenticator_app,
-                    value: userInfo?.disable_pending
-                        ? tLocal.stonks_authenticator_app_cancel_unbind
-                        : userInfo?.two_fa_enabled
-                          ? t('status_bound')
-                          : tLocal.security_unbound,
-                    onPress: userInfo?.disable_pending
-                        ? pendingDisable2FAHandler
-                        : googleverificationHandler,
-                })}
-                <AppText
-                    className="text-[--color-text-subtle] border-[--color-border-line]"
-                    style={[styles.securitySectionTitle]}
-                    fontFamily="regular"
-                >
-                    {t('personal_center_phishing_advanced_security')}
-                </AppText>
-                {renderRow({
-                    title: t('personal_center_phishing_code'),
-                    value: hasPhishingCode
-                        ? t('commonall_action_modify')
-                        : t('personal_center_phishing_unset'),
-                    onPress: openPhishingEntry,
-                    right: (
-                        <HStack className="items-center justify-between flex-1">
-                            {!hasPhishingCode && (
-                                <View style={styles.recommendBadge}>
-                                    <AppText style={styles.recommendBadgeText} fontFamily="regular">
-                                        {t('personal_center_phishing_recommended')}
-                                    </AppText>
-                                </View>
-                            )}
-                            <HStack className="items-center justify-end flex-1">
+            <ScrollView
+                style={styles.tabScroll}
+                contentContainerStyle={styles.tabScrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+            >
+                <VStack style={styles.tabContent}>
+                    {!hasPassKey ? (
+                        <Pressable
+                            style={[styles.recommendCard]}
+                            onPress={handlePassKeyPress}
+                            className="border border-[--color-border-line]"
+                        >
+                            <NormalKeyIcon size={proportionalScale(24)} />
+                            <View>
                                 <AppText
-                                    className="text-[--color-text-weak]"
-                                    style={styles.rowValueCode}
-                                    numberOfLines={1}
+                                    className="text-[--color-text]"
+                                    style={styles.recommendText}
                                     fontFamily="regular"
                                 >
-                                    {hasPhishingCode
-                                        ? t('commonall_action_modify')
-                                        : t('personal_center_phishing_unset')}
+                                    {t('personal_center_passkey_recommend_tip')}
                                 </AppText>
+                                <AppText style={[styles.recommendText, styles.recommendLink]}>
+                                    {t('personal_center_passkey_title')}
+                                </AppText>
+                            </View>
+                        </Pressable>
+                    ) : (
+                        !hasPhishingCode && (
+                            <Pressable
+                                style={[styles.recommendCard]}
+                                onPress={openPhishingInput}
+                                className="border border-[--color-border-line]"
+                            >
+                                <Shield size={proportionalScale(26)} />
+                                <View>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.recommendText}
+                                        fontFamily="regular"
+                                    >
+                                        {t('personal_center_phishing_recommend_tip')}
+                                    </AppText>
+                                    <AppText style={[styles.recommendText, styles.recommendLink]}>
+                                        {t('personal_center_phishing_code')}
+                                    </AppText>
+                                </View>
+                            </Pressable>
+                        )
+                    )}
+
+                    <AppText
+                        className="text-[--color-text-subtle] border-[--color-border-line]"
+                        style={[styles.securitySectionTitle]}
+                        fontFamily="regular"
+                    >
+                        {t('personal_center_phishing_advanced_security')}
+                    </AppText>
+                    {renderRow({
+                        title: t('personal_center_passkey_title'),
+                        value: hasPassKey
+                            ? t('personal_center_passkey_manage')
+                            : t('personal_center_passkey_unbound'),
+                        onPress: handlePassKeyPress,
+                        right: (
+                            <HStack className="items-center justify-between flex-1">
+                                {!hasPassKey && (
+                                    <View style={styles.recommendBadge}>
+                                        <AppText
+                                            style={styles.recommendBadgeText}
+                                            fontFamily="regular"
+                                        >
+                                            {t('personal_center_phishing_recommended')}
+                                        </AppText>
+                                    </View>
+                                )}
+                                <HStack className="items-center justify-end flex-1">
+                                    {!hasPassKey && <View style={styles.kycDot} />}
+                                    <AppText
+                                        className="text-[--color-text-weak]"
+                                        style={styles.rowValueCode}
+                                        numberOfLines={1}
+                                        fontFamily="regular"
+                                    >
+                                        {hasPassKey
+                                            ? t('personal_center_passkey_manage')
+                                            : t('personal_center_passkey_unbound')}
+                                    </AppText>
+                                </HStack>
                             </HStack>
-                        </HStack>
-                    ),
-                })}
-            </VStack>
+                        ),
+                    })}
+                    {renderRow({
+                        title: t('personal_center_phishing_code'),
+                        value: hasPhishingCode
+                            ? t('commonall_action_modify')
+                            : t('personal_center_phishing_unset'),
+                        onPress: openPhishingEntry,
+                        right: (
+                            <HStack className="items-center justify-between flex-1">
+                                {!hasPhishingCode && (
+                                    <View style={styles.recommendBadge}>
+                                        <AppText
+                                            style={styles.recommendBadgeText}
+                                            fontFamily="regular"
+                                        >
+                                            {t('personal_center_phishing_recommended')}
+                                        </AppText>
+                                    </View>
+                                )}
+                                <HStack className="items-center justify-end flex-1">
+                                    <AppText
+                                        className="text-[--color-text-weak]"
+                                        style={styles.rowValueCode}
+                                        numberOfLines={1}
+                                        fontFamily="regular"
+                                    >
+                                        {hasPhishingCode
+                                            ? t('commonall_action_modify')
+                                            : t('personal_center_phishing_unset')}
+                                    </AppText>
+                                </HStack>
+                            </HStack>
+                        ),
+                    })}
+
+                    <View style={{ height: scale(12) }} />
+
+                    <AppText
+                        className="text-[--color-text-subtle] border-b border-[--color-border-line]"
+                        style={[styles.securitySectionTitle]}
+                        fontFamily="regular"
+                    >
+                        {t('personal_center_verification_methods')}
+                    </AppText>
+                    {renderRow({
+                        title: t('commonall_enterfield_title_email'),
+                        value: obfuscateEmail(userInfo?.email || '--'),
+                        onPress: handleCopyEmail,
+                    })}
+                    {renderRow({
+                        title: tLocal.security_login_password,
+                        value: t('commonall_action_modify'),
+                        onPress: handleChangeLoginPassword,
+                    })}
+                    {renderRow({
+                        title: tLocal.stonks_authenticator_app,
+                        value: userInfo?.disable_pending
+                            ? tLocal.stonks_authenticator_app_cancel_unbind
+                            : userInfo?.two_fa_enabled
+                              ? t('status_bound')
+                              : tLocal.security_unbound,
+                        onPress: userInfo?.disable_pending
+                            ? pendingDisable2FAHandler
+                            : googleverificationHandler,
+                    })}
+
+                    <AppText
+                        className="text-[--color-text-subtle] border-[--color-border-line]"
+                        style={[styles.securitySectionTitle]}
+                        fontFamily="regular"
+                    >
+                        {t('personal_center_account_management')}
+                    </AppText>
+                    {renderRow({
+                        title: t('personal_center_account_activity'),
+                        onPress: () => navigation.navigate('AccountActivity'),
+                    })}
+                    {renderRow({
+                        title: t('personal_center_device_management'),
+                        onPress: () => navigation.navigate('DeviceManagement'),
+                    })}
+                </VStack>
+            </ScrollView>
         ),
         [
             googleverificationHandler,
             pendingDisable2FAHandler,
             handleChangeLoginPassword,
             handleCopyEmail,
+            handlePassKeyPress,
+            hasPassKey,
             hasPhishingCode,
+            navigation,
             openPhishingEntry,
             openPhishingInput,
             renderRow,
@@ -958,12 +1199,17 @@ export default function UserCenter() {
         ],
     )
 
-    const renderScene = useMemo(
-        () =>
-            SceneMap({
-                profile: ProfileScene,
-                security: SecurityScene,
-            }),
+    const renderScene = useCallback(
+        ({ route }) => {
+            switch (route.key) {
+                case 'profile':
+                    return ProfileScene()
+                case 'security':
+                    return SecurityScene()
+                default:
+                    return null
+            }
+        },
         [ProfileScene, SecurityScene],
     )
 
@@ -1066,7 +1312,7 @@ export default function UserCenter() {
                         className={`border ${
                             phishingCode
                                 ? 'border-[--color-text]'
-                                : 'border-[--border-color-border-line-disable]'
+                                : 'border-[--color-border-line-disable]'
                         }`}
                     >
                         <TextInput
@@ -1145,7 +1391,7 @@ export default function UserCenter() {
                     </AppButton>
                 </View>
 
-                <AliyunCaptcha ref={aliyunCaptchaRef} lang={i18n.language} timeout={0} />
+                <AliyunCaptcha ref={aliyunCaptchaRef} lang={i18n.language} timeout={30000} />
                 {renderPhishingExplainSheet()}
             </View>
         )
@@ -1228,7 +1474,7 @@ export default function UserCenter() {
                         )}
                     </AppButton>
                 </View>
-                <AliyunCaptcha ref={aliyunCaptchaRef} lang={i18n.language} timeout={0} />
+                <AliyunCaptcha ref={aliyunCaptchaRef} lang={i18n.language} timeout={30000} />
             </View>
         )
     }
@@ -1267,7 +1513,7 @@ export default function UserCenter() {
                     </AppText>
 
                     <View
-                        className="bg-[--color-background-primary100] border-[--border-color-border-line-disable]"
+                        className="bg-[--color-background-primary100] border-[--color-border-line-disable]"
                         style={[styles.resultCodeBox]}
                     >
                         <AppText
@@ -1346,12 +1592,16 @@ export default function UserCenter() {
                 </AppText>
             </View>
 
-            <UserCenterTabs
-                index={tabIndex}
-                routes={routes}
-                onIndexChange={setTabIndex}
-                renderScene={renderScene}
-            />
+            <View style={styles.tabsWrap}>
+                <UserCenterTabs
+                    index={tabIndex}
+                    routes={routes}
+                    onIndexChange={setTabIndex}
+                    renderScene={renderScene}
+                />
+            </View>
+
+            <InviteCodeBindSheet ref={inviteCodeSheetRef} />
 
             <BottomCard ref={nicknameSheetRef}>
                 <View style={styles.sheetContent}>
@@ -1382,7 +1632,7 @@ export default function UserCenter() {
                         ]}
                     />
                     <AppText
-                        className="text-[--color-text-weak]"
+                        className="text-[--color-text-subtle]"
                         style={styles.nicknameTip}
                         fontFamily="regular"
                     >
@@ -1403,7 +1653,18 @@ export default function UserCenter() {
                 </View>
             </BottomCard>
 
-            <Modal isOpen={logOutModal} onClose={() => setLogOutModal(false)}>
+            <SecurityVerificationRequiredPopup
+                ref={securityVerificationRequiredPopupRef}
+                twoFaEnabled={userInfo?.two_fa_enabled}
+                onSetupAuthenticator={handleSetupAuthenticator}
+            />
+
+            <Modal
+                isOpen={logOutModal}
+                onClose={() => setLogOutModal(false)}
+                closeOnOverlayClick={!loggingOut}
+                isKeyboardDismissable={!loggingOut}
+            >
                 <ModalBackdrop />
                 <ModalContent style={styles.logoutModalContent}>
                     <AppText
@@ -1425,22 +1686,38 @@ export default function UserCenter() {
                         <Pressable
                             className="items-center justify-center flex-1"
                             onPress={() => setLogOutModal(false)}
+                            disabled={loggingOut}
                         >
                             <AppText
-                                className="text-[--color-text] text-[16px]"
+                                className={`text-[16px] ${
+                                    loggingOut
+                                        ? 'text-[--color-text-subtle]'
+                                        : 'text-[--color-text]'
+                                }`}
                                 fontFamily="medium"
                             >
                                 {t('colisting_general_btn_cancel')}
                             </AppText>
                         </Pressable>
                         <View className="border-r border-[--color-border-line] h-full" />
-                        <Pressable className="items-center justify-center flex-1" onPress={logOut}>
-                            <AppText
-                                className="text-[--color-text-error] text-[16px]"
-                                fontFamily="medium"
-                            >
-                                {t('log_out_confirm')}
-                            </AppText>
+                        <Pressable
+                            className="items-center justify-center flex-1"
+                            onPress={logOut}
+                            disabled={loggingOut}
+                        >
+                            {loggingOut ? (
+                                <ActivityIndicator
+                                    size="small"
+                                    color={jsTheme[theme]?.colorTextError}
+                                />
+                            ) : (
+                                <AppText
+                                    className="text-[--color-text-error] text-[16px]"
+                                    fontFamily="medium"
+                                >
+                                    {t('log_out_confirm')}
+                                </AppText>
+                            )}
                         </Pressable>
                     </ModalFooter>
                 </ModalContent>

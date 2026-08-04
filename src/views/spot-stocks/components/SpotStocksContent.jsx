@@ -98,18 +98,10 @@ const SpotStocksContent = ({ route }) => {
             const y = Math.round(e.contentOffset.y)
             const hh = Math.round(headerHeight.value)
             const dy = y - outerScrollY.value
-            console.log(
-                'ScrollView滚动距离:' + y,
-                '头部高度:' + hh,
-                outerScrollY.value,
-                scrollEnabled,
-            )
             if (y < hh) {
-                // console.log('ScrollView接近子列表:', y, hh)
                 outerScrollEnabled.value = false
                 outerScrollY.value = y
             } else {
-                // console.log('子列表到位:', outerScrollY.value)
                 outerScrollEnabled.value = true
                 outerScrollY.value = hh
                 scrollTo(outerRef, 0, hh, false)
@@ -120,7 +112,6 @@ const SpotStocksContent = ({ route }) => {
     useAnimatedReaction(
         () => outerScrollEnabled.value,
         (enabled) => {
-            console.log('[ enabled ] >', enabled)
             runOnJS(setScrollEnabled)(enabled)
         },
     )

@@ -60,7 +60,6 @@ class PubSub {
             callbacks.delete(callback)
             if (callbacks.size === 0) {
                 this.events.delete(eventName)
-                console.log(`已取消 ${eventName} 所有订阅`)
             }
         }
     }
@@ -121,8 +120,6 @@ class PubSub {
      * 清除所有订阅
      */
     clear() {
-        console.log('[ clear ] >', this.events)
-
         this.events.clear()
         this.cache.clear()
     }

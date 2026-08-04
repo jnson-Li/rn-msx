@@ -156,10 +156,6 @@ export default function HomeMarketSection({
         initialFetchSilent: activeTab === 'favorites' && favoritePollingResumeVersion > 0,
     })
 
-    // useEffect(() => {
-    //     console.log('[ activeCache.list.length ] >', activeCache.list, activeTab)
-    // }, [activeCache.list.length, activeTab])
-
     const shouldShowFooterButton =
         homeRoutes.length > 0 &&
         ((activeTab === 'favorites' && activeCache.list.length > 0) || activeTab !== 'favorites')
@@ -236,6 +232,7 @@ export default function HomeMarketSection({
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
                     limit={7}
+                    mainTabKey={sceneTab === 'favorites' ? 'favorites' : sceneTab}
                     activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}

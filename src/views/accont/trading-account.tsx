@@ -237,7 +237,6 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         setSpotLoading(true)
         return stockMySpotPos({ page: 1, pageSize: 100, use: 2 })
             .then((res) => {
-                console.log('fetchSpot res', res?.data?.items)
                 const raw = Array.isArray(res?.data?.items) ? res.data.items : []
                 const items = raw as SpotPositionItem[]
                 setSpotItems(
@@ -323,7 +322,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
         const isUsdt = symbolUpper === 'USDT'
         const isMsx = symbolUpper === 'MSX'
         // const isRowDisabled = isUsdt || isMsx
-        const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX / USDT' : `${item.symbol || ''}.M`
+        const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX' : `${item.symbol || ''}.M`
         const qtyLine = showBalance ? '***' : String(item.balance ?? '0')
         const onRowPress = () => {
             navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
@@ -599,7 +598,11 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 open={historyPickerOpen}
                 onClose={() => setHistoryPickerOpen(false)}
                 onSelect={(marketType) => {
-                    nav.navigate('TradeOrders', { marketType })
+                    if (marketType === 'ipo') {
+                        nav.navigate('IpoRecord')
+                    } else {
+                        nav.navigate('TradeOrders', { marketType })
+                    }
                 }}
             />
         </View>

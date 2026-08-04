@@ -12,13 +12,19 @@ type Props = Omit<MarketListProps, 'quoteMap'> & {
 }
 
 /** 列表固定走 miniTickerStore 的 quoteMap 覆盖（见 marketQuoteConfig）。 */
-export default function MarketListWithLiveQuotes({ items, ...rest }: Props) {
+export default function MarketListWithLiveQuotes({ items, activeCategoryKey, ...rest }: Props) {
     const isWsQuoteEnabled = useMarketWsQuoteEnabled()
-    const liveQuoteMap = useMiniTickerQuoteMap(items, getMarketListItemKey, isWsQuoteEnabled)
+    const liveQuoteMap = useMiniTickerQuoteMap(
+        items,
+        getMarketListItemKey,
+        isWsQuoteEnabled,
+        activeCategoryKey,
+    )
 
     return (
         <MarketList
             items={items}
+            activeCategoryKey={activeCategoryKey}
             quoteMap={isWsQuoteEnabled ? liveQuoteMap : undefined}
             {...rest}
         />

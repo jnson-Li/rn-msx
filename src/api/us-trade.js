@@ -1,5 +1,6 @@
 import service from '@/api/request.js'
 import { notifyFavoriteAdded, notifyFavoriteRemoved } from '@/utils/notifyFavoriteChanged'
+import { toCryptoSpotProfileSymbol } from '@/utils/marketCryptoSpotSymbol'
 import { objToUrl } from '@/utils/utils.js'
 // 获取美国股票列表数据
 export const queryUsStocksList = (data) => {
@@ -9,7 +10,6 @@ export const queryUsStocksList = (data) => {
 
     // let url = `/api/v1/stockhome/home/${data.page}/${data.pageSize}`
     let url = `/api/v1/stockhome/home/${data.page}/${data.pageSize}${objToUrl(params)}`
-    console.log('[ url ] >', url)
     return service({
         url: url,
         method: 'get',
@@ -42,6 +42,14 @@ export const getStockMarketOrderbook = (symbol, params) => {
     })
 }
 
+// 现货 24h ticker（数字货币现货：WS 未推时作顶栏/盘口 mid 兜底价，取 data.close）
+export const getStockMarketTicker = (symbol) => {
+    return service({
+        url: `/api/v1/stock/market/ticker/${symbol}`,
+        method: 'get',
+    })
+}
+
 // 历史K线（新接口，升序返回，时间从早到晚）
 // params: { symbol, interval, startTime?, endTime?, limit? }
 // interval: 1m,3m,5m,15m,30m,1h,2h,4h,6h,8h,12h,1d,3d,1w,1mo
@@ -63,8 +71,10 @@ export const queryUsCryptoDetail = (data, params) => {
 }
 // 获取加密货币产品详情(现货)
 export const queryUsCryptoProductDetail = (data, params) => {
+    // 仅本接口 path 需要带 USDT；页面其它 symbol 用法不受影响
+    const profileSymbol = toCryptoSpotProfileSymbol(data)
     return service({
-        url: `/api/v1/crypto_coin/spot/product/profile/${data}`,
+        url: `/api/v1/crypto_coin/spot/product/profile/${profileSymbol}`,
         method: 'get',
         params: params,
     })
@@ -75,6 +85,14 @@ export const stockTrade = (data) => {
         url: `/api/v1/stock/trade`,
         method: 'post',
         data,
+    })
+}
+
+// 现货手续费率预览（无传参）
+export const stockFeePreview = () => {
+    return service({
+        url: `/api/v1/stock/fee/preview`,
+        method: 'post',
     })
 }
 // 历史订单列表
@@ -325,7 +343,6 @@ const normalizeExportLang = (lang) =>
 // 历史成交导出（xlsx）
 export const stockOrderRecordExport = (data = {}) => {
     const lang = normalizeExportLang(data?.lang)
-    console.log('[ lang ] >', lang)
     return service({
         url: `/api/v1/stock/order/record`,
         method: 'post',
@@ -374,6 +391,19 @@ export const queryContractStockNewsList = (data) => {
 export const queryContractStockNewsDetail = (data) => {
     return service({
         url: `/api/v1/stonks_ext/co/stock/news/detail`,
+        method: 'post',
+        data,
+    })
+}
+
+/**
+ * 批量查询标的开盘状态（列表倒计时卸载用）
+ * body: { list: [{ type, symbolType, symbolCode }] }
+ * openStatus: 1 已开盘 / 2 未开盘
+ */
+export const queryStockhomeOpenStatusInfo = (data) => {
+    return service({
+        url: `/api/v1/stockhome/openstatus/info`,
         method: 'post',
         data,
     })

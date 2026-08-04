@@ -1,9 +1,14 @@
-import React, { memo, useMemo, useState } from 'react'
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import SkeletonLoading from 'expo-skeleton-loading'
+import Icon from '@/components/Icon'
 import AppText from '@/components/AppText'
+import BottomCard from '@/components/BottomCard'
+import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import { ChevronDownIcon } from '@/assets/icon'
 import {
     fmtLocaleBigNumber,
@@ -19,22 +24,49 @@ import {
     formatUpdateTime,
 } from '@/utils/utils'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import { getDetailPageColors } from '@/theme/detailTheme'
 import {
     proportionalFontScale,
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { isMiniTickerDashPlaceholder } from '@/features/market/realtime/miniTickerUtils'
 
 const ps = (value) => proportionalScale(value)
 const pv = (value) => proportionalVerticalScale(value)
 const pf = (value) => proportionalFontScale(value)
+const scaleUp = (size) => proportionalScale(size)
 
-const COLORS = {
-    text: '#ffffff',
-    subtleText: 'rgba(255, 255, 255, 0.5)',
+// 骨架色跟随主题：深色沿用原值，浅色用浅灰，避免深色骨架落在白底上
+const SKELETON_COLORS = {
+    dark: { shimmerBg: '#555555', shimmerHighlight: '#666666', bar: '#333333' },
+    light: { shimmerBg: '#FFFFFF', shimmerHighlight: '#EAEAEA', bar: '#EAEAEA' },
+}
+
+const PRICE_DISPLAY_TYPES = {
+    LATEST: 'latest',
+    MARK: 'mark',
+    // INDEX: 'index',
+}
+
+const TRADE_QUOTE_PRICE_TYPE_STORAGE_KEY = 'trade_quote_price_display_type'
+
+const normalizeStoredPriceType = (value) => {
+    if (
+        value === PRICE_DISPLAY_TYPES.LATEST ||
+        value === PRICE_DISPLAY_TYPES.MARK
+        // value === PRICE_DISPLAY_TYPES.INDEX
+    ) {
+        return value
+    }
+    return PRICE_DISPLAY_TYPES.LATEST
 }
 
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
+
+/** 可安全做 Number / 涨跌色 的数值；"--" 不算 */
+const hasNumericQuote = (value) =>
+    hasValue(value) && !isMiniTickerDashPlaceholder(value) && Number.isFinite(Number(value))
 
 const formatEasternTime = (value) => {
     if (!hasValue(value)) return undefined
@@ -52,6 +84,15 @@ const formatEasternTime = (value) => {
         return undefined
     }
 }
+
+// 用服务器时间戳（update_time）与本地时间校准，返回 offset（ms）
+// offset = serverTime - localNow，后续 localNow + offset 即为校准后的"当前服务器时间"
+const calcServerOffset = (serverTimestamp) => {
+    if (!hasValue(serverTimestamp)) return 0
+    return Number(serverTimestamp) - Date.now()
+}
+
+const EASTERN_TIME_REFRESH_INTERVAL = 30 * 1000 // 30 秒
 
 const pickFirstValue = (source, keys = []) => {
     for (const key of keys) {
@@ -86,20 +127,77 @@ function TradeQuoteStatsPanel({
     contractDetail,
     extInfo,
     market,
-    precision = 2,
+    // 不设默认精度：precision 为 null/undefined 时 formatNumberWithCommasFixed2 会按原值展示（不截断），
+    // 用于详情数据返回前的首屏；拿到后端精度后再由父组件传入具体位数。
+    precision,
+    // false：HTTP 详情未就绪，价格/涨跌幅/24h 指标显示骨架（避免 WS 先到导致精度闪动）
+    httpQuoteReady = true,
+    // true：开盘倒计时展示中，左右报价区强制 --（与 OpeningCountdownPanel 同源）
+    maskQuoteForOpening = false,
 }) {
+    const route = useRoute()
+    const { params } = route
     const { t, i18n } = useTranslation()
-    const { priceColorConfig } = useSelector((state) => state.user)
+    const { priceColorConfig, theme } = useSelector((state) => state.user)
+    const colors = useMemo(
+        () => getDetailPageColors(theme, priceColorConfig),
+        [theme, priceColorConfig],
+    )
+    const styles = useMemo(() => createStyles(colors), [colors])
+    const skeleton = SKELETON_COLORS[theme === 'light' ? 'light' : 'dark']
     const [expanded, setExpanded] = useState(false)
+    const [selectedPriceType, setSelectedPriceType] = useState(PRICE_DISPLAY_TYPES.LATEST)
+    const priceTypeSheetRef = useRef(null)
+
+    const renderQuoteSkeleton = (style) => (
+        <SkeletonLoading background={skeleton.shimmerBg} highlight={skeleton.shimmerHighlight}>
+            <View style={[style, { backgroundColor: skeleton.bar }]} />
+        </SkeletonLoading>
+    )
+
+    useEffect(() => {
+        let cancelled = false
+
+        AsyncStorage.getItem(TRADE_QUOTE_PRICE_TYPE_STORAGE_KEY)
+            .then((stored) => {
+                if (cancelled || !stored) return
+                setSelectedPriceType(normalizeStoredPriceType(stored))
+            })
+            .catch(() => {})
+
+        return () => {
+            cancelled = true
+        }
+    }, [])
+
+    const handlePriceTypeSelect = useCallback((priceType) => {
+        const nextPriceType = normalizeStoredPriceType(priceType)
+        setSelectedPriceType(nextPriceType)
+        priceTypeSheetRef.current?.close()
+        AsyncStorage.setItem(TRADE_QUOTE_PRICE_TYPE_STORAGE_KEY, nextPriceType).catch(() => {})
+    }, [])
 
     const upColor = priceColorConfig?.upColor
     const downColor = priceColorConfig?.downColor
 
+    // 美东时间本地定时刷新：首次从接口 update_time 校准偏差，之后每 30s 用本地时钟推算
+    const serverOffsetRef = useRef(null) // 存储 serverTime - localNow 的偏差（ms）
+    const [easternTime, setEasternTime] = useState(null)
+
     const isZh = isZhLayout(i18n.language)
     const isCryptoContractMode = activeMode === 'cryptoContract'
-    const showCompactContractPrice = isCryptoContractMode
+    const showCompactContractPrice = isCryptoContractMode || activeMode === 'cryptoSpot'
     const detail = stockDetail || {}
     const contract = contractDetail || {}
+
+    const isContractMode = useMemo(() => {
+        return (
+            (activeMode === 'cryptoContract' || activeMode === 'rwaContract') &&
+            activeMode !== 'cryptoSpot' &&
+            params?.marketCategoryKey !== 'crypto'
+        )
+    }, [activeMode, params?.marketCategoryKey])
+
     // Mock数据
     // const contract = {
     //     after_market_data: {
@@ -138,6 +236,29 @@ function TradeQuoteStatsPanel({
         contract?.upDownsScope ??
         contract?.change_prec ??
         contract?.change
+
+    const markPrice =
+        market?.raw?.data?.markPrice ??
+        market?.raw?.mark_prices?.[market?.symbol ?? contract?.symbol] ??
+        pickFirstValue(contract, ['markPrice'])
+
+    const indexPrice =
+        market?.raw?.data?.futures_index_prices ??
+        market?.raw?.futures_index_prices ??
+        pickFirstValue(contract, ['futuresIndexPrice'])
+
+    const priceTypeOptions = useMemo(
+        () => [
+            { key: PRICE_DISPLAY_TYPES.LATEST, label: t('trade_quote_latest_price') },
+            { key: PRICE_DISPLAY_TYPES.MARK, label: t('trade_quote_mark_price') },
+            // { key: PRICE_DISPLAY_TYPES.INDEX, label: t('trade_quote_index_price') },
+        ],
+        [t],
+    )
+
+    const selectedPriceTypeLabel =
+        priceTypeOptions.find((option) => option.key === selectedPriceType)?.label ??
+        t('trade_quote_latest_price')
 
     const metrics = useMemo(() => {
         const high =
@@ -253,11 +374,23 @@ function TradeQuoteStatsPanel({
             pickFirstValue(detail?.ext_info, ['dividend_ratio_ttm']) ??
             pickFirstValue(contract?.ext_info, ['dividend_ratio_ttm'])
 
-        // 24小时成交额 contract_market_24h_info
-        const highPrice = pickFirstValue(contract?.contract_market_24h_info, ['highPrice'])
-        const lowPrice = pickFirstValue(contract?.contract_market_24h_info, ['lowPrice'])
-        const turnover_24 = pickFirstValue(contract?.contract_market_24h_info, ['turnover'])
-        const volume_24 = pickFirstValue(contract?.contract_market_24h_info, ['volume'])
+        // 24小时成交额 contract_market_24h_info or market.raw.data
+        const highPrice =
+            market?.raw?.data?.high24h ??
+            market?.high ??
+            pickFirstValue(contract?.contract_market_24h_info, ['highPrice'])
+        const lowPrice =
+            market?.raw?.data?.low24h ??
+            market?.low ??
+            pickFirstValue(contract?.contract_market_24h_info, ['lowPrice'])
+        const turnover_24 =
+            market?.raw?.data?.quoteVolume24h ??
+            market?.quoteVolume ??
+            pickFirstValue(contract?.contract_market_24h_info, ['turnover'])
+        const volume_24 =
+            market?.raw?.data?.volume24h ??
+            market?.volume ??
+            pickFirstValue(contract?.contract_market_24h_info, ['volume'])
         return {
             high,
             low,
@@ -291,7 +424,12 @@ function TradeQuoteStatsPanel({
         }
     }, [balanceItem.book_value_per_share, contract, detail, overview, price])
 
-    const priceColor = Number(changePercent) < 0 ? downColor : upColor
+    const priceColor =
+        maskQuoteForOpening || !hasNumericQuote(changePercent)
+            ? colors.text
+            : Number(changePercent) < 0
+              ? downColor
+              : upColor
     // 盘前盘后数据
     const afterMarket = useMemo(() => {
         const preData = contract.pre_market_data ?? detail.pre_market_data
@@ -324,7 +462,7 @@ function TradeQuoteStatsPanel({
             changeAmount: data.change_amount,
             changePercent: data.change_percent,
             openPrice: data.open_price,
-            tradeDate: formatEasternTime(data.update_time),
+            serverUpdateTime: data.update_time, // 保留原始时间戳用于校准
             sessionLabel,
         }
     }, [
@@ -335,11 +473,34 @@ function TradeQuoteStatsPanel({
         t,
     ])
 
+    // 首次拿到 serverUpdateTime 时校准偏差，之后每 30s 用本地时钟推算美东时间
+    useEffect(() => {
+        const serverTs = afterMarket?.serverUpdateTime
+        if (!hasValue(serverTs)) {
+            setEasternTime(null)
+            serverOffsetRef.current = null
+            return
+        }
+
+        // 首次校准：服务器时间戳与本地的偏差
+        if (serverOffsetRef.current === null) {
+            serverOffsetRef.current = calcServerOffset(serverTs)
+        }
+
+        const tick = () => {
+            const calibratedNow = Date.now() + serverOffsetRef.current
+            setEasternTime(formatEasternTime(calibratedNow))
+        }
+
+        tick() // 立即执行一次
+        const timer = setInterval(tick, EASTERN_TIME_REFRESH_INTERVAL)
+        return () => clearInterval(timer)
+    }, [afterMarket?.serverUpdateTime])
+
     const hasAfterMarketData = afterMarket != null
     const change_amount = afterMarket?.changeAmount
     const change_percent = afterMarket?.changePercent
     const open_price = afterMarket?.openPrice
-    const trade_date = afterMarket?.tradeDate
     const showAfterMarketText = afterMarket?.sessionLabel ?? ''
 
     const afterMarketColor =
@@ -365,28 +526,72 @@ function TradeQuoteStatsPanel({
         ? `${Number(change_percent) > 0 ? '+' : ''}${truncateDecimals5(change_percent, 2)}%`
         : null
 
-    const afterMarketTimeText = hasValue(trade_date)
-        ? `${trade_date} ${t('trade_quote_eastern_time')}`
+    const afterMarketTimeText = hasValue(easternTime)
+        ? `${easternTime} ${t('trade_quote_eastern_time')}`
         : null
 
     const priceText =
-        price === undefined || price === null
+        maskQuoteForOpening || 
+        !hasNumericQuote(price) ||
+        Number(price) === 0
             ? '--'
             : formatNumberWithCommasFixed2(price, '--', precision)
 
     const approxPriceText =
-        approxPrice === undefined || approxPrice === null
+        maskQuoteForOpening || !hasNumericQuote(approxPrice)
             ? '--'
             : formatNumberWithCommasFixed2(approxPrice, '--', precision)
 
-    const changeText = hasValue(changePercent)
-        ? `${Number(changePercent) > 0 ? '+' : ''}${truncateDecimals5(changePercent, 2)}%`
-        : null
-    const shouldShowChangeMeta = hasValue(changePercent) || showCompactContractPrice
-    const changeMetaText = changeText || '--'
+    const changeText = (() => {
+        if (maskQuoteForOpening || isMiniTickerDashPlaceholder(changePercent)) return null
+        if (!hasNumericQuote(changePercent)) return null
+        return `${Number(changePercent) > 0 ? '+' : ''}${truncateDecimals5(changePercent, 2)}%`
+    })()
+    const shouldShowChangeMeta =
+        maskQuoteForOpening ||
+        isMiniTickerDashPlaceholder(changePercent) ||
+        hasNumericQuote(changePercent) ||
+        showCompactContractPrice
+    const changeMetaText =
+        maskQuoteForOpening || isMiniTickerDashPlaceholder(changePercent)
+            ? '--'
+            : changeText || '--'
+
+    const markPriceText =
+        maskQuoteForOpening ||
+        !hasNumericQuote(markPrice) ||
+        Number(markPrice) === 0
+            ? '--'
+            : formatNumberWithCommasFixed2(markPrice, '--', precision)
+
+    const indexPriceText =
+        maskQuoteForOpening || !hasNumericQuote(indexPrice)
+            ? '--'
+            : formatNumberWithCommasFixed2(indexPrice, '--', precision)
+
+    const displayPrice = useMemo(() => {
+        if (!isContractMode) return priceText
+        if (selectedPriceType === PRICE_DISPLAY_TYPES.MARK) {
+            return markPriceText
+        }
+        // if (selectedPriceType === PRICE_DISPLAY_TYPES.INDEX) {
+        //     return indexPriceText
+        // }
+        return priceText
+    }, [isContractMode, priceText, markPriceText, selectedPriceType])
+
+    const secondaryPriceText = useMemo(() => {
+        if (!isContractMode) return priceText
+        if (selectedPriceType === PRICE_DISPLAY_TYPES.LATEST) {
+            return markPriceText
+        }
+        return priceText
+    }, [isContractMode, markPriceText, priceText, selectedPriceType])
 
     const formatPriceValue = (value, { minZero = false } = {}) => {
+        if (maskQuoteForOpening) return '--'
         if (!isExtInfoValid) return '--'
+        if (isMiniTickerDashPlaceholder(value)) return '--'
         if (!hasValue(value)) return '--'
 
         const num = Number(value)
@@ -396,19 +601,25 @@ function TradeQuoteStatsPanel({
     }
 
     const formatBigValue = (value) => {
+        if (maskQuoteForOpening) return '--'
         if (!isExtInfoValid) return '--'
+        if (isMiniTickerDashPlaceholder(value)) return '--'
         const formatted = fmtLocaleBigNumber(value, i18n.language)
         return formatted ?? '--'
     }
 
     const formatPlainValue = (value, digits = 2) => {
+        if (maskQuoteForOpening) return '--'
         if (!isExtInfoValid) return '--'
+        if (isMiniTickerDashPlaceholder(value)) return '--'
         const formatted = fmtNum(digits)(value)
         return formatted ?? '--'
     }
 
     const formatPercentValue = (value, alreadyPercent = false) => {
+        if (maskQuoteForOpening) return '--'
         if (!isExtInfoValid) return '--'
+        if (isMiniTickerDashPlaceholder(value)) return '--'
         if (!hasValue(value)) return '--'
         const numberValue = Number(value)
         if (!Number.isFinite(numberValue)) return '--'
@@ -421,8 +632,17 @@ function TradeQuoteStatsPanel({
         return fmtPercentRaw(numberValue) ?? '--'
     }
 
+    const formatContract24hPrice = (value) => {
+        if (maskQuoteForOpening || isMiniTickerDashPlaceholder(value) || !hasNumericQuote(value)) {
+            return '$--'
+        }
+        return '$' + formatNumberWithCommasFixed2(value, '--', precision)
+    }
+
     const formatContract24hBigValue = (value) => {
-        if (!hasValue(value)) return '--'
+        if (maskQuoteForOpening || isMiniTickerDashPlaceholder(value) || !hasValue(value)) {
+            return '--'
+        }
         return fmtLocaleBigNumber(value, i18n.language) ?? '--'
     }
 
@@ -431,17 +651,17 @@ function TradeQuoteStatsPanel({
     const contractCompactStatsItems = [
         {
             label: t('stonks_detail_24h_high'),
-            value: '$' + formatNumberWithCommasFixed2(metrics.highPrice, '--'),
+            value: formatContract24hPrice(metrics.highPrice),
         },
         {
             label: t('stonks_detail_24h_low'),
-            value: '$' + formatNumberWithCommasFixed2(metrics.lowPrice, '--'),
+            value: formatContract24hPrice(metrics.lowPrice),
         },
         {
             label: contractBaseSymbol
                 ? `${t('stonks_detail_24h_volume')} (${contractBaseSymbol})`
                 : t('stonks_detail_24h_volume'),
-            value: '$' + formatContract24hBigValue(metrics.volume_24),
+            value: formatContract24hBigValue(metrics.volume_24),
         },
         {
             label: `${t('stonks_detail_24h_turnover')} (USDT)`,
@@ -522,48 +742,83 @@ function TradeQuoteStatsPanel({
         <View
             style={[
                 styles.priceBlock,
-                compact && styles.priceBlockCompact,
+                compact &&
+                    (isContractMode
+                        ? styles.priceBlockCompactWithSelector
+                        : styles.priceBlockCompact),
                 isCryptoContractMode && styles.priceBlockContractMode,
             ]}
         >
-            <AppText
-                style={[
-                    compact ? styles.priceValueCompact : styles.priceValue,
-                    styles.priceValueAutoFit,
-                    { color: priceColor },
-                ]}
-                fontFamily="medium"
-                useFontForAllLanguages
-                numberOfLines={1}
-            >
-                {priceText}
-            </AppText>
-
-            <View style={[styles.priceMetaRow, compact && styles.priceMetaRowCompact]}>
+            {isContractMode ? (
+                <Pressable
+                    style={styles.priceTypeSelector}
+                    onPress={() => priceTypeSheetRef.current?.open()}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                >
+                    <AppText
+                        style={styles.priceTypeLabel}
+                        fontFamily="regular"
+                        useFontForAllLanguages
+                        numberOfLines={1}
+                    >
+                        {selectedPriceTypeLabel}
+                    </AppText>
+                    <Icon size={scaleUp(18)} icon="&#xe62a;" style={{ color: colors.subtleText }} />
+                </Pressable>
+            ) : null}
+            {httpQuoteReady ? (
                 <AppText
                     style={[
-                        compact ? styles.priceMetaTextCompact : styles.priceMetaText,
-                        isCryptoContractMode && styles.priceMetaPrimaryTextNoWrap,
+                        compact ? styles.priceValueCompact : styles.priceValue,
+                        styles.priceValueAutoFit,
+                        { color: priceColor },
                     ]}
                     fontFamily="medium"
                     useFontForAllLanguages
                     numberOfLines={1}
                 >
-                    {`≈$${approxPriceText}`}
+                    {displayPrice}
                 </AppText>
-                {shouldShowChangeMeta ? (
-                    <AppText
-                        style={[
-                            compact ? styles.priceMetaTextCompact : styles.priceMetaText,
-                            hasValue(changePercent) ? { color: priceColor } : null,
-                        ]}
-                        fontFamily="medium"
-                        useFontForAllLanguages
-                        numberOfLines={1}
-                    >
-                        {changeMetaText}
-                    </AppText>
-                ) : null}
+            ) : (
+                renderQuoteSkeleton(
+                    compact ? styles.priceValueSkeletonCompact : styles.priceValueSkeleton,
+                )
+            )}
+
+            <View style={[styles.priceMetaRow, compact && styles.priceMetaRowCompact]}>
+                {httpQuoteReady ? (
+                    <>
+                        <AppText
+                            style={[
+                                compact ? styles.priceMetaTextCompact : styles.priceMetaText,
+                                isCryptoContractMode && styles.priceMetaPrimaryTextNoWrap,
+                            ]}
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                            numberOfLines={1}
+                        >
+                            {`≈$${secondaryPriceText}`}
+                        </AppText>
+                        {shouldShowChangeMeta ? (
+                            <AppText
+                                style={[
+                                    compact ? styles.priceMetaTextCompact : styles.priceMetaText,
+                                    hasNumericQuote(changePercent) ? { color: priceColor } : null,
+                                ]}
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                                numberOfLines={1}
+                            >
+                                {changeMetaText}
+                            </AppText>
+                        ) : null}
+                    </>
+                ) : (
+                    renderQuoteSkeleton(
+                        compact ? styles.priceMetaSkeletonCompact : styles.priceMetaSkeleton,
+                    )
+                )}
             </View>
         </View>
     )
@@ -589,14 +844,18 @@ function TradeQuoteStatsPanel({
                 >
                     {formatZhLabel(item.label)}
                 </AppText>
-                <AppText
-                    style={styles.zhInlineValue}
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                    numberOfLines={1}
-                >
-                    {item.value}
-                </AppText>
+                {httpQuoteReady ? (
+                    <AppText
+                        style={styles.zhInlineValue}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                        numberOfLines={1}
+                    >
+                        {item.value}
+                    </AppText>
+                ) : (
+                    renderQuoteSkeleton(styles.zhInlineValueSkeleton)
+                )}
             </View>
         )
     }
@@ -622,14 +881,21 @@ function TradeQuoteStatsPanel({
                 >
                     {item.label}
                 </AppText>
-                <AppText
-                    style={[styles.enStackValue, align === 'right' && styles.enStackValueRight]}
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                    numberOfLines={1}
-                >
-                    {item.value}
-                </AppText>
+                {httpQuoteReady ? (
+                    <AppText
+                        style={[styles.enStackValue, align === 'right' && styles.enStackValueRight]}
+                        fontFamily="medium"
+                        useFontForAllLanguages
+                        numberOfLines={1}
+                    >
+                        {item.value}
+                    </AppText>
+                ) : (
+                    renderQuoteSkeleton([
+                        styles.enStackValueSkeleton,
+                        align === 'right' && styles.enStackValueSkeletonRight,
+                    ])
+                )}
             </View>
         )
     }
@@ -653,6 +919,10 @@ function TradeQuoteStatsPanel({
         </View>
     )
 
+    const zhInlineColumnCompactStyle = isContractMode
+        ? styles.zhInlineColumnCompactContract
+        : styles.zhInlineColumnCompact
+
     const renderEnStackColumn = (items, compact = false, align = 'left', columnStyle) => (
         <View style={[styles.enStackColumn, columnStyle]}>
             {items.map((item, index) => renderEnStackMetric(item, index, compact, align))}
@@ -663,8 +933,8 @@ function TradeQuoteStatsPanel({
         renderThreeColumns(
             [
                 renderPriceBlock(true),
-                renderZhInlineColumn(topMiddleItems, true),
-                renderZhInlineColumn(topRightItems, true),
+                renderZhInlineColumn(topMiddleItems, true, zhInlineColumnCompactStyle),
+                renderZhInlineColumn(topRightItems, true, zhInlineColumnCompactStyle),
             ],
             styles.zhTopRow,
         )
@@ -686,8 +956,8 @@ function TradeQuoteStatsPanel({
             {renderThreeColumns(
                 [
                     renderPriceBlock(true),
-                    renderZhInlineColumn(topMiddleItems, true),
-                    renderZhInlineColumn(topRightItems, true),
+                    renderZhInlineColumn(topMiddleItems, true, zhInlineColumnCompactStyle),
+                    renderZhInlineColumn(topRightItems, true, zhInlineColumnCompactStyle),
                 ],
                 styles.zhTopRow,
             )}
@@ -847,293 +1117,388 @@ function TradeQuoteStatsPanel({
                     )}
                 </View>
             )}
+            {isContractMode ? (
+                <BottomCard
+                    ref={priceTypeSheetRef}
+                    scrollEnabled={false}
+                    enableDynamicSizing
+                    name="tradeQuotePriceTypePicker"
+                >
+                    {priceTypeOptions.map((option, index) => (
+                        <Pressable
+                            key={option.key}
+                            style={[
+                                styles.priceTypeSheetRow,
+                                index === priceTypeOptions.length - 1 &&
+                                    styles.priceTypeSheetRowLast,
+                            ]}
+                            onPress={() => handlePriceTypeSelect(option.key)}
+                        >
+                            <AppText
+                                style={styles.priceTypeSheetText}
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {option.label}
+                            </AppText>
+                            {selectedPriceType === option.key ? (
+                                <ChooseIcon size={ps(16)} fill={colors.text} />
+                            ) : null}
+                        </Pressable>
+                    ))}
+                </BottomCard>
+            ) : null}
         </View>
     )
 }
 
-const styles = StyleSheet.create({
-    root: {
-        paddingHorizontal: ps(20),
-        paddingTop: pv(8),
-        paddingBottom: pv(4),
-    },
-    threeColumnRow: {
-        flexDirection: 'row',
-        width: '100%',
-    },
-    column: {
-        flex: 1,
-        minWidth: 0,
-    },
-    columnGap: {
-        marginRight: ps(12),
-    },
-    priceBlock: {
-        minWidth: 0,
-        alignSelf: 'stretch',
-        width: '100%',
-    },
-    priceBlockContractMode: {
-        width: '100%',
-        alignSelf: 'stretch',
-    },
-    contractOnlyPriceRow: {
-        flexDirection: 'row',
-        width: '100%',
-        justifyContent: 'space-between',
-        alignItems: 'stretch',
-    },
-    contractPriceCol: {
-        width: ps(145),
-        marginRight: ps(12),
-        justifyContent: 'center',
-    },
-    contractStatsCol: {
-        width: ps(147),
-        justifyContent: 'center',
-    },
-    contractStatsColumn: {
-        justifyContent: 'space-between',
-        // gap: pv(4),
-    },
-    contractStatsMetric: {
-        minHeight: pv(14),
-    },
-    enCollapsedPriceCol: {
-        width: ps(145),
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        marginRight: ps(12),
-    },
-    enCollapsedMiddleCol: {
-        flex: 1,
-        minWidth: 0,
-        justifyContent: 'flex-start',
-        marginRight: ps(12),
-    },
-    enCollapsedRightCol: {
-        flex: 1,
-        minWidth: 0,
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'flex-end',
-        alignSelf: 'stretch',
-    },
-    enCollapsedInnerCol: {
-        justifyContent: 'center',
-        alignSelf: 'stretch',
-    },
-    enCollapsedRightInnerCol: {
-        justifyContent: 'center',
-        alignItems: 'flex-end',
-        alignSelf: 'stretch',
-    },
-    priceBlockCompact: {
-        height: pv(38),
-        justifyContent: 'space-between',
-    },
-    priceValue: {
-        fontSize: pf(28),
-        lineHeight: pf(32),
-        fontWeight: '600',
-        includeFontPadding: false,
-    },
-    priceValueCompact: {
-        fontSize: pf(20),
-        lineHeight: pf(26),
-        fontWeight: '500',
-        includeFontPadding: false,
-    },
-    priceValueAutoFit: {
-        flexShrink: 1,
-        width: '100%',
-    },
-    priceMetaRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flexWrap: 'nowrap',
-        marginTop: pv(6),
-    },
-    priceMetaRowCompact: {
-        marginTop: 0,
-    },
-    priceMetaText: {
-        fontSize: pf(11),
-        color: COLORS.text,
-        fontWeight: '500',
-        includeFontPadding: false,
-        marginRight: ps(6),
-    },
-    priceMetaTextCompact: {
-        fontSize: pf(11),
-        lineHeight: pf(14),
-        color: COLORS.text,
-        fontWeight: '500',
-        includeFontPadding: false,
-        marginRight: ps(6),
-    },
-    priceMetaPrimaryTextNoWrap: {
-        flexShrink: 1,
-        minWidth: 0,
-    },
-    zhTopRow: {
-        alignItems: 'stretch',
-    },
-    zhInlineColumn: {
-        width: '100%',
-    },
-    zhInlineColumnCompact: {
-        height: pv(38),
-        justifyContent: 'space-between',
-    },
-    zhInlineMetric: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        minWidth: 0,
-    },
-    zhInlineMetricCompact: {
-        minHeight: pv(16),
-    },
-    zhInlineMetricDetail: {
-        marginBottom: pv(6),
-    },
-    zhInlineLabel: {
-        fontSize: pf(11),
-        color: COLORS.subtleText,
-        includeFontPadding: false,
-        flexShrink: 1,
-        marginRight: ps(8),
-    },
-    zhInlineValue: {
-        fontSize: pf(11),
-        color: COLORS.text,
-        fontWeight: '500',
-        includeFontPadding: false,
-        textAlign: 'right',
-        flexShrink: 0,
-    },
-    zhExpandedGrid: {
-        marginTop: pv(6),
-        alignItems: 'flex-start',
-    },
-    enCollapsedRow: {
-        flexDirection: 'row',
-        width: '100%',
-        alignItems: 'flex-start',
-    },
-    enExpandedRow: {
-        flexDirection: 'row',
-        width: '100%',
-        alignItems: 'flex-start',
-    },
-    enExpandedDetailsRow: {
-        flexDirection: 'row',
-        width: '100%',
-        alignItems: 'flex-start',
-    },
-    enExpandedDetailsRowGap: {
-        marginBottom: pv(6),
-    },
-    enExpandedDetailsGroup: {
-        marginTop: pv(6),
-    },
-    enExpandedMiddleCol: {
-        flex: 1,
-        minWidth: 0,
-        marginRight: ps(12),
-    },
-    enExpandedRightCol: {
-        flex: 1,
-        minWidth: 0,
-        flexDirection: 'column',
-        alignItems: 'flex-end',
-        alignSelf: 'stretch',
-    },
-    enExpandedRightDetailCol: {
-        alignItems: 'flex-end',
-        alignSelf: 'stretch',
-    },
-    enStackColumn: {
-        width: '100%',
-    },
-    enStackMetric: {
-        minWidth: 0,
-    },
-    enStackMetricRight: {
-        alignItems: 'flex-end',
-    },
-    enStackMetricCompact: {
-        marginBottom: pv(6),
-    },
-    enStackMetricDetail: {
-        marginBottom: pv(12),
-    },
-    enExpandedMetricFlat: {
-        marginBottom: 0,
-    },
-    enStackLabel: {
-        fontSize: pf(11),
-        lineHeight: pf(14),
-        color: COLORS.subtleText,
-        includeFontPadding: false,
-    },
-    enStackLabelRight: {
-        textAlign: 'right',
-    },
-    enStackValue: {
-        fontSize: pf(11),
-        color: COLORS.text,
-        fontWeight: '500',
-        includeFontPadding: false,
-        marginTop: pv(2),
-    },
-    enStackValueRight: {
-        textAlign: 'right',
-    },
-    toggleArea: {
-        width: '100%',
-    },
-    toggleButton: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingTop: pv(6),
-        paddingBottom: pv(2),
-    },
-    afterMarketRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingTop: pv(18),
-    },
-    afterMarketLeft: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginRight: ps(8),
-    },
-    afterMarketLabel: {
-        fontSize: pf(11),
-        color: COLORS.text,
-        includeFontPadding: false,
-        marginRight: ps(6),
-        flexShrink: 0,
-    },
-    afterMarketValue: {
-        fontSize: pf(11),
-        fontWeight: '500',
-        includeFontPadding: false,
-        marginRight: ps(6),
-        flexShrink: 0,
-    },
-    afterMarketTime: {
-        fontSize: pf(11),
-        color: COLORS.text,
-        includeFontPadding: false,
-        flexShrink: 0,
-        textAlign: 'right',
-    },
-})
+const createStyles = (colors) =>
+    StyleSheet.create({
+        root: {
+            paddingHorizontal: ps(20),
+            paddingTop: pv(8),
+            paddingBottom: pv(4),
+        },
+        threeColumnRow: {
+            flexDirection: 'row',
+            width: '100%',
+        },
+        column: {
+            flex: 1,
+            minWidth: 0,
+        },
+        columnGap: {
+            marginRight: ps(12),
+        },
+        priceBlock: {
+            minWidth: 0,
+            alignSelf: 'stretch',
+            width: '100%',
+        },
+        priceBlockContractMode: {
+            width: '100%',
+            alignSelf: 'stretch',
+        },
+        priceTypeSelector: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            marginBottom: pv(4),
+        },
+        priceTypeLabel: {
+            fontSize: pf(10),
+            lineHeight: pf(14),
+            color: colors.subtleText,
+        },
+        priceTypeSheetRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: pv(16),
+        },
+        priceTypeSheetRowLast: {
+            borderBottomWidth: 0,
+        },
+        priceTypeSheetText: {
+            fontSize: pf(15),
+            lineHeight: pf(20),
+            color: colors.text,
+        },
+        contractOnlyPriceRow: {
+            flexDirection: 'row',
+            width: '100%',
+            justifyContent: 'space-between',
+            alignItems: 'stretch',
+        },
+        contractPriceCol: {
+            width: ps(145),
+            marginRight: ps(12),
+            justifyContent: 'center',
+        },
+        contractStatsCol: {
+            width: ps(147),
+            justifyContent: 'center',
+        },
+        contractStatsColumn: {
+            justifyContent: 'space-between',
+            // gap: pv(4),
+        },
+        contractStatsMetric: {
+            minHeight: pv(14),
+        },
+        enCollapsedPriceCol: {
+            width: ps(145),
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
+            marginRight: ps(12),
+        },
+        enCollapsedMiddleCol: {
+            flex: 1,
+            minWidth: 0,
+            justifyContent: 'flex-start',
+            marginRight: ps(12),
+        },
+        enCollapsedRightCol: {
+            flex: 1,
+            minWidth: 0,
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'flex-end',
+            alignSelf: 'stretch',
+        },
+        enCollapsedInnerCol: {
+            justifyContent: 'center',
+            alignSelf: 'stretch',
+        },
+        enCollapsedRightInnerCol: {
+            justifyContent: 'center',
+            alignItems: 'flex-end',
+            alignSelf: 'stretch',
+        },
+        priceBlockCompact: {
+            height: pv(44),
+            justifyContent: 'space-between',
+        },
+        priceValue: {
+            fontSize: pf(28),
+            lineHeight: pf(38),
+            fontWeight: '600',
+            includeFontPadding: false,
+        },
+        priceValueSkeleton: {
+            width: ps(140),
+            height: pv(32),
+            borderRadius: ps(4),
+            marginTop: pv(2),
+        },
+        priceValueSkeletonCompact: {
+            width: ps(100),
+            height: pv(24),
+            borderRadius: ps(4),
+        },
+        priceValueCompact: {
+            fontSize: pf(20),
+            lineHeight: pf(30),
+            fontWeight: '500',
+            includeFontPadding: false,
+        },
+        priceValueAutoFit: {
+            flexShrink: 1,
+            width: '100%',
+        },
+        priceMetaRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            flexWrap: 'nowrap',
+            marginTop: pv(6),
+        },
+        priceMetaRowCompact: {
+            marginTop: 0,
+        },
+        priceMetaSkeleton: {
+            width: ps(160),
+            height: pv(16),
+            borderRadius: ps(4),
+            marginTop: pv(4),
+        },
+        // 中文三列折叠态左列较窄，避免骨架横向溢出遮住右侧「今开/昨收」等指标
+        priceMetaSkeletonCompact: {
+            width: ps(90),
+            height: pv(14),
+            borderRadius: ps(4),
+        },
+        priceMetaText: {
+            fontSize: pf(11),
+            color: colors.text,
+            fontWeight: '500',
+            includeFontPadding: false,
+            marginRight: ps(6),
+        },
+        priceMetaTextCompact: {
+            fontSize: pf(11),
+            lineHeight: pf(14),
+            color: colors.text,
+            fontWeight: '500',
+            includeFontPadding: false,
+            marginRight: ps(6),
+        },
+        priceMetaPrimaryTextNoWrap: {
+            flexShrink: 1,
+            minWidth: 0,
+        },
+        zhTopRow: {
+            alignItems: 'stretch',
+        },
+        zhInlineColumn: {
+            width: '100%',
+        },
+        zhInlineColumnCompact: {
+            height: pv(38),
+            justifyContent: 'space-between',
+        },
+        zhInlineMetric: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            minWidth: 0,
+        },
+        zhInlineMetricCompact: {
+            minHeight: pv(16),
+        },
+        zhInlineMetricDetail: {
+            marginBottom: pv(6),
+        },
+        zhInlineLabel: {
+            fontSize: pf(11),
+            color: colors.subtleText,
+            includeFontPadding: false,
+            flexShrink: 1,
+            marginRight: ps(8),
+        },
+        zhInlineValue: {
+            fontSize: pf(11),
+            color: colors.text,
+            fontWeight: '500',
+            includeFontPadding: false,
+            textAlign: 'right',
+            flexShrink: 0,
+        },
+        zhInlineValueSkeleton: {
+            width: ps(52),
+            height: pv(11),
+            borderRadius: ps(2),
+            flexShrink: 0,
+        },
+        zhExpandedGrid: {
+            marginTop: pv(6),
+            alignItems: 'flex-start',
+        },
+        enCollapsedRow: {
+            flexDirection: 'row',
+            width: '100%',
+            alignItems: 'flex-start',
+        },
+        enExpandedRow: {
+            flexDirection: 'row',
+            width: '100%',
+            alignItems: 'flex-start',
+        },
+        enExpandedDetailsRow: {
+            flexDirection: 'row',
+            width: '100%',
+            alignItems: 'flex-start',
+        },
+        enExpandedDetailsRowGap: {
+            marginBottom: pv(6),
+        },
+        enExpandedDetailsGroup: {
+            marginTop: pv(6),
+        },
+        enExpandedMiddleCol: {
+            flex: 1,
+            minWidth: 0,
+            marginRight: ps(12),
+        },
+        enExpandedRightCol: {
+            flex: 1,
+            minWidth: 0,
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            alignSelf: 'stretch',
+        },
+        enExpandedRightDetailCol: {
+            alignItems: 'flex-end',
+            alignSelf: 'stretch',
+        },
+        enStackColumn: {
+            width: '100%',
+        },
+        enStackMetric: {
+            minWidth: 0,
+        },
+        enStackMetricRight: {
+            alignItems: 'flex-end',
+        },
+        enStackMetricCompact: {
+            marginBottom: pv(6),
+        },
+        enStackMetricDetail: {
+            marginBottom: pv(12),
+        },
+        enExpandedMetricFlat: {
+            marginBottom: 0,
+        },
+        enStackLabel: {
+            fontSize: pf(11),
+            lineHeight: pf(14),
+            color: colors.subtleText,
+            includeFontPadding: false,
+        },
+        enStackLabelRight: {
+            textAlign: 'right',
+        },
+        enStackValue: {
+            fontSize: pf(11),
+            color: colors.text,
+            fontWeight: '500',
+            includeFontPadding: false,
+            marginTop: pv(2),
+        },
+        enStackValueRight: {
+            textAlign: 'right',
+        },
+        enStackValueSkeleton: {
+            width: ps(52),
+            height: pv(11),
+            borderRadius: ps(2),
+            marginTop: pv(2),
+        },
+        enStackValueSkeletonRight: {
+            alignSelf: 'flex-end',
+        },
+        toggleArea: {
+            width: '100%',
+        },
+        toggleButton: {
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingTop: pv(6),
+            paddingBottom: pv(2),
+        },
+        afterMarketRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: pv(18),
+        },
+        afterMarketLeft: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginRight: ps(8),
+        },
+        afterMarketLabel: {
+            fontSize: pf(11),
+            color: colors.text,
+            includeFontPadding: false,
+            marginRight: ps(6),
+            flexShrink: 0,
+        },
+        afterMarketValue: {
+            fontSize: pf(11),
+            fontWeight: '500',
+            includeFontPadding: false,
+            marginRight: ps(6),
+            flexShrink: 0,
+        },
+        afterMarketTime: {
+            fontSize: pf(11),
+            color: colors.text,
+            includeFontPadding: false,
+            flexShrink: 0,
+            textAlign: 'right',
+        },
+    })
 
 export default memo(TradeQuoteStatsPanel)

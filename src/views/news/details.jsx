@@ -6,6 +6,7 @@ import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
+import { useNavigation } from '@react-navigation/native'
 import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
 import AppText from '@/components/AppText'
 import {
@@ -14,10 +15,43 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import { createArticleRenderHtmlProps } from '@/utils/renderHtmlStyles'
+import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
+import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import { openBannerLink } from '@/utils/bannerLink'
 
-const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
+const STOCK_ICON_REPLACE_DOMAINS = ['https://test.test9529.xyz', 'https://mystonks.org']
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com', 'x.msx.com'])
 const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
+
+// 正文里的自家链接（如 https://msx.com/trade/rwa/spot/NVDA）应在 App 内跳转对应行情页，
+// 而不是走 RenderHTML 默认的 Linking.openURL 打开系统浏览器。
+const extractInternalRoute = (href) => {
+    if (!href) return null
+
+    try {
+        const url = new URL(href)
+        if (!INTERNAL_STOCK_DETAILS_HOSTS.has(url.hostname)) return null
+
+        // 现货：/trade/rwa/spot/NVDA 或 /stock-details/NVDA
+        const spotMatch = url.pathname.match(/^\/(?:trade\/rwa\/spot|stock-details)\/([^/?#]+)/i)
+        if (spotMatch?.[1]) {
+            return { type: 'spot', symbol: decodeURIComponent(spotMatch[1]).trim() }
+        }
+
+        // 合约：/trade/rwa/contract/NVDA 或 /contract-trading/NVDA
+        const contractMatch = url.pathname.match(
+            /^\/(?:trade\/rwa\/contract|contract-trading)\/([^/?#]+)/i,
+        )
+        if (contractMatch?.[1]) {
+            return { type: 'contract', symbol: decodeURIComponent(contractMatch[1]).trim() }
+        }
+    } catch {
+        return null
+    }
+
+    return null
+}
 
 const ArticleImgRenderer = (props) => {
     const imgProps = useIMGElementProps(props)
@@ -106,6 +140,7 @@ const NewsDetails = ({ route }) => {
     const contentWidth = Math.max(width - CONTENT_HORIZONTAL_PADDING * 2, 0)
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
+    const navigation = useNavigation()
     const htmlTextColor = theme === 'dark' ? '#fafafa' : '#111111'
     const articleHtmlProps = createArticleRenderHtmlProps({
         textColor: htmlTextColor,
@@ -151,6 +186,34 @@ const NewsDetails = ({ route }) => {
         )
     }
 
+    const handleNewsLinkPress = async (_, href) => {
+        const routeInfo = extractInternalRoute(href)
+        if (routeInfo?.symbol) {
+            if (routeInfo.type === 'spot') {
+                navigateToStonks100Chart(navigation, { symbol: routeInfo.symbol })
+                return
+            }
+
+            if (routeInfo.type === 'contract') {
+                navigation.navigate('ContractDetails', buildContractDetailsRouteParams(routeInfo))
+                return
+            }
+
+            return
+        }
+
+        // 其余链接走 App 内 WebView（内部/外部），不再打开系统浏览器
+        try {
+            await openBannerLink({
+                linkUrl: href,
+                navigation,
+                title: newsDetails?.title?.[0]?.content ?? '',
+            })
+        } catch (error) {
+            console.error('Failed to open news link:', error)
+        }
+    }
+
     const getNewsDetails = async (channelType = 10001) => {
         setLoading(true)
 
@@ -160,7 +223,6 @@ const NewsDetails = ({ route }) => {
                 id: Number(id),
                 link_type: channelType,
             })
-            console.log('[ 新闻详情 ] >', res.data.abstract?.[0]?.content)
             if (res.extra.code == 0) {
                 setNewsDetails(res.data)
             }
@@ -247,6 +309,11 @@ const NewsDetails = ({ route }) => {
                             ),
                         }}
                         renderers={articleRenderers}
+                        renderersProps={{
+                            a: {
+                                onPress: handleNewsLinkPress,
+                            },
+                        }}
                         {...articleHtmlProps}
                     />
                 </ScrollView>

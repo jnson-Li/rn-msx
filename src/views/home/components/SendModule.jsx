@@ -93,7 +93,6 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
         symbol: '',
         availableAssets: '',
     }) // 当前可使用的资产值·
-    // console.log('[ 我的持仓 ] >', myAcctPosList)
 
     const confirmSendModuleClose = () => {
         setConfirmSendModule(false)
@@ -199,7 +198,6 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
             }
 
             const res = await stockWithdraw({ ...params })
-            console.log('[ restibi ] >', res)
             if (res.extra.code == 0) {
                 showAlert(`${t('stonks_withdrawal_successful')}`)
                 setConfirmSendModule(false)
@@ -240,7 +238,6 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
             default:
                 break
         }
-        // console.log('[ 111111 ] >', sendIptValue, currentSelectInfo)
         if (!sendIptValue || Number(sendIptValue) <= 0)
             return showAlert(t('stonks_please_enter_amount_send'), { type: 'warning' })
 
@@ -319,7 +316,6 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                     onSelect={(opction) => {
                         setCurrentChain(opction)
                         handleSelectChange(opction.key)
-                        // console.log('选中:', opction)
                     }}
                 />
 
@@ -421,7 +417,6 @@ export default function SendModule({ isFocused, navigation, close, currentAmount
                         onSelect={(opction) => {
                             setCurrentCoinList(opction)
                             handleSelectTokenInfo(opction)
-                            console.log('选中:', opction)
                         }}
                     />
 

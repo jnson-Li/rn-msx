@@ -80,7 +80,6 @@ export default function BottomTabs() {
     const theme = useSelector((state) => state.user.theme)
     const walletH5TabBarHidden = useSelector((state) => state.globle.walletH5TabBarHidden)
     const { requireLogin } = useRequireLogin()
-    console.log('是否有虚拟导航栏:', insets.bottom)
 
     const tabLabelFontSize = proportionalFontScale(11)
     const tabLabelLineHeight = proportionalFontScale(15)
@@ -136,7 +135,6 @@ export default function BottomTabs() {
         },
     ]
     const tabs = useMemo(() => getTabs(t), [i18n.language])
-    console.log('[ insets.bottom ] >', insets.bottom)
 
     return (
         <>

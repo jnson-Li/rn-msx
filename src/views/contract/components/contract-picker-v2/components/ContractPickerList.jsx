@@ -6,6 +6,7 @@ import AppText from '@/components/AppText'
 import NetworkError from '@/assets/icon/NetworkError'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import SortToggle from '@/components/SortToggle'
+import { ListOpeningCountdownProvider } from '@/features/opening-countdown'
 import ContractPickerListRow from './ContractPickerListRow'
 import { getContractPickerCategories } from '../contractPickerV2.config'
 import {
@@ -84,6 +85,7 @@ const ContractPickerList = memo(function ContractPickerList({
     quoteMap,
     onRetry,
     forceDark = false,
+    enabled = true,
 }) {
     const { t } = useTranslation()
 
@@ -190,8 +192,10 @@ const ContractPickerList = memo(function ContractPickerList({
         </View>
     )
 
+    let content = null
+
     if (loading && list.length === 0) {
-        return (
+        content = (
             <View className="flex-1">
                 {header}
                 <View style={styles.loadingWrap}>
@@ -199,10 +203,8 @@ const ContractPickerList = memo(function ContractPickerList({
                 </View>
             </View>
         )
-    }
-
-    if (error && list.length === 0) {
-        return (
+    } else if (error && list.length === 0) {
+        content = (
             <View className="flex-1">
                 {header}
                 <View style={styles.emptyWrap}>
@@ -226,10 +228,8 @@ const ContractPickerList = memo(function ContractPickerList({
                 </View>
             </View>
         )
-    }
-
-    if (list.length === 0) {
-        return (
+    } else if (list.length === 0) {
+        content = (
             <View className="flex-1">
                 {header}
                 <View style={styles.emptyWrap}>
@@ -243,29 +243,42 @@ const ContractPickerList = memo(function ContractPickerList({
                 </View>
             </View>
         )
+    } else {
+        content = (
+            <View className="flex-1">
+                {header}
+                <View style={styles.listContainer}>
+                    <FlatList
+                        data={list}
+                        keyExtractor={keyExtractor}
+                        renderItem={renderItem}
+                        contentContainerStyle={styles.listContent}
+                        showsVerticalScrollIndicator={false}
+                        removeClippedSubviews={false}
+                        initialNumToRender={12}
+                        maxToRenderPerBatch={10}
+                        windowSize={10}
+                        updateCellsBatchingPeriod={50}
+                        nestedScrollEnabled={Platform.OS === 'android'}
+                        overScrollMode={Platform.OS === 'android' ? 'never' : 'auto'}
+                        bounces={Platform.OS !== 'android'}
+                    />
+                </View>
+            </View>
+        )
     }
 
     return (
-        <View className="flex-1">
-            {header}
-            <View style={styles.listContainer}>
-                <FlatList
-                    data={list}
-                    keyExtractor={keyExtractor}
-                    renderItem={renderItem}
-                    contentContainerStyle={styles.listContent}
-                    showsVerticalScrollIndicator={false}
-                    removeClippedSubviews={false}
-                    initialNumToRender={12}
-                    maxToRenderPerBatch={10}
-                    windowSize={10}
-                    updateCellsBatchingPeriod={50}
-                    nestedScrollEnabled={Platform.OS === 'android'}
-                    overScrollMode={Platform.OS === 'android' ? 'never' : 'auto'}
-                    bounces={Platform.OS !== 'android'}
-                />
-            </View>
-        </View>
+        <ListOpeningCountdownProvider
+            mainTabKey={primaryTab}
+            categoryKey={activeCategory}
+            quoteMap={quoteMap}
+            getItemKey={keyExtractor}
+            items={list}
+            enabled={enabled}
+        >
+            {content}
+        </ListOpeningCountdownProvider>
     )
 })
 

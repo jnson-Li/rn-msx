@@ -7,7 +7,6 @@ import { useSelector, useDispatch } from 'react-redux'
 const SafeArealayout = ({ children, barStyle = 'auto', TopSafeArea = true }) => {
     const insets = useSafeAreaInsets()
     const theme = useSelector((state) => state.user.theme)
-    console.log('[ theme ] >', theme)
     return (
         <View
             style={[

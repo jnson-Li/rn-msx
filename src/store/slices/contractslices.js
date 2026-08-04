@@ -196,7 +196,7 @@ const contractslices = createSlice({
             state.contractPublicInfo.myPositions = action.payload.posList
         })
         builder.addCase(updataContractPublicInfo.rejected, (state, action) => {
-            console.log('[ 持仓列表失败 ] >', action)
+            // console.log('[ 持仓列表失败 ] >', action)
         })
     },
 })

@@ -101,8 +101,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         // 总持仓的回报率 = 总盈亏 / 总保证金
         const returnRate = usedMargin > 0 ? (totalCurrentPnL / usedMargin) * 100 : 0
 
-        // console.log('returnRate', returnRate);
-
         // 3. 验证数据有效性
         if (
             !closePrice ||
@@ -122,18 +120,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
         const priceDiff = isLong ? closePrice - avgPrice : avgPrice - closePrice
         const expectedPnL = priceDiff * closeQuantity
 
-        console.log(
-            'usedMargin',
-            usedMargin,
-            'priceDiff',
-            priceDiff,
-            'closeQuantity',
-            closeQuantity,
-            'expectedPnL',
-            expectedPnL,
-            'returnRate',
-            returnRate,
-        )
         return {
             pnl: truncateDecimals(expectedPnL, 2),
             rateReturn: Number(returnRate.toFixed(2)),
@@ -178,8 +164,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             const calculatedAmount =
                 (parseFloat(currentPosition.nowAmtTotal) * positionNumber) / 100
             const formattedAmount = formatDecimalInput(String(calculatedAmount), 4)
-
-            console.log('formattedAmount', formattedAmount)
 
             setClosePositionData((prev) => ({
                 ...prev,
@@ -347,13 +331,22 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                 ? Number(closePositionData.price)
                 : Number(realTimeMarkPrice)
 
-        const isCloseAll = positionNumber === 100 || inputAmount >= maxAmount * 0.9999
-
-        const closeQuantity = isCloseAll
-            ? totalVolume
-            : orderPrice > 0
-              ? inputAmount / orderPrice
-              : 0
+        let closeQuantity
+        if (inputSource === 'slider') {
+            // 滑杆：始终按持仓数量 × 百分比，避免限价过低时「金额÷限价」被截断成接近全平
+            closeQuantity =
+                positionNumber >= 100
+                    ? totalVolume
+                    : totalVolume * (Math.max(0, Math.min(100, Number(positionNumber) || 0)) / 100)
+        } else {
+            // 手动输入：按原逻辑「USDT 金额 ÷ 价格」换算成交量
+            const isCloseAll = positionNumber === 100 || inputAmount >= maxAmount * 0.9999
+            closeQuantity = isCloseAll
+                ? totalVolume
+                : orderPrice > 0
+                  ? inputAmount / orderPrice
+                  : 0
+        }
 
         let params = {
             symbol: currentPosition?.symbol,
@@ -365,7 +358,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
             coType: currentPosition.coType,
         }
 
-        console.log('params', params)
         if (entrustType.key === 'limitPrice') params.price = closePositionData.price
         createStockContractOrder(params)
             .then((res) => {
@@ -657,7 +649,6 @@ const ContractPositionDialog = forwardRef((props, ref) => {
                                     defaultSelectedKey={entrustType.key}
                                     onSelect={(opction) => {
                                         setEntrustTypeKey(opction.key)
-                                        // console.log('选中:', key, opction)
                                     }}
                                 />
                             </View>

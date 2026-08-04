@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { View, StyleSheet } from 'react-native'
+import { useSelector } from 'react-redux'
 import { emitter } from '@/utils/bus'
 import { pubSub } from '@/views/contract/utils/pubsub'
 import { KLinePage } from '../../KLine'
@@ -8,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import { proportionalVerticalScale, proportionalFontScale } from '@/utils/size-matters'
+import { getDetailPageColors } from '@/theme/detailTheme'
 
 const EDGE_BACK_GESTURE_WIDTH = 28
 
@@ -33,6 +35,9 @@ export default function Stonk100Details({
     const { t } = useTranslation()
     const currentContract = contractInfo
     const insets = useSafeAreaInsets()
+    // 跟随全局主题：底部「未上线」条原来写死深色，浅色页面上是一条突兀的黑条
+    const theme = useSelector((state) => state.user.theme)
+    const colors = useMemo(() => getDetailPageColors(theme), [theme])
     useEffect(() => {
         const unsubscribe = pubSub.subscribe(
             'RealTimeData',
@@ -46,7 +51,6 @@ export default function Stonk100Details({
 
                 emitter.emit('kline', data)
                 // dispatch(setGoodsRWA(data))
-                // console.log('RealTimeDataRef.current', RealTimeDataRef.current)
             },
             { immediate: false },
         )
@@ -84,20 +88,21 @@ export default function Stonk100Details({
                     onPress={() => {
                         onChangeTradePress()
                     }}
-                    type="darkdeal"
+                    // 原来的 darkdeal 在浅色主题下是白底白字，等于按钮消失
+                    type="contrast"
                 >
                     {t('commonall_modal_btn_trade')}
                 </AppButton>
             ) : (
                 <View
-                    style={styles.spotDisabledBar}
+                    style={[styles.spotDisabledBar, { backgroundColor: colors.primary100 }]}
                     pointerEvents="none"
                     accessibilityRole="text"
                     accessibilityState={{ disabled: true }}
                 >
                     <AppText
                         fontFamily="medium"
-                        style={styles.spotDisabledBarText}
+                        style={[styles.spotDisabledBarText, { color: colors.subtleText }]}
                         useFontForAllLanguages
                     >
                         {t('spot_crypto_not_yet_listed')}
@@ -137,13 +142,13 @@ const styles = StyleSheet.create({
         marginHorizontal: proportionalVerticalScale(16),
         marginVertical: proportionalVerticalScale(16),
         borderRadius: proportionalVerticalScale(22),
-        backgroundColor: '#333333',
+        // 底色/文字色改由 getDetailPageColors 下发（深色值与原来的 #333333 /
+        // rgba(255,255,255,0.5) 完全一致，所以深色模式表现不变）
         alignItems: 'center',
         justifyContent: 'center',
     },
     spotDisabledBarText: {
         fontSize: proportionalFontScale(16),
         fontWeight: '500',
-        color: 'rgba(255, 255, 255, 0.5)',
     },
 })

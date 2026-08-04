@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -9,7 +9,6 @@ import { emitter } from '@/utils/bus'
 import { useToast } from '@/hooks/useToast.jsx'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import ContractHistoryList from './ContractHistoryList'
-import useContractHistoryPagination from '../../hooks/useContractHistoryPagination'
 import { formatContractQtyUnit, formatContractTime } from '../../utils/contractHistoryUtils'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 
@@ -98,25 +97,31 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
     const cancelOrderClickRef = useRef({})
     const contractV2ConfigBySymbol = useSelector((state) => state.contractWsV2.configBySymbol)
 
-    const fetchOrdersPage = useCallback(async ({ page, pageSize }) => {
-        const res = await getStockContractLimitOrders({ symbol: '', page, pageSize })
-        if (res?.extra?.code !== 0) return []
-        return Array.isArray(res?.data) ? res.data : res?.data?.list || []
+    const [orders, setOrders] = useState([])
+    const [loading, setLoading] = useState(true)
+
+    const fetchOrders = useCallback(async () => {
+        setLoading(true)
+        try {
+            const res = await getStockContractLimitOrders({ symbol: '', page: 1, pageSize: 100 })
+            if (res?.extra?.code !== 0) {
+                setOrders([])
+                return
+            }
+            const list = Array.isArray(res?.data) ? res.data : res?.data?.list || []
+            setOrders(list)
+        } catch (_) {
+            setOrders([])
+        } finally {
+            setLoading(false)
+        }
     }, [])
 
-    const {
-        data: orders,
-        refreshing,
-        loadingMore,
-        onRefresh,
-        onEndReached,
-    } = useContractHistoryPagination(fetchOrdersPage)
-
     useEffect(() => {
-        onRefresh()
-        emitter.on('DEALS_DONE', onRefresh)
-        return () => emitter.off('DEALS_DONE', onRefresh)
-    }, [onRefresh])
+        fetchOrders()
+        emitter.on('DEALS_DONE', fetchOrders)
+        return () => emitter.off('DEALS_DONE', fetchOrders)
+    }, [fetchOrders])
 
     useEffect(() => {
         onCountChange?.(orders.length)
@@ -144,12 +149,12 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
                 }
                 toast.show({ message: t('stonks_order_cancelled_successfully'), type: 'success' })
                 emitter.emit('DEALS_DONE')
-                onRefresh()
+                fetchOrders()
             } catch (error) {
                 console.error('[ContractCurrentOrdersTab] cancel order failed:', error)
             }
         },
-        [contractV2ConfigBySymbol, onRefresh, t, toast],
+        [contractV2ConfigBySymbol, fetchOrders, t, toast],
     )
 
     const renderItem = useCallback(
@@ -164,10 +169,8 @@ const ContractCurrentOrdersTab = ({ onCountChange }) => {
     return (
         <ContractHistoryList
             data={orders}
-            loading={refreshing}
-            loadingMore={loadingMore}
-            onRefresh={onRefresh}
-            onEndReached={onEndReached}
+            loading={loading}
+            onRefresh={fetchOrders}
             emptyText={t('stonks_new_rwa_no_commission_order')}
             keyExtractor={keyExtractor}
             renderItem={renderItem}

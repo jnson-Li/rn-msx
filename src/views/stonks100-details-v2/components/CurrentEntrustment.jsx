@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
 import { useTranslation } from 'react-i18next'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
 import { getFormatTimeStr } from '@/utils/data.js'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
@@ -39,8 +39,10 @@ const CurrentEntrustment = ({
     removeBottomPadding = false,
     chartNavigationMode = 'replace',
     source = 'all', // 来源：all-全部（默认） / spot-现货（过滤掉 MSX） / crypto-加密货币（只保留 USDT、MSX）
+    onOrderCountChange,
 }) => {
     const navigation = useNavigation()
+    const isFocused = useIsFocused()
     const { t, i18n } = useTranslation()
     const [currentOrderList, setCurrentOrderList] = useState([])
     const [loading, setLoading] = useState(true)
@@ -54,8 +56,8 @@ const CurrentEntrustment = ({
     const [sliderSeed, setSliderSeed] = useState(0)
     const cancelOrderClickRef = useRef({})
 
-    const getStockLimitOrders = useCallback(async () => {
-        setLoading(true)
+    const getStockLimitOrders = useCallback(async ({ silent = false } = {}) => {
+        if (!silent) setLoading(true)
         try {
             const res = await stockLimitOrders({ symbol: '', userId: 1 })
             if (res && res.extra.code === 0) {
@@ -64,7 +66,7 @@ const CurrentEntrustment = ({
         } catch (error) {
             console.error('[ getStockLimitOrders-error ] >', error)
         } finally {
-            setLoading(false)
+            if (!silent) setLoading(false)
         }
     }, [])
 
@@ -202,8 +204,9 @@ const CurrentEntrustment = ({
     }, [currentOrderList.length, getStockLimitOrders, isLoggedIn])
 
     useEffect(() => {
-        emitter.on('DEALS_DONE', getStockLimitOrders)
-        return () => emitter.off('DEALS_DONE', getStockLimitOrders)
+        const onDealsDone = () => getStockLimitOrders()
+        emitter.on('DEALS_DONE', onDealsDone)
+        return () => emitter.off('DEALS_DONE', onDealsDone)
     }, [getStockLimitOrders])
 
     // 根据来源过滤委托列表：spot 过滤掉 MSX；crypto 只保留 USDT、MSX；all 不过滤
@@ -217,6 +220,21 @@ const CurrentEntrustment = ({
         }
         return list
     }, [currentOrderList, source])
+
+    // Tab 数量与列表展示保持一致；loading 且空列表时不回写，避免 remount 把 Tab 数量闪成 0
+    useEffect(() => {
+        if (loading && displayOrderList.length === 0) return
+        onOrderCountChange?.(displayOrderList.length)
+    }, [displayOrderList.length, loading, onOrderCountChange])
+
+    // 挂单被撮合成交时不会发 DEALS_DONE，静默轮询以刷新列表与数量
+    useEffect(() => {
+        if (!isFocused || !isLoggedIn) return undefined
+        const timerId = setInterval(() => {
+            getStockLimitOrders({ silent: true })
+        }, 5000)
+        return () => clearInterval(timerId)
+    }, [getStockLimitOrders, isFocused, isLoggedIn])
 
     const fillStyle = fillContainer
         ? nestedInScrollView

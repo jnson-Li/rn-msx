@@ -137,15 +137,12 @@ const ContractCollectionList = ({
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
-    // console.log('[ 合约收藏] >', contractStonkList.length)
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
-                    console.log('[ 合约收藏列表] >', res.data.count)
-
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
                         // pageRef.current = res.data.list.length

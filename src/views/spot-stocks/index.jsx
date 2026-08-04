@@ -129,18 +129,10 @@ const SpotStocks = ({ route }) => {
             const y = Math.round(e.contentOffset.y)
             const hh = Math.round(headerHeight.value)
             const dy = y - outerScrollY.value
-            console.log(
-                'ScrollView滚动距离:' + y,
-                '头部高度:' + hh,
-                outerScrollY.value,
-                scrollEnabled,
-            )
             if (y < hh) {
-                // console.log('ScrollView接近子列表:', y, hh)
                 outerScrollEnabled.value = false
                 outerScrollY.value = y
             } else {
-                // console.log('子列表到位:', outerScrollY.value)
                 outerScrollEnabled.value = true
                 outerScrollY.value = hh
                 scrollTo(outerRef, 0, hh, false)
@@ -151,7 +143,6 @@ const SpotStocks = ({ route }) => {
     useAnimatedReaction(
         () => outerScrollEnabled.value,
         (enabled) => {
-            console.log('[ enabled ] >', enabled)
             runOnJS(setScrollEnabled)(enabled)
         },
     )
@@ -219,7 +210,6 @@ const SpotStocks = ({ route }) => {
         try {
             const res = await queryUsStocksDetail(detailInfo.symbol, { lang: i18n.language })
             if (res.extra.code == 0) {
-                console.log('[ res.data个股详情 ] >', res.data)
                 setCurrentUS(res.data)
                 return true
             }
@@ -249,7 +239,6 @@ const SpotStocks = ({ route }) => {
         })
     }
     const fetchData = async () => {
-        console.log('[ detailInfo ]', detailInfo, '< [ detailInfo] ] >')
         if (detailInfo && typeof detailInfo === 'object') {
             if (Object.keys(detailInfo)?.length > 1) {
                 setCurrentUS(detailInfo)

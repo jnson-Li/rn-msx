@@ -3,26 +3,31 @@ import { StyleSheet, View } from 'react-native'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
+import OpeningCountdownPanel from '@/components/OpeningCountdownPanel'
 import ContractOrderPanel from '@/features/trade/contract/components/ContractOrderPanel'
 import { getContractQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
 import { useContractSymbolConfig } from '@/features/trade/contract/hooks/useContractSymbolConfig'
 import { useContractPageBootstrap } from '@/features/trade/shared/hooks/useContractPageBootstrap'
 import { useContractBestPrice } from '@/features/trade/shared/hooks/useContractBestPrice'
 import { useContractOrderForm } from '@/features/trade/shared/hooks/useContractOrderForm'
-import { useContractMarketMock } from '@/features/trade/shared/hooks/useContractMarketMock'
 import {
     useTradeContractQuantityUnit,
     useTradeMarketRealtime,
 } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { mergeOpeningSeed } from '@/features/opening-countdown'
+import { proportionalVerticalScale } from '@/utils/size-matters'
 
-function RwaContractView({ symbol, accountState }) {
+function RwaContractView({ symbol, accountState, openingSeed, onOpeningContentVisibleChange }) {
     const { market } = useTradeMarketRealtime()
     const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const { t } = useTranslation()
     const currentContract = useSelector((state) => state.tradeContract.currentDetail)
+    const openingSource = mergeOpeningSeed(
+        currentContract?.symbol === symbol ? currentContract : { symbol },
+        openingSeed,
+    )
     const displaySymbol = symbol ? `${symbol}USDT` : undefined
     const quantityUnit = getContractQuantityUnit('rwaContract', symbol)
-    // const mockMarket = useContractMarketMock(displaySymbol)
     const { config } = useContractSymbolConfig({
         symbol,
         contractType: 1,
@@ -34,10 +39,9 @@ function RwaContractView({ symbol, accountState }) {
         contractDetail: currentContract,
     })
     const displayMarket = {
-        // ...mockMarket,
         latestPrice: bestPrice || null,
-        change: market?.change || null, //?? mockMarket.change,
-        changePercent: market?.changePercent || null, //?? mockMarket.changePercent,
+        change: market?.change || null,
+        changePercent: market?.changePercent || null,
     }
     const form = useContractOrderForm({
         symbol,
@@ -45,29 +49,42 @@ function RwaContractView({ symbol, accountState }) {
         bestPriceIsFromMarket,
         initialMarginMode: config?.marginMode ?? 1,
         initialLeverage: config?.leverage ?? 1,
-        // 让下单表单首帧就使用共享单位，和持仓区保持同一个切换结果。
         initialQuantityUnit: contractOrderQuantityUnit,
     })
 
     return (
         <View style={styles.container}>
-            <ContractOrderPanel
-                quantityUnit={quantityUnit}
-                form={form}
-                accountState={accountState}
-                currentPrice={displayMarket.latestPrice}
-                holdMarginRate={currentContract?.holdMarginRate}
-                displaySymbol={displaySymbol}
-                marginModeLabel={
-                    form.marginMode === 1
-                        ? t('trade_charts_subtitle_riskreward_crossposition')
-                        : t('trade_charts_subtitle_riskreward_isoposition')
-                }
+            <OpeningCountdownPanel
+                mode="rwaContract"
+                source={openingSource}
+                openTime={openingSource?.open_time ?? openingSource?.openTime}
+                openStatus={openingSource?.open_status ?? openingSource?.openStatus}
+                ticker={market}
+                tickerPrice={market?.latestPrice ?? bestPrice}
                 symbol={symbol}
-                contractType={1}
-                pricePrecision={Number(currentContract?.pricePrecision ?? 2)}
-                volPrecision={Number(currentContract?.volPrecision ?? 3)}
-            />
+                icons={currentContract?.icons ?? currentContract?.logo}
+                product={currentContract?.product ?? 2}
+                style={styles.countdownPanel}
+                onContentVisibleChange={onOpeningContentVisibleChange}
+            >
+                <ContractOrderPanel
+                    quantityUnit={quantityUnit}
+                    form={form}
+                    accountState={accountState}
+                    currentPrice={displayMarket.latestPrice}
+                    holdMarginRate={currentContract?.holdMarginRate}
+                    displaySymbol={displaySymbol}
+                    marginModeLabel={
+                        form.marginMode === 1
+                            ? t('trade_charts_subtitle_riskreward_crossposition')
+                            : t('trade_charts_subtitle_riskreward_isoposition')
+                    }
+                    symbol={symbol}
+                    contractType={1}
+                    pricePrecision={Number(currentContract?.pricePrecision ?? 2)}
+                    volPrecision={Number(currentContract?.volPrecision ?? 3)}
+                />
+            </OpeningCountdownPanel>
         </View>
     )
 }
@@ -75,6 +92,10 @@ function RwaContractView({ symbol, accountState }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+    },
+    countdownPanel: {
+        minHeight: proportionalVerticalScale(280),
+        paddingVertical: proportionalVerticalScale(40),
     },
 })
 

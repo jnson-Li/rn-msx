@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { vars } from 'nativewind'
 
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
@@ -32,24 +31,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-
-const FIXED_DARK_THEME = vars({
-    '--bg-color': '#000000',
-    '--color-text': '#ffffff',
-    '--color-text-subtle': 'rgba(255, 255, 255, 0.5)',
-    '--color-text-up': '#00C805',
-    '--color-text-down': '#FF5000',
-    '--color-border-line': 'rgba(255, 255, 255, 0.12)',
-})
-
-const FIXED_DARK_COLORS = {
-    background: '#000000',
-    text: '#ffffff',
-    subtleText: 'rgba(255, 255, 255, 0.5)',
-    upText: '#00C805',
-    downText: '#FF5000',
-    borderLine: 'rgba(255, 255, 255, 0.12)',
-}
+import { getDetailPageColors } from '@/theme/detailTheme'
 
 const EDGE_BACK_GESTURE_WIDTH = 28
 
@@ -164,10 +146,21 @@ const normalizeDetailResponse = (detail, symbol) => {
 
 const CHART_HEIGHT_SCREEN_RATIO = 0.7
 
-function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInfo, market }) {
+function QuoteTabPanel({
+    activeMode,
+    symbol,
+    stockDetail,
+    contractDetail,
+    extInfo,
+    market,
+    detailLoading,
+}) {
     const { t } = useTranslation()
     const { height: windowHeight } = useWindowDimensions()
-    const precision = activeMode === 'spot' ? 2 : Number(contractDetail?.pricePrecision ?? 2)
+    const precision =
+        activeMode === 'spot'
+            ? stockDetail?.pricePrecision
+            : Number(contractDetail?.pricePrecision ?? 2)
     const { isV2: isContractV2 } = useContractWsVersion(symbol)
     const chartHeight = useMemo(
         () => Math.round(windowHeight * CHART_HEIGHT_SCREEN_RATIO),
@@ -183,6 +176,12 @@ function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInf
             extInfo={extInfo}
             market={market}
             precision={precision}
+            // HTTP 详情未完成前保持骨架，避免 WS/预览价先闪再按精度重绘
+            httpQuoteReady={
+                activeMode === 'spot'
+                    ? !detailLoading && !!stockDetail
+                    : !!contractDetail?.pricePrecision
+            }
         />
     )
 
@@ -227,7 +226,9 @@ function QuoteTabPanel({ activeMode, symbol, stockDetail, contractDetail, extInf
                         symbol,
                     })
                 }}
-                type="darkdeal"
+                // contrast 会跟随主题反色（浅色=黑底白字/深色=白底黑字）；
+                // 原来的 darkdeal 在浅色主题下是白底白字，等于按钮消失
+                type="contrast"
             >
                 {t('commonall_enterfield_btn_trade')}
             </AppButton>
@@ -245,6 +246,14 @@ function TradeDetailsContent({
     const { t, i18n } = useTranslation()
     const navigation = useNavigation()
     const { market } = useTradeMarketRealtime()
+    // 详情页跟随全局主题（原来这里强制深色，浅色模式下整页仍然是黑的）
+    const theme = useSelector((state) => state.user.theme)
+    const priceColorConfig = useSelector((state) => state.user.priceColorConfig)
+    const colors = useMemo(
+        () => getDetailPageColors(theme, priceColorConfig),
+        [theme, priceColorConfig],
+    )
+    const isDarkTheme = theme !== 'light'
     const [activeTab, setActiveTab] = useState(CHART_TABS.QUOTE)
     const [stockDetail, setStockDetail] = useState(() => spotPreview ?? null)
     const [contractDetail, setContractDetail] = useState(() =>
@@ -389,6 +398,7 @@ function TradeDetailsContent({
                     contractDetail={contractDetail}
                     extInfo={extInfo}
                     market={market}
+                    detailLoading={detailLoading}
                 />
             )
         }
@@ -442,10 +452,10 @@ function TradeDetailsContent({
                     style={styles.emptyStateWrap}
                     className="flex-col items-center justify-center"
                 >
-                    <NoDataIcon size={96} fill="rgba(255, 255, 255, 0.40)" />
+                    <NoDataIcon size={96} fill={colors.subtleWeakText} />
                     <AppText
                         className="text-[12px] font-[400] text-center mt-[20px]"
-                        style={[styles.emptyText, { color: FIXED_DARK_COLORS.subtleText }]}
+                        style={[styles.emptyText, { color: colors.subtleText }]}
                         fontFamily="regular"
                     >
                         {t('common_no_related_data')}
@@ -459,13 +469,9 @@ function TradeDetailsContent({
         <SafeAreaView
             edges={['top', 'bottom']}
             className="flex-1"
-            style={[
-                FIXED_DARK_THEME,
-                styles.safeArea,
-                { backgroundColor: FIXED_DARK_COLORS.background },
-            ]}
+            style={[styles.safeArea, { backgroundColor: colors.background }]}
         >
-            <StatusBar style="light" translucent={true} />
+            <StatusBar style={isDarkTheme ? 'light' : 'dark'} translucent={true} />
 
             <HStack className="items-center w-full" style={styles.headerRow}>
                 <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -478,7 +484,7 @@ function TradeDetailsContent({
                         spotDetail={stockDetail}
                         contractDetailOverride={contractDetail}
                         onContractSymbolSelect={onContractSymbolSelect}
-                        forceContractDialogDark
+                        forceContractDialogDark={isDarkTheme}
                         showChartButton={false}
                         showPriceBlock={false}
                         showSymbolIcon
@@ -492,7 +498,7 @@ function TradeDetailsContent({
                     styles.tabBarWrap,
                     {
                         borderBottomWidth: StyleSheet.hairlineWidth,
-                        borderBottomColor: FIXED_DARK_COLORS.borderLine,
+                        borderBottomColor: colors.borderLine,
                     },
                 ]}
             >
@@ -515,9 +521,7 @@ function TradeDetailsContent({
                                     styles.tabText,
                                     {
                                         color:
-                                            activeTab === tab.key
-                                                ? FIXED_DARK_COLORS.text
-                                                : FIXED_DARK_COLORS.subtleText,
+                                            activeTab === tab.key ? colors.text : colors.subtleText,
                                     },
                                 ]}
                                 fontFamily="medium"
@@ -526,10 +530,7 @@ function TradeDetailsContent({
                             </AppText>
                             {activeTab === tab.key ? (
                                 <View
-                                    style={[
-                                        styles.tabActiveDash,
-                                        { backgroundColor: FIXED_DARK_COLORS.text },
-                                    ]}
+                                    style={[styles.tabActiveDash, { backgroundColor: colors.text }]}
                                 />
                             ) : null}
                         </Pressable>

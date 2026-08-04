@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Pressable, ActivityIndicator, Keyboard, StyleSheet } from 'react-native'
+import { View, Pressable, ActivityIndicator, Keyboard, Platform, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -12,8 +12,13 @@ import {
     setLoginPassword,
     xcardUserV3SendLoginCode,
 } from '@/api/auth'
+import { get as getPasskey, isSupported as isPasskeySupported } from 'react-native-passkeys'
+import { isAndroidPasskeySupported, isPasskeyUserCancelled } from '@/utils/passkeySupport'
+import { loginBegin, loginFinish } from '@/api/pass-key'
+import PassKeyLoginFailedModal from './PassKeyLoginFailedModal'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
+import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { setIsLoggedIn, setLoginOrRegister, setUserType } from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
@@ -42,6 +47,7 @@ const DOMAINS = [
     '@outlook.com',
     '@icloud.com',
 ]
+const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 const styles = StyleSheet.create({
     switchText: {
         fontSize: proportionalFontScale(16),
@@ -137,7 +143,24 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
     },
+    orContent: {
+        fontSize: proportionalScale(14),
+        paddingVertical: proportionalScale(20),
+        textAlign: 'center',
+    },
+    passkeyButton: {
+        height: proportionalVerticalScale(44),
+    },
 })
+
+// 给可能卡住的异步操作加超时兜底，避免系统凭证弹窗不弹起时无限 loading
+const withTimeout = (promise, ms, message) => {
+    let timer
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), ms)
+    })
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
 
 const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const navigation = useNavigation()
@@ -155,6 +178,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     const [isFocused, setIsFocused] = useState(false)
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState({})
+    const [passkeyFailedVisible, setPasskeyFailedVisible] = useState(false)
     const userType = useSelector((state) => state.user.userType)
 
     const timerRef = useRef(null)
@@ -185,6 +209,8 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
     })
 
     const email = watch('email')
+    // 邮箱为空或格式不合法时，禁用登录按钮与 passkey 按钮
+    const isEmailInvalid = !EMAIL_REGEX.test(email || '')
 
     const handleFieldChange = (name, text, onChange) => {
         if (onChange) {
@@ -207,11 +233,27 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         const err = errors[name]
         return err?.message ? String(err.message) : undefined
     }
-    const storeData = async (value) => {
+    const storeData = async (value, loginEmail) => {
         try {
             await AsyncStorage.setItem('token', value)
             dispatch(setIsLoggedIn(true))
-            await refreshUserProfile()
+            const profileRes = await refreshUserProfile()
+            // step1 的 check-user-type 是未登录状态调的，passkey 登录更是完全不经过 step1，
+            // store 里的 userType 因此可能一直是 null，首页/资产页的充值入口会把老用户误判成需要绑卡。
+            // 这里带 token 再补一次。注意不能 await：请求被 PendingQueen 取消时 promise 永不 settle
+            // （request.js 的 `return new Promise(() => {})`），会把后面的跳转一起卡死。
+            const typeEmail = (profileRes?.data?.email || loginEmail || '').replace(/\s+/g, '')
+            if (typeEmail) {
+                getUserType({ email: typeEmail })
+                    .then((userTypeRes) => {
+                        if (userTypeRes?.extra?.code === 0) {
+                            dispatch(setUserType(userTypeRes.data))
+                        }
+                    })
+                    .catch((err) => {
+                        console.log('[ storeData getUserType ] >', err)
+                    })
+            }
             await replayPendingAction()
             if (step === 4) {
                 navigation.reset({
@@ -294,7 +336,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 pwd: encryptedPwd,
                 captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
-            console.log('[ response ] >', response)
 
             if (response.extra.code === 0) {
                 toast.show({
@@ -383,7 +424,6 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                 const res = await getUserType({
                     email: normalizedValues.email,
                 })
-                console.log('[ 邮箱类型 ] >', res)
                 if (res.extra.code === 0 && res.data.exists) {
                     dispatch(setUserType(res.data))
 
@@ -423,11 +463,11 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     device_id: 'app',
                 })
 
-                console.log('[ 登录返回 ] >', res)
-
                 if (res.extra.code === 0) {
-                    storeData(res.data?.token)
+                    // 显式传邮箱：initForm 里的 reset() 会清空表单，storeData 里再取就是空的了
+                    storeData(res.data?.token, allData.email || '')
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
+                    recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
@@ -449,14 +489,12 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     device_id: 'app',
                 })
 
-                console.log('[ 设置密码 ] >', res)
-
                 if (res.extra.code === 0) {
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
                     })
-                    storeData(res.data?.token)
+                    storeData(res.data?.token, allData.email || '')
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
@@ -556,6 +594,90 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
             routes: [{ name: 'BottomTabs', params: { screen: 'HomePage' } }],
         })
     }
+
+    const handlePasskeyLogin = async () => {
+        if (loginLoading) return
+
+        const ok = await trigger('email')
+        if (!ok) return
+
+        const loginEmail = (getValues('email') || '').replace(/\s+/g, '')
+
+        try {
+            if (!isPasskeySupported()) {
+                navigation.navigate('PassKeyUnsupported')
+                return
+                // toast.show({ message: t('passkey_device_not_supported'), type: 'error' })
+            }
+
+            // Android 上国产（无稳定 GMS）品牌或无可用凭证提供方的设备，无法使用通行密钥
+            if (Platform.OS === 'android') {
+                const supported = await isAndroidPasskeySupported()
+                if (!supported) {
+                    navigation.navigate('PassKeyUnsupported')
+                    return
+                }
+            }
+
+            setLoginLoading(true)
+            Keyboard.dismiss()
+
+            // 纯网络请求，超时较短
+            const beginRes = await withTimeout(
+                loginBegin({ email: loginEmail }),
+                20000,
+                'PasskeyTimeout',
+            )
+            if (beginRes?.extra?.code !== 0) {
+                setPasskeyFailedVisible(true)
+                return
+            }
+
+            let assertion
+            try {
+                const publicKey = beginRes.data?.publicKey ?? beginRes.data
+                // 系统凭证/指纹弹窗，给足用户操作时间；若弹窗根本没弹起会在超时后兜底
+                assertion = await withTimeout(getPasskey(publicKey), 45000, 'PasskeyTimeout')
+                if (!assertion) return
+            } catch (error) {
+                // 用户取消系统弹窗：静默返回（登录用的是 get，Android code 是 'Passkey Get' 而非 'Passkey Create'）
+                if (isPasskeyUserCancelled(error)) return
+                // iOS 未录入 Face ID/Touch ID：库在弹窗前直接抛 ERR_BIOMETRIC
+                if (error.code === 'ERR_BIOMETRIC') {
+                    toast.show({ message: t('passkey_biometric_required'), type: 'error' })
+                    return
+                }
+                toast.show({ message: t('passkey_create_fail'), type: 'error' })
+                return
+            }
+
+            const finishRes = await loginFinish({
+                id: assertion.id,
+                rawId: assertion.rawId,
+                type: assertion.type || 'public-key',
+                response: {
+                    authenticatorData: assertion.response.authenticatorData,
+                    clientDataJSON: assertion.response.clientDataJSON,
+                    signature: assertion.response.signature,
+                    userHandle: assertion.response.userHandle,
+                },
+                deviceId: '',
+            })
+
+            if (finishRes?.extra?.code === 0 && finishRes.data?.token) {
+                toast.show({ message: t_local.stonks_welcome_back, type: 'success' })
+                storeData(finishRes.data.token, loginEmail)
+            } else {
+                setPasskeyFailedVisible(true)
+            }
+        } catch (error) {
+            if (error?.message === 'UserCancelled') return
+            setPasskeyFailedVisible(true)
+        } finally {
+            setLoginLoading(false)
+        }
+    }
+
     const handleMainButtonPress = async () => {
         if (step === 1) {
             const ok = await trigger('email')
@@ -613,7 +735,11 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
-            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={30000} />
+            <PassKeyLoginFailedModal
+                visible={passkeyFailedVisible}
+                onClose={() => setPasskeyFailedVisible(false)}
+            />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />
@@ -646,14 +772,8 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                                 control={control}
                                 name="email"
                                 rules={{
-                                    validate: (value) => {
-                                        const num =
-                                            /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
-                                                value || '',
-                                            ) && (value || '').split('@')[0].length
-
-                                        return num || t_local.stonks_valid_email
-                                    },
+                                    validate: (value) =>
+                                        EMAIL_REGEX.test(value || '') || t_local.stonks_valid_email,
                                 }}
                                 render={({ field: { onChange, onBlur, value } }) => (
                                     <FormInput
@@ -929,12 +1049,34 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                         className="mt-8 rounded-full"
                         onPress={handleMainButtonPress}
                         loading={loginLoading}
+                        disabled={step === 1 && isEmailInvalid}
                         type="primary"
                         style={styles.actionButton}
                         textStyle={styles.actionButtonText}
                     >
                         {step < 3 ? t_local.stonks_continue : t_local.stonks_submit}
                     </AppButton>
+
+                    {step === 1 && (
+                        <>
+                            <AppText
+                                className="text-[--color-text] leading-normal"
+                                style={styles.orContent}
+                            >
+                                或
+                            </AppText>
+                            <AppButton
+                                type="darkdeal"
+                                className="rounded-full"
+                                style={styles.passkeyButton}
+                                textStyle={styles.actionButtonText}
+                                disabled={loginLoading || isEmailInvalid}
+                                onPress={handlePasskeyLogin}
+                            >
+                                {t('personal_center_passkey_title')}
+                            </AppButton>
+                        </>
+                    )}
 
                     {step == 2 && (
                         <View className="flex-row justify-start w-full mt-4">

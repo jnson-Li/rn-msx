@@ -216,17 +216,6 @@ export default function DailyProfitSheet({
 
         bottomCardRef.current?.close()
     }, [isOpen])
-    console.log('[ DailyProfitSheet ] >', {
-        startAsset,
-        startTime,
-        endAsset,
-        endTime,
-        netInflowAsset,
-        depositAmount,
-        withdrawAmount,
-        otherAmount,
-        todayProfit,
-    })
     return (
         <TypedBottomCard
             ref={bottomCardRef}

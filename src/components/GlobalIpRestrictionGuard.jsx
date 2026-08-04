@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useNavigation } from '@react-navigation/native'
 
 import { IpRestrictionContent } from '@/components/IpRestrictionModal'
 import { useModalStack } from '@/components/ModalStackProvider'
@@ -26,7 +25,6 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
     const [restrictedCountryCode, setRestrictedCountryCode] = useState('')
     const { regionLocationDetail, regionLocationFetchedAt } = useSelector((state) => state.appFlags)
     const dispatch = useDispatch()
-    const navigation = useNavigation()
     const { showModal, hideModal } = useModalStack()
     const isEnabled = enabled
     const isForceRestricted = restrictedCountryCode === 'US'
@@ -42,11 +40,8 @@ export default function GlobalIpRestrictionGuard({ enabled = true }) {
         await clearServiceToken()
         dispatch(resetMarketUiState())
         dispatch(clearAllMarketData())
+        // 跳转登录页由 clearSessionAndLogout 内部统一处理，这里不要再 reset 一次
         await clearSessionAndLogout()
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-        })
     }
 
     useEffect(() => {

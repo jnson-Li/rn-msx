@@ -193,6 +193,7 @@ export default function FavoritesContent({
         orderedList,
         getMarketFavoriteQuoteKey,
         isWsQuoteEnabled,
+        activeCategory,
     )
     const effectiveQuoteMap = isWsQuoteEnabled ? liveQuoteMap : quoteMap
     const [externalResetUnlockKey, setExternalResetUnlockKey] = useState('')
@@ -434,6 +435,7 @@ export default function FavoritesContent({
                 error={error}
                 hasRequested={hasRequested}
                 limit={limit}
+                mainTabKey="favorites"
                 activeCategoryKey={activeCategory}
                 sortUnlockKey={
                     externalResetUnlockKey

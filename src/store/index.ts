@@ -73,6 +73,9 @@ const rootReducer = (state: RootReducerState | undefined, action: { type: string
                 appType: state.user.appType,
             },
             appFlags: state.appFlags,
+            // 合约 WS v2 白名单与登录态无关：登出/切号不清空，避免重新登录后
+            // Bootstrap 未重挂导致白名单空窗、v2 合约误走 v1 下单接口。
+            contractWsV2: state.contractWsV2,
         }
     }
 
@@ -97,9 +100,6 @@ const appStore = configureStore({
 
 const persistor = persistStore(appStore)
 // persistor.purge()
-// persistor.subscribe(() => {
-//     console.log('Rehydrated state:', appStore.getState())
-// })
 
 export { appStore, persistor }
 export type RootState = ReturnType<typeof appStore.getState>

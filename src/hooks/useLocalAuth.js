@@ -46,7 +46,6 @@ export const useLocalAuth = () => {
             // disableDeviceFallback: Platform.OS === 'ios',
             fallbackLabel: '',
         })
-        console.log('生物识别result', result)
         if (result && !result?.success) {
             if (result?.error === 'lockout') {
                 showAlert('尝试次数过多，请稍后再试')

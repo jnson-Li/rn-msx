@@ -18,11 +18,12 @@ import RwaContractView from '@/features/trade/rwa-contract'
 import CryptoContractView from '@/features/trade/crypto-contract'
 import CryptoSpotView from '@/features/trade/crypto-spot'
 import { setTradeDefaultSymbolsByMode } from '@/store/slices/app-slice'
+import { buildOpeningSeedFromRoute, useOpeningQuoteMask } from '@/features/opening-countdown'
 
 export default function TradePage({ route }) {
     const dispatch = useDispatch()
     const navigation = useNavigation()
-    const { mode: initialMode, symbol: initialSymbol } = useTradeModeRoute(route)
+    const { mode: initialMode, symbol: initialSymbol, params: routeParams } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
     const [spotDetail, setSpotDetail] = useState(null)
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
@@ -32,6 +33,7 @@ export default function TradePage({ route }) {
     const contractPositions = useSelector(
         (state) => state.tradeContract.accountState.positions || [],
     )
+    const currentContractDetail = useSelector((state) => state.tradeContract.currentDetail)
     const hideRwaForRegion = shouldHideRwaMarketCategoriesForRegion(regionCountryCode)
     const visibleModes = useMemo(
         () =>
@@ -52,6 +54,19 @@ export default function TradePage({ route }) {
         initialSymbol,
         defaultSymbolsByMode: tradeDefaultSymbolsByMode,
     })
+
+    // 仅在路由显式带开盘字段、且 symbol 一致时生效；换币/切 Tab 清参后为空，不影响已开盘交易
+    const openingSeed = useMemo(
+        () => buildOpeningSeedFromRoute(routeParams, symbol),
+        [
+            routeParams?.openTime,
+            routeParams?.open_time,
+            routeParams?.openStatus,
+            routeParams?.open_status,
+            routeParams?.symbol,
+            symbol,
+        ],
+    )
 
     const hasExplicitRouteTarget = Boolean(route?.params?.mode && route?.params?.symbol)
 
@@ -83,6 +98,9 @@ export default function TradePage({ route }) {
             navigation.setParams({
                 mode: resolvedMode,
                 symbol: resolvedSymbol,
+                // 用 undefined 清掉开盘种子；null/0 均不是合法未开盘态（未开盘为 2）
+                openTime: undefined,
+                openStatus: undefined,
             })
         },
         [navigation, resolveActiveMode, symbolsByMode, tradeDefaultSymbolsByMode],
@@ -193,6 +211,17 @@ export default function TradePage({ route }) {
 
     useSyncTradeRealtimeTarget({ mode: activeMode, symbol, marklist })
 
+    const contractDetailForMask =
+        currentContractDetail?.symbol && String(currentContractDetail.symbol) === String(symbol)
+            ? currentContractDetail
+            : null
+    const { maskQuoteForOpening, onOpeningContentVisibleChange } = useOpeningQuoteMask(
+        `${activeMode}:${symbol || ''}`,
+        spotDetail,
+        contractDetailForMask,
+        openingSeed,
+    )
+
     // 离开现货类模式时清掉现货详情缓存
     useEffect(() => {
         if (activeMode !== 'spot' && activeMode !== 'cryptoSpot') {
@@ -212,21 +241,45 @@ export default function TradePage({ route }) {
     // 现货类 content 只在模式或品种切换时重建；合约区单独渲染以便注入共享 accountState。
     const nonContractContent = useMemo(() => {
         if (activeMode === 'cryptoSpot') {
-            return <CryptoSpotView symbol={symbol} onSpotDetailSync={setSpotDetail} />
+            return (
+                <CryptoSpotView
+                    symbol={symbol}
+                    openingSeed={openingSeed}
+                    onSpotDetailSync={setSpotDetail}
+                    onOpeningContentVisibleChange={onOpeningContentVisibleChange}
+                />
+            )
         }
 
         if (activeMode === 'spot') {
-            return <SpotTradeView symbol={symbol} onSpotDetailSync={setSpotDetail} />
+            return (
+                <SpotTradeView
+                    symbol={symbol}
+                    openingSeed={openingSeed}
+                    onSpotDetailSync={setSpotDetail}
+                    onOpeningContentVisibleChange={onOpeningContentVisibleChange}
+                />
+            )
         }
 
         return null
-    }, [activeMode, symbol])
+    }, [activeMode, onOpeningContentVisibleChange, openingSeed, symbol])
 
     const content = isContractMode ? (
         activeMode === 'rwaContract' ? (
-            <RwaContractView symbol={symbol} accountState={accountState} />
+            <RwaContractView
+                symbol={symbol}
+                accountState={accountState}
+                openingSeed={openingSeed}
+                onOpeningContentVisibleChange={onOpeningContentVisibleChange}
+            />
         ) : (
-            <CryptoContractView symbol={symbol} accountState={accountState} />
+            <CryptoContractView
+                symbol={symbol}
+                accountState={accountState}
+                openingSeed={openingSeed}
+                onOpeningContentVisibleChange={onOpeningContentVisibleChange}
+            />
         )
     ) : (
         nonContractContent
@@ -258,6 +311,7 @@ export default function TradePage({ route }) {
                     symbol={symbol}
                     spotDetail={spotDetail}
                     onContractSymbolSelect={handleContractSymbolSelect}
+                    maskQuoteForOpening={maskQuoteForOpening}
                 />
             }
             stickyHeader={contractStickyHeader}

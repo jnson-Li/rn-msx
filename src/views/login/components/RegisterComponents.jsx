@@ -5,9 +5,6 @@ import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
-import { Button, ButtonText } from '@/components/ui/button'
-
 // 业务 API
 import {
     sendEmailCode,
@@ -16,11 +13,7 @@ import {
     getUserType,
     xcardUserV3SendRegisterCode,
 } from '@/api/auth'
-import {
-    setIsLoggedIn,
-    setLoginOrRegister,
-    setUserType,
-} from '@/store/slices/userslices'
+import { setIsLoggedIn, setLoginOrRegister, setUserType } from '@/store/slices/userslices'
 
 import { md5Password } from '@/utils/crypto'
 import translations from './code-info'
@@ -30,19 +23,27 @@ import FormInput from '@/components/FormInput'
 import AliyunCaptcha from '@/components/AliyunCaptcha'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
+import BottomCard from '@/components/BottomCard'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import LoginBack from '@/assets/icon/LoginBack'
-import { CloseIcon } from '@/assets/icon'
+import { CloseIcon, DownArrow } from '@/assets/icon'
+import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import { useToast } from '@/hooks/useToast.jsx'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
+import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import {
     proportionalScale,
     proportionalVerticalScale,
     proportionalFontScale,
 } from '@/utils/size-matters'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
+
+const BIND_TYPE = {
+    XCARD: 'xcard',
+    INVITE: 'invite',
+}
 
 const DOMAINS = [
     '@gmail.com',
@@ -109,15 +110,35 @@ const styles = StyleSheet.create({
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(20),
     },
-    toggleRow: {
-        marginTop: proportionalVerticalScale(16),
+    bindTypeSelectorRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
-    toggleLabel: {
+    bindTypeSelector: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: proportionalScale(4),
+    },
+    bindTypeText: {
         fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(20),
     },
-    iconLeftSpacing: {
-        marginLeft: proportionalScale(4),
+    bindTypeDivider: {
+        width: proportionalScale(1),
+        height: proportionalVerticalScale(16),
+        marginHorizontal: proportionalScale(8),
+    },
+    bindTypeSheetOption: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: proportionalVerticalScale(12),
+        minHeight: proportionalVerticalScale(46),
+    },
+    bindTypeSheetOptionText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
     },
     descriptionText: {
         // paddingBottom: proportionalVerticalScale(32),
@@ -159,24 +180,19 @@ const styles = StyleSheet.create({
     rightSlotSmall: {
         minWidth: proportionalScale(20),
     },
-    modalTitle: {
+    tipSheetContent: {
+        gap: proportionalVerticalScale(24),
+        paddingBottom: proportionalVerticalScale(8),
+    },
+    tipSheetTitle: {
         fontSize: proportionalFontScale(18),
-        lineHeight: proportionalVerticalScale(24),
-    },
-    modalParagraph: {
-        marginTop: proportionalVerticalScale(16),
-        fontSize: proportionalFontScale(14),
         lineHeight: proportionalVerticalScale(22),
-        paddingHorizontal: proportionalScale(32),
+        textAlign: 'center',
+        width: '100%',
     },
-    modalButton: {
-        height: proportionalVerticalScale(44),
-        borderRadius: proportionalScale(99),
-        paddingHorizontal: proportionalScale(16),
-    },
-    modalButtonText: {
-        fontSize: proportionalFontScale(16),
-        lineHeight: proportionalVerticalScale(24),
+    tipSheetBody: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
     },
 })
 
@@ -197,10 +213,11 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     const [showSuggestions, setShowSuggestions] = useState(false)
     const [suggestions, setSuggestions] = useState([])
     const [isFocused, setIsFocused] = useState(false)
-    const [showInvitationCode, setShowInvitationCode] = useState(false)
-    const [xcardTip, setXcardTip] = useState(false)
+    const [bindType, setBindType] = useState(BIND_TYPE.XCARD)
 
     const timerRef = useRef(null)
+    const xcardTipSheetRef = useRef(null)
+    const bindTypeSheetRef = useRef(null)
     const aliyunCaptchaRef = useRef(null)
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
@@ -229,8 +246,40 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     })
 
     const email = watch('email')
-    const xcardValue = watch('xcard')
-    const invitationValue = watch('invitationCode')
+    const isXcardBind = bindType === BIND_TYPE.XCARD
+
+    const bindTypeLeftIcon = (
+        <View style={styles.bindTypeSelectorRow}>
+            <Pressable
+                style={styles.bindTypeSelector}
+                onPress={() => bindTypeSheetRef.current?.open()}
+                hitSlop={8}
+            >
+                <AppText
+                    className="text-[--color-text]"
+                    style={styles.bindTypeText}
+                    fontFamily="medium"
+                    numberOfLines={1}
+                >
+                    {isXcardBind
+                        ? t_local.stonks_bind_type_xcard
+                        : t_local.stonks_bind_type_invite}
+                </AppText>
+                <DownArrow size={proportionalScale(16)} />
+            </Pressable>
+            <View className="bg-[--color-border-line]" style={styles.bindTypeDivider} />
+        </View>
+    )
+
+    const handleSelectBindType = (type) => {
+        if (type !== bindType) {
+            setBindType(type)
+            setValue('xcard', '', { shouldValidate: false, shouldDirty: false })
+            setValue('invitationCode', '', { shouldValidate: false, shouldDirty: false })
+            clearErrors(['xcard', 'invitationCode'])
+        }
+        bindTypeSheetRef.current?.close()
+    }
 
     const handleFieldChange = (name, text, onChange) => {
         if (onChange) {
@@ -275,7 +324,6 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 code_type: 'register',
                 captcha_verify_param: buildAliyunCaptchaParams(captchaResult),
             })
-            console.log('[ response ] >', response)
 
             if (response.extra.code === 0) {
                 toast.show({
@@ -320,8 +368,17 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     }
 
     const onSubmit = async (values) => {
-        const cleanXcard = values.xcard ? values.xcard.replace(/\s/g, '') : ''
-        const currentData = { ...formData, ...values, xcard: cleanXcard }
+        const cleanXcard =
+            bindType === BIND_TYPE.XCARD && values.xcard ? values.xcard.replace(/\s/g, '') : ''
+        const cleanInvite =
+            bindType === BIND_TYPE.INVITE && values.invitationCode ? values.invitationCode : ''
+        const currentData = {
+            ...formData,
+            ...values,
+            xcard: cleanXcard,
+            invitationCode: cleanInvite,
+            bindType,
+        }
         setFormData(currentData)
 
         if (step === 1) {
@@ -395,6 +452,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         } finally {
             setCountdown(0)
             setFirstMAC(false)
+            setBindType(BIND_TYPE.XCARD)
             reset()
             dispatch(setLoginOrRegister('login'))
         }
@@ -404,14 +462,16 @@ const RegisterComponents = ({ setMACCodeModal }) => {
         try {
             Keyboard.dismiss()
             const encryptedPwd = await md5Password(data.password || '')
+            const selectedBindType = data.bindType || bindType
             const res = await xcardUserRegisterV2({
                 email: data.email,
                 email_code: data.code,
                 pwd: encryptedPwd,
                 confirm_pwd: encryptedPwd,
                 device_id: 'app',
-                inviteCode: data.invitationCode,
-                cardNumber: data.xcard?.replace(/\s/g, ''),
+                ...(selectedBindType === BIND_TYPE.INVITE
+                    ? { inviteCode: data.invitationCode || '' }
+                    : { cardNumber: data.xcard?.replace(/\s/g, '') || '' }),
             })
 
             if (res.extra.code === 0) {
@@ -419,6 +479,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     message: t_local.stonks_register_success,
                     type: 'success',
                 })
+                recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                 await storeData(res.data?.token, data.email)
                 initForm()
             } else {
@@ -507,7 +568,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
 
     return (
         <View className="flex-1">
-            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={30000} />
             <HStack className="items-center justify-between w-full">
                 <Pressable onPress={() => (step > 1 ? setStep(step - 1) : goToLogin())}>
                     <LoginBack size={proportionalScale(26)} />
@@ -617,97 +678,62 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                                     className="text-[14px] text-[--color-text]"
                                     style={styles.sectionLabel}
                                 >
-                                    {t_local.stonks_bind_xcard}
+                                    {t_local.stonks_bind_optional}
                                 </AlignAndroidText>
-                                <Pressable onPress={() => setXcardTip(true)}>
-                                    <Icon
-                                        icon="&#xe6b9;"
-                                        size={proportionalScale(14)}
-                                        className="text-[--color-text-disabled]"
-                                    />
-                                </Pressable>
+                                {isXcardBind ? (
+                                    <Pressable onPress={() => xcardTipSheetRef.current?.open()}>
+                                        <Icon
+                                            icon="&#xe6b9;"
+                                            size={proportionalScale(14)}
+                                            className="text-[--color-text-disabled]"
+                                        />
+                                    </Pressable>
+                                ) : null}
                             </HStack>
 
-                            <Controller
-                                control={control}
-                                name="xcard"
-                                rules={{
-                                    validate: (value) => {
-                                        if (!value) return true // 如果为空，校验通过（因为是可选）
-                                        const pureNumber = value.replace(/\s/g, '') // 去掉格式化空格
-                                        return (
-                                            /^\d{16}$/.test(pureNumber) ||
-                                            t_local.stonks_invalid_xcard_number
-                                        )
-                                    },
-                                }}
-                                render={({ field: { value, onChange } }) => (
-                                    <FormInput
-                                        editable={!invitationValue}
-                                        placeholder={t_local.stonks_input_xcard_number}
-                                        inputWrapperClassName={
-                                            !!invitationValue
-                                                ? 'bg-[--color-background-primary100]'
-                                                : ''
-                                        }
-                                        keyboardType="numeric"
-                                        value={value}
-                                        onChangeText={(t) => onChange(formatCardNumber(t))}
-                                        error={errors.xcard?.message}
-                                        inputWrapperStyle={styles.inputWrapper}
-                                        inputStyle={styles.inputText}
-                                        errorStyle={styles.errorText}
-                                    />
-                                )}
-                            />
-                            <Pressable
-                                className="flex-row items-center mt-4"
-                                style={styles.toggleRow}
-                                onPress={() => setShowInvitationCode(!showInvitationCode)}
-                            >
-                                <AlignAndroidText
-                                    fontWeight="medium"
-                                    className="text-[14px] text-[--color-text]"
-                                    style={styles.toggleLabel}
-                                >
-                                    {t_local.stonks_invite_code_optional}
-                                </AlignAndroidText>
-                                <Icon
-                                    icon="&#xe69b;"
-                                    className="ml-1 text-[--color-text]"
-                                    size={proportionalScale(16)}
-                                    style={[
-                                        styles.iconLeftSpacing,
-                                        {
-                                            transform: [
-                                                {
-                                                    rotate: showInvitationCode ? '180deg' : '0deg',
-                                                },
-                                            ],
+                            {isXcardBind ? (
+                                <Controller
+                                    control={control}
+                                    name="xcard"
+                                    rules={{
+                                        validate: (value) => {
+                                            if (!value) return true
+                                            const pureNumber = value.replace(/\s/g, '')
+                                            return (
+                                                /^\d{16}$/.test(pureNumber) ||
+                                                t_local.stonks_invalid_xcard_number
+                                            )
                                         },
-                                    ]}
+                                    }}
+                                    render={({ field: { value, onChange } }) => (
+                                        <FormInput
+                                            placeholder={t_local.stonks_input_bind_xcard}
+                                            keyboardType="numeric"
+                                            value={value}
+                                            onChangeText={(text) =>
+                                                onChange(formatCardNumber(text))
+                                            }
+                                            error={errors.xcard?.message}
+                                            inputWrapperStyle={styles.inputWrapper}
+                                            inputStyle={styles.inputText}
+                                            errorStyle={styles.errorText}
+                                            leftIcon={bindTypeLeftIcon}
+                                        />
+                                    )}
                                 />
-                            </Pressable>
-                            {showInvitationCode && (
+                            ) : (
                                 <Controller
                                     control={control}
                                     name="invitationCode"
                                     render={({ field: { value, onChange } }) => (
                                         <FormInput
-                                            containerStyle={{
-                                                marginTop: proportionalVerticalScale(8),
-                                            }}
-                                            editable={!xcardValue}
-                                            placeholder={t_local.login_input_invite}
+                                            placeholder={t_local.stonks_input_bind_invite}
                                             value={value}
                                             onChangeText={onChange}
-                                            inputWrapperClassName={
-                                                !!xcardValue
-                                                    ? 'bg-[--color-background-primary100]'
-                                                    : ''
-                                            }
+                                            autoCapitalize="none"
                                             inputWrapperStyle={styles.inputWrapper}
                                             inputStyle={styles.inputText}
+                                            leftIcon={bindTypeLeftIcon}
                                         />
                                     )}
                                 />
@@ -885,49 +911,52 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     </AppButton>
                 </View>
             </View>
-            <Modal
-                isOpen={xcardTip}
-                onClose={() => {
-                    setXcardTip(false)
-                }}
-            >
-                <ModalBackdrop />
-                <ModalContent>
-                    <ModalBody>
-                        <AppText
-                            className="text-[--color-text] text-center text-[18px] font-medium "
-                            style={styles.modalTitle}
-                            fontFamily="medium"
-                        >
-                            {t('common_notice')}
-                        </AppText>
-                        <AppText
-                            className="text-[--color-text] mt-4"
-                            style={styles.modalParagraph}
-                            fontFamily="regular"
-                        >
-                            {t_local.stonks_xcard_card_number_required_tip}
-                        </AppText>
-                    </ModalBody>
-
-                    <ModalFooter className="flex-row items-center justify-center h-14 border-t border-[--color-border-line]">
-                        <Button
-                            className="items-center justify-center w-full h-12 rounded-lg"
-                            style={styles.modalButton}
-                            onPress={() => {
-                                setXcardTip(false)
-                            }}
-                        >
-                            <ButtonText
-                                className="text-[--color-text] font-[500]"
-                                style={styles.modalButtonText}
-                            >
-                                {t('ok_component_okline_common_confirm')}
-                            </ButtonText>
-                        </Button>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
+            <BottomCard ref={xcardTipSheetRef} scrollEnabled={false}>
+                <View style={styles.tipSheetContent}>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.tipSheetTitle}
+                        fontFamily="medium"
+                    >
+                        {t('common_notice')}
+                    </AppText>
+                    <AppText
+                        className="text-[--color-text-weak]"
+                        style={styles.tipSheetBody}
+                        fontFamily="regular"
+                    >
+                        {t_local.stonks_xcard_card_number_required_tip}
+                    </AppText>
+                </View>
+            </BottomCard>
+            <BottomCard ref={bindTypeSheetRef} scrollEnabled={false}>
+                <Pressable
+                    style={styles.bindTypeSheetOption}
+                    onPress={() => handleSelectBindType(BIND_TYPE.XCARD)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.bindTypeSheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {t_local.stonks_bind_xcard_option}
+                    </AppText>
+                    {isXcardBind ? <ChooseIcon size={proportionalScale(20)} /> : null}
+                </Pressable>
+                <Pressable
+                    style={styles.bindTypeSheetOption}
+                    onPress={() => handleSelectBindType(BIND_TYPE.INVITE)}
+                >
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.bindTypeSheetOptionText}
+                        fontFamily="medium"
+                    >
+                        {t_local.stonks_bind_type_invite}
+                    </AppText>
+                    {!isXcardBind ? <ChooseIcon size={proportionalScale(20)} /> : null}
+                </Pressable>
+            </BottomCard>
         </View>
     )
 }

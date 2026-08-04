@@ -8,7 +8,6 @@ export default function WebViewSync() {
 
     // ✅ theme 同步
     useEffect(() => {
-        console.log('[RN] sync theme -> H5', theme)
         syncTheme(theme || 'light')
     }, [theme])
 

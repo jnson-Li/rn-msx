@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -11,6 +11,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { formatDecimalInput, getDecimalInputMaxLength } from '@/utils/utils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -23,6 +24,7 @@ export default function ContractTakeProfitStopLossSection({
     stopLossPrice,
     onTakeProfitChange,
     onStopLossChange,
+    pricePrecision = 2,
     style,
 }) {
     const { t, i18n } = useTranslation()
@@ -71,11 +73,13 @@ export default function ContractTakeProfitStopLossSection({
                         label={tpLabel}
                         value={takeProfitPrice}
                         onChangeText={onTakeProfitChange}
+                        pricePrecision={pricePrecision}
                     />
                     <FloatingUnitField
                         label={slLabel}
                         value={stopLossPrice}
                         onChangeText={onStopLossChange}
+                        pricePrecision={pricePrecision}
                         style={styles.secondInput}
                     />
                 </View>
@@ -84,17 +88,34 @@ export default function ContractTakeProfitStopLossSection({
     )
 }
 
-function FloatingUnitField({ label, value, onChangeText, unit = 'USDT', style }) {
+function FloatingUnitField({
+    label,
+    value,
+    onChangeText,
+    pricePrecision = 2,
+    unit = 'USDT',
+    style,
+}) {
+    const handleChangeText = useCallback(
+        (text) => {
+            onChangeText?.(formatDecimalInput(text, pricePrecision))
+        },
+        [onChangeText, pricePrecision],
+    )
+
     return (
         <View style={style}>
             <FloatingTextInput
                 label={label}
                 value={value}
-                onChangeText={onChangeText}
+                onChangeText={handleChangeText}
                 className="!bg-[--background-color-bg-rh]"
                 containerStyle={styles.floatInput}
                 inputHeight={18}
                 labelStyle={styles.floatLabel}
+                inputFieldProps={{
+                    maxLength: getDecimalInputMaxLength(value, pricePrecision),
+                }}
                 rightElement={
                     unit ? (
                         <AppText
@@ -116,7 +137,6 @@ const styles = StyleSheet.create({
     checkboxRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: scaleUp(12),
         gap: scaleUp(4),
     },
     toggleLabelPressable: {

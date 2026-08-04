@@ -253,6 +253,19 @@ export const formatDecimalInput = (text, decimalPlaces = 2) => {
     return cleaned
 }
 
+/**
+ * 小数位已满时锁住 TextInput maxLength，从原生层拦截多余按键，避免先显示再截断的闪烁。
+ * 未满精度时不限制，以便继续输入整数位或小数位。
+ */
+export const getDecimalInputMaxLength = (value, decimalPlaces = 2) => {
+    if (decimalPlaces < 0) return undefined
+    const str = String(value ?? '')
+    if (!str.includes('.')) return undefined
+    const frac = str.split('.')[1] ?? ''
+    if (frac.length < decimalPlaces) return undefined
+    return str.length
+}
+
 export const truncateDecimals = (value, decimals) => {
     if (!value) return '0'
 
@@ -264,14 +277,22 @@ export const truncateDecimals = (value, decimals) => {
     return `${integerPart}.${decimalPart.substring(0, decimals)}`
 }
 export const truncateDecimals5 = (value, decimals) => {
-    if (!value) return '--'
+    if (value === null || value === undefined || value === '') return '--'
 
-    const strValue = String(value)
-    if (!strValue.includes('.')) return strValue
-    const [integerPart, decimalPart] = strValue.split('.')
-    if (decimalPart.length <= decimals) return strValue
+    const strValue = String(value).trim()
+    if (!strValue || strValue === '--') return '--'
 
-    return `${integerPart}.${decimalPart.substring(0, decimals)}`
+    const numericValue = Number(strValue)
+    if (!Number.isFinite(numericValue)) return '--'
+
+    const sign = strValue.startsWith('-') ? '-' : ''
+    const absValue = strValue.replace(/^-/, '')
+    const [integerPart, decimalPart = ''] = absValue.split('.')
+    const safeDecimals = Number.isInteger(decimals) && decimals >= 0 ? decimals : 0
+    const truncatedDecimal = decimalPart.substring(0, safeDecimals).padEnd(safeDecimals, '0')
+
+    if (safeDecimals <= 0) return `${sign}${integerPart || '0'}`
+    return `${sign}${integerPart || '0'}.${truncatedDecimal}`
 }
 
 export const truncateDecimals3 = (value, decimals = 2) => {
@@ -386,6 +407,37 @@ export const obfuscateEmail = (email) => {
         // 正常情况：前三位 + *** + 后三位
         return `${localPart.substring(0, 3)}***${localPart.substring(localPart.length - 3)}@${domain}`
     }
+}
+
+// 邮箱脱敏函数（短版）：本地部分显示「前2位 + ** + 末位」，
+// 域名显示「首位 + ** + 末位」，中间统一用固定两个 * 代替。
+// 例如：rocky123@gmail.com → ro**3@g**m
+export const obfuscateEmailShort = (email) => {
+    // 安全判断：如果email为空或不是字符串，返回默认值
+    if (!email || typeof email !== 'string') {
+        return '**@**'
+    }
+
+    // 检查邮箱格式是否有效
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+        return '**@**'
+    }
+
+    // 分割本地部分和域名部分
+    const [localPart, domain] = email.split('@')
+
+    // 本地部分：前2位 + ** + 末位（长度不足时直接补 **）
+    const maskedLocal =
+        localPart.length <= 2
+            ? `${localPart}**`
+            : `${localPart.slice(0, 2)}**${localPart.slice(-1)}`
+
+    // 域名部分：首位 + ** + 末位
+    const maskedDomain =
+        domain.length <= 1 ? `${domain}**` : `${domain.slice(0, 1)}**${domain.slice(-1)}`
+
+    return `${maskedLocal}@${maskedDomain}`
 }
 
 export const truncateDecimals2 = (value, decimals) => {

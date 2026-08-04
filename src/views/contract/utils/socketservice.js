@@ -25,7 +25,6 @@ class SocketService {
 
             if (nextState === 'background' || nextState === 'inactive') {
                 // 进入后台：立刻关闭连接，禁止在后台发起无效重连，重置计数
-                console.log('[TradingWebSocket] app backgrounded, closing connection')
                 this.manuallyClosed = true
                 this.clearReconnectTimer()
                 this.reconnectAttempts = 0
@@ -38,7 +37,6 @@ class SocketService {
                 this.isConnected = false
             } else if (nextState === 'active' && prev !== 'active') {
                 // 回到前台：重置状态并重新连接
-                console.log('[TradingWebSocket] app foregrounded, reconnecting')
                 this.manuallyClosed = false
                 this.reconnectAttempts = 0
                 this.connect().catch((error) => {
@@ -115,11 +113,6 @@ class SocketService {
                                 this.isConnecting = false
                                 this.reconnectAttempts = 0
                                 this.pendingConnectPromise = null
-
-                                console.log('[TradingWebSocket] connected', {
-                                    url: socketUrl,
-                                    readyState: this.getReadyStateLabel(),
-                                })
 
                                 this.resubscribeCurrentSubscription()
                                 resolve()
@@ -218,9 +211,6 @@ class SocketService {
             this.currentSubscription.callbacks.add(callback)
 
             if (JSON.stringify(this.currentSubscription.marklist) !== JSON.stringify(marklist)) {
-                console.log('[TradingWebSocket] update subscription marklist', {
-                    subscriptionKey,
-                })
                 this.currentSubscription.marklist = marklist
 
                 if (this.isConnected) {
@@ -229,10 +219,6 @@ class SocketService {
             }
         } else {
             if (this.currentSubscription && this.currentSubscription.key !== subscriptionKey) {
-                console.log('[TradingWebSocket] replace subscription', {
-                    from: this.currentSubscription.key,
-                    to: subscriptionKey,
-                })
                 this.sendUnsubscriptionRequest(this.currentSubscription.key)
             }
 
@@ -268,7 +254,6 @@ class SocketService {
             }
 
             this.currentSubscription = null
-            console.log('[TradingWebSocket] unsubscribed', { subscriptionKey })
         }
     }
 
@@ -280,7 +265,6 @@ class SocketService {
                 marklist,
             }
 
-            console.log('[TradingWebSocket] send subscribe', message)
             this.ws.send(JSON.stringify(message))
             return true
         }
@@ -299,7 +283,6 @@ class SocketService {
                 symbol: subscriptionKey,
             }
 
-            console.log('[TradingWebSocket] send unsubscribe', message)
             this.ws.send(JSON.stringify(message))
             return true
         }
@@ -313,9 +296,6 @@ class SocketService {
 
     resubscribeCurrentSubscription() {
         if (this.currentSubscription) {
-            console.log('[TradingWebSocket] resubscribe after reconnect', {
-                subscriptionKey: this.currentSubscription.key,
-            })
             this.sendSubscriptionRequest(
                 this.currentSubscription.key,
                 this.currentSubscription.marklist,
@@ -338,12 +318,6 @@ class SocketService {
         const nextAttempt = this.reconnectAttempts + 1
         const delay = this.reconnectInterval * Math.pow(1.5, this.reconnectAttempts)
 
-        console.log('[TradingWebSocket] schedule reconnect', {
-            attempt: nextAttempt,
-            maxReconnectAttempts: this.maxReconnectAttempts,
-            delay,
-        })
-
         this.reconnectTimer = setTimeout(() => {
             this.reconnectTimer = null
             this.reconnectAttempts = nextAttempt
@@ -365,11 +339,6 @@ class SocketService {
         this.isConnecting = false
 
         if (this.ws) {
-            console.log('[TradingWebSocket] disconnect', {
-                code,
-                reason,
-                readyState: this.getReadyStateLabel(),
-            })
             this.ws.close(code, reason)
             this.ws = null
         }

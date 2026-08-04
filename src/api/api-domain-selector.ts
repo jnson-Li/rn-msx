@@ -14,12 +14,9 @@ const KLINE_WEBSOCKET_PATH = '/api/v1/ws/kline'
 const CONTRACT_V2_WEBSOCKET_PATH = '/api/v1/futures/ws'
 
 const PRODUCTION_WEBVIEW_DOMAIN_POOL = [
-    // 'https://app1.fluxarazenqiopulseva.mobi',
-    // 'https://app2.nexlyravortixlumora.tech',
-    // 'https://app3.orbitexnovaraechoza.site',
-    'https://app1.fdahuiugga2da9cc.com',
-    'https://app1.skuyigbjda999adx.com',
-    'https://app1.jkioujhgga8888kkox.com',
+    'https://app1.fluxarazenqiopulseva.mobi',
+    'https://app2.nexlyravortixlumora.tech',
+    'https://app3.orbitexnovaraechoza.site',
 ]
 
 type CachedApiDomain = {
@@ -36,6 +33,13 @@ let consecutiveTimeoutCount = 0
 const normalizeBaseURL = (value: string) => value.replace(/\/+$/, '')
 
 const isProductionApi = () => normalizeBaseURL(API_ENV_FLAG_URL) === normalizeBaseURL(PROD_API_URL)
+
+/**
+ * 是否连的正式环境。以 API 域名判断，不看 EXPO_PUBLIC_APP_VARIANT：
+ * production / production-android / preview-pro 三个 profile 都指向正式域名，
+ * 按 variant 名判断会漏掉后两个（正式 WAF 会 403）。
+ */
+export const isProductionApiEnv = () => isProductionApi()
 
 const isProductionWebViewDomain = (baseURL: string) => {
     const normalizedBaseURL = normalizeBaseURL(baseURL)

@@ -119,7 +119,6 @@ const HKStockContractsList = ({ navigation, close }) => {
 
         getStockContractProducts(paramsRef.current)
             .then((res) => {
-                console.log('[ HK----港股合约列表] >', res.data?.count)
                 if (res.data?.list?.length && res.data?.list?.length > 0) {
                     setContractStonkList(res.data.list)
                     // pageRef.current = res.data.list.length

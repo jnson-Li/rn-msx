@@ -47,7 +47,6 @@ export default function RegionCountryBootstrap() {
         location()
             .then((res) => {
                 const data = res.data
-                console.log('[ REGION ] >', data)
                 dispatch(setRegionCountryCode(data?.countryCode))
 
                 if (data != null && typeof data === 'object' && !Array.isArray(data)) {
@@ -56,8 +55,6 @@ export default function RegionCountryBootstrap() {
                     dispatch(setRegionLocationDetail(undefined))
                 }
                 dispatch(setRegionLocationFetchedAt(Date.now()))
-
-                console.log('获取地区成功', data)
             })
             .catch((e) => {
                 // 失败时保留 persist 里的上次 regionCountryCode / regionLocationDetail，不清空
@@ -86,7 +83,6 @@ export default function RegionCountryBootstrap() {
         getHomeBannerConfig()
             .then((res) => {
                 const data = res.data
-                console.log('[ HOME_BANNER_CONFIG ] >', data)
 
                 if (Array.isArray(data)) {
                     dispatch(setHomeBannerConfig(data as Record<string, unknown>[]))

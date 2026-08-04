@@ -18,11 +18,13 @@ import {
 } from '@/utils/size-matters'
 import { truncateDecimals } from '@/utils/utils.js'
 import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
+import { isMiniTickerDashPlaceholder } from '@/features/market/realtime/miniTickerUtils'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
 const hasValue = (value) => value !== undefined && value !== null && value !== ''
+const isQuotePlaceholder = (value) => isMiniTickerDashPlaceholder(value)
 
 const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     displaySymbol,
@@ -51,8 +53,12 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
     const skeletonHighlight = theme === 'light' ? '#ffffff' : '#666666'
     const hasDisplaySymbol = hasValue(displaySymbol)
     const hasDisplayPrice = hasValue(price)
-    const hasDisplayChange = hasValue(change) && hasValue(changePercent)
-    const isNegativeChange = Number(change) < 0
+    const priceIsPlaceholder = isQuotePlaceholder(price)
+    const changeIsPlaceholder = isQuotePlaceholder(changePercent)
+    const hasDisplayChange =
+        (hasValue(change) && hasValue(changePercent)) || changeIsPlaceholder
+    const isNegativeChange =
+        !changeIsPlaceholder && hasValue(change) && Number(change) < 0
     const favoriteIconProps = forceFavoriteDark
         ? {
               fill: isFavorite ? '#FEAE2B' : '#000000',
@@ -129,8 +135,15 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {'$' +
-                                        formatNumberWithCommasFixed2(price, '--', precision, false)}
+                                    {priceIsPlaceholder
+                                        ? '$--'
+                                        : '$' +
+                                          formatNumberWithCommasFixed2(
+                                              price,
+                                              '--',
+                                              precision,
+                                              false,
+                                          )}
                                 </AppText>
                             ) : (
                                 renderSkeleton(styles.priceSkeleton)
@@ -140,26 +153,32 @@ const TradeSymbolHeader = React.memo(function TradeSymbolHeader({
                                     className="flex-row items-center"
                                     // style={{ backgroundColor: 'blue' }}
                                 >
-                                    <Icon
-                                        size={scaleUp(16)}
-                                        className={`font-[500]  ${
-                                            isNegativeChange
-                                                ? 'text-[--color-text-down]'
-                                                : 'rotate-180 text-[--color-text-up]'
-                                        }`}
-                                        icon="&#xe62a;"
-                                    />
+                                    {!changeIsPlaceholder ? (
+                                        <Icon
+                                            size={scaleUp(16)}
+                                            className={`font-[500]  ${
+                                                isNegativeChange
+                                                    ? 'text-[--color-text-down]'
+                                                    : 'rotate-180 text-[--color-text-up]'
+                                            }`}
+                                            icon="&#xe62a;"
+                                        />
+                                    ) : null}
                                     <AppText
                                         className={`font-[500] flex flex-row items-center text-right ${
-                                            isNegativeChange
-                                                ? 'text-[--color-text-down]'
-                                                : 'text-[--color-text-up]'
+                                            changeIsPlaceholder
+                                                ? 'text-[--color-text]'
+                                                : isNegativeChange
+                                                  ? 'text-[--color-text-down]'
+                                                  : 'text-[--color-text-up]'
                                         }`}
                                         style={styles.changeText}
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {truncateDecimals(changePercent, 2) + '%'}
+                                        {changeIsPlaceholder
+                                            ? '--'
+                                            : truncateDecimals(changePercent, 2) + '%'}
                                     </AppText>
                                 </HStack>
                             ) : (

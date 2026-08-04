@@ -6,7 +6,7 @@ import React, {
     useRef,
     useState,
 } from 'react'
-import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Keyboard, Modal, StyleSheet, View } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { getAliyunCaptchaConfig, normalizeAliyunCaptchaLang } from '@/utils/aliyun-captcha'
 
@@ -203,6 +203,10 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVe
         setVisible(false)
         setLoading(false)
 
+        // iOS：验证码弹窗（WebView）关闭后，第一响应者可能仍停留在已隐藏的弹窗上，
+        // 导致后续验证码输入框点击无法拉起键盘。关闭时主动重置一次响应者状态。
+        Keyboard.dismiss()
+
         const pending = pendingRef.current
         pendingRef.current = null
         pending?.resolve(value)
@@ -287,7 +291,6 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVe
                 }
 
                 if (!onVerify) {
-                    console.log('[AliyunCaptcha] 拼图验证成功1:', payload)
                     resolveCaptchaVerify(payload.requestId, true)
                     close(payload)
                     return
@@ -299,10 +302,6 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVe
                         resolveCaptchaVerify(payload.requestId, passed)
 
                         if (passed) {
-                            console.log(
-                                '[AliyunCaptcha] 拼图验证成功2:',
-                                value === true ? payload : value,
-                            )
                             close(value === true ? payload : value)
                         } else {
                             console.warn('[AliyunCaptcha] 拼图验证失败: 业务校验未通过', {
@@ -319,7 +318,6 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVe
             }
 
             if (message.type === 'success') {
-                console.log('[AliyunCaptcha] 拼图验证成功3:', message.payload || null)
                 close(message.payload || null)
                 return
             }
@@ -342,13 +340,12 @@ const AliyunCaptcha = forwardRef(({ lang = 'en', timeout = DEFAULT_TIMEOUT, onVe
         [close, onVerify, resolveCaptchaVerify],
     )
 
+    if (!visible) {
+        return null
+    }
+
     return (
-        <Modal
-            visible={visible}
-            transparent
-            animationType="fade"
-            onRequestClose={() => close(null)}
-        >
+        <Modal visible transparent animationType="fade" onRequestClose={() => close(null)}>
             <View style={styles.backdrop}>
                 <WebView
                     ref={webViewRef}

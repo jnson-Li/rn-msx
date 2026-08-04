@@ -10,7 +10,13 @@ export function useContractPageBootstrap(symbol) {
     useEffect(() => {
         let cancelled = false
 
-        if (!symbol) return
+        if (!symbol) {
+            dispatch(setTradeContractDetail(null))
+            return undefined
+        }
+
+        // 换币先清空，避免顶栏用旧详情/WS 提前揭开骨架
+        dispatch(setTradeContractDetail(null))
 
         const run = async () => {
             try {

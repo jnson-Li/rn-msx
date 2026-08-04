@@ -18,7 +18,6 @@ export default function GlobalTransfer() {
     useEffect(() => {
         getUserType({ email: userInfo?.email })
             .then((res) => {
-                console.log('[ getUserType ] >', res)
                 setUserType(res.data?.userType)
             })
             .catch((err) => {

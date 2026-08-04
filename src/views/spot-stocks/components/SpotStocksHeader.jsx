@@ -49,7 +49,6 @@ const SpotStocksHeader = ({ currentUS }) => {
 
     const { isConnected, messages, connect, send, resetReconnectAttempts, error } = useWebSocket({
         onMessage: (message) => {
-            // console.log('Received:', message)
             setGoodsRWA(message)
             // emitter.emit('kline', message)
         },
@@ -59,8 +58,6 @@ const SpotStocksHeader = ({ currentUS }) => {
         autoReconnect: true,
         reconnectInterval: 10000,
     })
-    // console.log('[ 收到messages ] >', isConnected, currentUS?.price, goodsRWA)
-    // console.log('[ detailInfo ] >', detailInfo, currentUS)
     // const onRefresh = useCallback(() => {
     //     setRefreshing(true)
     //     wait(2000).then(async () => {
@@ -70,7 +67,6 @@ const SpotStocksHeader = ({ currentUS }) => {
     // }, [detailInfo?.symbol])
     const handleSendSubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 开始订阅 ] >', 'subscribe', currentUS.symbol, period)
             send({
                 action: 'subscribe',
                 symbol: `${
@@ -86,7 +82,6 @@ const SpotStocksHeader = ({ currentUS }) => {
     }
     const handleSendUnsubscribe = () => {
         if (isConnected && currentUS?.symbol) {
-            console.log('[ 取消订阅 ] >', 'unsubscribe', currentUS.symbol, period)
             send({
                 action: 'unsubscribe',
                 symbol: `${

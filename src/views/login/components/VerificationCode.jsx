@@ -24,6 +24,7 @@ import {
 } from '@/api/auth'
 import { setLoginOrRegister } from '@/store/slices/userslices'
 import { md5Password } from '@/utils/crypto'
+import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import { useToast } from '@/hooks/useToast.jsx'
 import Icon from '@/components/Icon'
 import FormInput from '@/components/FormInput'
@@ -479,6 +480,7 @@ const VerificationCode = () => {
             }
 
             if (type === 'change') {
+                recordAccountActivity(ActivityType.CHANGE_PASSWORD)
                 const encryptedPwdOld = await md5Password(allData.passwordOld || '')
                 const encryptedPwdNew = await md5Password(allData.password || '')
                 const encryptedPwdNew2 = await md5Password(allData.password2 || '')
@@ -1267,7 +1269,7 @@ const VerificationCode = () => {
                     </ModalFooter>
                 </ModalContent>
             </Modal>
-            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={0} />
+            <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={30000} />
         </SafeAreaView>
     )
 }

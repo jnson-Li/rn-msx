@@ -45,11 +45,21 @@ export default function selectNetworkScreen({ route, navigation }) {
                 time: '≈5 ' + t('account_asset_minutes'),
             },
         ]
+        if (name === 'USDG') {
+            return [
+                {
+                    netWork: 'Robinhood',
+                    subtitle: 'Robinhood',
+                    img: require('@/assets/images/chain-logo/Robinhood.png'),
+                    time: '≈5 ' + t('account_asset_minutes'),
+                },
+            ]
+        }
         if (name === 'USDC') {
             return allNetworks.filter((item) => item.netWork !== 'TRON')
         }
         return allNetworks
-    }, [name])
+    }, [name, t])
 
     // 设置导航栏
     useLayoutEffect(() => {

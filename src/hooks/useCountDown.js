@@ -1,15 +1,37 @@
-import { useEffect, useState } from 'react'
-import { useIsFocused } from '@react-navigation/native'
+import { useContext, useEffect, useState } from 'react'
+import { NavigationContext } from '@react-navigation/native'
+import { getServerNow, subscribeServerClock } from '@/features/server-clock'
 
 /**
  * 倒计时 Hook
+ * 无 Navigation 上下文时（如 Modal / 弹窗）视为始终 focused，避免 useIsFocused 抛错
+ * 剩余时间基于校准后的服务端时间（getServerNow），与 Web 对齐
  * @param {number|string} targetTime - 目标时间戳或剩余毫秒数
  * @param {boolean} [isRemainingMs=false] - targetTime 是否为剩余毫秒数
  * @returns {object} 包含格式化后的时间对象 {days, hours, minutes, seconds}
  */
 export const useCountDown = (targetTime, isRemainingMs = false) => {
-    const [timeLeft, setTimeLeft] = useState(() => calculateTimeLeft(targetTime, isRemainingMs))
-    const isFocused = useIsFocused()
+    const navigation = useContext(NavigationContext)
+    const [isFocused, setIsFocused] = useState(() => (navigation ? navigation.isFocused() : true))
+    const [timeLeft, setTimeLeft] = useState(() =>
+        calculateTimeLeft(targetTime, isRemainingMs, resolveEndAt(targetTime, isRemainingMs)),
+    )
+
+    useEffect(() => {
+        if (!navigation) {
+            setIsFocused(true)
+            return undefined
+        }
+
+        setIsFocused(navigation.isFocused())
+        const unsubscribeFocus = navigation.addListener('focus', () => setIsFocused(true))
+        const unsubscribeBlur = navigation.addListener('blur', () => setIsFocused(false))
+
+        return () => {
+            unsubscribeFocus()
+            unsubscribeBlur()
+        }
+    }, [navigation])
 
     useEffect(() => {
         if (!isFocused) return
@@ -22,25 +44,47 @@ export const useCountDown = (targetTime, isRemainingMs = false) => {
             return
         }
 
-        // 立即同步最新状态
-        const initialTime = calculateTimeLeft(targetTime, isRemainingMs)
-        setTimeLeft(initialTime)
+        // 绝对截止时间：开盘用 open_time；剩余毫秒模式在 effect 启动时锚定一次
+        const endAt = resolveEndAt(targetTime, isRemainingMs)
+        let timer = null
 
-        if (initialTime.total <= 0) return
+        const clearTimer = () => {
+            if (timer) {
+                clearInterval(timer)
+                timer = null
+            }
+        }
 
-        // 定时器逻辑
-        const timer = setInterval(() => {
-            setTimeLeft((prev) => {
-                const newTotal = prev.total - 1000
-                if (newTotal <= 0) {
-                    clearInterval(timer)
-                    return zeroTime()
-                }
-                return calculateFromTotal(newTotal)
-            })
-        }, 1000)
+        const ensureTimer = (total) => {
+            if (total <= 0) {
+                clearTimer()
+                return
+            }
+            if (timer) return
+            timer = setInterval(() => {
+                const nextTotal = tick()
+                if (nextTotal <= 0) clearTimer()
+            }, 1000)
+        }
 
-        return () => clearInterval(timer)
+        const tick = () => {
+            const next = calculateTimeLeft(targetTime, isRemainingMs, endAt)
+            setTimeLeft(next)
+            ensureTimer(next.total)
+            return next.total
+        }
+
+        tick()
+
+        // 回前台校时成功后立即按新 offset 重算（含：校时前误显示 00:00:00 的纠正）
+        const unsubscribeClock = subscribeServerClock(() => {
+            tick()
+        })
+
+        return () => {
+            clearTimer()
+            unsubscribeClock()
+        }
     }, [targetTime, isRemainingMs, isFocused])
 
     return {
@@ -75,15 +119,25 @@ const calculateFromTotal = (total) => {
     return { total, days, hours, minutes, seconds }
 }
 
+const resolveEndAt = (targetTime, isRemainingMs) => {
+    const numericTime = Number(targetTime)
+    if (isNaN(numericTime)) return 0
+    return isRemainingMs ? getServerNow() + numericTime : numericTime
+}
+
 /**
  * 计算剩余时间（兼容时间戳和剩余毫秒数）
+ * @param {number|string} targetTime
+ * @param {boolean} isRemainingMs
+ * @param {number} [endAt] 已锚定的截止时间；不传则现场解析
  */
-const calculateTimeLeft = (targetTime, isRemainingMs) => {
+const calculateTimeLeft = (targetTime, isRemainingMs, endAt) => {
     const numericTime = Number(targetTime)
     if (isNaN(numericTime)) return zeroTime()
 
-    const targetTimestamp = isRemainingMs ? Date.now() + numericTime : numericTime
-    const total = Math.max(targetTimestamp - Date.now(), 0)
+    const targetTimestamp =
+        endAt != null && Number.isFinite(endAt) ? endAt : resolveEndAt(targetTime, isRemainingMs)
+    const total = Math.max(targetTimestamp - getServerNow(), 0)
     return calculateFromTotal(total)
 }
 

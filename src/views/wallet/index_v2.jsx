@@ -152,10 +152,6 @@ export default function WalletH5Page() {
                 cacheMode="LOAD_CACHE_ELSE_NETWORK"
                 onMessage={(event) => {
                     const data = JSON.parse(event.nativeEvent.data)
-                    console.log('[WebView Message]', data)
-                    if (data.type === 'INJECTION_COMPLETE') {
-                        console.log('注入完成，是否有token:', data.hasToken)
-                    }
                 }}
                 bounces={false}
                 overScrollMode="never"

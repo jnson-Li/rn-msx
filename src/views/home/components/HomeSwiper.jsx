@@ -16,7 +16,7 @@ import { VStack } from '@/components/ui'
 const AUTOPLAY_MS = 4000
 const PAUSE_AFTER_INTERACTION_MS = 5000
 const BANNER_IMAGE_REPLACE_DOMAINS = ['https://mystonks.org']
-const BANNER_IMAGE_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
+const BANNER_IMAGE_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
 
 const styles = StyleSheet.create({
     pager: {

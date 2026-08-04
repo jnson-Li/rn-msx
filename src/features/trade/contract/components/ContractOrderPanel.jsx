@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -25,7 +25,9 @@ import TradeContractSubmitDialog from '@/features/trade/contract/components/Trad
 import AvailableBalanceBottomSheet from '@/features/trade/contract/components/AvailableBalanceBottomSheet'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
-import { formatDecimalInput } from '@/utils/utils'
+import { formatDecimalInput, formatNumberWithCommasFixed2, truncateDecimals } from '@/utils/utils'
+
+import FeeDeduction from '@/components/FeeDeductionSheet'
 
 const scaleUp = (size) => proportionalScale(size)
 const AMOUNT_PRECISION = 2
@@ -59,6 +61,13 @@ export default function ContractOrderPanel({
     const availableBottomSheetRef = useRef(null)
     const { setContractOrderQuantityUnit } = useTradeContractQuantityUnit()
     const { isV2 } = useContractWsVersion(symbol)
+
+    const useMsxFeeFromPreference = Boolean(userInfo?.preference?.useMsxFee)
+    const [useMsxFee, setUseMsxFee] = useState(useMsxFeeFromPreference)
+
+    useEffect(() => {
+        setUseMsxFee(Boolean(userInfo?.preference?.useMsxFee))
+    }, [userInfo?.preference?.useMsxFee])
 
     const handleQuantityUnitChange = useCallback(
         (nextUnit) => {
@@ -114,19 +123,25 @@ export default function ContractOrderPanel({
         dialogRef.current?.open()
     }
 
-    const submitSummary = useMemo(
-        () => ({
+    const submitSummary = useMemo(() => {
+        const rawPrice = form.price || currentPrice
+        const priceText =
+            rawPrice == null || rawPrice === '' ? '--' : truncateDecimals(rawPrice, pricePrecision)
+
+        return {
             orderType: form.orderType,
             displaySymbol,
             marginModeLabel,
             leverageLabel: `${form.leverage || 1}X`,
-            priceText: form.price || currentPrice || '--',
+            priceText,
             quantityLabel:
                 form.quantityUnit === 'USDT'
                     ? t('swaptrade_input_placeholder_label_total')
                     : t('swaptrade_input_placeholder_label_amount'),
             quantityText:
-                form.quantity && form.quantityUnit ? `${form.quantity} ${form.quantityUnit}` : '--',
+                form.quantity && form.quantityUnit
+                    ? `${formatNumberWithCommasFixed2(form.quantity, '0.00', 2)} ${form.quantityUnit}`
+                    : '--',
             marginText: calculations.marginDisplayText,
             tpSlEnabled: form.tpSlEnabled,
             stopProfitSummary:
@@ -137,9 +152,16 @@ export default function ContractOrderPanel({
                 form.stopLossPrice?.trim() && form.tpSlEnabled
                     ? `${form.stopLossPrice.trim()} USDT`
                     : null,
-        }),
-        [calculations.marginDisplayText, currentPrice, displaySymbol, form, marginModeLabel, t],
-    )
+        }
+    }, [
+        calculations.marginDisplayText,
+        currentPrice,
+        displaySymbol,
+        form,
+        marginModeLabel,
+        pricePrecision,
+        t,
+    ])
 
     const handleSubmit = async (side) => {
         const runSubmit = async () => {
@@ -178,6 +200,7 @@ export default function ContractOrderPanel({
                 side: side === 'long' ? 1 : 2,
                 leverage: Number(form.leverage) || 1,
                 coType: contractType,
+                useMsxFee,
             }
 
             if (form.orderType === 'limit') {
@@ -257,6 +280,7 @@ export default function ContractOrderPanel({
                         <TradePriceInputRow
                             value={form.price}
                             unit="USDT"
+                            pricePrecision={pricePrecision}
                             onChangeText={form.handlePriceChange}
                             onBestPricePress={form.handleBestPricePress}
                         />
@@ -314,6 +338,16 @@ export default function ContractOrderPanel({
                         />
                     </View>
 
+                    {/* 手续费抵扣 */}
+                    <FeeDeduction
+                        symbol={symbol}
+                        displaySymbol={displaySymbol}
+                        isSpot={false}
+                        enabled={useMsxFee}
+                        onChange={setUseMsxFee}
+                        coType={contractType}
+                    />
+
                     <AvailableBalanceBottomSheet
                         ref={availableBottomSheetRef}
                         availableBalance={accountState?.availableBalance}
@@ -329,6 +363,7 @@ export default function ContractOrderPanel({
                         stopLossPrice={form.stopLossPrice}
                         onTakeProfitChange={form.handleTakeProfitPriceChange}
                         onStopLossChange={form.handleStopLossPriceChange}
+                        pricePrecision={pricePrecision}
                     />
 
                     <View style={styles.tradeInfoRow}>
@@ -440,11 +475,16 @@ const styles = StyleSheet.create({
     },
     tradeColumn: {
         width: '60%',
+        flexShrink: 1,
+        minWidth: 0,
+        overflow: 'hidden',
     },
     orderBookColumn: {
         width: '40%',
         flexShrink: 1,
+        minWidth: 0,
     },
+
     placeholderCard: {
         minHeight: scaleUp(40),
         borderRadius: scaleUp(8),

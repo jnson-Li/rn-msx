@@ -117,7 +117,6 @@ const ContractGainersList = ({
 
             getStockContractProducts(paramsRef.current)
                 .then((res) => {
-                    console.log('[ 合约涨幅榜列表] >', contractStonkList.length, res.data?.count)
                     if (res.data?.list?.length && res.data?.list?.length > 0) {
                         setContractStonkList(res.data.list)
                     } else {

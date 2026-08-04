@@ -56,7 +56,6 @@ const ContractSearchComponent = ({ navigation, close }) => {
     const debouncedSearch = useMemo(
         (text) =>
             debounce(() => {
-                console.log('实际搜索:', searchText)
                 setStext(searchText)
             }, 1000),
         [searchText],

@@ -47,6 +47,12 @@ export interface MarketRowItem {
     changeText?: string
     quoteSymbol?: string
     fav_id?: number | string
+    /** 开盘时间戳（毫秒） */
+    openTime?: number
+    open_time?: number
+    /** 开盘状态：1 已开盘 / 2 未开盘 */
+    openStatus?: 1 | 2
+    open_status?: 1 | 2
 }
 
 export interface MarketListResponse {

@@ -9,6 +9,9 @@ import {
 } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
+    tabView: {
+        flex: 1,
+    },
     tabBar: {
         flexDirection: 'row',
         paddingHorizontal: proportionalScale(16),
@@ -69,6 +72,7 @@ export default function UserCenterTabs({ index, routes, renderScene, onIndexChan
 
     return (
         <TabView
+            style={styles.tabView}
             navigationState={{ index, routes }}
             renderScene={renderScene}
             onIndexChange={onIndexChange}

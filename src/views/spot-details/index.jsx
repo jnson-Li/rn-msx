@@ -12,7 +12,6 @@ import CurrentEntrustment from './components/CurrentEntrustment'
 import CurrentHoldings from './components/CurrentHoldings'
 import DetailHeader from './components/DetailHeader'
 import Icon from '@/components/Icon'
-import { emitter } from '@/utils/bus.js'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -109,10 +108,13 @@ const Stonks100Details = ({ route }) => {
         }
     }, [detailInfo?.symbol])
     useEffect(() => {
+        // 列表组件常挂载，数量以 onOrderCountChange 为准，避免与列表并行拉取快照不一致
         fetchOrderCount()
-        emitter.on('DEALS_DONE', fetchOrderCount)
-        return () => emitter.off('DEALS_DONE', fetchOrderCount)
     }, [fetchOrderCount])
+
+    const handleOrderCountChange = useCallback((count) => {
+        setOrderCount(count)
+    }, [])
 
     const goRwaContract = useCallback(() => {
         navigation.navigate('ContractDetails', {
@@ -230,7 +232,10 @@ const Stonks100Details = ({ route }) => {
                             </Pressable>
                         </View>
                         <View style={bottomTab !== 0 ? styles.hiddenTab : styles.tabContentWrap}>
-                            <CurrentEntrustment fillContainer />
+                            <CurrentEntrustment
+                                fillContainer
+                                onOrderCountChange={handleOrderCountChange}
+                            />
                         </View>
                         <View style={bottomTab !== 1 ? styles.hiddenTab : styles.tabContentWrap}>
                             <CurrentHoldings shareDialogRef={shareModalRef} />

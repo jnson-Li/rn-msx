@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import { favoriteAdd, favoriteDelete } from '@/api/contract'
 import { favoriteCheck } from '@/api/us-trade'
@@ -12,6 +13,7 @@ export function useSymbolFavorite({ symbol, type }) {
     const { requireLogin } = useRequireLogin()
     const toast = useToast()
     const [isFavorite, setIsFavorite] = useState(false)
+    const favoritesVersion = useSelector((state) => state.favorite.favoritesVersion)
 
     const fetchFavoriteStatus = useCallback(async () => {
         if (!symbol) return
@@ -30,6 +32,12 @@ export function useSymbolFavorite({ symbol, type }) {
             fetchFavoriteStatus()
         }, [fetchFavoriteStatus]),
     )
+
+    useEffect(() => {
+        if (favoritesVersion === 0) return
+
+        fetchFavoriteStatus()
+    }, [favoritesVersion, fetchFavoriteStatus])
 
     const handleFavoritePress = useCallback(() => {
         requireLogin(async () => {

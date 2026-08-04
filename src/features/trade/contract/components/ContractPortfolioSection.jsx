@@ -9,19 +9,19 @@ import { Checkbox, CheckboxIndicator, CheckboxIcon } from '@/components/ui/check
 import { CheckIcon } from '@/components/ui/icon'
 import { cancelStockContractOrder, createStockContractOrder } from '@/api/contract'
 import { useToast } from '@/hooks/useToast.jsx'
-import { formatTimestamp, truncateDecimals } from '@/utils/utils.js'
+import { formatNumberWithCommasFixed2, formatTimestamp, truncateDecimals } from '@/utils/utils.js'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import ShareIcon from '@/assets/icon/trade/ShareIcon'
 import ShareModal from '@/components/ShareModal'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
-import TradePerpetualBadge from '@/features/trade/shared/components/TradePerpetualBadge'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
 import ContractStopProfitDialog from '@/features/trade/contract/components/ContractStopProfitDialog'
 import ContractClosePositionDialog from '@/features/trade/contract/components/ContractClosePositionDialog'
 import ContractAdjustMarginDialog from '@/features/trade/contract/components/ContractAdjustMarginDialog'
 import ContractOneClickCloseConfirmDialog from '@/features/trade/contract/components/ContractOneClickCloseConfirmDialog'
+import ContractRealizedPnlPopup from '@/features/trade/contract/components/ContractRealizedPnlPopup'
 import { useContractOneClickCloseConfirm } from '@/features/trade/contract/hooks/useContractOneClickCloseConfirm'
 import { getContractPortfolioDisplaySymbol } from '@/features/trade/contract/utils/contractPortfolioDisplaySymbol'
 import { getContractOrderRowQuantityUnit } from '@/features/trade/contract/utils/quantityUnit'
@@ -31,6 +31,7 @@ import { setContractPortfolioFilterByCurrentSymbol } from '@/store/slices/usersl
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
 import SwapIcon from '@/assets/icon/SwapIcon'
+import { ArrowRightIcon } from '@/assets/icon'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpFont = (size) => proportionalFontScale(size)
@@ -53,6 +54,7 @@ export default function ContractPortfolioSection({
     const adjustMarginDialogRef = useRef(null)
     const shareDialogRef = useRef(null)
     const oneClickCloseConfirmDialogRef = useRef(null)
+    const realizedPnlDialogRef = useRef(null)
     const cancelOrderClickRef = useRef({})
     const filterByCurrentSymbol = useSelector(
         (state) => state.user.contractPortfolioFilterByCurrentSymbol ?? false,
@@ -159,6 +161,19 @@ export default function ContractPortfolioSection({
 
     const handleOpenShare = useCallback((item) => {
         shareDialogRef.current?.open({ ...item, type: 'futures' })
+    }, [])
+
+    const handleOpenRealizedPnl = useCallback((item) => {
+        const detail = item?.realizedPnlDetail
+        realizedPnlDialogRef.current?.open({
+            realizedPnl: detail?.total,
+            closeProfit: detail?.closePnl,
+            fundingRate: detail?.fundingFee,
+            fee: detail?.fee,
+            // 未发生过部分平仓时隐藏“平仓收益”行
+            hasPartialClose: !!detail?.hasPartialClose,
+            unit: 'USDT',
+        })
     }, [])
 
     const handleOpenAdjustMargin = useCallback(
@@ -301,6 +316,7 @@ export default function ContractPortfolioSection({
                                         onOneClickClosePosition={handleOneClickClosePosition}
                                         onOpenAdjustMargin={handleOpenAdjustMargin}
                                         onShare={handleOpenShare}
+                                        onOpenRealizedPnl={handleOpenRealizedPnl}
                                     />
                                 ))
                             ) : (
@@ -321,6 +337,7 @@ export default function ContractPortfolioSection({
                 ref={oneClickCloseConfirmDialogRef}
                 onDisableConfirm={disableOneClickCloseConfirm}
             />
+            <ContractRealizedPnlPopup ref={realizedPnlDialogRef} />
             <ShareModal ref={shareDialogRef} />
         </>
     )
@@ -365,6 +382,7 @@ const PositionCard = React.memo(
         onOneClickClosePosition,
         onOpenAdjustMargin,
         onShare,
+        onOpenRealizedPnl,
     }) {
         const { t } = useTranslation()
         // 进入币种模式后，每条持仓都按自己的 coType/symbol 展示单位，而不是复用当前交易对。
@@ -425,7 +443,9 @@ const PositionCard = React.memo(
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {`$${item.posMargin}` || '--'}
+                                        {item.posMargin != null && item.posMargin !== ''
+                                            ? `$${formatNumberWithCommasFixed2(item.posMargin, '0.00', 2)}`
+                                            : '--'}
                                     </AppText>
                                     {item.marginMode === 2 && (
                                         <Pressable
@@ -456,8 +476,11 @@ const PositionCard = React.memo(
                             rightValue={item.liqPrice || '--'}
                         />
                     </View>
-                    <View>
-                        <TwoColRow
+                    <View
+                        style={styles.profitContent}
+                        className="border-[--color-border-line-disable]"
+                    >
+                        {/* <TwoColRow
                             leftLabel={t('trade_contract_position_tp_sl')}
                             leftValueNode={
                                 <View style={styles.tpslValueWrap}>
@@ -483,7 +506,49 @@ const PositionCard = React.memo(
                                     </Pressable>
                                 </View>
                             }
-                        />
+                        /> */}
+                        <View className="flex-row items-center">
+                            <AppText className="text-[--color-text]" style={styles.profitValue}>
+                                {t('stonks_realized_pnl')}
+                            </AppText>
+                            <AppText
+                                className={`ml-auto ${getPnlColorClass(item.realizedPnlDetail?.total)}`}
+                                style={styles.profitValue}
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {formatPnl(item.realizedPnlDetail?.total)}
+                            </AppText>
+                            <Pressable hitSlop={6} onPress={() => onOpenRealizedPnl?.(item)}>
+                                <ArrowRightIcon size={scaleUp(16)} />
+                            </Pressable>
+                        </View>
+
+                        <View className="flex-row">
+                            <AppText className="text-[--color-text]" style={styles.profitValue}>
+                                {t('trade_contract_position_tp_sl')}
+                            </AppText>
+
+                            <AppText
+                                className="text-[--color-text] ml-auto"
+                                style={styles.profitValue}
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {Number(item.profitPrice) || '--'}/{Number(item.lossPrice) || '--'}
+                            </AppText>
+                            <Pressable
+                                style={styles.tpslButton}
+                                onPress={() => onOpenStopProfit?.(item)}
+                                hitSlop={6}
+                            >
+                                <Icon
+                                    size={scaleUp(16)}
+                                    className="text-[--color-text-subtle]"
+                                    icon="&#xe630;"
+                                />
+                            </Pressable>
+                        </View>
                     </View>
                 </View>
 
@@ -521,6 +586,10 @@ const PositionCard = React.memo(
         prev.item.rateReturn === next.item.rateReturn &&
         prev.item.nowVolTotal === next.item.nowVolTotal &&
         prev.item.nowAmtTotal === next.item.nowAmtTotal &&
+        prev.item.profitPrice === next.item.profitPrice &&
+        prev.item.posMargin === next.item.posMargin &&
+        prev.item.lossPrice === next.item.lossPrice &&
+        prev.item.realizedPnlDetail?.total === next.item.realizedPnlDetail?.total &&
         prev.orderFormQuantityUnit === next.orderFormQuantityUnit,
 )
 
@@ -593,7 +662,15 @@ const OrderCard = React.memo(function OrderCard({
                 <OrderInfoRow label={t('swaptrade_home_txs_price')} value={item.price} />
                 <OrderInfoRow
                     label={`${t('stonks_filled_quantity')} (${qtyDisplayUnit})`}
-                    value={item.triggerType == 1 ? '--' : t('stonks_close_all_positions')}
+                    value={
+                        orderFormQuantityUnit === 'USDT'
+                            ? item.filledAmount === '0'
+                                ? '--'
+                                : item.filledAmount
+                            : item.filledVol === '0'
+                              ? '--'
+                              : item.filledVol
+                    }
                 />
                 <OrderInfoRow
                     label={`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${qtyDisplayUnit})`}
@@ -847,5 +924,15 @@ const styles = StyleSheet.create({
         paddingVertical: scaleUp(2),
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    profitContent: {
+        borderWidth: 1,
+        paddingHorizontal: scaleUp(12),
+        paddingVertical: scaleUp(8),
+        gap: scaleUp(4),
+        borderRadius: scaleUp(8),
+    },
+    profitValue: {
+        fontSize: scaleUp(12),
     },
 })

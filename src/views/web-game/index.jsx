@@ -98,7 +98,7 @@ export default function WebGameIndex() {
     const [appIconUrl, setAppIconUrl] = useState('')
     const [appTheme, setAppTheme] = useState(null)
     const [preferAppTheme, setPreferAppTheme] = useState(PREFER_APP_THEME)
-    const [loading, setLoading] = useState(!paramUri)
+    const [loading, setLoading] = useState(Boolean(appId))
     const [errorKey, setErrorKey] = useState(null)
 
     const displayTitle = useMemo(
@@ -160,9 +160,6 @@ export default function WebGameIndex() {
             setLoading(false)
             return
         }
-        if (!paramUri) {
-            return
-        }
 
         setLoading(true)
         setErrorKey(null)
@@ -191,7 +188,7 @@ export default function WebGameIndex() {
                     setAppTheme(resolvedTheme)
                 }
 
-                const resolved = resolveH5Uri(detail.extraInfo)
+                const resolved = paramUri || resolveH5Uri(detail.extraInfo)
 
                 if (!resolved) {
                     setErrorKey('web_game_missing_h5_url')

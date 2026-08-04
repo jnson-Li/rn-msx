@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import { View, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
@@ -6,6 +6,7 @@ import { getStockContractHistoryPositions } from '@/api/contract'
 import ContractHistoryList from './ContractHistoryList'
 import useContractHistoryPagination from '../../hooks/useContractHistoryPagination'
 import { ContractInfoHeader } from '@/features/trade/contract/components/ContractInfoHeader'
+import ContractRealizedPnlPopup from '@/features/trade/contract/components/ContractRealizedPnlPopup'
 import { formatContractQtyUnit, formatContractTime } from '../../utils/contractHistoryUtils'
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import { truncateDecimalTrimZero } from '@/utils/utils'
@@ -36,6 +37,7 @@ function TwoColRow({
     highlight = false,
     leftValueClass,
     rightValueClass,
+    onLeftLabelPress,
 }) {
     const defaultClass = highlight ? 'text-[--color-text-up]' : 'text-[--color-text]'
     const leftClass = leftValueClass || defaultClass
@@ -43,7 +45,11 @@ function TwoColRow({
     return (
         <>
             <View style={styles.metaRow}>
-                <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
+                <AppText
+                    className="text-[--color-text-subtle]"
+                    style={styles.metaText}
+                    onPress={onLeftLabelPress}
+                >
                     {leftLabel}
                 </AppText>
                 <AppText className="text-[--color-text-subtle]" style={styles.metaText}>
@@ -72,7 +78,7 @@ function TwoColRow({
     )
 }
 
-const PositionHistoryCard = React.memo(({ item }) => {
+const PositionHistoryCard = React.memo(({ item, onOpenRealizedPnl }) => {
     const { t } = useTranslation()
     const unit = formatContractQtyUnit(item)
 
@@ -87,7 +93,9 @@ const PositionHistoryCard = React.memo(({ item }) => {
                         style={styles.statusText}
                         fontFamily="medium"
                     >
-                        {t('stonks_position_fully_closed')}
+                        {item.posStatus === 5
+                            ? t('stonks_has_liquidated_position')
+                            : t('stonks_position_fully_closed')}
                     </AppText>
                 }
             />
@@ -97,6 +105,7 @@ const PositionHistoryCard = React.memo(({ item }) => {
                         leftLabel={t('stonks_close_position_pnl')}
                         leftValue={formatPnl(item?.realPnl)}
                         leftValueClass={getPnlColorClass(item?.realPnl)}
+                        onLeftLabelPress={() => onOpenRealizedPnl?.(item)}
                         rightLabel={`${t('stonks_closed_volume')}`}
                         rightValue={item?.sellVolTotal + ' ' + unit ?? '--'}
                         rightValueClass="text-[--color-text]"
@@ -127,6 +136,20 @@ const PositionHistoryCard = React.memo(({ item }) => {
 
 const ContractPositionHistoryTab = () => {
     const { t } = useTranslation()
+    const realizedPnlPopupRef = useRef(null)
+
+    const handleOpenRealizedPnl = useCallback((item) => {
+        const detail = item?.realizedPnlDetail
+        realizedPnlPopupRef.current?.open({
+            realizedPnl: detail?.total,
+            closeProfit: detail?.closePnl,
+            fundingRate: detail?.fundingFee,
+            fee: detail?.fee,
+            // 未发生过部分平仓时隐藏“平仓收益”行
+            hasPartialClose: !!detail?.hasPartialClose,
+            unit: 'USDT',
+        })
+    }, [])
 
     const fetchPositionsPage = useCallback(async ({ page, pageSize }) => {
         const res = await getStockContractHistoryPositions({ PageIndex: page, PageSize: pageSize })
@@ -146,23 +169,31 @@ const ContractPositionHistoryTab = () => {
         onRefresh()
     }, [onRefresh])
 
-    const renderItem = useCallback(({ item }) => <PositionHistoryCard item={item} />, [])
+    const renderItem = useCallback(
+        ({ item }) => (
+            <PositionHistoryCard item={item} onOpenRealizedPnl={handleOpenRealizedPnl} />
+        ),
+        [handleOpenRealizedPnl],
+    )
     const keyExtractor = useCallback(
         (item, index) => `${item?.id ?? index}-${item?.ctime ?? index}`,
         [],
     )
 
     return (
-        <ContractHistoryList
-            data={positions}
-            loading={refreshing}
-            loadingMore={loadingMore}
-            onRefresh={onRefresh}
-            onEndReached={onEndReached}
-            emptyText={t('common_no_related_data')}
-            keyExtractor={keyExtractor}
-            renderItem={renderItem}
-        />
+        <>
+            <ContractHistoryList
+                data={positions}
+                loading={refreshing}
+                loadingMore={loadingMore}
+                onRefresh={onRefresh}
+                onEndReached={onEndReached}
+                emptyText={t('common_no_related_data')}
+                keyExtractor={keyExtractor}
+                renderItem={renderItem}
+            />
+            <ContractRealizedPnlPopup ref={realizedPnlPopupRef} />
+        </>
     )
 }
 

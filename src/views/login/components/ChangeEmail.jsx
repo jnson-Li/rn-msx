@@ -63,7 +63,6 @@ const ChangeEmail = () => {
                 email: email,
                 code_type: 'login', // 'login' 或 'register'
             })
-            console.log('[ response ] >', response)
             if (response.extra.code === 0) {
                 toast.show({
                     message: '验证码已发送，请查收邮箱',
@@ -108,7 +107,6 @@ const ChangeEmail = () => {
 
     // 登录
     const handleLogin = async (values) => {
-        console.log('----------------')
         if (loginLoading) return
         const codeRegex = /^\d{6}$/
         if (!codeRegex.test(code)) {
@@ -128,7 +126,6 @@ const ChangeEmail = () => {
                 email_code: code,
                 '2fa_code': '', // 传空字符串
             })
-            console.log('[ 登录返回 ] >', response)
             if (response.extra.code === 0) {
                 toast.show({
                     message: '登录成功',

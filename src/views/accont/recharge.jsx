@@ -62,7 +62,6 @@ export default function rechargeScreen({ route, navigation }) {
     const getAddress = () => {
         return Promise.all([
             getDepositAddress().then((res) => {
-                console.log('[ getAddress ] >', res)
                 if (res.extra.code == 0) {
                     const network = rechargeInfo.netWork
                     const address =
@@ -70,12 +69,11 @@ export default function rechargeScreen({ route, navigation }) {
                             ? res.data.sol_address
                             : network === 'TRON'
                               ? res.data.tron_address
-                              : res.data.evm_address
+                              : res.data.evm_address // ETH / BSC / Base / Robinhood 等 EVM 链
                     setAddress(address)
                 }
             }),
             xcardRechargeRate().then((res) => {
-                console.log('[ xcardRechargeRate ] >', res)
                 if (res.extra.code === 0) {
                     setReceiveFreeInfo(res.data)
                 }
@@ -144,6 +142,13 @@ export default function rechargeScreen({ route, navigation }) {
         BSC: require('@/assets/images/chain-logo/BSC.png'),
         Base: require('@/assets/images/chain-logo/Base.png'),
         TRON: require('@/assets/images/chain-logo/TRON.png'),
+        Robinhood: require('@/assets/images/chain-logo/Robinhood.png'),
+    }
+
+    const coinLogo = {
+        USDT: require('@/assets/images/chain-logo/USDT.png'),
+        USDC: require('@/assets/images/chain-logo/USDC.png'),
+        USDG: require('@/assets/images/chain-logo/USDG.png'),
     }
 
     const formatFeeDisplay = (rate, fixFee) => {
@@ -201,7 +206,7 @@ export default function rechargeScreen({ route, navigation }) {
                                     value={address}
                                     size={170}
                                     style={styles.qrCode}
-                                    logo={netWorkChain[rechargeInfo.netWork]}
+                                    logo={coinLogo[rechargeInfo.name]}
                                     logoSize={25}
                                     logoBorderRadius={25}
                                     level="M"
@@ -626,6 +631,7 @@ const styles = StyleSheet.create({
     chainIcon: {
         ...proportStyles.wh14,
         marginTop: -1,
+        borderRadius: 9999,
     },
     lightningIcon: {
         ...proportStyles.wh20,

@@ -22,6 +22,7 @@ const VARIANT =
 const IS_DEV = VARIANT === 'development'
 const IS_PREVIEW_DEV = VARIANT === 'preview-dev'
 const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
+const IS_TEST_IOS = VARIANT === 'test-ios'
 const IS_PROD = VARIANT === 'production'
 
 const CONFIG_BY_PROFILE = {
@@ -71,6 +72,14 @@ const getAppName = () => {
     return appProfile.app_name
 }
 
+const getPasskeyDomain = () => {
+    // 通行密钥域名必须与该构建实际访问的后端(WebAuthn RP)域名一致，
+    // 否则 iOS 关联域校验失败：ERR_PASSKEY_REQUEST_FAILED (1004)。
+    // dev / preview-dev / test-ios 均走 test.test9529.xyz 后端。
+    if (IS_DEV || IS_PREVIEW_DEV || IS_TEST_IOS) return 'test.test9529.xyz'
+    return 'msx.com'
+}
+
 console.log('[APP NAME] >', getAppName())
 console.log('[IOS PACKAGE ID] >', getUniqueIdentifier())
 console.log('[ANDROID PACKAGE ID] >', getAndroidIdentifier())
@@ -94,8 +103,14 @@ export default ({ config }) => {
             buildNumber: pkg.buildNumber,
             bundleIdentifier: getUniqueIdentifier(),
             supportsTablet: false,
+            associatedDomains: [`webcredentials:${getPasskeyDomain()}`],
             infoPlist: {
                 ...config?.ios?.infoPlist,
+                // 让 iOS 系统 UI(粘贴/自动填充菜单、键盘等)跟随设备语言本地化。
+                // 这些是原生 Info.plist 键，必须放在 infoPlist 下才会写入，
+                // 直接放在 ios 顶层会被 Expo prebuild 忽略。
+                CFBundleAllowMixedLocalizations: true,
+                CFBundleLocalizations: ['en', 'zh-Hans', 'zh-Hant', 'ja', 'ko', 'ru'],
                 LSApplicationQueriesSchemes: [
                     ...new Set([
                         ...(config?.ios?.infoPlist?.LSApplicationQueriesSchemes ?? []),
@@ -118,9 +133,6 @@ export default ({ config }) => {
 
                 NSMicrophoneUsageDescription:
                     'MSX requires microphone access when using camera-related features.',
-
-                NSFaceIDUsageDescription:
-                    'MSX uses Face ID to help you securely authenticate and protect your account.',
             },
             // 仅生产环境使用 production 推送证书
             entitlements: {
@@ -197,17 +209,27 @@ export default ({ config }) => {
                 'expo-build-properties',
                 {
                     android: {
-                        buildArchs: ['arm64-v8a'],
+                        buildArchs: IS_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a'],
                         ndk: {
-                            abiFilters: ['arm64-v8a'],
+                            abiFilters: IS_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a'],
                         },
                         gradleProperties: {
-                            reactNativeArchitectures: 'arm64-v8a',
+                            reactNativeArchitectures: IS_DEV ? 'arm64-v8a,x86_64' : 'arm64-v8a',
                         },
                         enableSeparateBuildPerCPUArchitecture: true,
                         enableProguardInReleaseBuilds: true,
                         enableMinifyInReleaseBuilds: true,
                         enableShrinkResourcesInReleaseBuilds: true,
+                        // 保留 react-native-device-info 及 GMS 可用性检测相关类，
+                        // 否则 release 下被 R8 裁剪，DeviceInfo.hasGms() 误返回 false，
+                        // 导致支持通行密钥的设备被错误地引导到 PassKeyUnsupported 页面。
+                        extraProguardRules: [
+                            '-keep class com.learnium.RNDeviceInfo.** { *; }',
+                            '-keep class com.google.android.gms.common.GoogleApiAvailability { *; }',
+                            '-keep class com.google.android.gms.common.GoogleApiAvailabilityLight { *; }',
+                            '-keep class com.google.android.gms.common.ConnectionResult { *; }',
+                            '-dontwarn com.google.android.gms.**',
+                        ].join('\n'),
                     },
                 },
             ],
@@ -259,7 +281,9 @@ export default ({ config }) => {
                     eid: false,
                 },
             ],
-            './plugins/withArm64Only',
+            ...(IS_DEV ? [] : ['./plugins/withArm64Only']),
+            './plugins/withMlkitDependenciesFix',
+            ['./plugins/withAssetStatements', { domain: getPasskeyDomain() }],
         ],
 
         extra: {

@@ -28,6 +28,10 @@ function trimOrderBookLevels(levels, side) {
         : levels.slice(0, ORDER_BOOK_STORAGE_MAX_LEVELS)
 }
 
+function isValidOrderBookPrice(price) {
+    return Number.isFinite(Number(price))
+}
+
 // 把快照整理成去重后的完整订单簿基础数据。
 function normalizeSnapshotLevels(levels = [], side) {
     const levelMap = new Map()
@@ -35,7 +39,7 @@ function normalizeSnapshotLevels(levels = [], side) {
     levels.forEach((level) => {
         const [price, amount, ...rest] = level || []
         const priceKey = String(price ?? '')
-        if (!priceKey || Number(amount) <= 0) return
+        if (!priceKey || !isValidOrderBookPrice(price) || Number(amount) <= 0) return
         levelMap.set(priceKey, [price, amount, ...rest])
     })
 
@@ -49,14 +53,14 @@ function applyOrderBookPatch(currentLevels = [], patchLevels = [], side) {
     currentLevels.forEach((level) => {
         const [price, amount, ...rest] = level || []
         const priceKey = String(price ?? '')
-        if (!priceKey || Number(amount) <= 0) return
+        if (!priceKey || !isValidOrderBookPrice(price) || Number(amount) <= 0) return
         levelMap.set(priceKey, [price, amount, ...rest])
     })
 
     patchLevels.forEach((level) => {
         const [price, amount, ...rest] = level || []
         const priceKey = String(price ?? '')
-        if (!priceKey) return
+        if (!priceKey || !isValidOrderBookPrice(price)) return
 
         if (Number(amount) <= 0) {
             levelMap.delete(priceKey)
@@ -381,20 +385,27 @@ function ContractOrderBookContainer({
     // 组装最终传给展示组件的订单簿数据。
     const displayOrderBook = useMemo(() => {
         if (!mergedOrderBook || stepDecimals == null) return mergedOrderBook
-        const fmt = (price) => Number(price).toFixed(stepDecimals)
-        const asks = mergedOrderBook.asks ?? []
+        const fmt = (price) => {
+            const num = Number(price)
+            // Number(undefined/非法值).toFixed() 会得到 "NaN"，直接落到盘口价格上
+            if (!Number.isFinite(num)) return null
+            return num.toFixed(stepDecimals)
+        }
+        const formatLevel = ([price, amount, ...rest]) => {
+            const formattedPrice = fmt(price)
+            if (formattedPrice == null) return null
+            return [formattedPrice, amount, ...rest]
+        }
+        const asks = (mergedOrderBook.asks ?? []).map(formatLevel).filter(Boolean)
+        const bids = (mergedOrderBook.bids ?? []).map(formatLevel).filter(Boolean)
         // 仅 v2：用完整盘口的最优卖一（asks 从高到低排序，最后一档即最低卖价）作为中间价下方小号价；
         // 非 v2 保持老逻辑，沿用合并结果里的 midPriceSub。
         const lowestAskPrice = isV2 && asks.length ? asks[asks.length - 1][0] : null
         return {
             ...mergedOrderBook,
             midPriceSub: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
-            asks: asks.map(([price, amount, ...rest]) => [fmt(price), amount, ...rest]),
-            bids: mergedOrderBook.bids?.map(([price, amount, ...rest]) => [
-                fmt(price),
-                amount,
-                ...rest,
-            ]),
+            asks,
+            bids,
         }
     }, [mergedOrderBook, stepDecimals, isV2])
 

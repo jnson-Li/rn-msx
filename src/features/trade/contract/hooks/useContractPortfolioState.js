@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 
 import { getStockContractLimitOrders } from '@/api/contract'
+import { emitter } from '@/utils/bus'
 
-// 底部「当前委托」列表与 Tab 状态。失焦不清空列表、不立刻重拉；回焦跳过首次请求后继续 4s 轮询。
+// 底部「当前委托」列表与 Tab 状态。失焦不清空列表；回焦立刻重拉后继续轮询。
 export function useContractPortfolioState() {
     const isFocused = useIsFocused()
-    const prevFocusedRef = useRef(false)
-    const skipImmediateRefreshAfterBlurRef = useRef(false)
 
     const [activeTab, setActiveTab] = useState('positions')
     const [orders, setOrders] = useState([])
@@ -25,7 +24,7 @@ export function useContractPortfolioState() {
         }
     }, [])
 
-    // 聚焦时首轮 + 定时拉单；失焦停表保留 orders（手动 refreshOrders() 可随时拉取）。
+    // 聚焦时立刻拉一次 + 定时拉单；失焦停表保留 orders（手动 refreshOrders() 可随时拉取）。
     useEffect(() => {
         let timerId = null
         let cancelled = false
@@ -39,20 +38,11 @@ export function useContractPortfolioState() {
         }
 
         if (!isFocused) {
-            if (prevFocusedRef.current) {
-                skipImmediateRefreshAfterBlurRef.current = true
-            }
-            prevFocusedRef.current = false
             return cleanup
         }
 
-        prevFocusedRef.current = true
-
-        const skipImmediate = skipImmediateRefreshAfterBlurRef.current
-        skipImmediateRefreshAfterBlurRef.current = false
-
         async function setup() {
-            if (!skipImmediate && !cancelled) {
+            if (!cancelled) {
                 await refreshOrders()
             }
             if (cancelled) return
@@ -65,6 +55,17 @@ export function useContractPortfolioState() {
 
         return cleanup
     }, [isFocused, refreshOrders])
+
+    // 合约记录页撤单等会发 DEALS_DONE；同步刷新交易页当前委托列表
+    useEffect(() => {
+        const onDealsDone = () => {
+            void refreshOrders()
+        }
+        emitter.on('DEALS_DONE', onDealsDone)
+        return () => {
+            emitter.off('DEALS_DONE', onDealsDone)
+        }
+    }, [refreshOrders])
 
     return {
         activeTab,

@@ -208,10 +208,6 @@ class ContractV2SocketService {
                             this.emitStatus()
                             this.startHeartbeat()
 
-                            if (SOCKET_LOG.CONNECT) {
-                                console.log('[ContractV2WebSocket] connected', { url: socketUrl })
-                            }
-
                             resolve()
                         }
 
@@ -342,10 +338,6 @@ class ContractV2SocketService {
             this.reconnectInterval * Math.pow(1.5, this.reconnectAttempts),
             this.maxReconnectDelay,
         )
-
-        if (SOCKET_LOG.RECONNECT) {
-            console.log('[ContractV2WebSocket] schedule reconnect', { attempt: nextAttempt, delay })
-        }
 
         this.reconnectTimer = setTimeout(() => {
             this.reconnectTimer = null

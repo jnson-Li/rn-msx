@@ -1,4 +1,5 @@
 import { normalizeV2MiniTickerArr } from '@/features/market/realtime/miniTickerNormalizer'
+import { normalizeOpenStatus } from '@/features/opening-countdown/openingFields'
 
 import contractV2SocketService from './contractV2SocketService'
 
@@ -60,6 +61,9 @@ function resolveStreamKeyFromMessage(data) {
 export function normalizeV2Ticker(message) {
     const d = message?.data
     if (!d) return null
+    const openStatus = normalizeOpenStatus(d.open_status ?? d.openStatus)
+    const openTimeRaw = d.open_time ?? d.openTime
+    const openTimeNum = Number(openTimeRaw)
     return {
         raw: message,
         symbol: d.symbol,
@@ -71,6 +75,10 @@ export function normalizeV2Ticker(message) {
         low24h: d.low24h,
         volume24h: d.volume24h,
         timestamp: d.timestamp ?? message?.timestamp ?? null,
+        openStatus,
+        open_status: openStatus,
+        openTime: Number.isFinite(openTimeNum) && openTimeNum > 0 ? openTimeNum : undefined,
+        open_time: Number.isFinite(openTimeNum) && openTimeNum > 0 ? openTimeNum : undefined,
     }
 }
 
@@ -205,7 +213,6 @@ class ContractV2SocketGateway {
 
     subscribeTicker(symbol, callback) {
         return this.subscribeStream(`${symbol}@ticker`, (msg) => {
-            // console.log('实时行情>>>>>>>>>>>>', msg)
             const normalized = normalizeV2Ticker(msg)
             if (normalized) callback(normalized)
         })
@@ -234,7 +241,6 @@ class ContractV2SocketGateway {
 
     subscribeMarkPrice(symbol, callback) {
         return this.subscribeStream(`${symbol}@markPrice`, (msg) => {
-            // console.log('msg>>>>>>>>>>>>>>>', msg)
             const normalized = normalizeV2MarkPrice(msg)
             if (normalized) callback(normalized)
         })

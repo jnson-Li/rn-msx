@@ -460,6 +460,7 @@ export default function MarketScreen({ route }: Props) {
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
                     hasRequested={tabState.hasRequested}
+                    mainTabKey={sceneTab}
                     activeCategoryKey={tabState.category}
                     sortState={tabState.sort}
                     onPressSortPrice={() => toggleSortField(sceneTab, 'lastPrice')}
@@ -530,6 +531,9 @@ export default function MarketScreen({ route }: Props) {
                             buildContractDetailsRouteParams(item),
                         )
                     } else if (category === 'crypto') {
+                        // TODO: 后期改造 — 搜索「数字货币」不应只特判 MSX；
+                        // 目前仅 MSX 跳转数字货币现货 K 线详情页（CryptoSpotChartDetails），
+                        // 其它币种仍进合约详情。与行情现货数字货币列表对 MSX 的特殊处理保持一致。
                         if (String(item.symbol).toUpperCase() === 'MSX') {
                             navigation.navigate('CryptoSpotChartDetails', {
                                 ...item,

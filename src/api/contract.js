@@ -253,6 +253,16 @@ export const getFuturesStockOrderBookList = (data) => {
     })
 }
 
+// 合约手续费率预览
+// coType: 1-RWA合约，2-港股合约，3-币币合约
+export const futuresStockFeePreview = (data) => {
+    return service({
+        url: '/api/v1/futures/stock/order/fee/preview',
+        method: 'post',
+        data,
+    })
+}
+
 // 合约 WS v2-获取历史 K 线（参数：symbol / interval / startTime / endTime / limit）
 export const getFuturesKlineHistory = (params) => {
     return service({

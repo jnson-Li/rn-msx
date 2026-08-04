@@ -23,10 +23,8 @@ export const useWalletH5Access = () => {
 
         try {
             const res = await getUserType({ email: userInfo.email })
-            console.log('[ res ] >', res)
             return res?.extra?.code === 0 && res?.data?.userType === 2
         } catch (error) {
-            console.log('[ checkWalletH5Access error ] >', error)
             return false
         }
     }, [userInfo?.email])

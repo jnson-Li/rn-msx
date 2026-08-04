@@ -79,7 +79,6 @@ const MarginBalanceCard = ({}) => {
         if (!isFocused) return
         getTransferInfo()
             .then((res) => {
-                console.log('res.data>>>>>>>>>>>>', res.data)
                 setTransferInfo(res.data)
             })
             .catch((err) => {
@@ -200,7 +199,6 @@ export default function AccountPage({ route, navigation }) {
         if (!isFocused) return
         getUserType({ email: userInfo?.email })
             .then((res) => {
-                console.log('[ getUserType ] >', res)
                 setUserType(res.data?.userType)
             })
             .catch((err) => {
@@ -498,7 +496,6 @@ export default function AccountPage({ route, navigation }) {
                     {/* 划转 */}
                     <Pressable
                         onPress={() => {
-                            console.log('[ userType ] >', userType)
                             // 老用户暂未开放划转
                             if (userType && userType === 1) {
                                 setNotYetOpenSheet((s) => ({

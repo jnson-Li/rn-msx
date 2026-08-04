@@ -38,6 +38,9 @@ import {
     queryStockNewsList,
 } from '@/api/us-trade.js'
 
+import { useSelector } from 'react-redux'
+import { getDetailPageColors } from '@/theme/detailTheme'
+
 const ps = (n) => proportionalScale(n)
 const pv = (n) => proportionalVerticalScale(n)
 const pf = (n) => proportionalFontScale(n)
@@ -75,6 +78,8 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
     const { t, i18n } = useTranslation()
     // const navigation = useNavigation()
     const insets = useSafeAreaInsets()
+    const theme = useSelector((state) => state.user.theme)
+    const colors = useMemo(() => getDetailPageColors(theme), [theme])
 
     const symbol = currentUS?.symbol
     const isRwaContractMode = tradeTargetMode === 'rwaContract'
@@ -150,10 +155,7 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
         () => Math.max(pv(20), insets.bottom + pv(6)),
         [insets.bottom],
     )
-    const bottomActionMarginBottom = useMemo(
-        () => Math.max(insets.bottom, pv(12)),
-        [insets.bottom],
-    )
+    const bottomActionMarginBottom = useMemo(() => Math.max(insets.bottom, pv(12)), [insets.bottom])
 
     useEffect(() => {
         setList([])
@@ -273,13 +275,15 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
         )
     }
 
-    const renderItemSeparator = () => <View style={styles.itemSeparator} />
+    const renderItemSeparator = () => (
+        <View className="bg-[--color-border-line04]" style={styles.itemSeparator} />
+    )
 
     const listEmptyState = useMemo(() => {
         if (loading) return null
         return (
             <VStack style={styles.emptyState}>
-                <NoDataIcon size={ps(96)} fill={'rgba(255, 255, 255, 0.40)'} />
+                <NoDataIcon size={ps(96)} fill={colors.subtleWeakText} />
                 <AppText
                     className="text-[--color-text-subtle]"
                     style={styles.emptyText}
@@ -317,7 +321,7 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
                 ListFooterComponent={
                     loadingMore ? (
                         <View style={styles.footerLoading}>
-                            <ActivityIndicator size="small" color="#ffffff" />
+                            <ActivityIndicator size="small" color={colors.text} />
                         </View>
                     ) : null
                 }
@@ -350,8 +354,10 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
             >
                 {/* Modal 在 iOS 是独立 UIWindow，必须重新提供 SafeAreaProvider 才能让 SafeAreaView 拿到正确 insets */}
                 <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-                    <View style={styles.detailRoot}>
-                        <StatusBar barStyle="light-content" />
+                    <View className="bg-[--bg-color]" style={styles.detailRoot}>
+                        <StatusBar
+                            barStyle={theme === 'light' ? 'dark-content' : 'light-content'}
+                        />
                         <SafeAreaView edges={['top', 'bottom']} style={styles.detailSafeArea}>
                             <View style={styles.detailColumn}>
                                 <HStack style={styles.detailHeader}>
@@ -542,7 +548,7 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
                                     textStyle={styles.tradeButtonText}
                                     textClassName=""
                                     onPress={handleTradeFromDetail}
-                                    type="darkdeal"
+                                    type="contrast"
                                 >
                                     {t('commonall_enterfield_btn_trade')}
                                 </AppButton>
@@ -563,7 +569,7 @@ const NewsTab = memo(({ currentUS, tradeTargetMode = 'spot' }) => {
                 textStyle={styles.tradeButtonText}
                 textClassName=""
                 onPress={goTrade}
-                type="darkdeal"
+                type="contrast"
             >
                 {t('commonall_enterfield_btn_trade')}
             </AppButton>
@@ -625,7 +631,7 @@ const styles = StyleSheet.create({
     itemSeparator: {
         height: StyleSheet.hairlineWidth,
         marginVertical: pv(20),
-        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+        // 颜色改走 --color-border-line04（深色值与原来的 rgba(255,255,255,0.04) 完全一致）
     },
     footerLoading: {
         paddingVertical: pv(16),
@@ -654,7 +660,7 @@ const styles = StyleSheet.create({
     },
     detailRoot: {
         flex: 1,
-        backgroundColor: '#000000',
+        // 背景改走 --bg-color（深色 #000000，浅色 #ffffff）
     },
     detailSafeArea: {
         flex: 1,

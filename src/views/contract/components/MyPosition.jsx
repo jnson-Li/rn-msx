@@ -512,7 +512,6 @@ export default function MyPosition({
     )
 
     const handleShare = useCallback((item) => {
-        // console.log('item', item)
         shareDialogRef.current?.open({
             ...item,
             // entrance: 'myPosition',

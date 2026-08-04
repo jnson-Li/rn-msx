@@ -103,7 +103,6 @@ export default function ReceiveQuick() {
 
         const signed = await walletProvider.signTransaction(tx)
         const signature = await connection.sendRawTransaction(signed.serialize())
-        console.log(signature, 'signature')
         setOpenReceive(false)
         message.success(t('wallet_swap_toast_swap_submitted'))
     }
@@ -200,7 +199,6 @@ export default function ReceiveQuick() {
                 defaultSelectedKey={currentCoinList.key}
                 onSelect={(key, opction) => {
                     setCurrentCoinList(opction)
-                    // console.log('选中:', key, opction)
                 }}
             />
 

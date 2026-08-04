@@ -330,7 +330,6 @@ const RwaMarketBoardListComponents = React.memo(
             [onCloseDialog, onSelect, preferSelectionCallback],
         )
 
-        // console.log('contractList', contractList)
         return (
             <View className="flex-1" style={forceDark ? CONTRACT_DIALOG_DARK_THEME : undefined}>
                 <HeaderComponents onSortChange={onSortChange} activeIndex={activeIndex} />

@@ -6,6 +6,7 @@ import { TradeRealtimeProvider } from '@/features/trade/shared/context/TradeReal
 const TRADE_REALTIME_ROUTE_NAMES = new Set([
     'ContractPage',
     'TradeDetails',
+    'Stonks100DetailsV2',
     'Stonks100ChartDetailsV2',
     'ContractDetails',
 ])

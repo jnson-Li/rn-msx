@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, FlatList, RefreshControl, StyleSheet } from 'react-native'
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
@@ -66,37 +66,40 @@ const CurrentHoldings = ({ shareDialogRef }) => {
         [shareDialogRef],
     )
 
-    const getStockMyAcctPos = async () => {
+    // 下单成功时 Transaction 先 emit DEALS_DONE（触发这里）再拉一次自己的持仓，
+    // 同一 tick 会打出两条一模一样的请求；这里只放一条，避免 loading 被反复置位
+    const inFlightRef = useRef(false)
+
+    const getStockMyAcctPos = useCallback(async () => {
+        if (inFlightRef.current) return
+        inFlightRef.current = true
         setLoading(true)
         try {
-            const res = await stockMySpotPos({
-                symbol: '',
-                userId: 1,
-            })
-
-            if (res.extra.code == 0) {
-                if (res.data.items == null) {
-                    dispatch(setMyAcctPosList([]))
-                } else {
-                    dispatch(setMyAcctPosList(res.data.items))
-                }
+            const res = await stockMySpotPos({ symbol: '', userId: 1 })
+            if (res?.extra?.code === 0) {
+                dispatch(setMyAcctPosList(res.data?.items ?? []))
             }
+        } catch (error) {
+            console.warn('[CurrentHoldings] getStockMyAcctPos error:', error)
         } finally {
+            inFlightRef.current = false
             setLoading(false)
         }
-    }
+    }, [dispatch])
 
     useEffect(() => {
         setDataList(myAcctPosList || [])
     }, [myAcctPosList])
 
     useEffect(() => {
-        if (myAcctPosList.length == 0) {
+        if (!myAcctPosList?.length) {
             getStockMyAcctPos()
         }
         emitter.on('DEALS_DONE', getStockMyAcctPos)
         return () => emitter.off('DEALS_DONE', getStockMyAcctPos)
-    }, [])
+        // 仅挂载时补一次首屏数据，后续靠 DEALS_DONE / 下拉刷新
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [getStockMyAcctPos])
 
     return (
         <View style={[proportStyles.ph16, proportStyles.pb32]}>

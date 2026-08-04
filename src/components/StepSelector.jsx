@@ -309,7 +309,6 @@ const StepSelector = React.memo(
 
                 // 更新最终值
                 scheduleOnRN(updateValue, finalValue, true)
-                console.log(`Final value set: ${finalValue}`)
             })
             .onFinalize(() => {
                 'worklet'

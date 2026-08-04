@@ -174,7 +174,6 @@ export default function PreferenceSettings() {
     const systemColorScheme = useColorScheme()
     const activeColorScheme = followTheSystem === 'auto' ? systemColorScheme : theme
     const colors = jsTheme[activeColorScheme]
-    console.log('[ 当前主题 ] >', systemColorScheme, followTheSystem, theme)
     const langCardRef = useRef(null)
     const themeCardRef = useRef(null)
     const colorStyleCardRef = useRef(null)

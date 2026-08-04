@@ -24,7 +24,6 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
             // 关闭
             if (unsubscribeRef.current) {
                 unsubscribeRef.current()
-                console.log('打印', unsubscribeRef.current)
                 unsubscribeRef.current = null
             }
         }
@@ -55,7 +54,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                             className="text-[--color-text] font-[600]"
                             style={proportStyles.fs14}
                         >
-                            {moneyRate?.period}
+                            {moneyRate?.period != null ? moneyRate.period : '--'}
                             {t('stonks_hours')}
                         </AppText>
                     </View>
@@ -88,7 +87,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                             style={proportStyles.fs14}
                             useFontForAllLanguages
                         >
-                            {moneyRate ? moneyRate?.fundingRate + '%' : '--%'}
+                            {moneyRate?.fundingRate != null ? moneyRate.fundingRate + '%' : '--%'}
                         </AppText>
                     </View>
                     {/* <View className="flex-row items-center justify-between">
@@ -109,7 +108,7 @@ const ContractMoneyRateDialog = forwardRef((props, ref) => {
                     style={proportStyles.mv22}
                 />
                 <AppText fontFamily="medium" className="text-[--color-text] font-[400]" style={proportStyles.fs14}>
-                    {t('stonks_desc_text').replaceAll('8', moneyRate?.period)}
+                    {t('stonks_desc_text').replaceAll('8', moneyRate?.period ?? '--')}
                 </AppText>
             </View>
             <View

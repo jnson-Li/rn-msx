@@ -65,7 +65,6 @@ export default function ContractTabsContent({
         [t, badge0Count, badge1Count],
     )
     const handleTradePress = () => {
-        // console.log('交易按钮被点击')
     }
 
     const handleLoadMore = () => {
@@ -86,8 +85,6 @@ export default function ContractTabsContent({
                 break
         }
     }
-
-    console.log('刷新了')
 
     const handleRefresh = () => {
         switch (currentTab) {

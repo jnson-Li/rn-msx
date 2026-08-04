@@ -20,14 +20,12 @@ const ContractPreviewAssetsDialog = forwardRef(({}, ref) => {
         if (visable) {
             // 打开
             unsubscribeRef.current = pubSub.subscribe('balanceData', (data) => {
-                console.log('balanceData', data)
                 setAssetData(data)
             })
         } else {
             // 关闭
             if (unsubscribeRef.current) {
                 unsubscribeRef.current()
-                console.log('打印', unsubscribeRef.current)
                 unsubscribeRef.current = null
             }
         }

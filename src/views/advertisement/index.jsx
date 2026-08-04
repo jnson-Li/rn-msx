@@ -10,7 +10,6 @@ const Advertisement = ({ navigation }) => {
     const { t } = useTranslation()
     const { isLoggedIn } = useSelector((state) => state.user)
 
-    console.log('[ isLoggedIn广告 ] >', isLoggedIn)
     const handleSkip = async () => {
         if (isLoggedIn) {
             navigation.reset({

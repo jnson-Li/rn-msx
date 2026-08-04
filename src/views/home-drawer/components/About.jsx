@@ -133,7 +133,6 @@ const About = () => {
 
                     setAppVersionInfo(versionInfo || null)
                 } catch (error) {
-                    console.log('[AboutAppVersionCache] failed:', error?.message || error)
                     if (!disposed) {
                         setAppVersionInfo(null)
                     }

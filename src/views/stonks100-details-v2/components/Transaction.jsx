@@ -29,6 +29,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import BigNumber from 'bignumber.js'
 import TermsOfUseModal from '@/views/stonks100-details/components/TermsOfUseModal'
 import CountDown from '@/views/stonks100-details-v2/components/CountDown'
+import { useTradeOpeningCountdownGate } from '@/features/opening-countdown'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 import { useToast } from '@/hooks/useToast.jsx'
 import { emitter } from '@/utils/bus.js'
@@ -37,7 +39,7 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
-import { formatNumberMany, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
+import { formatDecimalInput, formatNumberWithCommasFixed2 } from '@/utils/utils.js'
 import StageSliderReanimated from '@/components/StageSliderReanimated'
 import { jsTheme } from '@/theme/jstheme'
 import { useSumsubKyc } from '@/hooks/useSumsubKyc'
@@ -49,6 +51,10 @@ import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import RecentTrades from './RecentTrades'
+import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
+import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
+
+import FeeDeduction from '@/components/FeeDeductionSheet'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -64,6 +70,10 @@ const Transaction = memo(({ currentUS }) => {
     const dispatch = useDispatch()
     const { showAlert } = useContext(AlertContext)
     const { t, i18n } = useTranslation()
+    useSyncTradeRealtimeTarget({
+        mode: 'spot',
+        symbol: currentUS?.symbol || '',
+    })
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
@@ -92,6 +102,13 @@ const Transaction = memo(({ currentUS }) => {
 
     const coAcctBalanceTimerRef = useRef(null)
 
+    const useMsxFeeFromPreference = Boolean(userInfo?.preference?.useMsxFee)
+    const [useMsxFee, setUseMsxFee] = useState(useMsxFeeFromPreference)
+
+    useEffect(() => {
+        setUseMsxFee(Boolean(userInfo?.preference?.useMsxFee))
+    }, [userInfo?.preference?.useMsxFee])
+
     const timerAccectRef = useRef(null) // 定时器引用
     const tradeAmountInputRef = useRef(null)
     const tradeQuantityInputRef = useRef(null)
@@ -105,6 +122,17 @@ const Transaction = memo(({ currentUS }) => {
     const currencySheetRef = useRef(null)
     const orderTypeArrowRotate = useSharedValue(0)
     const currencyArrowRotate = useSharedValue(0)
+
+    // 开盘门闸未放行时不跑美股休市；与 OpeningCountdownPanel 同用交易门闸（到期后 WS ticker 推送即卸）
+    const { market } = useTradeMarketRealtime()
+    const { contentVisible: openingContentVisible } = useTradeOpeningCountdownGate({
+        mode: 'spot',
+        symbol: currentUS?.symbol,
+        source: currentUS,
+        ticker: market,
+        tickerPrice: market?.latestPrice,
+    })
+    const canEvaluateUsSessionClosed = openingContentVisible
 
     useEffect(() => {
         orderTypeArrowRotate.value = withTiming(showOrderTypeSheet ? 180 : 0, {
@@ -190,9 +218,13 @@ const Transaction = memo(({ currentUS }) => {
             return !notUsTradeTime
         }
     }, [isLoggedIn, priceType, notUsTradeTime, stonksTermsConfirmation])
-    // console.log('[ 最大余额legalTenderObj ] >', legalTenderObj)
-    // console.log('[ 最大余额usSharesObj ] >', usSharesObj)
     const getIsTrade = async () => {
+        // 未开盘时不请求/展示休市，避免与开盘倒计时抢展示
+        if (!canEvaluateUsSessionClosed) {
+            setNotUsTradeTime(false)
+            setCountdown(undefined)
+            return
+        }
         const res = await isTrade()
         if (res?.extra?.code === 0) {
             const d = res.data || {}
@@ -270,8 +302,6 @@ const Transaction = memo(({ currentUS }) => {
         // dispatch(setAllUsSharesList(res.data.data))
     }
 
-    // console.log('[ usSharesInput ] >', usSharesInput)
-
     const resolveTradePriceForCalc = (limitInput) => {
         const raw =
             priceType === 1
@@ -285,38 +315,36 @@ const Transaction = memo(({ currentUS }) => {
     }
 
     const handlepriceLimitInput = (value) => {
-        const reg = /^\d*(\.\d{0,9})?$/
-        if (reg.test(value)) {
-            setPriceLimitInput(value)
-            const tradePrice = resolveTradePriceForCalc(value)
-            if (isSwapped) {
-                if (usSharesInput <= 0) return
-                if (!tradePrice) {
-                    setLegalTenderInput('')
-                    return
-                }
-                let bigNumberLegalTender = BigNumber(usSharesInput)
-                    .times(tradePrice)
-                    .toFixed(5)
-                    .replace(/\.?0+$/, '')
-                setLegalTenderInput(bigNumberLegalTender)
-            } else {
-                if (legalTenderInput <= 0) return
-                if (!tradePrice) {
-                    setUsSharesInput('')
-                    return
-                }
-                let bigNumberSharesInput = BigNumber(legalTenderInput)
-                    .div(tradePrice)
-                    .toFixed(5)
-                    .replace(/\.?0+$/, '')
-                setUsSharesInput(bigNumberSharesInput || '')
+        const precision = Number(currentUS?.pricePrecision ?? 2)
+        const formatted = formatDecimalInput(value, precision)
+        setPriceLimitInput(formatted)
+        const tradePrice = resolveTradePriceForCalc(formatted)
+        if (isSwapped) {
+            if (usSharesInput <= 0) return
+            if (!tradePrice) {
+                setLegalTenderInput('')
+                return
             }
+            let bigNumberLegalTender = BigNumber(usSharesInput)
+                .times(tradePrice)
+                .toFixed(5)
+                .replace(/\.?0+$/, '')
+            setLegalTenderInput(bigNumberLegalTender)
+        } else {
+            if (legalTenderInput <= 0) return
+            if (!tradePrice) {
+                setUsSharesInput('')
+                return
+            }
+            let bigNumberSharesInput = BigNumber(legalTenderInput)
+                .div(tradePrice)
+                .toFixed(5)
+                .replace(/\.?0+$/, '')
+            setUsSharesInput(bigNumberSharesInput || '')
         }
     }
 
     const handleLegalTenderInput = (value) => {
-        // console.log('[ value ] >', value)
         const reg = /^\d*(\.\d{0,9})?$/
         if (reg.test(value)) {
             setLegalTenderInput(value) // 法币输入框
@@ -495,23 +523,53 @@ const Transaction = memo(({ currentUS }) => {
         if (!Number.isFinite(buyPriceNum) || buyPriceNum <= 0) return '--'
         const q = BigNumber(buyAvailable)
             .div(buyPriceNum)
-            .decimalPlaces(6, BigNumber.ROUND_DOWN)
-            .toFixed(6)
-            .replace(/\.?0+$/, '')
-        if (!q) return '--'
+            .decimalPlaces(2, BigNumber.ROUND_DOWN)
+            .toFixed(2)
+        if (!q || Number(q) <= 0) return '--'
         return usSharesObj?.symbol ? `${q} ${usSharesObj.symbol}.M` : q
     }, [isSwapped, buyAvailable, currentPriceNum, priceType, priceLimitInput, usSharesObj?.symbol])
 
+    // 可卖专用最新价：优先 TradeRealtime WS ticker，其次详情价 / 持仓价
+    const sellLatestPriceNum = useMemo(() => {
+        const livePrice =
+            market?.latestPrice != null &&
+            normalizeRwaChartSymbol(market?.symbol) === normalizeRwaChartSymbol(currentUS?.symbol)
+                ? market.latestPrice
+                : null
+        const p = Number(livePrice || currentUS?.price || usSharesObj?.price || 0)
+        return Number.isFinite(p) ? p : 0
+    }, [
+        market?.latestPrice,
+        market?.symbol,
+        currentUS?.symbol,
+        currentUS?.price,
+        usSharesObj?.price,
+    ])
+
     const sellQuoteText = useMemo(() => {
-        if (!isSwapped || !usSharesInput || effectivePriceNum <= 0) return '--'
-        return (
-            BigNumber(usSharesInput)
-                .times(effectivePriceNum)
-                .decimalPlaces(4, BigNumber.ROUND_DOWN)
-                .toFixed(4)
-                .replace(/\.?0+$/, '') + ' USDT'
-        )
-    }, [isSwapped, usSharesInput, effectivePriceNum])
+        // 可卖金额：
+        // - 市价卖出：持仓数量 * 最新价
+        // - 限价卖出：持仓数量 * 输入限价
+        if (!isSwapped) return '--'
+        const sellPriceNum = priceType === 1 ? Number(priceLimitInput || 0) : sellLatestPriceNum
+        if (!Number.isFinite(sellPriceNum) || sellPriceNum <= 0) return '--'
+        const holdQty = toSafeNumber(usSharesObj?.useBalance ?? usSharesObj?.balance ?? 0)
+        if (holdQty <= 0) return '--'
+        const q = BigNumber(holdQty)
+            .times(sellPriceNum)
+            .decimalPlaces(2, BigNumber.ROUND_DOWN)
+            .toFixed(2)
+        if (!q || Number(q) <= 0) return '--'
+        return `${q} USDT`
+    }, [
+        isSwapped,
+        priceType,
+        priceLimitInput,
+        sellLatestPriceNum,
+        usSharesObj?.useBalance,
+        usSharesObj?.balance,
+        toSafeNumber,
+    ])
 
     const handlePlaceOrder = () => {
         Keyboard.dismiss()
@@ -527,7 +585,6 @@ const Transaction = memo(({ currentUS }) => {
                 try {
                     if (ENABLE_NEW_KYC_CHECK) {
                         const kycPassed = await ensureKycPassed()
-                        console.log('[ kycPassed ] >', kycPassed)
                         if (!kycPassed) {
                             setBuyLoading(false)
                             return
@@ -559,18 +616,17 @@ const Transaction = memo(({ currentUS }) => {
                             message: t('stonks_trade_input_price'),
                             type: 'error',
                         })
-                        console.log('[ stonks_trade_input_price ] >')
                         return
                     }
                     const res = await stockTrade({
-                        symbol: usSharesObj.symbol,
+                        symbol: usSharesObj.symbol || currentUS?.symbol,
                         side: isSwapped ? 'SELL' : 'BUY',
                         price: priceType === 1 ? priceLimitInput || usSharesObj.price : 0,
                         vol: isSwapped ? usSharesInput : 0,
                         amt: isSwapped ? 0 : Number(legalTenderInput),
                         entrustType: priceType === 0 ? 2 : 1, // 委托类型：1 limit，2 market
+                        useMsxFee,
                     })
-                    console.log('[ 现货交易返回 ] >', res)
                     if (res.extra.code == 0) {
                         toast.show({
                             message:
@@ -604,13 +660,15 @@ const Transaction = memo(({ currentUS }) => {
     const isDelisted = useMemo(() => {
         if (priceType !== 0) return false
         if (delistedFromStockDetail(currentUS)) return true
+        if (!canEvaluateUsSessionClosed) return false
         return notUsTradeTime && !countdown
-    }, [priceType, currentUS, notUsTradeTime, countdown])
+    }, [priceType, currentUS, notUsTradeTime, countdown, canEvaluateUsSessionClosed])
     const isMarketClosed = useMemo(() => {
         if (priceType !== 0) return false
+        if (!canEvaluateUsSessionClosed) return false
         if (isDelisted) return false
         return notUsTradeTime && !!countdown
-    }, [priceType, isDelisted, notUsTradeTime, countdown])
+    }, [priceType, isDelisted, notUsTradeTime, countdown, canEvaluateUsSessionClosed])
     /** 现货休市（与左侧提示条同条件）时右侧最新成交区略低于左侧量高 */
     const recentTradesHeight =
         leftPanelHeight > 0
@@ -648,7 +706,6 @@ const Transaction = memo(({ currentUS }) => {
     const getStockMyAcctPos = async () => {
         try {
             const res = await stockMySpotPos({ symbol: '', userId: 1 })
-            console.log('[ getStockMyAcctPosres ] >', res.data)
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
                 return
@@ -705,6 +762,10 @@ const Transaction = memo(({ currentUS }) => {
             emitter.off('OPEN_RWA_SEARCH', openSearch)
         }
     }, [searchListModelOpen, isScreenFocused])
+
+    useEffect(() => {
+        getIsTrade()
+    }, [canEvaluateUsSessionClosed, currentUS?.symbol])
 
     useEffect(() => {
         setPriceLimitInput('')
@@ -978,6 +1039,15 @@ const Transaction = memo(({ currentUS }) => {
                         />
                     )}
 
+                    {/* 手续费抵扣 */}
+                    <FeeDeduction
+                        symbol={usSharesObj?.tokenKey || usSharesObj?.symbol || currentUS?.symbol || '--'}
+                        isSpot={true}
+                        enabled={useMsxFee}
+                        onChange={setUseMsxFee}
+                        displaySymbol={symbolLabel}
+                    />
+
                     {/* 可用 */}
                     <HStack className="items-center justify-between w-full" style={styles.infoLine}>
                         <AppText
@@ -995,8 +1065,12 @@ const Transaction = memo(({ currentUS }) => {
                                 useFontForAllLanguages
                             >
                                 {isSwapped
-                                    ? (usSharesObj?.useBalance ?? usSharesObj?.balance ?? '0')
-                                    : formatNumberWithCommasFixed2(buyAvailable) || '0.00'}
+                                    ? formatNumberWithCommasFixed2(
+                                          usSharesObj?.useBalance ?? usSharesObj?.balance,
+                                          '0.00',
+                                          2,
+                                      )
+                                    : formatNumberWithCommasFixed2(buyAvailable, '0.00', 2)}
                                 {isSwapped && usSharesObj.symbol
                                     ? ` ${usSharesObj.symbol}.M`
                                     : ' USDT'}

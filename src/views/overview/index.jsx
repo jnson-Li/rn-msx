@@ -100,13 +100,10 @@ const AssetDetails = ({ categoryPosition }) => {
         fetchUsStockAssetStatistics()
     }, [])
 
-    console.log('[ startValue ] >', startValue)
-    console.log('[ endValue ] >', endValue)
     const fetchUsStockAssetStatistics = async () => {
         const response = await getUsStockAssetStatistics({
             symbol: assetSymbol,
         })
-        console.log('[ response.data ] >', response.data)
         if (response.data) {
             setAssetStatistics(response.data)
             if (response?.data?.assetProportion) {
@@ -132,7 +129,6 @@ const AssetDetails = ({ categoryPosition }) => {
                     endTime: endTime.getTime() || endValue.getTime(),
                 })
                 if (response.data) {
-                    console.log('API返回数据:', response.data)
                     setAccEarnings(response.data.accEarnings)
                     setCumulativeGain(
                         response.data.accEarnings[response.data.accEarnings.length - 1]?.v,
@@ -173,13 +169,11 @@ const AssetDetails = ({ categoryPosition }) => {
         [currentClassify.key, startValue, endValue],
     )
     const onChangeStart = (date, dateString) => {
-        console.log('onChangeStart', dateString)
         if (dateString.getTime() == startValue.getTime()) return
         setStartValue(dateString)
         fetchUsStockAssets(dateString, endValue)
     }
     const onChangeEnd = (date, dateString) => {
-        console.log('onChangeEnd', dateString)
         if (dateString.getTime() == endValue.getTime()) return
         setEndValue(dateString)
         fetchUsStockAssets(startValue, dateString)
@@ -189,7 +183,6 @@ const AssetDetails = ({ categoryPosition }) => {
         if (opction.key == currentClassify.key) {
             return
         }
-        console.log('opction--------------', opction)
         setCurrentClassify(opction)
 
         // 直接传递新的symbol值，避免使用状态中的旧值

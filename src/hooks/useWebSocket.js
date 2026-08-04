@@ -32,24 +32,20 @@ export const useWebSocket = (options = {}) => {
         if (ws.current) {
             const state = ws.current.readyState
             if (state === WebSocket.OPEN || state === WebSocket.CONNECTING) {
-                console.log('WebSocket already connected or connecting')
                 return
             }
         }
 
         // 检查重连次数
         if (reconnectAttempts.current >= maxReconnectAttempts) {
-            console.log('Max reconnect attempts reached')
             return
         }
 
         try {
             const socketUrl = await getActiveKlineWebSocketURL(reconnectAttempts.current)
-            console.log('Connecting WebSocket, attempt:', reconnectAttempts.current)
             ws.current = new WebSocket(socketUrl)
 
             ws.current.onopen = () => {
-                console.log('WebSocket connected successfully')
                 setIsConnected(true)
                 setError(null)
                 reconnectAttempts.current = 0 // 重置重连计数
@@ -79,13 +75,6 @@ export const useWebSocket = (options = {}) => {
             }
 
             ws.current.onclose = (event) => {
-                console.log(
-                    'WebSocket closed:',
-                    event.code,
-                    event.reason,
-                    'wasClean:',
-                    event.wasClean,
-                )
                 setIsConnected(false)
                 if (optionsRef.current.onClose) optionsRef.current.onClose(event)
 
@@ -98,10 +87,6 @@ export const useWebSocket = (options = {}) => {
                 ) {
                     const delay = reconnectInterval * Math.pow(1.5, reconnectAttempts.current)
                     reconnectAttempts.current = reconnectAttempts.current + 1
-
-                    console.log(
-                        `Reconnecting in ${delay}ms (attempt ${reconnectAttempts.current}/${maxReconnectAttempts})`,
-                    )
 
                     reconnectTimeout.current = setTimeout(() => {
                         connect()
@@ -132,7 +117,6 @@ export const useWebSocket = (options = {}) => {
         }
 
         if (ws.current) {
-            console.log('Disconnecting WebSocket')
             ws.current.close(code, reason)
             ws.current = null
         }
@@ -148,7 +132,6 @@ export const useWebSocket = (options = {}) => {
 
     // 主 useEffect
     useEffect(() => {
-        console.log('[ appState.current ] >', appState.current)
         // 只在应用活跃时连接
         if (appState.current === 'active') {
             connect()
@@ -162,8 +145,6 @@ export const useWebSocket = (options = {}) => {
     // AppState 监听
     useEffect(() => {
         const handleAppStateChange = (nextAppState) => {
-            console.log('App state changed:', appState.current, '->', nextAppState)
-
             if (nextAppState === 'background') {
                 // 应用进入后台，优雅关闭WebSocket
                 disconnect(1000, 'App backgrounded')

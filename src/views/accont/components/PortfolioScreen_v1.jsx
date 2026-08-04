@@ -326,8 +326,6 @@ export const RWAContract = ({ item, handleShare, isLast = false }) => {
             const usedMargin = parseFloat(item.posMargin)
             const isLong = item.longFlag === 1
 
-            // console.log("usedMargin>>>>>>>>>>>>>>>>>>",usedMargin);
-
             // 计算价格差
             const priceDiff = isLong ? newMarkPrice - avgPrice : avgPrice - newMarkPrice
             // 计算未实现盈亏

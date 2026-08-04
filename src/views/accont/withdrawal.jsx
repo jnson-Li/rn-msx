@@ -8,12 +8,11 @@ import {
     Image,
     StyleSheet,
     Pressable,
-    ActivityIndicator,
 } from 'react-native'
 import LottieView from 'lottie-react-native'
 import AppText from '@/components/AppText'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HistoryIcon, Tips, CloseIcon, ScanIcon } from '@/assets/icon'
+import { HistoryIcon, Tips, CloseIcon, ScanIcon, WarningIcon2 } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector, useDispatch } from 'react-redux'
@@ -23,17 +22,18 @@ import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw } from '@/api/us-trade.js'
-import { getTrialFundSummary } from '@/api/contract'
+import { getTrialFundSummary, getStockContractPositions } from '@/api/contract'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
-import VerificationCodeInput from '@/components/VerificationCodeInput'
+import Withdraw2FASheet from '@/views/accont/components/Withdraw2FASheet'
 import { useToast } from '@/hooks/useToast.jsx'
 import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import AppButton from '@/components/AppButton'
 import TransferTrialFundTipsSheet from '@/views/accont/components/TransferTrialFundTipsSheet'
+import TransferTrialFundTipsBanner from '@/views/accont/components/TransferTrialFundTipsBanner'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -96,6 +96,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [hasPosition, setHasPosition] = useState(false)
     const [trialFundSummary, setTrialFundSummary] = useState(null)
     const [trialFundTipsOpen, setTrialFundTipsOpen] = useState(false)
+    // const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
     // 提现地址确认提示弹窗
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
     const [addressTipDontRemind, setAddressTipDontRemind] = useState(false)
@@ -157,7 +158,6 @@ export default function withdrawalScreen({ route, navigation }) {
         //         ? selectNetwork[2].name
         //         : selectNetwork[selectChain].name,
         // )
-        console.log('withdrawalInfo', withdrawalInfo)
     }, [navigation, withdrawalInfo])
 
     useEffect(() => {
@@ -171,7 +171,6 @@ export default function withdrawalScreen({ route, navigation }) {
         setUserProfileLoading(true)
         getUserProfile()
             .then((res) => {
-                console.log('[ getUserProfile ] >', res)
                 const profile = res?.data ?? null
                 setUserProfile(profile)
 
@@ -194,7 +193,6 @@ export default function withdrawalScreen({ route, navigation }) {
             return
         }
         setUserTypeLoading(true)
-        console.log('userProfile>>>>>>>>>>>>', userProfile)
         getUserType({ email: userProfile.email })
             .then((res) => {
                 if (!cancelled) setUserType(res.data?.userType)
@@ -221,7 +219,6 @@ export default function withdrawalScreen({ route, navigation }) {
                     setShowRiskModal(true)
                 }
                 const items = res?.data?.items
-                // console.log('items', items)
                 if (Array.isArray(items)) {
                     const current = items.find((item) => item.symbol === withdrawalInfo.name)
                     if (current != null) {
@@ -281,14 +278,14 @@ export default function withdrawalScreen({ route, navigation }) {
 
     const isTradingAccount = accountType === ACCOUNT_TYPES.TRADING
 
-    const availableTrialFund = useMemo(() => {
-        const value = Number(trialFundSummary?.availableTrialFund)
+    const remainingTrialFund = useMemo(() => {
+        const value = Number(trialFundSummary?.remainingTrialFund)
         return Number.isFinite(value) && value > 0 ? value : 0
     }, [trialFundSummary])
 
     const shouldShowTrialFundTips = useMemo(() => {
-        return isTradingAccount && availableTrialFund > 0
-    }, [isTradingAccount, availableTrialFund])
+        return isTradingAccount && remainingTrialFund > 0
+    }, [isTradingAccount, remainingTrialFund])
 
     useEffect(() => {
         if (!isFocused || !isTradingAccount) {
@@ -307,7 +304,6 @@ export default function withdrawalScreen({ route, navigation }) {
             })
             .catch((err) => {
                 if (!cancelled) {
-                    console.log('获取体验金汇总失败', err)
                     setTrialFundSummary(null)
                 }
             })
@@ -315,6 +311,29 @@ export default function withdrawalScreen({ route, navigation }) {
             cancelled = true
         }
     }, [isFocused, isTradingAccount])
+
+    // useEffect(() => {
+    //     if (!isFocused || !isTradingAccount) return
+    //     let cancelled = false
+    //     getStockContractPositions({ page: 1, pageSize: 100 })
+    //         .then((res) => {
+    //             if (res.extra?.code === 0) {
+    //                 if (cancelled) return
+    //                 const positions = res.data?.posList ?? []
+    //                 const isHasTrialFundPosition = positions.some((item) => !!item.isTrialFundPosition)
+    //                 setHasTrialFundPosition(isHasTrialFundPosition)
+    //             }
+    //         })
+    //         .catch((err) => {
+    //             if (!cancelled) {
+    //                 console.log('获取体验金仓位失败', err)
+    //                 setHasTrialFundPosition(false)
+    //             }
+    //         })
+    //         return () => {
+    //             cancelled = true
+    //         }
+    // }, [isFocused, isTradingAccount])
 
     const FIX_FEE = useMemo(() => {
         // userType 为 2 时手续费 5，为 1 时手续费 0.5  统一手续费 0.5
@@ -366,7 +385,17 @@ export default function withdrawalScreen({ route, navigation }) {
 
     const get2FACodeValue = (value) => {
         setCode2FA(value)
+        if (codeError2FA) {
+            setCodeError2FA(false)
+        }
     }
+
+    const handleClose2FAModal = useCallback(() => {
+        setShow2FAModal(false)
+        setCode2FA('')
+        setCodeError2FA(false)
+    }, [])
+
     const symboyType = (symbol) => {
         if (symbol === 'USDT') {
             return {
@@ -463,6 +492,7 @@ export default function withdrawalScreen({ route, navigation }) {
             !userProfile ||
             !hasWithdrawableBalance ||
             !hasResolvedUserType
+            // hasTrialFundPosition
         )
             return true
         const address = watch('address')
@@ -471,7 +501,10 @@ export default function withdrawalScreen({ route, navigation }) {
         const amountNum = Number.parseFloat(amount)
         const isAddressValid = handleAddressValidation(address) === true
         const isNetworkValid = !!network
-        const isAmountValid = withdrawalInfo.name === 'USDT' ? amountNum > FIX_FEE : amountNum > 0
+        const isAmountValid =
+            withdrawalInfo.name === 'USDT'
+                ? Number.isFinite(amountNum) && amountNum >= 5 && amountNum > FIX_FEE
+                : Number.isFinite(amountNum) && amountNum > 0
         const withinBalance =
             Number.isFinite(amountNum) && Number.isFinite(withdrawableBalance)
                 ? amountNum <= withdrawableBalance + 1e-8
@@ -502,6 +535,7 @@ export default function withdrawalScreen({ route, navigation }) {
         hasWithdrawableBalance,
         withdrawableBalance,
         hasResolvedUserType,
+        // hasTrialFundPosition,
     ])
 
     const onSubmit = useCallback(
@@ -526,7 +560,6 @@ export default function withdrawalScreen({ route, navigation }) {
             setStep2Loading(true)
             stockWithdraw(params)
                 .then((res) => {
-                    console.log('[ 提现申请 ] >', res)
                     if (res.extra.code == 0) {
                         setShow2FAModal(false)
                         setCodeError2FA(false)
@@ -556,7 +589,6 @@ export default function withdrawalScreen({ route, navigation }) {
                 .finally(() => {
                     setStep2Loading(false)
                 })
-            console.log('提交提现申请', { address, amount }, params)
         },
         [
             code2FA,
@@ -709,6 +741,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     ]}
                 >
                     <View>
+                        {/* {hasTrialFundPosition && <TransferTrialFundTipsBanner />} */}
                         <FormField
                             label={
                                 t('account_asset_withdraw') +
@@ -729,6 +762,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             onFocus={setAddressInputFocused}
                             onBlur={handleAddressInputBlur}
                             focusedField={addressInputFocused}
+                            highlightEnds={4}
                             rightSlot={
                                 <View className="flex-row items-center" style={proportStyles.gap12}>
                                     {!!watch('address') && (
@@ -806,8 +840,11 @@ export default function withdrawalScreen({ route, navigation }) {
                                 required: t('account_asset_enter_withdraw_amount'),
                                 validate: {
                                     greaterThanZero: (value) =>
-                                        parseFloat(value) > 0 ||
-                                        t('account_asset_amount_greater_than_zero'),
+                                        parseFloat(value) >= 5 ||
+                                        t('account_asset_withdraw_min_amount').replace(
+                                            '{num}',
+                                            '5',
+                                        ),
                                     notExceedBalance: (value) =>
                                         parseFloat(value) <= withdrawableBalance ||
                                         t('account_asset_insufficient_available_balance'),
@@ -816,6 +853,7 @@ export default function withdrawalScreen({ route, navigation }) {
                             keyboardType="numeric"
                             placeholder={t('account_asset_enter_withdraw_amount')}
                             errors={errors}
+                            hideErrorMessage
                             onFocus={setAmountInputFocused}
                             onBlur={() => setAmountInputFocused(null)}
                             focusedField={amountInputFocused}
@@ -890,6 +928,22 @@ export default function withdrawalScreen({ route, navigation }) {
                                 {formatNumberWithCommasFixed2(localBalance, '0.00')}
                             </AppText>
                         </View>
+
+                        {!!errors.amount && (
+                            <View
+                                className="flex-row items-center bg-[#FEAE2B29]"
+                                style={styles.amountErrorBanner}
+                            >
+                                <WarningIcon2 color='#EC980E'/>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="flex-1 font-[400] text-[#EC980E]"
+                                    style={proportStyles.fs12}
+                                >
+                                    {errors.amount.message || errors.amount}
+                                </AppText>
+                            </View>
+                        )}
                     </View>
                     <View className="flex-col items-center">
                         <View className="flex-col w-full" style={proportStyles.gap20}>
@@ -954,9 +1008,21 @@ export default function withdrawalScreen({ route, navigation }) {
 
                             <AppButton
                                 className="rounded-full"
-                                style={styles.authButton}
-                                textStyle={styles.authButtonText}
-                                textClassName="font-semibold"
+                                style={[
+                                    styles.authButton,
+                                    buttonIsDisabled() && {
+                                        backgroundColor: jsTheme[theme].colorTextPlaceholder,
+                                    },
+                                ]}
+                                textStyle={[
+                                    styles.authButtonText,
+                                    buttonIsDisabled() && {
+                                        color: jsTheme[theme].colorTextSubtleWeak,
+                                    },
+                                ]}
+                                textClassName={`font-semibold${
+                                    buttonIsDisabled() ? ' !text-[--color-text-subtle-weak]' : ''
+                                }`}
                                 disabled={buttonIsDisabled()}
                                 onPress={handleWithdrawPress}
                                 type="withdraw"
@@ -997,7 +1063,6 @@ export default function withdrawalScreen({ route, navigation }) {
                             },
                         ]}
                     >
-                        ,
                         <Tips size={proportStyles.w14.width} fill={fillColor} />
                         <AppText
                             fontFamily="medium"
@@ -1236,66 +1301,15 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
-            {/* 2fa模态框 */}
-            <ModalAlert
+            {/* 2fa谷歌验证底部弹窗 */}
+            <Withdraw2FASheet
                 visible={show2FAModal}
-                onClose={() => {
-                    Keyboard.dismiss()
-                    setShow2FAModal(false)
-                    setCode2FA('')
-                    setCodeError2FA(false)
-                }}
-                containerStyle={styles.modalContainer}
-            >
-                <View style={[proportStyles.ph16, proportStyles.pv24]}>
-                    <View className="flex-col">
-                        <View className="flex-row items-center justify-between">
-                            <AppText
-                                fontFamily="medium"
-                                className="flex-1 text-[--color-text] font-[600] text-center leading-normal"
-                                style={[proportStyles.fs16]}
-                            >
-                                {t('google_verification')}
-                            </AppText>
-                        </View>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text-weak] text-center leading-normal"
-                            style={[proportStyles.fs14, proportStyles.pt4]}
-                        >
-                            {t('input_verification_code_the_identity')}
-                        </AppText>
-                        <VerificationCodeInput key={show2FAModal} getCodeValue={get2FACodeValue} />
-                        {codeError2FA && (
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-error]"
-                                style={[proportStyles.pb20, proportStyles.fs12]}
-                            >
-                                {t('verification_code_error')}
-                            </AppText>
-                        )}
-                        <Pressable
-                            className="w-full rounded-full bg-[--color-text] items-center justify-center"
-                            style={[proportStyles.h44]}
-                            onPress={handleSubmit(onSubmit)}
-                            disabled={step2Loading}
-                        >
-                            {step2Loading ? (
-                                <ActivityIndicator color="#d9d9d9" />
-                            ) : (
-                                <AppText
-                                    fontFamily="medium"
-                                    style={proportStyles.fs16}
-                                    className="text-[--color-text-high] font-[500]"
-                                >
-                                    {t('ok_component_okline_common_confirm')}
-                                </AppText>
-                            )}
-                        </Pressable>
-                    </View>
-                </View>
-            </ModalAlert>
+                error={codeError2FA}
+                loading={step2Loading}
+                onCodeChange={get2FACodeValue}
+                onConfirm={handleSubmit(onSubmit)}
+                onClose={handleClose2FAModal}
+            />
             {/* 提现地址确认提示模态框 */}
             <ModalAlert
                 visible={showAddressTipModal}
@@ -1402,8 +1416,6 @@ export default function withdrawalScreen({ route, navigation }) {
             </ModalAlert>
             <TransferTrialFundTipsSheet
                 open={trialFundTipsOpen}
-                trialFundAmount={availableTrialFund}
-                contentKey="welfare_trial_fund_tips_withdraw_content"
                 onClose={() => setTrialFundTipsOpen(false)}
                 onConfirm={handleTrialFundTipsConfirm}
             />
@@ -1444,5 +1456,11 @@ const styles = StyleSheet.create({
     },
     authButtonText: {
         fontSize: proportionalFontScale(16),
+    },
+    amountErrorBanner: {
+        ...proportStyles.mt10,
+        ...proportStyles.p8,
+        ...proportStyles.br8,
+        ...proportStyles.gap6,
     },
 })

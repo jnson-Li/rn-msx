@@ -2,10 +2,18 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import LottieView from 'lottie-react-native'
 import Icon from '@/components/Icon'
 import { getStockhomeAssets } from '@/api/us-trade'
-import { setShowBalance, setLoginOrRegister } from '@/store/slices/userslices'
+import { setShowBalance, setLoginOrRegister, setUserType } from '@/store/slices/userslices'
+import { getUserType } from '@/api/auth'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
-import { InteractionManager, StyleSheet, View, Pressable, Platform } from 'react-native'
+import {
+    ActivityIndicator,
+    InteractionManager,
+    StyleSheet,
+    View,
+    Pressable,
+    Platform,
+} from 'react-native'
 import { HStack, VStack } from '@/components/ui'
 import AlignAndroidText from '@/components/AlignAndroidText'
 import AppText from '@/components/AppText'
@@ -100,7 +108,22 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         lineHeight: proportionalFontScale(18),
     },
+    receiveButtonLoading: {
+        marginLeft: proportionalScale(4),
+        // ActivityIndicator 的 size 在 iOS 上只认 small/large，缩到跟按钮文字一样高只能靠 transform
+        width: proportionalScale(14),
+        height: proportionalScale(14),
+        transform: [{ scale: 0.7 }],
+    },
 })
+
+// 请求被 PendingQueen 取消时 promise 永不 settle（request.js 里 `return new Promise(() => {})`），
+// 等接口的地方必须自带超时，否则按钮会一直转圈
+const withTimeout = (promise, ms) =>
+    Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))])
+
+const normalizeUserType = (value) =>
+    value === undefined || value === null || value === '' ? null : Number(value)
 
 const formatCurrencyValue = (value, fallback = '$0.00') => {
     if (value === undefined || value === null || value === '') return fallback
@@ -120,15 +143,21 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
     const isMountedRef = useRef(true)
     const { t, i18n } = useTranslation()
 
-    const { theme, showBalance, isLoggedIn, userType, priceColorConfig } = useSelector(
+    const { theme, showBalance, isLoggedIn, userType, userInfo, priceColorConfig } = useSelector(
         (state) => state.user,
     )
     const [displayValue, setDisplayValue] = useState('0.00')
+    const [assetsLoading, setAssetsLoading] = useState(true)
     const [visible, setVisible] = useState(false)
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindCardContentKey, setBindCardContentKey] = useState('xcard_bind_card_before_recharge')
     const xcardHasBindCardRef = useRef(null)
+    // 每次进首页重新拉取的充值用户类型，1: 老用户 2: Xcard 用户
+    const depositUserTypeRef = useRef(null)
+    // 本次聚焦的充值判定请求，点按钮时若还没回来就等它
+    const depositGateRef = useRef(null)
+    const [depositChecking, setDepositChecking] = useState(false)
     const guestAnimationRef = useRef(null)
     const [guestAnimationLayoutReady, setGuestAnimationLayoutReady] = useState(false)
 
@@ -140,41 +169,74 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
     const currentLang = i18n.language || 'en'
     const t_local = translations[currentLang] || translations.en
     const getStockMyAcctPos = useCallback(async () => {
-        const res = await getStockhomeAssets({ days: 90 })
-        // console.log('[ 我的持仓首页 ] >', res.data)
+        try {
+            const res = await getStockhomeAssets({ days: 90 })
 
-        if (res.extra.code == 0) {
-            // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {
-            //     return
-            // }
-            setCurrentAmount(res.data)
-            const dayData = res.data?.asset_snapshots.map((item) => {
-                return {
-                    day: item.date,
-                    highTmp: Number(item.amount),
-                }
-            })
-            setDisplayValue(res.data?.total_asset)
+            if (res.extra.code == 0) {
+                // if (res.data?.daily_change_amount == currentAmount?.daily_change_amount && 0 == currentAmount?.daily_change_percent) {
+                //     return
+                // }
+                setCurrentAmount(res.data)
+                const dayData = res.data?.asset_snapshots.map((item) => {
+                    return {
+                        day: item.date,
+                        highTmp: Number(item.amount),
+                    }
+                })
+                setDisplayValue(res.data?.total_asset)
+            }
+        } finally {
+            setAssetsLoading(false)
         }
     }, [setCurrentAmount])
 
-    useEffect(() => {
-        isMountedRef.current = true
-        if (!isFocused) return
-        xcardRechargeRate()
+    // store 里的 userType 只在登录/注册时写入，且那次是未登录状态调的，冷启动复用 token 更是拿不到，
+    // 会把老用户误判成需要绑卡，这里按 useDepositAction 的做法每次聚焦重新拉取
+    const loadDepositGate = useCallback(() => {
+        const typeReq = !userInfo?.email
+            ? Promise.resolve()
+            : getUserType({ email: userInfo.email })
+                  .then((res) => {
+                      if (res?.extra?.code !== 0) return
+                      depositUserTypeRef.current = res?.data?.userType ?? null
+                      // 同步回 store，资产页/交易账户页读的是同一份数据
+                      dispatch(setUserType(res.data))
+                  })
+                  .catch(() => {})
+
+        const rateReq = xcardRechargeRate()
             .then((res) => {
                 xcardHasBindCardRef.current = res?.data?.hasBindCard
             })
             .catch(() => {
                 xcardHasBindCardRef.current = null
             })
+
+        const gate = Promise.all([typeReq, rateReq]).then(() => {})
+        depositGateRef.current = gate
+        return gate
+    }, [dispatch, userInfo?.email])
+
+    useEffect(() => {
+        isMountedRef.current = true
+        if (!isFocused) return
+
+        if (!isLoggedIn || !userInfo?.email) {
+            depositUserTypeRef.current = null
+            xcardHasBindCardRef.current = null
+            depositGateRef.current = null
+        } else {
+            loadDepositGate()
+        }
+
         return () => {
             isMountedRef.current = false
         }
-    }, [isFocused, refreshKey])
+    }, [isFocused, isLoggedIn, userInfo?.email, loadDepositGate, refreshKey])
 
     useEffect(() => {
         if (!isLoggedIn) {
+            setAssetsLoading(true)
             return
         }
         getStockMyAcctPos()
@@ -202,8 +264,27 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
         }
     }, [getStockMyAcctPos, isFocused, isLoggedIn, refreshKey])
 
-    const handleDeposit = useCallback(() => {
-        if (userType?.userType === 1 || xcardHasBindCardRef.current) {
+    const handleDeposit = useCallback(async () => {
+        if (depositChecking) return
+
+        // 只有本次聚焦拉到的 userType 才可信：store 里那份是登录时以未登录态调接口拿的，
+        // 可能不带 userType 或与登录后不一致，所以它只能当接口失败后的兜底，不能拿来抢答。
+        // hasBindCard 为真已经足够放行，这种情况不必等 userType。
+        if (!xcardHasBindCardRef.current && depositUserTypeRef.current === null) {
+            setDepositChecking(true)
+            try {
+                await withTimeout(depositGateRef.current ?? loadDepositGate(), 8000)
+            } finally {
+                setDepositChecking(false)
+            }
+        }
+
+        // 接口返回过字符串形式的 userType，严格 === 1 会漏判，统一转数字（与资金账户页一致）
+        const depositUserType = normalizeUserType(
+            depositUserTypeRef.current ?? userType?.userType,
+        )
+
+        if (depositUserType === 1 || xcardHasBindCardRef.current) {
             navigation.navigate('SelectAssetScreen', { type: 'receive' })
             return
         }
@@ -211,7 +292,7 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
         setBindCardContentKey('xcard_bind_card_before_recharge')
         setBindCardPresentKey((k) => k + 1)
         setBindCardPopVisible(true)
-    }, [navigation, userType?.userType])
+    }, [depositChecking, loadDepositGate, navigation, userType?.userType])
 
     const playGuestAnimation = useCallback(() => {
         if (isLoggedIn) return
@@ -367,9 +448,12 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                                 fontFamily="semibold"
                                 useFontForAllLanguages
                             >
-                                {showBalance
-                                    ? '******'
-                                    : '$' + formatNumberWithCommasFixed2(displayValue, '0.00')}
+                                {assetsLoading
+                                    ? '$--'
+                                    : showBalance
+                                      ? '******'
+                                      : '$' +
+                                        formatNumberWithCommasFixed2(displayValue, '0.00')}
                             </AppText>
 
                             <Pressable
@@ -444,10 +528,18 @@ const HomeHead = ({ navigation, refreshKey = 0 }) => {
                                 className="flex-row items-center bg-[#BCFF2F]"
                                 style={styles.receiveButton}
                                 onPress={handleDeposit}
+                                disabled={depositChecking}
                             >
                                 <AppText style={styles.receiveButtonText} fontFamily="semibold">
                                     {t('commonall_column_tab_receive')}
                                 </AppText>
+                                {depositChecking && (
+                                    <ActivityIndicator
+                                        size="small"
+                                        color="#000000"
+                                        style={styles.receiveButtonLoading}
+                                    />
+                                )}
                             </Pressable>
                         </HStack>
                     </View>

@@ -20,7 +20,6 @@ export default function DividendDistribution({ navigation }) {
     const getStockEvent = async () => {
         setLoading(true)
         const res = await stockhomeStockEvent()
-        console.log('[ 股票分红 ] >', res.data[0])
         if (res.extra.code == 0) {
             setTableList(res.data)
         }
@@ -31,7 +30,6 @@ export default function DividendDistribution({ navigation }) {
     }, [])
 
     const handleRowClick = (record) => {
-        console.log('handleRowClick', record)
         navigation.navigate('Stonks100ChartDetailsV2', { symbol: record.ticker })
     }
 

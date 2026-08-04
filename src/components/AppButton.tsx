@@ -82,7 +82,7 @@ const BUTTON_THEME_MAP = {
             disabledText: 'text-[#FFFFFF]',
         },
         darkdeal: {
-            bg: 'bg-[#FFFFFF]',
+            bg: 'bg-[--color-bg-rh]',
             text: 'text-[#000000]',
             disabledBg: 'bg-[#AFAFAF]',
             disabledText: 'text-[#FFFFFF]',

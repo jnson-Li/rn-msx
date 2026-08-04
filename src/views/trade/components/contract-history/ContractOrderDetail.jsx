@@ -67,7 +67,7 @@ const ContractOrderDetail = ({ route }) => {
     const record = useMemo(() => route?.params ?? {}, [route?.params])
 
     const status = Number(record?.status)
-    const isSuccess = status === 2
+    const isSuccess = status === 2 || status === 3
     const statusAnimationSource = isSuccess
         ? theme === 'dark'
             ? finishSmallDark
@@ -94,11 +94,14 @@ const ContractOrderDetail = ({ route }) => {
         })
     }, [navigation, t, record?.symbol, record?.coType])
 
-    const statusText = isSuccess
-        ? t('stonks_filled_full')
-        : status === 4
-          ? t('swaptrade_list_colored_canceled')
-          : t('commonall_resultpage_tag_failed')
+    const statusText =
+        status === 2
+            ? t('stonks_filled_full')
+            : status === 3
+              ? t('stonks_partially_filled')
+              : status === 4
+                ? t('swaptrade_list_colored_canceled')
+                : t('commonall_resultpage_tag_failed')
 
     const symbolText = useMemo(() => formatContractSymbol(record), [record])
     const unit = useMemo(() => formatContractQtyUnit(record), [record])

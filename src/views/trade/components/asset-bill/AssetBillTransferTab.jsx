@@ -32,7 +32,6 @@ export default function AssetBillTransferTab() {
             setHasMore(total > 0 ? pageIndex * PAGE_SIZE < total : newList.length === PAGE_SIZE)
             setData((prev) => (isRefresh ? newList : [...prev, ...newList]))
         } catch (err) {
-            console.log('获取划转记录失败', err)
             setHasMore(false)
         } finally {
             if (isRefresh) setRefreshing(false)

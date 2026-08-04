@@ -15,7 +15,7 @@
  *  3. minHeight 保证内容不足一屏时依然可以滚动触发吸顶
  */
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { View, FlatList, Pressable, StyleSheet, Dimensions } from 'react-native'
+import { View, FlatList, Pressable, StyleSheet, Dimensions, ActivityIndicator } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import AppText from '@/components/AppText'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +50,14 @@ import Blurred3DBadge from '@/components/Blurred3DImage'
 
 // 屏幕高度：用于 contentContainerStyle minHeight，保证内容不足时可滚动
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
+
+// 请求被 PendingQueen 取消时 promise 永不 settle（request.js 里 `return new Promise(() => {})`），
+// 等接口的地方必须自带超时，否则按钮会一直转圈
+const withTimeout = (promise, ms) =>
+    Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))])
+
+const normalizeUserType = (value) =>
+    value === undefined || value === null || value === '' ? null : Number(value)
 
 // 子 Tab 芯片样式（与 PortfolioScreen 保持一致）
 const styles = StyleSheet.create({
@@ -178,7 +186,7 @@ function PreIpoCard({ item, t, isLast }) {
             <View className="flex-row items-center justify-between" style={proportStyles.mb16}>
                 <View className="flex-row items-center flex-1 min-w-0" style={proportStyles.gap8}>
                     <Blurred3DBadge
-                        src={item?.icon || null}
+                        src={item?.icons || item?.icon || null}
                         symbol={item?.name || 'Pre-IPO'}
                         containerSize={scale(30)}
                         size={scale(30)}
@@ -423,6 +431,10 @@ export default function AccountPage({ route, navigation }) {
     const userInfo = useSelector((state) => state.user.userInfo)
 
     const isUserRechageRef = useRef(null)
+    // 本次聚焦拉到的用户类型 + 对应的请求，点充值时若还没回来就等它（与首页 HomeHead 一致）
+    const depositUserTypeRef = useRef(null)
+    const depositGateRef = useRef(null)
+    const [depositChecking, setDepositChecking] = useState(false)
     const shareModalRef = useRef(null)
     const handleShare = useCallback((data) => {
         shareModalRef.current?.open(data)
@@ -477,7 +489,6 @@ export default function AccountPage({ route, navigation }) {
                 pageIndex: 1,
                 pageSize: IPO_PAGE_SIZE,
             })
-            console.log('[ fetchIpoList ] >', res.data.list)
             const successCode = res?.code ?? res?.extra?.code
             if (successCode === 0) {
                 setIpoList(Array.isArray(res?.data?.list) ? res.data.list : [])
@@ -485,7 +496,6 @@ export default function AccountPage({ route, navigation }) {
                 setIpoList([])
             }
         } catch (err) {
-            console.log('获取 Pre-IPO 列表失败', err)
             setIpoList([])
         } finally {
             setIpoInited(true)
@@ -500,20 +510,33 @@ export default function AccountPage({ route, navigation }) {
     }, [activeInvestTab, activeTab, fetchIpoList, ipoInited, isFocused])
 
     // 获取用户来源（老用户 / xcard 用户），用于控制充值入口逻辑
-    useEffect(() => {
-        if (!isFocused) return
-        getUserType({ email: userInfo?.email })
+    const loadDepositGate = useCallback(() => {
+        const typeReq = getUserType({ email: userInfo?.email })
             .then((res) => {
-                console.log('[ getUserType ] >', res)
+                depositUserTypeRef.current = res.data?.userType ?? null
                 setUserType(res.data?.userType)
             })
             .catch((err) => {
                 console.log('获取用户来源失败', err)
             })
-        xcardRechargeRate().then((res) => {
-            isUserRechageRef.current = res.data?.hasBindCard
-        })
-    }, [isFocused, userInfo?.email])
+
+        const rateReq = xcardRechargeRate()
+            .then((res) => {
+                isUserRechageRef.current = res.data?.hasBindCard
+            })
+            .catch(() => {
+                isUserRechageRef.current = null
+            })
+
+        const gate = Promise.all([typeReq, rateReq]).then(() => {})
+        depositGateRef.current = gate
+        return gate
+    }, [userInfo?.email])
+
+    useEffect(() => {
+        if (!isFocused) return
+        loadDepositGate()
+    }, [isFocused, loadDepositGate])
 
     // 不y要在这里dispatch  会刷新子组件
     // const handleBalanceTips = useCallback(() => {
@@ -756,10 +779,33 @@ export default function AccountPage({ route, navigation }) {
                     >
                         {/* 充值 */}
                         <Pressable
-                            onPress={() => {
-                                // if (!userType) return
+                            disabled={depositChecking}
+                            onPress={async () => {
+                                if (depositChecking) return
+
+                                // 接口没回来就下判断会把老用户误判成需要绑卡；
+                                // hasBindCard 为真已经足够放行，其余情况先等这次的 userType（与首页一致）
+                                if (
+                                    !isUserRechageRef.current &&
+                                    depositUserTypeRef.current === null
+                                ) {
+                                    setDepositChecking(true)
+                                    try {
+                                        await withTimeout(
+                                            depositGateRef.current ?? loadDepositGate(),
+                                            8000,
+                                        )
+                                    } finally {
+                                        setDepositChecking(false)
+                                    }
+                                }
+
                                 // userType 1=老用户（走旧充值流程）2=xcard用户（需判断是否绑卡）
-                                if (userType === 1 || isUserRechageRef.current) {
+                                // 接口返回过字符串形式的 userType，统一转数字再比，避免漏判
+                                const depositUserType = normalizeUserType(
+                                    depositUserTypeRef.current ?? userType,
+                                )
+                                if (depositUserType === 1 || isUserRechageRef.current) {
                                     navigation.navigate('SelectAssetScreen', { type: 'receive' })
                                     return
                                 }
@@ -767,15 +813,6 @@ export default function AccountPage({ route, navigation }) {
                                 setBindcardcontent('xcard_bind_card_before_recharge')
                                 setBindCardPresentKey((k) => k + 1)
                                 setBindCardPopVisible(true)
-                                // if (isUserRechageRef.current === null) return
-                                // if (isUserRechageRef.current) {
-                                //     navigation.navigate('SelectAssetScreen', { type: 'receive' })
-                                // } else {
-                                //     // 未绑卡，弹出绑卡引导
-                                //     setBindcardcontent('xcard_bind_card_before_recharge')
-                                //     setBindCardPresentKey((k) => k + 1)
-                                //     setBindCardPopVisible(true)
-                                // }
                             }}
                             className="flex-col items-center"
                             style={proportStyles.gap4}
@@ -784,7 +821,11 @@ export default function AccountPage({ route, navigation }) {
                                 className="flex justify-center items-center bg-[--color-text-green]"
                                 style={[proportStyles.wh44, proportStyles.br16]}
                             >
-                                <RechargeRecordIcon width={24} height={24} fill="#000000" />
+                                {depositChecking ? (
+                                    <ActivityIndicator size="small" color="#000000" />
+                                ) : (
+                                    <RechargeRecordIcon width={24} height={24} fill="#000000" />
+                                )}
                             </View>
                             <AppText
                                 fontFamily="medium"
@@ -821,7 +862,6 @@ export default function AccountPage({ route, navigation }) {
                         {/* 划转 */}
                         <Pressable
                             onPress={() => {
-                                console.log('[ userType ] >', userType)
                                 // 老用户暂未开放划转
                                 if (userType && userType === 1) {
                                     setNotYetOpenSheet((s) => ({
@@ -885,8 +925,17 @@ export default function AccountPage({ route, navigation }) {
                 <View className="h-[1px] bg-[--color-border-header]" style={[proportStyles.mv20]} />
             </View>
         ),
-        // showBalance 变化时头部余额显示需更新；userType 影响按钮逻辑
-        [userType, t, navigation, assetSnapshotData, setHistoryPickerOpen], //showBalance, handleBalanceTips,
+        // showBalance 变化时头部余额显示需更新；userType 影响按钮逻辑；
+        // depositChecking 决定充值按钮显示图标还是 loading，漏掉的话转圈不会渲染
+        [
+            userType,
+            depositChecking,
+            loadDepositGate,
+            t,
+            navigation,
+            assetSnapshotData,
+            setHistoryPickerOpen,
+        ], //showBalance, handleBalanceTips,
     )
 
     return (
@@ -977,7 +1026,11 @@ export default function AccountPage({ route, navigation }) {
                 open={historyPickerOpen}
                 onClose={() => setHistoryPickerOpen(false)}
                 onSelect={(marketType) => {
-                    navigation.navigate('TradeOrders', { marketType })
+                    if (marketType === 'ipo') {
+                        navigation.navigate('IpoRecord')
+                    } else {
+                        navigation.navigate('TradeOrders', { marketType })
+                    }
                 }}
             />
         </View>

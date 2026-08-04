@@ -18,7 +18,7 @@ import {
 } from '@/utils/size-matters'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
 
 const styles = StyleSheet.create({
     container: {
@@ -125,7 +125,6 @@ const News = () => {
                 place_type: 1, // 位置
                 article_size: 3, // 文章数量
             })
-            console.log('[ 新闻数据 ] >', res.data.list[0])
             if (res.extra.code == 0 && res.data.list) {
                 setNewsArticles(res.data.list)
             }

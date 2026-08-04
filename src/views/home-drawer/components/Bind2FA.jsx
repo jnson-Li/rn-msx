@@ -73,7 +73,6 @@ const Bind2FA = () => {
     const get2FACodeValue = (value) => {
         setCode2FA(value)
     }
-    console.log('[ code2FA ] >', code2FA)
     const startNewCountdown = () => {
         setNewCountdown(60)
         if (newTimerRef.current) {
@@ -89,7 +88,6 @@ const Bind2FA = () => {
             })
         }, 1000)
     }
-    console.log('[ userInfo ] >', userInfo)
 
     // 发送邮箱验证码
     const handleSendEmailCode = async () => {
@@ -136,7 +134,6 @@ const Bind2FA = () => {
             setEmailCodeError(true)
             return
         }
-        console.log('[ type------ ] >')
         if (BindLoading) {
             return
         }
@@ -146,7 +143,6 @@ const Bind2FA = () => {
                 email_code: emailCode,
                 type: userInfo?.two_fa_enabled ? 'rebind' : '',
             })
-            console.log('[ response.data ] >', response)
             if (response.extra.code == 0 && response.data) {
                 // 保存返回的数据
                 setSecret(response.data)
@@ -186,7 +182,6 @@ const Bind2FA = () => {
         } else {
             setCodeError2FA(false)
         }
-        console.log('[ type------ ] >')
         if (BindLoading) {
             return
         }
@@ -196,7 +191,6 @@ const Bind2FA = () => {
                 '2fa_code': code2FA,
                 type: userInfo?.two_fa_enabled ? 'rebind' : '',
             })
-            console.log('[ 2fa码返回 ] >', response)
             if (response.extra.code == 0) {
                 setStep(3)
                 setShow2FAModal(false)

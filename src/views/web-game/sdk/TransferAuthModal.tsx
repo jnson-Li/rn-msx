@@ -193,9 +193,7 @@ export function TransferAuthModal({
         [colors],
     )
 
-    const title =
-        displayInfo?.title ??
-        (request?.type === 'deposit' ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm'))
+    const title = request?.type === 'deposit' ? t('xcard_confirm_recharge') : t('stonks_withdraw_confirm')
     const riskTips = displayInfo?.riskTips ?? [
         t('web_game_transfer_default_tip_1'),
         t('web_game_transfer_default_tip_2'),

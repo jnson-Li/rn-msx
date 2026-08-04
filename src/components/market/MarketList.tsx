@@ -30,6 +30,10 @@ import MarketSkeletonList from './MarketSkeletonList'
 import { t } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { formatNumberWithCommasFixed2, truncateDecimals2 } from '@/utils/utils'
+import {
+    isMiniTickerDashPlaceholder,
+    MINI_TICKER_DASH,
+} from '@/features/market/realtime/miniTickerUtils'
 import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import {
     getMarketRowPrimarySymbol,
@@ -50,6 +54,12 @@ import {
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
+import OpeningCountdown from '@/components/OpeningCountdown'
+import {
+    ListOpeningCountdownProvider,
+    useEnqueueOpeningCountdownOnExpire,
+    useListOpeningCountdownContext,
+} from '@/features/opening-countdown'
 import SortToggle from '@/components/SortToggle'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
@@ -82,6 +92,8 @@ interface Props {
     onPressSortChange?: () => void
     emptyText?: string
     contentContainerStyle?: object
+    /** 行情主 Tab：favorites / spot / futures；用于 status 接口 type 映射 */
+    mainTabKey?: string
     activeCategoryKey?: string
     sortUnlockKey?: string
     onPressMore?: () => void
@@ -94,6 +106,8 @@ interface Props {
     preserveVisualOrderOnDragEnd?: boolean
     onDragSortingChange?: (sorting: boolean) => void
     onDragSortEnd?: (items: MarketRowItem[]) => void | Promise<void>
+    /** 为 false 时暂停开盘 status 轮询（默认仍会随页面失焦自动暂停） */
+    openingCountdownEnabled?: boolean
 }
 
 type ToastInstance = {
@@ -496,13 +510,29 @@ const MarketRow = memo(function MarketRow({
 }) {
     const priceColorConfig = useSelector((state: any) => state.user.priceColorConfig)
     const suppressPressRef = useRef(false)
+    const quoteLastPrice = quote?.price ?? quote?.lastPrice
+    const countdownCtx = useListOpeningCountdownContext()
+    const { showCountdown: showOpeningCountdown, openTime: gateOpenTime } =
+        countdownCtx?.getRowCountdownState?.(item) ?? {
+            showCountdown: false,
+            openTime: undefined,
+        }
+    useEnqueueOpeningCountdownOnExpire({
+        enabled: !!showOpeningCountdown,
+        openTime: gateOpenTime,
+        item,
+        enqueueExpired: countdownCtx?.enqueueExpired,
+    })
     const isFavorite = getItemFavoriteValue(item)
-    const price = Number(quote?.price ?? quote?.lastPrice ?? item.price ?? item.lastPrice ?? 0)
-    const todaysChangePerc = Number(
-        quote?.todaysChangePerc ?? quote?.changePct ?? item.todaysChangePerc ?? item.changePct ?? 0,
-    )
-    const isUp = todaysChangePerc > 0
-    const isFlat = todaysChangePerc === 0
+    const priceSource = quoteLastPrice ?? item.price ?? item.lastPrice ?? 0
+    const changeSource =
+        quote?.todaysChangePerc ?? quote?.changePct ?? item.todaysChangePerc ?? item.changePct ?? 0
+    const isPriceDash = isMiniTickerDashPlaceholder(priceSource)
+    const isChangeDash = isMiniTickerDashPlaceholder(changeSource)
+    const price = isPriceDash ? MINI_TICKER_DASH : Number(priceSource)
+    const todaysChangePerc = isChangeDash ? MINI_TICKER_DASH : Number(changeSource)
+    const isUp = !isChangeDash && Number(todaysChangePerc) > 0
+    const isFlat = isChangeDash || Number(todaysChangePerc) === 0
     const displaySymbol =
         activeCategoryKey === 'crypto' ? formatMarketCryptoSpotBaseSymbol(item.symbol) : item.symbol
     const primarySymbol = getMarketRowPrimarySymbol(item, activeCategoryKey)
@@ -521,7 +551,9 @@ const MarketRow = memo(function MarketRow({
         '--',
         item.product === 1 ? 2 : undefined,
     )}`
-    const changeText = `${todaysChangePerc > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
+    const changeText = isChangeDash
+        ? '--%'
+        : `${Number(todaysChangePerc) > 0 ? '+' : ''}${truncateDecimals2(todaysChangePerc, 2)}%`
     const handleLongPress = useCallback(() => {
         if (disableFavoriteLongPress) return
         if (shouldDisableItemPress?.()) return
@@ -542,13 +574,30 @@ const MarketRow = memo(function MarketRow({
                         return
                     }
                     if (shouldDisableItemPress?.()) return
-                    if (item.product === 1) {
-                        navigation.navigate('Stonks100ChartDetailsV2', item)
+                    // 列表门闸已放行（含 WS/info 卸载）时伪造 open_status=1，避免下页闪倒计时
+                    const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
+                    // TODO: 后期改造 — 行情「现货 → 数字货币」不应只特判 MSX；
+                    // 目前仅 MSX 走数字货币现货 K 线详情页（CryptoSpotChartDetails），
+                    // 其它数字货币仍进合约详情（与搜索 crypto Tab 对 MSX 的特殊处理保持一致）。
+                    if (activeCategoryKey === 'crypto') {
+                        const baseSymbol =
+                            formatMarketCryptoSpotBaseSymbol(navItem.symbol) ||
+                            String(navItem.symbol || '').trim()
+                        if (baseSymbol.toUpperCase() === 'MSX') {
+                            navigation.navigate('CryptoSpotChartDetails', {
+                                ...navItem,
+                                symbol: baseSymbol,
+                            })
+                            return
+                        }
+                    }
+                    if (navItem.product === 1) {
+                        navigation.navigate('Stonks100ChartDetailsV2', navItem)
                     } else {
                         navigation.navigate(
                             'ContractDetails',
                             buildContractDetailsRouteParams({
-                                ...item,
+                                ...navItem,
                                 marketCategoryKey: activeCategoryKey,
                             }),
                         )
@@ -637,28 +686,34 @@ const MarketRow = memo(function MarketRow({
                     )}
                 </View>
 
-                <AppText
-                    style={styles.priceText}
-                    className="text-right font-medium text-[--color-text]"
-                    fontFamily="medium"
-                    useFontForAllLanguages
-                >
-                    {priceText}
-                </AppText>
+                {showOpeningCountdown ? (
+                    <OpeningCountdown targetTimestamp={gateOpenTime} />
+                ) : (
+                    <>
+                        <AppText
+                            style={styles.priceText}
+                            className="text-right font-medium text-[--color-text]"
+                            fontFamily="medium"
+                            useFontForAllLanguages
+                        >
+                            {priceText}
+                        </AppText>
 
-                <View
-                    className="items-center"
-                    style={[styles.changeBadge, { backgroundColor: badgeColor }]}
-                >
-                    <AppText
-                        style={styles.changeText}
-                        className="font-[500] text-[#FFF]"
-                        fontFamily="medium"
-                        useFontForAllLanguages
-                    >
-                        {changeText}
-                    </AppText>
-                </View>
+                        <View
+                            className="items-center"
+                            style={[styles.changeBadge, { backgroundColor: badgeColor }]}
+                        >
+                            <AppText
+                                style={styles.changeText}
+                                className="font-[500] text-[#FFF]"
+                                fontFamily="medium"
+                                useFontForAllLanguages
+                            >
+                                {changeText}
+                            </AppText>
+                        </View>
+                    </>
+                )}
             </Pressable>
         </View>
     )
@@ -1080,6 +1135,81 @@ export default function MarketList({
     onPressSortChange,
     emptyText = 'No data',
     contentContainerStyle,
+    mainTabKey,
+    activeCategoryKey,
+    sortUnlockKey,
+    onPressMore,
+    onRetry,
+    showEmptyActionButton = false,
+    shouldDisableItemPress,
+    isFavoritesList = false,
+    dragSortEnabled = false,
+    useNativeFavoriteDragSort = false,
+    preserveVisualOrderOnDragEnd = false,
+    onDragSortingChange,
+    onDragSortEnd,
+    openingCountdownEnabled = true,
+}: Props) {
+    const listGetItemKey = useCallback((item: MarketRowItem, _index?: number) => {
+        return getMarketListItemKey(item, 0)
+    }, [])
+
+    return (
+        <ListOpeningCountdownProvider
+            mainTabKey={mainTabKey ?? (isFavoritesList ? 'favorites' : undefined)}
+            categoryKey={activeCategoryKey}
+            quoteMap={quoteMap}
+            getItemKey={listGetItemKey as (item: object, index?: number) => string}
+            items={items}
+            enabled={openingCountdownEnabled}
+        >
+            <MarketListInner
+                scrollEnabled={scrollEnabled}
+                items={items}
+                quoteMap={quoteMap}
+                loading={loading}
+                error={error}
+                hasRequested={hasRequested}
+                limit={limit}
+                showHeader={showHeader}
+                sortState={sortState}
+                onPressSortPrice={onPressSortPrice}
+                onPressSortChange={onPressSortChange}
+                emptyText={emptyText}
+                contentContainerStyle={contentContainerStyle}
+                mainTabKey={mainTabKey}
+                activeCategoryKey={activeCategoryKey}
+                sortUnlockKey={sortUnlockKey}
+                onPressMore={onPressMore}
+                onRetry={onRetry}
+                showEmptyActionButton={showEmptyActionButton}
+                shouldDisableItemPress={shouldDisableItemPress}
+                isFavoritesList={isFavoritesList}
+                dragSortEnabled={dragSortEnabled}
+                useNativeFavoriteDragSort={useNativeFavoriteDragSort}
+                preserveVisualOrderOnDragEnd={preserveVisualOrderOnDragEnd}
+                onDragSortingChange={onDragSortingChange}
+                onDragSortEnd={onDragSortEnd}
+            />
+        </ListOpeningCountdownProvider>
+    )
+}
+
+function MarketListInner({
+    scrollEnabled = true,
+    items,
+    quoteMap,
+    loading,
+    error,
+    hasRequested = true,
+    limit,
+    showHeader = true,
+    sortState = { field: null, order: null },
+    onPressSortPrice,
+    onPressSortChange,
+    emptyText = 'No data',
+    contentContainerStyle,
+    mainTabKey: _mainTabKey,
     activeCategoryKey,
     sortUnlockKey,
     onPressMore,
@@ -1098,6 +1228,7 @@ export default function MarketList({
     const { theme } = useSelector((state: any) => state.user)
     const { requireLogin } = useRequireLogin()
     const toast = useToast() as ToastInstance | null
+    const countdownCtx = useListOpeningCountdownContext()
     const rootRef = useRef<View>(null)
     const listLayerRef = useRef<View>(null)
     const listLayerHandleRef = useRef<number | null>(null)
@@ -1835,20 +1966,38 @@ export default function MarketList({
 
             if (!item) return
 
-            if (item.product === 1) {
-                navigation.navigate('Stonks100ChartDetailsV2', item)
+            const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
+
+            // TODO: 后期改造 — 行情「现货 → 数字货币」不应只特判 MSX；
+            // 目前仅 MSX 走数字货币现货 K 线详情页（CryptoSpotChartDetails），
+            // 其它数字货币仍进合约详情（与搜索 crypto Tab 对 MSX 的特殊处理保持一致）。
+            if (activeCategoryKey === 'crypto') {
+                const baseSymbol =
+                    formatMarketCryptoSpotBaseSymbol(navItem.symbol) ||
+                    String(navItem.symbol || '').trim()
+                if (baseSymbol.toUpperCase() === 'MSX') {
+                    navigation.navigate('CryptoSpotChartDetails', {
+                        ...navItem,
+                        symbol: baseSymbol,
+                    })
+                    return
+                }
+            }
+
+            if (navItem.product === 1) {
+                navigation.navigate('Stonks100ChartDetailsV2', navItem)
                 return
             }
 
             navigation.navigate(
                 'ContractDetails',
                 buildContractDetailsRouteParams({
-                    ...item,
+                    ...navItem,
                     marketCategoryKey: activeCategoryKey,
                 }),
             )
         },
-        [activeCategoryKey, renderedItems, shouldDisableItemPress],
+        [activeCategoryKey, countdownCtx, renderedItems, shouldDisableItemPress],
     )
 
     const shouldSuppressRowPress = useCallback(() => {

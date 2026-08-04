@@ -48,7 +48,6 @@ const ContractSwitchMarginDialog = forwardRef((props, ref) => {
                     // 保证金切换失败 改回状态
                     setActiveMarginMode(contractUserConfig?.marginMode)
                     if (res.extra.code === 8010) {
-                        console.log('sada', res)
                         toast.show({
                             message: res.extra.msg,
                             type: 'error',
