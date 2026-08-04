@@ -587,7 +587,7 @@ index 02942e8..cc39f0a 100644
  
  - (instancetype)initWithFrame:(CGRect)frame
 diff --git a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
-index d6dffbe..ae01f04 100644
+index d6dffbe..d1a44e5 100644
 --- a/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 +++ b/node_modules/rn-kline/ios/KLineChart/KLinePainterView.m
 @@ -12,6 +12,18 @@
@@ -693,7 +693,48 @@ index d6dffbe..ae01f04 100644
      CGFloat itemWidth = _candleWidth + ChartStyle_canldeMargin;
      CGFloat curX = self.frame.size.width - ((index - self.startIndex) * itemWidth + self.startX + self.candleWidth / 2);
      CGContextSetStrokeColorWithColor(context, ChartColors_crossHlineColor.CGColor);
-@@ -619,10 +650,88 @@
+@@ -562,13 +593,13 @@
+     
+     CGFloat y = [self.mainRenderer getY:point.close];
+     
+-    CGContextSetStrokeColorWithColor(context, [UIColor whiteColor].CGColor);
++    CGContextSetStrokeColorWithColor(context, ChartColors_crossLineColor.CGColor);
+     CGContextSetLineWidth(context, 0.5);
+     CGContextMoveToPoint(context, 0, y);
+     CGContextAddLineToPoint(context, self.frame.size.width, y);
+     CGContextDrawPath(context, kCGPathStroke);
+     
+-    CGContextSetFillColorWithColor(context, [UIColor whiteColor].CGColor);
++    CGContextSetFillColorWithColor(context, ChartColors_crossLineColor.CGColor);
+     CGContextAddArc(context, curX, y, 2, 0, M_PI_2, true);
+     CGContextDrawPath(context, kCGPathFill);
+     [self drawLongPressCrossLineText:context curPoint:point curX:curX y:y];
+@@ -592,7 +623,7 @@
+         CGContextAddLineToPoint(context, self.frame.size.width, y - textHeight / 2);
+         CGContextSetLineWidth(context, 1);
+         CGContextSetStrokeColorWithColor(context, ChartColors_markerBorderColor.CGColor);
+-        CGContextSetFillColorWithColor(context, ChartColors_markerBgColor.CGColor);
++        CGContextSetFillColorWithColor(context, ChartColors_selectedPriceBoxBgColor.CGColor);
+         CGContextDrawPath(context, kCGPathFillStroke);
+         [self.mainRenderer drawText:text atPoint:CGPointMake(self.frame.size.width - textWdith - 2, y - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor: [UIColor whiteColor]];
+     } else {
+@@ -606,7 +637,7 @@
+         CGContextAddLineToPoint(context, 0, y - textHeight / 2);
+         CGContextSetLineWidth(context, 1);
+         CGContextSetStrokeColorWithColor(context, ChartColors_markerBorderColor.CGColor);
+-        CGContextSetFillColorWithColor(context, ChartColors_markerBgColor.CGColor);
++        CGContextSetFillColorWithColor(context, ChartColors_selectedPriceBoxBgColor.CGColor);
+         CGContextDrawPath(context, kCGPathFillStroke);
+         [self.mainRenderer drawText:text atPoint:CGPointMake(2, y - rect.size.height / 2) fontSize:ChartStyle_defaultTextSize textColor: [UIColor whiteColor]];
+     }
+@@ -614,15 +645,98 @@
+     NSString *dateText = [self calculateDateText:curPoint.id];
+     CGRect dateRect = [dateText getRectWithFontSize:ChartStyle_defaultTextSize];
+     CGFloat datepadding = 3;
+-    CGContextSetStrokeColorWithColor(context, [UIColor whiteColor].CGColor);
+-    CGContextSetFillColorWithColor(context, ChartColors_bgColor.CGColor);
++    CGContextSetStrokeColorWithColor(context, ChartColors_markerBorderColor.CGColor);
++    CGContextSetFillColorWithColor(context, ChartColors_selectedLabelBgColor.CGColor);
      CGContextAddRect(context, CGRectMake(curX - dateRect.size.width / 2 - datepadding, CGRectGetMinY(self.dateRect), dateRect.size.width + datepadding * 2, dateRect.size.height + datepadding * 2));
      CGContextDrawPath(context, kCGPathFillStroke);
      [self.mainRenderer drawText:dateText atPoint:CGPointMake(curX - dateRect.size.width  / 2, CGRectGetMinY(self.dateRect) + datepadding) fontSize:ChartStyle_defaultTextSize textColor: [UIColor whiteColor]];
@@ -752,7 +793,11 @@ index d6dffbe..ae01f04 100644
 +    CGContextFillPath(context);
 +    CGContextAddPath(context, path.CGPath);
 +    CGContextSetStrokeColorWithColor(context, ChartColors_markerBorderColor.CGColor);
-+    CGContextSetLineWidth(context, 0.5);
++    // 0.8 而不是 0.5，对齐 Android：selectorBorderPaint 的线宽来自 setLineWidth，
++    // 默认 0.8dp（KChartView.java 的 lineWidth attr），模拟器上实测是 2px 的 #DDDDDD。
++    // iOS 原来的 0.5pt 在 @3x 上只有 1.5px，抗锯齿摊成两行半透明像素后几乎看不见，
++    // 浅色主题下白框白底等于没有边框 —— QA 反馈的就是这个。
++    CGContextSetLineWidth(context, 0.8);
 +    CGContextStrokePath(context);
 +
 +    // 标签左对齐、数值右对齐，与 Android MainRenderer.drawSelector 保持一致。
@@ -762,20 +807,21 @@ index d6dffbe..ae01f04 100644
 +    CGFloat right = left + maxWidth;
 +    CGFloat y = top + padding;
 +    for (NSInteger i = 0; i < 8; i++) {
-+        UIColor *textColor = [UIColor whiteColor];
-+        if (i == 5 || i == 6) {
-+            textColor = changeColor;
-+        }
++        // 标签恒用常规文字色，只有涨跌额/涨跌幅这两行的「数值」才染涨跌色 ——
++        // 与 Android MainRenderer.drawSelector 一致（它的 label 一律走 selectorTextPaint，
++        // 只有 strings[5]/[6] 走 upPaint/downPaint）。之前 iOS 把 label 也一起染了，
++        // 两端并排对比时 iOS 的「涨跌额」三个字是绿的、Android 是黑的。
++        UIColor *valueColor = (i == 5 || i == 6) ? changeColor : ChartColors_markerTextColor;
 +        NSString *value = values[i];
 +        CGFloat valueWidth = [value getRectWithFontSize:fontSize].size.width;
 +        [self.mainRenderer drawText:self.selectedInfoLabels[i]
 +                            atPoint:CGPointMake(left + padding, y)
 +                           fontSize:fontSize
-+                          textColor:textColor];
++                          textColor:ChartColors_markerTextColor];
 +        [self.mainRenderer drawText:value
 +                            atPoint:CGPointMake(right - padding - valueWidth, y)
 +                           fontSize:fontSize
-+                          textColor:textColor];
++                          textColor:valueColor];
 +        y += lineHeight;
 +    }
 +}
@@ -783,7 +829,18 @@ index d6dffbe..ae01f04 100644
  -(void)drawTopText:(CGContextRef)context curPoint:(KLineModel *)curPoint {
      [_mainRenderer drawTopText:context curPoint:curPoint mainValueFormatter:_mainValueFormatter volFormatter:_volFormatter];
      if(_volRenderer != nil) {
-@@ -765,6 +874,15 @@
+@@ -696,7 +810,9 @@
+                 [self.mainRenderer drawText:text atPoint:CGPointMake(textX, textY) fontSize:fontSize textColor:_priceLabelRightTextColor];
+ 
+         if(_isLine) {
+-            CGContextSetFillColorWithColor(context, [UIColor whiteColor].CGColor);
++            // 分时最新价圆点：同样不能写死白色，浅色底下会消失。这一段其余元素
++            // （虚线、边框、文字）都用 _priceLabelRightTextColor，圆点跟着它走。
++            CGContextSetFillColorWithColor(context, _priceLabelRightTextColor.CGColor);
+             CGContextAddArc(context, self.frame.size.width + _scrollX - _candleWidth / 2, y, 2, 0, M_PI_2, true);
+             CGContextDrawPath(context, kCGPathFill);
+         }
+@@ -765,6 +881,15 @@
      }
  }
  
@@ -1008,7 +1065,7 @@ index 3ef9839..f2a984d 100644
      } else {
          CGContextSetStrokeColorWithColor(context, decreaseColor.CGColor);
 diff --git a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
-index 94c19b6..b3e66a2 100644
+index 94c19b6..7b63bec 100644
 --- a/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
 +++ b/node_modules/rn-kline/ios/KLineChart/Style/ChartStyle.h
 @@ -10,8 +10,19 @@
@@ -1032,7 +1089,7 @@ index 94c19b6..b3e66a2 100644
  #define ChartColors_kLineColor   Color(0xff4C86CD)
  #define ChartColors_gridColor   Color(0xff4c5c74)
  #define ChartColors_ma5Color   Color(0xffC9B885)
-@@ -32,38 +43,38 @@
+@@ -32,38 +43,66 @@
  
  #define ChartColors_wrColor   Color(0xffD2D2B4)
  
@@ -1050,11 +1107,41 @@ index 94c19b6..b3e66a2 100644
  
  //选中后显示值边框颜色
 -#define ChartColors_markerBorderColor   Color(0xffFFFFFF)
-+#define ChartColors_markerBorderColor   ThemeColor(0xffFFFFFF, 0xffDDDDDD)
- 
- //选中后显示值背景的填充颜色
+-
+-//选中后显示值背景的填充颜色
 -#define ChartColors_markerBgColor   Color(0xff0D1722)
-+#define ChartColors_markerBgColor   ThemeColor(0xff0D1722, 0xffFFFFFF)
++#define ChartColors_markerBorderColor   ThemeColor(0xffFFFFFF, 0xffDDDDDD)
++
++// 长按信息框底色（现在只有 drawMarketInfoBox 在用，Y 轴价格气泡已拆到
++// ChartColors_selectedPriceBoxBgColor）。深色的 0x444444 是对齐 Android：
++// detailTheme.js 的 selectedInfoBox.backgroundColor 深色分支就是 #444444
++// （= Android 原生默认 DKGRAY），iOS 原生默认是 0x0D1722，两端并排看不一样。
++// 浅色两端本来就都是 #FFFFFF（模拟器取色实测 (255,255,255)）。
++#define ChartColors_markerBgColor   ThemeColor(0xff444444, 0xffFFFFFF)
++
++/**
++ * 长按（十字线 + 三个气泡 + 信息框）整套配色。
++ *
++ * 原来这一整条链路的文字/线条全是写死的 [UIColor whiteColor]，深色底下没问题，
++ * 浅色主题下就是白线白字画在白底上 —— QA 看到的现象是「长按只剩一条灰竖带，
++ * 时间/开/高/低/收/成交量 全都没有」，其实是画了但看不见。
++ *
++ * 浅色取值刻意对齐 JS 侧 src/theme/detailTheme.js 的 getKlineChartColors()
++ * （crossXLine / crossY / selectedLabelBackground / selectedPriceBoxBackground /
++ * selectedInfoBox.textColor），这样 iOS 和 Android 长按出来是同一套颜色。
++ * 深色取值与改动前逐字相同，深色模式视觉零改动。
++ */
++//长按信息框文字（时间/开/高/低/收/成交量；涨跌额、涨跌幅另取涨跌色）
++#define ChartColors_markerTextColor   ThemeColor(0xffFFFFFF, 0xff000000)
++
++//长按十字线横线与交点圆
++#define ChartColors_crossLineColor   ThemeColor(0xffFFFFFF, 0xff333333)
++
++//长按 Y 轴价格气泡底色（文字恒为白，浅色下靠深底保证对比度）
++#define ChartColors_selectedPriceBoxBgColor   ThemeColor(0xff0D1722, 0xff333333)
++
++//长按 X 轴时间气泡底色
++#define ChartColors_selectedLabelBgColor   ThemeColor(0xff06141D, 0xff333333)
  
  //实时线颜色等
 -#define ChartColors_realTimeBgColor   Color(0xffffffff)
