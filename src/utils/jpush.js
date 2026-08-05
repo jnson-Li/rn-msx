@@ -1,6 +1,6 @@
 // 推送服务：EngageLab MTPush（极光海外版）。历史命名沿用 jpush（bindJPushDevice 等），
 // 后端接口与 registration_id 语义不变。
-import { Platform } from 'react-native'
+import { DeviceEventEmitter, Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import MTPush from 'mtpush-react-native'
 import Constants from 'expo-constants'
@@ -10,6 +10,10 @@ import i18n from '@/utils/i18n'
 import { bindAppPushDevice, updateAppPushDeviceLanguage, unbindAppPushDevice } from '@/api/app-push'
 import navigation, { navigationRef } from '@/navigation/navigation'
 import { openBannerLink } from '@/utils/bannerLink'
+
+// mtpush-react-native 内部的 legacy 事件名（index.js 里的 NotificationEvent 常量），
+// 新架构下 JS 默认走 TurboModule 通道，这个只用于冷启动补发的兜底订阅
+const MTPUSH_LEGACY_NOTIFICATION_EVENT = 'NotificationEvent'
 
 const REGISTRATION_ID_STORAGE_KEY = 'jpush_registration_id'
 const REGISTRATION_ID_RETRY_COUNT = 10
@@ -325,6 +329,16 @@ export const initJPush = async () => {
         MTPush.addConnectEventListener(onConnectEvent)
         MTPush.addNotificationListener(onNotificationEvent)
         MTPush.addCustomMessageListener(onCustomMessageEvent)
+
+        // 新架构（newArchEnabled）下 addNotificationListener 订阅的是 TurboModule 通道
+        // （MTPushEventModule.onNotification），但插件的冷启动补发只发了 legacy 通道：
+        // MTPushModule.init() 读到 NOTIFICATION_BUNDLE 后仅调 MTPushHelper.sendEvent
+        // （RCTDeviceEventEmitter），漏了其他回调都会配套调用的 emitNotificationEvent，
+        // 且失败被 MTLogger 吞掉。结果就是进程被杀后点通知，click_link 静默丢失。
+        // 这里补订 legacy 通道兜底；openNotificationClickLink 按 messageID 去重，重复投递无副作用。
+        if (Platform.OS === 'android') {
+            DeviceEventEmitter.addListener(MTPUSH_LEGACY_NOTIFICATION_EVENT, onNotificationEvent)
+        }
 
         try {
             if (Platform.OS === 'android') {
