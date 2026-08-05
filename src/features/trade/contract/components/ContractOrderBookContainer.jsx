@@ -8,6 +8,7 @@ import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useCo
 import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { aggregateLevels } from '@/features/trade/shared/utils/orderBookAggregate'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
 // 内部合并时多保留一些档位，避免只留 UI 可见 30 档后，长时间运行越来越不准。
 const ORDER_BOOK_STORAGE_MAX_LEVELS = 200
@@ -196,6 +197,7 @@ function ContractOrderBookContainer({
     const wasConnectedRef = useRef(false)
     const hasConnectedOnceRef = useRef(false)
     const { orderBook, isConnected, setOrderBookStepFilter } = useTradeOrderBookRealtime()
+    const { market } = useTradeMarketRealtime()
     // 命中合约 WS v2 白名单时，档位/快照走 v2 接口
     const { isV2 } = useContractWsVersion(symbol)
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
@@ -394,7 +396,8 @@ function ContractOrderBookContainer({
             const lowestAskPrice = asks.length ? asks[asks.length - 1][0] : null
             return {
                 ...mergedOrderBook,
-                midPriceSub: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
+                midPriceSub: market?.markPrice,
+                midPrice: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
                 asks,
                 bids,
             }
@@ -419,7 +422,7 @@ function ContractOrderBookContainer({
             asks,
             bids,
         }
-    }, [mergedOrderBook, stepDecimals, isV2, orderBookPriceStep])
+    }, [mergedOrderBook, stepDecimals, isV2, orderBookPriceStep, market?.markPrice])
 
     return (
         <>
