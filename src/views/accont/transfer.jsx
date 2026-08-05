@@ -90,7 +90,7 @@ export default function Transfer({ route, navigation }) {
 
     const [isPayPassword, setIsPayPassword] = useState(false)
 
-    // const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
+    const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
 
     // 免费额度data
     const [freeQuota, setFreeQuota] = useState(null)
@@ -175,18 +175,18 @@ export default function Transfer({ route, navigation }) {
                 .catch((err) => {
                     setTrialFundSummary(null)
                 })
-            // getStockContractPositions({ page: 1, pageSize: 100 })
-            //     .then((res) => {
-            //         if (res.extra?.code === 0) {
-            //             const positions = res.data?.posList ?? []
-            //             const isHasTrialFundPosition = positions.some((item) => !!item.isTrialFundPosition)
-            //             setHasTrialFundPosition(isHasTrialFundPosition)
-            //         }
-            //     })
-            //     .catch((err) => {
-            //         console.log('获取体验金仓位失败', err)
-            //         setHasTrialFundPosition(false)
-            //     })
+            getStockContractPositions({ page: 1, pageSize: 100 })
+                .then((res) => {
+                    if (res.extra?.code === 0) {
+                        const positions = res.data?.posList ?? []
+                        const isHasTrialFundPosition = positions.some((item) => !!item.isTrialFundPosition)
+                        setHasTrialFundPosition(isHasTrialFundPosition)
+                    }
+                })
+                .catch((err) => {
+                    console.log('获取体验金仓位失败', err)
+                    setHasTrialFundPosition(false)
+                })
             setValue('transferAmount', '')
         }, [route.params?.fromType, route.params?.toType, setValue, accountOptions]),
     )
@@ -317,13 +317,13 @@ export default function Transfer({ route, navigation }) {
         )
     }, [fromAccount, toAccount, remainingTrialFund])
 
-    // const shouldShowTrialFundPositionTips = useMemo(() => {
-    //     return (
-    //         fromAccount.value === ACCOUNT_TYPES.TRADING &&
-    //         toAccount.value === ACCOUNT_TYPES.FUNDING &&
-    //         hasTrialFundPosition
-    //     )
-    // }, [fromAccount, toAccount, hasTrialFundPosition])
+    const shouldShowTrialFundPositionTips = useMemo(() => {
+        return (
+            fromAccount.value === ACCOUNT_TYPES.TRADING &&
+            toAccount.value === ACCOUNT_TYPES.FUNDING &&
+            hasTrialFundPosition
+        )
+    }, [fromAccount, toAccount, hasTrialFundPosition])
 
     const executeTransfer = useCallback(() => {
         if (submitInFlightRef.current) return
@@ -387,12 +387,12 @@ export default function Transfer({ route, navigation }) {
                     style={[proportStyles.ph20, proportStyles.pt10]}
                 >
                     <View className="flex flex-col" style={proportStyles.gap20}>
-                        {/* {shouldShowTrialFundPositionTips && <TransferTrialFundTipsBanner />} */}
+                        {shouldShowTrialFundPositionTips && <TransferTrialFundTipsBanner />}
                         <View 
                             className="relative flex flex-col w-full" 
                             style={[
                                 proportStyles.gap12,
-                                // shouldShowTrialFundPositionTips ? { marginTop: -proportStyles.mt20.marginTop } : {}
+                                shouldShowTrialFundPositionTips ? { marginTop: -proportStyles.mt20.marginTop } : {}
                             ]}
                         >
                                 <View
@@ -646,7 +646,7 @@ export default function Transfer({ route, navigation }) {
                             style={styles.authButton}
                             textStyle={styles.authButtonText}
                             textClassName="font-semibold"
-                            disabled={!transferAmount || watchState().show || submitLocked}
+                            disabled={!transferAmount || watchState().show || submitLocked || shouldShowTrialFundPositionTips}
                             onPress={handleTransferPress}
                             type="withdraw"
                         >

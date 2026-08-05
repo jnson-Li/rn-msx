@@ -96,7 +96,7 @@ export default function withdrawalScreen({ route, navigation }) {
     const [hasPosition, setHasPosition] = useState(false)
     const [trialFundSummary, setTrialFundSummary] = useState(null)
     const [trialFundTipsOpen, setTrialFundTipsOpen] = useState(false)
-    // const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
+    const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
     // 提现地址确认提示弹窗
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
     const [addressTipDontRemind, setAddressTipDontRemind] = useState(false)
@@ -312,28 +312,28 @@ export default function withdrawalScreen({ route, navigation }) {
         }
     }, [isFocused, isTradingAccount])
 
-    // useEffect(() => {
-    //     if (!isFocused || !isTradingAccount) return
-    //     let cancelled = false
-    //     getStockContractPositions({ page: 1, pageSize: 100 })
-    //         .then((res) => {
-    //             if (res.extra?.code === 0) {
-    //                 if (cancelled) return
-    //                 const positions = res.data?.posList ?? []
-    //                 const isHasTrialFundPosition = positions.some((item) => !!item.isTrialFundPosition)
-    //                 setHasTrialFundPosition(isHasTrialFundPosition)
-    //             }
-    //         })
-    //         .catch((err) => {
-    //             if (!cancelled) {
-    //                 console.log('获取体验金仓位失败', err)
-    //                 setHasTrialFundPosition(false)
-    //             }
-    //         })
-    //         return () => {
-    //             cancelled = true
-    //         }
-    // }, [isFocused, isTradingAccount])
+    useEffect(() => {
+        if (!isFocused || !isTradingAccount) return
+        let cancelled = false
+        getStockContractPositions({ page: 1, pageSize: 100 })
+            .then((res) => {
+                if (res.extra?.code === 0) {
+                    if (cancelled) return
+                    const positions = res.data?.posList ?? []
+                    const isHasTrialFundPosition = positions.some((item) => !!item.isTrialFundPosition)
+                    setHasTrialFundPosition(isHasTrialFundPosition)
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    console.log('获取体验金仓位失败', err)
+                    setHasTrialFundPosition(false)
+                }
+            })
+            return () => {
+                cancelled = true
+            }
+    }, [isFocused, isTradingAccount])
 
     const FIX_FEE = useMemo(() => {
         // userType 为 2 时手续费 5，为 1 时手续费 0.5  统一手续费 0.5
@@ -491,8 +491,8 @@ export default function withdrawalScreen({ route, navigation }) {
             userTypeLoading ||
             !userProfile ||
             !hasWithdrawableBalance ||
-            !hasResolvedUserType
-            // hasTrialFundPosition
+            !hasResolvedUserType ||
+            hasTrialFundPosition
         )
             return true
         const address = watch('address')
@@ -535,7 +535,7 @@ export default function withdrawalScreen({ route, navigation }) {
         hasWithdrawableBalance,
         withdrawableBalance,
         hasResolvedUserType,
-        // hasTrialFundPosition,
+        hasTrialFundPosition,
     ])
 
     const onSubmit = useCallback(
@@ -741,7 +741,7 @@ export default function withdrawalScreen({ route, navigation }) {
                     ]}
                 >
                     <View>
-                        {/* {hasTrialFundPosition && <TransferTrialFundTipsBanner />} */}
+                        {hasTrialFundPosition && <TransferTrialFundTipsBanner />}
                         <FormField
                             label={
                                 t('account_asset_withdraw') +
