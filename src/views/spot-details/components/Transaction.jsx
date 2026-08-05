@@ -41,6 +41,7 @@ import {
     formatDecimalInput,
     formatNumberMany,
     formatNumberWithCommasFixed2,
+    getDecimalInputMaxLength,
 } from '@/utils/utils.js'
 import StageSliderReanimated from '@/components/StageSliderReanimated'
 import { jsTheme } from '@/theme/jstheme'
@@ -87,11 +88,13 @@ const pickBestAsk = (asks) => {
     return null
 }
 
-const formatOrderSize = (value) =>
-    BigNumber(value)
-        .decimalPlaces(8, BigNumber.ROUND_DOWN)
-        .toFixed(8)
+const formatOrderSize = (value, precision = 8) => {
+    const places = Math.max(0, Number(precision) || 0)
+    return BigNumber(value)
+        .decimalPlaces(places, BigNumber.ROUND_DOWN)
+        .toFixed(places)
         .replace(/\.?0+$/, '')
+}
 
 const Transaction = memo(({ currentUS }) => {
     const navigation = useNavigation()
@@ -311,6 +314,11 @@ const Transaction = memo(({ currentUS }) => {
         // dispatch(setAllUsSharesList(res.data.data))
     }
 
+    const pricePrecision = Math.max(0, Number(currentUS?.pricePrecision ?? 2) || 0)
+    const volPrecision = Math.max(0, Number(currentUS?.volPrecision ?? 2) || 0)
+    // 成交金额(USDT) = 价格 * 数量，精度取两者之和
+    const amountPrecision = pricePrecision + volPrecision
+
     const resolveTradePriceForCalc = (limitInput) => {
         // 限价优先输入价；市价/兜底：WS ticker > 详情价 > 持仓价
         // 持仓 usSharesObj.price 常为 "0"，不能单独用来换算
@@ -326,8 +334,7 @@ const Transaction = memo(({ currentUS }) => {
     }
 
     const handlepriceLimitInput = (value) => {
-        const precision = Number(currentUS?.pricePrecision ?? 2)
-        const formatted = formatDecimalInput(value, precision)
+        const formatted = formatDecimalInput(value, pricePrecision)
         setPriceLimitInput(formatted)
         const tradePrice = resolveTradePriceForCalc(formatted)
         if (isSwapped) {
@@ -336,64 +343,50 @@ const Transaction = memo(({ currentUS }) => {
                 setLegalTenderInput('')
                 return
             }
-            let bigNumberLegalTender = BigNumber(usSharesInput)
-                .times(tradePrice)
-                .toFixed(5)
-                .replace(/\.?0+$/, '')
-            setLegalTenderInput(bigNumberLegalTender)
+            setLegalTenderInput(formatOrderSize(BigNumber(usSharesInput).times(tradePrice), amountPrecision))
         } else {
             if (legalTenderInput <= 0) return
             if (!tradePrice) {
                 setUsSharesInput('')
                 return
             }
-            let bigNumberSharesInput = BigNumber(legalTenderInput)
-                .div(tradePrice)
-                .toFixed(5)
-                .replace(/\.?0+$/, '')
-            setUsSharesInput(bigNumberSharesInput || '')
+            setUsSharesInput(
+                formatOrderSize(BigNumber(legalTenderInput).div(tradePrice), volPrecision) || '',
+            )
         }
     }
 
     const handleLegalTenderInput = (value) => {
-        const reg = /^\d*(\.\d{0,9})?$/
-        if (reg.test(value)) {
-            setLegalTenderInput(value) // 法币输入框
-            if (value) {
-                const tradePrice = resolveTradePriceForCalc(priceLimitInput)
-                if (!tradePrice) {
-                    setUsSharesInput('')
-                    return
-                }
-                let bigNumberSharesInput = BigNumber(value)
-                    .div(tradePrice)
-                    .toFixed(5)
-                    .replace(/\.?0+$/, '')
-                setUsSharesInput(bigNumberSharesInput || '')
-            } else {
+        // 市价/限价成交金额(USDT)：pricePrecision + volPrecision
+        const formatted = formatDecimalInput(value, amountPrecision)
+        setLegalTenderInput(formatted)
+        if (formatted) {
+            const tradePrice = resolveTradePriceForCalc(priceLimitInput)
+            if (!tradePrice) {
                 setUsSharesInput('')
+                return
             }
+            setUsSharesInput(
+                formatOrderSize(BigNumber(formatted).div(tradePrice), volPrecision) || '',
+            )
+        } else {
+            setUsSharesInput('')
         }
     }
 
     const handleUsSharesInput = (value) => {
-        const reg = /^\d*(\.\d{0,9})?$/
-        if (reg.test(value)) {
-            setUsSharesInput(value || '') // 美股输入框
-            if (value) {
-                const tradePrice = resolveTradePriceForCalc(priceLimitInput)
-                if (!tradePrice) {
-                    setLegalTenderInput('')
-                    return
-                }
-                let bigNumberLegalTender = BigNumber(value)
-                    .times(tradePrice)
-                    .toFixed(5)
-                    .replace(/\.?0+$/, '')
-                setLegalTenderInput(bigNumberLegalTender)
-            } else {
+        // 数量：volPrecision
+        const formatted = formatDecimalInput(value, volPrecision)
+        setUsSharesInput(formatted || '')
+        if (formatted) {
+            const tradePrice = resolveTradePriceForCalc(priceLimitInput)
+            if (!tradePrice) {
                 setLegalTenderInput('')
+                return
             }
+            setLegalTenderInput(formatOrderSize(BigNumber(formatted).times(tradePrice), amountPrecision))
+        } else {
+            setLegalTenderInput('')
         }
     }
 
@@ -467,19 +460,11 @@ const Transaction = memo(({ currentUS }) => {
                     setUsSharesInput('')
                     return
                 }
-                const amtStr = max
-                    .times(ratio)
-                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
-                    .toFixed(8)
-                    .replace(/\.?0+$/, '')
+                const amtStr = formatOrderSize(max.times(ratio), amountPrecision)
                 // 买入主字段是成交金额，不依赖价格
                 setLegalTenderInput(amtStr || '')
                 if (pxNum > 0) {
-                    const shares = BigNumber(amtStr || 0)
-                        .div(pxNum)
-                        .decimalPlaces(8, BigNumber.ROUND_DOWN)
-                        .toFixed(8)
-                        .replace(/\.?0+$/, '')
+                    const shares = formatOrderSize(BigNumber(amtStr || 0).div(pxNum), volPrecision)
                     setUsSharesInput(shares || '')
                 } else {
                     setUsSharesInput('')
@@ -492,19 +477,14 @@ const Transaction = memo(({ currentUS }) => {
                     setLegalTenderInput('')
                     return
                 }
-                const volStr = max
-                    .times(ratio)
-                    .decimalPlaces(8, BigNumber.ROUND_DOWN)
-                    .toFixed(8)
-                    .replace(/\.?0+$/, '')
+                const volStr = formatOrderSize(max.times(ratio), volPrecision)
                 // 卖出主字段是数量，不依赖价格
                 setUsSharesInput(volStr || '')
                 if (pxNum > 0) {
-                    const usdStr = BigNumber(volStr || 0)
-                        .times(pxNum)
-                        .decimalPlaces(8, BigNumber.ROUND_DOWN)
-                        .toFixed(8)
-                        .replace(/\.?0+$/, '')
+                    const usdStr = formatOrderSize(
+                        BigNumber(volStr || 0).times(pxNum),
+                        amountPrecision,
+                    )
                     setLegalTenderInput(usdStr || '')
                 } else {
                     setLegalTenderInput('')
@@ -523,6 +503,8 @@ const Transaction = memo(({ currentUS }) => {
             priceLimitInput,
             toSafeNumber,
             pickPositivePrice,
+            amountPrecision,
+            volPrecision,
         ],
     )
     const handleSliderStageChange = useCallback(
@@ -693,12 +675,18 @@ const Transaction = memo(({ currentUS }) => {
                         if (marketInputMode === 'amount') {
                             orderAmt = Number(legalTenderInput)
                             orderVol = Number(
-                                formatOrderSize(BigNumber(orderAmt).div(marketPrice)),
+                                formatOrderSize(
+                                    BigNumber(orderAmt).div(marketPrice),
+                                    volPrecision,
+                                ),
                             )
                         } else {
                             orderVol = Number(usSharesInput)
                             orderAmt = Number(
-                                formatOrderSize(BigNumber(orderVol).times(marketPrice)),
+                                formatOrderSize(
+                                    BigNumber(orderVol).times(marketPrice),
+                                    amountPrecision,
+                                ),
                             )
                         }
 
@@ -1029,6 +1017,16 @@ const Transaction = memo(({ currentUS }) => {
                                         handleUsSharesInput(text)
                                     }
                                 }}
+                                inputFieldProps={{
+                                    maxLength: getDecimalInputMaxLength(
+                                        marketInputMode === 'amount'
+                                            ? legalTenderInput
+                                            : usSharesInput,
+                                        marketInputMode === 'amount'
+                                            ? amountPrecision
+                                            : volPrecision,
+                                    ),
+                                }}
                                 className="bg-[--background-color-bg-rh]"
                                 style={{
                                     marginBottom: priceType !== 1 ? scaleUpVertical(8) : 0,
@@ -1066,6 +1064,12 @@ const Transaction = memo(({ currentUS }) => {
                                 containerStyle={styles.floatInput}
                                 labelStyle={styles.labelStyle}
                                 onChangeText={(val) => handlepriceLimitInput(val)}
+                                inputFieldProps={{
+                                    maxLength: getDecimalInputMaxLength(
+                                        priceLimitInput,
+                                        pricePrecision,
+                                    ),
+                                }}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
                             />
@@ -1077,6 +1081,12 @@ const Transaction = memo(({ currentUS }) => {
                                 containerStyle={styles.floatInput}
                                 labelStyle={styles.labelStyle}
                                 onChangeText={(text) => handleUsSharesInput(text)}
+                                inputFieldProps={{
+                                    maxLength: getDecimalInputMaxLength(
+                                        usSharesInput,
+                                        volPrecision,
+                                    ),
+                                }}
                                 style={styles.marketAmountInput}
                                 className="!bg-[--background-color-bg-rh]"
                                 rightElement={
@@ -1120,6 +1130,12 @@ const Transaction = memo(({ currentUS }) => {
                             containerStyle={styles.floatInput}
                             labelStyle={styles.labelStyle}
                             onChangeText={(text) => handleLegalTenderInput(text)}
+                            inputFieldProps={{
+                                maxLength: getDecimalInputMaxLength(
+                                    legalTenderInput,
+                                    amountPrecision,
+                                ),
+                            }}
                             className="!bg-[--background-color-bg-rh] !mb-4"
                             rightElement={
                                 <AppText
