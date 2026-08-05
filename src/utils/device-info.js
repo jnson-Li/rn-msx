@@ -6,19 +6,17 @@ import pkg from '../../package.json'
 
 const APP_UA_NAME = 'MSX'
 
-/**
- * HTTP 头只能放 ISO-8859-1；Android 的 Device.deviceName 是用户自己起的名字，
- * 中文/emoji 很常见。不清洗的话 WebView 里 setRequestHeader 会抛 ByteString 错误，
- * my-stonks-device-id 直接发不出去，正式环境 Cloudflare 就会回 403。
- */
-const toHeaderSafe = (value) => String(value ?? '').replace(/[^\x20-\x7E]/g, '') || 'unknown'
+/** HTTP 头只允许 ISO-8859-1；设备名可能含中文，需编码后再写入 header */
+const toHeaderSafeToken = (value) =>
+    encodeURIComponent(String(value ?? 'unknown').replace(/[\r\n]/g, ''))
 
 const getDeviceId = () => {
-    if (Platform.OS === 'android') {
-        return `${toHeaderSafe(Device.brand)}_${toHeaderSafe(Device.deviceName)}:${v4()}`
-    } else {
-        return `${toHeaderSafe(Device.brand)}_${toHeaderSafe(Device.modelName)}:${v4()}`
-    }
+    const brand = toHeaderSafeToken(Device.brand)
+    const model =
+        Platform.OS === 'android'
+            ? toHeaderSafeToken(Device.deviceName)
+            : toHeaderSafeToken(Device.modelName)
+    return `${brand}_${model}:${v4()}`
 }
 
 /**
