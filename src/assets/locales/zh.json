@@ -204,6 +204,7 @@
     "stonks_available_balance": "可用余额",
     "stonks_average_fill_price": "成交均价",
     "stonks_entrust_price": "委托价格",
+    "stonks_avg_trade_price": "成交均价",
     "stonks_cancelled_order": "撤单",
     "stonks_terms_title": "使用条款",
     "stonks_terms_confirmation": "我确认我不是美国居民/公民，并同意使用条款",

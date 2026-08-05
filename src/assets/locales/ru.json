@@ -162,6 +162,7 @@
     "stonks_available_balance": "Доступный баланс",
     "stonks_average_fill_price": "Средняя цена исполнения",
     "stonks_entrust_price": "Цена ордера",
+    "stonks_avg_trade_price": "Средняя цена исполнения",
     "stonks_cancelled_order": "Отменённый ордер",
     "stonks_terms_title": "Условия использования",
     "stonks_terms_confirmation": "Подтверждаю, что я не являюсь лицом из США и соглашаюсь с Условиями использования",
