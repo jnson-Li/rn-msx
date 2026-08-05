@@ -313,6 +313,8 @@ export default ({ config }) => {
             ],
             ['./plugins/withArm64Only', { abiFilters: ANDROID_ABI_FILTERS }],
             ['./plugins/withAssetStatements', { domain: getPasskeyDomain() }],
+            // 通知栏小图标 mtpush_notification_icon，不放会退回启动图标 → 一块纯色方块
+            './plugins/withPushNotificationIcon',
             [
                 // EngageLab（极光海外版）推送。1.4.0 起官方自带 config plugin，负责
                 // Android manifestPlaceholders + 华为 maven 仓库，以及 iOS aps-environment
