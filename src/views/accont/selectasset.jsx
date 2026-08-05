@@ -66,11 +66,11 @@ export default function SelectAssetScreen({ route, navigation }) {
                     subtitle: 'USDC Coin',
                     logo: require('@/assets/images/chain-logo/USDC.png'),
                 },
-                // {
-                //     name: 'USDG',
-                //     subtitle: 'Global Dollar',
-                //     logo: require('@/assets/images/chain-logo/USDG.png'),
-                // },
+                {
+                    name: 'USDG',
+                    subtitle: 'Global Dollar',
+                    logo: require('@/assets/images/chain-logo/USDG.png'),
+                },
             ])
         }
     }, [type])
