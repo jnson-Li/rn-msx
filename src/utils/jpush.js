@@ -237,13 +237,26 @@ const NAVIGATION_READY_INTERVAL = 200
 // iOS 冷启动下 getLaunchNoti 与原生 notificationOpened 事件可能投递同一条消息
 const handledNotificationIds = new Set()
 
+// 冷启动会先进 SplashScreenPage，动画结束后 AnimatedSplashScreen.launch() 会
+// navigation.reset 到 Advertisement / BottomTabs（Advertisement 之后还会再 reset 一次）。
+// 这个 reset 会把我们提前跳好的页面整个冲掉，表现为「先到目标页，约 1 秒后弹回首页」。
+// 所以不能只等 navigationRef.isReady()（容器一挂载就为 true），必须等启动流程 reset 完。
+const BOOTSTRAP_ROUTE_NAMES = new Set(['SplashScreenPage', 'Advertisement'])
+
 const waitForNavigationReady = async () => {
     const deadline = Date.now() + NAVIGATION_READY_TIMEOUT
-    while (!navigationRef.isReady()) {
-        if (Date.now() >= deadline) return false
+    while (Date.now() < deadline) {
+        // getCurrentRoute 取的是最内层聚焦路由：启动期是 SplashScreenPage/Advertisement，
+        // 落到 BottomTabs 之后变成具体 tab；热启动时本来就不在启动路由上，会立刻通过
+        if (
+            navigationRef.isReady() &&
+            !BOOTSTRAP_ROUTE_NAMES.has(navigationRef.getCurrentRoute()?.name)
+        ) {
+            return true
+        }
         await wait(NAVIGATION_READY_INTERVAL)
     }
-    return true
+    return false
 }
 
 /**
