@@ -162,6 +162,7 @@
     "stonks_available_balance": "사용 가능 잔액",
     "stonks_average_fill_price": "체결 평균가",
     "stonks_entrust_price": "주문 가격",
+    "stonks_avg_trade_price": "체결 평균가",
     "stonks_cancelled_order": "주문 취소",
     "stonks_terms_title": "이용 약관",
     "stonks_terms_confirmation": "나는 미국인이 아니며 이용 약관에 동의합니다",

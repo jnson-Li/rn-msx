@@ -92,15 +92,19 @@ const TradeHistoryCard = React.memo(({ item }) => {
             <View style={styles.cardGap}>
                 <OrderInfoRow label={t('xcard_order_id')} value={item?.orderNo ?? '--'} />
                 <OrderInfoRow
-                    label={`${t('stonks_entrust_price')} (USDT)`}
-                    value={item?.price ?? '--'}
+                    label={t('stonks_avg_trade_price')}
+                    value={Number(item?.orderType) === 1 ? item?.price : item.avgPrice}
                 />
                 <OrderInfoRow
                     label={t('commonall_enterfield_title_type')}
                     value={
-                        Number(item?.triggerType) === 2 ? t('stonks_take_profit_order') : 
-                        Number(item?.triggerType) === 3 ? t('stonks_stop_loss_order') : 
-                        Number(item?.orderType) === 1 ? t('stonks_limit_order') : t('stonks_market_order')
+                        Number(item?.triggerType) === 2
+                            ? t('stonks_take_profit_order')
+                            : Number(item?.triggerType) === 3
+                              ? t('stonks_stop_loss_order')
+                              : Number(item?.orderType) === 1
+                                ? t('stonks_limit_order')
+                                : t('stonks_market_order')
                     }
                 />
                 <OrderInfoRow
