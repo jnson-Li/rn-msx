@@ -73,6 +73,14 @@ function ContractClosePositionDialog(_, ref) {
         useFontForAllLanguages: true,
     })
 
+    const userInfo = useSelector((state) => state.user.userInfo)
+    const useMsxFeeFromPreference = Boolean(userInfo?.preference?.useMsxFee)
+    const [useMsxFee, setUseMsxFee] = useState(useMsxFeeFromPreference)
+
+    useEffect(() => {
+        setUseMsxFee(Boolean(userInfo?.preference?.useMsxFee))
+    }, [userInfo?.preference?.useMsxFee])
+
     const options = useMemo(
         () => [
             { key: 'marketPrice', label: t('swaptrade_modal_dialog_option_market') },
@@ -363,6 +371,7 @@ function ContractClosePositionDialog(_, ref) {
             side: currentPosition.longFlag,
             vol: closeQuantity,
             coType: currentPosition.coType,
+            useMsxFee,
         }
         if (entrustType.key === 'limitPrice') params.price = closePositionData.price
 
