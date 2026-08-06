@@ -22,7 +22,7 @@ import { resolveMsxWebLink } from '@/utils/msxWebLink'
 import { emitter } from '@/utils/bus'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 const CONTENT_HORIZONTAL_PADDING = scale(20)
 
 const ArticleImgRenderer = (props) => {

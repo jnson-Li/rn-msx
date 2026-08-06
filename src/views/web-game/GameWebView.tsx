@@ -52,6 +52,7 @@ import type {
     TransferAuthModalThemeMode,
 } from './sdk/types'
 import { jsTheme } from '@/theme/jstheme'
+import { getDeviceInfo } from '@/utils/device-info'
 
 const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
 
@@ -131,6 +132,14 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     const [initialLoadDone, setInitialLoadDone] = useState(false)
 
     const webAuthDomain = useMemo(() => getWebAuthDomain(appInfo?.extraInfo), [appInfo?.extraInfo])
+
+    const webViewHeaders = useMemo(
+        () => ({
+            ...getDeviceInfo(),
+        }),
+        [],
+
+    )
 
     const blockMessage = useMemo(() => {
         if (!blockError) return ''
@@ -424,7 +433,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
                 <>
                     <WebView
                         ref={webViewRef}
-                        source={{ uri }}
+                        source={{ uri, headers: webViewHeaders }}
                         style={[styles.webView, { backgroundColor: themeColors.bgColor }]}
                         containerStyle={[
                             styles.webViewContainer,

@@ -18,7 +18,7 @@ import {
 } from '@/utils/size-matters'
 
 const STOCK_ICON_REPLACE_DOMAINS = ['https://mystonks.org']
-const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fluxarazenqiopulseva.mobi'
+const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 
 const styles = StyleSheet.create({
     container: {
