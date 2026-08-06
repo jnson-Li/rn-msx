@@ -343,7 +343,9 @@ const Transaction = memo(({ currentUS }) => {
                 setLegalTenderInput('')
                 return
             }
-            setLegalTenderInput(formatOrderSize(BigNumber(usSharesInput).times(tradePrice), amountPrecision))
+            setLegalTenderInput(
+                formatOrderSize(BigNumber(usSharesInput).times(tradePrice), amountPrecision),
+            )
         } else {
             if (legalTenderInput <= 0) return
             if (!tradePrice) {
@@ -384,7 +386,9 @@ const Transaction = memo(({ currentUS }) => {
                 setLegalTenderInput('')
                 return
             }
-            setLegalTenderInput(formatOrderSize(BigNumber(formatted).times(tradePrice), amountPrecision))
+            setLegalTenderInput(
+                formatOrderSize(BigNumber(formatted).times(tradePrice), amountPrecision),
+            )
         } else {
             setLegalTenderInput('')
         }
@@ -675,10 +679,7 @@ const Transaction = memo(({ currentUS }) => {
                         if (marketInputMode === 'amount') {
                             orderAmt = Number(legalTenderInput)
                             orderVol = Number(
-                                formatOrderSize(
-                                    BigNumber(orderAmt).div(marketPrice),
-                                    volPrecision,
-                                ),
+                                formatOrderSize(BigNumber(orderAmt).div(marketPrice), volPrecision),
                             )
                         } else {
                             orderVol = Number(usSharesInput)
