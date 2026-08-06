@@ -32,9 +32,9 @@ const CONFIG_BY_PROFILE = {
         owner: 'mystonks',
         projectId: '32fcdd45-03db-4e48-9dfa-999bef44bc55',
         updatesUrl: 'https://u.expo.dev/32fcdd45-03db-4e48-9dfa-999bef44bc55',
-        iosPackageID: 'com.msx.meyer',
-        androidPackageID: 'com.msx.meyer',
-        app_name: 'MSX MEYER',
+        iosPackageID: 'com.dac.thuan',
+        androidPackageID: 'com.dac.thuan',
+        app_name: 'Dac Thuan',
     },
     store: {
         slug: 'msx-exchange',
@@ -52,23 +52,23 @@ const resolvedConfigProfile = CONFIG_PROFILE in CONFIG_BY_PROFILE ? CONFIG_PROFI
 const appProfile = CONFIG_BY_PROFILE[resolvedConfigProfile]
 
 const getUniqueIdentifier = () => {
-    if (IS_DEV) return 'com.msx.dev'
-    if (IS_PREVIEW_DEV) return 'com.msx.pre'
-    if (IS_PREVIEW_PRO) return 'com.msx.prepro'
+    if (IS_DEV) return 'com.dac.dev'
+    if (IS_PREVIEW_DEV) return 'com.dac.pre'
+    if (IS_PREVIEW_PRO) return 'com.dac.prepro'
     return appProfile.iosPackageID
 }
 
 const getAndroidIdentifier = () => {
-    if (IS_DEV) return 'com.msx.dev'
-    if (IS_PREVIEW_DEV) return 'com.msx.pre'
-    if (IS_PREVIEW_PRO) return 'com.msx.prepro'
+    if (IS_DEV) return 'com.dac.dev'
+    if (IS_PREVIEW_DEV) return 'com.dac.pre'
+    if (IS_PREVIEW_PRO) return 'com.dac.prepro'
     return appProfile.androidPackageID
 }
 
 const getAppName = () => {
-    if (IS_DEV) return 'MSX DEV'
-    if (IS_PREVIEW_DEV) return 'MSX TEST'
-    if (IS_PREVIEW_PRO) return 'MSX PRO'
+    if (IS_DEV) return 'Dac Thuan DEV'
+    if (IS_PREVIEW_DEV) return 'Dac Thuan TEST'
+    if (IS_PREVIEW_PRO) return 'Dac Thuan PRO'
     return appProfile.app_name
 }
 
