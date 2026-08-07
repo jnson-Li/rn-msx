@@ -104,7 +104,6 @@ export default function PassKeySecurityVerification() {
             const response = await sendEmailCode({
                 code_type: 'passkey_register',
                 email: userInfo?.email,
-                user_id: 0,
             })
             if (response?.extra?.code === 0) {
                 startResendCountdown()
