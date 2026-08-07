@@ -12,7 +12,9 @@ export function getWebViewHeaders() {
  * 使页面内 API 请求也带上 my-stonks-* 等自定义头（首屏 source.headers 不会自动带到后续请求）。
  */
 export function buildWebViewHeaderHookScript(headers = {}) {
-    const safeHeaders = JSON.stringify(headers)
+    // User-Agent 由 WebView userAgent 属性设置；XHR/fetch 禁止改写，注入会抛错并导致其余头丢失
+    const { 'User-Agent': _userAgent, ...hookHeaders } = headers
+    const safeHeaders = JSON.stringify(hookHeaders)
     return `
 (function () {
   if (window.__MSX_HEADER_HOOK_INSTALLED__) return;
@@ -78,16 +80,12 @@ export function buildWebViewHeaderHookScript(headers = {}) {
   };
 
   XMLHttpRequest.prototype.send = function () {
-    var xhr = this;
     Object.keys(HEADERS).forEach(function (key) {
-      // 逐个 try：某个头的值非法（如 User-Agent 这类 forbidden header）不能连累后面的
-      // my-stonks-device-id，缺它会被正式环境 Cloudflare 拦成 403。
+      if (this.__msxHeaderKeys[String(key).toLowerCase()]) return;
       try {
-        if (!xhr.__msxHeaderKeys || !xhr.__msxHeaderKeys[String(key).toLowerCase()]) {
-          origSetRequestHeader.call(xhr, key, HEADERS[key]);
-        }
+        origSetRequestHeader.call(this, key, HEADERS[key]);
       } catch (e) {}
-    });
+    }, this);
     return origSend.apply(this, arguments);
   };
 })();

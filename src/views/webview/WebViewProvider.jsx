@@ -23,6 +23,7 @@ import {
 } from '@/navigation/tab-bar-constants'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { getAppUserAgent, isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/utils/device-info'
+import { getWebViewHeaders } from '@/utils/webview-header-hook'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
 import { navigationRef } from '@/navigation/navigation'
@@ -137,6 +138,8 @@ export default function WebViewProvider({ children }) {
 
     const appUserAgent = useMemo(() => getAppUserAgent(), [])
 
+    const webViewHeaders = useMemo(() => getWebViewHeaders(), [])
+
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
             getInjectScript({
@@ -145,8 +148,9 @@ export default function WebViewProvider({ children }) {
                 language,
                 url: webKey,
                 userAgent: appUserAgent,
+                headers: webViewHeaders,
             }),
-        [token, theme, language, webKey, appUserAgent],
+        [token, theme, language, webKey, appUserAgent, webViewHeaders],
     )
 
     useEffect(() => {
@@ -203,13 +207,17 @@ export default function WebViewProvider({ children }) {
         const normalizedWebApi = webApi ? `${webApi.replace(/\/+$/, '')}/` : ''
 
         return {
-            xcard: { uri: `${normalizedWebApi}#xcard` },
-            globalTransfer: { uri: `${normalizedWebApi}#global-transfer` },
+            xcard: { uri: `${normalizedWebApi}#xcard`, headers: webViewHeaders },
+            globalTransfer: {
+                uri: `${normalizedWebApi}#global-transfer`,
+                headers: webViewHeaders,
+
+            },
         }
-    }, [webApi])
+    }, [webApi, webViewHeaders])
     const webSource =
         webKey === CUSTOM_WEBVIEW_KEY && customWebUri
-            ? { uri: customWebUri }
+            ? { uri: customWebUri, headers: webViewHeaders }
             : (webSources[webKey] ?? webSources.xcard)
 
     const handleWebViewError = useCallback(
