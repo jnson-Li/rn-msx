@@ -163,7 +163,14 @@ const ContractOrderDetail = ({ route }) => {
                         value={`${safeTruncate(filledVol)} / ${safeTruncate(totalVol)}`}
                     />
 
-                    <InfoRow label={`${t('stonks_entrust_price')}`} value={record?.price ?? '--'} />
+                    <InfoRow
+                        label={`${t('stonks_entrust_price')}`}
+                        value={
+                            Number(record?.orderType) === 1
+                                ? record?.price
+                                : t('swaptrade_modal_dialog_option_market')
+                        }
+                    />
 
                     <InfoRow
                         label={t('stonks_trigger_condition')}
@@ -173,6 +180,10 @@ const ContractOrderDetail = ({ route }) => {
                     <InfoRow
                         label={`${t('stonks_filled_quantity')}(${unit})`}
                         value={`${safeTruncate(filledVol)}`}
+                    />
+                    <InfoRow
+                        label={`${t('stonks_avg_trade_price')}`}
+                        value={Number(record?.orderType) === 1 ? record?.price : record.avgPrice}
                     />
                 </View>
                 {/* 分割线 */}
