@@ -66,7 +66,7 @@ function CryptoContractView({
                 ticker={market}
                 tickerPrice={market?.latestPrice ?? bestPrice}
                 symbol={symbol}
-                icons={currentContract?.icons ?? currentContract?.logo}
+                icons={currentContract?.icon ?? currentContract?.logo}
                 product={currentContract?.product ?? 3}
                 style={styles.countdownPanel}
                 onContentVisibleChange={onOpeningContentVisibleChange}

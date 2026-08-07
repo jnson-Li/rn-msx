@@ -62,7 +62,7 @@ function RwaContractView({ symbol, accountState, openingSeed, onOpeningContentVi
                 ticker={market}
                 tickerPrice={market?.latestPrice ?? bestPrice}
                 symbol={symbol}
-                icons={currentContract?.icons ?? currentContract?.logo}
+                icons={currentContract?.icon ?? currentContract?.logo}
                 product={currentContract?.product ?? 2}
                 style={styles.countdownPanel}
                 onContentVisibleChange={onOpeningContentVisibleChange}

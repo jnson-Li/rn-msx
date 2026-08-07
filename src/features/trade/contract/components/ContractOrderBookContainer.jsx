@@ -7,6 +7,8 @@ import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/us
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
 import { useTradeOrderBookRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+import { aggregateLevels } from '@/features/trade/shared/utils/orderBookAggregate'
+import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 
 // 内部合并时多保留一些档位，避免只留 UI 可见 30 档后，长时间运行越来越不准。
 const ORDER_BOOK_STORAGE_MAX_LEVELS = 200
@@ -195,6 +197,7 @@ function ContractOrderBookContainer({
     const wasConnectedRef = useRef(false)
     const hasConnectedOnceRef = useRef(false)
     const { orderBook, isConnected, setOrderBookStepFilter } = useTradeOrderBookRealtime()
+    const { market } = useTradeMarketRealtime()
     // 命中合约 WS v2 白名单时，档位/快照走 v2 接口
     const { isV2 } = useContractWsVersion(symbol)
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
@@ -384,7 +387,23 @@ function ContractOrderBookContainer({
 
     // 组装最终传给展示组件的订单簿数据。
     const displayOrderBook = useMemo(() => {
-        if (!mergedOrderBook || stepDecimals == null) return mergedOrderBook
+        if (!mergedOrderBook || !orderBookPriceStep) return mergedOrderBook
+
+        // v2 WS 推送全精度原始价位，展示前需按步长聚合并求和数量（与 MSX 现货一致）。
+        if (isV2) {
+            const asks = aggregateLevels(mergedOrderBook.asks ?? [], orderBookPriceStep, 'ask')
+            const bids = aggregateLevels(mergedOrderBook.bids ?? [], orderBookPriceStep, 'bid')
+            const lowestAskPrice = asks.length ? asks[asks.length - 1][0] : null
+            return {
+                ...mergedOrderBook,
+                midPriceSub: market?.markPrice,
+                midPrice: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
+                asks,
+                bids,
+            }
+        }
+
+        if (stepDecimals == null) return mergedOrderBook
         const fmt = (price) => {
             const num = Number(price)
             // Number(undefined/非法值).toFixed() 会得到 "NaN"，直接落到盘口价格上
@@ -398,16 +417,12 @@ function ContractOrderBookContainer({
         }
         const asks = (mergedOrderBook.asks ?? []).map(formatLevel).filter(Boolean)
         const bids = (mergedOrderBook.bids ?? []).map(formatLevel).filter(Boolean)
-        // 仅 v2：用完整盘口的最优卖一（asks 从高到低排序，最后一档即最低卖价）作为中间价下方小号价；
-        // 非 v2 保持老逻辑，沿用合并结果里的 midPriceSub。
-        const lowestAskPrice = isV2 && asks.length ? asks[asks.length - 1][0] : null
         return {
             ...mergedOrderBook,
-            midPriceSub: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
             asks,
             bids,
         }
-    }, [mergedOrderBook, stepDecimals, isV2])
+    }, [mergedOrderBook, stepDecimals, isV2, orderBookPriceStep, market?.markPrice])
 
     return (
         <>

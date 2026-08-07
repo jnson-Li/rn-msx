@@ -7,7 +7,7 @@ import { useContractOrderBookDisplay } from '@/features/trade/contract/hooks/use
 import { proportionalFontScale, proportionalScale } from '@/utils/size-matters'
 import Icon from '@/components/Icon'
 import { useTranslation } from 'react-i18next'
-import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
+// import { useTradeMarketRealtime } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { OrderBookViewBothIcon, OrderBookViewBuyIcon, OrderBookViewSellIcon } from '@/assets/icon'
 
@@ -39,7 +39,7 @@ function ContractOrderBook({
     const [rowsAreaHeight, setRowsAreaHeight] = useState(0)
     const [viewIconIndex, setViewIconIndex] = useState(0)
     const viewModes = ['both', 'buy', 'sell']
-    const { market } = useTradeMarketRealtime()
+    // const { market } = useTradeMarketRealtime()
     const currentViewMode = viewModes[viewIconIndex]
     const showAsks = currentViewMode !== 'buy'
     const showBids = currentViewMode !== 'sell'
@@ -112,7 +112,7 @@ function ContractOrderBook({
                             useFontForAllLanguages
                         >
                             {formatNumberWithCommasFixed2(
-                                midPrice || market?.latestPrice,
+                                midPrice || midPriceSub,
                                 '--',
                                 pricePrecision,
                             )}
