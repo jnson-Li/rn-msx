@@ -12,7 +12,7 @@ import Icon from '@/components/Icon'
 import { HStack } from '@/components/ui'
 import { useToast } from '@/hooks/useToast.jsx'
 import translations from '@/views/login/components/code-info'
-import { disableLost2FA, sendEmailCode, setup2FA } from '@/api/auth'
+import { disableLost2FA, sendEmailCodeVerify, setup2FA } from '@/api/auth'
 import { md5Password } from '@/utils/crypto'
 import CodePromptModal from './CodePromptModal'
 import {
@@ -150,7 +150,7 @@ const LostAuthenticatorVerification = () => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            const response = await sendEmailCode({
+            const response = await sendEmailCodeVerify({
                 email: userInfo?.email,
                 code_type: mode === 'replace' ? '2fa_enable' : '2fa_disable',
             })

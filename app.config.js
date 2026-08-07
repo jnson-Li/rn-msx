@@ -76,7 +76,7 @@ const getPasskeyDomain = () => {
     // 通行密钥域名必须与该构建实际访问的后端(WebAuthn RP)域名一致，
     // 否则 iOS 关联域校验失败：ERR_PASSKEY_REQUEST_FAILED (1004)。
     // dev / preview-dev / test-ios 均走 testv2.test9529.xyz 后端。
-    if (IS_DEV || IS_PREVIEW_DEV || IS_TEST_IOS) return 'testv2.test9529.xyz'
+    if (IS_DEV || IS_PREVIEW_DEV || IS_TEST_IOS) return 'test.test9529.xyz'
     return 'msx.com'
 }
 

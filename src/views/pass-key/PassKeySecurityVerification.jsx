@@ -13,7 +13,7 @@ import { useNavigation } from '@react-navigation/core'
 import { useLocalAuth } from '@/hooks/useLocalAuth'
 import AliyunCaptcha from '@/components/AliyunCaptcha'
 import { Spinner } from '@/components/ui/spinner'
-import { sendEmailCode, checkEmailCode, changePayPassword2FaAPI } from '@/api/auth'
+import { sendEmailCodeVerify, checkEmailCode, changePayPassword2FaAPI } from '@/api/auth'
 import { useToast } from '@/hooks/useToast.jsx'
 import * as Clipboard from 'expo-clipboard'
 
@@ -101,7 +101,7 @@ export default function PassKeySecurityVerification() {
             const captchaResult = await aliyunCaptchaRef.current?.verify()
             if (!captchaResult?.captchaVerifyParam) return
 
-            const response = await sendEmailCode({
+            const response = await sendEmailCodeVerify({
                 code_type: 'passkey_register',
                 email: userInfo?.email,
             })
@@ -319,7 +319,7 @@ export default function PassKeySecurityVerification() {
                             succeeded
                         }
                         loading={verifying}
-                        className="rounded-full mt-auto"
+                        className="mt-auto rounded-full"
                         style={styles.confirmButton}
                         textStyle={styles.confirmButtonText}
                         onPress={handleNext}

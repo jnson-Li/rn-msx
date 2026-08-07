@@ -206,13 +206,13 @@ const OVERVIEW_FORMATTERS = {
 }
 
 function resolveOverviewLanguage(descriptions, language) {
-    if (!language) return 'en'
-    if (descriptions?.[language]) return language
+    if (!language || !descriptions) return 'en'
 
-    const shortLanguage = language.split('-')[0]
-    if (descriptions?.[shortLanguage]) return shortLanguage
-    // if (descriptions?.zh) return 'zh'
-    // if (descriptions?.en) return 'en'
+    const langKey = String(language).replace('_', '-').toLowerCase()
+    if (descriptions[langKey]) return langKey
+
+    const shortLang = langKey.split('-')[0]
+    if (descriptions[shortLang]) return shortLang
 
     return 'en'
 }

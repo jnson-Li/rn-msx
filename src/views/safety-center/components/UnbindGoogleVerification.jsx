@@ -23,7 +23,7 @@ import { setUserInfo } from '@/store/slices/userslices'
 import translations from '@/views/login/components/code-info'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
 import validator from '@/assets/images/google/validator.png'
-import { unbind2FA, replace2FA, sendEmailCode, setup2FA } from '@/api/auth'
+import { unbind2FA, replace2FA, sendEmailCodeVerify, setup2FA } from '@/api/auth'
 import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import CodePromptModal from './CodePromptModal'
 import {
@@ -288,7 +288,7 @@ const UnbindGoogleVerification = () => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            const response = await sendEmailCode({
+            const response = await sendEmailCodeVerify({
                 email: userInfo?.email,
                 code_type: mode === 'replace' ? '2fa_enable' : '2fa_disable',
             })
