@@ -28,7 +28,7 @@ import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import translations from '@/views/login/components/code-info'
 import validator from '@/assets/images/google/validator.png'
 import google_bind_authentication from '@/assets/images/google/google_bind_auth.png'
-import { setup2FA, enable2FA, sendEmailCode } from '@/api/auth'
+import { setup2FA, enable2FA, sendEmailCodeVerify } from '@/api/auth'
 import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import { navigateToUserCenterSecurityTab } from '@/utils/userCenterSecurityNav'
 import CodePromptModal from './CodePromptModal'
@@ -265,7 +265,7 @@ const GoogleVerification = () => {
         try {
             Keyboard.dismiss()
             setCodeLoading(true)
-            const response = await sendEmailCode({
+            const response = await sendEmailCodeVerify({
                 email: userInfo?.email,
                 code_type: '2fa_enable',
             })
