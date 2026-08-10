@@ -1,7 +1,8 @@
 import { buildWebViewHeaderHookScript } from '@/utils/webview-header-hook'
+import { isProductionApiEnv } from '@/api/api-domain-selector'
 
 const defaultLanguage = { id: 'en', title: 'English' }
-const isProductionEnv = process.env.EXPO_PUBLIC_APP_VARIANT === 'production' || process.env.EXPO_PUBLIC_APP_VARIANT === 'production-android'
+const isProductionEnv = isProductionApiEnv()
 
 export function getInjectScript({
     token = '',
