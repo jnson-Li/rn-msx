@@ -7,9 +7,28 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:608696632896:android:78e33d2dc5be8bbf2c41a5",
+        "mobilesdk_app_id": "1:608696632896:android:638eba71473b0ed92c41a5",
         "android_client_info": {
-          "package_name": "com.msx.pre"
+          "package_name": "com.dac.pre"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZoCZFoa5cViROG7JOB8fbYoaMpxIvju8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608696632896:android:d89425560701e1812c41a5",
+        "android_client_info": {
+          "package_name": "com.msx.exapp"
         }
       },
       "oauth_client": [],
