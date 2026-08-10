@@ -50,6 +50,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { getPriceColorModeConfig } from '@/utils/priceColorMode'
 import { getDetailPageColors } from '@/theme/detailTheme'
+import { ChartMarketPanel } from '@/features/trade/chart-market'
 
 const scaleUpFont = (size) => proportionalFontScale(size)
 const EDGE_BACK_GESTURE_WIDTH = 28
@@ -528,6 +529,12 @@ const Stonks100ChartDetails = ({ route }) => {
                                 style={styles.edgeBackGestureArea}
                             />
                         </View>
+                        <ChartMarketPanel
+                            symbol={currentUS?.symbol}
+                            quoteUnit="USDT"
+                            pricePrecision={Number(currentUS?.pricePrecision ?? 2)}
+                            basePrice={market?.latestPrice}
+                        />
                     </ScrollView>
                     <AppButton
                         style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}

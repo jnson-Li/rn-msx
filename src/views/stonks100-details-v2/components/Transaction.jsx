@@ -50,7 +50,8 @@ import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
-import RecentTrades from './RecentTrades'
+import MsxSpotOrderBook from '@/views/spot-details/components/MsxSpotOrderBook'
+import { useRwaSpotOrderBookMock } from '@/views/stonks100-details-v2/hooks/useRwaSpotOrderBookMock'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
@@ -125,6 +126,16 @@ const Transaction = memo(({ currentUS }) => {
 
     // 开盘门闸未放行时不跑美股休市；与 OpeningCountdownPanel 同用交易门闸（到期后 WS ticker 推送即卸）
     const { market } = useTradeMarketRealtime()
+    const {
+        steps: orderBookSteps,
+        selectedStep: orderBookSelectedStep,
+        setSelectedStep: setOrderBookSelectedStep,
+        asks: orderBookAsks,
+        bids: orderBookBids,
+        latestPrice: orderBookLatestPrice,
+    } = useRwaSpotOrderBookMock(currentUS?.symbol, {
+        basePrice: market?.latestPrice ?? currentUS?.price,
+    })
     const { contentVisible: openingContentVisible } = useTradeOpeningCountdownGate({
         mode: 'spot',
         symbol: currentUS?.symbol,
@@ -669,8 +680,8 @@ const Transaction = memo(({ currentUS }) => {
         if (isDelisted) return false
         return notUsTradeTime && !!countdown
     }, [priceType, isDelisted, notUsTradeTime, countdown, canEvaluateUsSessionClosed])
-    /** 现货休市（与左侧提示条同条件）时右侧最新成交区略低于左侧量高 */
-    const recentTradesHeight =
+    /** 现货休市（与左侧提示条同条件）时右侧订单簿区略低于左侧量高 */
+    const orderBookHeight =
         leftPanelHeight > 0
             ? Math.max(
                   1,
@@ -1208,7 +1219,18 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack> */}
                 </VStack>
 
-                <RecentTrades symbol={currentUS?.symbol} height={recentTradesHeight} />
+                <MsxSpotOrderBook
+                    symbol={currentUS?.symbol}
+                    height={orderBookHeight}
+                    currentPrice={market?.latestPrice ?? currentUS?.price}
+                    pricePrecision={currentUS?.pricePrecision}
+                    steps={orderBookSteps}
+                    selectedStep={orderBookSelectedStep}
+                    setSelectedStep={setOrderBookSelectedStep}
+                    asks={orderBookAsks}
+                    bids={orderBookBids}
+                    latestPrice={orderBookLatestPrice}
+                />
             </View>
 
             {/* 订单类型 */}
