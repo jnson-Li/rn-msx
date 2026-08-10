@@ -234,8 +234,22 @@ const onConnectEvent = (result) => {
 // 冷启动点通知时 NavigationContainer 还没挂载，等 ready 再跳
 const NAVIGATION_READY_TIMEOUT = 15000
 const NAVIGATION_READY_INTERVAL = 200
-// iOS 冷启动下 getLaunchNoti 与原生 notificationOpened 事件可能投递同一条消息
-const handledNotificationIds = new Set()
+// 同一次点击会重复投递：Android 的 onNotificationClicked 会同时走 TurboModule 和 legacy
+// 两个通道，iOS 冷启动下 getLaunchNoti 与原生 notificationOpened 也可能是同一条。
+// 但去重只能在「同一次点击」的时间窗内生效：以前用不带过期的 Set 且 key 会退回 click_link，
+// 进程活着的时候第二次推同一个链接就被永久判成重复丢掉了（杀掉 App 反而正常）。
+const NOTIFICATION_DEDUPE_WINDOW = 5000
+const handledNotifications = new Map()
+
+const isDuplicateNotification = (key) => {
+    const now = Date.now()
+    for (const [handled, at] of handledNotifications) {
+        if (now - at > NOTIFICATION_DEDUPE_WINDOW) handledNotifications.delete(handled)
+    }
+    if (handledNotifications.has(key)) return true
+    handledNotifications.set(key, now)
+    return false
+}
 
 // 冷启动会先进 SplashScreenPage，动画结束后 AnimatedSplashScreen.launch() 会
 // navigation.reset 到 Advertisement / BottomTabs（Advertisement 之后还会再 reset 一次）。
@@ -259,6 +273,21 @@ const waitForNavigationReady = async () => {
     return false
 }
 
+// App 存活时点通知，目标页往往就是当前页（上一条通知刚跳过去），此时：
+// 1. navigation.navigate 的「同名同参数直接 return」保护会把这次跳转整个吞掉；
+// 2. 即使参数不同，react-navigation 的 navigate 也不会新开一屏，而是回退到栈里已有的那一屏。
+// 两者叠加的表现就是「杀掉进程点通知能进，App 开着点通知没反应」。
+// 通知跳转是用户的显式动作，落在同一个路由名上时统一改成 push，保证每次点击都真的产生一屏。
+const notificationNavigator = {
+    navigate: (name, params) => {
+        if (navigationRef.getCurrentRoute()?.name === name) {
+            navigation.push(name, params)
+            return
+        }
+        navigation.navigate(name, params)
+    },
+}
+
 /**
  * 通知点击跳转：extras.click_link 复用 banner 的链接协议
  * app://navigate/RouteName?a=1 走原生路由，https:// 走 App 内 WebView
@@ -267,9 +296,7 @@ const openNotificationClickLink = async (result) => {
     const clickLink = result?.extras?.click_link
     if (!clickLink) return
 
-    const messageId = result?.messageID || clickLink
-    if (handledNotificationIds.has(messageId)) return
-    handledNotificationIds.add(messageId)
+    if (isDuplicateNotification(result?.messageID || clickLink)) return
 
     if (!(await waitForNavigationReady())) {
         console.warn('[jpush] navigation 未就绪，click_link 丢弃:', clickLink)
@@ -279,7 +306,7 @@ const openNotificationClickLink = async (result) => {
     try {
         const parsed = await openBannerLink({
             linkUrl: clickLink,
-            navigation,
+            navigation: notificationNavigator,
             title: result?.title || '',
         })
         if (parsed?.type === 'app' || parsed?.type === 'web') {
