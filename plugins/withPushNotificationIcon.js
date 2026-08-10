@@ -34,6 +34,15 @@ const DRAWABLE_DIRS = [
 
 const ICON_FILE_NAME = 'mtpush_notification_icon.png'
 
+// 这个 drawable 只被 SDK 通过 getIdentifier 反射查到，代码和 XML 里都没有静态引用。
+// release 构建开了 android.enableShrinkResourcesInReleaseBuilds，资源裁剪的静态分析
+// 看不到引用就可能把它删掉（表现和「没放图标」完全一样：又退回启动图标的黑方块）。
+// keep.xml 是 AGP 官方的显式保留清单，放进去就不会被裁。
+const KEEP_XML = `<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/mtpush_notification_icon" />
+`
+
 module.exports = function withPushNotificationIcon(config, props = {}) {
     const sourceDir = props.sourceDir || './assets/notification-icon'
 
@@ -60,6 +69,10 @@ module.exports = function withPushNotificationIcon(config, props = {}) {
                 fs.mkdirSync(destDir, { recursive: true })
                 fs.copyFileSync(src, path.join(destDir, ICON_FILE_NAME))
             }
+
+            const rawDir = path.join(resRoot, 'raw')
+            fs.mkdirSync(rawDir, { recursive: true })
+            fs.writeFileSync(path.join(rawDir, 'keep.xml'), KEEP_XML)
 
             return config
         },
