@@ -67,27 +67,6 @@ const ENABLE_NEW_KYC_CHECK = true
 /** 个股详情：status === 2 表示已下架 */
 const delistedFromStockDetail = (us) => Number(us?.status) === 2
 
-/** asks/bids 均为价格从高到低；买一=最高买价，卖一=最低卖价 */
-const pickBestBid = (bids) => {
-    if (!Array.isArray(bids)) return null
-    for (const level of bids) {
-        const price = Number(level?.[0])
-        const qty = Number(level?.[1])
-        if (Number.isFinite(price) && price > 0 && Number.isFinite(qty) && qty > 0) return price
-    }
-    return null
-}
-
-const pickBestAsk = (asks) => {
-    if (!Array.isArray(asks) || asks.length === 0) return null
-    for (let i = asks.length - 1; i >= 0; i -= 1) {
-        const price = Number(asks[i]?.[0])
-        const qty = Number(asks[i]?.[1])
-        if (Number.isFinite(price) && price > 0 && Number.isFinite(qty) && qty > 0) return price
-    }
-    return null
-}
-
 const formatOrderSize = (value, precision = 8) => {
     const places = Math.max(0, Number(precision) || 0)
     return BigNumber(value)
@@ -598,9 +577,6 @@ const Transaction = memo(({ currentUS }) => {
         toSafeNumber,
     ])
 
-    const bestAskPrice = useMemo(() => pickBestAsk(orderBookAsks), [orderBookAsks])
-    const bestBidPrice = useMemo(() => pickBestBid(orderBookBids), [orderBookBids])
-
     const handlePlaceOrder = () => {
         Keyboard.dismiss()
         requireLogin(
@@ -663,14 +639,14 @@ const Transaction = memo(({ currentUS }) => {
                     let orderAmt
 
                     if (isMarketOrder) {
-                        // 市价：买入用卖一，卖出用买一（与盘口 order_book 同源，未步进聚合）
-                        const marketPrice = isSwapped ? bestBidPrice : bestAskPrice
+                        // 市价：买卖都用最新价（与滑杆 / 可买可卖同源）
+                        const marketPrice = currentPriceNum
                         if (!(Number.isFinite(marketPrice) && marketPrice > 0)) {
                             setBuyLoading(false)
                             toast.show({
                                 message: i18n.language?.startsWith('zh')
-                                    ? '无法获取盘口价格'
-                                    : 'Unable to get order book price',
+                                    ? '无法获取最新价'
+                                    : 'Unable to get latest price',
                                 type: 'error',
                             })
                             return
