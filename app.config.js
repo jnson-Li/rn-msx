@@ -243,6 +243,10 @@ export default ({ config }) => {
                             // R8 把 missing class 当硬错误 —— 表现为 :app:minifyReleaseWithR8 失败。
                             // debug 构建（development-pre）不跑 R8，所以只有 release 变体会炸。
                             '-dontwarn com.engagelab.**',
+                            // RN 侧的桥接层在 cn.engagelab.**（AndroidManifest 里的
+                            // cn.engagelab.plugins.push.receiver.MTUserService 就是这个包），
+                            // 上面那条 com.engagelab.** 覆盖不到，补一条免得 release 下被裁。
+                            '-dontwarn cn.engagelab.**',
                             '-dontwarn com.huawei.**',
                             '-dontwarn com.hihonor.**',
                             '-dontwarn com.xiaomi.**',
@@ -252,6 +256,7 @@ export default ({ config }) => {
                             '-dontwarn android.telephony.HwTelephonyManager',
                             // 推送 SDK 大量走反射，只加 dontwarn 能编过但 release 包收不到推送
                             '-keep class com.engagelab.** { *; }',
+                            '-keep class cn.engagelab.** { *; }',
                             '-keep class com.sdk.** { *; }',
                             '-keep class com.huawei.hms.** { *; }',
                             '-keep class com.hihonor.push.** { *; }',
@@ -266,6 +271,14 @@ export default ({ config }) => {
             [
                 'expo-notifications',
                 {
+                    // EngageLab 的推送实际是被 Intercom 的 service 转交给 expo-notifications
+                    // 画出来的（见下面 Intercom 那段注释），所以小图标取的是 expo 这一路的配置，
+                    // 而不是 withPushNotificationIcon 放进 res 的 mtpush_notification_icon。
+                    // 不配 icon 时 expo 回退到启动图标 iconbg.png —— 它 alpha 全满，
+                    // 小图标又只认 alpha 通道，于是被涂成一块纯色方块。
+                    // 这里直接复用已经生成好的白色剪影（96px，expo 会自己缩放并写入
+                    // com.google.firebase.messaging.default_notification_icon）。
+                    icon: './assets/notification-icon/drawable-xxxhdpi/mtpush_notification_icon.png',
                     color: '#ffffff',
                     defaultChannel: 'default',
                     enableBackgroundRemoteNotifications: true,
@@ -293,7 +306,14 @@ export default ({ config }) => {
             ],
             // 必须排在 @intercom/intercom-react-native 之前：config plugin 的 mod 是
             // 「数组里越靠后越先执行」，本插件要在 Intercom 生成 IntercomFirebaseMessagingService.kt
-            // 之后才能覆盖它，把 EngageLab 的 FCM 消息转回 MTGoogleCallbackImp
+            // 之后才能覆盖它，把 EngageLab 的 FCM 消息转回 MTGoogleCallbackImp。
+            //
+            // ⚠ 已知：development(debug) 下通知与 click_link 跳转都正常，
+            //   preview-dev(release，开了 R8 + shrinkResources) 下通知一条都不弹（100707）。
+            //   已排除的原因：com.engagelab.** 被 R8 剥离（有 -keep）、
+            //   mtpush_notification_icon 被资源裁剪（APK 里在）、MTGoogleCallback 跨进程（没有 android:process）。
+            //   服务里的 Log 是原生 android.util.Log，R8 和 transform-remove-console 都删不掉，
+            //   靠 logcat 过滤 IntercomFirebaseMessagingService 定位到底停在哪一步。
             './plugins/withMtpushFcmBridge',
             [
                 '@intercom/intercom-react-native',

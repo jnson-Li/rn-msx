@@ -44,7 +44,16 @@ class ${SERVICE_CLASS_NAME} : ${baseClass}() {
 
     override fun onCreate() {
         super.onCreate()
-        engagelab = MTGoogleCallbackImp(this)
+        // 构造失败不能让 onCreate 抛出：service 起不来的话这条 FCM 消息直接没人处理，
+        // 通知会彻底不显示（比接管之前更糟）。失败就置 null，走下面的 super 兜底。
+        engagelab = try {
+            val imp = MTGoogleCallbackImp(this)
+            Log.i(TAG, "probe: engagelab init ok")
+            imp
+        } catch (t: Throwable) {
+            Log.w(TAG, "probe: engagelab init FAILED, falling back to super", t)
+            null
+        }
     }
 
     override fun onNewToken(refreshedToken: String) {
@@ -58,22 +67,47 @@ class ${SERVICE_CLASS_NAME} : ${baseClass}() {
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
+        // 诊断用：release 下 console.* 被 transform-remove-console 删光、__DEV__ 也是 false，
+        // 只有原生 Log 能留下来（R8 默认不裁 android.util.Log）。
+        // adb logcat -s IntercomFirebaseMessagingService 就能看到整条链路停在哪。
+        Log.i(
+            TAG,
+            "probe: onMessageReceived keys=" + remoteMessage.data.keys +
+                " hasDelegate=" + (engagelab != null) +
+                " notification=" + (remoteMessage.notification != null)
+        )
+
         if (IntercomModule.isIntercomPush(remoteMessage)) {
+            Log.i(TAG, "probe: routed to intercom")
             IntercomModule.handleRemotePushMessage(application, remoteMessage)
             return
         }
 
         // EngageLab 把整条通知加密在 MTMessageExtra 里（老版本叫 JMessageExtra），
         // 只有 MTGoogleCallbackImp 能解，交给它之后 SDK 才会自己构建通知并回调 JS。
+        //
+        // ⚠ 这里必须先判空再 return：之前写成「engagelab?.onMessageReceived(...) 紧跟 return」，
+        //   engagelab 为 null 时安全调用什么都不做、return 却照常执行，
+        //   于是每条 EngageLab 推送都被静默吞掉，通知一条都不显示。
+        //   任何一步失败都要落到 super（即接管之前的行为：expo-notifications 至少能弹出来）。
         if (isEngagelabPush(remoteMessage)) {
-            try {
-                engagelab?.onMessageReceived(remoteMessage)
-                return
-            } catch (t: Throwable) {
-                Log.w(TAG, "engagelab onMessageReceived failed: " + t.message)
+            val delegate = engagelab
+            if (delegate == null) {
+                Log.w(TAG, "engagelab delegate unavailable, falling back to super")
+            } else {
+                try {
+                    delegate.onMessageReceived(remoteMessage)
+                    // 走到这里说明 SDK 没抛异常。如果 logcat 有这行、通知栏却什么都没有，
+                    // 那问题就在 SDK 内部（解密/建通知/post 某一步静默失败），与本桥接无关。
+                    Log.i(TAG, "probe: engagelab delegate returned without throwing")
+                    return
+                } catch (t: Throwable) {
+                    Log.w(TAG, "probe: engagelab onMessageReceived THREW, falling back to super", t)
+                }
             }
         }
 
+        Log.i(TAG, "probe: falling through to super (expo-notifications)")
         super.onMessageReceived(remoteMessage)
     }
 
