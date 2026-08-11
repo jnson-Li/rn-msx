@@ -475,14 +475,13 @@ const Transaction = memo(({ currentUS }) => {
                     setLegalTenderInput('')
                     return
                 }
-                const volStr = formatOrderSize(max.times(ratio), volPrecision)
-                // 卖出主字段是数量，不依赖价格
+                const rawVol = max.times(ratio)
+                // 数量仍按 volPrecision 截断供数量框使用
+                const volStr = formatOrderSize(rawVol, volPrecision)
                 setUsSharesInput(volStr || '')
                 if (pxNum > 0) {
-                    const usdStr = formatOrderSize(
-                        BigNumber(volStr || 0).times(pxNum),
-                        amountPrecision,
-                    )
+                    // 成交金额：先用未截断数量×价计算，再截断（避免先截数量导致金额偏小）
+                    const usdStr = formatOrderSize(rawVol.times(pxNum), amountPrecision)
                     setLegalTenderInput(usdStr || '')
                 } else {
                     setLegalTenderInput('')
