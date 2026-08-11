@@ -291,6 +291,10 @@ export default ({ config }) => {
                     enableCodeScanner: true,
                 },
             ],
+            // 必须排在 @intercom/intercom-react-native 之前：config plugin 的 mod 是
+            // 「数组里越靠后越先执行」，本插件要在 Intercom 生成 IntercomFirebaseMessagingService.kt
+            // 之后才能覆盖它，把 EngageLab 的 FCM 消息转回 MTGoogleCallbackImp
+            './plugins/withMtpushFcmBridge',
             [
                 '@intercom/intercom-react-native',
                 {

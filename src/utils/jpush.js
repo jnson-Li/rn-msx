@@ -14,6 +14,7 @@ import { openBannerLink } from '@/utils/bannerLink'
 // mtpush-react-native 内部的 legacy 事件名（index.js 里的 NotificationEvent 常量），
 // 新架构下 JS 默认走 TurboModule 通道，这个只用于冷启动补发的兜底订阅
 const MTPUSH_LEGACY_NOTIFICATION_EVENT = 'NotificationEvent'
+const MTPUSH_LEGACY_LOCAL_NOTIFICATION_EVENT = 'LocalNotificationEvent'
 
 const REGISTRATION_ID_STORAGE_KEY = 'jpush_registration_id'
 const REGISTRATION_ID_RETRY_COUNT = 10
@@ -330,6 +331,53 @@ const onCustomMessageEvent = (result) => {
     console.log('[jpush] custom message:', result)
 }
 
+// mtpush-react-native 原生侧每个回调都会同时打 legacy 通道（MTPushHelper.sendEvent →
+// RCTDeviceEventEmitter），事件名就是 index.js 里的那组常量。__DEV__ 下全订一遍，
+// 用来区分两种完全不同的故障：
+//   - 有 [jpush][raw] 输出 → SDK 收到了消息，是 JS 这边的分发/过滤把它丢了
+//   - 一条都没有         → 这条通知根本不是 EngageLab 投的（例如 Firebase 控制台
+//                          直接下发 notification 载荷，由 FCM 自己弹出并显示启动图标）
+const MTPUSH_ALL_LEGACY_EVENTS = [
+    'ConnectEvent',
+    'NotificationEvent',
+    'LocalNotificationEvent',
+    'CustomMessageEvent',
+    'TagAliasEvent',
+    'MobileNumberEvent',
+    'InappMessageEvent',
+    'NotiInappMessageEvent',
+    'PlatformTokenEvent',
+    'VoipMessageEvent',
+]
+
+const subscribeRawEventProbe = () => {
+    if (!__DEV__) return
+    MTPUSH_ALL_LEGACY_EVENTS.forEach((eventName) => {
+        DeviceEventEmitter.addListener(eventName, (payload) => {
+            console.log(`[jpush][raw] ${eventName}:`, JSON.stringify(payload))
+        })
+    })
+}
+
+// 另一路展示方：expo-notifications。它的 ExpoFirebaseMessagingService 也注册了
+// com.google.firebase.MESSAGING_EVENT，而 gluestack-ui-provider 里的
+// setNotificationHandler（shouldShowBanner）会让它在前台把通知画出来。
+// 如果是它收下的，MTPush 侧永远不会有事件 —— 而 useNotifications.js（唯一注册
+// addNotificationResponseReceivedListener 的地方）从未被挂载，所以点击也无人处理。
+// 这里只做判定并打印原始 payload，确认后再决定是改发送端还是在 App 侧接管。
+const subscribeExpoNotificationProbe = () => {
+    if (!__DEV__) return
+    Notifications.addNotificationReceivedListener((notification) => {
+        console.log('[jpush][expo] received:', JSON.stringify(notification?.request?.content))
+    })
+    Notifications.addNotificationResponseReceivedListener((response) => {
+        console.log(
+            '[jpush][expo] tapped:',
+            JSON.stringify(response?.notification?.request?.content),
+        )
+    })
+}
+
 /** Android 13+ 通知权限为运行时权限，不申请则通知无法展示 */
 const requestNotificationPermission = async () => {
     if (Platform.OS !== 'android') return
@@ -370,6 +418,14 @@ export const initJPush = async () => {
         MTPush.addNotificationListener(onNotificationEvent)
         MTPush.addCustomMessageListener(onCustomMessageEvent)
 
+        // MTPushModuleReceiver.onNotificationArrived 会按 n_style 分流：
+        //     if (message.getStyle() != 1) → NotificationEvent
+        //     else                         → LocalNotificationEvent
+        // 后端下发 n_style=1 时到达事件只走 local 通道，只订 NotificationEvent 就完全收不到
+        //（连日志都没有）。onNotificationClicked 没有这个分支，所以会出现「点得动但收不到到达」。
+        // 两个通道都订上，openNotificationClickLink 按 messageID 去重，重复投递无副作用。
+        MTPush.addLocalNotificationListener(onNotificationEvent)
+
         // 新架构（newArchEnabled）下 addNotificationListener 订阅的是 TurboModule 通道
         // （MTPushEventModule.onNotification），但插件的冷启动补发只发了 legacy 通道：
         // MTPushModule.init() 读到 NOTIFICATION_BUNDLE 后仅调 MTPushHelper.sendEvent
@@ -378,7 +434,17 @@ export const initJPush = async () => {
         // 这里补订 legacy 通道兜底；openNotificationClickLink 按 messageID 去重，重复投递无副作用。
         if (Platform.OS === 'android') {
             DeviceEventEmitter.addListener(MTPUSH_LEGACY_NOTIFICATION_EVENT, onNotificationEvent)
+            DeviceEventEmitter.addListener(
+                MTPUSH_LEGACY_LOCAL_NOTIFICATION_EVENT,
+                onNotificationEvent,
+            )
+            subscribeRawEventProbe()
         }
+        subscribeExpoNotificationProbe()
+
+        // 看到这一行才说明监听真的挂上了；只看到 bind 相关日志说明走的是
+        // enableJPushForUser 的 isInitialized 分支，initJPush 的监听注册没跑到
+        console.log('[jpush] listeners registered')
 
         try {
             if (Platform.OS === 'android') {
