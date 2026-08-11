@@ -67,10 +67,10 @@ const ENABLE_NEW_KYC_CHECK = true
 /** 个股详情：status === 2 表示已下架 */
 const delistedFromStockDetail = (us) => Number(us?.status) === 2
 
-const formatOrderSize = (value, precision = 8) => {
+const formatOrderSize = (value, precision = 8, roundingMode = BigNumber.ROUND_DOWN) => {
     const places = Math.max(0, Number(precision) || 0)
     return BigNumber(value)
-        .decimalPlaces(places, BigNumber.ROUND_DOWN)
+        .decimalPlaces(places, roundingMode)
         .toFixed(places)
         .replace(/\.?0+$/, '')
 }
@@ -345,6 +345,21 @@ const Transaction = memo(({ currentUS }) => {
             const tradePrice = resolveTradePriceForCalc(priceLimitInput)
             if (!tradePrice) {
                 setUsSharesInput('')
+                return
+            }
+            // 卖出限价：金额→数量向上取整，且不超过可用 MSX
+            if (isSwapped && priceType === 1) {
+                const qtyUp = formatOrderSize(
+                    BigNumber(formatted).div(tradePrice),
+                    volPrecision,
+                    BigNumber.ROUND_UP,
+                )
+                const available = BigNumber(usSharesObj?.useBalance ?? usSharesObj?.balance ?? 0)
+                if (available.gt(0) && BigNumber(qtyUp || 0).gt(available)) {
+                    setUsSharesInput(formatOrderSize(available, volPrecision) || '')
+                } else {
+                    setUsSharesInput(qtyUp || '')
+                }
                 return
             }
             setUsSharesInput(
