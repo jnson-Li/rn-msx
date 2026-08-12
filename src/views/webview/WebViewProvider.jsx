@@ -144,13 +144,13 @@ export default function WebViewProvider({ children }) {
         () =>
             getInjectScript({
                 token: token ?? '',
-                theme,
+                theme: effectiveTheme,
                 language,
                 url: webKey,
                 userAgent: appUserAgent,
                 headers: webViewHeaders,
             }),
-        [token, theme, language, webKey, appUserAgent, webViewHeaders],
+        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders],
     )
 
     useEffect(() => {
@@ -211,7 +211,6 @@ export default function WebViewProvider({ children }) {
             globalTransfer: {
                 uri: `${normalizedWebApi}#global-transfer`,
                 headers: webViewHeaders,
-
             },
         }
     }, [webApi, webViewHeaders])
@@ -467,6 +466,9 @@ export default function WebViewProvider({ children }) {
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
+            // A custom URL remounts WKWebView. Cover the native white frame before React mounts
+            // the new source; onLoad/onLoadEnd and markLoadFailed always clear this state.
+            setWebLoading(true)
             // 同 URL 重新进入时，用 injectJS replace 回到入口，避免 remount 白屏
             if (uri === customWebUri && ref.current) {
                 ref.current.injectJavaScript(`
