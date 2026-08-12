@@ -1,19 +1,50 @@
 import React, { useLayoutEffect, useState, useEffect, useCallback } from 'react'
-import { View, TouchableOpacity, Image, ScrollView, ActivityIndicator } from 'react-native'
+import {
+    View,
+    TouchableOpacity,
+    Image,
+    ScrollView,
+    ActivityIndicator,
+    Pressable,
+} from 'react-native'
 import AppText from '@/components/AppText'
-import { BackIcon, HistoryIcon, LogoIcon } from '@/assets/icon'
+import { HistoryIcon, LogoIcon } from '@/assets/icon'
 import { useTranslation } from 'react-i18next'
 import { stockMyAcctPos } from '@/api/us-trade'
 import { useSelector } from 'react-redux'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import { useToast } from '@/hooks/useToast'
+import {
+    Actionsheet,
+    ActionsheetBackdrop,
+    ActionsheetContent,
+    ActionsheetDragIndicator,
+    ActionsheetDragIndicatorWrapper,
+} from '@/components/ui/actionsheet'
+
+const withdrawOptions = [
+    {
+        titleKey: 'asset_selector_withdraw_internal_transfer',
+        descriptionKey: 'asset_selector_withdraw_internal_transfer_desc',
+        routeName: 'InternalTransfer',
+    },
+    {
+        titleKey: 'asset_selector_withdraw_onchain',
+        descriptionKey: 'asset_selector_withdraw_onchain_desc',
+        routeName: 'withdrawalScreen',
+    },
+]
 
 export default function SelectAssetScreen({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
     const fillColor = theme === 'light' ? '#ffffff' : '#000000'
     const { type, accountType } = route.params ?? {}
     const { t } = useTranslation()
+    const toast = useToast()
+    const [showWithdrawMethod, setShowWithdrawMethod] = useState(false)
+    const [selectedWithdrawAsset, setSelectedWithdrawAsset] = useState(null)
     const [options, setOptions] = useState(
         type === 'send'
             ? []
@@ -48,7 +79,6 @@ export default function SelectAssetScreen({ route, navigation }) {
                         ...proportStyles.pl8,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        // backgroundColor: 'red'
                     }}
                 >
                     <HistoryIcon />
@@ -66,11 +96,11 @@ export default function SelectAssetScreen({ route, navigation }) {
                     subtitle: 'USDC Coin',
                     logo: require('@/assets/images/chain-logo/USDC.png'),
                 },
-                {
-                    name: 'USDG',
-                    subtitle: 'Global Dollar',
-                    logo: require('@/assets/images/chain-logo/USDG.png'),
-                },
+                // {
+                //     name: 'USDG',
+                //     subtitle: 'Global Dollar',
+                //     logo: require('@/assets/images/chain-logo/USDG.png'),
+                // },
             ])
         }
     }, [type])
@@ -87,7 +117,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                         {
                             name: 'USDT',
                             subtitle: 'Tether',
-                            logo: usdtLogo,
+                            logo: require('@/assets/images/chain-logo/USDT.png'),
                             balance: 0,
                             price: 1,
                         },
@@ -107,79 +137,63 @@ export default function SelectAssetScreen({ route, navigation }) {
                 let newOptions = formattedOptions.slice(0, 1) || [] // 紧急需求，去掉RWA提现
                 setOptions(newOptions || [])
             } catch (error) {
-                message.error(error.message || 'Error fetching data')
+                toast.show({
+                    message: error?.message || error?.msg || 'Error fetching data',
+                    type: 'error',
+                    duration: 2000,
+                })
             } finally {
                 setLoading(false)
             }
         }
         fetchData()
-    }, [type])
+    }, [type, toast])
 
-    const renderItems = useCallback((type, options) => {
-        if (type === 'receive') {
-            return options.map((item, index) => (
-                <TouchableOpacity
-                    onPress={() =>
-                        navigation.navigate({
-                            name: 'selectNetworkScreen',
-                            params: {
-                                name: item.name,
-                            },
-                        })
-                    }
-                    key={`slect-asset-${index}`}
-                    className="flex-row items-center"
-                    style={[proportStyles.gap12, proportStyles.mb24]}
-                >
-                    <Image source={item.logo} style={styles.assetIcon} />
-                    <View className="flex-col" style={proportStyles.gap4}>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text] font-[500]"
-                            style={proportStyles.fs16}
-                        >
-                            {item.name}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="text-[--color-text-subtle] font-[400]"
-                            style={proportStyles.fs12}
-                        >
-                            {item.subtitle}
-                        </AppText>
-                    </View>
-                </TouchableOpacity>
-            ))
-        }
+    const closeWithdrawMethod = useCallback(() => {
+        setShowWithdrawMethod(false)
+    }, [])
 
-        if (type === 'send') {
-            return options.map((item, index) => (
-                <TouchableOpacity
-                    onPress={() =>
-                        navigation.navigate({
-                            name: 'withdrawalScreen',
-                            params: { ...item, accountType },
-                        })
-                    }
-                    key={`slect-asset-${index}`}
-                    className="flex-row items-center"
-                    style={[proportStyles.gap12, proportStyles.mb24]}
-                >
-                    {item.name === 'USDT' ? (
-                        <Image
-                            source={require('@/assets/images/chain-logo/USDT.png')}
-                            style={styles.assetIcon}
-                        />
-                    ) : (
-                        <View
-                            className="bg-[--color-text] justify-center items-center"
-                            style={styles.assetIcon}
-                        >
-                            <LogoIcon size={proportStyles.w18.width} fill={fillColor} />
-                        </View>
-                    )}
-                    <View className="flex-row items-center justify-between flex-1">
-                        <View className="flex-col items-center">
+    const openWithdrawMethod = useCallback(
+        (item) => {
+            setSelectedWithdrawAsset({ ...item, accountType })
+            setShowWithdrawMethod(true)
+        },
+        [accountType],
+    )
+
+    const handleWithdrawOptionPress = useCallback(
+        (option) => {
+            const params = { ...selectedWithdrawAsset, accountType }
+            setShowWithdrawMethod(false)
+            requestAnimationFrame(() => {
+                navigation.navigate({
+                    name: option.routeName,
+                    params,
+                })
+            })
+        },
+        [accountType, navigation, selectedWithdrawAsset],
+    )
+
+    const renderItems = useCallback(
+        (currentType, currentOptions) => {
+            if (currentType === 'receive') {
+                return currentOptions.map((item, index) => (
+                    <TouchableOpacity
+                        onPress={() =>
+                            navigation.navigate({
+                                name: 'selectNetworkScreen',
+                                params: {
+                                    name: item.name,
+                                },
+                            })
+                        }
+                        key={`slect-asset-${index}`}
+                        className="flex-row items-center"
+                        style={[proportStyles.gap12, proportStyles.mb24]}
+                    >
+                        <Image source={item.logo} style={styles.assetIcon} />
+                        <View className="flex-col" style={proportStyles.gap4}>
                             <AppText
                                 fontFamily="medium"
                                 className="text-[--color-text] font-[500]"
@@ -187,48 +201,92 @@ export default function SelectAssetScreen({ route, navigation }) {
                             >
                                 {item.name}
                             </AppText>
-                            {item.subtitle && (
-                                <AppText
-                                    fontFamily="medium"
-                                    className="text-[--color-text-subtle] font-[400]"
-                                    style={proportStyles.fs12}
-                                >
-                                    {item.subtitle}
-                                </AppText>
-                            )}
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text-subtle] font-[400]"
+                                style={proportStyles.fs12}
+                            >
+                                {item.subtitle}
+                            </AppText>
                         </View>
-                        <View className="flex-col items-end justify-center">
-                            {item.balance && (
+                    </TouchableOpacity>
+                ))
+            }
+
+            if (currentType === 'send') {
+                return currentOptions.map((item, index) => (
+                    <TouchableOpacity
+                        onPress={() => openWithdrawMethod(item)}
+                        key={`slect-asset-${index}`}
+                        className="flex-row items-center"
+                        style={[proportStyles.gap12, proportStyles.mb24]}
+                    >
+                        {item.name === 'USDT' ? (
+                            <Image
+                                source={require('@/assets/images/chain-logo/USDT.png')}
+                                style={styles.assetIcon}
+                            />
+                        ) : (
+                            <View
+                                className="bg-[--color-text] justify-center items-center"
+                                style={styles.assetIcon}
+                            >
+                                <LogoIcon size={proportStyles.w18.width} fill={fillColor} />
+                            </View>
+                        )}
+                        <View className="flex-row items-center justify-between flex-1">
+                            <View className="flex-col items-center">
                                 <AppText
                                     fontFamily="medium"
                                     className="text-[--color-text] font-[500]"
-                                    style={[proportStyles.fs14, { textAlign: 'right' }]}
-                                    useFontForAllLanguages
+                                    style={proportStyles.fs16}
                                 >
-                                    $
-                                    {formatNumberWithCommasFixed2(
-                                        Number(item.price) * Number(item.balance),
-                                        '0.00',
-                                    )}
+                                    {item.name}
                                 </AppText>
-                            )}
+                                {item.subtitle && (
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[--color-text-subtle] font-[400]"
+                                        style={proportStyles.fs12}
+                                    >
+                                        {item.subtitle}
+                                    </AppText>
+                                )}
+                            </View>
+                            <View className="flex-col items-end justify-center">
+                                {item.balance && (
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[--color-text] font-[500]"
+                                        style={[proportStyles.fs14, { textAlign: 'right' }]}
+                                        useFontForAllLanguages
+                                    >
+                                        $
+                                        {formatNumberWithCommasFixed2(
+                                            Number(item.price) * Number(item.balance),
+                                            '0.00',
+                                        )}
+                                    </AppText>
+                                )}
 
-                            {item.price && (
-                                <AppText
-                                    fontFamily="medium"
-                                    className="text-[--color-text-weak] font-[400]"
-                                    style={[proportStyles.fs12, { textAlign: 'right' }]}
-                                    useFontForAllLanguages
-                                >
-                                    {'$' + formatNumberWithCommasFixed2(item.price, '0.00')}
-                                </AppText>
-                            )}
+                                {item.price && (
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[--color-text-weak] font-[400]"
+                                        style={[proportStyles.fs12, { textAlign: 'right' }]}
+                                        useFontForAllLanguages
+                                    >
+                                        {'$' + formatNumberWithCommasFixed2(item.price, '0.00')}
+                                    </AppText>
+                                )}
+                            </View>
                         </View>
-                    </View>
-                </TouchableOpacity>
-            ))
-        }
-    }, [])
+                    </TouchableOpacity>
+                ))
+            }
+        },
+        [fillColor, navigation, openWithdrawMethod],
+    )
 
     if (loading) {
         return (
@@ -239,9 +297,63 @@ export default function SelectAssetScreen({ route, navigation }) {
     }
 
     return (
-        <ScrollView style={[proportStyles.mt10, proportStyles.pb20, proportStyles.ph20]}>
-            {renderItems(type, options)}
-        </ScrollView>
+        <>
+            <ScrollView style={[proportStyles.mt10, proportStyles.pb20, proportStyles.ph20]}>
+                {renderItems(type, options)}
+            </ScrollView>
+
+            <Actionsheet isOpen={showWithdrawMethod} onClose={closeWithdrawMethod}>
+                <ActionsheetBackdrop className="bg-black/50" />
+                <ActionsheetContent
+                    className="border-0 bg-[--color-background-window]"
+                    style={{ backgroundColor: jsTheme[theme].colorBackgroundWindow }}
+                >
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator
+                            className="w-10 mb-4 bg-[--color-icon-weak]"
+                            style={{ backgroundColor: jsTheme[theme].colorIconWeak }}
+                        />
+                    </ActionsheetDragIndicatorWrapper>
+                    <View
+                        className="w-full flex-col"
+                        style={[proportStyles.gap24, proportStyles.pb24]}
+                    >
+                        <AppText
+                            fontFamily="medium"
+                            className="text-center text-[--color-text] font-[500]"
+                            style={proportStyles.fs16}
+                        >
+                            {t('asset_selector_withdraw_method_title')}
+                        </AppText>
+                        <View className="flex-col" style={proportStyles.gap20}>
+                            {withdrawOptions.map((option) => (
+                                <Pressable
+                                    key={option.routeName}
+                                    className="border border-[--color-border-line]"
+                                    style={[proportStyles.p14, proportStyles.br8]}
+                                    onPress={() => handleWithdrawOptionPress(option)}
+                                >
+                                    <AppText
+                                        fontFamily="medium"
+                                        className="text-[--color-text] font-[500]"
+                                        style={[proportStyles.fs14, proportStyles.mb8]}
+                                    >
+                                        {t(option.titleKey)}
+                                    </AppText>
+                                    <AppText
+                                        fontFamily="regular"
+                                        className="text-[--color-text-subtle-weak] font-[400]"
+                                        style={proportStyles.fs12}
+                                    >
+                                        {t(option.descriptionKey)}
+                                    </AppText>
+                                </Pressable>
+                            ))}
+                        </View>
+                    </View>
+                </ActionsheetContent>
+            </Actionsheet>
+        </>
     )
 }
 
