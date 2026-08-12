@@ -59,7 +59,14 @@ export const getKlineChartColors = (theme = 'dark', priceColorConfig = {}) => {
         priceLine: isLight ? '#8d8d8d' : '#6D87A8',
         priceLineRight: isLight ? '#8d8d8d' : '#4B85A6',
 
-        // 长按十字线 [iOS ✗]
+        // ⚠️ 以下长按（十字线 + 气泡 + 信息浮层）相关的 prop iOS 依然不接线，
+        // 但 iOS 侧已按同一套取值在 ChartStyle.h 里做了浅色分支（ChartColors_crossLineColor /
+        // selectedLabelBgColor / selectedPriceBoxBgColor / markerTextColor），所以两端颜色一致。
+        // 改这里的浅色值时记得同步改那边，否则 iOS 不会跟着变。
+        // 背景：iOS 原来整条长按链路的线和字都写死 [UIColor whiteColor]，浅色主题下白字画在
+        // 白底上 —— QA 现象是「长按只剩一条灰竖带，时间/开/高/低/收/成交量全都没有」。
+
+        // 长按十字线
         // ⚠️ 这些 prop 在 Android 侧是 String，最终走 Color.parseColor（KlineViewManager
         // 的 value.toColorInt()），它只认 #RRGGBB / #AARRGGBB —— 传 CSS 的 rgba(...) 会直接
         // 抛 IllegalArgumentException: Unknown color 让整页崩掉。带透明度一律写 #AARRGGBB。
@@ -68,13 +75,13 @@ export const getKlineChartColors = (theme = 'dark', priceColorConfig = {}) => {
         crossY: isLight ? '#333333' : '#CFD3E9',
         crossBig: isLight ? '#9A333333' : '#9ACFD3E9',
 
-        // 长按时 X 轴时间标签 [iOS ✗]
+        // 长按时 X 轴时间标签
         selectedLabelBackground: isLight ? '#333333' : '#CFD3E9',
         selectedLabelText: isLight ? '#ffffff' : '#6D87A8',
-        // 长按时 Y 轴价格标签底色 [iOS ✗]
+        // 长按时 Y 轴价格标签底色
         selectedPriceBoxBackground: isLight ? '#333333' : '#081724',
 
-        // 长按信息浮层 [iOS ✗]，dark 取 Android 默认 (WHITE/WHITE/DKGRAY=#444444)
+        // 长按信息浮层，dark 取 Android 默认 (WHITE/WHITE/DKGRAY=#444444)
         selectedInfoBox: isLight
             ? { textColor: '#000000', borderColor: '#DDDDDD', backgroundColor: '#FFFFFF' }
             : { textColor: '#FFFFFF', borderColor: '#FFFFFF', backgroundColor: '#444444' },

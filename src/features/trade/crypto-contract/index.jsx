@@ -17,12 +17,7 @@ import {
 import { mergeOpeningSeed } from '@/features/opening-countdown'
 import { proportionalVerticalScale } from '@/utils/size-matters'
 
-function CryptoContractView({
-    symbol,
-    accountState,
-    openingSeed,
-    onOpeningContentVisibleChange,
-}) {
+function CryptoContractView({ symbol, accountState, openingSeed, onOpeningContentVisibleChange }) {
     const { market } = useTradeMarketRealtime()
     const { contractOrderQuantityUnit = 'USDT' } = useTradeContractQuantityUnit()
     const { t } = useTranslation()

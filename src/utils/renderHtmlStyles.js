@@ -27,6 +27,12 @@ export const createArticleRenderHtmlProps = ({
     }
 
     return {
+        // 表格网格线与表头底色由 ArticleTable 画在包裹 View 上，
+        // 页面把这个透传给 renderersProps.table
+        tableProps: {
+            borderColor,
+            headerBackgroundColor: surfaceColor,
+        },
         baseStyle: baseTextStyle,
         tagsStyles: {
             h1: {
@@ -130,26 +136,22 @@ export const createArticleRenderHtmlProps = ({
                 marginTop: emVertical(baseFontSize, 1),
                 marginBottom: emVertical(baseFontSize, 1),
             },
+            // 表格布局由 ArticleTable 渲染器接管（见 src/components/ArticleTable.jsx）。
+            // 边框和表头底色都不能写在这里：单元格元素的高度只跟自身文字走，
+            // 同一行里文字行数不同就会把线画在不同高度上（行对不齐）、底色也只填一半。
+            // 这两样交给渲染器画在等高的包裹 View 上，这里只留外边距、文字样式和内边距。
             table: {
-                width: '100%',
                 marginTop: emVertical(baseFontSize, 1),
                 marginBottom: emVertical(baseFontSize, 1),
-                borderWidth: 1,
-                borderColor,
             },
             th: {
                 color: resolvedTextColor,
-                backgroundColor: surfaceColor,
                 fontWeight: '600',
-                borderWidth: 1,
-                borderColor,
                 paddingHorizontal: emHorizontal(baseFontSize, 1),
                 paddingVertical: emVertical(baseFontSize, 0.5),
             },
             td: {
                 color: resolvedTextColor,
-                borderWidth: 1,
-                borderColor,
                 paddingHorizontal: emHorizontal(baseFontSize, 1),
                 paddingVertical: emVertical(baseFontSize, 0.5),
             },
