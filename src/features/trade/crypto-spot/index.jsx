@@ -19,7 +19,7 @@ import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
 import { mergeOpeningSeed } from '@/features/opening-countdown'
 
 /**
- * 数字货币现货交易视图（目前仅 MSX）。
+ * 数字货币现货交易视图。
  * 复用 spot-details 的下单与持仓/委托内容，顶栏由交易页共享的 TradePageSymbolHeader 负责。
  */
 function CryptoSpotTradeView({

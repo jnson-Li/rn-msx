@@ -49,8 +49,6 @@ export function useTradePageSymbol({ mode, initialSymbol, defaultSymbolsByMode }
 
     const modeConfig = getTradeModeConfig(mode)
     const symbol =
-        // 固定交易对的模式（如数字货币现货仅 MSX）永远使用该值，
-        // 不受市场列表默认值 / 本地缓存 / 路由参数影响
         modeConfig.fixedSymbol ||
         symbolsByMode[mode] ||
         defaultSymbolsByMode?.[mode] ||

@@ -26,7 +26,7 @@ const BOARD_PRODUCT_BY_CATEGORY: Record<string, number> = {
     rwa: 1,
     rwa_futures: 2,
     crypto_futures: 3,
-    crypto: 3,
+    crypto: 5,
 }
 
 function resolveBoardTab(tab: string) {
