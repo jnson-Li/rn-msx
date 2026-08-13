@@ -1,6 +1,6 @@
 // 推送服务：EngageLab MTPush（极光海外版）。历史命名沿用 jpush（bindJPushDevice 等），
 // 后端接口与 registration_id 语义不变。
-import { DeviceEventEmitter, Platform } from 'react-native'
+import { AppState, DeviceEventEmitter, Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import MTPush from 'mtpush-react-native'
 import Constants from 'expo-constants'
@@ -320,10 +320,38 @@ const openNotificationClickLink = async (result) => {
     }
 }
 
+/**
+ * 清角标。iOS 要清三处，少一处就会表现成「已经点开读过了，提示还在」：
+ *   1. MTPush 服务端保存的 badge 基线 —— EngageLab 后台按用户累加（推送里常配 badge:"+1"），
+ *      不归零的话下一条推送会接着旧值继续加，本地怎么清都会被下一条打回来；
+ *   2. 本地 applicationIconBadgeNumber —— 桌面图标右上角那个数字；
+ *   3. 通知中心里已送达的条目 —— iOS 点击只移除被点的那一条，同一批的其它条会一直留着。
+ * Android 的角标只有华为/荣耀认，dismiss 则会清通知栏，两端都调没有副作用。
+ */
+const clearPushBadge = async ({ dismissDelivered = false } = {}) => {
+    if (Platform.OS === 'ios') {
+        try {
+            MTPush.setBadge({ badge: 0, appBadge: 0 })
+        } catch (error) {
+            console.warn('[jpush] setBadge failed:', error?.message || error)
+        }
+    }
+    try {
+        await Notifications.setBadgeCountAsync(0)
+        if (dismissDelivered) await Notifications.dismissAllNotificationsAsync()
+    } catch (error) {
+        console.warn('[jpush] clear badge failed:', error?.message || error)
+    }
+}
+
 const onNotificationEvent = (result) => {
     console.log('[jpush] notification event:', result)
     // notificationEventType: notificationArrived | notificationOpened | notificationDismissed
     if (result?.notificationEventType !== 'notificationOpened') return
+    // 清角标要放在 openNotificationClickLink 之外：后者没有 click_link 会直接 return，
+    // 而「点开读过了」跟这条推送带不带跳转链接无关，不能被那个 early return 带走。
+    // 同一次点击会重复投递（见 isDuplicateNotification 的注释），重复清是幂等的。
+    clearPushBadge({ dismissDelivered: true })
     openNotificationClickLink(result)
 }
 
@@ -490,6 +518,14 @@ export const initJPush = async () => {
 
         // 上一次登出关掉的通道要在这里打开，否则 Android 重启后依然是停推状态
         await resumePushDelivery()
+
+        // 只在点击通知时清角标是不够的：用户从桌面直接进 App（而不是点通知进来）
+        // 角标依然挂着，看起来就是「读过了还不消失」。回到前台就归零。
+        // 这里不 dismiss 通知中心的条目——用户只是切回 App，不代表已经读完那几条。
+        clearPushBadge()
+        AppState.addEventListener('change', (state) => {
+            if (state === 'active') clearPushBadge()
+        })
 
         // 覆盖所有语言切换入口（语言设置页、多端偏好同步等）
         i18n.on('languageChanged', () => {

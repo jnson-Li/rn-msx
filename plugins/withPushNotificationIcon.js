@@ -1,6 +1,6 @@
 const fs = require('fs')
 const path = require('path')
-const { withDangerousMod } = require('@expo/config-plugins')
+const { withDangerousMod, withAndroidManifest, AndroidConfig } = require('@expo/config-plugins')
 
 // 通知栏小图标。EngageLab/MTPush 是自己构建通知的（FCM 只把消息投递到
 // MTGoogleCallback，再交给 SDK 展示），小图标的查找规则写死在
@@ -13,9 +13,11 @@ const { withDangerousMod } = require('@expo/config-plugins')
 // 重绘成一种纯色。启动图标 iconbg.png 是整张不透明的，alpha 全满，于是被涂成
 // 一整块实心方块——这就是「只有一个黑色方块」的成因。
 //
-// 注意：expo-notifications 的 icon 属性写的是
-// com.google.firebase.messaging.default_notification_icon，那条 meta-data 只对
-// FirebaseMessagingService 自建通知生效，MTPush 不读它，所以必须单独放这个 drawable。
+// 注意：expo-notifications 的 icon 属性并没有写
+// com.google.firebase.messaging.default_notification_icon —— 实测生成的 manifest 里
+// 只有 default_notification_channel_id 和两条 default_notification_color。那条
+// meta-data 只对 FirebaseMessagingService 自建通知生效，MTPush 不读它，
+// 所以这里既要单独放 drawable，也要自己补上这条 meta-data（见下面）。
 //
 // android/ 是 CNG 生成目录（prebuild --clean 会清空），因此图标源文件放在
 // assets/notification-icon 下，由这个插件在 prebuild 时拷进 res/。
@@ -43,8 +45,35 @@ const KEEP_XML = `<?xml version="1.0" encoding="utf-8"?>
     tools:keep="@drawable/mtpush_notification_icon" />
 `
 
+// 应用被杀死时，带 notification 段的 FCM 消息由 Firebase 自己弹出，
+// 根本不会走到 onMessageReceived（也就不会走 withMtpushFcmBridge 转交给 SDK）。
+// 这条路径只认 default_notification_icon 这条 meta-data，缺了就退回
+// applicationInfo.icon（ic_launcher，alpha 全满）→ 又是一块实心方块。
+// 现象是「开着 app 图标正常、杀掉后图标不对」。
+//
+// 根治要靠后端把 FCM 消息发成 data-only（third_party_channel.fcm.notification_as_message
+// = true），让 Firebase 不再自建通知；这条 meta-data 是兜底，保证即使走了
+// Firebase 那条路，小图标也还是白色剪影。注意它只修图标，不修点击跳转——
+// MTMessageExtra 在这条路径上依然会被丢掉。
+const FIREBASE_ICON_META_DATA = 'com.google.firebase.messaging.default_notification_icon'
+
+function withFirebaseNotificationIconMetaData(config) {
+    return withAndroidManifest(config, (config) => {
+        const mainApplication = AndroidConfig.Manifest.getMainApplicationOrThrow(config.modResults)
+        AndroidConfig.Manifest.addMetaDataItemToMainApplication(
+            mainApplication,
+            FIREBASE_ICON_META_DATA,
+            `@drawable/${ICON_FILE_NAME.replace('.png', '')}`,
+            'resource',
+        )
+        return config
+    })
+}
+
 module.exports = function withPushNotificationIcon(config, props = {}) {
     const sourceDir = props.sourceDir || './assets/notification-icon'
+
+    config = withFirebaseNotificationIconMetaData(config)
 
     return withDangerousMod(config, [
         'android',
