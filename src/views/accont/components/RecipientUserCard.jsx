@@ -9,18 +9,41 @@ import { ps } from '@/utils/size-matters'
 import Avatar from '@/assets/images/assetselector/avatar.png'
 
 /**
- * 内部转账收款人回显卡片（找到后替换输入框）
+ * 内部转账收款人卡片
  * @param {string} [title] 主文案；邮箱查询时传邮箱，否则默认 `UID: {uid}`
+ * @param {boolean} [selected] 已确认选中；选中后使用原卡片样式
+ * @param {Function} [onPress] 点击整卡（用于确认选中）
+ * @param {Function} [onClear] 清除按钮
  */
-export default function RecipientUserCard({ uid, nickname, avatar, title, onClear }) {
+export default function RecipientUserCard({
+    uid,
+    nickname,
+    avatar,
+    title,
+    selected = false,
+    onPress,
+    onClear,
+}) {
     const { theme } = useSelector((state) => state.user)
     const palette = jsTheme[theme]
     const primaryText = title || `UID: ${uid}`
+    // 候选态：白底/半透明白 + 投影；选中后恢复原 colorBgRh 样式
+    const cardBg = selected
+        ? palette.colorBgRh
+        : theme === 'dark'
+          ? '#FFFFFF0F'
+          : '#FFFFFF'
 
     return (
-        <View
+        <Pressable
             className="flex-row items-center"
-            style={[styles.card, { backgroundColor: palette.colorBgRh }]}
+            style={[
+                styles.card,
+                selected ? styles.cardSelected : styles.cardCandidate,
+                { backgroundColor: cardBg },
+            ]}
+            onPress={onPress}
+            disabled={!onPress}
         >
             <View
                 style={[
@@ -63,7 +86,7 @@ export default function RecipientUserCard({ uid, nickname, avatar, title, onClea
                     <CloseIcon size={ps(16)} />
                 </Pressable>
             )}
-        </View>
+        </Pressable>
     )
 }
 
@@ -73,6 +96,19 @@ const styles = StyleSheet.create({
         paddingHorizontal: ps(14),
         paddingVertical: ps(12),
         minHeight: ps(48),
+    },
+    cardCandidate: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0x14 / 0xff,
+        shadowRadius: 8,
+        elevation: 4,
+    },
+    cardSelected: {
+        shadowColor: 'transparent',
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
     },
     avatarWrap: {
         width: ps(36),

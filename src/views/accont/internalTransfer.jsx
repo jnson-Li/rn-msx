@@ -155,7 +155,7 @@ export default function InternalTransferScreen({ route, navigation }) {
     const [resolvedRecipient, setResolvedRecipient] = useState(null)
     const [recipientNotFound, setRecipientNotFound] = useState(false)
     const [queryingRecipient, setQueryingRecipient] = useState(false)
-    /** 查到收款人后先保留输入框；失焦后再收起只留卡片 */
+    /** 查到收款人后先展示候选卡片；点击卡片后才确认选中并收起输入框 */
     const [recipientInputCollapsed, setRecipientInputCollapsed] = useState(false)
     const recipientQuerySeq = useRef(0)
     const lastLookupKeyRef = useRef('')
@@ -330,9 +330,13 @@ export default function InternalTransferScreen({ route, navigation }) {
 
     const handleRecipientBlur = useCallback(() => {
         setFocusedField(null)
-        if (resolvedRecipientRef.current) {
-            setRecipientInputCollapsed(true)
-        }
+    }, [])
+
+    const handleSelectRecipient = useCallback(() => {
+        if (!resolvedRecipientRef.current) return
+        Keyboard.dismiss()
+        setFocusedField(null)
+        setRecipientInputCollapsed(true)
     }, [])
 
     const handleRecipientTypeChange = useCallback(
@@ -517,7 +521,12 @@ export default function InternalTransferScreen({ route, navigation }) {
         setValue(fieldName, '', { shouldValidate: false, shouldDirty: true })
     }, [clearResolvedRecipient, recipientType, setValue])
 
-    const canSubmitTransfer = isValid && !!resolvedRecipient && !recipientNotFound && !queryingRecipient
+    const canSubmitTransfer =
+        isValid &&
+        !!resolvedRecipient &&
+        recipientInputCollapsed &&
+        !recipientNotFound &&
+        !queryingRecipient
 
     const onSubmit = useCallback(
         async (values) => {
@@ -687,15 +696,12 @@ export default function InternalTransferScreen({ route, navigation }) {
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View
                     className="flex-col justify-between flex-1"
-                    style={[
-                        proportStyles.ph20,
-                        { paddingBottom: insets.bottom + proportStyles.pb32.paddingBottom },
-                    ]}
+                    style={{ paddingBottom: insets.bottom + proportStyles.pb32.paddingBottom }}
                 >
                     <ScrollView
                         keyboardShouldPersistTaps="handled"
                         showsVerticalScrollIndicator={false}
-                        contentContainerStyle={proportStyles.pt12}
+                        contentContainerStyle={[proportStyles.pt12, proportStyles.ph20]}
                     >
                         <View className="flex-row items-center" style={[proportStyles.gap8, proportStyles.mb10]}>
                             {RECIPIENT_TABS.map((tab) => {
@@ -727,7 +733,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                             })}
                         </View>
 
-                        {/* 查到收款人前 / 或查到后未失焦：显示输入框 */}
+                        {/* 未确认选中前显示输入框；确认后仅保留卡片 */}
                         {(!resolvedRecipient || !recipientInputCollapsed) &&
                             (recipientType === 'email' ? (
                                 <>
@@ -790,9 +796,14 @@ export default function InternalTransferScreen({ route, navigation }) {
                                 </>
                             ))}
 
-                        {/* 查到收款人后始终展示卡片；失焦后仅保留卡片 */}
+                        {/* 查到收款人后展示卡片；点击卡片后才确认选中 */}
                         {resolvedRecipient ? (
-                            <View style={styles.recipientCardWrap}>
+                            <View
+                                style={[
+                                    styles.recipientCardWrap,
+                                    !recipientInputCollapsed && styles.recipientCardWrapCandidate,
+                                ]}
+                            >
                                 <RecipientUserCard
                                     uid={resolvedRecipient.uid}
                                     nickname={resolvedRecipient.nickname}
@@ -802,7 +813,17 @@ export default function InternalTransferScreen({ route, navigation }) {
                                             ? resolvedRecipient.email || resolvedRecipient.query
                                             : undefined
                                     }
-                                    onClear={handleClearResolvedRecipient}
+                                    selected={recipientInputCollapsed}
+                                    onPress={
+                                        recipientInputCollapsed
+                                            ? undefined
+                                            : handleSelectRecipient
+                                    }
+                                    onClear={
+                                        recipientInputCollapsed
+                                            ? handleClearResolvedRecipient
+                                            : undefined
+                                    }
                                 />
                             </View>
                         ) : null}
@@ -912,7 +933,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                         />
                     </ScrollView>
 
-                    <View>
+                    <View style={proportStyles.ph20}>
                         <View style={[proportStyles.gap16, proportStyles.mb20]}>
                             <View className="flex-row items-center justify-between">
                                 <AppText
@@ -1288,6 +1309,16 @@ const styles = StyleSheet.create({
     recipientCardWrap: {
         marginTop: ps(0),
         marginBottom: ps(16),
+        overflow: 'visible',
+    },
+    // 向外扩到 content padding 区域画投影，卡片本身仍与表单同宽
+    recipientCardWrapCandidate: {
+        marginHorizontal: -ps(8),
+        paddingHorizontal: ps(8),
+        paddingVertical: ps(8),
+        marginVertical: -ps(8),
+        marginBottom: ps(8),
+        overflow: 'visible',
     },
     amountDivider: {
         width: StyleSheet.hairlineWidth * 2,
