@@ -347,8 +347,8 @@ const Transaction = memo(({ currentUS }) => {
                 setUsSharesInput('')
                 return
             }
-            // 卖出限价：金额→数量向上取整，且不超过可用 MSX
-            if (isSwapped && priceType === 1) {
+            // 卖出（市价/限价）：金额→数量向上取整，且不超过可用持仓
+            if (isSwapped) {
                 const qtyUp = formatOrderSize(
                     BigNumber(formatted).div(tradePrice),
                     volPrecision,
@@ -475,14 +475,13 @@ const Transaction = memo(({ currentUS }) => {
                     setLegalTenderInput('')
                     return
                 }
-                const volStr = formatOrderSize(max.times(ratio), volPrecision)
-                // 卖出主字段是数量，不依赖价格
+                const rawVol = max.times(ratio)
+                // 数量仍按 volPrecision 截断供数量框使用
+                const volStr = formatOrderSize(rawVol, volPrecision)
                 setUsSharesInput(volStr || '')
                 if (pxNum > 0) {
-                    const usdStr = formatOrderSize(
-                        BigNumber(volStr || 0).times(pxNum),
-                        amountPrecision,
-                    )
+                    // 成交金额：先用未截断数量×价计算，再截断（避免先截数量导致金额偏小）
+                    const usdStr = formatOrderSize(rawVol.times(pxNum), amountPrecision)
                     setLegalTenderInput(usdStr || '')
                 } else {
                     setLegalTenderInput('')
@@ -669,9 +668,28 @@ const Transaction = memo(({ currentUS }) => {
 
                         if (marketInputMode === 'amount') {
                             orderAmt = Number(legalTenderInput)
-                            orderVol = Number(
-                                formatOrderSize(BigNumber(orderAmt).div(marketPrice), volPrecision),
-                            )
+                            if (isSwapped) {
+                                // 市价卖出：金额→数量向上取整，且不超过可用持仓
+                                let qtyUp = formatOrderSize(
+                                    BigNumber(orderAmt).div(marketPrice),
+                                    volPrecision,
+                                    BigNumber.ROUND_UP,
+                                )
+                                const available = BigNumber(
+                                    usSharesObj?.useBalance ?? usSharesObj?.balance ?? 0,
+                                )
+                                if (available.gt(0) && BigNumber(qtyUp || 0).gt(available)) {
+                                    qtyUp = formatOrderSize(available, volPrecision) || ''
+                                }
+                                orderVol = Number(qtyUp)
+                            } else {
+                                orderVol = Number(
+                                    formatOrderSize(
+                                        BigNumber(orderAmt).div(marketPrice),
+                                        volPrecision,
+                                    ),
+                                )
+                            }
                         } else {
                             orderVol = Number(usSharesInput)
                             orderAmt = Number(

@@ -7,6 +7,7 @@ import SelectAssetScreen from '@/views/accont/selectasset'
 import selectNetworkScreen from '@/views/accont/selectnetwork'
 import rechargeScreen from '@/views/accont/recharge'
 import withdrawalScreen from '@/views/accont/withdrawal'
+import InternalTransfer from '@/views/accont/internalTransfer'
 import TestComponents from '@/views/contract/testcomponents'
 import ShareModal from '@/views/stonks100-details-v2/components/ShareModal'
 import HistoryPop from '@/views/home/components/HistoryPop'
@@ -392,6 +393,13 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'account_asset_withdraw',
+    },
+    {
+        routeName: 'InternalTransfer',
+        component: InternalTransfer,
+        headerShown: true,
+        presentation: 'card',
+        title: 'internal_transfer_nav_title',
     },
     {
         routeName: 'ScreenQrcode',

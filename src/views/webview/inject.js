@@ -1,7 +1,8 @@
 import { buildWebViewHeaderHookScript } from '@/utils/webview-header-hook'
+import { isProductionApiEnv } from '@/api/api-domain-selector'
 
 const defaultLanguage = { id: 'en', title: 'English' }
-const isProductionEnv = process.env.EXPO_PUBLIC_APP_VARIANT === 'production'
+const isProductionEnv = isProductionApiEnv()
 
 export function getInjectScript({
     token = '',
@@ -16,6 +17,7 @@ export function getInjectScript({
     const safeLanguage = JSON.stringify(
         language && typeof language === 'object' ? language : defaultLanguage,
     )
+    const safeInitialTheme = JSON.stringify(theme === 'dark' ? 'dark' : 'light')
     const safeUrl = JSON.stringify(
         url === 'xcard' ? 'xcard' : url === 'ipo' ? '/ipo' : '/global-transfer',
     )
@@ -35,6 +37,54 @@ export function getInjectScript({
         }
 
         try {
+            window.__MSX_APPLY_INITIAL_THEME__ = function (nextTheme) {
+                var resolvedTheme = nextTheme === 'dark' ? 'dark' : 'light';
+                var backgroundColor = resolvedTheme === 'dark' ? '#000000' : '#ffffff';
+                var root = document.documentElement;
+                var style = document.getElementById('__msx_initial_theme__');
+
+                window.__MSX_EXPECTED_THEME__ = resolvedTheme;
+
+                if (!style && root) {
+                    style = document.createElement('style');
+                    style.id = '__msx_initial_theme__';
+                    (document.head || root).appendChild(style);
+                }
+
+                if (root) {
+                    // The H5 CSS uses html.dark/html.light as its theme switch. Applying only a
+                    // background leaves page containers on the default light CSS variables.
+                    root.classList.remove('dark', 'light');
+                    root.classList.add(resolvedTheme);
+                    root.style.setProperty('background-color', backgroundColor, 'important');
+                    root.style.setProperty('color-scheme', resolvedTheme, 'important');
+                }
+
+                if (!window.__MSX_THEME_CLASS_OBSERVER__ && root && typeof MutationObserver !== 'undefined') {
+                    window.__MSX_THEME_CLASS_OBSERVER__ = new MutationObserver(function () {
+                        var expectedTheme = window.__MSX_EXPECTED_THEME__;
+                        if (expectedTheme && !root.classList.contains(expectedTheme)) {
+                            root.classList.remove('dark', 'light');
+                            root.classList.add(expectedTheme);
+                        }
+                    });
+                    window.__MSX_THEME_CLASS_OBSERVER__.observe(root, {
+                        attributes: true,
+                        attributeFilter: ['class'],
+                    });
+                }
+
+                if (style) {
+                    style.textContent = 'html,body,#root{background-color:' + backgroundColor + '!important;color-scheme:' + resolvedTheme + '!important;}';
+                }
+            };
+
+            // H5 applies its theme from a React effect. Set the document background before its
+            // first paint so WKWebView never exposes the default white page in dark mode.
+            window.__MSX_APPLY_INITIAL_THEME__(${safeInitialTheme});
+            document.addEventListener('DOMContentLoaded', function () {
+                window.__MSX_APPLY_INITIAL_THEME__(${safeInitialTheme});
+            }, { once: true });
             window.APP_ENV = 'expo';
 
             localStorage.setItem('token', ${safeToken});

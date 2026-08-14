@@ -1,5 +1,12 @@
-import React, { useEffect, useState } from 'react'
-import { View, Image, Pressable, FlatList, ActivityIndicator, StyleSheet } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+    View,
+    Pressable,
+    FlatList,
+    ActivityIndicator,
+    StyleSheet,
+    RefreshControl,
+} from 'react-native'
 import AppText from '@/components/AppText'
 import { getDepositWithdrawRecord } from '@/api/us-trade'
 import dayjs from 'dayjs'
@@ -7,19 +14,30 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import BigNumber from 'bignumber.js'
-import { useNavigation } from '@react-navigation/core'
+import { useNavigation, useRoute } from '@react-navigation/core'
 import { jsTheme } from '@/theme/jstheme'
 import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
+import InternalTransferRecordList from './components/InternalTransferRecordList'
 import { proportStyles } from '@/styles/proportStyles'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
-
-import EmptyDark from '@/assets/images/assetselector/empy_dark.png'
-import EmptyLight from '@/assets/images/assetselector/empy_light.png'
+import TradeOrdersListSkeleton from '@/views/trade/components/TradeOrdersListSkeleton'
 import {
     formatDetailValue,
     getRechargeCategoryLabel,
     isEmailRechargeCategory,
 } from '@/views/accont/utils/depositWithdrawCategory'
+import {
+    proportionalScale,
+    proportionalVerticalScale,
+    proportionalFontScale,
+} from '@/utils/size-matters'
+
+const ps = (n) => proportionalScale(n)
+const pv = (n) => proportionalVerticalScale(n)
+const pf = (n) => proportionalFontScale(n)
+
+const TAB_RECHARGE = 0
+const TAB_INTERNAL = 1
 
 function RecordDetailRow({ label, value, useFontForAllLanguages = false, numberOfLines }) {
     return (
@@ -49,9 +67,15 @@ function RecordDetailRow({ label, value, useFontForAllLanguages = false, numberO
 export default function RechargeRecord() {
     const { t } = useTranslation()
     const navigation = useNavigation()
+    const route = useRoute()
     const { theme, priceColorConfig } = useSelector((state) => state.user)
+    const colors = jsTheme[theme]
+
+    const initialTab = route.params?.tab === 'internal' ? TAB_INTERNAL : TAB_RECHARGE
+    const [activeTab, setActiveTab] = useState(initialTab)
     const [recodeList, setRecodeList] = useState([])
-    const [loading, setLoading] = useState(true)
+    const [refreshing, setRefreshing] = useState(true)
+    const [loadingMore, setLoadingMore] = useState(false)
     const [hasMore, setHasMore] = useState(true)
     const [recodeListPageData, setRecodeListPageData] = useState({
         pageIndex: 1,
@@ -59,8 +83,15 @@ export default function RechargeRecord() {
         total: 0,
     })
 
-    const getRecodeList = (pageIndex, pageSize) => {
-        setLoading(true)
+    const tabs = useMemo(
+        () => [t('account_asset_recharge'), t('account_asset_internal_transfer')],
+        [t],
+    )
+
+    const getRecodeList = useCallback((pageIndex, pageSize, isRefresh = false) => {
+        if (isRefresh) setRefreshing(true)
+        else setLoadingMore(true)
+
         // 获取用户的充币和提币记录 1 提现 2 充值
         getDepositWithdrawRecord({
             type: 2,
@@ -69,15 +100,11 @@ export default function RechargeRecord() {
         })
             .then((res) => {
                 const newList = res.data.list || []
-                // 判断是否还有更多数据
                 const total = res.data.count || res.data.total || 0
 
                 if (total > 0) {
-                    // 使用 total 字段判断：当前页码 * 每页数量 是否小于总数
                     setHasMore(pageIndex * pageSize < total)
                 } else {
-                    // 如果没有 total 字段，则根据返回数据长度判断
-                    // 如果返回的数据长度小于 pageSize，说明没有更多数据了
                     setHasMore(newList.length === pageSize && newList.length > 0)
                 }
 
@@ -88,21 +115,26 @@ export default function RechargeRecord() {
                 }
             })
             .finally(() => {
-                setLoading(false)
+                if (isRefresh) setRefreshing(false)
+                else setLoadingMore(false)
             })
-    }
-
-    useEffect(() => {
-        getRecodeList(recodeListPageData.pageIndex, recodeListPageData.pageSize)
     }, [])
 
+    useEffect(() => {
+        getRecodeList(1, recodeListPageData.pageSize, true)
+    }, [getRecodeList])
+
+    const handleRefresh = useCallback(() => {
+        setRecodeListPageData((prev) => ({ ...prev, pageIndex: 1 }))
+        setHasMore(true)
+        getRecodeList(1, recodeListPageData.pageSize, true)
+    }, [getRecodeList, recodeListPageData.pageSize])
+
     const handleLoadMore = () => {
-        if (loading || !hasMore) return
+        if (refreshing || loadingMore || !hasMore) return
 
         const nextPageIndex = recodeListPageData.pageIndex + 1
-        // 先拿到下一页页码，请求接口
-        getRecodeList(nextPageIndex, recodeListPageData.pageSize)
-        // 再把 pageIndex 存到本地 state，触发下次 onEndReached 时用新的页码
+        getRecodeList(nextPageIndex, recodeListPageData.pageSize, false)
         setRecodeListPageData((prev) => ({
             ...prev,
             pageIndex: nextPageIndex,
@@ -150,11 +182,6 @@ export default function RechargeRecord() {
         return ''
     }
 
-    // 计算实际手续费
-    const calcFee = (fee, fixFee) => {
-        return new BigNumber(String(fee)).plus(new BigNumber(String(fixFee || 0))).toString()
-    }
-
     const renderItem = ({ item }) => {
         const status = getStatusText(item.status)
 
@@ -164,7 +191,6 @@ export default function RechargeRecord() {
                 style={[proportStyles.mb20, proportStyles.br8, proportStyles.gap8]}
                 activeOpacity={0.8}
                 onPress={() => {
-                    // 这里后续可以接入具体的详情页路由
                     navigation.navigate('TransactionDetail', {
                         type: 2,
                         ...item,
@@ -261,36 +287,6 @@ export default function RechargeRecord() {
                     </AppText>
                 </View>
 
-                {/* 交易哈希（可选） */}
-                {/* <View className="mb-2 flex-row items-center justify-between">
-                    <AppText fontFamily="medium" className="text-[12px] font-[400] text-[--color-text-subtle]" useFontForAllLanguages>
-                        {t('blockchain_transaction_id')}
-                    </AppText>
-                    <View className="flex-row items-center">
-                        <AppText fontFamily="medium" className="mr-2 text-sm font-medium text-[--color-text]" useFontForAllLanguages>
-                            {item.tx_hash
-                                ? `${item.tx_hash.substring(0, 5)}...${item.tx_hash.substring(
-                                      item.tx_hash.length - 5,
-                                  )}`
-                                : '--'}
-                        </AppText>
-                        <TouchableOpacity
-                            className="rounded border border-[--color-border-line] px-2 py-1"
-                            onPress={() => {
-                                if (!item.tx_hash) return
-                                copyText(item.tx_hash).then(() => {
-                                    toast.show({
-                                        message: t('colisting_share_toast_copied'),
-                                        type: 'success',
-                                    })
-                                })
-                            }}
-                        >
-                            <AppText fontFamily="medium" className="text-[--color-text-weak]">Copy</AppText>
-                        </TouchableOpacity>
-                    </View>
-                </View> */}
-
                 <View
                     style={[styles.divider, { backgroundColor: jsTheme[theme].colorBorderLine }]}
                 />
@@ -298,73 +294,142 @@ export default function RechargeRecord() {
         )
     }
 
-    const colors = jsTheme[theme]
+    const isInternalTab = activeTab === TAB_INTERNAL
 
     return (
-        <View
-            className="flex-1 bg-[--color-background]"
-            style={[proportStyles.ph20, proportStyles.pb16]}
-        >
-            <FlatList
-                data={recodeList}
-                keyExtractor={(_, index) => `recode-${index}`}
-                renderItem={renderItem}
-                contentContainerStyle={[proportStyles.pb16, { flexGrow: 1 }]}
-                onEndReached={handleLoadMore}
-                onEndReachedThreshold={0.2}
-                showsVerticalScrollIndicator={false}
-                ListHeaderComponent={
-                    <RechargeNotReceivedBanner
-                        onRefresh={() => {
-                            setRecodeList([])
-                            setRecodeListPageData((prev) => ({ ...prev, pageIndex: 1 }))
-                            getRecodeList(1, recodeListPageData.pageSize)
-                        }}
-                        refreshing={loading}
-                    />
-                }
-                ListEmptyComponent={
-                    !loading ? (
-                        <View style={{ flex: 1 }} className="items-center justify-center">
-                            {/* <Image
-                                source={theme === 'dark' ? EmptyDark : EmptyLight}
-                                style={[styles.emptyImage, proportStyles.mb12]}
-                                resizeMode="contain"
-                            />
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle]"
-                                style={proportStyles.fs14}
+        <View className="flex-1 bg-[--color-background]" style={proportStyles.pb16}>
+            <View
+                style={[styles.tabBarWrapper, { borderBottomColor: colors.colorBorderLine }]}
+            >
+                <View style={styles.tabBar}>
+                    {tabs.map((label, index) => {
+                        const isActive = activeTab === index
+                        return (
+                            <Pressable
+                                key={label}
+                                style={styles.tabItem}
+                                onPress={() => setActiveTab(index)}
                             >
-                                {t('colisting_list_text_nodata')}
-                            </AppText> */}
+                                <AppText
+                                    fontFamily={isActive ? 'semibold' : 'medium'}
+                                    className={
+                                        isActive
+                                            ? 'text-[--color-text]'
+                                            : 'text-[--color-text-subtle]'
+                                    }
+                                    style={styles.tabText}
+                                    useFontForAllLanguages
+                                >
+                                    {label}
+                                </AppText>
+                                {isActive ? (
+                                    <View
+                                        style={[
+                                            styles.tabIndicator,
+                                            { backgroundColor: colors.colorText },
+                                        ]}
+                                    />
+                                ) : null}
+                            </Pressable>
+                        )
+                    })}
+                </View>
+            </View>
+
+            {isInternalTab ? (
+                <InternalTransferRecordList
+                    direction={2}
+                    ListHeaderComponent={({ refreshing, onRefresh }) => (
+                        <View style={proportStyles.ph20}>
+                            <RechargeNotReceivedBanner
+                                message={t('internal_transfer_not_received_refresh')}
+                                onRefresh={onRefresh}
+                                refreshing={refreshing}
+                            />
+                        </View>
+                    )}
+                />
+            ) : (
+                <FlatList
+                    data={recodeList}
+                    keyExtractor={(_, index) => `recode-${index}`}
+                    renderItem={renderItem}
+                    contentContainerStyle={[
+                        proportStyles.pb16,
+                        proportStyles.ph20,
+                        { flexGrow: 1 },
+                    ]}
+                    onEndReached={handleLoadMore}
+                    onEndReachedThreshold={0.2}
+                    showsVerticalScrollIndicator={false}
+                    refreshControl={
+                        <RefreshControl
+                            tintColor="#d9d9d9"
+                            refreshing={refreshing}
+                            onRefresh={handleRefresh}
+                        />
+                    }
+                    ListHeaderComponent={
+                        <RechargeNotReceivedBanner
+                            onRefresh={handleRefresh}
+                            refreshing={refreshing}
+                        />
+                    }
+                    ListEmptyComponent={
+                        refreshing ? (
+                            <TradeOrdersListSkeleton includeHorizontalPadding={false} />
+                        ) : (
                             <EmptyDataComponent
                                 showEmpty={true}
                                 customText={t('common_no_related_data')}
                             />
-                        </View>
-                    ) : null
-                }
-                ListFooterComponent={
-                    loading && hasMore ? (
-                        <View className="items-center justify-center" style={proportStyles.pv12}>
-                            <ActivityIndicator size="small" color={colors.colorTextSubtle} />
-                        </View>
-                    ) : null
-                }
-            />
+                        )
+                    }
+                    ListFooterComponent={
+                        loadingMore ? (
+                            <View
+                                className="items-center justify-center"
+                                style={proportStyles.pv12}
+                            >
+                                <ActivityIndicator size="small" color={colors.colorTextSubtle} />
+                            </View>
+                        ) : null
+                    }
+                />
+            )}
         </View>
     )
 }
 
 const styles = StyleSheet.create({
+    tabBarWrapper: {
+        paddingHorizontal: ps(20),
+        borderBottomWidth: StyleSheet.hairlineWidth,
+    },
+    tabBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: ps(24),
+    },
+    tabItem: {
+        height: pv(44),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    tabText: {
+        fontSize: pf(16),
+        lineHeight: pf(22),
+    },
+    tabIndicator: {
+        position: 'absolute',
+        bottom: 0,
+        width: ps(16),
+        height: pv(2),
+        borderRadius: ps(1),
+    },
     divider: {
         height: StyleSheet.hairlineWidth,
         ...proportStyles.mt16,
-    },
-    emptyImage: {
-        width: proportStyles.w50.width * 3,
-        height: proportStyles.h50.height * 3,
     },
     detailLabel: {
         width: '32%',
