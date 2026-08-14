@@ -83,6 +83,7 @@ const Login = ({ route }) => {
 
     const { t } = useTranslation()
     const redirectTo = route?.params?.stack || null
+    const accountFlow = route?.params?.accountFlow || null
     const [confirmSendModule, setConfirmSendModule] = useState(false)
     const [PrivacyProtectionModule, setPrivacyProtectionModule] = useState(false)
 
@@ -116,10 +117,14 @@ const Login = ({ route }) => {
                     {loginOrRegister === 'login' ? (
                         <LoginComponents
                             redirectTo={redirectTo}
+                            accountFlow={accountFlow}
                             setMACCodeModal={setMACCodeModal}
                         />
                     ) : (
-                        <RegisterComponents setMACCodeModal={setMACCodeModal} />
+                        <RegisterComponents
+                            accountFlow={accountFlow}
+                            setMACCodeModal={setMACCodeModal}
+                        />
                     )}
 
                     {env == 'development' && (

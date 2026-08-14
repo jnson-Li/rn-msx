@@ -238,6 +238,13 @@ const VerificationCode = () => {
 
     const email = watch('email')
 
+    useEffect(() => {
+        const routeEmail = (route?.params?.email || '').replace(/\s+/g, '')
+        if (type === 'forget' && routeEmail) {
+            setValue('email', routeEmail, { shouldValidate: true })
+        }
+    }, [route?.params?.email, setValue, type])
+
     const handleFieldChange = (name, text, onChange) => {
         const nextText = typeof text === 'string' ? text : ''
 
@@ -350,7 +357,7 @@ const VerificationCode = () => {
 
             const targetEmail =
                 type === 'forget'
-                    ? (getValues('email') || '').replace(/\s+/g, '')
+                    ? (getValues('email') || route?.params?.email || '').replace(/\s+/g, '')
                     : userInfo?.email || ''
 
             if (!targetEmail) {

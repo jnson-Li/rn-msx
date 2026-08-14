@@ -20,7 +20,7 @@ import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { setIsLoggedIn, setLoginOrRegister, setUserType } from '@/store/slices/userslices'
+import { setIsLoggedIn, setLoginOrRegister, setToken, setUserType } from '@/store/slices/userslices'
 import { CloseIcon } from '@/assets/icon'
 import FormInput from '@/components/FormInput'
 import AliyunCaptcha from '@/components/AliyunCaptcha'
@@ -31,6 +31,10 @@ import AppButton from '@/components/AppButton'
 import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
+import { saveAuthenticatedAccount } from '@/utils/accountStorage'
+import { resetAppSession } from '@/store'
+import { syncToken } from '@/views/webview/sync'
+import { clearServiceToken } from '@/utils/intercom'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -162,7 +166,7 @@ const withTimeout = (promise, ms, message) => {
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
+const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
@@ -233,11 +237,23 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
         const err = errors[name]
         return err?.message ? String(err.message) : undefined
     }
-    const storeData = async (value, loginEmail) => {
+    const storeData = async (value, loginEmail, passwordHash = '') => {
         try {
+            if (accountFlow === 'add') {
+                await clearServiceToken()
+                dispatch(resetAppSession())
+            }
             await AsyncStorage.setItem('token', value)
+            syncToken(value)
+            dispatch(setToken(value))
             dispatch(setIsLoggedIn(true))
             const profileRes = await refreshUserProfile()
+            await saveAuthenticatedAccount({
+                email: loginEmail,
+                token: value,
+                passwordHash,
+                profile: profileRes?.data,
+            })
             // step1 的 check-user-type 是未登录状态调的，passkey 登录更是完全不经过 step1，
             // store 里的 userType 因此可能一直是 null，首页/资产页的充值入口会把老用户误判成需要绑卡。
             // 这里带 token 再补一次。注意不能 await：请求被 PendingQueen 取消时 promise 永不 settle
@@ -255,6 +271,13 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                     })
             }
             await replayPendingAction()
+            if (accountFlow === 'add') {
+                navigation.reset({
+                    index: 1,
+                    routes: [{ name: 'BottomTabs' }, { name: 'SwitchAccount' }],
+                })
+                return
+            }
             if (step === 4) {
                 navigation.reset({
                     index: 0,
@@ -465,7 +488,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
 
                 if (res.extra.code === 0) {
                     // 显式传邮箱：initForm 里的 reset() 会清空表单，storeData 里再取就是空的了
-                    storeData(res.data?.token, allData.email || '')
+                    storeData(res.data?.token, allData.email || '', encryptedPwd)
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                     recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                     toast.show({
@@ -494,7 +517,7 @@ const LoginComponents = ({ redirectTo, setMACCodeModal }) => {
                         message: t_local.stonks_welcome_back,
                         type: 'success',
                     })
-                    storeData(res.data?.token, allData.email || '')
+                    storeData(res.data?.token, allData.email || '', encryptedPwd)
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({

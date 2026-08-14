@@ -295,6 +295,9 @@ export default function PersonalCenter({ navigation }) {
                     <Pressable onPress={() => navigation.navigate('PreferenceSettings')}>
                         <PreferenceSettingIcon size={proportionalScale(24)} />
                     </Pressable>
+                    <Pressable onPress={() => navigation.navigate('SwitchAccount')}>
+                        <PreferenceSettingIcon size={proportionalScale(24)} />
+                    </Pressable>
                 </View>
             ),
         })
