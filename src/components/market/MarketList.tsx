@@ -576,20 +576,16 @@ const MarketRow = memo(function MarketRow({
                     if (shouldDisableItemPress?.()) return
                     // 列表门闸已放行（含 WS/info 卸载）时伪造 open_status=1，避免下页闪倒计时
                     const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
-                    // TODO: 后期改造 — 行情「现货 → 数字货币」不应只特判 MSX；
-                    // 目前仅 MSX 走数字货币现货 K 线详情页（CryptoSpotChartDetails），
-                    // 其它数字货币仍进合约详情（与搜索 crypto Tab 对 MSX 的特殊处理保持一致）。
+                    // 现货数字货币统一进数字货币现货 K 线详情页
                     if (activeCategoryKey === 'crypto') {
                         const baseSymbol =
                             formatMarketCryptoSpotBaseSymbol(navItem.symbol) ||
                             String(navItem.symbol || '').trim()
-                        if (baseSymbol.toUpperCase() === 'MSX') {
-                            navigation.navigate('CryptoSpotChartDetails', {
-                                ...navItem,
-                                symbol: baseSymbol,
-                            })
-                            return
-                        }
+                        navigation.navigate('CryptoSpotChartDetails', {
+                            ...navItem,
+                            symbol: baseSymbol,
+                        })
+                        return
                     }
                     if (navItem.product === 1) {
                         navigation.navigate('Stonks100ChartDetailsV2', navItem)
@@ -1968,20 +1964,16 @@ function MarketListInner({
 
             const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
 
-            // TODO: 后期改造 — 行情「现货 → 数字货币」不应只特判 MSX；
-            // 目前仅 MSX 走数字货币现货 K 线详情页（CryptoSpotChartDetails），
-            // 其它数字货币仍进合约详情（与搜索 crypto Tab 对 MSX 的特殊处理保持一致）。
+            // 现货数字货币统一进数字货币现货 K 线详情页
             if (activeCategoryKey === 'crypto') {
                 const baseSymbol =
                     formatMarketCryptoSpotBaseSymbol(navItem.symbol) ||
                     String(navItem.symbol || '').trim()
-                if (baseSymbol.toUpperCase() === 'MSX') {
-                    navigation.navigate('CryptoSpotChartDetails', {
-                        ...navItem,
-                        symbol: baseSymbol,
-                    })
-                    return
-                }
+                navigation.navigate('CryptoSpotChartDetails', {
+                    ...navItem,
+                    symbol: baseSymbol,
+                })
+                return
             }
 
             if (navItem.product === 1) {

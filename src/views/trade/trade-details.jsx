@@ -60,15 +60,19 @@ const normalizeModeSymbol = (mode, value) => {
     if (mode === 'spot' || mode === 'rwaContract') {
         return normalizeRwaChartSymbol(value)
     }
+    if (mode === 'cryptoSpot') {
+        return String(value || '')
+            .replace(/(?:USDT|USDC)$/i, '')
+            .replace(/\.M$/i, '')
+    }
     return String(value || '')
 }
 
 const resolveModeFromSelection = (selectionMode, fallbackMode) => {
     if (selectionMode === 'spot') return 'spot'
     if (selectionMode === 'rwaContract') return 'rwaContract'
-    if (selectionMode === 'cryptoContract' || selectionMode === 'cryptoSpot') {
-        return 'cryptoContract'
-    }
+    if (selectionMode === 'cryptoSpot') return 'cryptoSpot'
+    if (selectionMode === 'cryptoContract') return 'cryptoContract'
     return fallbackMode
 }
 

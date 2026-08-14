@@ -87,6 +87,10 @@ export const getMarketRowPrimarySymbol = (
         return formatRwaFuturesDisplaySymbol(symbol)
     }
 
+    if (product === 5) {
+        return formatMarketCryptoSpotBaseSymbol(symbol) || symbol
+    }
+
     if (product === 3) {
         if (activeCategoryKey === 'crypto') {
             return formatMarketCryptoSpotBaseSymbol(symbol)
@@ -114,7 +118,7 @@ export const shouldShowMarketRowUsdtSuffix = (
 ) => {
     const product = getItemProduct(item)
     if (product === 1) return true
-    if (product === 3 && activeCategoryKey === 'crypto') return true
+    if (product === 5 && activeCategoryKey === 'crypto') return true
     return false
 }
 
@@ -133,5 +137,5 @@ export const shouldShowMarketRowPerpetualTag = (
 
 export const usesMarketRowStackedSymbolLayout = (item: MarketRowSymbolItem) => {
     const product = getItemProduct(item)
-    return product === 1 || product === 2 || product === 3
+    return product === 1 || product === 2 || product === 5
 }

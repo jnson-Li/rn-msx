@@ -6,7 +6,7 @@ import { shouldHideRwaMarketCategoriesForRegion } from '@/constants/market'
 import TradePageShell from '@/features/trade/shared/components/TradePageShell'
 import TradePageSymbolHeader from '@/features/trade/shared/components/TradePageSymbolHeader'
 import TradeModeTabs from '@/features/trade/shared/components/TradeModeTabs'
-import { EMPTY_TRADE_SYMBOL, TRADE_MODES } from '@/features/trade/shared/constants/tradeModes'
+import { EMPTY_TRADE_SYMBOL, TRADE_MODES, normalizeTradeModeSymbol } from '@/features/trade/shared/constants/tradeModes'
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
@@ -189,13 +189,14 @@ export default function TradePage({ route }) {
             if (!nextSymbol) return
             const rawMode = selection?.selectionMode || activeMode
             const nextMode = resolveActiveMode(rawMode)
+            const resolvedSymbol = normalizeTradeModeSymbol(nextMode, nextSymbol)
 
-            setSymbolForMode(nextMode, nextSymbol)
+            setSymbolForMode(nextMode, resolvedSymbol)
 
             if (nextMode !== activeMode) {
                 setActiveMode(nextMode)
             }
-            syncTradeRouteParams(nextMode, nextSymbol)
+            syncTradeRouteParams(nextMode, resolvedSymbol)
         },
         [activeMode, resolveActiveMode, setSymbolForMode, syncTradeRouteParams],
     )

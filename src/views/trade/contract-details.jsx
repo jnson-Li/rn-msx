@@ -356,6 +356,18 @@ export default function TradeContractDetails({ route }) {
                 nav.dispatch(StackActions.replace('Stonks100ChartDetailsV2', params))
                 return
             }
+            if (selection?.selectionMode === 'cryptoSpot') {
+                const baseSymbol =
+                    formatMarketCryptoSpotBaseSymbol(nextSymbol) ||
+                    normalizeRwaChartSymbol(nextSymbol)
+                nav.dispatch(
+                    StackActions.replace('CryptoSpotChartDetails', {
+                        ...(item ?? {}),
+                        symbol: baseSymbol,
+                    }),
+                )
+                return
+            }
             const nextMode = resolveContractDetailsMode({
                 ...(item ?? {}),
                 ...(selection ?? {}),

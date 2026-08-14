@@ -1,8 +1,9 @@
 import React, { useRef } from 'react'
 import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
+import { CRYPTO_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
@@ -38,7 +39,7 @@ const CurrentEntrustment = ({
     nestedInScrollView = true,
     removeBottomPadding = false,
     chartNavigationMode = 'replace',
-    source = 'all', // 来源：all-全部（默认） / spot-现货（过滤掉 MSX） / crypto-加密货币（只保留 USDT、MSX）
+    source = 'crypto', // 来源：crypto-加密货币（默认，接口 stockType=5） / spot-现货 / all-全部
     onOrderCountChange,
 }) => {
     const navigation = useNavigation()
@@ -59,7 +60,11 @@ const CurrentEntrustment = ({
     const getStockLimitOrders = useCallback(async ({ silent = false } = {}) => {
         if (!silent) setLoading(true)
         try {
-            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            const res = await stockLimitOrders({
+                symbol: '',
+                userId: 1,
+                stockType: CRYPTO_SPOT_STOCK_TYPE,
+            })
             if (res && res.extra.code === 0) {
                 setCurrentOrderList(res.data)
             }
@@ -196,12 +201,12 @@ const CurrentEntrustment = ({
     }
 
     useEffect(() => {
-        if (currentOrderList.length == 0 && isLoggedIn) {
-            getStockLimitOrders()
-        } else if (!isLoggedIn) {
+        if (!isLoggedIn) {
             setLoading(false)
+            return
         }
-    }, [currentOrderList.length, getStockLimitOrders, isLoggedIn])
+        getStockLimitOrders()
+    }, [getStockLimitOrders, isLoggedIn])
 
     useEffect(() => {
         const onDealsDone = () => getStockLimitOrders()
@@ -209,17 +214,7 @@ const CurrentEntrustment = ({
         return () => emitter.off('DEALS_DONE', onDealsDone)
     }, [getStockLimitOrders])
 
-    // 根据来源过滤委托列表：spot 过滤掉 MSX；crypto 只保留 USDT、MSX；all 不过滤
-    const displayOrderList = useMemo(() => {
-        const list = currentOrderList || []
-        if (source === 'spot') {
-            return list.filter((item) => item?.symbol !== 'MSX')
-        }
-        if (source === 'crypto') {
-            return list.filter((item) => item?.symbol === 'USDT' || item?.symbol === 'MSX')
-        }
-        return list
-    }, [currentOrderList, source])
+    const displayOrderList = currentOrderList || []
 
     // Tab 数量与列表展示保持一致；loading 且空列表时不回写，避免 remount 把 Tab 数量闪成 0
     useEffect(() => {

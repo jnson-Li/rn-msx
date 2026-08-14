@@ -21,6 +21,10 @@ import { useTradeContractQuantityUnit } from '@/features/trade/shared/context/Tr
 import { proportionalScale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
+import {
+    formatSpotHoldingPairBase,
+    getSpotStockTypeBySource,
+} from '@/features/trade/shared/constants/tradeModes'
 const screenHeight = Dimensions.get('window').height
 const scaleUp = (size) => proportionalScale(size)
 
@@ -117,8 +121,8 @@ const styles = StyleSheet.create({
  * @param {Function} [props.onCostPriceLabelPress]    点击成本价标签回调
  * @param {'all'|'spot'|'crypto'} [props.source='all'] 组件使用来源，用于区分调用方：
  *   - 'all'    全部（默认）
- *   - 'spot'   现货
- *   - 'crypto' 加密货币
+ *   - 'spot'   现货（列表由接口 stockType=1 筛选）
+ *   - 'crypto' 加密货币（列表由接口 stockType=5 筛选）
  */
 export const RWAStock = React.memo(function RWAStock({
     item,
@@ -131,15 +135,8 @@ export const RWAStock = React.memo(function RWAStock({
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
     const showBalance = useSelector((state) => state.user.showBalance)
-
-    // 根据来源过滤：spot 现货过滤掉 MSX；crypto 加密货币只保留 USDT 和 MSX；all 全部不过滤
-    const symbol = item?.symbol
-    if (source === 'spot' && symbol === 'MSX') {
-        return null
-    }
-    if (source === 'crypto' && symbol !== 'USDT' && symbol !== 'MSX') {
-        return null
-    }
+    const holdingStockType = item?.stockType ?? getSpotStockTypeBySource(source)
+    const pairBaseSymbol = formatSpotHoldingPairBase(item?.symbol, holdingStockType)
 
     const formatStableUnavailable = (item) => {
         try {
@@ -159,9 +156,12 @@ export const RWAStock = React.memo(function RWAStock({
             return '0.00'
         }
     }
-    const handleClickSymbol = (symbol, type) => {
-        // MSX 走数字货币现货 K 线页，其它走 RWA 现货 K 线页（由 navigateToStonks100Chart 内部分流）
-        navigateToStonks100Chart(navigation, { symbol }, { mode: 'navigate' })
+    const handleClickSymbol = () => {
+        navigateToStonks100Chart(
+            navigation,
+            { ...item, stockType: holdingStockType },
+            { mode: 'navigate' },
+        )
     }
 
     if (item.symbol === 'USDT') {
@@ -294,7 +294,7 @@ export const RWAStock = React.memo(function RWAStock({
         >
             {/* 头部 */}
             <Pressable
-                onPress={() => handleClickSymbol(item.symbol, item.type)}
+                onPress={handleClickSymbol}
                 className="flex-row"
                 style={proportStyles.pb12}
             >
@@ -333,9 +333,7 @@ export const RWAStock = React.memo(function RWAStock({
                                 className="font-[600] text-[--color-text]"
                                 useFontForAllLanguages
                             >
-                                {String(item.symbol).toUpperCase() == 'MSX'
-                                    ? item.symbol
-                                    : item.symbol + '.M'}
+                                {pairBaseSymbol}
                             </AppText>
                             <AppText
                                 fontFamily="medium"
