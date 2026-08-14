@@ -1459,6 +1459,7 @@
     "time_yesterday": "Ontem {{time}}",
     "msg_center_title": "Central de mensagens",
     "msg_center_article": "Artigo",
+    "msg_center_published_at": "Publicado {{date}}",
     "msg_center_filter_title": "Selecionar categoria",
     "msg_center_filter_all": "Todos",
     "msg_center_clean_confirm_title": "Marcar tudo como lido?",

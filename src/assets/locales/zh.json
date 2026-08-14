@@ -1484,6 +1484,7 @@
     "time_yesterday": "昨天 {{time}}",
     "msg_center_title": "消息中心",
     "msg_center_article": "文章",
+    "msg_center_published_at": "发布于 {{date}}",
     "msg_center_filter_title": "选择分类",
     "msg_center_filter_all": "全部",
     "msg_center_clean_confirm_title": "全部标记为已读？",

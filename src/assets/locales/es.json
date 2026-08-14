@@ -1451,6 +1451,7 @@
     "time_yesterday": "Ayer {{time}}",
     "msg_center_title": "Centro de mensajes",
     "msg_center_article": "Artículo",
+    "msg_center_published_at": "Publicado {{date}}",
     "msg_center_filter_title": "Seleccionar categoría",
     "msg_center_filter_all": "Todos",
     "msg_center_clean_confirm_title": "¿Marcar todo como leído?",

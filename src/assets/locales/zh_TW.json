@@ -1481,6 +1481,7 @@
     "time_yesterday": "昨天 {{time}}",
     "msg_center_title": "訊息中心",
     "msg_center_article": "文章",
+    "msg_center_published_at": "發佈於 {{date}}",
     "msg_center_filter_title": "選擇分類",
     "msg_center_filter_all": "全部",
     "msg_center_clean_confirm_title": "全部標記為已讀？",

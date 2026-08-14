@@ -1460,6 +1460,7 @@
     "time_yesterday": "어제 {{time}}",
     "msg_center_title": "메시지 센터",
     "msg_center_article": "게시글",
+    "msg_center_published_at": "게시일:{{date}}",
     "msg_center_filter_title": "카테고리 선택",
     "msg_center_filter_all": "전체",
     "msg_center_clean_confirm_title": "모두 읽음으로 표시하시겠습니까?",
