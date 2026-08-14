@@ -103,10 +103,11 @@ export const emailRegister = (data) => {
 }
 
 // 获取用户信息
-export const getUserProfile = () => {
+export const getUserProfile = ({ skipUnauthorizedLogout = false } = {}) => {
     return service({
         url: `/api/v1/binding/profile`,
         method: 'get',
+        skipUnauthorizedLogout,
     })
 }
 

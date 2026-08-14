@@ -13,7 +13,7 @@ import {
     getUserType,
     xcardUserV3SendRegisterCode,
 } from '@/api/auth'
-import { setIsLoggedIn, setLoginOrRegister, setUserType } from '@/store/slices/userslices'
+import { setIsLoggedIn, setLoginOrRegister, setToken, setUserType } from '@/store/slices/userslices'
 
 import { md5Password } from '@/utils/crypto'
 import translations from './code-info'
@@ -39,6 +39,10 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
+import { saveAuthenticatedAccount } from '@/utils/accountStorage'
+import { resetAppSession } from '@/store'
+import { syncToken } from '@/views/webview/sync'
+import { clearServiceToken } from '@/utils/intercom'
 
 const BIND_TYPE = {
     XCARD: 'xcard',
@@ -196,7 +200,7 @@ const styles = StyleSheet.create({
     },
 })
 
-const RegisterComponents = ({ setMACCodeModal }) => {
+const RegisterComponents = ({ accountFlow, setMACCodeModal }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
@@ -261,9 +265,7 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                     fontFamily="medium"
                     numberOfLines={1}
                 >
-                    {isXcardBind
-                        ? t_local.stonks_bind_type_xcard
-                        : t_local.stonks_bind_type_invite}
+                    {isXcardBind ? t_local.stonks_bind_type_xcard : t_local.stonks_bind_type_invite}
                 </AppText>
                 <DownArrow size={proportionalScale(16)} />
             </Pressable>
@@ -422,9 +424,20 @@ const RegisterComponents = ({ setMACCodeModal }) => {
     }
     const storeData = async (value, email) => {
         try {
+            if (accountFlow === 'add') {
+                await clearServiceToken()
+                dispatch(resetAppSession())
+            }
             await AsyncStorage.setItem('token', value)
+            syncToken(value)
+            dispatch(setToken(value))
             dispatch(setIsLoggedIn(true))
-            await refreshUserProfile()
+            const profileRes = await refreshUserProfile()
+            await saveAuthenticatedAccount({
+                email,
+                token: value,
+                profile: profileRes?.data,
+            })
             if (email) {
                 const userTypeRes = await getUserType({ email })
                 if (userTypeRes?.extra?.code === 0) {
@@ -432,6 +445,14 @@ const RegisterComponents = ({ setMACCodeModal }) => {
                 }
             }
             await replayPendingAction()
+
+            if (accountFlow === 'add') {
+                navigation.reset({
+                    index: 1,
+                    routes: [{ name: 'BottomTabs' }, { name: 'SwitchAccount' }],
+                })
+                return
+            }
 
             navigation.reset({
                 index: 0,
