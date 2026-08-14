@@ -1312,11 +1312,13 @@ const styles = StyleSheet.create({
         overflow: 'visible',
     },
     // 向外扩到 content padding 区域画投影，卡片本身仍与表单同宽
+    // 输入框默认 mb=16，这里用负 margin 把「输入框→卡片」视觉间距收成 10
     recipientCardWrapCandidate: {
         marginHorizontal: -ps(8),
         paddingHorizontal: ps(8),
-        paddingVertical: ps(8),
-        marginVertical: -ps(8),
+        paddingTop: 0,
+        paddingBottom: ps(8),
+        marginTop: ps(10) - ps(16),
         marginBottom: ps(8),
         overflow: 'visible',
     },
