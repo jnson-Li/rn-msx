@@ -95,6 +95,10 @@ export function handleResponseError(error, config) {
 
     const code = safeGetCode(error)
 
+    // 切换账号时会先用候选 token 主动探测登录状态。该请求的 401 由调用方
+    // 跳转到带邮箱的登录页处理，避免这里同时强退造成重复导航或页面闪动。
+    if (code === 401 && config?.skipUnauthorizedLogout) return
+
     // 退出登录过程中各页面残留的轮询/在途请求会陆续返回 401，
     // 此时再走一次强退会重复 reset 到登录页（iOS 上表现为登录页闪两次）
     if (code === 401 && isLoggingOut()) return

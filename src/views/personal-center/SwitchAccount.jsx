@@ -1,5 +1,5 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -9,7 +9,13 @@ import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import BackuconV2 from '@/assets/icon/BackuconV2'
-import { setLoginOrRegister } from '@/store/slices/userslices'
+import { Spinner } from '@/components/ui/spinner'
+import { getUserProfile } from '@/api/auth'
+import { persistor, resetAppSession } from '@/store'
+import { setIsLoggedIn, setLoginOrRegister, setToken, setUserInfo } from '@/store/slices/userslices'
+import { useToast } from '@/hooks/useToast'
+import { syncToken } from '@/views/webview/sync'
+import { clearServiceToken } from '@/utils/intercom'
 import {
     getAccountDisplayName,
     getSavedAccounts,
@@ -26,6 +32,7 @@ import {
 export default function SwitchAccount({ navigation }) {
     const dispatch = useDispatch()
     const { t } = useTranslation()
+    const toast = useToast()
     const userInfo = useSelector((state) => state.user.userInfo)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
     const [accounts, setAccounts] = useState([])
@@ -33,6 +40,7 @@ export default function SwitchAccount({ navigation }) {
     const [removeTarget, setRemoveTarget] = useState(null)
     const [removing, setRemoving] = useState(false)
     const [loading, setLoading] = useState(true)
+    const [switchingAccount, setSwitchingAccount] = useState(null)
     const hasLoadedRef = useRef(false)
     const removeSheetRef = useRef(null)
 
@@ -84,9 +92,68 @@ export default function SwitchAccount({ navigation }) {
         navigation.navigate('Login', { accountFlow: 'add' })
     }
 
-    const handleAccountPress = (account) => {
-        if (managing) return
-        navigation.navigate('ReverifyAccount', { email: account.email })
+    const handleAccountPress = async (account) => {
+        if (managing || switchingAccount) return
+
+        setSwitchingAccount(account)
+        let previousToken = ''
+
+        try {
+            previousToken = (await AsyncStorage.getItem('token')) || ''
+            // request 拦截器从 AsyncStorage 读取 token，因此先临时切到候选 token。
+            await AsyncStorage.setItem('token', account.token)
+            syncToken(account.token)
+
+            const profileRes = await getUserProfile({ skipUnauthorizedLogout: true })
+            if (profileRes?.extra?.code !== 0 || !profileRes?.data) {
+                throw new Error(profileRes?.extra?.msg || t('switch_account_failed'))
+            }
+
+            await clearServiceToken()
+            dispatch(resetAppSession())
+            dispatch(setToken(account.token))
+            dispatch(setIsLoggedIn(true))
+            dispatch(setUserInfo(profileRes.data))
+            await saveAuthenticatedAccount({
+                email: account.email,
+                token: account.token,
+                profile: profileRes.data,
+            })
+            await persistor.flush()
+
+            navigation.reset({
+                index: 0,
+                routes: [{ name: 'BottomTabs' }],
+            })
+        } catch (error) {
+            const unauthorized =
+                error?.isUnauthorized || error?.code === 401 || error?.response?.status === 401
+
+            if (unauthorized) {
+                await clearServiceToken()
+                await AsyncStorage.removeItem('token')
+                syncToken('')
+                dispatch(resetAppSession())
+                dispatch(setLoginOrRegister('login'))
+                await persistor.flush()
+                navigation.navigate('Login', {
+                    accountFlow: 'reauth',
+                    email: account.email,
+                })
+                return
+            }
+
+            if (previousToken) {
+                await AsyncStorage.setItem('token', previousToken)
+            } else {
+                await AsyncStorage.removeItem('token')
+            }
+            syncToken(previousToken)
+            console.error('[switchAccount] validate token failed:', error)
+            toast.show({ message: t('switch_account_failed'), type: 'error' })
+        } finally {
+            setSwitchingAccount(null)
+        }
     }
 
     const openRemoveSheet = (account) => {
@@ -111,7 +178,7 @@ export default function SwitchAccount({ navigation }) {
         <Pressable
             key={account.email}
             onPress={() => !current && handleAccountPress(account)}
-            disabled={current || managing}
+            disabled={current || managing || Boolean(switchingAccount)}
             style={[styles.accountCard, current && styles.currentCard]}
             className="bg-[--color-bg-rh] border-[--color-text]"
         >
@@ -154,6 +221,8 @@ export default function SwitchAccount({ navigation }) {
                         {t('switch_account_remove')}
                     </AppText>
                 </Pressable>
+            ) : switchingAccount?.email === account.email ? (
+                <ActivityIndicator />
             ) : null}
         </Pressable>
     )
@@ -288,6 +357,29 @@ export default function SwitchAccount({ navigation }) {
                     </View>
                 </View>
             </BottomCard>
+
+            <Modal
+                visible={Boolean(switchingAccount)}
+                transparent
+                animationType="fade"
+                statusBarTranslucent
+            >
+                <View style={styles.overlay}>
+                    <View className="bg-[--modal-bg-color]" style={styles.loadingCard}>
+                        <Spinner size="large" color="green" />
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.loadingTitle}
+                            fontFamily="medium"
+                        >
+                            {t('switch_account_switching')}
+                        </AppText>
+                        <AppText className="text-[--color-text-subtle]" style={styles.loadingName}>
+                            {switchingAccount ? getAccountDisplayName(switchingAccount) : ''}
+                        </AppText>
+                    </View>
+                </View>
+            </Modal>
         </View>
     )
 }
@@ -402,4 +494,24 @@ const styles = StyleSheet.create({
     sheetButton: { flex: 1, height: proportionalVerticalScale(48) },
     removeButton: { backgroundColor: '#FF3B30' },
     removeButtonText: { color: '#FFFFFF', fontSize: proportionalFontScale(16) },
+    overlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.58)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    loadingCard: {
+        width: proportionalScale(240),
+        borderRadius: proportionalScale(18),
+        alignItems: 'center',
+        paddingVertical: proportionalVerticalScale(34),
+        paddingHorizontal: proportionalScale(20),
+    },
+    loadingTitle: {
+        marginTop: proportionalVerticalScale(20),
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(24),
+        fontWeight: '500',
+    },
+    loadingName: { marginTop: proportionalVerticalScale(8), fontSize: proportionalFontScale(14) },
 })

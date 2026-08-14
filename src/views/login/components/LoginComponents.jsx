@@ -32,7 +32,6 @@ import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import { saveAuthenticatedAccount } from '@/utils/accountStorage'
-import { createLocalPasswordVerifier } from '@/utils/passwordVerifier'
 import { resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { clearServiceToken } from '@/utils/intercom'
@@ -167,7 +166,7 @@ const withTimeout = (promise, ms, message) => {
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
+const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCodeModal }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
@@ -206,7 +205,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
         formState: { errors },
     } = useForm({
         defaultValues: {
-            email: '',
+            email: String(initialEmail || '').replace(/\s+/g, ''),
             password: '',
             code: '',
         },
@@ -238,17 +237,8 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
         const err = errors[name]
         return err?.message ? String(err.message) : undefined
     }
-    const storeData = async (value, loginEmail, loginPassword = '') => {
+    const storeData = async (value, loginEmail) => {
         try {
-            let passwordVerifier = null
-            if (loginPassword) {
-                try {
-                    passwordVerifier = await createLocalPasswordVerifier(loginPassword)
-                } catch (error) {
-                    // 不降级保存 MD5；本地验证值生成失败也不应阻断已成功的后端登录。
-                    console.error('[passwordVerifier] create failed:', error)
-                }
-            }
             if (accountFlow === 'add') {
                 await clearServiceToken()
                 dispatch(resetAppSession())
@@ -261,7 +251,6 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
             await saveAuthenticatedAccount({
                 email: loginEmail,
                 token: value,
-                passwordVerifier,
                 profile: profileRes?.data,
             })
             // step1 的 check-user-type 是未登录状态调的，passkey 登录更是完全不经过 step1，
@@ -498,7 +487,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
 
                 if (res.extra.code === 0) {
                     // 显式传邮箱：initForm 里的 reset() 会清空表单，storeData 里再取就是空的了
-                    await storeData(res.data?.token, allData.email || '', allData.password || '')
+                    await storeData(res.data?.token, allData.email || '')
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                     recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                     toast.show({
@@ -527,7 +516,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
                         message: t_local.stonks_welcome_back,
                         type: 'success',
                     })
-                    await storeData(res.data?.token, allData.email || '', allData.password || '')
+                    await storeData(res.data?.token, allData.email || '')
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
@@ -602,11 +591,20 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
     }
 
     const titleText = useMemo(() => {
-        if (step === 1) return t_local.welcome_back
+        if (step === 1) {
+            return accountFlow === 'add' ? t('switch_account_add_step_title') : t_local.welcome_back
+        }
         if (step === 2) return t_local.stonks_input_password_v2
         if (step === 3) return t_local.stonks_email_verification
         if (step === 4) return t_local.stonks_create_password
-    }, [step, t_local])
+    }, [accountFlow, step, t, t_local])
+
+    useEffect(() => {
+        const normalizedInitialEmail = String(initialEmail || '').replace(/\s+/g, '')
+        if (normalizedInitialEmail) {
+            setValue('email', normalizedInitialEmail, { shouldValidate: true })
+        }
+    }, [initialEmail, setValue])
 
     useEffect(() => {
         return () => {
