@@ -1,4 +1,5 @@
 import { StackActions } from '@react-navigation/native'
+import { isCryptoSpotChartStockType } from '@/features/trade/shared/constants/tradeModes'
 
 const STONKS100_CHART_ROUTE = 'Stonks100ChartDetailsV2'
 const CRYPTO_SPOT_CHART_ROUTE = 'CryptoSpotChartDetails'
@@ -39,19 +40,22 @@ export const buildStonks100ChartNavParams = (item) => {
     return payload
 }
 
+const resolveSpotChartRoute = (item) => {
+    if (isCryptoSpotChartStockType(item?.stockType)) return CRYPTO_SPOT_CHART_ROUTE
+    // 消息/公告等入口可能只带 symbol；未带 stockType 时 MSX 仍走数字货币 K 线
+    if (item?.stockType == null || item?.stockType === '') {
+        if (normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX') {
+            return CRYPTO_SPOT_CHART_ROUTE
+        }
+    }
+    return STONKS100_CHART_ROUTE
+}
+
 export const navigateToStonks100Chart = (navigation, item, options = {}) => {
     const params = buildStonks100ChartNavParams(item)
     if (!params) return
     const navigationMode = options?.mode || 'replace'
-
-    // 特殊处理 MSX暂时不让跳
-    // if (normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX') return
-
-    // MSX 走数字货币现货 K 线页（新接口），其它标的走 RWA 现货 K 线页
-    const targetRoute =
-        normalizeRwaChartSymbol(item?.symbol).toUpperCase() === 'MSX'
-            ? CRYPTO_SPOT_CHART_ROUTE
-            : STONKS100_CHART_ROUTE
+    const targetRoute = resolveSpotChartRoute(item)
 
     if (navigationMode === 'navigate') {
         navigation.navigate(targetRoute, params)

@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { queryUsStocksDetail, queryUsStocksList, stockLimitOrders } from '@/api/us-trade'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
+import { RWA_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { setStonk100ListStore } from '@/store/slices/dealslices'
 import { emitter } from '@/utils/bus'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
@@ -73,13 +74,13 @@ function SpotTradeView({ symbol, openingSeed, onSpotDetailSync, onOpeningContent
         }
 
         try {
-            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            const res = await stockLimitOrders({
+                symbol: '',
+                userId: 1,
+                stockType: RWA_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code === 0) {
-                // 现货当前委托内容会过滤掉 MSX，数量需同步过滤，避免与内容对不上
-                const list = Array.isArray(res.data)
-                    ? res.data.filter((item) => item?.symbol !== 'MSX')
-                    : []
-                setOrderCount(list.length)
+                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
             }
         } catch (_) {}
     }, [isLoggedIn])
@@ -130,11 +131,7 @@ function SpotTradeView({ symbol, openingSeed, onSpotDetailSync, onOpeningContent
         navigation.navigate('TradeOrders', { marketType: 'spot', source: 'spot' })
     }, [navigation])
 
-    // 现货持仓内容会过滤掉 MSX，数量需同步过滤，避免与内容对不上
-    const spotHoldingCount = useMemo(
-        () => (myAcctPosList || []).filter((item) => item?.symbol !== 'MSX').length,
-        [myAcctPosList],
-    )
+    const spotHoldingCount = myAcctPosList?.length ?? 0
 
     const bottomTabs = useMemo(
         () => [

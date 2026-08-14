@@ -20,6 +20,7 @@ import { assetSnapshot } from '@/api/accont'
 import { stockMySpotPos } from '@/api/us-trade'
 import { formatNumberWithCommasFixed2, truncateDecimalTrimZero } from '@/utils/utils'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
+import { formatSpotHoldingPairBase } from '@/features/trade/shared/constants/tradeModes'
 import { proportStyles } from '@/styles/proportStyles'
 import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
@@ -170,6 +171,7 @@ type TransferInfoData = {
 
 type SpotPositionItem = {
     symbol?: string
+    stockType?: number | string
     balance?: string | number
     useBalance?: string | number
     amtTotal?: string | number
@@ -320,12 +322,12 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const renderRow = (item: SpotPositionItem, index: number, listLen: number) => {
         const symbolUpper = String(item.symbol || '').toUpperCase()
         const isUsdt = symbolUpper === 'USDT'
-        const isMsx = symbolUpper === 'MSX'
-        // const isRowDisabled = isUsdt || isMsx
-        const symLabel = isUsdt ? 'USDT' : isMsx ? 'MSX' : `${item.symbol || ''}.M`
+        const symLabel = isUsdt
+            ? 'USDT'
+            : formatSpotHoldingPairBase(item.symbol, item.stockType)
         const qtyLine = showBalance ? '***' : String(item.balance ?? '0')
         const onRowPress = () => {
-            navigateToStonks100Chart(nav, { symbol: item.symbol }, { mode: 'navigate' })
+            navigateToStonks100Chart(nav, item, { mode: 'navigate' })
         }
 
         const rightPrimary = showBalance

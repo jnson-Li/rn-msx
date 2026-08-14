@@ -67,7 +67,7 @@ function MsxSpotOrderBook({
                 bids={displayBids}
                 midPrice={midPrice}
                 midPriceSub={midPriceSub}
-                amountSymbolUnit={baseSymbol || 'MSX'}
+                amountSymbolUnit={baseSymbol || ''}
                 pricePrecision={Number(pricePrecision ?? 2)}
                 priceScaleLabel={selectedStep ?? '--'}
                 priceScaleEnabled={steps.length > 0}

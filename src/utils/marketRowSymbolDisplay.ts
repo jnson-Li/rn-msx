@@ -87,6 +87,10 @@ export const getMarketRowPrimarySymbol = (
         return formatRwaFuturesDisplaySymbol(symbol)
     }
 
+    if (product === 5) {
+        return formatMarketCryptoSpotBaseSymbol(symbol) || symbol
+    }
+
     if (product === 3) {
         if (activeCategoryKey === 'crypto') {
             return formatMarketCryptoSpotBaseSymbol(symbol)

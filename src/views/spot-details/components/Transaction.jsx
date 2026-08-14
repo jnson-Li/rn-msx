@@ -20,6 +20,7 @@ import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { stockTrade, stockMySpotPos, coAcctUsdBalance } from '@/api/us-trade.js'
+import { CRYPTO_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { getUserType } from '@/api/auth.js'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import Separator from '@/components/Separator'
@@ -801,7 +802,11 @@ const Transaction = memo(({ currentUS }) => {
 
     const getStockMyAcctPos = async () => {
         try {
-            const res = await stockMySpotPos({ symbol: '', userId: 1 })
+            const res = await stockMySpotPos({
+                symbol: '',
+                userId: 1,
+                stockType: CRYPTO_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
                 return

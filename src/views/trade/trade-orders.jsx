@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { stockLimitOrders } from '@/api/us-trade.js'
+import { getSpotStockTypeBySource } from '@/features/trade/shared/constants/tradeModes'
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon'
 import CurrentEntrustment from '@/views/stonks100-details-v2/components/CurrentEntrustment'
@@ -61,7 +62,7 @@ const ASSET_BILL_TAB_MAP = {
     [ASSET_BILL_TABS.TRANSFER]: <AssetBillTransferTab />,
 }
 
-// 当前委托内容会按来源过滤（spot 过滤掉 MSX / crypto 只保留 USDT、MSX），其余历史 tab 不受影响
+// 当前委托按来源带 stockType（spot=1 / crypto=5），其余历史 tab 不受影响
 const buildSpotTabMap = (source) => ({
     [SPOT_TABS.CURRENT]: (
         <CurrentEntrustment
@@ -79,7 +80,7 @@ export default function TradeOrdersPage() {
     const { isLoggedIn } = useSelector((state) => state.user)
     const route = useRoute()
     const initialMarketType = route.params?.marketType ?? MARKET_TYPE.SPOT
-    // 来源：all-全部（默认） / spot-现货（过滤掉 MSX） / crypto-加密货币（只保留 USDT、MSX）
+    // 来源：all-全部（默认） / spot-现货（stockType=1） / crypto-加密货币（stockType=5）
     const source = route.params?.source ?? 'all'
     const [marketType, setMarketType] = useState(initialMarketType)
     const [activeTab, setActiveTab] = useState(() => {
@@ -147,16 +148,14 @@ export default function TradeOrdersPage() {
             return
         }
         try {
-            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            const stockType = getSpotStockTypeBySource(source)
+            const res = await stockLimitOrders({
+                symbol: '',
+                userId: 1,
+                ...(stockType != null ? { stockType } : {}),
+            })
             if (res?.extra?.code === 0) {
-                // 当前委托数量需与按来源过滤后的内容保持一致
-                let list = Array.isArray(res.data) ? res.data : []
-                if (source === 'spot') {
-                    list = list.filter((item) => item?.symbol !== 'MSX')
-                } else if (source === 'crypto') {
-                    list = list.filter((item) => item?.symbol === 'USDT' || item?.symbol === 'MSX')
-                }
-                setOrderCount(list.length)
+                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
             }
         } catch (_) {
             setOrderCount(0)

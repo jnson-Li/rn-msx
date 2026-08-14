@@ -97,10 +97,7 @@ export default function RegionCountryBootstrap() {
 
     const getMissingTradeModeConfigs = useCallback(
         (symbolsByMode: TradeDefaultSymbolsByMode = {}) => {
-            return TRADE_MODES.filter(
-                // 固定交易对的模式（如数字货币现货仅 MSX）不需要拉取市场默认值
-                (modeConfig) => !modeConfig.fixedSymbol && !symbolsByMode?.[modeConfig.key],
-            )
+            return TRADE_MODES.filter((modeConfig) => !symbolsByMode?.[modeConfig.key])
         },
         [],
     )
