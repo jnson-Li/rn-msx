@@ -32,6 +32,7 @@ import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import { saveAuthenticatedAccount } from '@/utils/accountStorage'
+import { createLocalPasswordVerifier } from '@/utils/passwordVerifier'
 import { resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { clearServiceToken } from '@/utils/intercom'
@@ -237,8 +238,17 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
         const err = errors[name]
         return err?.message ? String(err.message) : undefined
     }
-    const storeData = async (value, loginEmail, passwordHash = '') => {
+    const storeData = async (value, loginEmail, loginPassword = '') => {
         try {
+            let passwordVerifier = null
+            if (loginPassword) {
+                try {
+                    passwordVerifier = await createLocalPasswordVerifier(loginPassword)
+                } catch (error) {
+                    // 不降级保存 MD5；本地验证值生成失败也不应阻断已成功的后端登录。
+                    console.error('[passwordVerifier] create failed:', error)
+                }
+            }
             if (accountFlow === 'add') {
                 await clearServiceToken()
                 dispatch(resetAppSession())
@@ -251,7 +261,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
             await saveAuthenticatedAccount({
                 email: loginEmail,
                 token: value,
-                passwordHash,
+                passwordVerifier,
                 profile: profileRes?.data,
             })
             // step1 的 check-user-type 是未登录状态调的，passkey 登录更是完全不经过 step1，
@@ -488,7 +498,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
 
                 if (res.extra.code === 0) {
                     // 显式传邮箱：initForm 里的 reset() 会清空表单，storeData 里再取就是空的了
-                    storeData(res.data?.token, allData.email || '', encryptedPwd)
+                    await storeData(res.data?.token, allData.email || '', allData.password || '')
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                     recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                     toast.show({
@@ -517,7 +527,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
                         message: t_local.stonks_welcome_back,
                         type: 'success',
                     })
-                    storeData(res.data?.token, allData.email || '', encryptedPwd)
+                    await storeData(res.data?.token, allData.email || '', allData.password || '')
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
@@ -689,7 +699,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
 
             if (finishRes?.extra?.code === 0 && finishRes.data?.token) {
                 toast.show({ message: t_local.stonks_welcome_back, type: 'success' })
-                storeData(finishRes.data.token, loginEmail)
+                await storeData(finishRes.data.token, loginEmail)
             } else {
                 setPasskeyFailedVisible(true)
             }

@@ -1,8 +1,9 @@
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useState } from 'react'
 import { ActivityIndicator, Keyboard, Modal, Pressable, StyleSheet, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTranslation } from 'react-i18next'
+import { useFocusEffect } from '@react-navigation/native'
 import { Spinner } from '@/components/ui/spinner'
 
 import AppButton from '@/components/AppButton'
@@ -16,7 +17,7 @@ import SavedAccountAvatar from './components/SavedAccountAvatar'
 import { appStore, persistor, resetAppSession } from '@/store'
 import { setIsLoggedIn, setToken, setUserInfo, setUserType } from '@/store/slices/userslices'
 import { getAccountDisplayName, getSavedAccount } from '@/utils/accountStorage'
-import { md5Password } from '@/utils/crypto'
+import { verifyLocalPassword } from '@/utils/passwordVerifier'
 import { syncToken } from '@/views/webview/sync'
 import { getUserProfile, getUserType } from '@/api/auth'
 import { useToast } from '@/hooks/useToast'
@@ -66,6 +67,15 @@ export default function ReverifyAccount({ navigation, route }) {
             ),
         })
     }, [navigation, step, t])
+
+    useFocusEffect(
+        useCallback(() => {
+            if (step !== 2 || !email) return
+            getSavedAccount(email).then((saved) => {
+                if (saved) setAccount(saved)
+            })
+        }, [email, step]),
+    )
 
     const handleNext = async () => {
         if (nextLoading) return
@@ -129,7 +139,7 @@ export default function ReverifyAccount({ navigation, route }) {
         Keyboard.dismiss()
         setError('')
 
-        if (!account.passwordHash) {
+        if (!account.passwordVerifier) {
             setError(t('switch_account_password_not_saved'))
             return
         }
@@ -140,8 +150,8 @@ export default function ReverifyAccount({ navigation, route }) {
 
         setVerifying(true)
         try {
-            const encryptedPwd = await md5Password(password)
-            if (encryptedPwd !== account.passwordHash) {
+            const isPasswordValid = await verifyLocalPassword(password, account.passwordVerifier)
+            if (!isPasswordValid) {
                 setError(t('switch_account_password_error'))
                 return
             }

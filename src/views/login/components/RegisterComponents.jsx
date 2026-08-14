@@ -40,6 +40,7 @@ import {
 } from '@/utils/size-matters'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import { saveAuthenticatedAccount } from '@/utils/accountStorage'
+import { createLocalPasswordVerifier } from '@/utils/passwordVerifier'
 import { resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { clearServiceToken } from '@/utils/intercom'
@@ -422,8 +423,17 @@ const RegisterComponents = ({ accountFlow, setMACCodeModal }) => {
             handleFinalRegister(currentData)
         }
     }
-    const storeData = async (value, email, passwordHash = '') => {
+    const storeData = async (value, email, loginPassword = '') => {
         try {
+            let passwordVerifier = null
+            if (loginPassword) {
+                try {
+                    passwordVerifier = await createLocalPasswordVerifier(loginPassword)
+                } catch (error) {
+                    // 不降级保存 MD5；本地验证值生成失败也不应阻断已成功的后端注册。
+                    console.error('[passwordVerifier] create failed:', error)
+                }
+            }
             if (accountFlow === 'add') {
                 await clearServiceToken()
                 dispatch(resetAppSession())
@@ -436,7 +446,7 @@ const RegisterComponents = ({ accountFlow, setMACCodeModal }) => {
             await saveAuthenticatedAccount({
                 email,
                 token: value,
-                passwordHash,
+                passwordVerifier,
                 profile: profileRes?.data,
             })
             if (email) {
@@ -502,7 +512,7 @@ const RegisterComponents = ({ accountFlow, setMACCodeModal }) => {
                     type: 'success',
                 })
                 recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
-                await storeData(res.data?.token, data.email, encryptedPwd)
+                await storeData(res.data?.token, data.email, data.password || '')
                 initForm()
             } else {
                 toast.show({

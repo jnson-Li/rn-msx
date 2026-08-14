@@ -21,6 +21,7 @@ import BackuconV2 from '@/assets/icon/BackuconV2' // 个人中心返回
 import HomeService from '@/assets/icon/HomeService'
 import { useToast } from '@/hooks/useToast.jsx'
 import { PreferenceSettingIcon } from '@/assets/icon'
+import SwitchAccountIcon from '@/assets/icon/SwitchAccountIcon'
 import NotYetOpen from '@/components/NotYetOpen'
 import {
     PersonalTransferIcon,
@@ -296,7 +297,7 @@ export default function PersonalCenter({ navigation }) {
                         <PreferenceSettingIcon size={proportionalScale(24)} />
                     </Pressable>
                     <Pressable onPress={() => navigation.navigate('SwitchAccount')}>
-                        <PreferenceSettingIcon size={proportionalScale(24)} />
+                        <SwitchAccountIcon size={proportionalScale(24)} />
                     </Pressable>
                 </View>
             ),

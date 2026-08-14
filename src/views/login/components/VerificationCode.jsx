@@ -43,6 +43,8 @@ import {
     proportionalFontScale,
 } from '@/utils/size-matters'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
+import { createLocalPasswordVerifier } from '@/utils/passwordVerifier'
+import { updateSavedAccountPasswordVerifier } from '@/utils/accountStorage'
 
 const DOMAINS = [
     '@gmail.com',
@@ -237,6 +239,23 @@ const VerificationCode = () => {
     })
 
     const email = watch('email')
+
+    const updateLocalPasswordVerifier = async (targetEmail, password) => {
+        let passwordVerifier = null
+        try {
+            passwordVerifier = await createLocalPasswordVerifier(password)
+        } catch (error) {
+            console.error('[passwordVerifier] update failed:', error)
+        }
+
+        // 密码已在服务端修改成功时，绝不能继续保留旧验证值。
+        // 新值生成失败则写入 null，让用户下次通过完整登录重新补齐。
+        try {
+            await updateSavedAccountPasswordVerifier(targetEmail, passwordVerifier)
+        } catch (error) {
+            console.error('[passwordVerifier] save updated verifier failed:', error)
+        }
+    }
 
     useEffect(() => {
         const routeEmail = (route?.params?.email || '').replace(/\s+/g, '')
@@ -501,6 +520,7 @@ const VerificationCode = () => {
                 })
 
                 if (res.extra.code === 0) {
+                    await updateLocalPasswordVerifier(userInfo?.email, allData.password || '')
                     toast.show({
                         message: t_local.security_change_login_pwd_success,
                         type: 'success',
@@ -528,6 +548,7 @@ const VerificationCode = () => {
                 })
 
                 if (res.extra.code === 0) {
+                    await updateLocalPasswordVerifier(allData.email, allData.password || '')
                     dispatch(setLoginOrRegister('login'))
                     toast.show({
                         message: t_local.security_reset_login_pwd_success,

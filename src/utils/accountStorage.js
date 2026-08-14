@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { sanitizeLocalPasswordVerifier } from '@/utils/passwordVerifier'
 
 export const SAVED_ACCOUNTS_STORAGE_KEY = 'saved_accounts_v1'
 
@@ -16,7 +17,7 @@ const sanitizeAccount = (account) => {
     return {
         email,
         token,
-        passwordHash: typeof account?.passwordHash === 'string' ? account.passwordHash : '',
+        passwordVerifier: sanitizeLocalPasswordVerifier(account?.passwordVerifier),
         name: typeof account?.name === 'string' ? account.name : '',
         avatar: typeof account?.avatar === 'string' ? account.avatar : '',
         updatedAt: Number(account?.updatedAt) || Date.now(),
@@ -30,13 +31,23 @@ export const getSavedAccounts = async () => {
         if (!Array.isArray(parsed)) return []
 
         const seen = new Set()
-        return parsed.reduce((accounts, item) => {
+        const accounts = parsed.reduce((result, item) => {
             const account = sanitizeAccount(item)
-            if (!account || seen.has(account.email)) return accounts
+            if (!account || seen.has(account.email)) return result
             seen.add(account.email)
-            accounts.push(account)
-            return accounts
+            result.push(account)
+            return result
         }, [])
+
+        // v1 曾保存可快速暴力破解的 MD5 值。首次读取时立即重写，
+        // 保留账号和 token，但彻底移除旧 passwordHash，不做弱算法降级。
+        if (
+            parsed.some((item) => Object.prototype.hasOwnProperty.call(item || {}, 'passwordHash'))
+        ) {
+            await AsyncStorage.setItem(SAVED_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts))
+        }
+
+        return accounts
     } catch (error) {
         console.error('[accountStorage] read accounts failed:', error)
         return []
@@ -49,7 +60,7 @@ export const setSavedAccounts = async (accounts) => {
     return sanitized
 }
 
-export const saveAuthenticatedAccount = async ({ email, token, passwordHash, profile }) => {
+export const saveAuthenticatedAccount = async ({ email, token, passwordVerifier, profile }) => {
     const normalizedEmail = normalizeEmail(profile?.email || email)
     if (!normalizedEmail || !token) return null
 
@@ -59,7 +70,7 @@ export const saveAuthenticatedAccount = async ({ email, token, passwordHash, pro
         ...existing,
         email: normalizedEmail,
         token,
-        passwordHash: passwordHash || existing?.passwordHash || '',
+        passwordVerifier: passwordVerifier || existing?.passwordVerifier || null,
         name: profile?.preference?.nickname || existing?.name || '',
         avatar: profile?.preference?.avatar || existing?.avatar || '',
         updatedAt: Date.now(),
@@ -82,6 +93,22 @@ export const removeSavedAccount = async (email) => {
     const nextAccounts = accounts.filter((item) => item.email !== normalizedEmail)
     await setSavedAccounts(nextAccounts)
     return nextAccounts
+}
+
+export const updateSavedAccountPasswordVerifier = async (email, passwordVerifier) => {
+    const normalizedEmail = normalizeEmail(email)
+    const accounts = await getSavedAccounts()
+    const nextAccounts = accounts.map((account) =>
+        account.email === normalizedEmail
+            ? {
+                  ...account,
+                  passwordVerifier: sanitizeLocalPasswordVerifier(passwordVerifier),
+                  updatedAt: Date.now(),
+              }
+            : account,
+    )
+    await setSavedAccounts(nextAccounts)
+    return nextAccounts.find((account) => account.email === normalizedEmail) || null
 }
 
 export const getAccountDisplayName = (account) => {
