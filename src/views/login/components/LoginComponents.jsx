@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Pressable, ActivityIndicator, Keyboard, Platform, StyleSheet } from 'react-native'
+import { View, Pressable, Keyboard, Platform, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import { get as getPasskey, isSupported as isPasskeySupported } from 'react-nati
 import { isAndroidPasskeySupported, isPasskeyUserCancelled } from '@/utils/passkeySupport'
 import { loginBegin, loginFinish } from '@/api/pass-key'
 import PassKeyLoginFailedModal from './PassKeyLoginFailedModal'
+import LoginEmailCodeField from './LoginEmailCodeField'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
@@ -32,7 +33,6 @@ import useReplayPendingAction from '@/hooks/useReplayPendingAction'
 import useRefreshUserProfile from '@/hooks/useRefreshUserProfile'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import { saveAuthenticatedAccount } from '@/utils/accountStorage'
-import { createLocalPasswordVerifier } from '@/utils/passwordVerifier'
 import { resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { clearServiceToken } from '@/utils/intercom'
@@ -112,15 +112,6 @@ const styles = StyleSheet.create({
     rightSlotMedium: {
         minWidth: proportionalScale(24),
     },
-    sendCodeButton: {
-        borderRadius: proportionalScale(8),
-        paddingHorizontal: proportionalScale(8),
-        paddingVertical: proportionalVerticalScale(8),
-    },
-    sendCodeText: {
-        fontSize: proportionalFontScale(12),
-        // lineHeight: proportionalVerticalScale(16),
-    },
     actionButton: {
         marginTop: proportionalVerticalScale(32),
         height: proportionalVerticalScale(44),
@@ -167,7 +158,7 @@ const withTimeout = (promise, ms, message) => {
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
+const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCodeModal }) => {
     const navigation = useNavigation()
     const dispatch = useDispatch()
     const { t, i18n } = useTranslation()
@@ -206,7 +197,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
         formState: { errors },
     } = useForm({
         defaultValues: {
-            email: '',
+            email: String(initialEmail || '').replace(/\s+/g, ''),
             password: '',
             code: '',
         },
@@ -238,18 +229,9 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
         const err = errors[name]
         return err?.message ? String(err.message) : undefined
     }
-    const storeData = async (value, loginEmail, loginPassword = '') => {
+    const storeData = async (value, loginEmail) => {
         try {
-            let passwordVerifier = null
-            if (loginPassword) {
-                try {
-                    passwordVerifier = await createLocalPasswordVerifier(loginPassword)
-                } catch (error) {
-                    // 不降级保存 MD5；本地验证值生成失败也不应阻断已成功的后端登录。
-                    console.error('[passwordVerifier] create failed:', error)
-                }
-            }
-            if (accountFlow === 'add') {
+            if (accountFlow === 'add' || accountFlow === 'reauth') {
                 await clearServiceToken()
                 dispatch(resetAppSession())
             }
@@ -261,7 +243,6 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
             await saveAuthenticatedAccount({
                 email: loginEmail,
                 token: value,
-                passwordVerifier,
                 profile: profileRes?.data,
             })
             // step1 的 check-user-type 是未登录状态调的，passkey 登录更是完全不经过 step1，
@@ -498,7 +479,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
 
                 if (res.extra.code === 0) {
                     // 显式传邮箱：initForm 里的 reset() 会清空表单，storeData 里再取就是空的了
-                    await storeData(res.data?.token, allData.email || '', allData.password || '')
+                    await storeData(res.data?.token, allData.email || '')
                     initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
                     recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                     toast.show({
@@ -527,7 +508,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
                         message: t_local.stonks_welcome_back,
                         type: 'success',
                     })
-                    await storeData(res.data?.token, allData.email || '', allData.password || '')
+                    await storeData(res.data?.token, allData.email || '')
                     initForm(4, res.data?.token, allData.email || '', res.data?.zendeskToken)
                 } else {
                     toast.show({
@@ -602,11 +583,20 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
     }
 
     const titleText = useMemo(() => {
-        if (step === 1) return t_local.welcome_back
+        if (step === 1) {
+            return accountFlow === 'add' ? t('switch_account_add_step_title') : t_local.welcome_back
+        }
         if (step === 2) return t_local.stonks_input_password_v2
         if (step === 3) return t_local.stonks_email_verification
         if (step === 4) return t_local.stonks_create_password
-    }, [step, t_local])
+    }, [accountFlow, step, t, t_local])
+
+    useEffect(() => {
+        const normalizedInitialEmail = String(initialEmail || '').replace(/\s+/g, '')
+        if (normalizedInitialEmail) {
+            setValue('email', normalizedInitialEmail, { shouldValidate: true })
+        }
+    }, [initialEmail, setValue])
 
     useEffect(() => {
         return () => {
@@ -777,7 +767,7 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />
                 </Pressable>
-                {step === 1 && (
+                {step === 1 && accountFlow !== 'reauth' && (
                     <Pressable onPress={() => dispatch(setLoginOrRegister('register'))}>
                         <AppText
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
@@ -931,83 +921,17 @@ const LoginComponents = ({ redirectTo, accountFlow, setMACCodeModal }) => {
                     )}
 
                     {step === 3 && (
-                        <>
-                            <AppText
-                                className="pb-8 text-[14px] text-[--color-text-weak]"
-                                style={styles.descriptionText}
-                                fontFamily="regular"
-                                useFontForAllLanguages
-                            >
-                                {t_local.stonks_input_email_2 +
-                                    ' ' +
-                                    maskEmail(formData.email || getValues('email')) +
-                                    ' ' +
-                                    t_local.stonks_received_verification_code}
-                            </AppText>
-
-                            <Controller
-                                control={control}
-                                name="code"
-                                rules={{
-                                    validate: (value) => {
-                                        const num = /^\d{6}$/.test(value || '')
-                                        return num || t_local.login_code_check
-                                    },
-                                }}
-                                render={({ field: { onChange, onBlur, value } }) => (
-                                    <FormInput
-                                        label={t_local.security_email_code}
-                                        value={value}
-                                        onChangeText={(text) =>
-                                            handleFieldChange('code', text, onChange)
-                                        }
-                                        onBlur={onBlur}
-                                        placeholder={t_local.stonks_input_captcha}
-                                        keyboardType="number-pad"
-                                        error={getFieldError('code', value)}
-                                        rightIcon={
-                                            codeLoading ? (
-                                                <ActivityIndicator size="small" />
-                                            ) : (
-                                                <Pressable
-                                                    className={`rounded-lg px-2 py-2 ${
-                                                        countdown > 0
-                                                            ? 'bg-[--color-text-placeholder]'
-                                                            : 'bg-[--color-text-green]'
-                                                    }`}
-                                                    style={styles.sendCodeButton}
-                                                    onPress={() => {
-                                                        if (countdown > 0) return
-                                                        handleSendCode()
-                                                    }}
-                                                >
-                                                    <AppText
-                                                        className={`text-[12px] font-medium ${
-                                                            countdown > 0
-                                                                ? 'text-[--color-text-subtle]'
-                                                                : 'text-[#000]'
-                                                        }`}
-                                                        style={styles.sendCodeText}
-                                                        fontFamily="medium"
-                                                        useFontForAllLanguages
-                                                    >
-                                                        {countdown > 0
-                                                            ? `${t_local.login_code_time + countdown}S`
-                                                            : !firstMAC
-                                                              ? t_local.login_send_code
-                                                              : t_local.login_resend_code}
-                                                    </AppText>
-                                                </Pressable>
-                                            )
-                                        }
-                                        labelStyle={styles.label}
-                                        inputWrapperStyle={styles.inputWrapper}
-                                        inputStyle={styles.inputText}
-                                        errorStyle={styles.errorText}
-                                    />
-                                )}
-                            />
-                        </>
+                        <LoginEmailCodeField
+                            control={control}
+                            errors={errors}
+                            clearErrors={clearErrors}
+                            email={formData.email || getValues('email')}
+                            tLocal={t_local}
+                            codeLoading={codeLoading}
+                            countdown={countdown}
+                            hasSentCode={firstMAC}
+                            onSendCode={handleSendCode}
+                        />
                     )}
                     {step === 4 && (
                         <>
