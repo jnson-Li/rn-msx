@@ -3,7 +3,11 @@ import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-nat
 import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
-import { CRYPTO_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
+import {
+    CRYPTO_SPOT_STOCK_TYPE,
+    formatSpotHoldingPairBase,
+    getSpotStockTypeBySource,
+} from '@/features/trade/shared/constants/tradeModes'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
@@ -123,6 +127,16 @@ const CurrentEntrustment = ({
             return side === 'BUY' ? t('stonks_history_buy') : t('stonks_history_sell')
         },
         [i18n?.language],
+    )
+
+    const resolveOrderStockType = useCallback(
+        (item) => item?.stockType ?? getSpotStockTypeBySource(source),
+        [source],
+    )
+
+    const getOrderDisplaySymbol = useCallback(
+        (item) => formatSpotHoldingPairBase(item?.symbol, resolveOrderStockType(item)),
+        [resolveOrderStockType],
     )
 
     const openModifyOrderSheet = (item) => {
@@ -258,12 +272,15 @@ const CurrentEntrustment = ({
                             : styles.emptyListContent
                         : undefined
                 }
-                renderItem={({ item, index }) => (
-                    <View
-                        key={index}
-                        className="border-b border-[--color-border-line]"
-                        style={styles.card}
-                    >
+                renderItem={({ item, index }) => {
+                    const orderStockType = resolveOrderStockType(item)
+                    const displaySymbol = getOrderDisplaySymbol(item)
+                    return (
+                        <View
+                            key={index}
+                            className="border-b border-[--color-border-line]"
+                            style={styles.card}
+                        >
                         <HStack className="items-center justify-between">
                             <HStack className="items-center">
                                 <View
@@ -288,9 +305,13 @@ const CurrentEntrustment = ({
                                 </View>
                                 <Pressable
                                     onPress={() =>
-                                        navigateToStonks100Chart(navigation, item, {
-                                            mode: chartNavigationMode,
-                                        })
+                                        navigateToStonks100Chart(
+                                            navigation,
+                                            { ...item, stockType: orderStockType },
+                                            {
+                                                mode: chartNavigationMode,
+                                            },
+                                        )
                                     }
                                     hitSlop={6}
                                 >
@@ -301,7 +322,7 @@ const CurrentEntrustment = ({
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {item.symbol}
+                                            {displaySymbol}
                                         </AppText>
                                         <AppText
                                             className="text-[--color-text]"
@@ -385,7 +406,7 @@ const CurrentEntrustment = ({
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
-                                    ({item.symbol})
+                                    ({displaySymbol})
                                 </AppText>
                             </HStack>
                             <AppText
@@ -413,11 +434,7 @@ const CurrentEntrustment = ({
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
-                                    (
-                                    {String(item.symbol).toUpperCase() == 'MSX'
-                                        ? item.symbol
-                                        : item.symbol + '.M'}
-                                    )
+                                    ({displaySymbol})
                                 </AppText>
                             </HStack>
                             <AppText
@@ -500,8 +517,9 @@ const CurrentEntrustment = ({
                                 {getFormatTimeStr(item.createTime)}
                             </AppText>
                         </HStack>
-                    </View>
-                )}
+                        </View>
+                    )
+                }}
                 ListEmptyComponent={
                     loading ? (
                         <TradeOrdersListSkeleton includeHorizontalPadding={false} />
@@ -582,7 +600,7 @@ const CurrentEntrustment = ({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {editingOrder.symbol}.M/USDT
+                                    {getOrderDisplaySymbol(editingOrder)}/USDT
                                 </AppText>
                             </HStack>
 
@@ -659,7 +677,7 @@ const CurrentEntrustment = ({
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {editingOrder.symbol}.M
+                                        {getOrderDisplaySymbol(editingOrder)}
                                     </AppText>
                                 </HStack>
                             </View>

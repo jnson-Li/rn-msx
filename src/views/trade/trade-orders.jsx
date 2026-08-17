@@ -65,7 +65,7 @@ const ASSET_BILL_TAB_MAP = {
     [ASSET_BILL_TABS.TRANSFER]: <AssetBillTransferTab />,
 }
 
-// 当前委托按来源带 stockType（spot=1 / crypto=5），其余历史 tab 不受影响
+// 当前委托请求按来源带 stockType（spot=1 / crypto=5）；三个 tab 的展示/跳转都看返回数据里的 stockType
 const buildSpotTabMap = (source) => ({
     [SPOT_TABS.CURRENT]: (
         <CurrentEntrustment
@@ -75,8 +75,10 @@ const buildSpotTabMap = (source) => ({
             source={source}
         />
     ),
-    [SPOT_TABS.HISTORY_ORDER]: <OrderHistory fillContainer removeTopPadding />,
-    [SPOT_TABS.TRADE_HISTORY]: <OrderHistory statusFilter={2} fillContainer removeTopPadding />,
+    [SPOT_TABS.HISTORY_ORDER]: <OrderHistory fillContainer removeTopPadding source={source} />,
+    [SPOT_TABS.TRADE_HISTORY]: (
+        <OrderHistory statusFilter={2} fillContainer removeTopPadding source={source} />
+    ),
 })
 
 export default function TradeOrdersPage() {

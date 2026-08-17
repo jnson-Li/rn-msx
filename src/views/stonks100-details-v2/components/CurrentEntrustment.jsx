@@ -3,7 +3,10 @@ import { View, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-nat
 import { useState, useEffect, useCallback } from 'react'
 import { HStack, Input, InputField } from '@/components/ui'
 import { stockLimitOrders, stockCancel, stockTrade } from '@/api/us-trade.js'
-import { getSpotStockTypeBySource } from '@/features/trade/shared/constants/tradeModes'
+import {
+    formatSpotHoldingPairBase,
+    getSpotStockTypeBySource,
+} from '@/features/trade/shared/constants/tradeModes'
 import { useTranslation } from 'react-i18next'
 import { useNavigation, useIsFocused } from '@react-navigation/native'
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
@@ -124,6 +127,16 @@ const CurrentEntrustment = ({
             return side === 'BUY' ? t('stonks_history_buy') : t('stonks_history_sell')
         },
         [i18n?.language],
+    )
+
+    const resolveOrderStockType = useCallback(
+        (item) => item?.stockType ?? getSpotStockTypeBySource(source),
+        [source],
+    )
+
+    const getOrderDisplaySymbol = useCallback(
+        (item) => formatSpotHoldingPairBase(item?.symbol, resolveOrderStockType(item)),
+        [resolveOrderStockType],
     )
 
     const openModifyOrderSheet = (item) => {
@@ -289,9 +302,16 @@ const CurrentEntrustment = ({
                                 </View>
                                 <Pressable
                                     onPress={() =>
-                                        navigateToStonks100Chart(navigation, item, {
-                                            mode: chartNavigationMode,
-                                        })
+                                        navigateToStonks100Chart(
+                                            navigation,
+                                            {
+                                                ...item,
+                                                stockType: resolveOrderStockType(item),
+                                            },
+                                            {
+                                                mode: chartNavigationMode,
+                                            },
+                                        )
                                     }
                                     hitSlop={6}
                                 >
@@ -302,9 +322,7 @@ const CurrentEntrustment = ({
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {String(item.symbol).toUpperCase() == 'MSX'
-                                                ? item.symbol
-                                                : item.symbol + '.M'}
+                                            {getOrderDisplaySymbol(item)}
                                         </AppText>
                                         <AppText
                                             className="text-[--color-text]"
@@ -389,11 +407,7 @@ const CurrentEntrustment = ({
                                     fontFamily="regular"
                                     useFontForAllLanguages
                                 >
-                                    (
-                                    {String(item.symbol).toUpperCase() == 'MSX'
-                                        ? item.symbol
-                                        : item.symbol + '.M'}
-                                    )
+                                    ({getOrderDisplaySymbol(item)})
                                 </AppText>
                             </HStack>
                             <AppText
@@ -423,11 +437,7 @@ const CurrentEntrustment = ({
                                                 fontFamily="regular"
                                                 useFontForAllLanguages
                                             >
-                                                (
-                                                {String(item.symbol).toUpperCase() == 'MSX'
-                                                    ? item.symbol
-                                                    : item.symbol + '.M'}
-                                                )
+                                                ({getOrderDisplaySymbol(item)})
                                             </AppText>
                                         </HStack>
                                         <AppText
@@ -595,7 +605,7 @@ const CurrentEntrustment = ({
                                     fontFamily="medium"
                                     useFontForAllLanguages
                                 >
-                                    {editingOrder.symbol}.M/USDT
+                                    {getOrderDisplaySymbol(editingOrder)}/USDT
                                 </AppText>
                             </HStack>
 
@@ -672,7 +682,7 @@ const CurrentEntrustment = ({
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {editingOrder.symbol}.M
+                                        {getOrderDisplaySymbol(editingOrder)}
                                     </AppText>
                                 </HStack>
                             </View>
