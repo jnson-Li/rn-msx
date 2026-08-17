@@ -11,7 +11,7 @@ import BottomCard from '@/components/BottomCard'
 import BackuconV2 from '@/assets/icon/BackuconV2'
 import { Spinner } from '@/components/ui/spinner'
 import { getUserProfile } from '@/api/auth'
-import { persistor, resetAppSession } from '@/store'
+import { appStore, persistor, resetAppSession } from '@/store'
 import { setIsLoggedIn, setLoginOrRegister, setToken, setUserInfo } from '@/store/slices/userslices'
 import { useToast } from '@/hooks/useToast'
 import { syncToken } from '@/views/webview/sync'
@@ -29,12 +29,18 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
+const normalizeAccountEmail = (email) =>
+    String(email || '')
+        .replace(/\s+/g, '')
+        .toLowerCase()
+
 export default function SwitchAccount({ navigation }) {
     const dispatch = useDispatch()
     const { t } = useTranslation()
     const toast = useToast()
     const userInfo = useSelector((state) => state.user.userInfo)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
+    const sessionToken = useSelector((state) => state.user.token)
     const [accounts, setAccounts] = useState([])
     const [managing, setManaging] = useState(false)
     const [removeTarget, setRemoveTarget] = useState(null)
@@ -42,37 +48,72 @@ export default function SwitchAccount({ navigation }) {
     const [loading, setLoading] = useState(true)
     const [switchingAccount, setSwitchingAccount] = useState(null)
     const hasLoadedRef = useRef(false)
+    const accountsLoadIdRef = useRef(0)
+    const switchingRef = useRef(false)
     const removeSheetRef = useRef(null)
 
-    const currentEmail = String(userInfo?.email || '').toLowerCase()
+    const currentEmail = normalizeAccountEmail(userInfo?.email)
     const currentAccount = accounts.find((item) => item.email === currentEmail)
     const otherAccounts = accounts.filter((item) => item.email !== currentEmail)
 
     const loadAccounts = useCallback(async () => {
+        const loadId = ++accountsLoadIdRef.current
+        const isLatestLoad = () => loadId === accountsLoadIdRef.current
+
         // 首次进入时展示加载态；从登录页返回时保留现有列表并静默刷新，
         // 避免 AsyncStorage 的短暂读取也把账号卡片替换成 loading，造成闪屏。
-        if (!hasLoadedRef.current) {
+        if (!hasLoadedRef.current && isLatestLoad()) {
             setLoading(true)
         }
         try {
-            const currentToken = isLoggedIn ? await AsyncStorage.getItem('token') : ''
-            if (currentEmail && currentToken) {
-                await saveAuthenticatedAccount({
-                    email: currentEmail,
-                    token: currentToken,
-                    profile: userInfo,
-                })
+            let nextAccounts = await getSavedAccounts()
+            const savedCurrentAccount = nextAccounts.find((item) => item.email === currentEmail)
+            const needsCurrentAccountSync =
+                !savedCurrentAccount || savedCurrentAccount.token !== sessionToken
+
+            // 兼容升级前尚未写入多账号列表的用户，并修复当前账号的历史错绑记录。
+            // 同一个 sessionToken 请求资料确认归属后才能落盘，避免拼接两个全局状态。
+            if (isLoggedIn && currentEmail && sessionToken && needsCurrentAccountSync) {
+                try {
+                    const profileRes = await getUserProfile({
+                        skipUnauthorizedLogout: true,
+                        authToken: sessionToken,
+                    })
+                    const profileEmail = normalizeAccountEmail(profileRes?.data?.email)
+                    const latestSession = appStore.getState().user
+                    const sessionIsCurrent =
+                        latestSession.isLoggedIn &&
+                        latestSession.token === sessionToken &&
+                        normalizeAccountEmail(latestSession.userInfo?.email) === currentEmail
+
+                    if (isLatestLoad() && sessionIsCurrent && profileEmail === currentEmail) {
+                        await saveAuthenticatedAccount({
+                            email: currentEmail,
+                            token: sessionToken,
+                            profile: profileRes.data,
+                        })
+                        nextAccounts = await getSavedAccounts()
+                    }
+                } catch (error) {
+                    console.error('[switchAccount] migrate current account failed:', error)
+                }
             }
-            setAccounts(await getSavedAccounts())
+
+            if (isLatestLoad()) setAccounts(nextAccounts)
         } finally {
-            hasLoadedRef.current = true
-            setLoading(false)
+            if (isLatestLoad()) {
+                hasLoadedRef.current = true
+                setLoading(false)
+            }
         }
-    }, [currentEmail, isLoggedIn, userInfo])
+    }, [currentEmail, isLoggedIn, sessionToken])
 
     useFocusEffect(
         useCallback(() => {
             loadAccounts()
+            return () => {
+                accountsLoadIdRef.current += 1
+            }
         }, [loadAccounts]),
     )
 
@@ -93,33 +134,57 @@ export default function SwitchAccount({ navigation }) {
     }
 
     const handleAccountPress = async (account) => {
-        if (managing || switchingAccount) return
+        if (managing || switchingRef.current) return
 
+        switchingRef.current = true
+        accountsLoadIdRef.current += 1
         setSwitchingAccount(account)
-        let previousToken = ''
 
         try {
-            previousToken = (await AsyncStorage.getItem('token')) || ''
+            const originalSessionIsCurrent = () => {
+                const latestSession = appStore.getState().user
+                return (
+                    latestSession.isLoggedIn &&
+                    latestSession.token === sessionToken &&
+                    normalizeAccountEmail(latestSession.userInfo?.email) === currentEmail
+                )
+            }
 
-            // 请求拦截器从 AsyncStorage 取 token，先临时切到候选账号。
-            await AsyncStorage.setItem('token', account.token)
-            syncToken(account.token)
-
-            const profileRes = await getUserProfile({ skipUnauthorizedLogout: true })
+            // 候选 token 只用于本次资料请求，验证完成前不修改全局登录态。
+            const profileRes = await getUserProfile({
+                skipUnauthorizedLogout: true,
+                authToken: account.token,
+            })
             if (profileRes?.extra?.code !== 0 || !profileRes?.data) {
                 throw new Error(profileRes?.extra?.msg || t('switch_account_failed'))
             }
 
+            const selectedEmail = normalizeAccountEmail(account.email)
+            const profileEmail = normalizeAccountEmail(profileRes.data.email)
+            if (!selectedEmail || profileEmail !== selectedEmail) {
+                const mismatchError = new Error('Saved account token does not match its email')
+                mismatchError.isAccountMismatch = true
+                throw mismatchError
+            }
+            if (!originalSessionIsCurrent()) {
+                throw new Error('Current session changed while validating another account')
+            }
+
+            await saveAuthenticatedAccount({
+                email: selectedEmail,
+                token: account.token,
+                profile: profileRes.data,
+            })
+            if (!originalSessionIsCurrent()) {
+                throw new Error('Current session changed before account switch was committed')
+            }
             await clearServiceToken()
+            await AsyncStorage.setItem('token', account.token)
+            syncToken(account.token)
             dispatch(resetAppSession())
             dispatch(setToken(account.token))
             dispatch(setIsLoggedIn(true))
             dispatch(setUserInfo(profileRes.data))
-            await saveAuthenticatedAccount({
-                email: account.email,
-                token: account.token,
-                profile: profileRes.data,
-            })
             await persistor.flush()
 
             navigation.reset({
@@ -129,29 +194,31 @@ export default function SwitchAccount({ navigation }) {
         } catch (error) {
             const unauthorized =
                 error?.isUnauthorized || error?.code === 401 || error?.response?.status === 401
+            const accountMismatch = error?.isAccountMismatch === true
 
-            if (unauthorized) {
-                // 候选 token 失效时恢复原账号，让用户取消重新验证后仍可正常返回。
-                if (previousToken) {
-                    await AsyncStorage.setItem('token', previousToken)
-                } else {
-                    await AsyncStorage.removeItem('token')
+            if (unauthorized || accountMismatch) {
+                if (accountMismatch) {
+                    // 历史数据已把其他账号的 token 绑到该邮箱，先删除错误记录；
+                    // 重新验证成功后会用新 token 写回正确映射。
+                    try {
+                        const nextAccounts = await removeSavedAccount(account.email)
+                        setAccounts(nextAccounts)
+                    } catch (removeError) {
+                        console.error(
+                            '[switchAccount] remove mismatched account failed:',
+                            removeError,
+                        )
+                    }
                 }
-                syncToken(previousToken)
                 dispatch(setLoginOrRegister('login'))
                 navigation.navigate('ReverifyAccount', { email: account.email })
                 return
             }
 
-            if (previousToken) {
-                await AsyncStorage.setItem('token', previousToken)
-            } else {
-                await AsyncStorage.removeItem('token')
-            }
-            syncToken(previousToken)
             console.error('[switchAccount] validate token failed:', error)
             toast.show({ message: t('switch_account_failed'), type: 'error' })
         } finally {
+            switchingRef.current = false
             setSwitchingAccount(null)
         }
     }
@@ -166,7 +233,9 @@ export default function SwitchAccount({ navigation }) {
         setRemoving(true)
         try {
             const nextAccounts = await removeSavedAccount(removeTarget.email)
+            const hasOtherAccounts = nextAccounts.some((item) => item.email !== currentEmail)
             setAccounts(nextAccounts)
+            if (!hasOtherAccounts) setManaging(false)
             removeSheetRef.current?.close()
             setRemoveTarget(null)
         } finally {
