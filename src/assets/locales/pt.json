@@ -1309,7 +1309,7 @@
     "personal_center_invite_code_tip_2": "*Após vincular, você ativará imediatamente descontos exclusivos em taxas e benefícios para novos usuários.",
     "personal_center_invite_code_tip_3": "*Depois de vinculado, o código de convite não pode ser alterado ou desvinculado.",
     "personal_center_invite_code_bind": "Vincular",
-      "personal_center_invite_code_bind_success": "Código de convite vinculado com sucesso",
+    "personal_center_invite_code_bind_success": "Código de convite vinculado com sucesso",
     "personal_center_account_management": "Gestão de conta",
     "personal_center_account_activity": "Atividade da conta",
     "personal_center_device_management": "Gestão de dispositivos",
@@ -1565,5 +1565,6 @@
     "internal_transfer_status_pending": "Pendente de revisão",
     "internal_transfer_status_rejected": "Rejeitado",
     "internal_transfer_status_failed": "Falha final",
-    "internal_transfer_not_received_refresh": "Transferência ainda não recebida? Clique aqui para atualizar"
+    "internal_transfer_not_received_refresh": "Transferência ainda não recebida? Clique aqui para atualizar",
+    "switch_account_verify_login": "Verificar e iniciar sessão"
 }

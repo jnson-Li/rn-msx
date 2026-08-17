@@ -1557,5 +1557,6 @@
     "internal_transfer_status_pending": "Pendiente de revisión",
     "internal_transfer_status_rejected": "Rechazado",
     "internal_transfer_status_failed": "Fallo final",
-    "internal_transfer_not_received_refresh": "¿Transferencia aún no recibida? Haga clic aquí para actualizar"
+    "internal_transfer_not_received_refresh": "¿Transferencia aún no recibida? Haga clic aquí para actualizar",
+    "switch_account_verify_login": "Verificar e iniciar sesión"
 }
