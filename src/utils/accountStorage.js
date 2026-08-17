@@ -2,6 +2,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export const SAVED_ACCOUNTS_STORAGE_KEY = 'saved_accounts_v1'
 
+let accountMutationQueue = Promise.resolve()
+
+const enqueueAccountMutation = (mutation) => {
+    const result = accountMutationQueue.then(mutation, mutation)
+    accountMutationQueue = result.then(
+        () => undefined,
+        () => undefined,
+    )
+    return result
+}
+
 const normalizeEmail = (email) =>
     String(email || '')
         .replace(/\s+/g, '')
@@ -56,31 +67,45 @@ export const getSavedAccounts = async () => {
     }
 }
 
-export const setSavedAccounts = async (accounts) => {
+const writeSavedAccounts = async (accounts) => {
     const sanitized = Array.isArray(accounts) ? accounts.map(sanitizeAccount).filter(Boolean) : []
     await AsyncStorage.setItem(SAVED_ACCOUNTS_STORAGE_KEY, JSON.stringify(sanitized))
     return sanitized
 }
 
-export const saveAuthenticatedAccount = async ({ email, token, profile }) => {
-    const normalizedEmail = normalizeEmail(profile?.email || email)
-    if (!normalizedEmail || !token) return null
+export const setSavedAccounts = (accounts) =>
+    enqueueAccountMutation(() => writeSavedAccounts(accounts))
 
-    const accounts = await getSavedAccounts()
-    const existing = accounts.find((item) => item.email === normalizedEmail)
-    const nextAccount = sanitizeAccount({
-        ...existing,
-        email: normalizedEmail,
-        token,
-        name: profile?.preference?.nickname || existing?.name || '',
-        avatar: profile?.preference?.avatar || existing?.avatar || '',
-        updatedAt: Date.now(),
+export const saveAuthenticatedAccount = ({ email, token, profile }) =>
+    enqueueAccountMutation(async () => {
+        const requestedEmail = normalizeEmail(email)
+        const profileEmail = normalizeEmail(profile?.email)
+
+        if (requestedEmail && profileEmail && requestedEmail !== profileEmail) {
+            throw new Error('Authenticated profile does not match the requested account')
+        }
+
+        const normalizedEmail = profileEmail || requestedEmail
+        if (!normalizedEmail || !token) return null
+
+        const accounts = await getSavedAccounts()
+        const existing = accounts.find((item) => item.email === normalizedEmail)
+        const nextAccount = sanitizeAccount({
+            ...existing,
+            email: normalizedEmail,
+            token,
+            name: profile?.preference?.nickname || existing?.name || '',
+            avatar: profile?.preference?.avatar || existing?.avatar || '',
+            updatedAt: Date.now(),
+        })
+
+        const nextAccounts = [
+            nextAccount,
+            ...accounts.filter((item) => item.email !== normalizedEmail),
+        ]
+        await writeSavedAccounts(nextAccounts)
+        return nextAccount
     })
-
-    const nextAccounts = [nextAccount, ...accounts.filter((item) => item.email !== normalizedEmail)]
-    await setSavedAccounts(nextAccounts)
-    return nextAccount
-}
 
 export const getSavedAccount = async (email) => {
     const normalizedEmail = normalizeEmail(email)
@@ -88,13 +113,14 @@ export const getSavedAccount = async (email) => {
     return accounts.find((item) => item.email === normalizedEmail) || null
 }
 
-export const removeSavedAccount = async (email) => {
-    const normalizedEmail = normalizeEmail(email)
-    const accounts = await getSavedAccounts()
-    const nextAccounts = accounts.filter((item) => item.email !== normalizedEmail)
-    await setSavedAccounts(nextAccounts)
-    return nextAccounts
-}
+export const removeSavedAccount = (email) =>
+    enqueueAccountMutation(async () => {
+        const normalizedEmail = normalizeEmail(email)
+        const accounts = await getSavedAccounts()
+        const nextAccounts = accounts.filter((item) => item.email !== normalizedEmail)
+        await writeSavedAccounts(nextAccounts)
+        return nextAccounts
+    })
 
 export const getAccountDisplayName = (account) => {
     if (account?.name) return account.name
