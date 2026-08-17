@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 
@@ -12,7 +12,6 @@ import AppText from '@/components/AppText'
 import FormInput from '@/components/FormInput'
 import Icon from '@/components/Icon'
 import BackuconV2 from '@/assets/icon/BackuconV2'
-import EmailIcon from '@/assets/icon/EmailIcon'
 import LockIcon from '@/assets/icon/LockIcon'
 import { persistor, resetAppSession } from '@/store'
 import { setIsLoggedIn, setToken, setUserInfo, setUserType } from '@/store/slices/userslices'
@@ -36,22 +35,20 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 
-const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_\-+=<>?{}[\]~]{8,16}$/
 
 export default function ReverifyAccount({ navigation, route }) {
     const dispatch = useDispatch()
     const toast = useToast()
     const { t, i18n } = useTranslation()
-    const theme = useSelector((state) => state.user.theme)
     const [step, setStep] = useState(1)
-    const [email, setEmail] = useState(route?.params?.email || '')
+    const email = String(route?.params?.email || '')
+        .replace(/\s+/g, '')
+        .toLowerCase()
     const [account, setAccount] = useState(null)
     const [password, setPassword] = useState('')
     const [passwordVisible, setPasswordVisible] = useState(false)
-    const [emailError, setEmailError] = useState('')
     const [passwordError, setPasswordError] = useState('')
-    const [nextLoading, setNextLoading] = useState(false)
     const [codeLoading, setCodeLoading] = useState(false)
     const [loginLoading, setLoginLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
@@ -74,14 +71,8 @@ export default function ReverifyAccount({ navigation, route }) {
     })
 
     const handleBack = () => {
-        if (step === 3) {
-            resetField('code')
-            setStep(2)
-            return
-        }
         if (step === 2) {
-            setPassword('')
-            setPasswordError('')
+            resetField('code')
             setStep(1)
             return
         }
@@ -100,10 +91,19 @@ export default function ReverifyAccount({ navigation, route }) {
     }, [navigation, step, t])
 
     useEffect(() => {
+        let active = true
+
+        if (email) {
+            getSavedAccount(email).then((savedAccount) => {
+                if (active) setAccount(savedAccount)
+            })
+        }
+
         return () => {
+            active = false
             if (timerRef.current) clearInterval(timerRef.current)
         }
-    }, [])
+    }, [email])
 
     const startCountdown = () => {
         setCountdown(60)
@@ -118,34 +118,6 @@ export default function ReverifyAccount({ navigation, route }) {
                 return value - 1
             })
         }, 1000)
-    }
-
-    const handleNext = async () => {
-        if (nextLoading) return
-
-        const normalizedEmail = String(email || '')
-            .replace(/\s+/g, '')
-            .toLowerCase()
-        if (!EMAIL_REGEX.test(normalizedEmail)) {
-            setEmailError(t('switch_account_invalid_email'))
-            return
-        }
-
-        Keyboard.dismiss()
-        setNextLoading(true)
-        try {
-            const savedAccount = await getSavedAccount(normalizedEmail)
-            if (!savedAccount) {
-                setEmailError(t('switch_account_not_on_device'))
-                return
-            }
-            setEmail(normalizedEmail)
-            setAccount(savedAccount)
-            setEmailError('')
-            setStep(2)
-        } finally {
-            setNextLoading(false)
-        }
     }
 
     const handleSendCode = async ({ advance = false } = {}) => {
@@ -179,7 +151,7 @@ export default function ReverifyAccount({ navigation, route }) {
             setHasSentCode(true)
             startCountdown()
             toast.show({ message: t('bind_email_success_sent'), type: 'success' })
-            if (advance) setStep(3)
+            if (advance) setStep(2)
             return true
         } catch (error) {
             console.error('[ReverifyAccount] send code failed:', error)
@@ -258,52 +230,6 @@ export default function ReverifyAccount({ navigation, route }) {
 
             {step === 1 && (
                 <>
-                    <AppText
-                        className="text-[--color-text]"
-                        style={styles.stepTitle}
-                        fontFamily="semibold"
-                    >
-                        {t('switch_account_sign_in_title')}
-                    </AppText>
-                    <AppText className="text-[--color-text-weak]" style={styles.stepSubtitle}>
-                        {t('switch_account_sign_in_subtitle')}
-                    </AppText>
-                    <FormInput
-                        label={t('switch_account_email_label')}
-                        value={email}
-                        onChangeText={(value) => {
-                            setEmail(value.replace(/\s+/g, ''))
-                            if (emailError) setEmailError('')
-                        }}
-                        autoCapitalize="none"
-                        keyboardType="email-address"
-                        placeholder={t('switch_account_enter_email')}
-                        leftIcon={
-                            <EmailIcon
-                                size={proportionalScale(20)}
-                                fill={theme === 'light' ? '#AFAFAF' : '#8D8D8D'}
-                            />
-                        }
-                        error={emailError}
-                        containerStyle={styles.firstStepInput}
-                        inputWrapperStyle={styles.inputWrapper}
-                        inputStyle={styles.inputText}
-                        leftSlotStyle={styles.leftSlot}
-                    />
-                    <AppButton
-                        className="rounded-full"
-                        style={styles.nextButton}
-                        textStyle={styles.buttonText}
-                        loading={nextLoading}
-                        onPress={handleNext}
-                    >
-                        {t('switch_account_next')}
-                    </AppButton>
-                </>
-            )}
-
-            {step === 2 && (
-                <>
                     <View style={styles.profileCard}>
                         <SavedAccountAvatar avatar={account?.avatar} size={64} />
                         <AppText
@@ -311,10 +237,10 @@ export default function ReverifyAccount({ navigation, route }) {
                             style={styles.name}
                             fontFamily="medium"
                         >
-                            {getAccountDisplayName(account)}
+                            {getAccountDisplayName(account || { email })}
                         </AppText>
                         <AppText className="text-[--color-text-subtle]" style={styles.email}>
-                            {account?.email}
+                            {account?.email || email}
                         </AppText>
                         <View style={styles.statusBadge}>
                             <AppText
@@ -376,7 +302,7 @@ export default function ReverifyAccount({ navigation, route }) {
                         onPress={() =>
                             navigation.push('VerificationCode', {
                                 type: 'forget',
-                                email: account?.email,
+                                email,
                             })
                         }
                     >
@@ -391,7 +317,7 @@ export default function ReverifyAccount({ navigation, route }) {
                 </>
             )}
 
-            {step === 3 && (
+            {step === 2 && (
                 <>
                     <AppText
                         className="text-[--color-text]"
@@ -432,22 +358,6 @@ const styles = StyleSheet.create({
     screen: {
         paddingHorizontal: proportionalScale(24),
         paddingTop: proportionalVerticalScale(28),
-    },
-    stepTitle: {
-        marginTop: proportionalVerticalScale(32),
-        fontSize: proportionalFontScale(24),
-        lineHeight: proportionalVerticalScale(38),
-        fontWeight: '600',
-    },
-    stepSubtitle: {
-        marginTop: proportionalVerticalScale(10),
-        fontSize: proportionalFontScale(14),
-        lineHeight: proportionalVerticalScale(22),
-    },
-    firstStepInput: { marginTop: proportionalVerticalScale(38) },
-    nextButton: {
-        marginTop: proportionalVerticalScale(20),
-        height: proportionalVerticalScale(48),
     },
     buttonText: {
         fontSize: proportionalFontScale(16),
