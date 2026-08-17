@@ -472,6 +472,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         contentContainerStyle={styles.quoteScrollContent}
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
+                        removeClippedSubviews={false}
                     >
                         <TradeQuoteStatsPanel
                             activeMode="cryptoSpot"
@@ -530,6 +531,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             />
                         </View>
                         <ChartMarketPanel
+                            source="cryptoSpot"
                             symbol={currentUS?.symbol}
                             quoteUnit="USDT"
                             pricePrecision={Number(currentUS?.pricePrecision ?? 2)}

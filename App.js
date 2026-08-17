@@ -5,6 +5,7 @@ import RootRouter from '@/navigation'
 // [REGION-RWA-FILTER] 回退：删下一行 import
 import RegionCountryBootstrap from '@/components/RegionCountryBootstrap'
 import ContractWsV2Bootstrap from '@/components/ContractWsV2Bootstrap'
+import SpotOrderBookWhitelistBootstrap from '@/components/SpotOrderBookWhitelistBootstrap'
 import MiniTickerBootstrap from '@/features/market/realtime/MiniTickerBootstrap'
 import ServerClockBootstrap from '@/features/server-clock/ServerClockBootstrap'
 import { Provider } from 'react-redux'
@@ -29,6 +30,7 @@ export default function App() {
                 {/* [REGION-RWA-FILTER] 回退：删下一行组件 */}
                 <RegionCountryBootstrap />
                 <ContractWsV2Bootstrap />
+                <SpotOrderBookWhitelistBootstrap />
                 <ServerClockBootstrap />
                 <MiniTickerBootstrap />
                 <SafeAreaProvider>

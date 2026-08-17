@@ -584,6 +584,7 @@ export default function TradeContractDetails({ route }) {
                 contentContainerStyle={styles.quoteScrollContent}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
+                removeClippedSubviews={false}
             >
                 <TradeQuoteStatsPanel
                     activeMode={activeMode}
@@ -650,6 +651,14 @@ export default function TradeContractDetails({ route }) {
                 )}
                 {symbol ? (
                     <ChartMarketPanel
+                        source={
+                            isSpotCryptoDetailLayout
+                                ? 'cryptoSpot'
+                                : isRwaContractMode
+                                  ? 'rwaContract'
+                                  : 'cryptoContract'
+                        }
+                        contractType={resolvedContractType}
                         symbol={symbol}
                         quoteUnit="USDT"
                         pricePrecision={Number(precision ?? detailContract?.pricePrecision ?? 2)}

@@ -134,8 +134,14 @@ export function useSpotOrderBook(symbol) {
         const tickerStream = `${streamSymbol}@ticker`
 
         const unsubscribeOrderBook = spotSocketGateway.subscribeStream(obStream, (message) => {
-            const diff = message?.result
-            if (!diff) return
+            const raw = message?.result || message?.data
+            if (!raw || typeof raw !== 'object') return
+            const diff = {
+                ...raw,
+                a: raw.a || raw.asks,
+                b: raw.b || raw.bids,
+            }
+            if (!Array.isArray(diff.a) && !Array.isArray(diff.b)) return
 
             // 快照未就绪先缓冲
             if (!snapshotReadyRef.current) {
@@ -154,7 +160,7 @@ export function useSpotOrderBook(symbol) {
         })
 
         const unsubscribeTicker = spotSocketGateway.subscribeStream(tickerStream, (message) => {
-            const close = message?.result?.c
+            const close = message?.result?.c ?? message?.data?.c
             if (close != null && close !== '') {
                 setLatestPrice(String(close))
             }

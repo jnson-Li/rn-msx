@@ -1,4 +1,4 @@
-import React, { memo } from 'react'
+import React, { memo, useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -13,8 +13,22 @@ const scaleUp = (n) => proportionalScale(n)
 const scaleUpV = (n) => proportionalVerticalScale(n)
 const scaleUpFont = (n) => proportionalFontScale(n)
 
+const VISIBLE_ROWS = 50
+const PLACEHOLDER_TRADE = {
+    time: '--',
+    side: '',
+    sideLabel: '--',
+    price: '--',
+    quantity: '--',
+}
+
 const TradeRow = memo(function TradeRow({ time, side, price, quantity, sideLabel }) {
-    const isBuy = side === 'buy'
+    const sideClass =
+        side === 'buy'
+            ? 'text-[--color-text-up]'
+            : side === 'sell'
+              ? 'text-[--color-text-down]'
+              : 'text-[--color-text]'
     return (
         <View style={styles.row}>
             <AppText
@@ -25,7 +39,7 @@ const TradeRow = memo(function TradeRow({ time, side, price, quantity, sideLabel
                 {time}
             </AppText>
             <AppText
-                className={isBuy ? 'text-[--color-text-up]' : 'text-[--color-text-down]'}
+                className={sideClass}
                 style={styles.cellSide}
             >
                 {sideLabel}
@@ -69,6 +83,12 @@ function ChartLatestTrades({
         })
     }
 
+    const displayTrades = useMemo(() => {
+        const list = Array.isArray(trades) ? trades.slice(0, VISIBLE_ROWS) : []
+        if (list.length >= VISIBLE_ROWS) return list
+        return list.concat(Array.from({ length: VISIBLE_ROWS - list.length }, () => null))
+    }, [trades])
+
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -101,20 +121,44 @@ function ChartLatestTrades({
             </View>
 
             <View style={styles.list}>
-                {trades.map((item, index) => (
-                    <TradeRow
-                        key={`${item.ts ?? index}-${item.price}-${item.quantity}-${item.side}`}
-                        time={item.time ?? '--'}
-                        side={item.side}
-                        sideLabel={
-                            item.side === 'sell'
-                                ? t('swaptrade_home_txs_sell')
-                                : t('swaptrade_home_txs_buy')
-                        }
-                        price={formatPrice(item.price)}
-                        quantity={item.quantity != null ? String(item.quantity) : '--'}
-                    />
-                ))}
+                {displayTrades.map((item, index) => {
+                    if (!item) {
+                        return (
+                            <TradeRow
+                                key={`pad-${index}`}
+                                time={PLACEHOLDER_TRADE.time}
+                                side={PLACEHOLDER_TRADE.side}
+                                sideLabel={PLACEHOLDER_TRADE.sideLabel}
+                                price={PLACEHOLDER_TRADE.price}
+                                quantity={PLACEHOLDER_TRADE.quantity}
+                            />
+                        )
+                    }
+                    const side = item.side === 'buy' || item.side === 'sell' ? item.side : ''
+                    return (
+                        <TradeRow
+                            key={
+                                item.id ??
+                                `${item.ts ?? index}-${item.price}-${item.quantity}-${side}`
+                            }
+                            time={item.time ?? '--'}
+                            side={side}
+                            sideLabel={
+                                side === 'sell'
+                                    ? t('swaptrade_home_txs_sell')
+                                    : side === 'buy'
+                                      ? t('swaptrade_home_txs_buy')
+                                      : '--'
+                            }
+                            price={formatPrice(item.price)}
+                            quantity={
+                                item.quantity != null && item.quantity !== ''
+                                    ? String(item.quantity)
+                                    : '--'
+                            }
+                        />
+                    )
+                })}
             </View>
         </View>
     )

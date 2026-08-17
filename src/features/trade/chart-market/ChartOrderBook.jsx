@@ -19,7 +19,7 @@ const scaleUpFont = (n) => proportionalFontScale(n)
 
 const ROW_HEIGHT = scaleUpV(20)
 const ROW_GAP = scaleUpV(2)
-const VISIBLE_ROWS = 19
+const VISIBLE_ROWS = 50
 
 function formatPrice(value, precision = 2) {
     const n = Number(value)
@@ -129,7 +129,7 @@ function ChartOrderBook({
     const displayBids = useMemo(() => bids.slice(0, VISIBLE_ROWS), [bids])
     const askDepths = useMemo(() => computeDepths(displayAsks), [displayAsks])
     const bidDepths = useMemo(() => computeDepths(displayBids), [displayBids])
-    const rowCount = Math.max(displayAsks.length, displayBids.length, 1)
+    const rowCount = VISIBLE_ROWS
 
     const handleStepPress = useCallback(() => {
         if (!steps.length) return
@@ -153,7 +153,7 @@ function ChartOrderBook({
         : t('swaptrade_home_txs_buy')
 
     return (
-        <View style={styles.container}>
+        <View style={styles.container} collapsable={false}>
             <View style={styles.header}>
                 <AppText
                     className="text-[--color-text-weak]"
@@ -202,7 +202,7 @@ function ChartOrderBook({
                         const amount = level?.[1]
                         return (
                             <AskRow
-                                key={`ask-${index}-${price ?? 'empty'}`}
+                                key={`ask-${index}-${price ?? 'empty'}-${amount ?? ''}`}
                                 price={
                                     price != null ? formatPrice(price, pricePrecision) : '--'
                                 }
@@ -220,7 +220,7 @@ function ChartOrderBook({
                         const amount = level?.[1]
                         return (
                             <BidRow
-                                key={`bid-${index}-${price ?? 'empty'}`}
+                                key={`bid-${index}-${price ?? 'empty'}-${amount ?? ''}`}
                                 price={
                                     price != null ? formatPrice(price, pricePrecision) : '--'
                                 }

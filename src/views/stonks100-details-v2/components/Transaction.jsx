@@ -51,7 +51,7 @@ import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import MsxSpotOrderBook from '@/views/spot-details/components/MsxSpotOrderBook'
-import { useRwaSpotOrderBookMock } from '@/views/stonks100-details-v2/hooks/useRwaSpotOrderBookMock'
+import { useRwaSpotOrderBook } from '@/views/stonks100-details-v2/hooks/useRwaSpotOrderBook'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
@@ -133,9 +133,8 @@ const Transaction = memo(({ currentUS }) => {
         asks: orderBookAsks,
         bids: orderBookBids,
         latestPrice: orderBookLatestPrice,
-    } = useRwaSpotOrderBookMock(currentUS?.symbol, {
-        basePrice: market?.latestPrice ?? currentUS?.price,
-    })
+        serverAggregated: orderBookServerAggregated,
+    } = useRwaSpotOrderBook(currentUS?.symbol)
     const { contentVisible: openingContentVisible } = useTradeOpeningCountdownGate({
         mode: 'spot',
         symbol: currentUS?.symbol,
@@ -1230,6 +1229,7 @@ const Transaction = memo(({ currentUS }) => {
                     asks={orderBookAsks}
                     bids={orderBookBids}
                     latestPrice={orderBookLatestPrice}
+                    serverAggregated={orderBookServerAggregated}
                 />
             </View>
 

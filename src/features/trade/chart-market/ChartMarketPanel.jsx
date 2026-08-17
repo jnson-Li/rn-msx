@@ -1,14 +1,13 @@
-import React, { memo, useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
+import { toChartOrderBookLevels } from '@/features/trade/chart-market/aggregateOrderBookLevels'
 import ChartLatestTrades from '@/features/trade/chart-market/ChartLatestTrades'
 import ChartOrderBook from '@/features/trade/chart-market/ChartOrderBook'
-import {
-    USE_CHART_MARKET_MOCK,
-    getChartMarketMock,
-} from '@/features/trade/chart-market/mock/chartMarketMock'
+import { useChartMarketLatestTrades } from '@/features/trade/chart-market/useChartMarketLatestTrades'
+import { useChartMarketOrderBook } from '@/features/trade/chart-market/useChartMarketOrderBook'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -26,29 +25,45 @@ const SUB_TABS = {
 
 /**
  * K 线行情页底部「订单簿 | 最新成交」面板。
- * 首期默认走 mock（USE_CHART_MARKET_MOCK）；真实 REST/WS 接入点见 mock/chartMarketMock.js。
+ * source 为 rwa / cryptoSpot / rwaContract / cryptoContract 时接实盘订单簿与最新成交。
  */
 function ChartMarketPanel({
     symbol,
     baseUnit,
     quoteUnit = 'USDT',
     pricePrecision = 2,
-    basePrice,
+    source,
+    contractType,
 }) {
     const { t } = useTranslation()
     const [activeSubTab, setActiveSubTab] = useState(SUB_TABS.ORDERBOOK)
-    const [selectedStep, setSelectedStep] = useState(null)
 
-    const mock = useMemo(() => {
-        if (!USE_CHART_MARKET_MOCK) return null
-        return getChartMarketMock({ symbol, basePrice })
-    }, [symbol, basePrice])
+    const liveOrderBook = useChartMarketOrderBook({
+        source,
+        symbol,
+        contractType,
+    })
+    const trades = useChartMarketLatestTrades({
+        source,
+        symbol,
+    })
 
-    const steps = mock?.steps ?? []
-    const asks = mock?.asks ?? []
-    const bids = mock?.bids ?? []
-    const trades = mock?.trades ?? []
-    const activeStep = selectedStep ?? mock?.selectedStep ?? steps[0] ?? null
+    const steps = liveOrderBook.steps ?? []
+    const rawAsks = liveOrderBook.asks ?? []
+    const rawBids = liveOrderBook.bids ?? []
+    const selectedStep = liveOrderBook.selectedStep ?? steps[0] ?? null
+    const serverAggregated = liveOrderBook.serverAggregated ?? true
+
+    const { asks, bids } = useMemo(
+        () =>
+            toChartOrderBookLevels({
+                asks: rawAsks,
+                bids: rawBids,
+                selectedStep,
+                serverAggregated,
+            }),
+        [rawAsks, rawBids, selectedStep, serverAggregated],
+    )
 
     const resolvedBaseUnit = useMemo(() => {
         if (baseUnit) return String(baseUnit).replace(/USDT$/i, '')
@@ -58,9 +73,12 @@ function ChartMarketPanel({
         return raw.replace(/USDT$/i, '')
     }, [baseUnit, symbol])
 
-    const handleSelectStep = useCallback((step) => {
-        setSelectedStep(step)
-    }, [])
+    const handleSelectStep = useCallback(
+        (step) => {
+            liveOrderBook.setSelectedStep(step)
+        },
+        [liveOrderBook.setSelectedStep],
+    )
 
     const tabList = useMemo(
         () => [
@@ -107,7 +125,7 @@ function ChartMarketPanel({
                     bids={bids}
                     baseUnit={resolvedBaseUnit}
                     steps={steps}
-                    selectedStep={activeStep}
+                    selectedStep={selectedStep}
                     onSelectStep={handleSelectStep}
                     pricePrecision={pricePrecision}
                 />
@@ -145,4 +163,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default memo(ChartMarketPanel)
+export default ChartMarketPanel

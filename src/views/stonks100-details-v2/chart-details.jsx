@@ -444,6 +444,7 @@ const Stonks100ChartDetails = ({ route }) => {
                         contentContainerStyle={styles.quoteScrollContent}
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
+                        removeClippedSubviews={false}
                     >
                         <TradeQuoteStatsPanel
                             activeMode="spot"
@@ -496,6 +497,7 @@ const Stonks100ChartDetails = ({ route }) => {
                             />
                         </View>
                         <ChartMarketPanel
+                            source="rwa"
                             symbol={currentUS?.symbol}
                             quoteUnit="USDT"
                             pricePrecision={Number(currentUS?.pricePrecision ?? 2)}
