@@ -42,6 +42,7 @@ import {
 } from '@/utils/size-matters'
 
 import { getDetailPageColors } from '@/theme/detailTheme'
+import { ChartMarketPanel } from '@/features/trade/chart-market'
 
 const EDGE_BACK_GESTURE_WIDTH = 28
 const CHART_HEIGHT_SCREEN_RATIO = 0.7
@@ -595,6 +596,7 @@ export default function TradeContractDetails({ route }) {
                 contentContainerStyle={styles.quoteScrollContent}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
+                removeClippedSubviews={false}
             >
                 <TradeQuoteStatsPanel
                     activeMode={activeMode}
@@ -659,6 +661,22 @@ export default function TradeContractDetails({ route }) {
                 ) : (
                     <View style={{ height: chartHeight }} />
                 )}
+                {symbol ? (
+                    <ChartMarketPanel
+                        source={
+                            isSpotCryptoDetailLayout
+                                ? 'cryptoSpot'
+                                : isRwaContractMode
+                                  ? 'rwaContract'
+                                  : 'cryptoContract'
+                        }
+                        contractType={resolvedContractType}
+                        symbol={symbol}
+                        quoteUnit="USDT"
+                        pricePrecision={Number(precision ?? detailContract?.pricePrecision ?? 2)}
+                        basePrice={market?.latestPrice}
+                    />
+                ) : null}
             </ScrollView>
 
             {!isSpotCryptoDetailLayout ? (

@@ -64,7 +64,8 @@ export function useContractOrderBookSnapshot({ symbol, contractType, step, isV2 
             lastUpdateIdEnd: null,
         })
         setLastUpdatedAt(0)
-    }, [symbol, contractType, step])
+        // 换步进不清空：保留上一档快照直到新请求返回，避免 K 线详情 ScrollView 高度骤降弹回顶部
+    }, [symbol, contractType])
 
     useEffect(() => {
         fetchSnapshot()
