@@ -368,7 +368,7 @@ export default function ReverifyAccount({ navigation, route }) {
                         loading={codeLoading}
                         onPress={() => handleSendCode({ advance: true })}
                     >
-                        验证并登录
+                        {t('switch_account_verify_login')}
                     </AppButton>
 
                     <Pressable
