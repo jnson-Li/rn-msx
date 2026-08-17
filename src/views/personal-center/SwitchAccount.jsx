@@ -100,7 +100,8 @@ export default function SwitchAccount({ navigation }) {
 
         try {
             previousToken = (await AsyncStorage.getItem('token')) || ''
-            // request 拦截器从 AsyncStorage 读取 token，因此先临时切到候选 token。
+
+            // 请求拦截器从 AsyncStorage 取 token，先临时切到候选账号。
             await AsyncStorage.setItem('token', account.token)
             syncToken(account.token)
 
@@ -130,16 +131,15 @@ export default function SwitchAccount({ navigation }) {
                 error?.isUnauthorized || error?.code === 401 || error?.response?.status === 401
 
             if (unauthorized) {
-                await clearServiceToken()
-                await AsyncStorage.removeItem('token')
-                syncToken('')
-                dispatch(resetAppSession())
+                // 候选 token 失效时恢复原账号，让用户取消重新验证后仍可正常返回。
+                if (previousToken) {
+                    await AsyncStorage.setItem('token', previousToken)
+                } else {
+                    await AsyncStorage.removeItem('token')
+                }
+                syncToken(previousToken)
                 dispatch(setLoginOrRegister('login'))
-                await persistor.flush()
-                navigation.navigate('Login', {
-                    accountFlow: 'reauth',
-                    email: account.email,
-                })
+                navigation.navigate('ReverifyAccount', { email: account.email })
                 return
             }
 
@@ -365,7 +365,7 @@ export default function SwitchAccount({ navigation }) {
                 statusBarTranslucent
             >
                 <View style={styles.overlay}>
-                    <View className="bg-[--modal-bg-color]" style={styles.loadingCard}>
+                    <View className="bg-[--bg-color]" style={styles.loadingCard}>
                         <Spinner size="large" color="green" />
                         <AppText
                             className="text-[--color-text]"

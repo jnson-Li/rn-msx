@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Pressable, ActivityIndicator, Keyboard, Platform, StyleSheet } from 'react-native'
+import { View, Pressable, Keyboard, Platform, StyleSheet } from 'react-native'
 import { useForm, Controller } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import { get as getPasskey, isSupported as isPasskeySupported } from 'react-nati
 import { isAndroidPasskeySupported, isPasskeyUserCancelled } from '@/utils/passkeySupport'
 import { loginBegin, loginFinish } from '@/api/pass-key'
 import PassKeyLoginFailedModal from './PassKeyLoginFailedModal'
+import LoginEmailCodeField from './LoginEmailCodeField'
 import translations from './code-info'
 import { md5Password } from '@/utils/crypto'
 import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
@@ -110,15 +111,6 @@ const styles = StyleSheet.create({
     },
     rightSlotMedium: {
         minWidth: proportionalScale(24),
-    },
-    sendCodeButton: {
-        borderRadius: proportionalScale(8),
-        paddingHorizontal: proportionalScale(8),
-        paddingVertical: proportionalVerticalScale(8),
-    },
-    sendCodeText: {
-        fontSize: proportionalFontScale(12),
-        // lineHeight: proportionalVerticalScale(16),
     },
     actionButton: {
         marginTop: proportionalVerticalScale(32),
@@ -239,7 +231,7 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
     }
     const storeData = async (value, loginEmail) => {
         try {
-            if (accountFlow === 'add') {
+            if (accountFlow === 'add' || accountFlow === 'reauth') {
                 await clearServiceToken()
                 dispatch(resetAppSession())
             }
@@ -775,7 +767,7 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                 <Pressable onPress={stepBack}>
                     <LoginBack size={proportionalScale(26)} />
                 </Pressable>
-                {step === 1 && (
+                {step === 1 && accountFlow !== 'reauth' && (
                     <Pressable onPress={() => dispatch(setLoginOrRegister('register'))}>
                         <AppText
                             className="text-[16px] font-medium text-[--color-text-green-deep]"
@@ -929,83 +921,17 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                     )}
 
                     {step === 3 && (
-                        <>
-                            <AppText
-                                className="pb-8 text-[14px] text-[--color-text-weak]"
-                                style={styles.descriptionText}
-                                fontFamily="regular"
-                                useFontForAllLanguages
-                            >
-                                {t_local.stonks_input_email_2 +
-                                    ' ' +
-                                    maskEmail(formData.email || getValues('email')) +
-                                    ' ' +
-                                    t_local.stonks_received_verification_code}
-                            </AppText>
-
-                            <Controller
-                                control={control}
-                                name="code"
-                                rules={{
-                                    validate: (value) => {
-                                        const num = /^\d{6}$/.test(value || '')
-                                        return num || t_local.login_code_check
-                                    },
-                                }}
-                                render={({ field: { onChange, onBlur, value } }) => (
-                                    <FormInput
-                                        label={t_local.security_email_code}
-                                        value={value}
-                                        onChangeText={(text) =>
-                                            handleFieldChange('code', text, onChange)
-                                        }
-                                        onBlur={onBlur}
-                                        placeholder={t_local.stonks_input_captcha}
-                                        keyboardType="number-pad"
-                                        error={getFieldError('code', value)}
-                                        rightIcon={
-                                            codeLoading ? (
-                                                <ActivityIndicator size="small" />
-                                            ) : (
-                                                <Pressable
-                                                    className={`rounded-lg px-2 py-2 ${
-                                                        countdown > 0
-                                                            ? 'bg-[--color-text-placeholder]'
-                                                            : 'bg-[--color-text-green]'
-                                                    }`}
-                                                    style={styles.sendCodeButton}
-                                                    onPress={() => {
-                                                        if (countdown > 0) return
-                                                        handleSendCode()
-                                                    }}
-                                                >
-                                                    <AppText
-                                                        className={`text-[12px] font-medium ${
-                                                            countdown > 0
-                                                                ? 'text-[--color-text-subtle]'
-                                                                : 'text-[#000]'
-                                                        }`}
-                                                        style={styles.sendCodeText}
-                                                        fontFamily="medium"
-                                                        useFontForAllLanguages
-                                                    >
-                                                        {countdown > 0
-                                                            ? `${t_local.login_code_time + countdown}S`
-                                                            : !firstMAC
-                                                              ? t_local.login_send_code
-                                                              : t_local.login_resend_code}
-                                                    </AppText>
-                                                </Pressable>
-                                            )
-                                        }
-                                        labelStyle={styles.label}
-                                        inputWrapperStyle={styles.inputWrapper}
-                                        inputStyle={styles.inputText}
-                                        errorStyle={styles.errorText}
-                                    />
-                                )}
-                            />
-                        </>
+                        <LoginEmailCodeField
+                            control={control}
+                            errors={errors}
+                            clearErrors={clearErrors}
+                            email={formData.email || getValues('email')}
+                            tLocal={t_local}
+                            codeLoading={codeLoading}
+                            countdown={countdown}
+                            hasSentCode={firstMAC}
+                            onSendCode={handleSendCode}
+                        />
                     )}
                     {step === 4 && (
                         <>

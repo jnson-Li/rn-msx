@@ -38,7 +38,7 @@ export const getSavedAccounts = async () => {
         }, [])
 
         // 旧版本保存过本地密码校验材料。首次读取时立即重写，
-        // 只保留账号、token 和展示资料。
+        // 只保留账号 token 与展示资料。
         if (
             parsed.some(
                 (item) =>
