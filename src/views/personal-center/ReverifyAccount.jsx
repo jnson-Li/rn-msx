@@ -163,16 +163,25 @@ export default function ReverifyAccount({ navigation, route }) {
     }
 
     const finishSwitch = async (token) => {
+        const profileRes = await getUserProfile({
+            skipUnauthorizedLogout: true,
+            authToken: token,
+        })
+        const profileEmail = String(profileRes?.data?.email || '')
+            .replace(/\s+/g, '')
+            .toLowerCase()
+        if (!profileRes?.data || profileEmail !== email) {
+            throw new Error('Authenticated profile does not match the requested account')
+        }
+
+        await saveAuthenticatedAccount({ email, token, profile: profileRes.data })
         await clearServiceToken()
-        dispatch(resetAppSession())
         await AsyncStorage.setItem('token', token)
         syncToken(token)
+        dispatch(resetAppSession())
         dispatch(setToken(token))
         dispatch(setIsLoggedIn(true))
-
-        const profileRes = await getUserProfile()
-        if (profileRes?.data) dispatch(setUserInfo(profileRes.data))
-        await saveAuthenticatedAccount({ email, token, profile: profileRes?.data })
+        dispatch(setUserInfo(profileRes.data))
 
         getUserType({ email })
             .then((response) => {
