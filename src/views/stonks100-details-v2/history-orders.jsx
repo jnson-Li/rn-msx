@@ -353,11 +353,12 @@ const Stonks100HistoryOrdersV2 = () => {
                         fillContainer
                         nestedInScrollView={false}
                         removeBottomPadding
+                        source="spot"
                     />
                 ) : activeTab === TABS.HISTORY_ORDER ? (
-                    <OrderHistory fillContainer removeTopPadding />
+                    <OrderHistory fillContainer removeTopPadding source="spot" />
                 ) : (
-                    <OrderHistory statusFilter={2} fillContainer removeTopPadding />
+                    <OrderHistory statusFilter={2} fillContainer removeTopPadding source="spot" />
                 )}
             </View>
 
