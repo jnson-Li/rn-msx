@@ -1449,6 +1449,7 @@
     "time_yesterday": "Вчера {{time}}",
     "msg_center_title": "Центр сообщений",
     "msg_center_article": "Статья",
+    "msg_center_published_at": "Опубликовано {{date}}",
     "msg_center_filter_title": "Выбрать категорию",
     "msg_center_filter_all": "Все",
     "msg_center_clean_confirm_title": "Отметить все как прочитанные?",

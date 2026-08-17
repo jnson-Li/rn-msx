@@ -44,6 +44,7 @@ const TypedBottomCard = BottomCard as React.ComponentType<
         scrollEnabled?: boolean
         clickisable?: boolean
         handleDismiss?: () => void
+        handleChanges?: (isOpen: boolean, index?: number) => void
         themeOverride?: TransferAuthModalThemeMode
     }>
 >
@@ -107,6 +108,8 @@ export function TransferAuthModal({
     const { t } = useTranslation()
     const bottomCardRef = useRef<BottomCardRef | null>(null)
     const presentedRef = useRef(false)
+    const presentedReadyRef = useRef(false)
+    const pendingCloseRef = useRef(false)
     const skipDismissCancelRef = useRef(false)
     const colors = useMemo(() => getTransferAuthModalColors(theme), [theme])
 
@@ -223,17 +226,32 @@ export function TransferAuthModal({
     useEffect(() => {
         if (visible) {
             skipDismissCancelRef.current = false
+            pendingCloseRef.current = false
             if (!presentedRef.current) {
                 presentedRef.current = true
+                presentedReadyRef.current = false
                 bottomCardRef.current?.open()
             }
             return
         }
 
-        if (presentedRef.current) {
+        if (!presentedRef.current) return
+
+        // 自动提交太快时，present 还没完成就 dismiss 会把弹层卡在空内容上
+        if (presentedReadyRef.current) {
             skipDismissCancelRef.current = true
             bottomCardRef.current?.close()
+            return
         }
+
+        pendingCloseRef.current = true
+        const timer = setTimeout(() => {
+            if (!pendingCloseRef.current) return
+            pendingCloseRef.current = false
+            skipDismissCancelRef.current = true
+            bottomCardRef.current?.close()
+        }, 400)
+        return () => clearTimeout(timer)
     }, [visible])
 
     useEffect(() => {
@@ -246,12 +264,25 @@ export function TransferAuthModal({
 
     const handleDismiss = useCallback(() => {
         presentedRef.current = false
+        presentedReadyRef.current = false
+        pendingCloseRef.current = false
         if (!skipDismissCancelRef.current) {
             onCancel()
         }
         skipDismissCancelRef.current = false
         onDismissComplete?.()
     }, [onCancel, onDismissComplete])
+
+    const handleChanges = useCallback((isOpen: boolean) => {
+        if (!isOpen) return
+        presentedReadyRef.current = true
+        if (!pendingCloseRef.current) return
+        pendingCloseRef.current = false
+        skipDismissCancelRef.current = true
+        requestAnimationFrame(() => {
+            bottomCardRef.current?.close()
+        })
+    }, [])
 
     const handlePaste = useCallback(async () => {
         try {
@@ -269,6 +300,7 @@ export function TransferAuthModal({
             scrollEnabled={false}
             clickisable={!loading}
             handleDismiss={handleDismiss}
+            handleChanges={handleChanges}
             themeOverride={theme}
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -369,6 +401,7 @@ export function TransferAuthModal({
                         </>
                     )}
 
+                    {request?.type === 'deposit' ? (
                     <View style={baseStyles.actions}>
                         <AppButton
                             type="darkgray"
@@ -395,6 +428,11 @@ export function TransferAuthModal({
                             </AppButton>
                         ) : null}
                     </View>
+                    ) : !isBlocked ? (
+                        <View style={baseStyles.autoSubmitLoader}>
+                            <ActivityIndicator size="small" color={colors.loader} />
+                        </View>
+                    ) : null}
                 </View>
             </TouchableWithoutFeedback>
         </TypedBottomCard>
@@ -485,6 +523,12 @@ const baseStyles = StyleSheet.create({
         marginBottom: proportionalVerticalScale(12),
         fontSize: proportionalFontScale(12),
         lineHeight: proportionalVerticalScale(18),
+    },
+    autoSubmitLoader: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: proportionalVerticalScale(48),
+        marginTop: proportionalVerticalScale(8),
     },
     actions: {
         flexDirection: 'row',

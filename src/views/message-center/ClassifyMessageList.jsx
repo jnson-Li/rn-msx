@@ -356,6 +356,9 @@ export default function ClassifyMessageList() {
             title,
             id: item?.id,
             classKey,
+            // 详情页优先用这个时间：帮助中心文章接口只有文章自己的 publishTime，
+            // 不带过去两个页面显示的时间会对不上
+            ctime: item?.ctime,
             // 带上列表当前的页码与筛选状态，方便详情页回带
             pageIndex: pageRef.current,
             subType: selectedSubType,

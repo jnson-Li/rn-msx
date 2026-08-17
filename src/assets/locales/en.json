@@ -1488,6 +1488,7 @@
     "time_yesterday": "Yesterday {{time}}",
     "msg_center_title": "Message Center",
     "msg_center_article": "Article",
+    "msg_center_published_at": "Published {{date}}",
     "msg_center_filter_title": "Select Category",
     "msg_center_filter_all": "All",
     "msg_center_clean_confirm_title": "Mark all as read?",

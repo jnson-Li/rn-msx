@@ -58,7 +58,23 @@ const articleRenderers = {
     table: ArticleTable,
 }
 
-// 两个详情接口字段名不完全一致，统一成页面使用的 actualTitle / actualContent
+// 小于该值的数字时间戳只能是秒（1e11 毫秒 = 1973 年，1e11 秒 = 5138 年）
+const SECONDS_TIMESTAMP_MAX = 1e11
+
+// 站内信 ctime 是毫秒，帮助中心 publishTime 是秒（如 1786588560），
+// 直接丢给 dayjs 会被当成毫秒解析成 1970 年。
+const toMillis = (value) => {
+    if (value == null || value === '') return null
+
+    const timestamp = Number(value)
+    // 非数字（例如 '2026-08-14 10:00'）原样交给 dayjs 自己解析
+    if (!Number.isFinite(timestamp)) return value
+    if (timestamp <= 0) return null
+
+    return timestamp < SECONDS_TIMESTAMP_MAX ? timestamp * 1000 : timestamp
+}
+
+// 两个详情接口字段名不完全一致，统一成页面使用的 actualTitle / actualContent / actualCtime
 const normalizeDetail = (raw) => {
     const detail = raw ?? {}
 
@@ -66,6 +82,8 @@ const normalizeDetail = (raw) => {
         ...detail,
         actualTitle: detail.actualTitle ?? detail.title ?? '',
         actualContent: detail.actualContent ?? detail.content ?? '',
+        // 站内信详情（/stat-msg/detail）给 ctime，帮助中心文章（/help-center/article/detail）给 publishTime
+        actualCtime: toMillis(detail.ctime || detail.publishTime),
     }
 }
 
@@ -77,9 +95,13 @@ const MessageDetail = ({ route }) => {
     const [loadError, setLoadError] = useState(false)
     const [isEmpty, setIsEmpty] = useState(false)
     const { t, i18n } = useTranslation()
-    const { alias, title, id, uniqueId, classKey } = route?.params ?? {}
+    const { alias, title, id, uniqueId, classKey, ctime } = route?.params ?? {}
     const { width } = useWindowDimensions()
     const contentWidth = Math.max(width - CONTENT_HORIZONTAL_PADDING * 2, 0)
+    // 列表页带过来的消息时间优先。帮助中心文章接口只返回文章自己的 publishTime，
+    // 那是「文章发布时刻」，跟列表展示的「消息时刻」不是同一个时间，不对齐两页会打架。
+    // 没有时间时 formatRelativeTime 返回空串，此时整行不渲染，避免只剩「发布于」。
+    const publishedAt = formatRelativeTime(toMillis(ctime) ?? messageDetails?.actualCtime, t)
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
@@ -289,14 +311,16 @@ const MessageDetail = ({ route }) => {
                     >
                         {messageDetails?.actualTitle ?? ''}
                     </AppText>
-                    <AppText
-                        className="text-[--color-text-weak]"
-                        fontFamily="regular"
-                        useFontForAllLanguages
-                        style={styles.publishTime}
-                    >
-                        发布于 {formatRelativeTime(messageDetails?.ctime, t)}
-                    </AppText>
+                    {!!publishedAt && (
+                        <AppText
+                            className="text-[--color-text-weak]"
+                            fontFamily="regular"
+                            useFontForAllLanguages
+                            style={styles.publishTime}
+                        >
+                            {t('msg_center_published_at', { date: publishedAt })}
+                        </AppText>
+                    )}
                     <RenderHTML
                         contentWidth={contentWidth}
                         source={{

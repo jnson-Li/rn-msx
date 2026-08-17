@@ -1471,6 +1471,7 @@
     "time_yesterday": "昨日 {{time}}",
     "msg_center_title": "メッセージセンター",
     "msg_center_article": "記事",
+    "msg_center_published_at": "公開日:{{date}}",
     "msg_center_filter_title": "カテゴリを選択",
     "msg_center_filter_all": "すべて",
     "msg_center_clean_confirm_title": "すべて既読にしますか？",
