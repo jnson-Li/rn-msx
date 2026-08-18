@@ -23,6 +23,9 @@ import { navigateSearchTradingItem } from '@/utils/searchItemNav'
 import { Image } from 'expo-image'
 import { AlertIcon } from '@/assets/icon'
 import AppText from '@/components/AppText'
+import HomeFloatingResource from '@/features/resource-position/components/HomeFloatingResource'
+import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
+import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 
 const styles = StyleSheet.create({
     page: {
@@ -68,6 +71,9 @@ export default function HomePage() {
     const [searchVisible, setSearchVisible] = useState(false)
     const [hintText, setHintText] = useState('')
     const [unreadCount, setUnreadCount] = useState(0)
+
+    // 站内资源位弹窗（首页）
+    useResourcePopup(RESOURCE_PAGE.HOME)
     // 未登录时强制默认头像：登出后在途 profile 仍可能把 userInfo 写回，不能只看 preference.avatar
     const avatarSource =
         isLoggedIn && userInfo?.preference?.avatar
@@ -147,9 +153,7 @@ export default function HomePage() {
                 <Pressable onPress={() => showCustomerService()}>
                     <HomeService />
                 </Pressable>
-                <Pressable
-                    onPress={() => requireLogin(() => navigation.navigate('MessageCenter'))}
-                >
+                <Pressable onPress={() => requireLogin(() => navigation.navigate('MessageCenter'))}>
                     <View className="relative" style={styles.alertIcon}>
                         <AlertIcon />
                         {unreadCount > 0 && (
@@ -195,6 +199,7 @@ export default function HomePage() {
                     onPressOpenSearch={() => setSearchVisible(true)}
                 />
             </ScrollView>
+            <HomeFloatingResource />
             <SearchPanel
                 visible={searchVisible}
                 onClose={() => setSearchVisible(false)}

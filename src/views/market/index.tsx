@@ -10,6 +10,8 @@ import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
+import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
+import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import { getFavoriteRecommendList } from '@/api/favorite'
 import { setRecommendList } from '@/store/slices/favorite-slice'
 import { setSceneActiveMainTab } from '@/store/slices/market-slice'
@@ -168,6 +170,9 @@ function MarketFilterTabs({
 
 export default function MarketScreen({ route }: Props) {
     const dispatch = useDispatch<AppDispatch>()
+
+    // 站内资源位弹窗（行情页）
+    useResourcePopup(RESOURCE_PAGE.MARKET)
     const navigation = useNavigation<any>()
     const hasConsumedInitialTabRef = useRef(false)
     const isInteractingWithCategoryTabsRef = useRef(false)

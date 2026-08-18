@@ -39,6 +39,8 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 import RecentRechargeStatus from './components/RecentRechargeStatus'
 import { TopTabsBar } from '@/components/Toptabs'
 import { xcardRechargeRate } from '@/api/xcard'
+import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
+import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
@@ -424,6 +426,8 @@ const MarginBalanceCard = ({ navigation, snapshotData }) => {
 // 主页面
 // ─────────────────────────────────────────────────────────────
 export default function AccountPage({ route, navigation }) {
+    // 站内资源位弹窗（资产页）
+    useResourcePopup(RESOURCE_PAGE.ASSETS)
     const [activeTab, setActiveTab] = useState(0)
     const [activeInvestTab, setActiveInvestTab] = useState(0) // 0现货 1合约 2 Pre-IPO
     const [ipoList, setIpoList] = useState([])

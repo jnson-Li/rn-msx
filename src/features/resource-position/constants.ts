@@ -1,0 +1,91 @@
+/**
+ * 站内资源位（弹窗 / 首页右下角浮窗）常量。
+ *
+ * 语义来源：《MSX 站内资源位管理 MRD》+ 后端《MSX APP Resource Position - Logic & API Specification》。
+ * 两份文档对「频控由谁判断」的结论不一致：MRD 把频控算法写在 App 侧并列为待确认项，
+ * 后端文档则声明由后端处理。这里按 MRD 实现完整的客户端频控，
+ * 后端若也做了拦截，客户端这层只会更保守，不会放出更多弹窗，因此两种结论都能兼容。
+ */
+
+export const RESOURCE_PAGE = {
+    HOME: 'home',
+    TRADE: 'trade',
+    MARKET: 'market',
+    ASSETS: 'assets',
+} as const
+
+export type ResourcePage = (typeof RESOURCE_PAGE)[keyof typeof RESOURCE_PAGE]
+
+export const RESOURCE_PAGES: ResourcePage[] = [
+    RESOURCE_PAGE.HOME,
+    RESOURCE_PAGE.TRADE,
+    RESOURCE_PAGE.MARKET,
+    RESOURCE_PAGE.ASSETS,
+]
+
+/**
+ * 底部 Tab 路由名 → 资源位 page 枚举。
+ * 路由名与 navigation/bottom-tabs.js 的 routename 一一对应：
+ * HomePage=MSX 首页、MarketPage=行情、ContractPage=交易、AccontPage=资产。
+ * Wallet（钱包）不在 MRD 的四个页面内，故不参与资源位匹配。
+ */
+export const ROUTE_TO_RESOURCE_PAGE: Record<string, ResourcePage> = {
+    HomePage: RESOURCE_PAGE.HOME,
+    MarketPage: RESOURCE_PAGE.MARKET,
+    ContractPage: RESOURCE_PAGE.TRADE,
+    AccontPage: RESOURCE_PAGE.ASSETS,
+}
+
+/** 单弹窗频控类型。数值以后端示例 frequencyType=2 配 frequencyHours=24 为准。 */
+export const POPUP_FREQUENCY_TYPE = {
+    /** 每次进入页面均可展示 */
+    EVERY_ENTER: 1,
+    /** 每 N 小时最多展示 1 次，N 取 frequencyHours */
+    EVERY_N_HOURS: 2,
+    /** 每个用户仅展示 1 次 */
+    ONCE_PER_USER: 3,
+} as const
+
+export type PopupFrequencyType = (typeof POPUP_FREQUENCY_TYPE)[keyof typeof POPUP_FREQUENCY_TYPE]
+
+/** 后端下发字符串枚举时的兼容映射 */
+export const POPUP_FREQUENCY_TYPE_ALIAS: Record<string, PopupFrequencyType> = {
+    every: POPUP_FREQUENCY_TYPE.EVERY_ENTER,
+    every_enter: POPUP_FREQUENCY_TYPE.EVERY_ENTER,
+    always: POPUP_FREQUENCY_TYPE.EVERY_ENTER,
+    hours: POPUP_FREQUENCY_TYPE.EVERY_N_HOURS,
+    every_n_hours: POPUP_FREQUENCY_TYPE.EVERY_N_HOURS,
+    daily: POPUP_FREQUENCY_TYPE.EVERY_N_HOURS,
+    once: POPUP_FREQUENCY_TYPE.ONCE_PER_USER,
+    once_per_user: POPUP_FREQUENCY_TYPE.ONCE_PER_USER,
+}
+
+/** 弹窗内容形态。1=图文（后端示例值），2=纯图片。后端未定稿，做兼容取值。 */
+export const POPUP_CONTENT_MODE = {
+    RICH: 1,
+    IMAGE: 2,
+} as const
+
+/** 资源位可见用户范围，MRD「用户匹配」一项，后端字段名待确认。 */
+export const RESOURCE_USER_SCOPE = {
+    ALL: 'all',
+    LOGGED_IN: 'logged_in',
+    LOGGED_OUT: 'logged_out',
+} as const
+
+export type ResourceUserScope = (typeof RESOURCE_USER_SCOPE)[keyof typeof RESOURCE_USER_SCOPE]
+
+/**
+ * 全局控频默认间隔（分钟）。
+ * MRD 举例 60 分钟，但该值应由后端随列表下发；下发缺失时用这个兜底。
+ */
+export const DEFAULT_GLOBAL_FREQUENCY_MINUTES = 60
+
+/** 展示历史本地存储 key，按用户维度分片，见 services/resourceDisplayStore.ts */
+export const RESOURCE_DISPLAY_STORAGE_KEY = 'resource_position_display_v1'
+
+/** ModalStack 里弹窗的固定 id，保证同一时刻只有一个资源位弹窗 */
+export const RESOURCE_POPUP_MODAL_ID = 'resource-position-popup'
+
+/** 资源位弹窗在 ModalStack 中的优先级：低于强制升级弹窗等系统级弹窗 */
+export const RESOURCE_POPUP_MODAL_PRIORITY = -10
