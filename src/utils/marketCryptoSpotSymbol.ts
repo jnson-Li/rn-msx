@@ -1,3 +1,6 @@
+/** 数字货币现货 product，与 market_board `product=5` 一致 */
+export const CRYPTO_SPOT_PRODUCT = 5
+
 /**
  * 与行情列表 `MarketList` 在 `activeCategoryKey === 'crypto'` 下的左侧展示一致：
  * 去掉尾部 `USDT` / `USDC`（不区分大小写）后的标的代码。

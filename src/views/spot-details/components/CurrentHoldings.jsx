@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import { setMyAcctPosList } from '@/store/slices/dealslices'
 import { stockMySpotPos } from '@/api/us-trade'
+import { CRYPTO_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { emitter } from '@/utils/bus.js'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
@@ -75,7 +76,11 @@ const CurrentHoldings = ({ shareDialogRef }) => {
         inFlightRef.current = true
         setLoading(true)
         try {
-            const res = await stockMySpotPos({ symbol: '', userId: 1 })
+            const res = await stockMySpotPos({
+                symbol: '',
+                userId: 1,
+                stockType: CRYPTO_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code === 0) {
                 dispatch(setMyAcctPosList(res.data?.items ?? []))
             }
@@ -92,13 +97,10 @@ const CurrentHoldings = ({ shareDialogRef }) => {
     }, [myAcctPosList])
 
     useEffect(() => {
-        if (!myAcctPosList?.length) {
-            getStockMyAcctPos()
-        }
+        // 数字货币资产按 stockType=5 拉，不能复用 RWA 写入的全量列表
+        getStockMyAcctPos()
         emitter.on('DEALS_DONE', getStockMyAcctPos)
         return () => emitter.off('DEALS_DONE', getStockMyAcctPos)
-        // 仅挂载时补一次首屏数据，后续靠 DEALS_DONE / 下拉刷新
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getStockMyAcctPos])
 
     return (

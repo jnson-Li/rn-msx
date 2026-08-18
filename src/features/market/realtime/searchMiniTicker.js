@@ -1,11 +1,11 @@
+import { CRYPTO_SPOT_PRODUCT } from '@/utils/marketCryptoSpotSymbol'
+
 /**
  * 搜索 / 热搜接全局 miniTicker 的字段归一。
  *
- * 约定（与现货/合约 miniTickerArr 实测一致）：
- * - 查询 key 由 resolveWsSymbol 决定：非 MSX 的 crypto 原样大写不剥后缀；MSX 剥 USDT/USDC
- * - crypto → 非 MSX 读 futures，MSX 读 spot（categoryHint: crypto）
- * - contract → futures（categoryHint: crypto_futures）
- * - rwa → spot（categoryHint: rwa）
+ * - crypto → 现货仓（剥 USDT/USDC）
+ * - contract → futures
+ * - rwa → spot
  * - m_point / notice 不接行情
  */
 
@@ -38,7 +38,7 @@ export function resolveSearchProduct(category, item) {
             item?.type == 1 || item?.coType == 1 || /\.M$/i.test(String(item?.symbol ?? ''))
         return isRwaContract ? 2 : 3
     }
-    if (category === 'crypto') return 3
+    if (category === 'crypto') return CRYPTO_SPOT_PRODUCT
     return undefined
 }
 

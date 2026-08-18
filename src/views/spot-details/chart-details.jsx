@@ -241,6 +241,7 @@ const Stonks100ChartDetails = ({ route }) => {
         () => Math.max(insets.bottom, proportionalVerticalScale(12)),
         [insets.bottom],
     )
+    const canTrade = Number(currentUS?.tradeStatus) === 1
 
     // 数字货币现货：实时数据走新的 spot WS（ticker），不再使用老行情 socket
     const market = useSpotTicker(currentUS?.symbol)
@@ -533,8 +534,9 @@ const Stonks100ChartDetails = ({ route }) => {
                         style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}
                         textStyle={styles.authButtonText}
                         textClassName=""
+                        disabled={!canTrade}
                         onPress={() => {
-                            if (!currentUS?.symbol) return
+                            if (!canTrade || !currentUS?.symbol) return
                             navigation.navigateToBottomTab('ContractPage', {
                                 mode: 'cryptoSpot',
                                 symbol: currentUS.symbol,
@@ -546,7 +548,9 @@ const Stonks100ChartDetails = ({ route }) => {
                         }}
                         type="contrast"
                     >
-                        {t('commonall_enterfield_btn_trade')}
+                        {canTrade
+                            ? t('commonall_enterfield_btn_trade')
+                            : t('spot_crypto_not_yet_listed')}
                     </AppButton>
                 </View>
             )

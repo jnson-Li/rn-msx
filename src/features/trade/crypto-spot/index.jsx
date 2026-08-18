@@ -7,7 +7,10 @@ import { useSelector } from 'react-redux'
 import { queryUsStocksDetail, stockLimitOrders } from '@/api/us-trade'
 import HistoryIcon from '@/assets/icon/trade/HistoryIcon'
 import TradeBottomTabs from '@/features/trade/shared/components/TradeBottomTabs'
-import { CRYPTO_SPOT_FIXED_SYMBOL } from '@/features/trade/shared/constants/tradeModes'
+import {
+    CRYPTO_SPOT_FIXED_SYMBOL,
+    CRYPTO_SPOT_STOCK_TYPE,
+} from '@/features/trade/shared/constants/tradeModes'
 import { emitter } from '@/utils/bus'
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 import CurrentEntrustment from '@/views/spot-details/components/CurrentEntrustment'
@@ -19,7 +22,7 @@ import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
 import { mergeOpeningSeed } from '@/features/opening-countdown'
 
 /**
- * 数字货币现货交易视图（目前仅 MSX）。
+ * 数字货币现货交易视图。
  * 复用 spot-details 的下单与持仓/委托内容，顶栏由交易页共享的 TradePageSymbolHeader 负责。
  */
 function CryptoSpotTradeView({
@@ -78,13 +81,13 @@ function CryptoSpotTradeView({
         }
 
         try {
-            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            const res = await stockLimitOrders({
+                symbol: '',
+                userId: 1,
+                stockType: CRYPTO_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code === 0) {
-                // 加密货币当前委托内容只保留 USDT、MSX，数量需同步过滤，避免与内容对不上
-                const list = Array.isArray(res.data)
-                    ? res.data.filter((item) => item?.symbol === 'USDT' || item?.symbol === 'MSX')
-                    : []
-                setOrderCount(list.length)
+                setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
             }
         } catch (_) {}
     }, [isLoggedIn])
@@ -134,14 +137,7 @@ function CryptoSpotTradeView({
         navigation.navigate('TradeOrders', { marketType: 'spot', source: 'crypto' })
     }, [navigation])
 
-    // 加密货币持仓内容只保留 USDT 和 MSX，数量需同步过滤，避免与内容对不上
-    const cryptoHoldingCount = useMemo(
-        () =>
-            (myAcctPosList || []).filter(
-                (item) => item?.symbol === 'USDT' || item?.symbol === 'MSX',
-            ).length,
-        [myAcctPosList],
-    )
+    const cryptoHoldingCount = myAcctPosList?.length ?? 0
 
     const bottomTabs = useMemo(
         () => [
