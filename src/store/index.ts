@@ -15,6 +15,7 @@ import appFlagsSlice from './slices/app-slice'
 import tradeContractSlice from './slices/trade-contract-slice'
 import userCenterSlice from './slices/user-center-slice'
 import contractWsV2Slice from './slices/contract-ws-v2-slice'
+import spotOrderBookV2Slice from './slices/spot-orderbook-v2-slice'
 
 const RESET_APP_SESSION = 'app/resetSession'
 
@@ -33,6 +34,7 @@ const combinedReducer = combineReducers({
     tradeContract: tradeContractSlice,
     userCenter: userCenterSlice,
     contractWsV2: contractWsV2Slice,
+    spotOrderBookV2: spotOrderBookV2Slice,
 })
 
 type RootReducerState = ReturnType<typeof combinedReducer>
@@ -73,9 +75,10 @@ const rootReducer = (state: RootReducerState | undefined, action: { type: string
                 appType: state.user.appType,
             },
             appFlags: state.appFlags,
-            // 合约 WS v2 白名单与登录态无关：登出/切号不清空，避免重新登录后
-            // Bootstrap 未重挂导致白名单空窗、v2 合约误走 v1 下单接口。
+            // 合约 / 现货订单簿 v2 白名单与登录态无关：登出/切号不清空，避免重新登录后
+            // Bootstrap 未重挂导致白名单空窗、v2 误走 v1。
             contractWsV2: state.contractWsV2,
+            spotOrderBookV2: state.spotOrderBookV2,
         }
     }
 

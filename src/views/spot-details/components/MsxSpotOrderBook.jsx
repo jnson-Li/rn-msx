@@ -9,7 +9,9 @@ import { aggregateLevels } from '@/features/trade/shared/utils/orderBookAggregat
 
 /**
  * MSX 现货订单簿（盘口）展示层。
- * 深度数据由父组件通过 useSpotOrderBook 订阅后传入，避免与下单区重复订阅。
+ * 深度数据由父组件通过 useSpotOrderBook / useRwaSpotOrderBook 订阅后传入。
+ *
+ * @param {boolean} [serverAggregated] v1 假盘服务端已按 step 聚合时为 true，跳过客户端再聚合。
  */
 function MsxSpotOrderBook({
     symbol,
@@ -22,6 +24,7 @@ function MsxSpotOrderBook({
     asks = [],
     bids = [],
     latestPrice = null,
+    serverAggregated = false,
 }) {
     const stepSheetRef = useRef(null)
     const {
@@ -34,14 +37,24 @@ function MsxSpotOrderBook({
 
     const midPrice = latestPrice ?? currentPrice
 
-    const displayAsks = useMemo(
-        () => aggregateLevels(asks, selectedStep, 'ask'),
-        [asks, selectedStep],
-    )
-    const displayBids = useMemo(
-        () => aggregateLevels(bids, selectedStep, 'bid'),
-        [bids, selectedStep],
-    )
+    const displayAsks = useMemo(() => {
+        if (serverAggregated) {
+            return [...(asks || [])]
+                .map(([price, amount]) => [String(price), String(amount)])
+                .sort((a, b) => Number(b[0]) - Number(a[0]))
+        }
+        return aggregateLevels(asks, selectedStep, 'ask')
+    }, [asks, selectedStep, serverAggregated])
+
+    const displayBids = useMemo(() => {
+        if (serverAggregated) {
+            return [...(bids || [])]
+                .map(([price, amount]) => [String(price), String(amount)])
+                .sort((a, b) => Number(b[0]) - Number(a[0]))
+        }
+        return aggregateLevels(bids, selectedStep, 'bid')
+    }, [bids, selectedStep, serverAggregated])
+
     const midPriceSub = useMemo(
         () => displayAsks?.[displayAsks.length - 1]?.[0] ?? midPrice,
         [displayAsks, midPrice],
