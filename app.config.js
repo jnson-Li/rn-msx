@@ -86,11 +86,7 @@ const getPasskeyDomain = () => {
     return 'msx.com'
 }
 
-// development / preview-dev 变体加入 x86_64 以便在模拟器（LDPlayer 等）上原生运行
-//（arm64 走翻译层很慢，而且部分机型直接装不上）；
-// 其余变体保持 arm64-v8a-only 控制包体 —— 多一个 ABI 会把 native 库整份复制一遍，
-// APK 大概从 89MB 涨到 130MB 左右，只在内测包上可以接受。
-const ANDROID_ABI_FILTERS = IS_DEV || IS_PREVIEW_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a']
+const ANDROID_ABI_FILTERS = IS_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a']
 
 console.log('[APP NAME] >', getAppName())
 console.log('[IOS PACKAGE ID] >', getUniqueIdentifier())
