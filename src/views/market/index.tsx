@@ -25,7 +25,7 @@ import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import { navigateCryptoDigitalItem } from '@/utils/cryptoDigitalItemNav'
 
 interface Props {
     route?: {
@@ -532,13 +532,7 @@ export default function MarketScreen({ route }: Props) {
                             buildContractDetailsRouteParams(item),
                         )
                     } else if (category === 'crypto') {
-                        const baseSymbol =
-                            formatMarketCryptoSpotBaseSymbol(item.symbol) ||
-                            String(item.symbol || '').trim()
-                        navigation.navigate('CryptoSpotChartDetails', {
-                            ...item,
-                            symbol: baseSymbol,
-                        })
+                        navigateCryptoDigitalItem(navigation, item)
                     }
                     queueMicrotask(() => setSearchVisible(false))
                 }}

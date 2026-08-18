@@ -52,6 +52,11 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import {
+    isItemCryptoContractCategory,
+    isItemCryptoSpotCategory,
+    navigateCryptoDigitalItem,
+} from '@/utils/cryptoDigitalItemNav'
 import NoDataIcon from '@/assets/icon/NoDataIcon'
 import AppText from '@/components/AppText'
 import OpeningCountdown from '@/components/OpeningCountdown'
@@ -576,15 +581,12 @@ const MarketRow = memo(function MarketRow({
                     if (shouldDisableItemPress?.()) return
                     // 列表门闸已放行（含 WS/info 卸载）时伪造 open_status=1，避免下页闪倒计时
                     const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
-                    // 现货数字货币统一进数字货币现货 K 线详情页
-                    if (activeCategoryKey === 'crypto') {
-                        const baseSymbol =
-                            formatMarketCryptoSpotBaseSymbol(navItem.symbol) ||
-                            String(navItem.symbol || '').trim()
-                        navigation.navigate('CryptoSpotChartDetails', {
-                            ...navItem,
-                            symbol: baseSymbol,
-                        })
+                    if (
+                        activeCategoryKey === 'crypto' ||
+                        isItemCryptoContractCategory(navItem) ||
+                        isItemCryptoSpotCategory(navItem)
+                    ) {
+                        navigateCryptoDigitalItem(navigation, navItem)
                         return
                     }
                     if (navItem.product === 1) {
@@ -1964,15 +1966,12 @@ function MarketListInner({
 
             const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
 
-            // 现货数字货币统一进数字货币现货 K 线详情页
-            if (activeCategoryKey === 'crypto') {
-                const baseSymbol =
-                    formatMarketCryptoSpotBaseSymbol(navItem.symbol) ||
-                    String(navItem.symbol || '').trim()
-                navigation.navigate('CryptoSpotChartDetails', {
-                    ...navItem,
-                    symbol: baseSymbol,
-                })
+            if (
+                activeCategoryKey === 'crypto' ||
+                isItemCryptoContractCategory(navItem) ||
+                isItemCryptoSpotCategory(navItem)
+            ) {
+                navigateCryptoDigitalItem(navigation, navItem)
                 return
             }
 
