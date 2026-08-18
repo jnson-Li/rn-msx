@@ -20,7 +20,7 @@ import { useRequireLogin } from '@/hooks/useRequireLogin'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import { navigateCryptoDigitalItem } from '@/utils/cryptoDigitalItemNav'
 import { Image } from 'expo-image'
 import { AlertIcon } from '@/assets/icon'
 import AppText from '@/components/AppText'
@@ -213,13 +213,7 @@ export default function HomePage() {
                             buildContractDetailsRouteParams(item),
                         )
                     } else if (category === 'crypto') {
-                        const baseSymbol =
-                            formatMarketCryptoSpotBaseSymbol(item.symbol) ||
-                            String(item.symbol || '').trim()
-                        navigation.navigate('CryptoSpotChartDetails', {
-                            ...item,
-                            symbol: baseSymbol,
-                        })
+                        navigateCryptoDigitalItem(navigation, item)
                     }
                     queueMicrotask(() => setSearchVisible(false))
                 }}
