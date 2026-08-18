@@ -120,7 +120,9 @@
                 "EXPO_PUBLIC_XCARD_API": "https://x.msx.com/",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://x.msx.com/",
                 "EXPO_PUBLIC_GEETEST_CAPTCHA_ID": "0d183a42a9881903bb494c4f0ee26286",
-                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "jx6dj16ih"
+                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "jx6dj16ih",
+                "MTPUSH_APP_KEY": "5794c8dc6a02435bb5cc01ed",
+                "MTPUSH_CHANNEL": "production"
             },
             "environment": "production",
             "channel": "production-android"
@@ -140,7 +142,9 @@
                 "EXPO_PUBLIC_XCARD_API": "https://x.msx.com/",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://x.msx.com/",
                 "EXPO_PUBLIC_GEETEST_CAPTCHA_ID": "0d183a42a9881903bb494c4f0ee26286",
-                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "jx6dj16ih"
+                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "jx6dj16ih",
+                "MTPUSH_APP_KEY": "5794c8dc6a02435bb5cc01ed",
+                "MTPUSH_CHANNEL": "production"
             },
             "channel": "production"
         }
