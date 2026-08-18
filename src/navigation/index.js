@@ -13,6 +13,7 @@ import { emitter } from '@/utils/bus'
 import { forceLogoutToLogin } from '@/utils/logout'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
 import { preloadServiceToken } from '@/utils/intercom'
+import { initJPush } from '@/utils/jpush'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { webviewControl } from '@/views/webview/WebViewProvider'
 
@@ -181,6 +182,7 @@ export default function RootRouter() {
 
     useEffect(() => {
         preloadServiceToken()
+        initJPush()
     }, [])
 
     useEffect(() => {

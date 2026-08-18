@@ -36,6 +36,7 @@ import { saveAuthenticatedAccount } from '@/utils/accountStorage'
 import { resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { clearServiceToken } from '@/utils/intercom'
+import { bindJPushDevice } from '@/utils/jpush'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -239,6 +240,8 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
             syncToken(value)
             dispatch(setToken(value))
             dispatch(setIsLoggedIn(true))
+
+            bindJPushDevice({ force: true })
             const profileRes = await refreshUserProfile()
             await saveAuthenticatedAccount({
                 email: loginEmail,

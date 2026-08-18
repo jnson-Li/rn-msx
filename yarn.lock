@@ -7644,6 +7644,11 @@ ms@2.1.3, ms@^2.0.0, ms@^2.1.1, ms@^2.1.3:
   version "0.0.1"
   resolved "git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#6a50bfb9e9d2648bc623dfdd0bfe340b7a672f3e"
 
+mtpush-react-native@^1.4.0:
+  version "1.4.0"
+  resolved "https://registry.yarnpkg.com/mtpush-react-native/-/mtpush-react-native-1.4.0.tgz#d133f807b499459f621b8866e5caef677df46e2d"
+  integrity sha512-TAimiVYn2OLfiSdDhhwgWs5wuNAWIbSugegk6vTDhSjZ6j+ZIGW/aHHkqDooHxU4C6WV039LFtdHM/uXBQBG5w==
+
 multitars@^0.2.3:
   version "0.2.4"
   resolved "https://registry.yarnpkg.com/multitars/-/multitars-0.2.4.tgz#37d003ca1dfddb5c4fbf1e51077831d576100b38"

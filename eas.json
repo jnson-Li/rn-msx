@@ -23,7 +23,9 @@
                 "EXPO_PUBLIC_INTERNAL_WEB_HOSTS": "https://wwwxcard.test9529.xyz",
                 "EXPO_UNSTABLE_MCP_SERVER": "1",
                 "EXPO_PUBLIC_GEETEST_CAPTCHA_ID": "e3c39d3b0d47896e0ebbe15ba5de44c7",
-                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "aorlbwu10"
+                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "aorlbwu10",
+                "MTPUSH_APP_KEY": "c759f95e062b4495837e222d",
+                "MTPUSH_CHANNEL": "development"
             },
             "channel": "development"
         },
@@ -47,7 +49,9 @@
                 "EXPO_PUBLIC_INTERNAL_WEB_HOSTS": "https://wwwxcard.test9529.xyz",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://test.test9529.xyz/",
                 "EXPO_PUBLIC_GEETEST_CAPTCHA_ID": "e3c39d3b0d47896e0ebbe15ba5de44c7",
-                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "aorlbwu10"
+                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "aorlbwu10",
+                "MTPUSH_APP_KEY": "c759f95e062b4495837e222d",
+                "MTPUSH_CHANNEL": "preview-dev"
             },
             "channel": "preview-dev"
         },
@@ -91,7 +95,9 @@
                 "EXPO_PUBLIC_INTERNAL_WEB_HOSTS": "https://wwwxcard.test9529.xyz",
                 "EXPO_PUBLIC_WEBSOKET_PATH": "wss://test.test9529.xyz/",
                 "EXPO_PUBLIC_GEETEST_CAPTCHA_ID": "e3c39d3b0d47896e0ebbe15ba5de44c7",
-                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "aorlbwu10"
+                "EXPO_PUBLIC_ALIYUN_CAPTCHA_SCENE_ID": "aorlbwu10",
+                "MTPUSH_APP_KEY": "c759f95e062b4495837e222d",
+                "MTPUSH_CHANNEL": "test-ios"
             },
             "channel": "test-ios"
         },
