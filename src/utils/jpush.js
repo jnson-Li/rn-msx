@@ -7,7 +7,6 @@ import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import pkg from '../../package.json'
 import i18n from '@/utils/i18n'
-import { showGlobalToast } from '@/utils/handle-response-error'
 import { bindAppPushDevice, updateAppPushDeviceLanguage, unbindAppPushDevice } from '@/api/app-push'
 import navigation, { navigationRef } from '@/navigation/navigation'
 import { openBannerLink } from '@/utils/bannerLink'
@@ -25,6 +24,51 @@ let lastBoundSignature = ''
 let lastSyncedLanguage = ''
 
 const wait = (timeout) => new Promise((resolve) => setTimeout(resolve, timeout))
+
+const hasLoginToken = async () => {
+    try {
+        return !!(await AsyncStorage.getItem('token'))
+    } catch {
+        return false
+    }
+}
+
+/**
+ * 关闭推送通道（登出后不再接收任何推送，含全量广播）
+ * Android：MTPush.stopPush() 原生持久化，重启依然生效，必须 resumePush 才恢复
+ * iOS：SDK 没有对应开关（stopPush/resumePush 在 JS 层就被 Platform 判断挡掉了），
+ *       只能走系统级 unregisterForRemoteNotifications，由 APNs 侧停止投递
+ */
+const stopPushDelivery = async () => {
+    try {
+        if (Platform.OS === 'android') {
+            MTPush.stopPush()
+        } else {
+            await Notifications.unregisterForNotificationsAsync()
+        }
+        console.log('[jpush] push stopped')
+    } catch (error) {
+        console.warn('[jpush] stop push failed:', error?.message || error)
+    }
+}
+
+/**
+ * 恢复推送通道（登录成功后调用）
+ * iOS 重新向 APNs 注册，MTPushService 通过 swizzle 的
+ * didRegisterForRemoteNotificationsWithDeviceToken 重新拿到 deviceToken
+ */
+const resumePushDelivery = async () => {
+    try {
+        if (Platform.OS === 'android') {
+            MTPush.resumePush()
+        } else {
+            await Notifications.getDevicePushTokenAsync()
+        }
+        console.log('[jpush] push resumed')
+    } catch (error) {
+        console.warn('[jpush] resume push failed:', error?.message || error)
+    }
+}
 
 // SDK 未初始化（appKey 缺失/非法）时原生回调可能永不触发，超时兜底避免 await 卡死
 const REGISTRATION_ID_CALLBACK_TIMEOUT = 5000
@@ -73,24 +117,20 @@ const refreshRegistrationId = async () => {
                     registrationId = regId
                     console.log('[jpush] registrationID:', regId)
                     AsyncStorage.setItem(REGISTRATION_ID_STORAGE_KEY, regId).catch(() => {})
-                    showGlobalToast('JPUSH connect success', { type: 'success' })
                     return regId
                 }
                 const detail =
                     resCode != null
                         ? ` (resCode=${resCode}${resCode === 1011 ? ', 模拟器不支持' : ''})`
                         : ''
-                console.log(`${attempt + 1} JPUSH connect error${detail}`)
-                showGlobalToast(`${attempt + 1} JPUSH connect error${detail}`, { type: 'error' })
+                console.log(`[jpush] connect retry ${attempt + 1}${detail}`)
                 await wait(REGISTRATION_ID_RETRY_INTERVAL)
             } catch (err) {
-                showGlobalToast(`${attempt + 1} JPUSH connect error\n${JSON.stringify(err)}`, {
-                    type: 'error',
-                })
+                console.warn(`[jpush] connect retry ${attempt + 1} failed:`, err)
             }
         }
         // 轮询结束仍拿不到 registerID，视为推送连接失败
-        showGlobalToast('JPUSH connect error', { type: 'error' })
+        console.warn('[jpush] connect failed: no registrationID after retries')
     } finally {
         isFetchingRegistrationId = false
     }
@@ -126,7 +166,7 @@ export const bindJPushDevice = async ({ force = false } = {}) => {
 }
 
 /**
- * 解绑推送设备，登出流程中调用（token 清除前）
+ * 登出时解绑推送设备并关闭推送通道（token 清除前调用）
  * 同步读取 token/regId 快照后发请求，不阻塞登出流程
  */
 export const unbindJPushDevice = async () => {
@@ -136,16 +176,23 @@ export const unbindJPushDevice = async () => {
             readCachedRegistrationId(),
             AsyncStorage.getItem('token'),
         ])
-        if (!regId) return
 
         lastBoundSignature = ''
-        await unbindAppPushDevice(
-            { registration_id: regId },
-            token ? { Authorization: token } : undefined,
-        )
-        console.log('[jpush] device unbound')
+        lastSyncedLanguage = ''
+
+        if (regId) {
+            await unbindAppPushDevice(
+                { registration_id: regId },
+                token ? { Authorization: token } : undefined,
+            )
+            console.log('[jpush] device unbound')
+        }
     } catch (error) {
         console.warn('[jpush] unbind failed:', error?.message || error)
+    } finally {
+        // 解绑接口成败都要停推：解绑只摘掉「用户↔设备」映射，
+        // 全量广播是 EngageLab 按 appKey 直接下发的，不查后端设备表
+        await stopPushDelivery()
     }
 }
 
@@ -254,9 +301,19 @@ const requestNotificationPermission = async () => {
 
 /**
  * 进项目时调用一次（组件挂载后，保证通知点击事件回调正常）
+ * 只有登录用户才开推送：未登录时不初始化 SDK，并把上一次登录遗留的通道关掉
  */
 export const initJPush = async () => {
     if (isInitialized) return
+
+    if (!(await hasLoginToken())) {
+        console.log('[jpush] 未登录，跳过初始化')
+        // Android 的 stopPush 是持久化的，这里重复调不会有副作用；
+        // iOS 上一轮登出已经 unregister 过，这次再兜一次防止中途装了新版本
+        await stopPushDelivery()
+        return
+    }
+
     isInitialized = true
 
     try {
@@ -279,14 +336,12 @@ export const initJPush = async () => {
                 const extra = Constants?.expoConfig?.extra ?? {}
                 const appKey = extra.MTPUSH_APP_KEY
                 if (!appKey || appKey === 'your-mtpush-app-key') {
-                    // 原生 setupWithConfig 参数不全会静默 return；延迟 toast 等 ToastProvider 挂载
-                    console.error('[jpush] MTPUSH_APP_KEY 缺失或为占位值，SDK 不会初始化:', appKey)
-                    setTimeout(() => {
-                        showGlobalToast(
-                            `JPUSH init skipped: MTPUSH_APP_KEY=${appKey}\n检查 eas.json 该 profile 的 env`,
-                            { type: 'error' },
-                        )
-                    }, 1500)
+                    // 原生 setupWithConfig 参数不全会静默 return，这里显式记一笔便于排查
+                    console.error(
+                        '[jpush] MTPUSH_APP_KEY 缺失或为占位值，SDK 不会初始化:',
+                        appKey,
+                        '（检查 eas.json 该 profile 的 env）',
+                    )
                     return
                 }
                 MTPush.init({
@@ -297,10 +352,7 @@ export const initJPush = async () => {
                 })
             }
         } catch (error) {
-            const message = `MTPush.init failed\n${error?.message || String(error)}`
-            console.error('[jpush]', message)
-            // 延迟 toast，避免 ToastProvider 尚未挂载导致静默丢失
-            setTimeout(() => showGlobalToast(message, { type: 'error' }), 1500)
+            console.error('[jpush] MTPush.init failed:', error?.message || String(error))
             return
         }
 
@@ -316,6 +368,9 @@ export const initJPush = async () => {
             })
         }
 
+        // 上一次登出关掉的通道要在这里打开，否则 Android 重启后依然是停推状态
+        await resumePushDelivery()
+
         // 覆盖所有语言切换入口（语言设置页、多端偏好同步等）
         i18n.on('languageChanged', () => {
             syncJPushLanguage()
@@ -330,4 +385,18 @@ export const initJPush = async () => {
     } catch (error) {
         console.error('[jpush] init failed:', error)
     }
+}
+
+/**
+ * 登录/注册成功后调用（token 写入 AsyncStorage 之后）
+ * 首次登录走完整初始化，同一会话内再次登录只需恢复通道并重新绑定用户
+ */
+export const enableJPushForUser = async () => {
+    if (!isInitialized) {
+        await initJPush()
+        return
+    }
+
+    await resumePushDelivery()
+    await bindJPushDevice({ force: true })
 }

@@ -43,7 +43,7 @@ import { saveAuthenticatedAccount } from '@/utils/accountStorage'
 import { resetAppSession } from '@/store'
 import { syncToken } from '@/views/webview/sync'
 import { clearServiceToken } from '@/utils/intercom'
-import { bindJPushDevice } from '@/utils/jpush'
+import { enableJPushForUser } from '@/utils/jpush'
 
 const BIND_TYPE = {
     XCARD: 'xcard',
@@ -439,8 +439,8 @@ const RegisterComponents = ({ accountFlow, setMACCodeModal }) => {
                 token: value,
                 profile: profileRes?.data,
             })
-            // 注册成功后绑定推送设备，不阻塞跳转
-            bindJPushDevice({ force: true })
+            // 注册成功后开推送并绑定设备，不阻塞跳转
+            enableJPushForUser()
             await refreshUserProfile()
             if (email) {
                 const userTypeRes = await getUserType({ email })

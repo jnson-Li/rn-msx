@@ -106,6 +106,10 @@ export async function forceLogoutToLogin() {
     if (!beginLogout()) return
 
     try {
+        // 与主动退出保持一致：被踢下线同样要解绑并停推，否则设备会继续收到推送
+        const { unbindJPushDevice } = require('@/utils/jpush')
+        unbindJPushDevice()
+
         const { clearServiceToken } = require('@/utils/intercom')
         await clearServiceToken()
 
