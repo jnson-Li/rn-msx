@@ -138,7 +138,7 @@ const HotSearchItem = ({
     const subtitleText = getMarketRowSubtitle(symbolItem, language)
     const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
     const showPerpetualTag = shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
-    const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem)
+    const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
 
     const countdownCtx = useListOpeningCountdownContext()
     const { showCountdown: showOpeningCountdown, openTime: gateOpenTime } =

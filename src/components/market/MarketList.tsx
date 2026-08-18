@@ -544,7 +544,7 @@ const MarketRow = memo(function MarketRow({
     const subtitleText = getMarketRowSubtitle(item, language)
     const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(item, activeCategoryKey)
     const showPerpetualTag = shouldShowMarketRowPerpetualTag(item, activeCategoryKey)
-    const useStackedSymbolLayout = usesMarketRowStackedSymbolLayout(item)
+    const useStackedSymbolLayout = usesMarketRowStackedSymbolLayout(item, activeCategoryKey)
     const badgeColor = isFlat
         ? '#A3A3A3'
         : isUp
