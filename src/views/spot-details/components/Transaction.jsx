@@ -56,7 +56,7 @@ import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import MsxSpotOrderBook from './MsxSpotOrderBook'
 import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
-import { useSpotOrderBook } from '@/views/spot-details/hooks/useSpotOrderBook'
+import { useMergedSpotOrderBook } from '@/views/spot-details/hooks/useMergedSpotOrderBook'
 
 import FeeDeduction from '@/components/FeeDeductionSheet'
 
@@ -90,7 +90,8 @@ const Transaction = memo(({ currentUS }) => {
         asks: orderBookAsks,
         bids: orderBookBids,
         latestPrice: orderBookLatestPrice,
-    } = useSpotOrderBook(currentUS?.symbol)
+        serverAggregated: orderBookServerAggregated,
+    } = useMergedSpotOrderBook(currentUS?.symbol)
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
@@ -1345,6 +1346,7 @@ const Transaction = memo(({ currentUS }) => {
                     asks={orderBookAsks}
                     bids={orderBookBids}
                     latestPrice={orderBookLatestPrice}
+                    serverAggregated={orderBookServerAggregated}
                 />
             </View>
 

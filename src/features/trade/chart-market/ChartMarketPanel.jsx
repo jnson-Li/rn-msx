@@ -8,6 +8,7 @@ import ChartLatestTrades from '@/features/trade/chart-market/ChartLatestTrades'
 import ChartOrderBook from '@/features/trade/chart-market/ChartOrderBook'
 import { useChartMarketLatestTrades } from '@/features/trade/chart-market/useChartMarketLatestTrades'
 import { useChartMarketOrderBook } from '@/features/trade/chart-market/useChartMarketOrderBook'
+import { getOrderBookAmountUnit } from '@/features/trade/contract/utils/quantityUnit'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -65,13 +66,10 @@ function ChartMarketPanel({
         [rawAsks, rawBids, selectedStep, serverAggregated],
     )
 
-    const resolvedBaseUnit = useMemo(() => {
-        if (baseUnit) return String(baseUnit).replace(/USDT$/i, '')
-        const raw = String(symbol || '').trim()
-        if (!raw) return ''
-        // 合约/现货交易对常带 USDT 后缀；RWA 保留 .M 展示
-        return raw.replace(/USDT$/i, '')
-    }, [baseUnit, symbol])
+    const resolvedBaseUnit = useMemo(
+        () => getOrderBookAmountUnit(source, baseUnit || symbol),
+        [baseUnit, source, symbol],
+    )
 
     const handleSelectStep = useCallback(
         (step) => {

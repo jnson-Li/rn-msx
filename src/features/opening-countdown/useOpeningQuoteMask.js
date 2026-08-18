@@ -3,9 +3,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { OPEN_STATUS_NOT_OPENED, pickOpenStatus, pickOpenTime } from './openingFields'
 
 /**
- * K 线详情报价区是否与开盘倒计时同步遮罩。
- * - HTTP 显式未开盘(2)且有 open_time → 立刻遮价（不依赖倒计时面板先挂载）
- * - OpeningCountdownPanel contentVisible=true（倒计时卸载）→ 解锁，恢复报价
+ * K 线详情是否与开盘倒计时同步：遮报价、隐藏订单簿/最新成交。
+ * - HTTP 显式未开盘(2)且有 open_time → 立刻遮价并隐藏盘口（不依赖倒计时面板先挂载）
+ * - OpeningCountdownPanel contentVisible=true（倒计时卸载）→ 解锁，恢复报价与盘口
  * - 换币重置
  *
  * @param {string} symbolKey
@@ -43,6 +43,8 @@ export function useOpeningQuoteMask(symbolKey, ...sources) {
 
     return {
         maskQuoteForOpening,
+        /** 倒计时已卸载 / 已开盘：可展示 K 线、订单簿、最新成交 */
+        openingContentVisible: !maskQuoteForOpening,
         onOpeningContentVisibleChange,
     }
 }

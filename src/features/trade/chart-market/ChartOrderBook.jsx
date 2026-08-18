@@ -7,6 +7,7 @@ import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { formatCompactAmount } from '@/features/trade/shared/utils/formatCompactAmount'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -206,7 +207,7 @@ function ChartOrderBook({
                                 price={
                                     price != null ? formatPrice(price, pricePrecision) : '--'
                                 }
-                                amount={amount != null ? String(amount) : '--'}
+                                amount={amount != null ? formatCompactAmount(amount) : '--'}
                                 depth={askDepths[index] || 0}
                             />
                         )
@@ -224,7 +225,7 @@ function ChartOrderBook({
                                 price={
                                     price != null ? formatPrice(price, pricePrecision) : '--'
                                 }
-                                amount={amount != null ? String(amount) : '--'}
+                                amount={amount != null ? formatCompactAmount(amount) : '--'}
                                 depth={bidDepths[index] || 0}
                             />
                         )

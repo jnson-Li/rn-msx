@@ -45,10 +45,10 @@ function resolveTimestamp(payload) {
 const EMPTY_BOOK = { asks: [], bids: [] }
 
 /**
- * RWA 现货订单簿 v1（假盘）：HTTP 快照 + WS 全量替换，按 timestamp 取较新一侧。
+ * 现货订单簿 v1（假盘）：HTTP 快照 + WS 全量替换，按 timestamp 取较新一侧。
  * 换步进时保留上一档盘口直到新快照/WS 到达，避免清空导致闪烁。
  */
-export function useRwaSpotOrderBookV1(symbol) {
+export function useSpotOrderBookV1(symbol) {
     const isFocused = useIsFocused()
 
     const [steps, setSteps] = useState([])
@@ -81,7 +81,7 @@ export function useRwaSpotOrderBookV1(symbol) {
                 setSelectedStep((prev) => (prev && nextSteps.includes(prev) ? prev : nextSteps[0]))
             })
             .catch((error) => {
-                console.warn('[useRwaSpotOrderBookV1] fetch steps failed:', error)
+                console.warn('[useSpotOrderBookV1] fetch steps failed:', error)
             })
 
         return () => {
@@ -146,7 +146,7 @@ export function useRwaSpotOrderBookV1(symbol) {
                 }
             } catch (error) {
                 if (requestId === requestIdRef.current) {
-                    console.warn('[useRwaSpotOrderBookV1] fetch snapshot failed:', error)
+                    console.warn('[useSpotOrderBookV1] fetch snapshot failed:', error)
                 }
             }
         },

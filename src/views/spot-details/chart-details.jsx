@@ -246,11 +246,8 @@ const Stonks100ChartDetails = ({ route }) => {
 
     // 数字货币现货：实时数据走新的 spot WS（ticker），不再使用老行情 socket
     const market = useSpotTicker(currentUS?.symbol)
-    const { maskQuoteForOpening, onOpeningContentVisibleChange } = useOpeningQuoteMask(
-        routeSymbol,
-        currentUS,
-        detailInfo,
-    )
+    const { maskQuoteForOpening, openingContentVisible, onOpeningContentVisibleChange } =
+        useOpeningQuoteMask(routeSymbol, currentUS, detailInfo)
 
     useEffect(() => {
         if (!routeSymbol) return
@@ -531,13 +528,15 @@ const Stonks100ChartDetails = ({ route }) => {
                                 style={styles.edgeBackGestureArea}
                             />
                         </View>
-                        <ChartMarketPanel
-                            source="cryptoSpot"
-                            symbol={currentUS?.symbol}
-                            quoteUnit="USDT"
-                            pricePrecision={Number(currentUS?.pricePrecision ?? 2)}
-                            basePrice={market?.latestPrice}
-                        />
+                        {openingContentVisible ? (
+                            <ChartMarketPanel
+                                source="cryptoSpot"
+                                symbol={currentUS?.symbol}
+                                quoteUnit="USDT"
+                                pricePrecision={Number(currentUS?.pricePrecision ?? 2)}
+                                basePrice={market?.latestPrice}
+                            />
+                        ) : null}
                     </ScrollView>
                     <AppButton
                         style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}

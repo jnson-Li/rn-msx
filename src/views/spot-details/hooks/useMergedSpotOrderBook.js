@@ -1,7 +1,7 @@
-import { useSpotOrderBook } from '@/views/spot-details/hooks/useSpotOrderBook'
 import { useSpotOrderBookVersion } from '@/features/trade/shared/hooks/useSpotOrderBookVersion'
 
-import { useRwaSpotOrderBookV1 } from './useRwaSpotOrderBookV1'
+import { useSpotOrderBook } from './useSpotOrderBook'
+import { useSpotOrderBookV1 } from './useSpotOrderBookV1'
 
 const EMPTY = {
     steps: [],
@@ -14,10 +14,10 @@ const EMPTY = {
 }
 
 /**
- * RWA 现货订单簿门面：白名单内走 v2 增量（useSpotOrderBook），否则走 v1 假盘全量。
+ * 现货订单簿门面（RWA / 数字货币）：白名单内走 v2 增量，否则走 v1 假盘全量。
  * loading 期间不订阅，返回空盘口。
  */
-export function useRwaSpotOrderBook(symbol) {
+export function useMergedSpotOrderBook(symbol) {
     const { version, isV2 } = useSpotOrderBookVersion(symbol)
 
     const activeSymbol = version === 'loading' || !symbol ? null : symbol
@@ -25,7 +25,7 @@ export function useRwaSpotOrderBook(symbol) {
     const v1Symbol = !isV2 && version === 'v1' ? activeSymbol : null
 
     const v2 = useSpotOrderBook(v2Symbol)
-    const v1 = useRwaSpotOrderBookV1(v1Symbol)
+    const v1 = useSpotOrderBookV1(v1Symbol)
 
     if (version === 'loading' || !symbol) {
         return EMPTY

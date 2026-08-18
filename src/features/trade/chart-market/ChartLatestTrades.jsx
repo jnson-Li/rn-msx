@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import AppText from '@/components/AppText'
+import { formatCompactAmount } from '@/features/trade/shared/utils/formatCompactAmount'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -17,13 +18,12 @@ const VISIBLE_ROWS = 50
 const PLACEHOLDER_TRADE = {
     time: '--',
     side: '',
-    sideLabel: '--',
     price: '--',
     quantity: '--',
 }
 
-const TradeRow = memo(function TradeRow({ time, side, price, quantity, sideLabel }) {
-    const sideClass =
+const TradeRow = memo(function TradeRow({ time, side, price, quantity }) {
+    const priceClass =
         side === 'buy'
             ? 'text-[--color-text-up]'
             : side === 'sell'
@@ -39,13 +39,7 @@ const TradeRow = memo(function TradeRow({ time, side, price, quantity, sideLabel
                 {time}
             </AppText>
             <AppText
-                className={sideClass}
-                style={styles.cellSide}
-            >
-                {sideLabel}
-            </AppText>
-            <AppText
-                className="text-[--color-text]"
+                className={priceClass}
                 style={styles.cellPrice}
                 useFontForAllLanguages
             >
@@ -63,7 +57,7 @@ const TradeRow = memo(function TradeRow({ time, side, price, quantity, sideLabel
 })
 
 /**
- * K 线行情页最新成交列表（时间 / 方向 / 价格 / 数量），对齐 Figma 19625:54345。
+ * K 线行情页最新成交列表（时间 / 价格 / 数量）。
  * 不做内嵌 ScrollView，由父级行情 ScrollView 统一滚动。
  */
 function ChartLatestTrades({
@@ -100,12 +94,6 @@ function ChartLatestTrades({
                 </AppText>
                 <AppText
                     className="text-[--color-text-weak]"
-                    style={styles.cellSide}
-                >
-                    {t('stonks_chart_trades_direction')}
-                </AppText>
-                <AppText
-                    className="text-[--color-text-weak]"
                     style={styles.cellPrice}
                 >
                     {`${t('commonall_enterfield_title_price')}(${quoteUnit})`}
@@ -128,7 +116,6 @@ function ChartLatestTrades({
                                 key={`pad-${index}`}
                                 time={PLACEHOLDER_TRADE.time}
                                 side={PLACEHOLDER_TRADE.side}
-                                sideLabel={PLACEHOLDER_TRADE.sideLabel}
                                 price={PLACEHOLDER_TRADE.price}
                                 quantity={PLACEHOLDER_TRADE.quantity}
                             />
@@ -143,17 +130,10 @@ function ChartLatestTrades({
                             }
                             time={item.time ?? '--'}
                             side={side}
-                            sideLabel={
-                                side === 'sell'
-                                    ? t('swaptrade_home_txs_sell')
-                                    : side === 'buy'
-                                      ? t('swaptrade_home_txs_buy')
-                                      : '--'
-                            }
                             price={formatPrice(item.price)}
                             quantity={
                                 item.quantity != null && item.quantity !== ''
-                                    ? String(item.quantity)
+                                    ? formatCompactAmount(item.quantity)
                                     : '--'
                             }
                         />
@@ -187,24 +167,21 @@ const styles = StyleSheet.create({
     },
     cellTime: {
         width: scaleUp(60),
-        fontSize: scaleUpFont(12),
-        lineHeight: scaleUpFont(16),
-        textAlign: 'left',
-    },
-    cellSide: {
-        width: scaleUp(60),
+        flexShrink: 0,
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
         textAlign: 'left',
     },
     cellPrice: {
         width: scaleUp(80),
+        flexShrink: 0,
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
-        textAlign: 'left',
+        textAlign: 'center',
     },
     cellQty: {
         width: scaleUp(80),
+        flexShrink: 0,
         fontSize: scaleUpFont(12),
         lineHeight: scaleUpFont(16),
         textAlign: 'right',
