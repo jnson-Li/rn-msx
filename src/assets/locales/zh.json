@@ -1528,7 +1528,7 @@
     "trade_contract_realized_pnl_formula": "持仓的已实现盈亏 = 平仓收益+资金费率+手续费。",
     "asset_selector_withdraw_method_title": "选择提现方式",
     "asset_selector_withdraw_internal_transfer": "转账给 MSX 用户",
-    "asset_selector_withdraw_internal_transfer_desc": "MSX站内转账，通过邮箱/ID发送",
+    "asset_selector_withdraw_internal_transfer_desc": "MSX站内转账，通过邮箱/UID发送",
     "asset_selector_withdraw_onchain": "链上提现",
     "asset_selector_withdraw_onchain_desc": "将货币从MSX提现到其他交易平台/钱包",
     "internal_transfer_recipient_email": "邮箱",

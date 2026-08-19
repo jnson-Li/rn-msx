@@ -1514,7 +1514,7 @@
     "trade_contract_realized_pnl_formula": "ポジションの実現損益 = 決済損益＋資金調達手数料＋取引手数料。",
     "asset_selector_withdraw_method_title": "出金方法を選択",
     "asset_selector_withdraw_internal_transfer": "MSXユーザーへ送金",
-    "asset_selector_withdraw_internal_transfer_desc": "MSX内送金（メール/ID）",
+    "asset_selector_withdraw_internal_transfer_desc": "MSX内送金（メール/UID）",
     "asset_selector_withdraw_onchain": "オンチェーン出金",
     "asset_selector_withdraw_onchain_desc": "MSXから他の取引所/ウォレットへ資産を出金",
     "internal_transfer_recipient_email": "メール",

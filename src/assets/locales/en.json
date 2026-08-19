@@ -1531,7 +1531,7 @@
     "trade_contract_realized_pnl_formula": "Realized PnL of a position = Closing PnL + Funding Fee + Fees.",
     "asset_selector_withdraw_method_title": "Select withdrawal method",
     "asset_selector_withdraw_internal_transfer": "Transfer to MSX user",
-    "asset_selector_withdraw_internal_transfer_desc": "Transfer within MSX by email/ID",
+    "asset_selector_withdraw_internal_transfer_desc": "Transfer within MSX by email/UID",
     "asset_selector_withdraw_onchain": "On-chain withdrawal",
     "asset_selector_withdraw_onchain_desc": "Withdraw assets from MSX to another exchange/wallet",
     "internal_transfer_recipient_email": "Email",
