@@ -996,7 +996,11 @@ export function KLinePage({
                 ) : null}
                 <View pointerEvents="none" style={styles.watermark}>
                     <Image
-                        source={require('@/assets/images/kline-watermark-logo.png')}
+                        source={
+                            theme === 'dark'
+                                ? require('@/assets/images/kline-watermark-dark.png')
+                                : require('@/assets/images/kline-watermark-light.png')
+                        }
                         style={styles.watermarkImage}
                         resizeMode="contain"
                     />

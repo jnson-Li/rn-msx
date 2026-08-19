@@ -65,10 +65,16 @@ export function stripSpotQuoteSuffix(symbol) {
     return upper
 }
 
+/** 去掉 RWA 合约 HTTP symbol 尾部 .M，对齐 futures miniTicker 的 s（如 NVDA.M → NVDA）。 */
+export function stripRwaFuturesSymbolSuffix(symbol) {
+    return normalizeMiniTickerSymbol(symbol).replace(/\.M$/i, '')
+}
+
 /**
  * 市场列表 item -> WS miniTicker 查询 key。
  * - spot 仓（crypto_spot、RWA 现货）：HTTP symbol 常带 USDT/USDC，WS `s` 为基币，去掉后缀且不再拼 quoteSymbol
- * - futures 仓（接口 category=crypto 等）：symbol 原样大写，不剥后缀；仍可按 quoteSymbol 拼接
+ * - futures 仓 RWA 合约 product=2：仅去 .M（NVDA.M → NVDA），不拼 USDT
+ * - futures 仓数字货币合约 product=3：基币拼 USDT（BTC → BTCUSDT）
  *
  * @param {object} item
  * @param {string} [categoryHint]
@@ -81,10 +87,27 @@ export function resolveWsSymbol(item, categoryHint) {
         return stripSpotQuoteSuffix(raw)
     }
 
-    const quoteSymbol = String(item?.quoteSymbol ?? '').trim()
-    if (quoteSymbol) {
-        return `${raw}${quoteSymbol.replace('/', '')}`.toUpperCase()
+    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    let base = normalizeMiniTickerSymbol(raw)
+
+    // RWA 合约：去 .M 即 WS key，不拼 USDT
+    if (product === 2) {
+        return stripRwaFuturesSymbolSuffix(base)
     }
 
-    return raw.toUpperCase()
+    const quoteSymbol = String(item?.quoteSymbol || item?.sub_symbol || '')
+        .replace('/', '')
+        .trim()
+    const quoteUpper = quoteSymbol.toUpperCase()
+
+    if (quoteUpper) {
+        if (base.endsWith(quoteUpper)) return base
+        return `${base}${quoteUpper}`
+    }
+
+    if ((product === 3) && !SPOT_QUOTE_SUFFIX_RE.test(base)) {
+        return `${base}USDT`
+    }
+
+    return base
 }

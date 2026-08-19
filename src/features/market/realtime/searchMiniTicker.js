@@ -57,7 +57,24 @@ export function getSearchMiniTickerItemKey(item, _index = 0) {
 }
 
 /**
- * 投影用 item：补 product / marketCategoryKey，并去掉 quoteSymbol，避免拼出 MSX1USDT。
+ * 搜索数字货币合约计价货币：BTC + USDT → BTCUSDT。
+ */
+function resolveSearchCryptoContractQuoteSymbol(item) {
+    const raw = String(item?.symbol ?? '')
+        .trim()
+        .toUpperCase()
+    const quote = String(item?.quoteSymbol || item?.sub_symbol || 'USDT')
+        .replace('/', '')
+        .trim()
+        .toUpperCase()
+    if (!quote) return undefined
+    if (raw.endsWith(quote)) return undefined
+    return quote
+}
+
+/**
+ * 投影用 item：补 product / marketCategoryKey。
+ * 现货仓清掉 quoteSymbol；RWA 合约 product=2 也不拼 USDT；仅数字货币合约 product=3 补 quoteSymbol。
  * @param {object} item
  * @param {string} category - rwa | crypto | contract
  */
@@ -65,15 +82,21 @@ export function normalizeSearchMiniTickerItem(item, category) {
     if (!item || !SEARCH_TRADING_CATEGORIES.has(category)) return null
 
     const product = resolveSearchProduct(category, item)
+
     const marketCategoryKey = resolveSearchMiniTickerCategoryHint(category)
+    const isSpotSearch = category === 'crypto' || category === 'rwa'
+    const quoteSymbol = isSpotSearch || product === 2
+        ? undefined
+        : product === 3
+          ? resolveSearchCryptoContractQuoteSymbol(item)
+          : item?.quoteSymbol
 
     return {
         ...item,
         product,
         __searchCategory: category,
         marketCategoryKey,
-        // 搜索/热搜 miniTicker 的 s 与 symbol 一致，禁止用 quoteSymbol 拼接计价货币
-        quoteSymbol: undefined,
+        quoteSymbol,
     }
 }
 

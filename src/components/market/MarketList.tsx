@@ -583,8 +583,9 @@ const MarketRow = memo(function MarketRow({
                     const navItem = countdownCtx?.enrichItemForNavigation?.(item) ?? item
                     if (
                         activeCategoryKey === 'crypto' ||
-                        isItemCryptoContractCategory(navItem) ||
-                        isItemCryptoSpotCategory(navItem)
+                        (activeCategoryKey !== 'crypto_futures' &&
+                            (isItemCryptoContractCategory(navItem) ||
+                                isItemCryptoSpotCategory(navItem)))
                     ) {
                         navigateCryptoDigitalItem(navigation, navItem)
                         return
@@ -1968,8 +1969,8 @@ function MarketListInner({
 
             if (
                 activeCategoryKey === 'crypto' ||
-                isItemCryptoContractCategory(navItem) ||
-                isItemCryptoSpotCategory(navItem)
+                (activeCategoryKey !== 'crypto_futures' &&
+                    (isItemCryptoContractCategory(navItem) || isItemCryptoSpotCategory(navItem)))
             ) {
                 navigateCryptoDigitalItem(navigation, navItem)
                 return
