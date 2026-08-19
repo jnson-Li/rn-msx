@@ -134,9 +134,6 @@ const RatioBar = memo(function RatioBar({ askPercent, bidPercent, askRatio, bidR
                         ]}
                     />
                 ) : null}
-                {askActive && bidActive ? (
-                    <View className="bg-[--bg-color]" style={styles.ratioSlash} />
-                ) : null}
                 {bidActive ? (
                     <View
                         className="bg-[--color-text-up]"
@@ -352,21 +349,16 @@ const styles = StyleSheet.create({
         height: '100%',
         flexShrink: 1,
         flexBasis: 0,
+        transform: [{ skewX: RATIO_SKEW }],
     },
     ratioFillAsk: {
-        transform: [{ skewX: RATIO_SKEW }],
-        marginLeft: scaleUp(-4),
-        marginRight: scaleUp(-2),
+        marginLeft: scaleUp(-6),
+        marginRight: scaleUp(-3),
+        zIndex: 1,
     },
     ratioFillBid: {
-        transform: [{ skewX: RATIO_SKEW }],
-        marginLeft: scaleUp(-2),
-        marginRight: scaleUp(-4),
-    },
-    ratioSlash: {
-        width: scaleUp(2),
-        marginHorizontal: scaleUp(-1),
-        zIndex: 1,
+        marginLeft: scaleUp(-3),
+        marginRight: scaleUp(-6),
     },
     header: {
         flexDirection: 'row',
