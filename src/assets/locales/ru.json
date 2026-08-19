@@ -1488,7 +1488,7 @@
     "trade_contract_realized_pnl_formula": "Реализованный PnL позиции = Прибыль от закрытия + Комиссия за финансирование + Комиссии.",
     "asset_selector_withdraw_method_title": "Выберите способ вывода",
     "asset_selector_withdraw_internal_transfer": "Перевод пользователю MSX",
-    "asset_selector_withdraw_internal_transfer_desc": "Внутренний перевод MSX по email/ID",
+    "asset_selector_withdraw_internal_transfer_desc": "Внутренний перевод MSX по email/UID",
     "asset_selector_withdraw_onchain": "Вывод в сети",
     "asset_selector_withdraw_onchain_desc": "Выведите активы из MSX на другую биржу/кошелек",
     "internal_transfer_recipient_email": "Email",

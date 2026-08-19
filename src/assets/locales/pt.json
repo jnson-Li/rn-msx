@@ -1499,7 +1499,7 @@
     "trade_contract_realized_pnl_formula": "PnL realizado de uma posição = Lucro de fechamento + Taxa de financiamento + Taxas.",
     "asset_selector_withdraw_method_title": "Selecionar método de saque",
     "asset_selector_withdraw_internal_transfer": "Transferir para usuário MSX",
-    "asset_selector_withdraw_internal_transfer_desc": "Transferência interna MSX por e-mail/ID",
+    "asset_selector_withdraw_internal_transfer_desc": "Transferência interna MSX por e-mail/UID",
     "asset_selector_withdraw_onchain": "Saque on-chain",
     "asset_selector_withdraw_onchain_desc": "Saque ativos da MSX para outra exchange/carteira",
     "withdraw_internal_address_tip_title": "Aviso",

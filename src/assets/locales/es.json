@@ -1491,7 +1491,7 @@
     "trade_contract_realized_pnl_formula": "PnL realizado de una posición = Ganancia de cierre + Tarifa de financiación + Comisiones.",
     "asset_selector_withdraw_method_title": "Seleccionar método de retiro",
     "asset_selector_withdraw_internal_transfer": "Transferir a usuario de MSX",
-    "asset_selector_withdraw_internal_transfer_desc": "Transferencia interna de MSX por email/ID",
+    "asset_selector_withdraw_internal_transfer_desc": "Transferencia interna de MSX por email/UID",
     "asset_selector_withdraw_onchain": "Retiro on-chain",
     "asset_selector_withdraw_onchain_desc": "Retira activos de MSX a otro exchange/billetera",
     "withdraw_internal_address_tip_title": "Aviso",
