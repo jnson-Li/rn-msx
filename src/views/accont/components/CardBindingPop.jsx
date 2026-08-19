@@ -1,25 +1,38 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, TouchableOpacity, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
-import { scale, verticalScale, ps } from '@/utils/size-matters'
+import { scale, verticalScale } from '@/utils/size-matters'
+
+/** 充值是否要求 Xcard 先绑卡。关掉后未绑卡也可进充值页 */
+const REQUIRE_BIND_CARD_BEFORE_RECHARGE = false
 
 const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
     const { t } = useTranslation()
+    const navigation = useNavigation()
     const cardRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
 
     useEffect(() => {
-        if (open) {
-            cardRef.current?.open()
-        } else {
+        if (!open) {
             cardRef.current?.close()
+            return
         }
-    }, [open, presentKey])
+
+        // 充值绑卡限制关闭时，不弹窗，直接进充值页；全球速汇仍走绑卡提示
+        const isTransferPrompt = content === t('xcard_bind_card_before_transfer')
+        if (!REQUIRE_BIND_CARD_BEFORE_RECHARGE && !isTransferPrompt) {
+            onClose?.()
+            navigation.navigate('SelectAssetScreen', { type: 'receive' })
+            return
+        }
+
+        cardRef.current?.open()
+    }, [open, presentKey, content, t, onClose, navigation])
 
     const handleSheetChanges = useCallback(
         (visible) => {
