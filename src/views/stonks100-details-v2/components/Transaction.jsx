@@ -52,7 +52,7 @@ import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import MsxSpotOrderBook from '@/views/spot-details/components/MsxSpotOrderBook'
-import { useRwaSpotOrderBook } from '@/views/stonks100-details-v2/hooks/useRwaSpotOrderBook'
+import { useMergedSpotOrderBook } from '@/views/spot-details/hooks/useMergedSpotOrderBook'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
@@ -135,7 +135,7 @@ const Transaction = memo(({ currentUS }) => {
         bids: orderBookBids,
         latestPrice: orderBookLatestPrice,
         serverAggregated: orderBookServerAggregated,
-    } = useRwaSpotOrderBook(currentUS?.symbol)
+    } = useMergedSpotOrderBook(currentUS?.symbol)
     const { contentVisible: openingContentVisible } = useTradeOpeningCountdownGate({
         mode: 'spot',
         symbol: currentUS?.symbol,
@@ -1225,6 +1225,7 @@ const Transaction = memo(({ currentUS }) => {
 
                 <MsxSpotOrderBook
                     symbol={currentUS?.symbol}
+                    source="rwa"
                     height={orderBookHeight}
                     currentPrice={market?.latestPrice ?? currentUS?.price}
                     pricePrecision={currentUS?.pricePrecision}

@@ -14,6 +14,10 @@ import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 import { scale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import {
+    CRYPTO_DIGITAL_NAV_TYPE,
+    resolveCryptoDigitalItemNav,
+} from '@/utils/cryptoDigitalItemNav'
 import { CONTRACT_DIALOG_DARK_THEME } from '../contract-dialog/contractDialogDarkTheme'
 import {
     getContractPickerTags,
@@ -27,7 +31,10 @@ import ContractPickerFilterTabs from './components/ContractPickerFilterTabs'
 import ContractPickerList from './components/ContractPickerList'
 import FavoriteRecommendGrid from '@/components/market/FavoriteRecommendGrid'
 import useContractPickerFavoriteRecommend from './hooks/useContractPickerFavoriteRecommend'
-import { useMiniTickerQuoteMap, getContractPickerItemKey } from '@/features/market/realtime/useMiniTickerQuoteMap'
+import {
+    useMiniTickerQuoteMap,
+    getContractPickerItemKey,
+} from '@/features/market/realtime/useMiniTickerQuoteMap'
 import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 
 const FIXED_DARK_THEME_NAME = 'dark'
@@ -172,13 +179,22 @@ const ContractDialogV2 = forwardRef(
                     controller.activeCategory,
                 )
 
-                if (preferSelectionCallback && onSelect) {
-                    onSelect(selectionMeta.symbol, {
-                        ...selectionMeta,
-                        item,
-                        category: controller.activeCategory,
-                    })
+                if (selectionMeta.selectionMode === 'cryptoSpot') {
+                    const dest = resolveCryptoDigitalItemNav(item, { allowTrade: Boolean(onSelect) })
+                    if (dest.type === CRYPTO_DIGITAL_NAV_TYPE.NONE) return
+
+                    if (dest.type === CRYPTO_DIGITAL_NAV_TYPE.TRADE) {
+                        onSelect(dest.symbol, {
+                            ...selectionMeta,
+                            item,
+                            category: controller.activeCategory,
+                        })
+                        ref.current?.close()
+                        return
+                    }
+
                     ref.current?.close()
+                    navigation.navigate(dest.route, dest.params)
                     return
                 }
 
@@ -193,15 +209,6 @@ const ContractDialogV2 = forwardRef(
                 }
 
                 ref.current?.close()
-
-                // 无 onSelect 时按品种类型默认跳转
-                if (selectionMeta.selectionMode === 'cryptoSpot') {
-                    navigation.navigate('CryptoSpotChartDetails', {
-                        ...item,
-                        symbol: selectionMeta.symbol,
-                    })
-                    return
-                }
 
                 if (selectionMeta.selectionMode === 'spot') {
                     navigation.navigate('Stonks100ChartDetailsV2', {
@@ -220,13 +227,7 @@ const ContractDialogV2 = forwardRef(
                     }),
                 )
             },
-            [
-                controller.activeCategory,
-                controller.primaryTab,
-                onSelect,
-                preferSelectionCallback,
-                ref,
-            ],
+            [controller.activeCategory, controller.primaryTab, onSelect, ref],
         )
 
         const handleToggleFavorite = useCallback(

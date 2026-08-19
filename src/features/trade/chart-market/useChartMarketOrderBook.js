@@ -1,5 +1,5 @@
 import { useMergedContractOrderBook } from '@/features/trade/contract/hooks/useMergedContractOrderBook'
-import { useRwaSpotOrderBook } from '@/views/stonks100-details-v2/hooks/useRwaSpotOrderBook'
+import { useMergedSpotOrderBook } from '@/views/spot-details/hooks/useMergedSpotOrderBook'
 
 export const CHART_MARKET_SOURCES = {
     RWA_SPOT: 'rwa',
@@ -16,6 +16,7 @@ const EMPTY = {
     bids: [],
     latestPrice: null,
     serverAggregated: false,
+    isV2: false,
 }
 
 export function isChartMarketSpotSource(source) {
@@ -34,7 +35,7 @@ export function isChartMarketContractSource(source) {
  *
  * 现货（RWA / 数字货币）
  *   白名单 v2：useSpotOrderBook，HTTP 快照 + WS @order_book_update 增量
- *   非白名单 v1：useRwaSpotOrderBookV1，HTTP 快照 + WS @order_book{depth}@{interval} 全量替换
+ *   非白名单 v1：useSpotOrderBookV1，HTTP 快照 + WS @order_book{depth}@{interval} 全量替换
  *
  * 合约（RWA / 币币）
  *   白名单 v2：futures REST + contractV2 @order_book_update 增量
@@ -44,7 +45,7 @@ export function useChartMarketOrderBook({ source, symbol, contractType } = {}) {
     const spotSymbol = isChartMarketSpotSource(source) ? symbol : null
     const contractSymbol = isChartMarketContractSource(source) ? symbol : null
 
-    const spot = useRwaSpotOrderBook(spotSymbol)
+    const spot = useMergedSpotOrderBook(spotSymbol)
     const contract = useMergedContractOrderBook({
         symbol: contractSymbol,
         contractType: contractSymbol ? contractType : null,

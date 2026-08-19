@@ -323,12 +323,8 @@ export default function TradeContractDetails({ route }) {
         marklist,
     })
 
-    const { maskQuoteForOpening, onOpeningContentVisibleChange } = useOpeningQuoteMask(
-        symbol,
-        detailContract,
-        routeContractInfo,
-        route.params,
-    )
+    const { maskQuoteForOpening, openingContentVisible, onOpeningContentVisibleChange } =
+        useOpeningQuoteMask(symbol, detailContract, routeContractInfo, route.params)
 
     useEffect(() => {
         if (!routeSymbol) return
@@ -661,7 +657,7 @@ export default function TradeContractDetails({ route }) {
                 ) : (
                     <View style={{ height: chartHeight }} />
                 )}
-                {symbol ? (
+                {symbol && openingContentVisible ? (
                     <ChartMarketPanel
                         source={
                             isSpotCryptoDetailLayout

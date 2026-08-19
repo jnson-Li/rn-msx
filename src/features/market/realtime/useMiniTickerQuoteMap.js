@@ -72,7 +72,7 @@ function buildQuoteMap(list, getItemKey, snapshot, categoryHint) {
 
 /**
  * 把 miniTicker 分仓缓存投影成 MarketList 可用的 quoteMap。
- * 分仓见 resolveMiniTickerMarket（crypto 非 MSX → futures；MSX / RWA 现货 → spot）。
+ * 分仓见 resolveMiniTickerMarket（接口 crypto → futures；crypto_spot / RWA 现货 → spot）。
  *
  * @param {Array<any>} list
  * @param {(item: any, index: number) => string} getItemKey

@@ -6,15 +6,17 @@ import ContractOrderBookStepSheet from '@/features/trade/contract/components/Con
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale } from '@/utils/size-matters'
 import { aggregateLevels } from '@/features/trade/shared/utils/orderBookAggregate'
+import { getOrderBookAmountUnit } from '@/features/trade/contract/utils/quantityUnit'
 
 /**
  * MSX 现货订单簿（盘口）展示层。
- * 深度数据由父组件通过 useSpotOrderBook / useRwaSpotOrderBook 订阅后传入。
+ * 深度数据由父组件通过 useMergedSpotOrderBook 订阅后传入。
  *
  * @param {boolean} [serverAggregated] v1 假盘服务端已按 step 聚合时为 true，跳过客户端再聚合。
  */
 function MsxSpotOrderBook({
     symbol,
+    source = 'cryptoSpot',
     height,
     currentPrice,
     pricePrecision = 2,
@@ -33,7 +35,10 @@ function MsxSpotOrderBook({
         syncArrow: syncStepArrow,
     } = useBottomSheetArrowAnimation()
 
-    const baseSymbol = useMemo(() => String(symbol || '').replace(/\.M$/i, ''), [symbol])
+    const amountSymbolUnit = useMemo(
+        () => getOrderBookAmountUnit(source, symbol),
+        [source, symbol],
+    )
 
     const midPrice = latestPrice ?? currentPrice
 
@@ -80,7 +85,7 @@ function MsxSpotOrderBook({
                 bids={displayBids}
                 midPrice={midPrice}
                 midPriceSub={midPriceSub}
-                amountSymbolUnit={baseSymbol || ''}
+                amountSymbolUnit={amountSymbolUnit}
                 pricePrecision={Number(pricePrecision ?? 2)}
                 priceScaleLabel={selectedStep ?? '--'}
                 priceScaleEnabled={steps.length > 0}

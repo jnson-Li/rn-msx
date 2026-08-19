@@ -192,8 +192,8 @@ function replayBufferedPatches(snapshotOrderBook, bufferedPatches = []) {
  * 合约订单簿（RWA / 币币）：HTTP 快照 + WS 增量合并。
  * - v2 白名单：futures REST + contractV2SocketGateway @order_book_update
  * - v1：co REST + tradeSocketGateway @depth@stock / @depth@spot
- * 两种都是增量；快照按 step 拉取。v1 展示层只做步进精度格式化；
- * v2 WS 推送全精度原始价位，展示前需按步长聚合并求和数量。
+ * v1 快照按 step 拉取，展示层只做价格格式化。
+ * v2 WS 推送全精度原始价位，展示前按步长客户端聚合并求和数量（与 MSX 现货一致）。
  */
 export function useMergedContractOrderBook({ symbol, contractType } = {}) {
     const isFocused = useIsFocused()
@@ -204,11 +204,11 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
     const wasConnectedRef = useRef(false)
     const hasConnectedOnceRef = useRef(false)
     const realtime = useTradeOrderBookRealtime() || {}
-    const marketRealtime = useTradeMarketRealtime() || {}
+    const { market } = useTradeMarketRealtime() || {}
     const orderBook = realtime.orderBook
     const isConnected = realtime.isConnected
     const setOrderBookStepFilter = realtime.setOrderBookStepFilter || noop
-    const markPrice = marketRealtime.market?.markPrice
+    const markPrice = market?.markPrice
     const { isV2 } = useContractWsVersion(symbol)
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
@@ -425,6 +425,7 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
         if (stepDecimals == null) return mergedOrderBook
         const fmt = (price) => {
             const num = Number(price)
+            // Number(undefined/非法值).toFixed() 会得到 "NaN"，直接落到盘口价格上
             if (!Number.isFinite(num)) return null
             return num.toFixed(stepDecimals)
         }

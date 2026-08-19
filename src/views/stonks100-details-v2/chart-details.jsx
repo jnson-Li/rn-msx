@@ -244,11 +244,8 @@ const Stonks100ChartDetails = ({ route }) => {
         symbol: currentUS?.symbol || '',
     })
 
-    const { maskQuoteForOpening, onOpeningContentVisibleChange } = useOpeningQuoteMask(
-        routeSymbol,
-        currentUS,
-        detailInfo,
-    )
+    const { maskQuoteForOpening, openingContentVisible, onOpeningContentVisibleChange } =
+        useOpeningQuoteMask(routeSymbol, currentUS, detailInfo)
 
     useEffect(() => {
         if (!routeSymbol) return
@@ -496,13 +493,15 @@ const Stonks100ChartDetails = ({ route }) => {
                                 style={styles.edgeBackGestureArea}
                             />
                         </View>
-                        <ChartMarketPanel
-                            source="rwa"
-                            symbol={currentUS?.symbol}
-                            quoteUnit="USDT"
-                            pricePrecision={Number(currentUS?.pricePrecision ?? 2)}
-                            basePrice={market?.latestPrice}
-                        />
+                        {openingContentVisible ? (
+                            <ChartMarketPanel
+                                source="rwa"
+                                symbol={currentUS?.symbol}
+                                quoteUnit="USDT"
+                                pricePrecision={Number(currentUS?.pricePrecision ?? 2)}
+                                basePrice={market?.latestPrice}
+                            />
+                        ) : null}
                     </ScrollView>
                     <AppButton
                         style={[styles.bottomAction, { marginBottom: bottomActionMarginBottom }]}

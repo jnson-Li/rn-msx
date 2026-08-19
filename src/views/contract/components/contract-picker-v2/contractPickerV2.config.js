@@ -1,5 +1,8 @@
 import { t } from 'i18next'
-import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import {
+    CRYPTO_SPOT_PRODUCT,
+    formatMarketCryptoSpotBaseSymbol,
+} from '@/utils/marketCryptoSpotSymbol'
 
 // 一级标签配置
 export const CONTRACT_PICKER_PRIMARY_TABS = [
@@ -102,6 +105,11 @@ export function isCryptoSpotPickerCategory(category) {
     return category === 'crypto'
 }
 
+export function isCryptoSpotPickerItem(item, category) {
+    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    return product === CRYPTO_SPOT_PRODUCT || isCryptoSpotPickerCategory(category)
+}
+
 export function resolveContractPickerSelectionMeta(item, primaryTab, category) {
     const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
     const rawSymbol = String(item?.symbol ?? '')
@@ -124,7 +132,7 @@ export function resolveContractPickerSelectionMeta(item, primaryTab, category) {
         }
     }
 
-    if (isCryptoSpotPickerCategory(category)) {
+    if (isCryptoSpotPickerItem(item, category)) {
         return {
             sourceTabKey: primaryTab,
             selectionMode: 'cryptoSpot',
