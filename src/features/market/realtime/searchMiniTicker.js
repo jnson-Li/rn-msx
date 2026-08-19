@@ -16,7 +16,7 @@ export const SEARCH_TRADING_CATEGORIES = new Set(['rwa', 'crypto', 'contract'])
  * @param {string} category
  */
 export function resolveSearchMiniTickerCategoryHint(category) {
-    if (category === 'crypto') return 'crypto'
+    if (category === 'crypto') return 'crypto_spot'
     if (category === 'contract') return 'crypto_futures'
     if (category === 'rwa') return 'rwa'
     if (category === 'crypto_futures' || category === 'rwa_futures') return category
@@ -29,6 +29,9 @@ export function resolveSearchMiniTickerCategoryHint(category) {
  * @param {object} [item]
  */
 export function resolveSearchProduct(category, item) {
+    // 搜索「数字货币」分区即现货，不沿用接口可能带回的 product=3（合约）
+    if (category === 'crypto') return CRYPTO_SPOT_PRODUCT
+
     const fromItem = Number(item?.product ?? item?.favoriteType ?? item?.type)
     if (Number.isFinite(fromItem) && fromItem > 0) return fromItem
 
@@ -38,7 +41,6 @@ export function resolveSearchProduct(category, item) {
             item?.type == 1 || item?.coType == 1 || /\.M$/i.test(String(item?.symbol ?? ''))
         return isRwaContract ? 2 : 3
     }
-    if (category === 'crypto') return CRYPTO_SPOT_PRODUCT
     return undefined
 }
 
