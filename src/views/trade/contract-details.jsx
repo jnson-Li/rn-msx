@@ -657,15 +657,9 @@ export default function TradeContractDetails({ route }) {
                 ) : (
                     <View style={{ height: chartHeight }} />
                 )}
-                {symbol && openingContentVisible ? (
+                {symbol && openingContentVisible && !isSpotCryptoDetailLayout ? (
                     <ChartMarketPanel
-                        source={
-                            isSpotCryptoDetailLayout
-                                ? 'cryptoSpot'
-                                : isRwaContractMode
-                                  ? 'rwaContract'
-                                  : 'cryptoContract'
-                        }
+                        source={isRwaContractMode ? 'rwaContract' : 'cryptoContract'}
                         contractType={resolvedContractType}
                         symbol={symbol}
                         quoteUnit="USDT"
