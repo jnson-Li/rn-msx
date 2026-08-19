@@ -16,6 +16,7 @@ const EMPTY = {
     bids: [],
     latestPrice: null,
     serverAggregated: false,
+    isV2: false,
 }
 
 export function isChartMarketSpotSource(source) {

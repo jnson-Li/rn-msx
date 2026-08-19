@@ -7,6 +7,7 @@ import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
 import ContractOrderBookStepSheet from '@/features/trade/contract/components/ContractOrderBookStepSheet'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
+import { computeOrderBookSidePercents } from '@/features/trade/chart-market/computeOrderBookSidePercents'
 import { formatCompactAmount } from '@/features/trade/shared/utils/formatCompactAmount'
 import {
     proportionalFontScale,
@@ -21,6 +22,9 @@ const scaleUpFont = (n) => proportionalFontScale(n)
 const ROW_HEIGHT = scaleUpV(20)
 const ROW_GAP = scaleUpV(2)
 const VISIBLE_ROWS = 50
+const RATIO_BAR_HEIGHT = scaleUp(4)
+const RATIO_MIN_FILL = scaleUp(4)
+const RATIO_SKEW = '-20deg'
 
 function formatPrice(value, precision = 2) {
     const n = Number(value)
@@ -103,8 +107,63 @@ const BidRow = memo(function BidRow({ price, amount, depth }) {
     )
 })
 
+const RatioBar = memo(function RatioBar({ askPercent, bidPercent, askRatio, bidRatio }) {
+    const askActive = askRatio > 0
+    const bidActive = bidRatio > 0
+
+    return (
+        <View style={styles.ratioRow}>
+            <AppText
+                className="text-[--color-text-down]"
+                style={styles.ratioLabel}
+                useFontForAllLanguages
+            >
+                {`S ${askPercent}%`}
+            </AppText>
+            <View style={styles.ratioTrack}>
+                {askActive ? (
+                    <View
+                        className="bg-[--color-text-down]"
+                        style={[
+                            styles.ratioFill,
+                            styles.ratioFillAsk,
+                            {
+                                flexGrow: askRatio,
+                                minWidth: RATIO_MIN_FILL,
+                            },
+                        ]}
+                    />
+                ) : null}
+                {askActive && bidActive ? (
+                    <View className="bg-[--bg-color]" style={styles.ratioSlash} />
+                ) : null}
+                {bidActive ? (
+                    <View
+                        className="bg-[--color-text-up]"
+                        style={[
+                            styles.ratioFill,
+                            styles.ratioFillBid,
+                            {
+                                flexGrow: bidRatio,
+                                minWidth: RATIO_MIN_FILL,
+                            },
+                        ]}
+                    />
+                ) : null}
+            </View>
+            <AppText
+                className="text-[--color-text-up]"
+                style={[styles.ratioLabel, styles.ratioLabelRight]}
+                useFontForAllLanguages
+            >
+                {`${bidPercent}% B`}
+            </AppText>
+        </View>
+    )
+})
+
 /**
- * K 线行情页双栏订单簿（左卖 / 右买），对齐 Figma 19625:57620。
+ * K 线行情页双栏订单簿（左卖 / 右买），对齐 Figma 19656:58253。
  */
 function ChartOrderBook({
     asks = [],
@@ -130,6 +189,10 @@ function ChartOrderBook({
     const displayBids = useMemo(() => bids.slice(0, VISIBLE_ROWS), [bids])
     const askDepths = useMemo(() => computeDepths(displayAsks), [displayAsks])
     const bidDepths = useMemo(() => computeDepths(displayBids), [displayBids])
+    const sidePercents = useMemo(
+        () => computeOrderBookSidePercents(displayAsks, displayBids),
+        [displayAsks, displayBids],
+    )
     const rowCount = VISIBLE_ROWS
 
     const handleStepPress = useCallback(() => {
@@ -155,44 +218,52 @@ function ChartOrderBook({
 
     return (
         <View style={styles.container} collapsable={false}>
-            <View style={styles.header}>
-                <AppText
-                    className="text-[--color-text-weak]"
-                    style={[styles.headerSide, styles.headerSideLeft]}
-                    numberOfLines={1}
-                >
-                    {sellLabel}
-                </AppText>
-                <Pressable
-                    onPress={handleStepPress}
-                    disabled={!steps.length}
-                    style={styles.stepButton}
-                    hitSlop={8}
-                >
+            <View style={styles.topBlock}>
+                <RatioBar
+                    askPercent={sidePercents.askPercent}
+                    bidPercent={sidePercents.bidPercent}
+                    askRatio={sidePercents.askRatio}
+                    bidRatio={sidePercents.bidRatio}
+                />
+                <View style={styles.header}>
                     <AppText
-                        className="text-[--color-text]"
-                        style={styles.stepText}
-                        useFontForAllLanguages
+                        className="text-[--color-text-weak]"
+                        style={[styles.headerSide, styles.headerSideLeft]}
+                        numberOfLines={1}
                     >
-                        {activeStep ?? '--'}
+                        {sellLabel}
                     </AppText>
-                    {steps.length > 0 ? (
-                        <Animated.View style={stepArrowAnimatedStyle}>
-                            <Icon
-                                size={scaleUp(16)}
-                                className="text-[--color-text]"
-                                icon="&#xe62a;"
-                            />
-                        </Animated.View>
-                    ) : null}
-                </Pressable>
-                <AppText
-                    className="text-[--color-text-weak]"
-                    style={[styles.headerSide, styles.headerSideRight]}
-                    numberOfLines={1}
-                >
-                    {buyLabel}
-                </AppText>
+                    <Pressable
+                        onPress={handleStepPress}
+                        disabled={!steps.length}
+                        style={styles.stepButton}
+                        hitSlop={8}
+                    >
+                        <AppText
+                            className="text-[--color-text]"
+                            style={styles.stepText}
+                            useFontForAllLanguages
+                        >
+                            {activeStep ?? '--'}
+                        </AppText>
+                        {steps.length > 0 ? (
+                            <Animated.View style={stepArrowAnimatedStyle}>
+                                <Icon
+                                    size={scaleUp(16)}
+                                    className="text-[--color-text]"
+                                    icon="&#xe62a;"
+                                />
+                            </Animated.View>
+                        ) : null}
+                    </Pressable>
+                    <AppText
+                        className="text-[--color-text-weak]"
+                        style={[styles.headerSide, styles.headerSideRight]}
+                        numberOfLines={1}
+                    >
+                        {buyLabel}
+                    </AppText>
+                </View>
             </View>
 
             <View style={styles.columns}>
@@ -250,11 +321,57 @@ const styles = StyleSheet.create({
         paddingTop: scaleUpV(8),
         paddingBottom: scaleUpV(16),
     },
+    topBlock: {
+        gap: scaleUpV(14),
+        marginBottom: scaleUpV(14),
+    },
+    ratioRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: scaleUpV(20),
+        gap: scaleUp(2),
+        width: '100%',
+    },
+    ratioLabel: {
+        fontSize: scaleUpFont(10),
+        lineHeight: scaleUpFont(14),
+        flexShrink: 0,
+    },
+    ratioLabelRight: {
+        textAlign: 'right',
+    },
+    ratioTrack: {
+        flex: 1,
+        minWidth: scaleUp(8),
+        height: RATIO_BAR_HEIGHT,
+        flexDirection: 'row',
+        alignItems: 'stretch',
+        overflow: 'hidden',
+    },
+    ratioFill: {
+        height: '100%',
+        flexShrink: 1,
+        flexBasis: 0,
+    },
+    ratioFillAsk: {
+        transform: [{ skewX: RATIO_SKEW }],
+        marginLeft: scaleUp(-4),
+        marginRight: scaleUp(-2),
+    },
+    ratioFillBid: {
+        transform: [{ skewX: RATIO_SKEW }],
+        marginLeft: scaleUp(-2),
+        marginRight: scaleUp(-4),
+    },
+    ratioSlash: {
+        width: scaleUp(2),
+        marginHorizontal: scaleUp(-1),
+        zIndex: 1,
+    },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: scaleUpV(14),
     },
     headerSide: {
         flex: 1,

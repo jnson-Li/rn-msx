@@ -11,6 +11,7 @@ const EMPTY = {
     bids: [],
     latestPrice: null,
     serverAggregated: false,
+    isV2: false,
 }
 
 /**
@@ -35,8 +36,12 @@ export function useMergedSpotOrderBook(symbol) {
         return {
             ...v2,
             serverAggregated: false,
+            isV2: true,
         }
     }
 
-    return v1
+    return {
+        ...v1,
+        isV2: false,
+    }
 }

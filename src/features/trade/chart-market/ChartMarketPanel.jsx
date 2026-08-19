@@ -7,7 +7,10 @@ import { toChartOrderBookLevels } from '@/features/trade/chart-market/aggregateO
 import ChartLatestTrades from '@/features/trade/chart-market/ChartLatestTrades'
 import ChartOrderBook from '@/features/trade/chart-market/ChartOrderBook'
 import { useChartMarketLatestTrades } from '@/features/trade/chart-market/useChartMarketLatestTrades'
-import { useChartMarketOrderBook } from '@/features/trade/chart-market/useChartMarketOrderBook'
+import {
+    isChartMarketSpotSource,
+    useChartMarketOrderBook,
+} from '@/features/trade/chart-market/useChartMarketOrderBook'
 import { getOrderBookAmountUnit } from '@/features/trade/contract/utils/quantityUnit'
 import {
     proportionalFontScale,
@@ -53,7 +56,13 @@ function ChartMarketPanel({
     const rawAsks = liveOrderBook.asks ?? []
     const rawBids = liveOrderBook.bids ?? []
     const selectedStep = liveOrderBook.selectedStep ?? steps[0] ?? null
-    const serverAggregated = liveOrderBook.serverAggregated ?? true
+    const isV2 = Boolean(liveOrderBook.isV2)
+    const isSpot = isChartMarketSpotSource(source)
+    // 现货 v2：全精度增量，展示层按 step 聚合。
+    // 现货 v1：假盘快照/WS 已按 step 聚合。
+    // 合约 v2：useMergedContractOrderBook 内已按 step 聚合，这里只排序。
+    // 合约 v1：co 快照/WS 已按 step 聚合。
+    const shouldClientAggregate = isSpot && isV2
 
     const { asks, bids } = useMemo(
         () =>
@@ -61,9 +70,9 @@ function ChartMarketPanel({
                 asks: rawAsks,
                 bids: rawBids,
                 selectedStep,
-                serverAggregated,
+                serverAggregated: !shouldClientAggregate,
             }),
-        [rawAsks, rawBids, selectedStep, serverAggregated],
+        [rawAsks, rawBids, selectedStep, shouldClientAggregate],
     )
 
     const resolvedBaseUnit = useMemo(
