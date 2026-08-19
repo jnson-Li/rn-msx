@@ -4,8 +4,8 @@ export const MINI_TICKER_MARKET = {
     FUTURES: 'futures',
 }
 
-/** RWA 现货等；接口 crypto / crypto_spot 单独看行数据 */
-const SPOT_CATEGORY_HINTS = new Set(['rwa', 'spot'])
+/** RWA 现货 / 数字货币现货；接口 crypto / crypto_spot 单独看行数据 */
+const SPOT_CATEGORY_HINTS = new Set(['rwa', 'spot', 'crypto_spot'])
 const FUTURES_CATEGORY_HINTS = new Set(['crypto_futures', 'rwa_futures', 'futures'])
 /** HTTP 现货 symbol 常带的计价货币后缀（与 WS `s` 基币对齐时去掉） */
 const SPOT_QUOTE_SUFFIX_RE = /(?:USDT|USDC)$/i
@@ -20,8 +20,10 @@ function getItemBoardCategory(item) {
  * 约定：
  * - product 1（RWA 现货）→ spot
  * - product 2（RWA 合约）→ futures
+ * - product 5（数字货币现货）→ spot
  * - 接口 category crypto_spot → spot；crypto → futures（不特判 MSX）
- * - UI Tab crypto 且行上无接口 category 时 → futures
+ * - UI Tab crypto 且行上无接口 category 时 → futures（行情 crypto 列表行应自带 category/product）
+ * - 搜索/热搜数字货币 hint=crypto_spot → spot
  * - product 3 + crypto_futures / 合约 Tab → futures
  *
  * @param {object} item
@@ -35,6 +37,7 @@ export function resolveMiniTickerMarket(item, categoryHint) {
 
     if (product === 1) return MINI_TICKER_MARKET.SPOT
     if (product === 2) return MINI_TICKER_MARKET.FUTURES
+    if (product === 5) return MINI_TICKER_MARKET.SPOT
 
     if (itemCategory === 'crypto_spot') return MINI_TICKER_MARKET.SPOT
     if (itemCategory === 'crypto') return MINI_TICKER_MARKET.FUTURES
