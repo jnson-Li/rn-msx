@@ -175,6 +175,54 @@ export const stockWithdraw = (data) => {
     })
 }
 
+// 获取不可用余额详情
+export const getUnavailableBalanceInfo = (params = {}) => {
+    return service({
+        url: `/api/v1/stock_wallet/unavailable_balance`,
+        method: 'get',
+        params,
+    })
+}
+
+// 内部转账（account 为邮箱 / UID / 钱包地址，to_uid 为解析出的收款人）
+export const internalTransferPost = (data) => {
+    return service({
+        url: `/api/v1/int_trf/fundTransfer`,
+        method: 'post',
+        data,
+    })
+}
+
+// 查询提现地址是否为平台内部地址
+export const checkWithdrawInternalAddress = (data) => {
+    return service({
+        url: `/api/v1/int_trf/address/user/info`,
+        method: 'get',
+        params: {
+            address: data.address,
+        },
+    })
+}
+
+// 查询内部转账收款人（email 或 uid）
+export const queryInternalTransferReceiver = (data) => {
+    return service({
+        url: `/api/v1/int_trf/user/info`,
+        method: 'get',
+        params: {
+            account: data.account,
+        },
+    })
+}
+
+export const getInternalTransferRecord = (data) => {
+    return service({
+        url: `/api/v1/int_trf/page`,
+        method: 'post',
+        data,
+    })
+}
+
 // 获取用户的充币和提币记录
 export const getDepositWithdrawRecord = (data) => {
     const { type, pageIndex, pageSize, ...rest } = data || {}

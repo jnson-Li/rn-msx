@@ -13,11 +13,11 @@ import { refreshLoginTime } from '@/api/xcard'
  * Props:
  *   onRefresh?: () => void  — 点击"刷新"按钮的回调
  *   refreshing?: boolean    — 是否显示 loading 状态
+ *   message?: string        — 自定义提示文案，默认使用充值未到账文案
  */
-const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
+const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false, message }) => {
     const { t } = useTranslation()
     const theme = useSelector((state) => state.user.theme)
-    const iconSize14 = proportStyles.w14.width
     const indicatorColor = jsTheme[theme]?.bgColor ?? '#ffffff'
     const fillColor = theme === 'light' ? '#000' : '#fff'
 
@@ -42,7 +42,7 @@ const RechargeNotReceivedBanner = memo(({ onRefresh, refreshing = false }) => {
                     style={[proportStyles.fs12, { flexShrink: 1 }]}
                     className="font-[500] leading-normal text-[--color-text]"
                 >
-                    {t('xcard_recharge_not_received')}
+                    {message || t('xcard_recharge_not_received')}
                 </AppText>
             </View>
             <Pressable

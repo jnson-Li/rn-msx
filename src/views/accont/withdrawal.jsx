@@ -21,7 +21,7 @@ import { useForm } from 'react-hook-form'
 import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
 import ModalAlert from '@/components/ModalAlert'
-import { stockWithdraw } from '@/api/us-trade.js'
+import { stockWithdraw, checkWithdrawInternalAddress } from '@/api/us-trade.js'
 import { getTrialFundSummary, getStockContractPositions } from '@/api/contract'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
@@ -101,6 +101,11 @@ export default function withdrawalScreen({ route, navigation }) {
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
     const [addressTipDontRemind, setAddressTipDontRemind] = useState(false)
     const lastShownAddressTipRef = useRef('')
+    // 平台内部地址提示弹窗
+    const [showInternalAddressModal, setShowInternalAddressModal] = useState(false)
+    const [internalRecipientUser, setInternalRecipientUser] = useState(null)
+    const lastShownInternalAddressRef = useRef('')
+    const internalAddressCheckRequestIdRef = useRef(0)
     const toast = useToast()
     const isFocused = useIsFocused()
     const insets = useSafeAreaInsets()
@@ -425,6 +430,31 @@ export default function withdrawalScreen({ route, navigation }) {
         setAddressInputFocused(null)
         const address = getValues('address')?.trim()
         if (!address) return
+
+        const requestId = ++internalAddressCheckRequestIdRef.current
+        try {
+            const res = await checkWithdrawInternalAddress({
+                address,
+            })
+            if (requestId !== internalAddressCheckRequestIdRef.current) return
+            const recipientInfo = res?.data?.info
+            const isInternalAddress =
+                res?.extra?.code === 0 &&
+                !!recipientInfo &&
+                typeof recipientInfo === 'object' &&
+                Object.keys(recipientInfo).length > 0
+            if (isInternalAddress) {
+                if (lastShownInternalAddressRef.current === address) return
+                lastShownInternalAddressRef.current = address
+                setInternalRecipientUser(recipientInfo)
+                setShowInternalAddressModal(true)
+                return
+            }
+        } catch (e) {
+            if (requestId !== internalAddressCheckRequestIdRef.current) return
+            console.log('check internal withdraw address failed', e)
+        }
+
         if (lastShownAddressTipRef.current === address) return
         try {
             const stored = await AsyncStorage.getItem(ADDRESS_TIP_STORAGE_KEY)
@@ -435,7 +465,21 @@ export default function withdrawalScreen({ route, navigation }) {
         lastShownAddressTipRef.current = address
         setAddressTipDontRemind(false)
         setShowAddressTipModal(true)
-    }, [getValues])
+    }, [getValues, selectedChainId])
+
+    const handleInternalAddressConfirm = useCallback(() => {
+        setShowInternalAddressModal(false)
+        // 跳转后允许返回再输入同一地址时重新提示
+        lastShownInternalAddressRef.current = ''
+        navigation.navigate('InternalTransfer', {
+            name: withdrawalInfo.name,
+            balance: localBalance,
+            accountType: withdrawalInfo?.accountType,
+            recipientType: 'uid',
+            prefillRecipient: internalRecipientUser,
+            prefillAccount: getValues('address')?.trim(),
+        })
+    }, [getValues, navigation, withdrawalInfo, localBalance, internalRecipientUser])
 
     const handleAddressTipConfirm = useCallback(async () => {
         if (addressTipDontRemind) {
@@ -768,6 +812,8 @@ export default function withdrawalScreen({ route, navigation }) {
                                     {!!watch('address') && (
                                         <Pressable
                                             onPress={() => {
+                                                lastShownInternalAddressRef.current = ''
+                                                lastShownAddressTipRef.current = ''
                                                 setValue('address', '', { shouldValidate: true })
                                             }}
                                         >
@@ -1411,6 +1457,53 @@ export default function withdrawalScreen({ route, navigation }) {
                                 </AppText>
                             </Pressable>
                         </View>
+                    </View>
+                </View>
+            </ModalAlert>
+            {/* 平台内部地址提示模态框 */}
+            <ModalAlert
+                visible={showInternalAddressModal}
+                onClose={() => setShowInternalAddressModal(false)}
+                containerStyle={styles.modalContainer}
+                closeOnBackdrop={false}
+            >
+                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
+                    <View className="flex-col" style={styles.modalGap}>
+                        <View className="flex-row items-center justify-center">
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[600]"
+                                style={[proportStyles.fs18]}
+                            >
+                                {t('withdraw_internal_address_tip_title')}
+                            </AppText>
+                        </View>
+                        <View className="flex-row">
+                            <AppText
+                                fontFamily="medium"
+                                className="flex-1 text-center text-[--color-text] font-[400] leading-normal"
+                                style={[proportStyles.fs14]}
+                            >
+                                {t('withdraw_internal_address_tip_content')}
+                            </AppText>
+                        </View>
+                        <Pressable
+                            style={{ marginHorizontal: -proportStyles.ph24.paddingHorizontal }}
+                            className="flex-row justify-center border-[--color-border-line] border-t"
+                            onPress={handleInternalAddressConfirm}
+                        >
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[500]"
+                                style={[
+                                    proportStyles.fs16,
+                                    proportStyles.lh17,
+                                    styles.modalButtonText,
+                                ]}
+                            >
+                                {t('account_asset_withdraw_address_tip_confirm')}
+                            </AppText>
+                        </Pressable>
                     </View>
                 </View>
             </ModalAlert>
