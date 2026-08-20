@@ -21,6 +21,7 @@ const VARIANT =
     'production'
 const IS_DEV = VARIANT === 'development'
 const IS_PREVIEW_DEV = VARIANT === 'preview-dev'
+const IS_PREVIEW_PRE = VARIANT === 'preview-pre'
 const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
 const IS_TEST_IOS = VARIANT === 'test-ios'
 const IS_PROD = VARIANT === 'production'
@@ -53,14 +54,16 @@ const appProfile = CONFIG_BY_PROFILE[resolvedConfigProfile]
 
 const getUniqueIdentifier = () => {
     if (IS_DEV) return 'com.dac.dev'
-    if (IS_PREVIEW_DEV) return 'com.dac.pre'
+    if (IS_PREVIEW_DEV) return 'com.dac.dev'
+    if (IS_PREVIEW_PRE) return 'com.dac.pre'
     if (IS_PREVIEW_PRO) return 'com.dac.prepro'
     return appProfile.iosPackageID
 }
 
 const getAndroidIdentifier = () => {
     if (IS_DEV) return 'com.dac.dev'
-    if (IS_PREVIEW_DEV) return 'com.dac.pre'
+    if (IS_PREVIEW_DEV) return 'com.dac.dev'
+    if (IS_PREVIEW_PRE) return 'com.dac.pre'
     if (IS_PREVIEW_PRO) return 'com.dac.prepro'
     return appProfile.androidPackageID
 }
@@ -68,6 +71,7 @@ const getAndroidIdentifier = () => {
 const getAppName = () => {
     if (IS_DEV) return 'Dac Thuan DEV'
     if (IS_PREVIEW_DEV) return 'Dac Thuan TEST'
+    if (IS_PREVIEW_PRE) return 'Dac Thuan PRE'
     if (IS_PREVIEW_PRO) return 'Dac Thuan PRO'
     return appProfile.app_name
 }
@@ -75,8 +79,8 @@ const getAppName = () => {
 const getPasskeyDomain = () => {
     // 通行密钥域名必须与该构建实际访问的后端(WebAuthn RP)域名一致，
     // 否则 iOS 关联域校验失败：ERR_PASSKEY_REQUEST_FAILED (1004)。
-    // dev / preview-dev / test-ios 均走 testv2.test9529.xyz 后端。
-    if (IS_DEV || IS_PREVIEW_DEV || IS_TEST_IOS) return 'test.test9529.xyz'
+    // dev / preview-dev / preview-pre / test-ios 均走 testv2.test9529.xyz 后端。
+    if (IS_DEV || IS_PREVIEW_DEV || IS_PREVIEW_PRE || IS_TEST_IOS) return 'test.test9529.xyz'
     return 'msx.com'
 }
 
