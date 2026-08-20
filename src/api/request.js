@@ -47,7 +47,12 @@ service.interceptors.request.use(
             Object.assign(config.headers, getDeviceInfo())
 
             const rawLanguage = await AsyncStorage.getItem('language')
-            const token = await AsyncStorage.getItem('token')
+            const hasAuthTokenOverride = typeof config.authToken === 'string'
+            const token = hasAuthTokenOverride
+                ? config.authToken
+                : await AsyncStorage.getItem('token')
+            // authToken 仅供请求拦截器选择本次请求的凭证，不保留在 axios config 中。
+            delete config.authToken
 
             const language = rawLanguage ? JSON.parse(rawLanguage) : { id: 'en', title: 'English' }
             // const httpMetric = perf().newHttpMetric(config.url, config.method.toUpperCase())
@@ -57,6 +62,12 @@ service.interceptors.request.use(
             }
             if (token) {
                 config.headers.Authorization = token
+            } else if (hasAuthTokenOverride) {
+                if (typeof config.headers.delete === 'function') {
+                    config.headers.delete('Authorization')
+                } else {
+                    delete config.headers.Authorization
+                }
             }
             // await httpMetric.start()
 

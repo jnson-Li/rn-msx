@@ -1499,5 +1499,6 @@
     "trade_buy_order": "Ordem de compra",
     "trade_sell_order": "Ordem de venda",
     "trade_contract_close_position_pnl": "Lucro de fechamento",
-    "trade_contract_realized_pnl_formula": "PnL realizado de uma posição = Lucro de fechamento + Taxa de financiamento + Taxas."
+    "trade_contract_realized_pnl_formula": "PnL realizado de uma posição = Lucro de fechamento + Taxa de financiamento + Taxas.",
+    "switch_account_verify_login": "Verificar e iniciar sessão"
 }

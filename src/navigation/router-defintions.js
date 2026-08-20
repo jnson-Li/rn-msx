@@ -41,6 +41,8 @@ import PersonalCenter from '@/views/personal-center/index'
 import PreferenceSettings from '@/views/personal-center/preference_settings'
 import UserCenter from '@/views/personal-center/UserCenter'
 import EditAvatar from '@/views/personal-center/EditAvatar'
+import SwitchAccount from '@/views/personal-center/SwitchAccount'
+import ReverifyAccount from '@/views/personal-center/ReverifyAccount'
 import AccountActivity from '@/views/personal-center/components/AccountActivity'
 import DeviceManagement from '@/views/personal-center/components/DeviceManagement'
 import DeviceDetail from '@/views/personal-center/components/DeviceDetail'
@@ -490,6 +492,20 @@ export const publicRoutes = [
         headerShown: true,
         presentation: 'card',
         title: 'account_asset_preference_settings',
+    },
+    {
+        routeName: 'SwitchAccount',
+        component: SwitchAccount,
+        headerShown: true,
+        presentation: 'card',
+        title: 'switch_account_title',
+    },
+    {
+        routeName: 'ReverifyAccount',
+        component: ReverifyAccount,
+        headerShown: true,
+        presentation: 'card',
+        title: 'switch_account_reverify_title',
     },
     {
         routeName: 'UserCenter',
