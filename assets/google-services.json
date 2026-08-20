@@ -7,9 +7,66 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:608696632896:android:e837dfbf0bf0b4392c41a5",
+        "android_client_info": {
+          "package_name": "com.dac.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZoCZFoa5cViROG7JOB8fbYoaMpxIvju8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:608696632896:android:638eba71473b0ed92c41a5",
         "android_client_info": {
           "package_name": "com.dac.pre"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZoCZFoa5cViROG7JOB8fbYoaMpxIvju8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608696632896:android:3d314b6788bd869e2c41a5",
+        "android_client_info": {
+          "package_name": "com.dac.prepro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZoCZFoa5cViROG7JOB8fbYoaMpxIvju8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608696632896:android:c84a6935034684452c41a5",
+        "android_client_info": {
+          "package_name": "com.dac.thuan"
         }
       },
       "oauth_client": [],
