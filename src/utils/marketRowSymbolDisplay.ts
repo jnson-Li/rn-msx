@@ -87,6 +87,10 @@ export const getMarketRowPrimarySymbol = (
         return formatRwaFuturesDisplaySymbol(symbol)
     }
 
+    if (product === 5) {
+        return formatMarketCryptoSpotBaseSymbol(symbol) || symbol
+    }
+
     if (product === 3) {
         if (activeCategoryKey === 'crypto') {
             return formatMarketCryptoSpotBaseSymbol(symbol)
@@ -112,9 +116,11 @@ export const shouldShowMarketRowUsdtSuffix = (
     item: MarketRowSymbolItem,
     activeCategoryKey?: string,
 ) => {
+    // 数字货币现货：搜索/行情 crypto 分区接口常不带 product，按分区展示 / USDT
+    if (activeCategoryKey === 'crypto') return true
     const product = getItemProduct(item)
     if (product === 1) return true
-    if (product === 3 && activeCategoryKey === 'crypto') return true
+    if (product === 5) return true
     return false
 }
 
@@ -131,7 +137,11 @@ export const shouldShowMarketRowPerpetualTag = (
     return false
 }
 
-export const usesMarketRowStackedSymbolLayout = (item: MarketRowSymbolItem) => {
+export const usesMarketRowStackedSymbolLayout = (
+    item: MarketRowSymbolItem,
+    activeCategoryKey?: string,
+) => {
+    if (activeCategoryKey === 'crypto') return true
     const product = getItemProduct(item)
-    return product === 1 || product === 2 || product === 3
+    return product === 1 || product === 2 || product === 5
 }

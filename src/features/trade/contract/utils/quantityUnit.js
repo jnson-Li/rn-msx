@@ -3,6 +3,13 @@ export const CONTRACT_QUANTITY_DISPLAY_MODES = Object.freeze({
     NATIVE: 'NATIVE',
 })
 
+function toBaseSymbol(symbol) {
+    return String(symbol ?? '')
+        .trim()
+        .replace(/USDT$/i, '')
+        .replace(/\.M$/i, '')
+}
+
 export function getContractQuantityUnit(mode, symbol) {
     if (!symbol) return undefined
 
@@ -15,6 +22,19 @@ export function getContractQuantityUnit(mode, symbol) {
     }
 
     return symbol
+}
+
+/**
+ * 订单簿 / 最新成交数量单位。
+ * RWA 现货与 RWA 合约展示 MRK.M；数字货币去掉 USDT 后缀。
+ */
+export function getOrderBookAmountUnit(source, symbol) {
+    const base = toBaseSymbol(symbol)
+    if (!base) return ''
+    if (source === 'rwa' || source === 'rwaContract' || source === 'spot') {
+        return `${base}.M`
+    }
+    return base
 }
 
 /**

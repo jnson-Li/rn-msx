@@ -25,6 +25,15 @@ export const queryUsStocksDetail = (data, params) => {
         params: params,
     })
 }
+// 获取启用订单簿撮合（v2）的现货产品列表；默认不传 type
+export const getStockProductOrderBookList = (data = {}) => {
+    return service({
+        url: '/api/v1/stock/product/order-book-list',
+        method: 'post',
+        data,
+    })
+}
+
 // 获取现货订单簿价格步进（档位）
 export const getStockMarketPriceSteps = (symbol) => {
     return service({
@@ -39,6 +48,15 @@ export const getStockMarketOrderbook = (symbol, params) => {
         url: `/api/v1/stock/market/orderbook/${symbol}`,
         method: 'get',
         params,
+    })
+}
+
+// 现货最新成交快照（RWA / 数字货币共用）
+export const getStockMarketTrades = (symbol, params) => {
+    return service({
+        url: `/api/v1/stock/market/trades/${symbol}`,
+        method: 'get',
+        params: { limit: 50, ...params },
     })
 }
 

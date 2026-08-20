@@ -20,6 +20,7 @@ import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { stockTrade, stockMySpotPos, isTrade, coAcctUsdBalance } from '@/api/us-trade.js'
+import { RWA_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { getUserType } from '@/api/auth.js'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import Separator from '@/components/Separator'
@@ -50,7 +51,8 @@ import DepositIcon from '@/assets/icon/trade/DepositIcon'
 import FloatingTextInput from '@/components/FloatingTextInput'
 import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
-import RecentTrades from './RecentTrades'
+import MsxSpotOrderBook from '@/views/spot-details/components/MsxSpotOrderBook'
+import { useMergedSpotOrderBook } from '@/views/spot-details/hooks/useMergedSpotOrderBook'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
 import { normalizeRwaChartSymbol } from '@/utils/rwaSpotChartNav'
 
@@ -125,6 +127,15 @@ const Transaction = memo(({ currentUS }) => {
 
     // 开盘门闸未放行时不跑美股休市；与 OpeningCountdownPanel 同用交易门闸（到期后 WS ticker 推送即卸）
     const { market } = useTradeMarketRealtime()
+    const {
+        steps: orderBookSteps,
+        selectedStep: orderBookSelectedStep,
+        setSelectedStep: setOrderBookSelectedStep,
+        asks: orderBookAsks,
+        bids: orderBookBids,
+        latestPrice: orderBookLatestPrice,
+        serverAggregated: orderBookServerAggregated,
+    } = useMergedSpotOrderBook(currentUS?.symbol)
     const { contentVisible: openingContentVisible } = useTradeOpeningCountdownGate({
         mode: 'spot',
         symbol: currentUS?.symbol,
@@ -669,8 +680,8 @@ const Transaction = memo(({ currentUS }) => {
         if (isDelisted) return false
         return notUsTradeTime && !!countdown
     }, [priceType, isDelisted, notUsTradeTime, countdown, canEvaluateUsSessionClosed])
-    /** 现货休市（与左侧提示条同条件）时右侧最新成交区略低于左侧量高 */
-    const recentTradesHeight =
+    /** 现货休市（与左侧提示条同条件）时右侧订单簿区略低于左侧量高 */
+    const orderBookHeight =
         leftPanelHeight > 0
             ? Math.max(
                   1,
@@ -705,7 +716,11 @@ const Transaction = memo(({ currentUS }) => {
 
     const getStockMyAcctPos = async () => {
         try {
-            const res = await stockMySpotPos({ symbol: '', userId: 1 })
+            const res = await stockMySpotPos({
+                symbol: '',
+                userId: 1,
+                stockType: RWA_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
                 return
@@ -1208,7 +1223,20 @@ const Transaction = memo(({ currentUS }) => {
                 </HStack> */}
                 </VStack>
 
-                <RecentTrades symbol={currentUS?.symbol} height={recentTradesHeight} />
+                <MsxSpotOrderBook
+                    symbol={currentUS?.symbol}
+                    source="rwa"
+                    height={orderBookHeight}
+                    currentPrice={market?.latestPrice ?? currentUS?.price}
+                    pricePrecision={currentUS?.pricePrecision}
+                    steps={orderBookSteps}
+                    selectedStep={orderBookSelectedStep}
+                    setSelectedStep={setOrderBookSelectedStep}
+                    asks={orderBookAsks}
+                    bids={orderBookBids}
+                    latestPrice={orderBookLatestPrice}
+                    serverAggregated={orderBookServerAggregated}
+                />
             </View>
 
             {/* 订单类型 */}

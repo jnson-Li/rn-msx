@@ -7,6 +7,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { useSelector } from 'react-redux'
 
 import { queryUsStocksDetail, queryUsStocksList, stockLimitOrders } from '@/api/us-trade.js'
+import { RWA_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import Transaction from './components/Transaction'
 import CurrentEntrustment from './components/CurrentEntrustment'
 import CurrentHoldings from './components/CurrentHoldings'
@@ -45,7 +46,11 @@ const Stonks100Details = ({ route }) => {
             return
         }
         try {
-            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            const res = await stockLimitOrders({
+                symbol: '',
+                userId: 1,
+                stockType: RWA_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code === 0) {
                 setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
             }
@@ -230,7 +235,7 @@ const Stonks100Details = ({ route }) => {
                             </Pressable>
                         </View>
                         <View style={bottomTab !== 0 ? styles.hiddenTab : styles.tabContentWrap}>
-                            <CurrentEntrustment fillContainer />
+                            <CurrentEntrustment fillContainer source="spot" />
                         </View>
                         <View style={bottomTab !== 1 ? styles.hiddenTab : styles.tabContentWrap}>
                             <CurrentHoldings shareDialogRef={shareModalRef} />

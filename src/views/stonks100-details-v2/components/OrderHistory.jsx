@@ -3,6 +3,10 @@ import { View, FlatList, Platform, RefreshControl, StyleSheet, Pressable } from 
 import { useState, useEffect, useCallback } from 'react'
 import { HStack } from '@/components/ui'
 import { stockHisOrders, stockHisLimitOrders } from '@/api/us-trade.js'
+import {
+    formatSpotHoldingPairBase,
+    getSpotStockTypeBySource,
+} from '@/features/trade/shared/constants/tradeModes'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import { canNavigateRwaSpotChart, navigateToStonks100Chart } from '@/utils/rwaSpotChartNav.js'
@@ -25,7 +29,12 @@ const scaleUpFont = (size) => proportionalFontScale(size)
 
 const isBuySide = (side) => String(side || '').toUpperCase() === 'BUY'
 
-const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillContainer = false }) => {
+const OrderHistory = ({
+    statusFilter = null,
+    removeTopPadding = false,
+    fillContainer = false,
+    source = 'all',
+}) => {
     const navigation = useNavigation()
     const { t, i18n } = useTranslation()
     const priceColorConfig = useSelector((state) => state.user.priceColorConfig)
@@ -37,6 +46,16 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
             return side === 'BUY' ? t('stonks_history_buy') : t('stonks_history_sell')
         },
         [i18n?.language],
+    )
+
+    const resolveOrderStockType = useCallback(
+        (item) => item?.stockType ?? getSpotStockTypeBySource(source),
+        [source],
+    )
+
+    const getOrderDisplaySymbol = useCallback(
+        (item) => formatSpotHoldingPairBase(item?.symbol, resolveOrderStockType(item)) || '--',
+        [resolveOrderStockType],
     )
 
     const formatDealPrice = (item) => {
@@ -150,7 +169,12 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                     </AppText>
                                 </View>
                                 <Pressable
-                                    onPress={() => navigateToStonks100Chart(navigation, item)}
+                                    onPress={() =>
+                                        navigateToStonks100Chart(navigation, {
+                                            ...item,
+                                            stockType: resolveOrderStockType(item),
+                                        })
+                                    }
                                     hitSlop={6}
                                     disabled={!canNavigateRwaSpotChart(item?.symbol)}
                                 >
@@ -161,9 +185,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                             fontFamily="medium"
                                             useFontForAllLanguages
                                         >
-                                            {String(item.symbol).toUpperCase() == 'MSX'
-                                                ? item.symbol
-                                                : item.symbol + '.M'}
+                                            {getOrderDisplaySymbol(item)}
                                         </AppText>
                                         <AppText
                                             className="font-[500] text-[--color-text]"
@@ -276,7 +298,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="regular"
                                         useFontForAllLanguages
                                     >
-                                        {`${t('stonks_filled_quantity')} (${item?.symbol === 'MSX' ? item?.symbol : item?.symbol + '.M' || '--'})`}
+                                        {`${t('stonks_filled_quantity')} (${getOrderDisplaySymbol(item)})`}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text]"
@@ -385,7 +407,7 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         style={styles.metaText}
                                         fontFamily="regular"
                                     >
-                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${item?.symbol === 'MSX' ? item?.symbol : item?.symbol + '.M' || '--'})`}
+                                        {`${t('ok_component_okline_onchart_tooltip_order_quantity')} (${getOrderDisplaySymbol(item)})`}
                                     </AppText>
                                     <AppText
                                         className="text-[--color-text]"

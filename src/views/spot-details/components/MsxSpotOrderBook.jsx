@@ -6,13 +6,17 @@ import ContractOrderBookStepSheet from '@/features/trade/contract/components/Con
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { proportionalScale } from '@/utils/size-matters'
 import { aggregateLevels } from '@/features/trade/shared/utils/orderBookAggregate'
+import { getOrderBookAmountUnit } from '@/features/trade/contract/utils/quantityUnit'
 
 /**
  * MSX 现货订单簿（盘口）展示层。
- * 深度数据由父组件通过 useSpotOrderBook 订阅后传入，避免与下单区重复订阅。
+ * 深度数据由父组件通过 useMergedSpotOrderBook 订阅后传入。
+ *
+ * @param {boolean} [serverAggregated] v1 假盘服务端已按 step 聚合时为 true，跳过客户端再聚合。
  */
 function MsxSpotOrderBook({
     symbol,
+    source = 'cryptoSpot',
     height,
     currentPrice,
     pricePrecision = 2,
@@ -22,6 +26,7 @@ function MsxSpotOrderBook({
     asks = [],
     bids = [],
     latestPrice = null,
+    serverAggregated = false,
 }) {
     const stepSheetRef = useRef(null)
     const {
@@ -30,18 +35,31 @@ function MsxSpotOrderBook({
         syncArrow: syncStepArrow,
     } = useBottomSheetArrowAnimation()
 
-    const baseSymbol = useMemo(() => String(symbol || '').replace(/\.M$/i, ''), [symbol])
+    const amountSymbolUnit = useMemo(
+        () => getOrderBookAmountUnit(source, symbol),
+        [source, symbol],
+    )
 
     const midPrice = latestPrice ?? currentPrice
 
-    const displayAsks = useMemo(
-        () => aggregateLevels(asks, selectedStep, 'ask'),
-        [asks, selectedStep],
-    )
-    const displayBids = useMemo(
-        () => aggregateLevels(bids, selectedStep, 'bid'),
-        [bids, selectedStep],
-    )
+    const displayAsks = useMemo(() => {
+        if (serverAggregated) {
+            return [...(asks || [])]
+                .map(([price, amount]) => [String(price), String(amount)])
+                .sort((a, b) => Number(b[0]) - Number(a[0]))
+        }
+        return aggregateLevels(asks, selectedStep, 'ask')
+    }, [asks, selectedStep, serverAggregated])
+
+    const displayBids = useMemo(() => {
+        if (serverAggregated) {
+            return [...(bids || [])]
+                .map(([price, amount]) => [String(price), String(amount)])
+                .sort((a, b) => Number(b[0]) - Number(a[0]))
+        }
+        return aggregateLevels(bids, selectedStep, 'bid')
+    }, [bids, selectedStep, serverAggregated])
+
     const midPriceSub = useMemo(
         () => displayAsks?.[displayAsks.length - 1]?.[0] ?? midPrice,
         [displayAsks, midPrice],
@@ -67,7 +85,7 @@ function MsxSpotOrderBook({
                 bids={displayBids}
                 midPrice={midPrice}
                 midPriceSub={midPriceSub}
-                amountSymbolUnit={baseSymbol || 'MSX'}
+                amountSymbolUnit={amountSymbolUnit}
                 pricePrecision={Number(pricePrecision ?? 2)}
                 priceScaleLabel={selectedStep ?? '--'}
                 priceScaleEnabled={steps.length > 0}

@@ -82,7 +82,7 @@ export function resolveStatusInfoRequestItem({ mainTab, category, item } = {}) {
     // 现货 / 合约主 Tab（二级未识别时）
     if (mainTabKey === 'spot' || SPOT_CATEGORIES.has(categoryKey)) {
         const product = getItemProduct(item)
-        if (product === 3 || /USDT$|USDC$/i.test(rawSymbol)) {
+        if (product === 5 || /USDT$|USDC$/i.test(rawSymbol)) {
             return {
                 type: OPEN_STATUS_INFO_TYPE.SPOT,
                 symbolType: OPEN_STATUS_INFO_SYMBOL_TYPE.CRYPTO_SPOT,
@@ -126,6 +126,13 @@ export function resolveStatusInfoRequestItem({ mainTab, category, item } = {}) {
             type: OPEN_STATUS_INFO_TYPE.CONTRACT,
             symbolType: OPEN_STATUS_INFO_SYMBOL_TYPE.US,
             symbolCode: normalizeRwaSymbolCode(rawSymbol),
+        }
+    }
+    if (product === 5) {
+        return {
+            type: OPEN_STATUS_INFO_TYPE.SPOT,
+            symbolType: OPEN_STATUS_INFO_SYMBOL_TYPE.CRYPTO_SPOT,
+            symbolCode: stripSpotQuoteSuffix(rawSymbol),
         }
     }
     if (product === 3) {

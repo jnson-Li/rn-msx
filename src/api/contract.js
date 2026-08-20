@@ -235,6 +235,16 @@ export const getStockContractOrderPriceScaleSnapshot = (params = {}) => {
         params: { symbol, coType, step, with_id },
     })
 }
+
+// 合约最新成交快照（RWA / 币币共用）
+export const getFuturesMarketTrades = (symbol, params) => {
+    return service({
+        url: `/api/v1/futures/market/trades/${symbol}`,
+        method: 'get',
+        params: { limit: 50, ...params },
+    })
+}
+
 // 获取加密货币产品详情
 export const getCryptoContractProductDetail = (data, params) => {
     return service({

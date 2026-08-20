@@ -14,7 +14,10 @@ import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 import { scale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+import {
+    CRYPTO_DIGITAL_NAV_TYPE,
+    resolveCryptoDigitalItemNav,
+} from '@/utils/cryptoDigitalItemNav'
 import { CONTRACT_DIALOG_DARK_THEME } from '../contract-dialog/contractDialogDarkTheme'
 import {
     getContractPickerTags,
@@ -28,7 +31,10 @@ import ContractPickerFilterTabs from './components/ContractPickerFilterTabs'
 import ContractPickerList from './components/ContractPickerList'
 import FavoriteRecommendGrid from '@/components/market/FavoriteRecommendGrid'
 import useContractPickerFavoriteRecommend from './hooks/useContractPickerFavoriteRecommend'
-import { useMiniTickerQuoteMap, getContractPickerItemKey } from '@/features/market/realtime/useMiniTickerQuoteMap'
+import {
+    useMiniTickerQuoteMap,
+    getContractPickerItemKey,
+} from '@/features/market/realtime/useMiniTickerQuoteMap'
 import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 
 const FIXED_DARK_THEME_NAME = 'dark'
@@ -173,38 +179,22 @@ const ContractDialogV2 = forwardRef(
                     controller.activeCategory,
                 )
 
-                // 现货·数字货币：与行情列表/搜索一致 — MSX 进 CryptoSpotChartDetails，其它进合约详情
                 if (selectionMeta.selectionMode === 'cryptoSpot') {
-                    ref.current?.close()
-                    const baseSymbol =
-                        formatMarketCryptoSpotBaseSymbol(selectionMeta.symbol) ||
-                        String(selectionMeta.symbol || '').trim()
-                    if (baseSymbol.toUpperCase() === 'MSX') {
-                        navigation.navigate('CryptoSpotChartDetails', {
-                            ...item,
-                            symbol: baseSymbol,
+                    const dest = resolveCryptoDigitalItemNav(item, { allowTrade: Boolean(onSelect) })
+                    if (dest.type === CRYPTO_DIGITAL_NAV_TYPE.NONE) return
+
+                    if (dest.type === CRYPTO_DIGITAL_NAV_TYPE.TRADE) {
+                        onSelect(dest.symbol, {
+                            ...selectionMeta,
+                            item,
+                            category: controller.activeCategory,
                         })
+                        ref.current?.close()
                         return
                     }
-                    navigation.navigate(
-                        'ContractDetails',
-                        buildContractDetailsRouteParams({
-                            ...item,
-                            symbol: selectionMeta.symbol,
-                            selectionMode: selectionMeta.selectionMode,
-                            marketCategoryKey: 'crypto',
-                        }),
-                    )
-                    return
-                }
 
-                if (preferSelectionCallback && onSelect) {
-                    onSelect(selectionMeta.symbol, {
-                        ...selectionMeta,
-                        item,
-                        category: controller.activeCategory,
-                    })
                     ref.current?.close()
+                    navigation.navigate(dest.route, dest.params)
                     return
                 }
 
@@ -220,7 +210,6 @@ const ContractDialogV2 = forwardRef(
 
                 ref.current?.close()
 
-                // 无 onSelect 时按品种类型默认跳转
                 if (selectionMeta.selectionMode === 'spot') {
                     navigation.navigate('Stonks100ChartDetailsV2', {
                         symbol: selectionMeta.symbol,
@@ -238,13 +227,7 @@ const ContractDialogV2 = forwardRef(
                     }),
                 )
             },
-            [
-                controller.activeCategory,
-                controller.primaryTab,
-                onSelect,
-                preferSelectionCallback,
-                ref,
-            ],
+            [controller.activeCategory, controller.primaryTab, onSelect, ref],
         )
 
         const handleToggleFavorite = useCallback(

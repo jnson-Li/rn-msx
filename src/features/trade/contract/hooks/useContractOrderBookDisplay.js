@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { formatCompactAmount } from '@/features/trade/shared/utils/formatCompactAmount'
 import { proportionalScale } from '@/utils/size-matters'
 
 const ROW_HEIGHT = proportionalScale(18)
@@ -25,15 +26,6 @@ function computeSingleSideLayout(bookHeight, fixedHeight) {
     }
 }
 
-function formatAmount(amount) {
-    const num = parseFloat(amount)
-    if (isNaN(num)) return String(amount)
-    if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}B`
-    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(2)}M`
-    if (num >= 1_000) return `${(num / 1_000).toFixed(2)}K`
-    return String(amount)
-}
-
 function formatPrice(price) {
     if (price === null || price === undefined || price === '') return '--'
     const num = Number(price)
@@ -47,7 +39,7 @@ function enrichRows(rows, count, fromEnd = false) {
     const maxAmount = sliced.reduce((max, [, amt]) => Math.max(max, parseFloat(amt) || 0), 0) || 1
     const enriched = sliced.map(([price, amount]) => [
         formatPrice(price),
-        formatAmount(amount),
+        formatCompactAmount(amount),
         (parseFloat(amount) || 0) / maxAmount,
     ])
 

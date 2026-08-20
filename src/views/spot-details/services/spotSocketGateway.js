@@ -14,7 +14,9 @@ import spotSocketService from './spotSocketService'
  *  - {symbol}@ticker
  *  - {symbol}@kline_{interval}
  *  - {symbol}@book_ticker
+ *  - {symbol}@trade
  *  - {symbol}@order_book_update
+ *  - {symbol}@order_book{depth}@{intervalMs}[ @{step} ]  // v1 假盘全量
  *  - !miniTicker@arr@3000ms
  */
 
@@ -23,13 +25,14 @@ const ACTION_STREAM_SUFFIX = {
     ticker: 'ticker',
     order_book_update: 'order_book_update',
     book_ticker: 'book_ticker',
+    trade: 'trade',
 }
 
 function normalizeStreamKey(stream) {
     const raw = String(stream || '')
     const at = raw.indexOf('@')
-    if (at === -1) return raw.toUpperCase()
-    const symbol = raw.slice(0, at).toUpperCase()
+    if (at === -1) return raw.replace(/\.M$/i, '').toUpperCase()
+    const symbol = raw.slice(0, at).replace(/\.M$/i, '').toUpperCase()
     const suffix = raw.slice(at + 1)
     return `${symbol}@${suffix}`
 }
@@ -45,6 +48,37 @@ function isMiniTickerMessage(data) {
     return data.channel === 'miniTickerArr' || String(data.stream || '').includes('miniTicker')
 }
 
+/** v1 假盘全量订单簿：event/channel/data 形态 */
+function isOrderBookFullMessage(data) {
+    if (!data || typeof data !== 'object') return false
+    return data.channel === 'order_book' && data.event === 'data' && data.data
+}
+
+/**
+ * 判断已订阅的 stream key 是否匹配 v1 全量 order_book 推送。
+ * stream: SYM@order_book100@100ms 或 SYM@order_book100@100ms@0.01
+ * 推送仅带 symbol + 可选 step，depth/interval 不在 payload 中。
+ */
+function matchesOrderBookFullStream(streamKey, symbol, step) {
+    if (!streamKey || !symbol) return false
+    // 排除增量 stream
+    if (streamKey.includes('@order_book_update')) return false
+
+    const prefix = `${symbol}@order_book`
+    if (!streamKey.startsWith(prefix)) return false
+
+    const parts = streamKey.split('@')
+    // [SYM, order_book100, 100ms] 或 [SYM, order_book100, 100ms, step]
+    if (parts.length < 3) return false
+
+    const streamStep = parts.length >= 4 ? String(parts[parts.length - 1]) : null
+    if (step != null && step !== '') {
+        return streamStep === String(step)
+    }
+    // 推送无 step：只匹配无步进的订阅
+    return streamStep == null
+}
+
 function resolveStreamKeyFromMessage(data) {
     if (!data || typeof data !== 'object') return null
 
@@ -55,6 +89,10 @@ function resolveStreamKeyFromMessage(data) {
     }
     if (data.channel === 'ticker' && data.data?.symbol) {
         return normalizeStreamKey(`${data.data.symbol}@ticker`)
+    }
+    const tradeSymbol = data.symbol ?? data.data?.symbol
+    if (data.channel === 'trade' && tradeSymbol) {
+        return normalizeStreamKey(`${tradeSymbol}@trade`)
     }
     // kline 若走 action/result（带 interval / i）
     if (data.action === 'kline' && data.result?.s) {
@@ -90,15 +128,35 @@ class SpotSocketGateway {
         })
     }
 
+    dispatchToEntry(entry, data) {
+        if (!entry || entry.listeners.size === 0) return
+        entry.listeners.forEach((listener) => {
+            try {
+                listener(data)
+            } catch (_) {}
+        })
+    }
+
+    handleOrderBookFullMessage(data) {
+        const symbol = normalizeSpotSymbol(data.data?.symbol)
+        if (!symbol) return
+
+        const step = data.data?.step
+        this.streamListeners.forEach((entry, key) => {
+            if (!matchesOrderBookFullStream(key, symbol, step)) return
+            this.dispatchToEntry(entry, data)
+        })
+    }
+
     handleMessage(data) {
         if (isMiniTickerMessage(data)) {
             const entry = this.streamListeners.get(MINI_TICKER_ARR_STREAM)
-            if (!entry || entry.listeners.size === 0) return
-            entry.listeners.forEach((listener) => {
-                try {
-                    listener(data)
-                } catch (_) {}
-            })
+            this.dispatchToEntry(entry, data)
+            return
+        }
+
+        if (isOrderBookFullMessage(data)) {
+            this.handleOrderBookFullMessage(data)
             return
         }
 
@@ -106,13 +164,7 @@ class SpotSocketGateway {
         if (!key) return
 
         const entry = this.streamListeners.get(key)
-        if (!entry || entry.listeners.size === 0) return
-
-        entry.listeners.forEach((listener) => {
-            try {
-                listener(data)
-            } catch (_) {}
-        })
+        this.dispatchToEntry(entry, data)
     }
 
     resubscribeAll() {
@@ -139,8 +191,13 @@ class SpotSocketGateway {
 
         spotSocketService.connect().catch(() => {})
 
-        if (isNewStream) {
+        // 已连接时每次都补发 subscribe：从交易页进 K 线页时，前一页 blur 退订
+        // 可能发生在本页订阅之后，导致服务端已退订但本地仍以为在听。
+        const sendSubscribe = () => {
             spotSocketService.send({ action: 'subscribe', streams: [entry.streamRaw] })
+        }
+        if (isNewStream || spotSocketService.getConnectionStatus()) {
+            sendSubscribe()
         }
 
         return () => this.unsubscribeStream(key, callback)
@@ -203,6 +260,17 @@ class SpotSocketGateway {
             const normalized = normalizeV2BookTicker(msg)
             if (normalized) callback(normalized)
         })
+    }
+
+    subscribeTrade(symbol, callback) {
+        const apiSymbol = normalizeSpotSymbol(symbol)
+        if (!apiSymbol || typeof callback !== 'function') return () => {}
+        return this.subscribeStream(`${apiSymbol}@trade`, callback)
+    }
+
+    subscribeStatus(callback) {
+        this.ensureInitialized()
+        return spotSocketService.subscribeStatus(callback)
     }
 }
 

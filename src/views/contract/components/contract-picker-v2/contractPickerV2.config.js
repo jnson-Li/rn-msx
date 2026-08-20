@@ -1,4 +1,8 @@
 import { t } from 'i18next'
+import {
+    CRYPTO_SPOT_PRODUCT,
+    formatMarketCryptoSpotBaseSymbol,
+} from '@/utils/marketCryptoSpotSymbol'
 
 // 一级标签配置
 export const CONTRACT_PICKER_PRIMARY_TABS = [
@@ -96,9 +100,14 @@ export function getDefaultCategory(primaryTab, hideRwaForRegion = false) {
     return getContractPickerCategories(primaryTab, hideRwaForRegion)[0]?.key ?? ''
 }
 
-/** 现货·数字货币（交易页无对应模式，需进详情） */
+/** 现货 / 自选下的「数字货币」→ 交易页数字货币 Tab（cryptoSpot） */
 export function isCryptoSpotPickerCategory(category) {
     return category === 'crypto'
+}
+
+export function isCryptoSpotPickerItem(item, category) {
+    const product = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    return product === CRYPTO_SPOT_PRODUCT || isCryptoSpotPickerCategory(category)
 }
 
 export function resolveContractPickerSelectionMeta(item, primaryTab, category) {
@@ -123,12 +132,11 @@ export function resolveContractPickerSelectionMeta(item, primaryTab, category) {
         }
     }
 
-    // 现货/自选下的「数字货币」：product=3，与行情一致进现货数字货币详情
-    if (isCryptoSpotPickerCategory(category) && product === 3) {
+    if (isCryptoSpotPickerItem(item, category)) {
         return {
             sourceTabKey: primaryTab,
             selectionMode: 'cryptoSpot',
-            symbol: rawSymbol,
+            symbol: formatMarketCryptoSpotBaseSymbol(rawSymbol) || rawSymbol.trim(),
             rawSymbol,
         }
     }

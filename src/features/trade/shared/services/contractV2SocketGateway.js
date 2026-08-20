@@ -12,6 +12,7 @@ import contractV2SocketService from './contractV2SocketService'
  *  - {symbol}@kline_{interval}    K 线
  *  - {symbol}@order_book_update   订单簿增量
  *  - {symbol}@book_ticker         最优买一/卖一
+ *  - {symbol}@trade               最新成交
  *  - {symbol}@markPrice           标记价（持仓）
  *  - !miniTicker@arr@3000ms       全市场 mini 行情（首页/行情/弹窗）
  */
@@ -40,6 +41,10 @@ function resolveStreamKeyFromMessage(data) {
     if (data.channel === 'ticker' && data.data?.symbol) {
         return normalizeStreamKey(`${data.data.symbol}@ticker`)
     }
+    const tradeSymbol = data.symbol ?? data.data?.symbol
+    if (data.channel === 'trade' && tradeSymbol) {
+        return normalizeStreamKey(`${tradeSymbol}@trade`)
+    }
     if (data.channel === 'markPrice' && data.data?.symbol) {
         return normalizeStreamKey(`${data.data.symbol}@markPrice`)
     }
@@ -48,6 +53,9 @@ function resolveStreamKeyFromMessage(data) {
     }
     if (data.action === 'book_ticker' && data.result?.s) {
         return normalizeStreamKey(`${data.result.s}@book_ticker`)
+    }
+    if (data.action === 'trade' && data.result?.s) {
+        return normalizeStreamKey(`${data.result.s}@trade`)
     }
     if (data.channel === 'miniTickerArr' || String(data.stream || '').includes('miniTicker')) {
         return normalizeStreamKey(MINI_TICKER_ARR_STREAM)
@@ -191,7 +199,8 @@ class ContractV2SocketGateway {
 
         contractV2SocketService.connect().catch(() => {})
 
-        if (isNewStream && contractV2SocketService.getConnectionStatus()) {
+        // 已连接时每次补发 subscribe，避免前一页 blur 退订发生在本页订阅之后
+        if (isNewStream || contractV2SocketService.getConnectionStatus()) {
             contractV2SocketService.send({ action: 'subscribe', streams: [stream] })
         }
 
@@ -237,6 +246,19 @@ class ContractV2SocketGateway {
             const normalized = normalizeV2BookTicker(msg)
             if (normalized) callback(normalized)
         })
+    }
+
+    subscribeTrade(symbol, callback) {
+        if (!symbol || typeof callback !== 'function') return () => {}
+        const apiSymbol = String(symbol)
+            .replace(/\.M$/i, '')
+            .toUpperCase()
+        return this.subscribeStream(`${apiSymbol}@trade`, callback)
+    }
+
+    subscribeStatus(callback) {
+        this.ensureInitialized()
+        return contractV2SocketService.subscribeStatus(callback)
     }
 
     subscribeMarkPrice(symbol, callback) {

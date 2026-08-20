@@ -7,6 +7,7 @@ import { Buffer } from 'buffer'
 import * as FileSystem from 'expo-file-system/legacy'
 import * as Sharing from 'expo-sharing'
 import { stockLimitOrders, stockOrderRecordExport } from '@/api/us-trade.js'
+import { RWA_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { useSelector } from 'react-redux'
 import Icon from '@/components/Icon'
 import CurrentEntrustment from './components/CurrentEntrustment'
@@ -184,7 +185,11 @@ const Stonks100HistoryOrdersV2 = () => {
             return
         }
         try {
-            const res = await stockLimitOrders({ symbol: '', userId: 1 })
+            const res = await stockLimitOrders({
+                symbol: '',
+                userId: 1,
+                stockType: RWA_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code === 0) {
                 setOrderCount(Array.isArray(res.data) ? res.data.length : 0)
             }
@@ -348,11 +353,12 @@ const Stonks100HistoryOrdersV2 = () => {
                         fillContainer
                         nestedInScrollView={false}
                         removeBottomPadding
+                        source="spot"
                     />
                 ) : activeTab === TABS.HISTORY_ORDER ? (
-                    <OrderHistory fillContainer removeTopPadding />
+                    <OrderHistory fillContainer removeTopPadding source="spot" />
                 ) : (
-                    <OrderHistory statusFilter={2} fillContainer removeTopPadding />
+                    <OrderHistory statusFilter={2} fillContainer removeTopPadding source="spot" />
                 )}
             </View>
 

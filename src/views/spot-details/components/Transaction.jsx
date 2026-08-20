@@ -20,6 +20,7 @@ import { AlertContext } from '@/layout/AlertContext'
 import SearchStonksList from '@/views/home/components/SearchStonksList'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import { stockTrade, stockMySpotPos, coAcctUsdBalance } from '@/api/us-trade.js'
+import { CRYPTO_SPOT_STOCK_TYPE } from '@/features/trade/shared/constants/tradeModes'
 import { getUserType } from '@/api/auth.js'
 import { xcardRechargeRate } from '@/api/xcard.js'
 import Separator from '@/components/Separator'
@@ -55,7 +56,7 @@ import ChooseIcon from '@/assets/icon/trade/ChooseIcon'
 import CardBindingPop from '@/views/accont/components/CardBindingPop'
 import MsxSpotOrderBook from './MsxSpotOrderBook'
 import { useSpotTicker } from '@/views/spot-details/hooks/useSpotTicker'
-import { useSpotOrderBook } from '@/views/spot-details/hooks/useSpotOrderBook'
+import { useMergedSpotOrderBook } from '@/views/spot-details/hooks/useMergedSpotOrderBook'
 
 import FeeDeduction from '@/components/FeeDeductionSheet'
 
@@ -89,7 +90,8 @@ const Transaction = memo(({ currentUS }) => {
         asks: orderBookAsks,
         bids: orderBookBids,
         latestPrice: orderBookLatestPrice,
-    } = useSpotOrderBook(currentUS?.symbol)
+        serverAggregated: orderBookServerAggregated,
+    } = useMergedSpotOrderBook(currentUS?.symbol)
     const [legalTenderObj, setLegalTenderObj] = useState({}) // 法币对象
     const [priceType, setPriceType] = useState(0)
     const [isSwapped, setIsSwapped] = useState(false)
@@ -801,7 +803,11 @@ const Transaction = memo(({ currentUS }) => {
 
     const getStockMyAcctPos = async () => {
         try {
-            const res = await stockMySpotPos({ symbol: '', userId: 1 })
+            const res = await stockMySpotPos({
+                symbol: '',
+                userId: 1,
+                stockType: CRYPTO_SPOT_STOCK_TYPE,
+            })
             if (res?.extra?.code !== 0) {
                 console.warn('getStockMyAcctPos failed', res)
                 return
@@ -1340,6 +1346,7 @@ const Transaction = memo(({ currentUS }) => {
                     asks={orderBookAsks}
                     bids={orderBookBids}
                     latestPrice={orderBookLatestPrice}
+                    serverAggregated={orderBookServerAggregated}
                 />
             </View>
 

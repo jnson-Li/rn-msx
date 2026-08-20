@@ -13,7 +13,7 @@ import { selectMarketWsQuoteEnabled } from './useMarketWsQuoteEnabled'
  * - 合约：既有 /api/v1/futures/ws（contractV2SocketGateway，其它 ticker/kline 等不变）
  * - 现货：既有 /api/v1/spot/ws（spotSocketGateway）
  * 分仓写入 miniTickerStore；列表按 resolveMiniTickerMarket 取仓
- * （数字货币现货 crypto：非 MSX → futures；MSX → spot）。
+ * （接口 category=crypto → futures；crypto_spot → spot）。
  */
 export default function MiniTickerBootstrap() {
     const isWsQuoteEnabled = useSelector(selectMarketWsQuoteEnabled)
