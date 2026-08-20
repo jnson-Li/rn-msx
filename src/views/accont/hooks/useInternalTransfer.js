@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { getUserType } from '@/api/auth'
 import { stockMyAcctPos, getUnavailableBalanceInfo } from '@/api/us-trade'
 
-export default function useInternalTransfer({ name, balance, userEmail } = {}) {
+export default function useInternalTransfer({ name, balance } = {}) {
     const [assetInfo, setAssetInfo] = useState(() => ({
         symbol: name,
         balance,
     }))
     const [unavailableDetail, setUnavailableDetail] = useState({})
     const [hasPosition, setHasPosition] = useState(false)
-    const [userType, setUserType] = useState(null)
 
     const refetchAssetInfo = useCallback(
         async ({ shouldCommit = () => true } = {}) => {
@@ -87,35 +85,11 @@ export default function useInternalTransfer({ name, balance, userEmail } = {}) {
         }
     }, [refetchUnavailableDetail])
 
-    useEffect(() => {
-        if (!userEmail) return
-
-        let ignore = false
-
-        const fetchUserType = async () => {
-            try {
-                const res = await getUserType({ email: userEmail })
-                if (!ignore) {
-                    setUserType(res.data?.userType ?? null)
-                }
-            } catch (error) {
-                console.error('获取用户来源失败', error)
-            }
-        }
-
-        fetchUserType()
-
-        return () => {
-            ignore = true
-        }
-    }, [userEmail])
-
     return {
         assetInfo,
         hasPosition,
         refetchAssetInfo,
         refetchUnavailableDetail,
         unavailableDetail,
-        userType,
     }
 }
