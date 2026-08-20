@@ -12,3 +12,11 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# @generated begin expo-build-properties - expo prebuild (DO NOT MODIFY)
+-keep class com.learnium.RNDeviceInfo.** { *; }
+-keep class com.google.android.gms.common.GoogleApiAvailability { *; }
+-keep class com.google.android.gms.common.GoogleApiAvailabilityLight { *; }
+-keep class com.google.android.gms.common.ConnectionResult { *; }
+-dontwarn com.google.android.gms.**
+# @generated end expo-build-properties

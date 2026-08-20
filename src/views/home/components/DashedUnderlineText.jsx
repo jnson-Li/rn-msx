@@ -8,12 +8,14 @@ import AppText from '@/components/AppText'
 const DashedUnderlineText = ({
     children,
     style,
+    containerStyle,
     dashColor,
     dashLength = 4,
     dashGap = 3,
     strokeWidth = 1,
     subtle = false,
     className = '',
+    fontFamily = 'regular',
 }) => {
     const [textWidth, setTextWidth] = useState(0)
     const theme = useSelector((state) => state.user.theme)
@@ -27,8 +29,10 @@ const DashedUnderlineText = ({
         .join(' ')
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, containerStyle]}>
             <AppText
+                fontFamily={fontFamily}
+                useFontForAllLanguages
                 className={textClassName}
                 style={[styles.text, style]}
                 onLayout={(event) => {

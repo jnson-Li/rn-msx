@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.5.4",
-    "buildNumber": "100727",
+    "buildNumber": "100728",
     "main": "index.js",
     "scripts": {
         "preinstall": "npx only-allow yarn",
@@ -24,7 +24,7 @@
         "build-all-pre": "eas build --profile preview-pre --platform all",
         "build-android-prepro": "eas build --profile preview-pro --platform android",
         "build-local-android-pre": "eas build --profile preview-dev --platform android --local",
-        "build-local-ios-dev": "eas build --profile development --platform ios --local",
+        "build-local-ios-dev": "eas build --profile development --platform ios",
         "build-local-ios-pre": "eas build --profile preview-dev --platform ios --local",
         "build:dev": "eas build --platform all --profile development --non-interactive",
         "build:predev": "eas build --platform all --profile preview-dev --non-interactive",
@@ -128,6 +128,7 @@
         "lottie-react-native": "~7.3.4",
         "mitt": "^3.0.1",
         "msx-native-sortable-scroll": "git+https://github.com/jnson-Li/msx-native-sortable-scroll.git#v1.0.2",
+        "mtpush-react-native": "^1.4.0",
         "nativewind": "^4.1.23",
         "normalize-css-color": "^1.0.2",
         "patch-package": "^8.0.1",

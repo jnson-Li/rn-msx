@@ -25,6 +25,12 @@ const IS_PREVIEW_PRE = VARIANT === 'preview-pre'
 const IS_PREVIEW_PRO = VARIANT === 'preview-pro'
 const IS_TEST_IOS = VARIANT === 'test-ios'
 const IS_PROD = VARIANT === 'production'
+// iOS APNs 环境跟随「签名/分发方式」而非后端环境：
+// - development（dev client，开发签名）走 sandbox；
+// - preview-dev / preview-pro（Ad Hoc）、test-ios（TestFlight）、production（App Store）
+//   均为分发签名，必须用「生产」APNs，否则设备 token 收不到商店/内测推送。
+// 因此除 development 外一律 production（preview-dev 与 test-ios 一致）。
+const IS_APNS_PROD = !IS_DEV
 
 const CONFIG_BY_PROFILE = {
     local: {
@@ -84,9 +90,12 @@ const getPasskeyDomain = () => {
     return 'msx.com'
 }
 
+const ANDROID_ABI_FILTERS = IS_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a']
+
 console.log('[APP NAME] >', getAppName())
 console.log('[IOS PACKAGE ID] >', getUniqueIdentifier())
 console.log('[ANDROID PACKAGE ID] >', getAndroidIdentifier())
+console.log('[APP KEY] >', process.env.MTPUSH_APP_KEY)
 export default ({ config }) => {
     return {
         ...config,
@@ -138,10 +147,8 @@ export default ({ config }) => {
                 NSMicrophoneUsageDescription:
                     'MSX requires microphone access when using camera-related features.',
             },
-            // 仅生产环境使用 production 推送证书
-            entitlements: {
-                'aps-environment': IS_PROD ? 'production' : 'development',
-            },
+            // aps-environment 由 mtpush-react-native 的 config plugin 依据 iosPushEnvironment 注入
+            // （见 plugins 配置），此处不再手动声明，避免两处来源漂移。
         },
 
         android: {
@@ -151,7 +158,7 @@ export default ({ config }) => {
                 backgroundColor: '#000000',
             },
             package: getAndroidIdentifier(),
-            // googleServicesFile: './assets/google-services.json',
+            googleServicesFile: './assets/google-services.json',
             // edgeToEdgeEnabled: true,
             permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
             blockedPermissions: [
@@ -213,12 +220,12 @@ export default ({ config }) => {
                 'expo-build-properties',
                 {
                     android: {
-                        buildArchs: IS_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a'],
+                        buildArchs: ANDROID_ABI_FILTERS,
                         ndk: {
-                            abiFilters: IS_DEV ? ['arm64-v8a', 'x86_64'] : ['arm64-v8a'],
+                            abiFilters: ANDROID_ABI_FILTERS,
                         },
                         gradleProperties: {
-                            reactNativeArchitectures: IS_DEV ? 'arm64-v8a,x86_64' : 'arm64-v8a',
+                            reactNativeArchitectures: ANDROID_ABI_FILTERS.join(','),
                         },
                         enableSeparateBuildPerCPUArchitecture: true,
                         enableProguardInReleaseBuilds: true,
@@ -233,6 +240,32 @@ export default ({ config }) => {
                             '-keep class com.google.android.gms.common.GoogleApiAvailabilityLight { *; }',
                             '-keep class com.google.android.gms.common.ConnectionResult { *; }',
                             '-dontwarn com.google.android.gms.**',
+                            // MTPush/EngageLab 及其厂商通道（华为/荣耀/小米/OPPO/vivo/魅族）：
+                            // 这些 SDK 引用只存在于对应厂商 ROM 或可选依赖里的类，编译期不可见，
+                            // R8 把 missing class 当硬错误 —— 表现为 :app:minifyReleaseWithR8 失败。
+                            // debug 构建（development-pre）不跑 R8，所以只有 release 变体会炸。
+                            '-dontwarn com.engagelab.**',
+                            // RN 侧的桥接层在 cn.engagelab.**（AndroidManifest 里的
+                            // cn.engagelab.plugins.push.receiver.MTUserService 就是这个包），
+                            // 上面那条 com.engagelab.** 覆盖不到，补一条免得 release 下被裁。
+                            '-dontwarn cn.engagelab.**',
+                            '-dontwarn com.huawei.**',
+                            '-dontwarn com.hihonor.**',
+                            '-dontwarn com.xiaomi.**',
+                            '-dontwarn com.heytap.**',
+                            '-dontwarn com.vivo.**',
+                            '-dontwarn com.meizu.**',
+                            '-dontwarn android.telephony.HwTelephonyManager',
+                            // 推送 SDK 大量走反射，只加 dontwarn 能编过但 release 包收不到推送
+                            '-keep class com.engagelab.** { *; }',
+                            '-keep class cn.engagelab.** { *; }',
+                            '-keep class com.sdk.** { *; }',
+                            '-keep class com.huawei.hms.** { *; }',
+                            '-keep class com.hihonor.push.** { *; }',
+                            '-keep class com.xiaomi.** { *; }',
+                            '-keep class com.heytap.msp.** { *; }',
+                            '-keep class com.vivo.push.** { *; }',
+                            '-keep class com.meizu.cloud.pushsdk.** { *; }',
                         ].join('\n'),
                     },
                 },
@@ -240,6 +273,14 @@ export default ({ config }) => {
             [
                 'expo-notifications',
                 {
+                    // EngageLab 的推送实际是被 Intercom 的 service 转交给 expo-notifications
+                    // 画出来的（见下面 Intercom 那段注释），所以小图标取的是 expo 这一路的配置，
+                    // 而不是 withPushNotificationIcon 放进 res 的 mtpush_notification_icon。
+                    // 不配 icon 时 expo 回退到启动图标 iconbg.png —— 它 alpha 全满，
+                    // 小图标又只认 alpha 通道，于是被涂成一块纯色方块。
+                    // 这里直接复用已经生成好的白色剪影（96px，expo 会自己缩放并写入
+                    // com.google.firebase.messaging.default_notification_icon）。
+                    icon: './assets/notification-icon/drawable-xxxhdpi/mtpush_notification_icon.png',
                     color: '#ffffff',
                     defaultChannel: 'default',
                     enableBackgroundRemoteNotifications: true,
@@ -265,6 +306,17 @@ export default ({ config }) => {
                     enableCodeScanner: true,
                 },
             ],
+            // 必须排在 @intercom/intercom-react-native 之前：config plugin 的 mod 是
+            // 「数组里越靠后越先执行」，本插件要在 Intercom 生成 IntercomFirebaseMessagingService.kt
+            // 之后才能覆盖它，把 EngageLab 的 FCM 消息转回 MTGoogleCallbackImp。
+            //
+            // ⚠ 已知：development(debug) 下通知与 click_link 跳转都正常，
+            //   preview-dev(release，开了 R8 + shrinkResources) 下通知一条都不弹（100707）。
+            //   已排除的原因：com.engagelab.** 被 R8 剥离（有 -keep）、
+            //   mtpush_notification_icon 被资源裁剪（APK 里在）、MTGoogleCallback 跨进程（没有 android:process）。
+            //   服务里的 Log 是原生 android.util.Log，R8 和 transform-remove-console 都删不掉，
+            //   靠 logcat 过滤 IntercomFirebaseMessagingService 定位到底停在哪一步。
+            './plugins/withMtpushFcmBridge',
             [
                 '@intercom/intercom-react-native',
                 {
@@ -285,9 +337,24 @@ export default ({ config }) => {
                     eid: false,
                 },
             ],
-            ...(IS_DEV ? [] : ['./plugins/withArm64Only']),
-            './plugins/withMlkitDependenciesFix',
+            ['./plugins/withArm64Only', { abiFilters: ANDROID_ABI_FILTERS }],
             ['./plugins/withAssetStatements', { domain: getPasskeyDomain() }],
+            // 通知栏小图标 mtpush_notification_icon，不放会退回启动图标 → 一块纯色方块
+            './plugins/withPushNotificationIcon',
+            [
+                // EngageLab（极光海外版）推送。1.4.0 起官方自带 config plugin，负责
+                // Android manifestPlaceholders + 华为 maven 仓库，以及 iOS aps-environment
+                // + AppDelegate（MTPushAppDelegateHelper）注入。appKey 与包名绑定，多 variant
+                // 通过环境变量按 profile 覆盖；iOS 运行时仍需 JS 侧 MTPush.init（见 src/utils/jpush.js）。
+                'mtpush-react-native',
+                {
+                    appKey: process.env.MTPUSH_APP_KEY || 'your-mtpush-app-key',
+                    channel: process.env.MTPUSH_CHANNEL || 'developer-default',
+                    process: ':remote',
+                    iosPushEnvironment: IS_APNS_PROD ? 'production' : 'development',
+                },
+            ],
+            './plugins/withMlkitDependenciesFix',
         ],
 
         extra: {
@@ -297,6 +364,11 @@ export default ({ config }) => {
             },
             APP_CONFIG_PROFILE: resolvedConfigProfile,
             EXPO_PUBLIC_APP_CONFIG_PROFILE: resolvedConfigProfile,
+            // iOS 的 MTPush 初始化在 JS 侧完成（MTPush.init），appKey 通过 extra 下发
+            MTPUSH_APP_KEY: process.env.MTPUSH_APP_KEY || 'your-mtpush-app-key',
+            MTPUSH_CHANNEL: process.env.MTPUSH_CHANNEL || 'developer-default',
+            // APNs 环境（1=生产/0=开发）与上面的 aps-environment 保持同一来源，避免漂移
+            MTPUSH_APS_PRODUCTION: IS_APNS_PROD ? 1 : 0,
             APP_VARIANT: VARIANT, // 若你需要在 app 里读取
             EXPO_PUBLIC_APP_VARIANT: VARIANT,
             EXPO_PUBLIC_GEETEST_CAPTCHA_ID: process.env.EXPO_PUBLIC_GEETEST_CAPTCHA_ID,

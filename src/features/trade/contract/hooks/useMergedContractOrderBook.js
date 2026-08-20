@@ -208,6 +208,7 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
     const orderBook = realtime.orderBook
     const isConnected = realtime.isConnected
     const setOrderBookStepFilter = realtime.setOrderBookStepFilter || noop
+    const markPrice = marketRealtime.market?.markPrice
     const { isV2 } = useContractWsVersion(symbol)
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)
@@ -249,13 +250,16 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
         allowOptimisticPatchDuringResyncRef.current = false
     }, [orderBookPriceStep])
 
-    const { orderBook: snapshotOrderBook, lastUpdatedAt: snapshotLastUpdatedAt, refetch: refetchSnapshot } =
-        useContractOrderBookSnapshot({
-            symbol,
-            contractType,
-            step: orderBookPriceStep,
-            isV2,
-        })
+    const {
+        orderBook: snapshotOrderBook,
+        lastUpdatedAt: snapshotLastUpdatedAt,
+        refetch: refetchSnapshot,
+    } = useContractOrderBookSnapshot({
+        symbol,
+        contractType,
+        step: orderBookPriceStep,
+        isV2,
+    })
 
     const appendBufferedPatch = useCallback((patchOrderBook) => {
         if (!patchOrderBook) return
@@ -317,7 +321,13 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
         if (shouldResync) {
             requestSnapshotResync()
         }
-    }, [orderBookPriceStep, requestSnapshotResync, snapshotLastUpdatedAt, snapshotOrderBook, symbol])
+    }, [
+        orderBookPriceStep,
+        requestSnapshotResync,
+        snapshotLastUpdatedAt,
+        snapshotOrderBook,
+        symbol,
+    ])
 
     useEffect(() => {
         if (!symbol) return

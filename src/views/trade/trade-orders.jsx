@@ -32,6 +32,7 @@ import ContractFundingRateTab from '@/views/trade/components/contract-history/Co
 import AssetBillDepositTab from '@/views/trade/components/asset-bill/AssetBillDepositTab'
 import AssetBillWithdrawTab from '@/views/trade/components/asset-bill/AssetBillWithdrawTab'
 import AssetBillTransferTab from '@/views/trade/components/asset-bill/AssetBillTransferTab'
+import InternalTransferRecordList from '@/views/accont/components/InternalTransferRecordList'
 
 const scaleUp = (size) => proportionalScale(size)
 const MARKET_TYPE = { SPOT: 'spot', CONTRACT: 'contract', ASSET_BILL: 'asset_bill' }
@@ -53,12 +54,14 @@ const CONTRACT_TABS = {
 const ASSET_BILL_TABS = {
     DEPOSIT: 'deposit',
     WITHDRAW: 'withdraw',
+    INTERNAL_TRANSFER: 'internal_transfer',
     TRANSFER: 'transfer',
 }
 
 const ASSET_BILL_TAB_MAP = {
     [ASSET_BILL_TABS.DEPOSIT]: <AssetBillDepositTab />,
     [ASSET_BILL_TABS.WITHDRAW]: <AssetBillWithdrawTab />,
+    [ASSET_BILL_TABS.INTERNAL_TRANSFER]: <InternalTransferRecordList />,
     [ASSET_BILL_TABS.TRANSFER]: <AssetBillTransferTab />,
 }
 
@@ -222,6 +225,7 @@ export default function TradeOrdersPage() {
           : [
                 { key: ASSET_BILL_TABS.DEPOSIT, label: t('ipo_subscribe_deposit') },
                 { key: ASSET_BILL_TABS.WITHDRAW, label: t('account_asset_withdraw') },
+                { key: ASSET_BILL_TABS.INTERNAL_TRANSFER, label: t('account_asset_internal_transfer') },
                 { key: ASSET_BILL_TABS.TRANSFER, label: t('account_asset_transfer') },
             ]
 

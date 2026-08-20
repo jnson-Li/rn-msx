@@ -80,6 +80,10 @@ export async function clearSessionAndLogout() {
     if (!beginLogout()) return
 
     try {
+        // 解绑推送设备：内部先快照 token 再发请求，不 await、不阻塞登出
+        // 懒加载避免 require cycle（logout -> jpush -> app-push -> request -> handle-response-error -> logout）
+        const { unbindJPushDevice } = require('@/utils/jpush')
+        unbindJPushDevice()
         // 服务端退出失败不阻塞本地退出，否则用户会卡在已点退出但仍处于登录态的页面
         try {
             await logoutApi()
@@ -102,6 +106,10 @@ export async function forceLogoutToLogin() {
     if (!beginLogout()) return
 
     try {
+        // 与主动退出保持一致：被踢下线同样要解绑并停推，否则设备会继续收到推送
+        const { unbindJPushDevice } = require('@/utils/jpush')
+        unbindJPushDevice()
+
         const { clearServiceToken } = require('@/utils/intercom')
         await clearServiceToken()
 

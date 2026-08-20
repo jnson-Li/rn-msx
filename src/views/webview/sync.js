@@ -45,6 +45,9 @@ export function syncTheme(theme) {
     WebViewManager.inject(`
         try {
             localStorage.setItem('theme', ${safeTheme});
+            if (window.__MSX_APPLY_INITIAL_THEME__) {
+                window.__MSX_APPLY_INITIAL_THEME__(${safeTheme});
+            }
             
             window.dispatchEvent(new CustomEvent('APP_THEME_CHANGE', {
                 detail: { theme: ${safeTheme} } 

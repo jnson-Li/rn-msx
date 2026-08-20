@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type WebView from 'react-native-webview';
 import { useTranslation } from 'react-i18next';
@@ -102,18 +102,17 @@ export function useTransferAuth({
   } | null>(null);
   const modalLifecycleRef = useRef(false);
   const lastRequestRef = useRef<{ key: string; timestamp: number } | null>(null);
+  const autoSubmittedOrderRef = useRef<string | null>(null);
 
   const closeModal = useCallback(() => {
-    setModal({
+    autoSubmittedOrderRef.current = null;
+    // 先关弹层，request 等动画结束再清，避免关闭过程中画出没有金额的空弹窗
+    setModal((prev: ModalState) => ({
+      ...prev,
       visible: false,
-      request: null,
-      displayInfo: null,
       precheckLoading: false,
       loading: false,
-      precheckResult: null,
-      verificationCode: '',
-      errorMessage: '',
-    });
+    }));
     pendingRef.current = null;
   }, []);
 
@@ -232,13 +231,27 @@ export function useTransferAuth({
         return;
       }
 
-      closeModal();
       pending.webViewRef.current?.injectJavaScript(makeTransferSuccessScript(result));
+      closeModal();
     } catch (err) {
       const message = (err as Error).message ?? t('web_game_transfer_failed_retry');
       setModal((prev: ModalState) => ({ ...prev, loading: false, errorMessage: message }));
     }
   }, [confirmTransfer, closeModal, modal, t]);
+
+  const handleConfirmRef = useRef(handleConfirm);
+  handleConfirmRef.current = handleConfirm;
+
+  // 提现预检结束后自动走确认，提交条件仍由 handleConfirm 判断
+  useEffect(() => {
+    const request = modal.request;
+    if (!modal.visible || request?.type !== 'withdraw' || modal.precheckLoading) {
+      return;
+    }
+    if (autoSubmittedOrderRef.current === request.outOrderNo) return;
+    autoSubmittedOrderRef.current = request.outOrderNo;
+    void handleConfirmRef.current();
+  }, [modal.visible, modal.request, modal.precheckLoading]);
 
   const handleCancel = useCallback(() => {
     const pending = pendingRef.current;
@@ -254,6 +267,16 @@ export function useTransferAuth({
   const handleDismissComplete = useCallback(() => {
     modalLifecycleRef.current = false;
     pendingRef.current = null;
+    setModal({
+      visible: false,
+      request: null,
+      displayInfo: null,
+      precheckLoading: false,
+      loading: false,
+      precheckResult: null,
+      verificationCode: '',
+      errorMessage: '',
+    });
   }, []);
 
   return {

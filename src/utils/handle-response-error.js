@@ -13,6 +13,15 @@ export function setGlobalToast(toastInstance) {
     globalToast = toastInstance
 }
 
+/**
+ * 命令式弹出 Toast（供 React 组件外的工具模块调用，传入已翻译好的文案）
+ */
+export function showGlobalToast(message, { type = '', duration = 10000 } = {}) {
+    if (globalToast) {
+        globalToast.show({ message, type, duration })
+    }
+}
+
 export function setTFunction(t) {
     if (!t) return
     tFunc = t

@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "926880733406",
-    "project_id": "msx-app-6136c",
-    "storage_bucket": "msx-app-6136c.firebasestorage.app"
+    "project_number": "608696632896",
+    "project_id": "msxapp-50073",
+    "storage_bucket": "msxapp-50073.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:926880733406:android:f0ce82930042bc0edb4a4f",
+        "mobilesdk_app_id": "1:608696632896:android:638eba71473b0ed92c41a5",
         "android_client_info": {
-          "package_name": "com.msx.exapp"
+          "package_name": "com.dac.pre"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyClRRIw9ONnhCqlVoSmwHJpA9ESID0nusw"
+          "current_key": "AIzaSyDZoCZFoa5cViROG7JOB8fbYoaMpxIvju8"
         }
       ],
       "services": {
@@ -26,15 +26,15 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:926880733406:android:a7dcb60d4a2a4921db4a4f",
+        "mobilesdk_app_id": "1:608696632896:android:d89425560701e1812c41a5",
         "android_client_info": {
-          "package_name": "com.msx.pre"
+          "package_name": "com.msx.exapp"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyClRRIw9ONnhCqlVoSmwHJpA9ESID0nusw"
+          "current_key": "AIzaSyDZoCZFoa5cViROG7JOB8fbYoaMpxIvju8"
         }
       ],
       "services": {

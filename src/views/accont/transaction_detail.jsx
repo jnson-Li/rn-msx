@@ -36,11 +36,19 @@ export default function TransactionDetail({ route, navigation }) {
 
     const iconSize14 = proportStyles.w14.width
     const record = useMemo(() => route?.params || {}, [route?.params])
+    const isInternalTransfer = record.bizType === 'internal_transfer'
+    const isInternalTransferIn = isInternalTransfer && Number(record.direction) === 2
+    const isInternalTransferOut = isInternalTransfer && !isInternalTransferIn
 
     useLayoutEffect(() => {
+        const titlePrefix = isInternalTransfer
+            ? t('internal_transfer_submit')
+            : record.type === 2
+              ? t('ipo_subscribe_deposit')
+              : t('account_asset_withdraw')
         navigation.setOptions({
             title:
-                (record.type === 2 ? t('ipo_subscribe_deposit') : t('account_asset_withdraw')) +
+                titlePrefix +
                 (i18n.language === 'en' ? ' ' : '') +
                 t('commonall_resultpage_title_details'),
             headerRight: () => (
@@ -53,7 +61,7 @@ export default function TransactionDetail({ route, navigation }) {
                 </Pressable>
             ),
         })
-    }, [navigation, record.type, t, i18n])
+    }, [navigation, record.type, isInternalTransfer, t, i18n])
 
     const getStatusText = (status, statusScheme) => {
         const palette = jsTheme[theme]
@@ -75,6 +83,42 @@ export default function TransactionDetail({ route, navigation }) {
                         type: 'success',
                     }
                 case '2':
+                default:
+                    return {
+                        color: theme === 'dark' ? palette.colorTextWarning : '#F6A623',
+                        text: t('processing'),
+                        type: 'processing',
+                    }
+            }
+        }
+
+        // 内部转账：1 待审核 / 2 通过 / 3 拒绝 / 4 最终失败
+        if (statusScheme === 'internal') {
+            switch (Number(status)) {
+                case 1:
+                    return {
+                        color: theme === 'dark' ? palette.colorTextWarning : '#F6A623',
+                        text: t('internal_transfer_status_pending'),
+                        type: 'processing',
+                    }
+                case 2:
+                    return {
+                        color: palette.colorTextSuccess,
+                        text: t('swaptrade_order_status_succeed'),
+                        type: 'success',
+                    }
+                case 3:
+                    return {
+                        color: palette.colorTextError,
+                        text: t('internal_transfer_status_rejected'),
+                        type: 'failed',
+                    }
+                case 4:
+                    return {
+                        color: palette.colorTextError,
+                        text: t('internal_transfer_status_failed'),
+                        type: 'failed',
+                    }
                 default:
                     return {
                         color: theme === 'dark' ? palette.colorTextWarning : '#F6A623',
@@ -128,6 +172,7 @@ export default function TransactionDetail({ route, navigation }) {
         valueStyle,
         showCopyIcon = false,
         showRightArrow = false,
+        numberOfLines = 3,
     }) => {
         return (
             <View className="flex-row items-center" style={proportStyles.gap24}>
@@ -148,7 +193,7 @@ export default function TransactionDetail({ route, navigation }) {
                         fontFamily="medium"
                         className="font-[400] text-[--color-text] text-right"
                         style={[proportStyles.fs14, styles.valueText, valueStyle]}
-                        numberOfLines={3}
+                        numberOfLines={numberOfLines}
                         useFontForAllLanguages
                     >
                         {value}
@@ -170,12 +215,23 @@ export default function TransactionDetail({ route, navigation }) {
     const getAccountLabel = () =>
         record.accountType == 1 ? t('account_asset_trading_account') : t('xcard_funding_account')
 
-    const getDetailAmountText = (isWithdraw) => {
-        const prefix = isWithdraw ? '-' : '+'
-        return `${prefix}${truncateDecimalTrimZero(record.amount, 6, true)} ${record.coin || ''}`
+    const getCoinText = () => record.coin || record.symbol || ''
+
+    const getDetailAmountText = (isOut) => {
+        const prefix = isOut ? '-' : '+'
+        return `${prefix}${truncateDecimalTrimZero(record.amount, 6, true)} ${getCoinText()}`
     }
 
     const getPaymentEmail = () => record.from_email ?? record.fromEmail ?? '--'
+
+    const getInternalCounterpart = () =>
+        record.counterpartyUid ||
+        record.counterpartyEmail ||
+        '--'
+
+    const getInternalOrderNo = () => record.orderSn || '--'
+
+    const getInternalTime = () =>record.applyTime || '--'
 
     const arrivalTimeRow = (
         <Row
@@ -214,7 +270,67 @@ export default function TransactionDetail({ route, navigation }) {
         )
     }
 
+    const internalTransferDetailBlock = () => {
+        const counterpart = getInternalCounterpart()
+        const orderNo = getInternalOrderNo()
+        const timeValue = getInternalTime()
+        const palette = jsTheme[theme]
+
+        return (
+            <>
+                <Row
+                    label={t('xcard_order_id')}
+                    value={String(orderNo)}
+                    onPressValue={orderNo !== '--' ? () => handleCope(orderSn) : undefined}
+                    showCopyIcon={orderNo !== '--'}
+                />
+                <Row
+                    label={t('commonall_enterfield_title_type')}
+                    value={t('recharge_category_msx_transfer')}
+                />
+                <Row
+                    label={
+                        isInternalTransferIn
+                            ? t('internal_transfer_detail_in_account')
+                            : t('internal_transfer_detail_out_account')
+                    }
+                    value={String(counterpart)}
+                    onPressValue={
+                        counterpart !== '--' ? () => handleCope(counterpart) : undefined
+                    }
+                    showCopyIcon={counterpart !== '--'}
+                />
+                <Row
+                    label={t('commonall_enterfield_text_amount_ccy')}
+                    value={getDetailAmountText(isInternalTransferOut)}
+                />
+                <Row
+                    label={t('internal_transfer_fee')}
+                    value={t('internal_transfer_free')}
+                    valueStyle={{ color: palette.colorTextSuccess }}
+                />
+                <Row
+                    label={t('recharge_remark')}
+                    value={record.memo || '--'}
+                    numberOfLines={2}
+                />
+                <Row
+                    label={t('stonks_submit_time')}
+                    value={timeValue ? dayjs(timeValue).format('YYYY-MM-DD HH:mm') : '--'}
+                />
+            </>
+        )
+    }
+
     const infoBlock = () => {
+        if (isInternalTransfer) {
+            return (
+                <View className="bg-[--color-background]" style={[styles.infoBlockCard]}>
+                    {internalTransferDetailBlock()}
+                </View>
+            )
+        }
+
         const isWithdraw = record.type === 1
         const isMsxRechargeDetail = !isWithdraw && isMsxRechargeDetailCategory(record.category)
         const isMsxWithdrawDetail = isWithdraw && isMsxWithdrawDetailCategory(record.category)
@@ -290,9 +406,19 @@ export default function TransactionDetail({ route, navigation }) {
             </View>
         )
     }
-    const status = getStatusText(record.status, record.statusScheme)
+    const status = getStatusText(
+        record.status,
+        isInternalTransfer ? 'internal' : record.statusScheme,
+    )
     const isWithdraw = record.type === 1
-    const amountPrefix = record.type === 2 ? '+' : '-'
+    const amountPrefix = isInternalTransfer
+        ? isInternalTransferIn
+            ? '+'
+            : '-'
+        : record.type === 2
+          ? '+'
+          : '-'
+    const showNotArrivedAndAgain = isWithdraw || isInternalTransfer
     // const amountColor = record.type === 2 ? jsTheme[theme].colorTextSuccess : '#FF5000'
     return (
         <View
@@ -302,21 +428,20 @@ export default function TransactionDetail({ route, navigation }) {
             <View className="w-full" style={[proportStyles.mt32, proportStyles.gap28]}>
                 <View className="items-center" style={proportStyles.gap12}>
                     <View style={[styles.coinIconWrap]}>
-                        {record.coin === 'USDT' ? (
+                        {getCoinText() === 'USDT' ? (
                             <Image source={usdtLogo} style={styles.coinIcon} />
-                        ) : record.coin === 'USDC' ? (
+                        ) : getCoinText() === 'USDC' ? (
                             <Image source={usdcLogo} style={styles.coinIcon} />
-                        ) : record.coin === 'USDG' ? (
+                        ) : getCoinText() === 'USDG' ? (
                             <Image source={usdgLogo} style={styles.coinIcon} />
                         ) : (
                             <Blurred3DBadge
-                                symbol={record.coin}
+                                symbol={getCoinText()}
                                 src={record.iconUrl}
                                 containerSize={getScaledSize(32)}
                                 size={getScaledSize(32)}
                                 circular
                             />
-                            // <Image source={{ uri: record.iconUrl }} style={styles.coinIcon} />
                         )}
                     </View>
 
@@ -328,7 +453,7 @@ export default function TransactionDetail({ route, navigation }) {
                             useFontForAllLanguages
                         >
                             {amountPrefix}
-                            {truncateDecimalTrimZero(record.amount, 6, true)} {record.coin || ''}
+                            {truncateDecimalTrimZero(record.amount, 6, true)} {getCoinText()}
                         </AppText>
 
                         <View className="flex-row items-center" style={proportStyles.gap4}>
@@ -350,7 +475,7 @@ export default function TransactionDetail({ route, navigation }) {
                             </AppText>
                         </View>
 
-                        {isWithdraw ? (
+                        {showNotArrivedAndAgain ? (
                             <Pressable
                                 activeOpacity={0.8}
                                 onPress={() => {
@@ -363,10 +488,16 @@ export default function TransactionDetail({ route, navigation }) {
                                     className="font-[500]"
                                     style={[
                                         proportStyles.fs14,
-                                        { color: jsTheme[theme].colorTextWarning },
+                                        {
+                                            color: jsTheme[theme].colorTextWarning,
+                                        },
                                     ]}
                                 >
-                                    {t('stonks_withdraw_not_arrived_title')}
+                                    {
+                                        isInternalTransfer
+                                            ? t('internal_transfer_not_arrived_title')
+                                            : t('stonks_withdraw_not_arrived_title')
+                                    }
                                 </AppText>
                             </Pressable>
                         ) : null}
@@ -376,7 +507,7 @@ export default function TransactionDetail({ route, navigation }) {
                 {infoBlock()}
             </View>
 
-            {isWithdraw ? (
+            {showNotArrivedAndAgain ? (
                 <View className="justify-end flex-1">
                     <Pressable
                         activeOpacity={0.9}
@@ -384,16 +515,32 @@ export default function TransactionDetail({ route, navigation }) {
                         style={{
                             ...proportStyles.mt24,
                             ...proportStyles.h48,
-                            backgroundColor: jsTheme[theme].colorTextGreen,
+                            backgroundColor: isInternalTransfer
+                                ? jsTheme[theme].colorText
+                                : jsTheme[theme].colorTextGreen,
                         }}
-                        onPress={() => navigation.navigate('SelectAssetScreen', { type: 'send' })}
+                        onPress={() =>
+                            navigation.navigate('SelectAssetScreen', {
+                                type: 'send',
+                                ...(isInternalTransfer ? { preferInternalTransfer: true } : {}),
+                            })
+                        }
                     >
                         <AppText
                             fontFamily="medium"
                             className="font-[600]"
-                            style={[proportStyles.fs16, { color: jsTheme[theme].colorTextBlack }]}
+                            style={[
+                                proportStyles.fs16,
+                                {
+                                    color: isInternalTransfer
+                                        ? jsTheme[theme].bgColor
+                                        : jsTheme[theme].colorTextBlack,
+                                },
+                            ]}
                         >
-                            {t('stonks_submit_another')}
+                            {isInternalTransfer
+                                ? t('internal_transfer_again')
+                                : t('stonks_submit_another')}
                         </AppText>
                     </Pressable>
                 </View>
@@ -401,7 +548,6 @@ export default function TransactionDetail({ route, navigation }) {
 
             <BottomCard
                 ref={bottomRef}
-                // snapPoints={['35%']}
                 handleChanges={(opened) => {
                     setOpenDialog(opened)
                 }}
@@ -412,14 +558,18 @@ export default function TransactionDetail({ route, navigation }) {
                         className="font-[600] text-[--color-text] leading-normal"
                         style={[proportStyles.fs18]}
                     >
-                        {t('stonks_withdraw_not_arrived_title')}
+                        {isInternalTransfer
+                            ? t('internal_transfer_not_arrived_title')
+                            : t('stonks_withdraw_not_arrived_title')}
                     </AppText>
                     <AppText
                         fontFamily="medium"
                         className="font-[400] text-[--color-text]"
                         style={proportStyles.fs14}
                     >
-                        {t('stonks_withdraw_not_arrived_desc')}
+                        {isInternalTransfer
+                            ? t('internal_transfer_not_arrived_desc')
+                            : t('stonks_withdraw_not_arrived_desc')}
                     </AppText>
                 </View>
             </BottomCard>
