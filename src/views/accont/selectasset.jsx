@@ -128,7 +128,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                 // },
                 {
                     name: 'UC',
-                    subtitle: 'uc',
+                    subtitle: 'UC',
                     logo: require('@/assets/images/chain-logo/UC.jpg'),
                 },
             ])
@@ -206,6 +206,21 @@ export default function SelectAssetScreen({ route, navigation }) {
         [accountType, navigation, selectedWithdrawAsset],
     )
 
+    const handleSendAssetPress = useCallback(
+        (item) => {
+            // UC 不支持内部转账，直接进链上提现
+            if (item.name === 'UC') {
+                navigation.navigate({
+                    name: 'withdrawalScreen',
+                    params: { ...item, accountType },
+                })
+                return
+            }
+            openWithdrawMethod(item)
+        },
+        [accountType, navigation, openWithdrawMethod],
+    )
+
     const renderItems = useCallback(
         (currentType, currentOptions) => {
             if (currentType === 'receive') {
@@ -247,7 +262,7 @@ export default function SelectAssetScreen({ route, navigation }) {
             if (currentType === 'send') {
                 return currentOptions.map((item, index) => (
                     <TouchableOpacity
-                        onPress={() => openWithdrawMethod(item)}
+                        onPress={() => handleSendAssetPress(item)}
                         key={`slect-asset-${index}`}
                         className="flex-row items-center"
                         style={[proportStyles.gap12, proportStyles.mb24]}
@@ -320,7 +335,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                 ))
             }
         },
-        [fillColor, navigation, openWithdrawMethod],
+        [fillColor, navigation, handleSendAssetPress],
     )
 
     if (loading) {
