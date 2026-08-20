@@ -128,7 +128,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                 // },
                 {
                     name: 'UC',
-                    subtitle: 'uc',
+                    subtitle: 'UC',
                     logo: require('@/assets/images/chain-logo/UC.jpg'),
                 },
             ])
