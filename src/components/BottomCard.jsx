@@ -60,6 +60,7 @@ const BottomCard = forwardRef(
         ref,
     ) => {
         const bottomSheetRef = useRef(null)
+        const currentIndexRef = useRef(-1)
         const appTheme = useSelector((state) => state.user.theme)
         const theme = themeOverride ?? appTheme
         const themeColors = jsTheme[theme]
@@ -124,13 +125,18 @@ const BottomCard = forwardRef(
                 bottomSheetRef.current?.present()
             },
             close: () => {
-                Keyboard.dismiss()
+                // 只在弹窗实际处于打开/展开状态时清理键盘，
+                // 否则已关闭的 BottomSheet 在父组件每次 re-render 时都会把当前页面的键盘顶掉。
+                if (currentIndexRef.current >= 0) {
+                    Keyboard.dismiss()
+                }
                 bottomSheetRef.current?.dismiss()
             },
         }))
 
         const handleSheetChanges = useCallback(
             (index) => {
+                currentIndexRef.current = index
                 if (index === -1) {
                     Keyboard.dismiss()
                 }
