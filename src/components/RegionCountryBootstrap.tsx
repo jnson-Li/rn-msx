@@ -22,7 +22,11 @@ import {
     getHomeBannerConfig,
 } from '@/api/sys-config'
 import { getMarketList } from '@/api/market-home'
-import { TRADE_MODES, normalizeTradeModeSymbol } from '@/features/trade/shared/constants/tradeModes'
+import {
+    CRYPTO_SPOT_FIXED_SYMBOL,
+    TRADE_MODES,
+    normalizeTradeModeSymbol,
+} from '@/features/trade/shared/constants/tradeModes'
 
 /**
  * 应用启动后拉取用户地区，写入 Redux（appFlags 已 persist），
@@ -97,7 +101,21 @@ export default function RegionCountryBootstrap() {
 
     const getMissingTradeModeConfigs = useCallback(
         (symbolsByMode: TradeDefaultSymbolsByMode = {}) => {
-            return TRADE_MODES.filter((modeConfig) => !symbolsByMode?.[modeConfig.key])
+            return TRADE_MODES.filter((modeConfig) => {
+                const cachedSymbol = normalizeTradeModeSymbol(
+                    modeConfig.key,
+                    symbolsByMode?.[modeConfig.key],
+                )
+
+                if (!cachedSymbol) return true
+
+                // 数字货币现货固定默认 MSX；旧缓存若是列表第一项则重新写入
+                if (modeConfig.key === 'cryptoSpot') {
+                    return cachedSymbol.toUpperCase() !== CRYPTO_SPOT_FIXED_SYMBOL
+                }
+
+                return false
+            })
         },
         [],
     )
@@ -112,6 +130,14 @@ export default function RegionCountryBootstrap() {
 
         Promise.allSettled(
             missingModeConfigs.map(async (modeConfig) => {
+                // 数字货币现货默认取 MSX，不取行情列表第一项
+                if (modeConfig.key === 'cryptoSpot') {
+                    return [
+                        modeConfig.key,
+                        normalizeTradeModeSymbol(modeConfig.key, CRYPTO_SPOT_FIXED_SYMBOL),
+                    ] as const
+                }
+
                 const response = await getMarketList({
                     scene: 'market',
                     tab: modeConfig.marketListTab,
