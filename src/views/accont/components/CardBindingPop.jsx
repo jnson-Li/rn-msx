@@ -1,24 +1,53 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, TouchableOpacity, Pressable } from 'react-native'
+import { View, Pressable } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
-import Button from '@/components/Button'
 import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
-import { scale, verticalScale, ps } from '@/utils/size-matters'
+import { scale, verticalScale } from '@/utils/size-matters'
+
+/** 充值是否要求 Xcard 先绑卡。关掉后未绑卡也可进充值页 */
+const REQUIRE_BIND_CARD_BEFORE_RECHARGE = false
 
 const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
     const { t } = useTranslation()
+    const navigation = useNavigation()
     const cardRef = useRef(null)
+    const presentedRef = useRef(false)
+    const onCloseRef = useRef(onClose)
+    const navigationRef = useRef(navigation)
+    const contentRef = useRef(content)
+    const tRef = useRef(t)
     const theme = useSelector((state) => state.user.theme)
 
+    onCloseRef.current = onClose
+    navigationRef.current = navigation
+    contentRef.current = content
+    tRef.current = t
+
     useEffect(() => {
-        if (open) {
-            cardRef.current?.open()
-        } else {
-            cardRef.current?.close()
+        if (!open) {
+            // BottomCard.close() 会 Keyboard.dismiss()；仅在弹窗真正打开过时才关
+            if (presentedRef.current) {
+                presentedRef.current = false
+                cardRef.current?.close()
+            }
+            return
         }
+
+        // 充值绑卡限制关闭时，不弹窗，直接进充值页；全球速汇仍走绑卡提示
+        const isTransferPrompt =
+            contentRef.current === tRef.current('xcard_bind_card_before_transfer')
+        if (!REQUIRE_BIND_CARD_BEFORE_RECHARGE && !isTransferPrompt) {
+            onCloseRef.current?.()
+            navigationRef.current.navigate('SelectAssetScreen', { type: 'receive' })
+            return
+        }
+
+        presentedRef.current = true
+        cardRef.current?.open()
     }, [open, presentKey])
 
     const handleSheetChanges = useCallback(
