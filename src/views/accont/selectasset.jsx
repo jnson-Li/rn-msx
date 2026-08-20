@@ -9,6 +9,31 @@ import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 
+/** 链上提现白名单：仅 USDT / UC，排除 RWA */
+const WITHDRAWABLE_SYMBOLS = ['USDT', 'UC']
+const WITHDRAWABLE_FALLBACKS = [
+    {
+        name: 'USDT',
+        subtitle: 'Tether',
+        logo: require('@/assets/images/chain-logo/USDT.png'),
+        balance: 0,
+        price: 1,
+        symbol: 'USDT',
+    },
+    {
+        name: 'UC',
+        subtitle: 'UC',
+        logo: require('@/assets/images/chain-logo/UC.jpg'),
+        balance: 0,
+        price: 1,
+        symbol: 'UC',
+    },
+]
+const SEND_ASSET_LOGOS = {
+    USDT: require('@/assets/images/chain-logo/USDT.png'),
+    UC: require('@/assets/images/chain-logo/UC.jpg'),
+}
+
 export default function SelectAssetScreen({ route, navigation }) {
     const { theme } = useSelector((state) => state.user)
     const fillColor = theme === 'light' ? '#ffffff' : '#000000'
@@ -71,6 +96,11 @@ export default function SelectAssetScreen({ route, navigation }) {
                     subtitle: 'Global Dollar',
                     logo: require('@/assets/images/chain-logo/USDG.png'),
                 },
+                {
+                    name: 'UC',
+                    subtitle: 'uc',
+                    logo: require('@/assets/images/chain-logo/UC.jpg'),
+                },
             ])
         }
     }, [type])
@@ -83,29 +113,30 @@ export default function SelectAssetScreen({ route, navigation }) {
                 const stockData = await stockMyAcctPos({ symbol: '', userId: 1 })
 
                 if (!Array.isArray(stockData.data.items)) {
-                    setOptions([
-                        {
-                            name: 'USDT',
-                            subtitle: 'Tether',
-                            logo: usdtLogo,
-                            balance: 0,
-                            price: 1,
-                        },
-                    ])
+                    setOptions(WITHDRAWABLE_FALLBACKS)
                     return null
                 }
-                const formattedOptions = stockData.data.items
-                    .map((item) => ({
-                        ...item,
-                        name: item.symbol,
-                        subtitle: item.name,
-                        balance: truncateDecimalTrimZero(item.balance, 2),
-                        price: item.price,
-                    }))
-                    // USDT 优先排序
-                    .sort((a, b) => (a.symbol === 'USDT' ? -1 : b.symbol === 'USDT' ? 1 : 0))
-                let newOptions = formattedOptions.slice(0, 1) || [] // 紧急需求，去掉RWA提现
-                setOptions(newOptions || [])
+                const formattedBySymbol = new Map(
+                    stockData.data.items
+                        .filter((item) => WITHDRAWABLE_SYMBOLS.includes(item.symbol))
+                        .map((item) => [
+                            item.symbol,
+                            {
+                                ...item,
+                                name: item.symbol,
+                                subtitle: item.name,
+                                balance: truncateDecimalTrimZero(item.balance, 2),
+                                price: item.price,
+                            },
+                        ]),
+                )
+                // USDT、UC 均可提现；接口缺项时用兜底，RWA 仍不展示
+                const newOptions = WITHDRAWABLE_SYMBOLS.map(
+                    (symbol) =>
+                        formattedBySymbol.get(symbol) ||
+                        WITHDRAWABLE_FALLBACKS.find((item) => item.symbol === symbol),
+                )
+                setOptions(newOptions)
             } catch (error) {
                 message.error(error.message || 'Error fetching data')
             } finally {
@@ -165,11 +196,18 @@ export default function SelectAssetScreen({ route, navigation }) {
                     className="flex-row items-center"
                     style={[proportStyles.gap12, proportStyles.mb24]}
                 >
-                    {item.name === 'USDT' ? (
+                    {SEND_ASSET_LOGOS[item.name] ? (
                         <Image
-                            source={require('@/assets/images/chain-logo/USDT.png')}
+                            source={SEND_ASSET_LOGOS[item.name]}
                             style={styles.assetIcon}
                         />
+                    ) : item.icons || (typeof item.logo === 'string' && item.logo) ? (
+                        <Image
+                            source={{ uri: item.icons || item.logo }}
+                            style={styles.assetIcon}
+                        />
+                    ) : item.logo ? (
+                        <Image source={item.logo} style={styles.assetIcon} />
                     ) : (
                         <View
                             className="bg-[--color-text] justify-center items-center"
