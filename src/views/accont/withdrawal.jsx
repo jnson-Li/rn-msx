@@ -77,8 +77,9 @@ export default function withdrawalScreen({ route, navigation }) {
     const [show2FAModal, setShow2FAModal] = useState(false)
     const [codeError2FA, setCodeError2FA] = useState(false)
     const withdrawalInfo = route.params
+    const isUcWithdraw = withdrawalInfo?.name === 'UC'
 
-    const [selectChain, setSelectChain] = useState(null) //设置选择的链; withdrawalInfo.name === 'USDT' ? 0 : 2
+    const [selectChain, setSelectChain] = useState(isUcWithdraw ? 0 : null) //设置选择的链; withdrawalInfo.name === 'USDT' ? 0 : 2
     const selectNetworkCardRef = useRef(null)
     const {
         animatedStyle: selectNetworkArrowAnimatedStyle,
@@ -125,7 +126,7 @@ export default function withdrawalScreen({ route, navigation }) {
     } = useForm({
         defaultValues: {
             address: '',
-            network: '',
+            network: isUcWithdraw ? 'ETH (Ethereum)' : '',
             amount: '',
         },
         mode: 'onChange', // onChange onBlur
@@ -325,7 +326,9 @@ export default function withdrawalScreen({ route, navigation }) {
                 if (res.extra?.code === 0) {
                     if (cancelled) return
                     const positions = res.data?.posList ?? []
-                    const isHasTrialFundPosition = positions.some((item) => !!item.isTrialFundPosition)
+                    const isHasTrialFundPosition = positions.some(
+                        (item) => !!item.isTrialFundPosition,
+                    )
                     setHasTrialFundPosition(isHasTrialFundPosition)
                 }
             })
@@ -335,19 +338,18 @@ export default function withdrawalScreen({ route, navigation }) {
                     setHasTrialFundPosition(false)
                 }
             })
-            return () => {
-                cancelled = true
-            }
+        return () => {
+            cancelled = true
+        }
     }, [isFocused, isTradingAccount])
 
     const FIX_FEE = useMemo(() => {
-        // userType 为 2 时手续费 5，为 1 时手续费 0.5  统一手续费 0.5
-        // return normalizedUserType === 2 ? 5 : 0.5
-        return 0.5
-    }, [normalizedUserType])
+        // UC 提现免手续费；其余统一 0.5
+        return isUcWithdraw ? 0 : 0.5
+    }, [isUcWithdraw])
 
     const selectNetwork = useMemo(() => {
-        return [
+        const allNetworks = [
             {
                 name: 'SOL (Solana)',
                 icon: require('@/assets/images/chain-logo/SOL.png'),
@@ -384,7 +386,11 @@ export default function withdrawalScreen({ route, navigation }) {
                 ChainId: '1120',
             },
         ]
-    }, [])
+        if (isUcWithdraw) {
+            return allNetworks.filter((item) => item.ChainId === '1')
+        }
+        return allNetworks
+    }, [isUcWithdraw, t])
     const selectedNetwork = selectChain === null ? null : selectNetwork[selectChain]
     const selectedChainId = selectedNetwork?.ChainId
 
@@ -402,9 +408,9 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [])
 
     const symboyType = (symbol) => {
-        if (symbol === 'USDT') {
+        if (symbol === 'USDT' || symbol === 'UC') {
             return {
-                symbol: 'USDT',
+                symbol,
                 isdisable: false,
             }
         } else {
@@ -545,10 +551,11 @@ export default function withdrawalScreen({ route, navigation }) {
         const amountNum = Number.parseFloat(amount)
         const isAddressValid = handleAddressValidation(address) === true
         const isNetworkValid = !!network
-        const isAmountValid =
-            withdrawalInfo.name === 'USDT'
-                ? Number.isFinite(amountNum) && amountNum >= 5 && amountNum > FIX_FEE
-                : Number.isFinite(amountNum) && amountNum > 0
+        const isAmountValid = isUcWithdraw
+            ? Number.isFinite(amountNum) && amountNum > 0
+            : withdrawalInfo.name === 'USDT'
+              ? Number.isFinite(amountNum) && amountNum >= 5 && amountNum > FIX_FEE
+              : Number.isFinite(amountNum) && amountNum > 0
         const withinBalance =
             Number.isFinite(amountNum) && Number.isFinite(withdrawableBalance)
                 ? amountNum <= withdrawableBalance + 1e-8
@@ -827,7 +834,9 @@ export default function withdrawalScreen({ route, navigation }) {
                             }
                         />
                         <Pressable
+                            disabled={isUcWithdraw}
                             onPress={() => {
+                                if (isUcWithdraw) return
                                 Keyboard.dismiss()
                                 setTimeout(() => {
                                     openSelectNetworkArrow()
@@ -852,23 +861,27 @@ export default function withdrawalScreen({ route, navigation }) {
                                     focusedField={networkInputFocused}
                                     readOnly={true}
                                     rightSlot={
-                                        <View
-                                            style={{
-                                                width: scaleUp(24),
-                                                height: scaleUp(24),
-                                                marginRight: -proportStyles.mr3.marginRight,
-                                                justifyContent: 'center',
-                                                alignItems: 'center',
-                                            }}
-                                        >
-                                            <Animated.View style={selectNetworkArrowAnimatedStyle}>
-                                                <Icon
-                                                    size={scaleUp(18)}
-                                                    className="text-[--color-text]"
-                                                    icon="&#xe62a;"
-                                                />
-                                            </Animated.View>
-                                        </View>
+                                        isUcWithdraw ? null : (
+                                            <View
+                                                style={{
+                                                    width: scaleUp(24),
+                                                    height: scaleUp(24),
+                                                    marginRight: -proportStyles.mr3.marginRight,
+                                                    justifyContent: 'center',
+                                                    alignItems: 'center',
+                                                }}
+                                            >
+                                                <Animated.View
+                                                    style={selectNetworkArrowAnimatedStyle}
+                                                >
+                                                    <Icon
+                                                        size={scaleUp(18)}
+                                                        className="text-[--color-text]"
+                                                        icon="&#xe62a;"
+                                                    />
+                                                </Animated.View>
+                                            </View>
+                                        )
                                     }
                                 />
                             </View>
@@ -885,12 +898,22 @@ export default function withdrawalScreen({ route, navigation }) {
                             rules={{
                                 required: t('account_asset_enter_withdraw_amount'),
                                 validate: {
-                                    greaterThanZero: (value) =>
-                                        parseFloat(value) >= 5 ||
-                                        t('account_asset_withdraw_min_amount').replace(
-                                            '{num}',
-                                            '5',
-                                        ),
+                                    greaterThanZero: (value) => {
+                                        const amountNum = parseFloat(value)
+                                        if (isUcWithdraw) {
+                                            return (
+                                                (Number.isFinite(amountNum) && amountNum > 0) ||
+                                                t('account_asset_enter_withdraw_amount')
+                                            )
+                                        }
+                                        return (
+                                            amountNum >= 5 ||
+                                            t('account_asset_withdraw_min_amount').replace(
+                                                '{num}',
+                                                '5',
+                                            )
+                                        )
+                                    },
                                     notExceedBalance: (value) =>
                                         parseFloat(value) <= withdrawableBalance ||
                                         t('account_asset_insufficient_available_balance'),
@@ -910,7 +933,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         className="text-[--color-text] font-[600]"
                                         style={[proportStyles.fs14, proportStyles.pr12]}
                                     >
-                                        USDT
+                                        {withdrawalInfo.name}
                                     </AppText>
                                     <Pressable
                                         onPress={() => {
@@ -950,6 +973,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         )}
                                 </AppText>
                                 {normalizedUserType === 2 &&
+                                    withdrawalInfo.name === 'USDT' &&
                                     Number.isFinite(parseFloat(watch('amount'))) &&
                                     parseFloat(watch('amount')) > withdrawableBalance && (
                                         <Pressable onPress={handleTransfer}>
@@ -980,7 +1004,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                 className="flex-row items-center bg-[#FEAE2B29]"
                                 style={styles.amountErrorBanner}
                             >
-                                <WarningIcon2 color='#EC980E'/>
+                                <WarningIcon2 color="#EC980E" />
                                 <AppText
                                     fontFamily="medium"
                                     className="flex-1 font-[400] text-[#EC980E]"
@@ -1014,7 +1038,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                     style={[proportStyles.fs14, proportStyles.lh20]}
                                     useFontForAllLanguages
                                 >
-                                    {formatNumberWithCommasFixed2(FIX_FEE, '0.00')} USDT
+                                    {formatNumberWithCommasFixed2(FIX_FEE, '0.00')}{' '}
                                 </AppText>
                             </View>
                             <View className="flex-row items-center justify-between">
@@ -1034,7 +1058,8 @@ export default function withdrawalScreen({ route, navigation }) {
                                     style={[proportStyles.fs18, proportStyles.lh20]}
                                     useFontForAllLanguages
                                 >
-                                    {Math.max(Number(watch('amount')) - FIX_FEE, 0).toFixed(2)} USDT
+                                    {Math.max(Number(watch('amount')) - FIX_FEE, 0).toFixed(2)}{' '}
+                                    {withdrawalInfo?.name}
                                 </AppText>
                             </View>
                         </View>

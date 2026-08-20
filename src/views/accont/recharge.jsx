@@ -149,6 +149,7 @@ export default function rechargeScreen({ route, navigation }) {
         USDT: require('@/assets/images/chain-logo/USDT.png'),
         USDC: require('@/assets/images/chain-logo/USDC.png'),
         USDG: require('@/assets/images/chain-logo/USDG.png'),
+        UC: require('@/assets/images/chain-logo/UC.jpg'),
     }
 
     const formatFeeDisplay = (rate, fixFee) => {

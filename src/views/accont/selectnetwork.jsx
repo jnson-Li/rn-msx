@@ -55,6 +55,9 @@ export default function selectNetworkScreen({ route, navigation }) {
                 },
             ]
         }
+        if (name === 'UC') {
+            return allNetworks.filter((item) => item.netWork === 'ETH')
+        }
         if (name === 'USDC') {
             return allNetworks.filter((item) => item.netWork !== 'TRON')
         }
