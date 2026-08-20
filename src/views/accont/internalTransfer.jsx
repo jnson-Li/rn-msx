@@ -137,11 +137,9 @@ export default function InternalTransferScreen({ route, navigation }) {
         refetchAssetInfo,
         refetchUnavailableDetail,
         unavailableDetail,
-        userType,
     } = useInternalTransfer({
         name,
         balance,
-        userEmail: userInfo?.email,
     })
 
     const [showRiskDialog, setShowRiskDialog] = useState(false)
@@ -230,8 +228,6 @@ export default function InternalTransferScreen({ route, navigation }) {
                 .toString(),
         [unavailableRows],
     )
-
-    const normalizedUserType = Number(userType)
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -653,19 +649,10 @@ export default function InternalTransferScreen({ route, navigation }) {
     }, [open2FAModal, submitTransfer])
 
     const handleConfirmSubmit = useCallback(() => {
-        const has2FAEnabled = !!userInfo?.two_fa_enabled
-        const canSubmitWithout2FA = normalizedUserType === 1 && !has2FAEnabled
-
-        if (canSubmitWithout2FA) {
-            pendingAfterConfirmRef.current = 'submit'
-        } else if (has2FAEnabled) {
-            pendingAfterConfirmRef.current = '2fa'
-        } else {
-            pendingAfterConfirmRef.current = 'bind2fa'
-        }
-
+        // 内部转账必须开启 2FA：已开启则验码，未开启则引导绑定
+        pendingAfterConfirmRef.current = userInfo?.two_fa_enabled ? '2fa' : 'bind2fa'
         confirmCardRef.current?.close()
-    }, [normalizedUserType, userInfo?.two_fa_enabled])
+    }, [userInfo?.two_fa_enabled])
 
     const handleSubmitCheck = useCallback(() => {
         Keyboard.dismiss()
