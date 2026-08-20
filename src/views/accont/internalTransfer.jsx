@@ -158,6 +158,8 @@ export default function InternalTransferScreen({ route, navigation }) {
     const recipientQuerySeq = useRef(0)
     const lastLookupKeyRef = useRef('')
     const resolvedRecipientRef = useRef(null)
+    const recipientLookupTimerRef = useRef(null)
+    const focusedFieldRef = useRef(null)
     const riskConfirmed = useRef(false)
     const confirmCardRef = useRef(null)
     const resultCardRef = useRef(null)
@@ -173,6 +175,7 @@ export default function InternalTransferScreen({ route, navigation }) {
         setValue,
         clearErrors,
         setError,
+        trigger,
         reset,
         formState: { errors, isValid },
     } = useForm({
@@ -324,13 +327,25 @@ export default function InternalTransferScreen({ route, navigation }) {
         clearErrors(['email', 'uid'])
     }, [clearErrors])
 
-    const handleRecipientBlur = useCallback(() => {
-        setFocusedField(null)
+    const handleRecipientFocus = useCallback((name) => {
+        focusedFieldRef.current = name
+        setFocusedField(name)
     }, [])
+
+    const handleRecipientBlur = useCallback(() => {
+        const fieldName = focusedFieldRef.current
+        focusedFieldRef.current = null
+        setFocusedField(null)
+        // 失焦后再校验格式，避免输入过程中错误文案反复显隐导致布局抖动
+        if (fieldName === 'email' || fieldName === 'uid') {
+            trigger(fieldName)
+        }
+    }, [trigger])
 
     const handleSelectRecipient = useCallback(() => {
         if (!resolvedRecipientRef.current) return
         Keyboard.dismiss()
+        focusedFieldRef.current = null
         setFocusedField(null)
         setRecipientInputCollapsed(true)
     }, [])
@@ -381,6 +396,39 @@ export default function InternalTransferScreen({ route, navigation }) {
             return isSelf ? t('internal_transfer_cannot_transfer_self') : true
         },
         [recipientType, t, userInfo?.email, userInfo?.id],
+    )
+
+    /** 输入聚焦时跳过格式/必填错误，避免 onChange 与 clearErrors 打架导致页面抖动 */
+    const validateEmailField = useCallback(
+        (value) => {
+            const currentValue = String(value || '').trim()
+            if (focusedFieldRef.current === 'email') {
+                if (EMAIL_PATTERN.test(currentValue)) {
+                    return validateRecipient(currentValue)
+                }
+                return true
+            }
+            if (!currentValue) return t('internal_transfer_email_placeholder')
+            if (!EMAIL_PATTERN.test(currentValue)) return t('internal_transfer_email_invalid')
+            return validateRecipient(currentValue)
+        },
+        [t, validateRecipient],
+    )
+
+    const validateUidField = useCallback(
+        (value) => {
+            const currentValue = String(value || '').trim()
+            if (focusedFieldRef.current === 'uid') {
+                if (currentValue.length === 6) {
+                    return validateRecipient(currentValue)
+                }
+                return true
+            }
+            if (!currentValue) return t('internal_transfer_uid_placeholder')
+            if (currentValue.length !== 6) return t('internal_transfer_uid_placeholder')
+            return validateRecipient(currentValue)
+        },
+        [t, validateRecipient],
     )
 
     const lookupRecipient = useCallback(
@@ -481,13 +529,19 @@ export default function InternalTransferScreen({ route, navigation }) {
         ],
     )
 
-    /** 输入过程中触发：UID 满 6 位 / 邮箱合法 即请求；变更则取消上次并重新请求 */
+    /** 输入过程中触发：UID 满 6 位 / 邮箱合法后防抖请求；变更则取消上次并重新请求 */
     const handleRecipientValueChange = useCallback(
         (nextValue) => {
             const value = String(nextValue || '')
             const trimmed = value.trim()
 
+            if (recipientLookupTimerRef.current) {
+                clearTimeout(recipientLookupTimerRef.current)
+                recipientLookupTimerRef.current = null
+            }
+
             // 输入变化时作废进行中的请求与上次命中缓存，并重新展开输入框
+            // 注意：不要在此处 clearErrors —— 会与 RHF onChange 校验抢状态，错误文案闪烁导致页面抖动
             recipientQuerySeq.current += 1
             lastLookupKeyRef.current = ''
             resolvedRecipientRef.current = null
@@ -495,7 +549,6 @@ export default function InternalTransferScreen({ route, navigation }) {
             setResolvedRecipient(null)
             setRecipientNotFound(false)
             setRecipientInputCollapsed(false)
-            clearErrors(['email', 'uid'])
 
             if (recipientType === 'uid') {
                 if (value.length === 6) {
@@ -505,11 +558,22 @@ export default function InternalTransferScreen({ route, navigation }) {
             }
 
             if (EMAIL_PATTERN.test(trimmed)) {
-                lookupRecipient(trimmed)
+                recipientLookupTimerRef.current = setTimeout(() => {
+                    recipientLookupTimerRef.current = null
+                    lookupRecipient(trimmed)
+                }, 400)
             }
         },
-        [clearErrors, lookupRecipient, recipientType],
+        [lookupRecipient, recipientType],
     )
+
+    useEffect(() => {
+        return () => {
+            if (recipientLookupTimerRef.current) {
+                clearTimeout(recipientLookupTimerRef.current)
+            }
+        }
+    }, [])
 
     const handleClearResolvedRecipient = useCallback(() => {
         const fieldName = recipientType === 'email' ? 'email' : 'uid'
@@ -656,6 +720,9 @@ export default function InternalTransferScreen({ route, navigation }) {
 
     const handleSubmitCheck = useCallback(() => {
         Keyboard.dismiss()
+        // 提交前退出「聚焦跳过格式校验」，确保必填/格式规则生效
+        focusedFieldRef.current = null
+        setFocusedField(null)
 
         if (hasPosition && !riskConfirmed.current) {
             setShowRiskDialog(true)
@@ -731,18 +798,12 @@ export default function InternalTransferScreen({ route, navigation }) {
                                         placeholder={t('internal_transfer_email_placeholder')}
                                         keyboardType="email-address"
                                         focusedField={focusedField}
-                                        onFocus={setFocusedField}
+                                        onFocus={handleRecipientFocus}
                                         onBlur={handleRecipientBlur}
                                         onValueChange={handleRecipientValueChange}
-                                        formatValue={(value) => value.trim()}
                                         showClear
                                         rules={{
-                                            required: t('internal_transfer_email_placeholder'),
-                                            pattern: {
-                                                value: EMAIL_PATTERN,
-                                                message: t('internal_transfer_email_invalid'),
-                                            },
-                                            validate: validateRecipient,
+                                            validate: validateEmailField,
                                         }}
                                     />
                                     {queryingRecipient ? (
@@ -761,7 +822,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                                         placeholder={t('internal_transfer_uid_placeholder')}
                                         keyboardType="number-pad"
                                         focusedField={focusedField}
-                                        onFocus={setFocusedField}
+                                        onFocus={handleRecipientFocus}
                                         onBlur={handleRecipientBlur}
                                         onValueChange={handleRecipientValueChange}
                                         formatValue={(value) =>
@@ -770,8 +831,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                                         showClear
                                         maxLength={6}
                                         rules={{
-                                            required: t('internal_transfer_uid_placeholder'),
-                                            validate: validateRecipient,
+                                            validate: validateUidField,
                                         }}
                                     />
                                     {queryingRecipient ? (
