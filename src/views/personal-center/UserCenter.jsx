@@ -47,6 +47,7 @@ import { bindPhishingCode, sendEmailCodeVerify } from '@/api/auth'
 import { recordAccountActivity, ActivityType } from '@/utils/accountActivity'
 import { clearServiceToken } from '@/utils/intercom'
 import { clearSessionAndLogout } from '@/utils/logout'
+import { removeSavedAccount } from '@/utils/accountStorage'
 import { setUserInfo } from '@/store/slices/userslices'
 import { resetMarketUiState } from '@/store/slices/market-slice'
 import { clearAllMarketData } from '@/store/slices/market-data-slice'
@@ -461,7 +462,9 @@ export default function UserCenter() {
     const nicknameDraftRef = useRef(userInfo?.preference?.nickname || '')
     const phishingCountdownTimerRef = useRef(null)
     const uidCopyCooldownUntilRef = useRef(0)
-    const [tabIndex, setTabIndex] = useState(() => (route.params?.initialTab === 'security' ? 1 : 0))
+    const [tabIndex, setTabIndex] = useState(() =>
+        route.params?.initialTab === 'security' ? 1 : 0,
+    )
     const [nickname, setNickname] = useState(userInfo?.preference?.nickname || '')
     const [nicknameInputKey, setNicknameInputKey] = useState(0)
     const [savingNickname, setSavingNickname] = useState(false)
@@ -875,6 +878,17 @@ export default function UserCenter() {
         // 弹窗保持打开并置为 loading，退出接口有网络往返，先关弹窗会让用户以为没点上
         setLoggingOut(true)
         try {
+            // 主动退出代表该账号不再保留在本机账号列表中。必须在清空 Redux
+            // 用户资料前保存并删除邮箱对应记录，否则 SwitchAccount 无法识别目标账号。
+            const logoutEmail = userInfo?.email
+            if (logoutEmail) {
+                try {
+                    await removeSavedAccount(logoutEmail)
+                } catch (error) {
+                    // 本地账号列表清理失败不能阻止用户退出登录。
+                    console.error('[UserCenter] remove logged-out account failed:', error)
+                }
+            }
             await clearServiceToken()
             dispatch(resetMarketUiState())
             dispatch(clearAllMarketData())
@@ -886,7 +900,7 @@ export default function UserCenter() {
             setLoggingOut(false)
             setLogOutModal(false)
         }
-    }, [dispatch, loggingOut])
+    }, [dispatch, loggingOut, userInfo?.email])
 
     const renderRow = useCallback(({ title, value, onPress, danger, right }) => {
         const content = (

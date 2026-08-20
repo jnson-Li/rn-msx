@@ -141,12 +141,21 @@ export default function SwitchAccount({ navigation }) {
         setSwitchingAccount(account)
 
         try {
-            const originalSessionIsCurrent = () => {
+            // 记录点击时的会话快照。退出后的空会话同样是合法起点；这里只阻止
+            // 请求期间被其他流程真正改写会话，不能强制要求用户仍处于登录状态。
+            const initialSession = appStore.getState().user
+            const initialSessionSnapshot = {
+                isLoggedIn: Boolean(initialSession.isLoggedIn),
+                token: String(initialSession.token || ''),
+                email: normalizeAccountEmail(initialSession.userInfo?.email),
+            }
+            const sessionIsUnchanged = () => {
                 const latestSession = appStore.getState().user
                 return (
-                    latestSession.isLoggedIn &&
-                    latestSession.token === sessionToken &&
-                    normalizeAccountEmail(latestSession.userInfo?.email) === currentEmail
+                    Boolean(latestSession.isLoggedIn) === initialSessionSnapshot.isLoggedIn &&
+                    String(latestSession.token || '') === initialSessionSnapshot.token &&
+                    normalizeAccountEmail(latestSession.userInfo?.email) ===
+                        initialSessionSnapshot.email
                 )
             }
 
@@ -166,7 +175,7 @@ export default function SwitchAccount({ navigation }) {
                 mismatchError.isAccountMismatch = true
                 throw mismatchError
             }
-            if (!originalSessionIsCurrent()) {
+            if (!sessionIsUnchanged()) {
                 throw new Error('Current session changed while validating another account')
             }
 
@@ -175,7 +184,7 @@ export default function SwitchAccount({ navigation }) {
                 token: account.token,
                 profile: profileRes.data,
             })
-            if (!originalSessionIsCurrent()) {
+            if (!sessionIsUnchanged()) {
                 throw new Error('Current session changed before account switch was committed')
             }
             await clearServiceToken()
