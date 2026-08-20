@@ -887,7 +887,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         className="text-[--color-text] font-[600]"
                                         style={[proportStyles.fs14, proportStyles.pr12]}
                                     >
-                                        USDT
+                                        {withdrawalInfo.name}
                                     </AppText>
                                     <Pressable
                                         onPress={() => {
@@ -927,6 +927,7 @@ export default function withdrawalScreen({ route, navigation }) {
                                         )}
                                 </AppText>
                                 {normalizedUserType === 2 &&
+                                    withdrawalInfo.name === 'USDT' &&
                                     Number.isFinite(parseFloat(watch('amount'))) &&
                                     parseFloat(watch('amount')) > withdrawableBalance && (
                                         <Pressable onPress={handleTransfer}>
@@ -992,7 +993,6 @@ export default function withdrawalScreen({ route, navigation }) {
                                     useFontForAllLanguages
                                 >
                                     {formatNumberWithCommasFixed2(FIX_FEE, '0.00')}{' '}
-                                    {withdrawalInfo.name}
                                 </AppText>
                             </View>
                             <View className="flex-row items-center justify-between">
