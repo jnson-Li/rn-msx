@@ -352,27 +352,17 @@ export default function PersonalCenter({ navigation }) {
     }, [dispatch, isLogin, userCenterCacheKey, userCenterConfig, userInfo?.id])
 
     useEffect(() => {
-        if (!isFocused || !userInfo?.email) return
-
-        let disposed = false
-
+        if (!userInfo?.email) return
         getUserType({ email: userInfo?.email })
             .then((res) => {
-                if (disposed) return
                 setUserType(res.data?.userType) //res.data?.userType
             })
             .catch((err) => {
-                if (disposed) return
                 console.log('获取用户来源失败', err)
             })
         xcardRechargeRate().then((res) => {
-            if (disposed) return
             isUserRechageRef.current = res.data?.hasBindCard
         })
-
-        return () => {
-            disposed = true
-        }
     }, [isFocused, userInfo?.email])
 
     const openTarget = useCallback(
