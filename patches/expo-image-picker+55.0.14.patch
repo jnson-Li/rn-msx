@@ -1,0 +1,24 @@
+diff --git a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt
+index 2d65946..3bef3c7 100644
+--- a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt
++++ b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt
+@@ -40,6 +40,19 @@ class ExpoCropImageActivity : CropImageActivity() {
+     }
+   }
+ 
++  /**
++   * [CropImageActivity.setCustomizations] tints the toolbar title by installing a
++   * [android.text.SpannableString] as the activity title, and EngageLab push
++   * (MTLifecycleListener.onActivityStarted) casts `Activity.getTitle()` straight to `String`,
++   * which crashes the app with a ClassCastException as soon as this activity starts.
++   * Keep the activity title a plain `String` and hand the styled text to the action bar,
++   * which is the only place it was ever rendered.
++   */
++  override fun setTitle(title: CharSequence?) {
++    super.setTitle(title?.toString())
++    supportActionBar?.title = title
++  }
++
+   override fun onDestroy() {
+     ViewCompat.setOnApplyWindowInsetsListener(window.decorView, null)
+ 
