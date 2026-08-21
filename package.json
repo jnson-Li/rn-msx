@@ -3,6 +3,15 @@
     "version": "1.5.4",
     "buildNumber": "100728",
     "main": "index.js",
+    "expo": {
+        "autolinking": {
+            "android": {
+                "buildFromSource": [
+                    "expo-image-picker"
+                ]
+            }
+        }
+    },
     "scripts": {
         "preinstall": "npx only-allow yarn",
         "postinstall": "patch-package",
