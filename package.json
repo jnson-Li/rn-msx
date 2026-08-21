@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.6.0",
-    "buildNumber": "100650",
+    "buildNumber": "100651",
     "main": "index.js",
     "expo": {
         "autolinking": {
