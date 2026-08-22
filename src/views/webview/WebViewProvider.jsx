@@ -47,6 +47,11 @@ export const webviewControl = {
 }
 
 const CUSTOM_WEBVIEW_KEY = '__custom__'
+/** 任意 loading 的硬兜底，防止 onLoad* 丢失后一直转圈 */
+const WEBVIEW_LOADING_WATCHDOG_MS = 10000
+/** 同 URL soft-reopen 窗口：此期间若误触发 onLoadStart，用短超时清掉 */
+const SOFT_REOPEN_WINDOW_MS = 2500
+const SOFT_REOPEN_LOADING_CAP_MS = 400
 const CONTRACT_TAB_MESSAGE_PARAMS = {
     cryptoSpot: {
         mode: 'cryptoSpot',
@@ -112,18 +117,58 @@ export default function WebViewProvider({ children }) {
     const [insetsBottom, setInsetsBottom] = useState(0)
     const canGoBackRef = useRef(false)
     const loadErrorRef = useRef(false)
+    const customWebUriRef = useRef('')
+    const loadingWatchdogRef = useRef(null)
+    const softReopenUntilRef = useRef(0)
     const toast = useToast()
     // token 初始为 null（尚未从 storage 读取），读取后为 '' (未登录) 或真实值 (已登录)。
     // 用 token !== null 作为「token 已就绪」信号：未登录(need_login=0 的公开页)也能加载，
     // 同时保证已登录用户等 token 就绪后再挂载 WebView，避免注入脚本缺失 token。
     const shouldLoadWebView = Boolean(webApi) && token !== null
 
+    customWebUriRef.current = customWebUri
+
+    const clearLoadingWatchdog = useCallback(() => {
+        if (loadingWatchdogRef.current == null) return
+        clearTimeout(loadingWatchdogRef.current)
+        loadingWatchdogRef.current = null
+    }, [])
+
+    const clearWebLoading = useCallback(() => {
+        clearLoadingWatchdog()
+        setWebLoading(false)
+    }, [clearLoadingWatchdog])
+
+    const beginWebLoading = useCallback(
+        (timeoutMs = WEBVIEW_LOADING_WATCHDOG_MS, { failOnTimeout = false } = {}) => {
+            setWebLoading(true)
+            clearLoadingWatchdog()
+            loadingWatchdogRef.current = setTimeout(() => {
+                loadingWatchdogRef.current = null
+                if (loadErrorRef.current) return
+                if (failOnTimeout) {
+                    loadErrorRef.current = true
+                    setLoadError(true)
+                    setRetrying(false)
+                    setWebLoading(false)
+                    return
+                }
+                setWebLoading(false)
+            }, timeoutMs)
+        },
+        [clearLoadingWatchdog],
+    )
+
     const markLoadFailed = useCallback(() => {
+        clearLoadingWatchdog()
+        softReopenUntilRef.current = 0
         loadErrorRef.current = true
         setLoadError(true)
         setRetrying(false)
         setWebLoading(false)
-    }, [])
+    }, [clearLoadingWatchdog])
+
+    useEffect(() => () => clearLoadingWatchdog(), [clearLoadingWatchdog])
 
     const handleEdgeSwipeBack = useCallback(() => {
         if (webviewControl.canGoBack()) {
@@ -200,8 +245,8 @@ export default function WebViewProvider({ children }) {
         loadErrorRef.current = false
         setLoadError(false)
         setRetrying(false)
-        if (token) setWebLoading(true)
-    }, [token, webApi])
+        if (token) beginWebLoading()
+    }, [beginWebLoading, token, webApi])
 
     const webSources = useMemo(() => {
         const normalizedWebApi = webApi ? `${webApi.replace(/\/+$/, '')}/` : ''
@@ -270,9 +315,14 @@ export default function WebViewProvider({ children }) {
             logWebViewState('onLoadStart', {
                 uri: event?.nativeEvent?.url ?? webSource?.uri,
             })
-            setWebLoading(true)
+            // soft-reopen 同 URL 时，replace 可能只触发 start 不触发 end；用短超时盖住，避免一直转圈
+            if (Date.now() < softReopenUntilRef.current) {
+                beginWebLoading(SOFT_REOPEN_LOADING_CAP_MS)
+                return
+            }
+            beginWebLoading()
         },
-        [logWebViewState, webSource?.uri],
+        [beginWebLoading, logWebViewState, webSource?.uri],
     )
 
     const handleLoadEnd = useCallback(
@@ -282,10 +332,10 @@ export default function WebViewProvider({ children }) {
             })
             setRetrying(false)
             if (!loadErrorRef.current) {
-                setWebLoading(false)
+                clearWebLoading()
             }
         },
-        [logWebViewState, webSource?.uri],
+        [clearWebLoading, logWebViewState, webSource?.uri],
     )
 
     const handleLoad = useCallback(
@@ -296,9 +346,9 @@ export default function WebViewProvider({ children }) {
             loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
-            setWebLoading(false)
+            clearWebLoading()
         },
-        [logWebViewState, webSource?.uri],
+        [clearWebLoading, logWebViewState, webSource?.uri],
     )
 
     const navigateToContractTab = useCallback((params) => {
@@ -426,15 +476,18 @@ export default function WebViewProvider({ children }) {
 
         webviewControl.show = () => setVisible(true)
         webviewControl.hide = () => {
+            softReopenUntilRef.current = 0
             canGoBackRef.current = false
+            clearWebLoading()
             setVisible(false)
         }
         webviewControl.reload = () => {
             logWebViewState('control.reload', { uri: webSource?.uri })
+            softReopenUntilRef.current = 0
             loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
-            setWebLoading(true)
+            beginWebLoading()
             ref.current?.reload?.()
         }
         webviewControl.goBack = () => {
@@ -452,11 +505,12 @@ export default function WebViewProvider({ children }) {
         }
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
+            softReopenUntilRef.current = 0
             loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
-            // setWebLoading(true)
             canGoBackRef.current = false
+            customWebUriRef.current = ''
             setCustomWebUri('')
             setWebKey(key)
         }
@@ -466,34 +520,47 @@ export default function WebViewProvider({ children }) {
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
-            // A custom URL remounts WKWebView. Cover the native white frame before React mounts
-            // the new source; onLoad/onLoadEnd and markLoadFailed always clear this state.
-            setWebLoading(true)
-            // 同 URL 重新进入时，用 injectJS replace 回到入口，避免 remount 白屏
-            if (uri === customWebUri && ref.current) {
-                ref.current.injectJavaScript(`
-                    window.location.replace(${JSON.stringify(uri)});
+
+            const nextUri = uri || ''
+            // 注意：不要依赖 ref.current。快速进出时 ref 可能暂为空，
+            // 若误判成「换 URL」会 setWebLoading(true) 但 key 不变 → 永不 onLoad → 卡死。
+            const isSameCustomUri = Boolean(nextUri) && nextUri === customWebUriRef.current
+
+            if (isSameCustomUri) {
+                softReopenUntilRef.current = Date.now() + SOFT_REOPEN_WINDOW_MS
+                clearWebLoading()
+                // 已挂载则 reset SPA 入口；未挂载则等下一次正常 load，soft-reopen 窗口会兜底
+                ref.current?.injectJavaScript?.(`
+                    window.location.replace(${JSON.stringify(nextUri)});
                     true;
                 `)
+                return
             }
-            setCustomWebUri(uri || '')
+
+            softReopenUntilRef.current = 0
+            // 换 URL 会 remount WKWebView：先盖住原生白屏；看门狗防止 onLoad* 丢失。
+            beginWebLoading(WEBVIEW_LOADING_WATCHDOG_MS, { failOnTimeout: true })
+            customWebUriRef.current = nextUri
+            setCustomWebUri(nextUri)
             setWebKey(CUSTOM_WEBVIEW_KEY)
         }
         webviewControl.preload = (key) => {
             if (visible) return
 
             logWebViewState('control.preload', { key })
+            softReopenUntilRef.current = 0
             loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
+            customWebUriRef.current = ''
             setCustomWebUri('')
             setWebKey(key)
         }
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
-    }, [logWebViewState, visible, webSource?.uri])
+    }, [beginWebLoading, clearWebLoading, logWebViewState, visible, webSource?.uri])
 
     const effectiveTabBarHeight =
         tabBarHeight > 0 ? tabBarHeight : getScaledTabBarBaseHeight() + insetsBottom
