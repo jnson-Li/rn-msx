@@ -44,9 +44,13 @@ export default function WebActivityPage() {
             webviewControl.setAppearanceTheme(forceDarkAppearance ? 'dark' : null)
             webviewControl.setWebUri(webUrl)
             webviewControl.show()
-            syncReload()
+            // remount 后旧 WebView 会立刻销毁；延后一帧再 sync，避免 inject 打到空 ref / 竞态触发残留 loading
+            const syncTimer = setTimeout(() => {
+                syncReload()
+            }, 0)
 
             return () => {
+                clearTimeout(syncTimer)
                 webviewControl.hide()
                 webviewControl.setAppearanceTheme(null)
             }
