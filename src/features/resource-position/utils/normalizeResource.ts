@@ -1,14 +1,26 @@
 import {
     DEFAULT_GLOBAL_FREQUENCY_MINUTES,
+    GLOBAL_FREQUENCY_STATUS,
     POPUP_CONTENT_MODE,
     POPUP_FREQUENCY_TYPE,
     POPUP_FREQUENCY_TYPE_ALIAS,
     RESOURCE_PAGE,
     RESOURCE_PAGES,
+    RESOURCE_PLATFORM,
+    RESOURCE_STATUS,
     RESOURCE_USER_SCOPE,
 } from '../constants'
-import type { PopupFrequencyType, ResourcePage, ResourceUserScope } from '../constants'
-import type { FloatingResource, PopupResource, RawResourceItem, ResourceItem } from '../types'
+import type { PopupFrequencyType, ResourcePage } from '../constants'
+import type {
+    FloatingResource,
+    LocalizedField,
+    PopupResource,
+    RawEnumField,
+    RawGlobalConfig,
+    RawI18nBlock,
+    RawResourceItem,
+    ResourceItem,
+} from '../types'
 
 const isNonEmptyString = (value: unknown): value is string =>
     typeof value === 'string' && value.trim().length > 0
@@ -23,8 +35,27 @@ const toNumber = (value: unknown, fallback: number): number => {
 }
 
 /**
+ * 枚举字段解包。
+ *
+ * 后端所有枚举都序列化成 { value, name }，例如 freq_type: { value: 2, name: '每 N 小时最多展示一次' }。
+ * 直接拿整个对象去和数字比较永远不相等 —— 这里必须先取出 value。
+ */
+export const unwrapEnum = (value: RawEnumField | unknown): number | null => {
+    if (value == null) return null
+
+    if (typeof value === 'object') {
+        const inner = (value as { value?: unknown }).value
+        return inner == null ? null : unwrapEnum(inner as RawEnumField)
+    }
+
+    const numeric = toNumber(value, Number.NaN)
+    return Number.isFinite(numeric) ? numeric : null
+}
+
+/**
  * 时间字段兼容毫秒/秒时间戳与字符串日期。
- * 注意 'YYYY-MM-DD HH:mm:ss' 在 iOS(Hermes) 上 Date.parse 会得到 NaN，必须先补成 ISO 形式。
+ * 客户端接口下发的是带 Z 的 UTC（2026-08-24T08:04:00Z），后台接口是 +08:00，两种都能直接 parse；
+ * 'YYYY-MM-DD HH:mm:ss' 在 iOS(Hermes) 上 Date.parse 会得到 NaN，必须先补成 ISO 形式。
  */
 export const toTimestamp = (value: unknown): number | null => {
     if (value == null || value === '') return null
@@ -68,84 +99,56 @@ export const normalizePage = (value: unknown): ResourcePage | null => {
     return PAGE_ALIAS[value.trim().toLowerCase()] ?? null
 }
 
-/** 后端可能下发 page / displayPage / pages 三种写法，统一取出所有命中的页面 */
+/**
+ * 弹窗用 page（逗号分隔，如 "home,trade"），浮窗用 display_page（单个页面）。
+ * 两个字段都要收，而且必须保留全部命中的页面 —— 只取第一个会让 "home,trade" 的弹窗在交易页消失。
+ */
 export const normalizePages = (item: RawResourceItem): ResourcePage[] => {
-    const raw: unknown[] = []
-
-    if (Array.isArray(item.pages)) raw.push(...item.pages)
-    else if (item.pages != null) raw.push(item.pages)
-    if (item.page != null) raw.push(item.page)
-    if (item.displayPage != null) raw.push(item.displayPage)
+    const raw = [item.page, item.display_page]
+        .filter(isNonEmptyString)
+        .flatMap((value) => value.split(','))
 
     const pages = raw
-        .flatMap((value) => (isNonEmptyString(value) ? value.split(',') : [value]))
         .map((value) => normalizePage(value))
         .filter((value): value is ResourcePage => value != null)
 
     return Array.from(new Set(pages))
 }
 
-const WEB_ONLY_TOKENS = new Set(['web', 'h5', 'pc', 'desktop'])
-const APP_TOKENS = new Set(['app', 'all', 'ios', 'android', 'mobile', 'native'])
-
 /**
- * 平台匹配。后端平台枚举尚未定稿，这里只在「明确只投 Web」时排除，
- * 未知取值一律放行 —— 接口本身已按平台过滤，客户端再猜数字枚举反而会误伤资源。
+ * 平台匹配。platform 是 { value, name }：1-Web、2-App、3-Web+App。
+ * 只在明确是「仅 Web」时排除；解析不出来一律放行，接口本身已经按 platform 过滤过。
  */
 export const isAppPlatform = (item: RawResourceItem): boolean => {
-    const value = item.platform ?? item.terminal
-    if (value == null || value === '') return true
+    const platform = unwrapEnum(item.platform)
+    if (platform == null) return true
 
-    const tokens = (Array.isArray(value) ? value : String(value).split(','))
-        .map((token) => String(token).trim().toLowerCase())
-        .filter(Boolean)
-
-    if (tokens.length === 0) return true
-    if (tokens.some((token) => APP_TOKENS.has(token))) return true
-    if (tokens.every((token) => WEB_ONLY_TOKENS.has(token))) return false
-
-    return true
+    return platform === RESOURCE_PLATFORM.APP || platform === RESOURCE_PLATFORM.BOTH
 }
 
-const normalizeUserScope = (item: RawResourceItem): ResourceUserScope => {
-    if (item.loginRequired === true) return RESOURCE_USER_SCOPE.LOGGED_IN
-
-    const raw = item.userScope ?? item.userType
-
-    if (isNonEmptyString(raw)) {
-        const token = raw.trim().toLowerCase()
-        if (['logged_in', 'login', 'logged', 'member', 'user'].includes(token)) {
-            return RESOURCE_USER_SCOPE.LOGGED_IN
-        }
-        if (['logged_out', 'logout', 'guest', 'visitor', 'unlogin'].includes(token)) {
-            return RESOURCE_USER_SCOPE.LOGGED_OUT
-        }
-    }
-
-    if (typeof raw === 'number') {
-        if (raw === 1) return RESOURCE_USER_SCOPE.LOGGED_IN
-        if (raw === 2) return RESOURCE_USER_SCOPE.LOGGED_OUT
-    }
-
-    return RESOURCE_USER_SCOPE.ALL
-}
+/**
+ * 用户匹配一律放行。
+ *
+ * target_user_type（全部/Xcard/非 Xcard）与 user_sub_type（new/old/unverified_kyc/no_deposit）
+ * 都是后端业务规则：是否持卡、是否入金、是否过 KYC，客户端无从判断，
+ * 未登录时更是一个都算不出来。后端已按登录身份过滤，App 再猜只会误伤。
+ */
+const normalizeUserScope = () => RESOURCE_USER_SCOPE.ALL
 
 const normalizeFrequencyType = (value: unknown): PopupFrequencyType => {
+    const numeric = unwrapEnum(value)
+
     if (
-        value === POPUP_FREQUENCY_TYPE.EVERY_ENTER ||
-        value === POPUP_FREQUENCY_TYPE.EVERY_N_HOURS ||
-        value === POPUP_FREQUENCY_TYPE.ONCE_PER_USER
+        numeric === POPUP_FREQUENCY_TYPE.EVERY_ENTER ||
+        numeric === POPUP_FREQUENCY_TYPE.EVERY_N_HOURS ||
+        numeric === POPUP_FREQUENCY_TYPE.ONCE_PER_USER
     ) {
-        return value
+        return numeric
     }
 
     if (isNonEmptyString(value)) {
-        const token = value.trim().toLowerCase()
-        const alias = POPUP_FREQUENCY_TYPE_ALIAS[token]
+        const alias = POPUP_FREQUENCY_TYPE_ALIAS[value.trim().toLowerCase()]
         if (alias) return alias
-
-        const numeric = Number(token)
-        if (Number.isFinite(numeric)) return normalizeFrequencyType(numeric)
     }
 
     // 缺省按「每次进入均可展示」，由全局控频与轮转规则兜住展示密度
@@ -159,23 +162,47 @@ const firstNonEmpty = (...values: unknown[]): string => {
     return ''
 }
 
+/**
+ * 把 i18n_content 的一个字段拍平成 { 语言: 值 }。
+ *
+ * 后端下发的语言比 App 支持的多（en / es / ja / ko / pt / ru / tw / zh），
+ * 这里不做裁剪，交给 resolveLocalizedText 按当前语言挑，挑不到再回落英文。
+ * 全部语言都为空时返回 null，方便上层用「有没有文案」判断弹窗形态。
+ */
+const pickI18nField = (
+    i18n: Record<string, RawI18nBlock> | undefined,
+    key: keyof RawI18nBlock,
+): LocalizedField => {
+    if (!i18n || typeof i18n !== 'object') return null
+
+    const result: Record<string, string> = {}
+    Object.keys(i18n).forEach((language) => {
+        const value = i18n[language]?.[key]
+        if (isNonEmptyString(value)) result[language] = value.trim()
+    })
+
+    return Object.keys(result).length > 0 ? result : null
+}
+
 const normalizeBase = (item: RawResourceItem): ResourceItem => {
-    const pages = normalizePages(item)
+    const i18n = item.i18n_content
+    const status = unwrapEnum(item.status)
 
     return {
         id: String(item.id ?? '').trim(),
         name: firstNonEmpty(item.name),
-        // page 为空表示后台未限定页面，视为全页面投放，由 matchesPage 决定
-        page: pages[0] ?? null,
+        pages: normalizePages(item),
         sort: toNumber(item.sort, Number.MAX_SAFE_INTEGER),
-        dayIcon: firstNonEmpty(item.dayIcon, item.dayImage),
-        nightIcon: firstNonEmpty(item.nightIcon, item.nightImage),
-        darkMode: item.darkMode !== false,
-        appUrl: firstNonEmpty(item.appUrl, item.webUrl),
-        userScope: normalizeUserScope(item),
-        startAt: toTimestamp(item.startTime ?? item.onlineTime),
-        endAt: toTimestamp(item.endTime ?? item.offlineTime),
-        disabled: item.enable === false || item.status === 0 || item.status === '0',
+        // 弹窗图标按语言分开配置，浮窗是顶层单图；两种形态都塞进 LocalizedField
+        dayIcon: pickI18nField(i18n, 'day_icon') ?? firstNonEmpty(item.day_icon),
+        nightIcon: pickI18nField(i18n, 'night_icon') ?? firstNonEmpty(item.night_icon),
+        darkMode: unwrapEnum(item.is_dark_mode) === 1,
+        // app_url 缺省时退回 web_url：两者多数配置里就是同一个地址
+        appUrl: firstNonEmpty(item.app_url, item.web_url),
+        userScope: normalizeUserScope(),
+        startAt: toTimestamp(item.start_time),
+        endAt: toTimestamp(item.end_time),
+        disabled: status === RESOURCE_STATUS.DRAFT || status === RESOURCE_STATUS.OFFLINE,
         raw: item,
     }
 }
@@ -189,17 +216,20 @@ export const normalizePopupList = (list: unknown): PopupResource[] => {
     return list
         .filter((item): item is RawResourceItem => !!item && typeof item === 'object')
         .filter(isAppPlatform)
-        .map((item) => ({
-            ...normalizeBase(item),
-            contentMode: toNumber(item.contentMode, POPUP_CONTENT_MODE.RICH),
-            title: item.title,
-            content: item.content,
-            buttonText: item.buttonText,
-            frequencyType: normalizeFrequencyType(item.frequencyType),
-            frequencyHours: Math.max(0, toNumber(item.frequencyHours, 0)),
-            // 后端未下发时默认纳入全局控频，避免多个弹窗同时轰炸用户
-            globalFrequency: item.globalFrequency !== false && item.globalFrequency !== 0,
-        }))
+        .map((item) => {
+            const i18n = item.i18n_content
+
+            return {
+                ...normalizeBase(item),
+                contentMode: unwrapEnum(item.content_mode) ?? POPUP_CONTENT_MODE.RICH,
+                title: pickI18nField(i18n, 'title'),
+                content: pickI18nField(i18n, 'content'),
+                buttonText: pickI18nField(i18n, 'button_name'),
+                frequencyType: normalizeFrequencyType(item.freq_type),
+                frequencyHours: Math.max(0, toNumber(item.freq_hours, 0)),
+                globalFrequency: unwrapEnum(item.is_global_freq) === 1,
+            }
+        })
         .filter(hasUsableId)
 }
 
@@ -213,15 +243,21 @@ export const normalizeFloatingList = (list: unknown): FloatingResource[] => {
         .filter(hasUsableId)
 }
 
-/** 全局控频间隔由列表接口下发，缺省用 MRD 举例的 60 分钟 */
+/**
+ * 全局控频间隔，随弹窗列表下发在 data.global_config。
+ *
+ * status 的取值和别的开关是反的：1-关闭，2-开启。关闭时返回 0，
+ * passesGlobalFrequency 会把 0 当作「不做全局拦截」。
+ */
 export const resolveGlobalFrequencyMinutes = (payload: unknown): number => {
     if (!payload || typeof payload !== 'object') return DEFAULT_GLOBAL_FREQUENCY_MINUTES
 
-    const record = payload as Record<string, unknown>
-    const value =
-        record.globalFrequencyMinutes ?? record.globalIntervalMinutes ?? record.globalInterval
+    const config = (payload as { global_config?: RawGlobalConfig }).global_config
+    if (!config || typeof config !== 'object') return DEFAULT_GLOBAL_FREQUENCY_MINUTES
 
-    const minutes = toNumber(value, DEFAULT_GLOBAL_FREQUENCY_MINUTES)
+    if (unwrapEnum(config.status) === GLOBAL_FREQUENCY_STATUS.OFF) return 0
+
+    const minutes = toNumber(config.config_value, DEFAULT_GLOBAL_FREQUENCY_MINUTES)
     return minutes >= 0 ? minutes : DEFAULT_GLOBAL_FREQUENCY_MINUTES
 }
 

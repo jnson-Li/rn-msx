@@ -3,14 +3,18 @@ import i18n from 'i18next'
 import type { LocalizedField } from '../types'
 
 /**
- * 后端多语言字段（{ en_US: '...', zh_CN: '...' }）与 App 语言 id 的对照。
- * App 侧语言 id 见 assets/locales/language.js：zh / en / ko / ja / zh_TW。
- * 后端最终使用哪一套 key 尚未确认，因此每种语言都列出常见写法，命中第一个即返回。
+ * 后端多语言 key 与 App 语言 id 的对照。
+ *
+ * 两套 key 同时存在：客户端接口下发短码（en / tw / zh / ja / ko / ru / es / pt），
+ * 后台管理接口用的是 en-US / zh-CN / zh-TW。每种语言都列出来，命中第一个即返回。
+ *
+ * 繁体中文必须把 tw 排在 zh 前面：漏掉 tw 会直接回落到简体，
+ * 页面照样有内容，但繁中用户看到的是简体文案，属于不报错的错。
  */
 const LANGUAGE_KEY_CANDIDATES: Record<string, string[]> = {
     en: ['en_us', 'en', 'en_gb'],
     zh: ['zh_cn', 'zh', 'zh_hans'],
-    zh_tw: ['zh_tw', 'zh_hk', 'zh_hant', 'zh_cn', 'zh'],
+    zh_tw: ['zh_tw', 'tw', 'zh_hk', 'hk', 'zh_hant', 'zh_cn', 'zh'],
     ja: ['ja_jp', 'ja'],
     ko: ['ko_kr', 'ko'],
     ru: ['ru_ru', 'ru'],

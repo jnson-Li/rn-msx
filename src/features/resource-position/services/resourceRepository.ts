@@ -42,13 +42,16 @@ const EMPTY_BUNDLE: ResourceBundle = {
 const cache = new Map<ResourcePage, CacheEntry>()
 const inflight = new Map<ResourcePage, Promise<ResourceBundle>>()
 
-/** 接口可能返回 popupList / floatingList / list / items，甚至直接返回数组 */
-const pickList = (payload: unknown, primaryKey: string): unknown[] => {
+/**
+ * 两个接口的 data 形状不一样：弹窗是 { list, global_config }，浮窗直接是数组。
+ * 这里两种都收，另外保留几个常见 key 兜底。
+ */
+const pickList = (payload: unknown): unknown[] => {
     if (Array.isArray(payload)) return payload
     if (!payload || typeof payload !== 'object') return []
 
     const record = payload as Record<string, unknown>
-    for (const key of [primaryKey, 'list', 'items', 'records']) {
+    for (const key of ['list', 'items', 'records']) {
         const value = record[key]
         if (Array.isArray(value)) return value
     }
@@ -94,8 +97,8 @@ const fetchBundle = async (page: ResourcePage): Promise<ResourceBundle> => {
         floatingResult.status === 'fulfilled' ? unwrap(floatingResult.value, 'floating') : null
 
     return {
-        popups: normalizePopupList(pickList(popupPayload, 'popupList')),
-        floatings: normalizeFloatingList(pickList(floatingPayload, 'floatingList')),
+        popups: normalizePopupList(pickList(popupPayload)),
+        floatings: normalizeFloatingList(pickList(floatingPayload)),
         globalFrequencyMinutes: resolveGlobalFrequencyMinutes(popupPayload),
     }
 }

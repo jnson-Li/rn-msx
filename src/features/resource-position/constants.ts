@@ -36,6 +36,30 @@ export const ROUTE_TO_RESOURCE_PAGE: Record<string, ResourcePage> = {
     AccontPage: RESOURCE_PAGE.ASSETS,
 }
 
+/** 投放端。接口按 platform=2 过滤，客户端再挡一次 Web-only 的脏数据。 */
+export const RESOURCE_PLATFORM = {
+    WEB: 1,
+    APP: 2,
+    BOTH: 3,
+} as const
+
+/**
+ * 资源状态。客户端接口正常只会下发「已上架」，
+ * 但草稿/已下架一旦漏出来必须挡掉；「定时上架」交给 start_time/end_time 判断。
+ */
+export const RESOURCE_STATUS = {
+    DRAFT: 0,
+    LIVE: 1,
+    OFFLINE: 2,
+    SCHEDULED: 3,
+} as const
+
+/** 全局控频开关。注意与其它 0/1 开关相反：1 是关闭，2 才是开启。 */
+export const GLOBAL_FREQUENCY_STATUS = {
+    OFF: 1,
+    ON: 2,
+} as const
+
 /** 单弹窗频控类型。数值以后端示例 frequencyType=2 配 frequencyHours=24 为准。 */
 export const POPUP_FREQUENCY_TYPE = {
     /** 每次进入页面均可展示 */

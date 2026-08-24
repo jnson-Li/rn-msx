@@ -14,18 +14,34 @@ export interface ResourceListRequest {
     page: string
 }
 
-export const getPopupResourceList = (params: ResourceListRequest) => {
+/** 客户端标识：1-Web，2-App */
+const CLIENT_PLATFORM_APP = 2
+
+/**
+ * 列表接口不按页面过滤，一次下发全量，由 App 端按 page 字段自行筛选。
+ * page 参数保留在签名里只是为了缓存分片，不会发给后端。
+ */
+export const getPopupResourceList = (_params: ResourceListRequest) => {
     return service({
-        url: '/api/v1/resource/popup/list',
+        url: '/api/v1/admin/resource-placement/client/popups',
         method: 'get',
-        params,
+        params: { platform: CLIENT_PLATFORM_APP },
     })
 }
 
-export const getFloatingResourceList = (params: ResourceListRequest) => {
+export const getFloatingResourceList = (_params: ResourceListRequest) => {
     return service({
-        url: '/api/v1/resource/floating/list',
+        url: '/api/v1/admin/resource-placement/client/floating-windows',
         method: 'get',
-        params,
+        params: { platform: CLIENT_PLATFORM_APP },
+    })
+}
+
+/** MRD 3.5：登录用户展示后回报，用于 N 小时 / 每用户一次的频控 */
+export const reportPopupShown = (popupId: string | number) => {
+    return service({
+        url: '/api/v1/admin/resource-placement/client/popups/record',
+        method: 'post',
+        data: { popup_id: popupId },
     })
 }

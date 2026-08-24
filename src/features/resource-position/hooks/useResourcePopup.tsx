@@ -4,11 +4,16 @@ import { useFocusEffect } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
+import { reportPopupShown } from '@/api/resource-position'
 import { useAppVersionGate } from '@/components/AppVersionGate'
 import { useModalStack } from '@/components/ModalStackProvider'
 
 import ResourcePopupContent from '../components/ResourcePopupContent'
-import { RESOURCE_POPUP_MODAL_ID, RESOURCE_POPUP_MODAL_PRIORITY } from '../constants'
+import {
+    POPUP_FREQUENCY_TYPE,
+    RESOURCE_POPUP_MODAL_ID,
+    RESOURCE_POPUP_MODAL_PRIORITY,
+} from '../constants'
 import type { ResourcePage } from '../constants'
 import { buildDisplayScopeKey } from '../services/resourceDisplayStore'
 import { loadResourceBundle } from '../services/resourceRepository'
@@ -16,6 +21,7 @@ import { openResourceLink } from '../services/resourceRouter'
 import { hydrateDisplayState, updateDisplayState } from '../services/resourceRuntime'
 import { resolveLocalizedText } from '../utils/localizedText'
 import { pruneDisplayState, recordPopupShown, selectPopup } from '../utils/popupSelector'
+import { hasRenderableContent } from '../utils/resourceMatching'
 
 /**
  * ModalStackProvider 是 JS 文件，createContext(null) 让 TS 推不出它的形状，
@@ -52,6 +58,7 @@ export const useResourcePopup = (page: ResourcePage) => {
     const userEmail = useSelector(
         (state: { user: { userInfo?: { email?: string } } }) => state.user.userInfo?.email || '',
     )
+    const theme = useSelector((state: { user: { theme: string } }) => state.user.theme)
     const scopeKey = buildDisplayScopeKey(userEmail)
 
     useFocusEffect(
@@ -79,7 +86,13 @@ export const useResourcePopup = (page: ResourcePage) => {
                     ),
                 )
 
-                const { popup, resetCycle } = selectPopup(bundle.popups, {
+                // 当前语言下没有图也没有文案的弹窗直接排除：
+                // 让它进入选择流程会白白消耗一次曝光，并把后面的弹窗一起挡在频控外
+                const renderable = bundle.popups.filter((item) =>
+                    hasRenderableContent(item, theme === 'dark', i18n.language),
+                )
+
+                const { popup, resetCycle } = selectPopup(renderable, {
                     page,
                     now,
                     isLoggedIn,
@@ -113,6 +126,14 @@ export const useResourcePopup = (page: ResourcePage) => {
 
                 // MRD 3.5 第 14 步：实际展示成功后才写展示历史
                 updateDisplayState((current) => recordPopupShown(current, popup, now, resetCycle))
+
+                // 「每 N 小时」「每用户一次」的频控要跨设备生效，展示后回报给后端。
+                // 未登录用户没有身份可记，只靠本地历史。
+                if (isLoggedIn && popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER) {
+                    void reportPopupShown(popup.id).catch((error) => {
+                        console.warn('[resource-position] 弹窗曝光回报失败', popup.id, error)
+                    })
+                }
             }
 
             void run()
@@ -121,7 +142,16 @@ export const useResourcePopup = (page: ResourcePage) => {
                 cancelled = true
                 hideModal(RESOURCE_POPUP_MODAL_ID)
             }
-        }, [forceUpgradeVisible, hideModal, i18n.language, isLoggedIn, page, scopeKey, showModal]),
+        }, [
+            forceUpgradeVisible,
+            hideModal,
+            i18n.language,
+            isLoggedIn,
+            page,
+            scopeKey,
+            showModal,
+            theme,
+        ]),
     )
 }
 

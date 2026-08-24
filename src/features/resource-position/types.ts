@@ -1,53 +1,100 @@
 import type { PopupFrequencyType, ResourcePage, ResourceUserScope } from './constants'
 
-/** 后端下发的多语言字段，形如 { en_US: 'Bonus', zh_CN: '奖励' }；也兼容直接下发字符串 */
+/**
+ * 多语言字段。
+ *
+ * 弹窗的文案与图标都挂在 i18n_content 下（{ en: {...}, tw: {...}, zh: {...} }），
+ * 规范化时会拍平成 { en: '...', tw: '...', zh: '...' }；
+ * 浮窗的 day_icon / night_icon 是顶层字符串，直接以字符串形态存进来，
+ * resolveLocalizedText 两种都能处理。
+ */
 export type LocalizedField = string | Record<string, string> | null | undefined
 
-/** 列表接口原始条目：字段全部可选，后端未定稿部分按可选处理，规范化统一在 normalizeResource 完成 */
+/**
+ * 枚举字段。后端统一序列化成 { value, name }（Apifox 生成），
+ * 但草稿期也出现过裸数字/字符串，unwrapEnum 一并兼容。
+ */
+export type RawEnumField = { value?: number | string; name?: string } | number | string | null
+
+/** i18n_content 里单个语言块 */
+export interface RawI18nBlock {
+    title?: string
+    content?: string
+    button_name?: string
+    day_icon?: string
+    night_icon?: string
+    [key: string]: unknown
+}
+
+/**
+ * 列表接口原始条目。
+ *
+ * 字段名以后端 OpenAPI《MSX APP Resource Position》client 段为准，全部 snake_case：
+ * - 弹窗 GET /api/v1/admin/resource-placement/client/popups
+ * - 浮窗 GET /api/v1/admin/resource-placement/client/floating-windows
+ * 两个接口共用大部分字段，差异项（page / display_page、i18n_content / 顶层图标）都列在这里。
+ */
 export interface RawResourceItem {
     id?: number | string
     name?: string
+    /** 1-Web，2-App，3-Web+App */
+    platform?: RawEnumField
+    /** 1-全部，2-Xcard，3-非 Xcard。人群判定在后端，App 不做二次过滤 */
+    target_user_type?: RawEnumField
+    /** new / old / unverified_kyc / no_deposit，可逗号分隔。同样由后端判定 */
+    user_sub_type?: string
+    /** 弹窗：逗号分隔的页面，如 "home,trade" */
     page?: string
-    displayPage?: string
-    pages?: string[] | string
-    platform?: string | number | string[]
-    terminal?: string | number
+    /** 浮窗：单个页面 */
+    display_page?: string
+    start_time?: string
+    end_time?: string
+    /** 1-定时，2-立刻 */
+    popup_type?: RawEnumField
+    /** 1-每次进入页面均展示，2-每 N 小时最多展示一次，3-每个用户仅展示一次 */
+    freq_type?: RawEnumField
+    freq_hours?: number | string
     sort?: number | string
-    status?: number | string
-    enable?: boolean
-    startTime?: number | string
-    endTime?: number | string
-    onlineTime?: number | string
-    offlineTime?: number | string
-    dayIcon?: string
-    nightIcon?: string
-    dayImage?: string
-    nightImage?: string
-    darkMode?: boolean
-    appUrl?: string
-    webUrl?: string
-    userScope?: string
-    userType?: string | number
-    loginRequired?: boolean
-    contentMode?: number | string
-    title?: LocalizedField
-    content?: LocalizedField
-    buttonText?: LocalizedField
-    frequencyType?: number | string
-    frequencyHours?: number | string
-    globalFrequency?: boolean | number
-    globalFrequencyMinutes?: number | string
+    sort_updated_at?: string
+    /** 0-否，1-是 */
+    is_global_freq?: RawEnumField
+    /** 1-图文模式，2-全图模式 */
+    content_mode?: RawEnumField
+    /** 0-关闭，1-开启 */
+    is_dark_mode?: RawEnumField
+    i18n_content?: Record<string, RawI18nBlock>
+    web_url?: string
+    app_url?: string
+    /** 浮窗专用：图标在顶层而不是 i18n_content 里 */
+    day_icon?: string
+    night_icon?: string
+    /** 0-草稿，1-已上架，2-已下架，3-定时上架 */
+    status?: RawEnumField
     [key: string]: unknown
+}
+
+/** 列表接口 data 段：弹窗是 { list, global_config }，浮窗直接是数组 */
+export interface RawGlobalConfig {
+    id?: number
+    /** 全局弹窗间隔，单位分钟 */
+    config_value?: number | string
+    /** 1-关闭，2-开启（注意与其它 0/1 开关相反） */
+    status?: RawEnumField
+    operate_by?: string
+    operate_time?: string
 }
 
 /** 规范化后的资源位公共字段 */
 export interface ResourceItem {
     id: string
     name: string
-    page: ResourcePage | null
+    /** 命中的页面；空数组表示后台未限定页面，视为全页面投放 */
+    pages: ResourcePage[]
     sort: number
-    dayIcon: string
-    nightIcon: string
+    /** 弹窗来自 i18n_content[lang].day_icon，浮窗来自顶层 day_icon */
+    dayIcon: LocalizedField
+    nightIcon: LocalizedField
+    /** 是否启用暗黑模式独立图 */
     darkMode: boolean
     appUrl: string
     userScope: ResourceUserScope
@@ -55,7 +102,7 @@ export interface ResourceItem {
     startAt: number | null
     /** 下架时间（ms）；无配置为 null 表示不限制 */
     endAt: number | null
-    /** 后端显式下架标记 */
+    /** 后端显式下架标记（status 为草稿/已下架） */
     disabled: boolean
     raw: RawResourceItem
 }
@@ -94,7 +141,7 @@ export interface PopupSelectionContext {
     now: number
     isLoggedIn: boolean
     state: ResourceDisplayState
-    /** 全局控频间隔（分钟），由列表接口下发，缺省用 DEFAULT_GLOBAL_FREQUENCY_MINUTES */
+    /** 全局控频间隔（分钟），由列表接口的 global_config 下发；0 表示未开启全局控频 */
     globalFrequencyMinutes: number
 }
 

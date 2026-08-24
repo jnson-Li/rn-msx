@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
+import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
 import CloseXIcon from '@/assets/icon/CloseXIcon'
@@ -49,8 +50,9 @@ interface FloatingResourceWindowProps {
 }
 
 const FloatingResourceWindow = ({ resource, onPress, onClose }: FloatingResourceWindowProps) => {
+    const { i18n } = useTranslation()
     const theme = useSelector((state: { user: { theme: string } }) => state.user.theme)
-    const iconUri = resolveResourceIcon(resource, theme === 'dark')
+    const iconUri = resolveResourceIcon(resource, theme === 'dark', i18n.language)
 
     if (!iconUri) return null
 
