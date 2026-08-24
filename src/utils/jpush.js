@@ -52,7 +52,6 @@ const stopPushDelivery = async () => {
         } else {
             await Notifications.unregisterForNotificationsAsync()
         }
-        console.log('[jpush] push stopped')
     } catch (error) {
         console.warn('[jpush] stop push failed:', error?.message || error)
     }
@@ -70,7 +69,6 @@ const resumePushDelivery = async () => {
         } else {
             await Notifications.getDevicePushTokenAsync()
         }
-        console.log('[jpush] push resumed')
     } catch (error) {
         console.warn('[jpush] resume push failed:', error?.message || error)
     }
@@ -118,18 +116,12 @@ const refreshRegistrationId = async () => {
     try {
         for (let attempt = 0; attempt < REGISTRATION_ID_RETRY_COUNT; attempt++) {
             try {
-                const { regId, resCode } = await getRegistrationIdAsync()
+                const { regId } = await getRegistrationIdAsync()
                 if (regId) {
                     registrationId = regId
-                    console.log('[jpush] registrationID:', regId)
                     AsyncStorage.setItem(REGISTRATION_ID_STORAGE_KEY, regId).catch(() => {})
                     return regId
                 }
-                const detail =
-                    resCode != null
-                        ? ` (resCode=${resCode}${resCode === 1011 ? ', 模拟器不支持' : ''})`
-                        : ''
-                console.log(`[jpush] connect retry ${attempt + 1}${detail}`)
                 await wait(REGISTRATION_ID_RETRY_INTERVAL)
             } catch (err) {
                 console.warn(`[jpush] connect retry ${attempt + 1} failed:`, err)
@@ -149,7 +141,6 @@ const refreshRegistrationId = async () => {
  */
 export const bindJPushDevice = async ({ force = false } = {}) => {
     try {
-        console.log('bind start')
         const regId = registrationId || (await refreshRegistrationId())
         if (!regId) return
 
@@ -165,7 +156,6 @@ export const bindJPushDevice = async ({ force = false } = {}) => {
         })
         lastBoundSignature = signature
         lastSyncedLanguage = language
-        console.log('[jpush] device bound:', signature)
     } catch (error) {
         console.warn('[jpush] bind failed:', error?.message || error)
     }
@@ -191,7 +181,6 @@ export const unbindJPushDevice = async () => {
                 { registration_id: regId },
                 token ? { Authorization: token } : undefined,
             )
-            console.log('[jpush] device unbound')
         }
     } catch (error) {
         console.warn('[jpush] unbind failed:', error?.message || error)
@@ -218,14 +207,12 @@ const syncJPushLanguage = async () => {
             registration_id: regId,
         })
         lastSyncedLanguage = language
-        console.log('[jpush] language synced:', language)
     } catch (error) {
         console.warn('[jpush] sync language failed:', error?.message || error)
     }
 }
 
 const onConnectEvent = (result) => {
-    console.log('[jpush] connect event:', result)
     if (result?.connectEnable) {
         refreshRegistrationId().then((regId) => {
             if (regId) bindJPushDevice()
@@ -307,9 +294,7 @@ const openNotificationClickLink = async (result) => {
             navigation: notificationNavigator,
             title: result?.title || '',
         })
-        if (parsed?.type === 'app' || parsed?.type === 'web') {
-            console.log('[jpush] click_link opened:', parsed.type, clickLink)
-        } else {
+        if (parsed?.type !== 'app' && parsed?.type !== 'web') {
             console.warn('[jpush] click_link 无法识别:', clickLink, parsed)
         }
     } catch (error) {
@@ -342,7 +327,6 @@ const clearPushBadge = async ({ dismissDelivered = false } = {}) => {
 }
 
 const onNotificationEvent = (result) => {
-    console.log('[jpush] notification event:', result)
     // notificationEventType: notificationArrived | notificationOpened | notificationDismissed
     if (result?.notificationEventType !== 'notificationOpened') return
     // 清角标要放在 openNotificationClickLink 之外：后者没有 click_link 会直接 return，
@@ -350,57 +334,6 @@ const onNotificationEvent = (result) => {
     // 同一次点击会重复投递（见 isDuplicateNotification 的注释），重复清是幂等的。
     clearPushBadge({ dismissDelivered: true })
     openNotificationClickLink(result)
-}
-
-const onCustomMessageEvent = (result) => {
-    console.log('[jpush] custom message:', result)
-}
-
-// mtpush-react-native 原生侧每个回调都会同时打 legacy 通道（MTPushHelper.sendEvent →
-// RCTDeviceEventEmitter），事件名就是 index.js 里的那组常量。__DEV__ 下全订一遍，
-// 用来区分两种完全不同的故障：
-//   - 有 [jpush][raw] 输出 → SDK 收到了消息，是 JS 这边的分发/过滤把它丢了
-//   - 一条都没有         → 这条通知根本不是 EngageLab 投的（例如 Firebase 控制台
-//                          直接下发 notification 载荷，由 FCM 自己弹出并显示启动图标）
-const MTPUSH_ALL_LEGACY_EVENTS = [
-    'ConnectEvent',
-    'NotificationEvent',
-    'LocalNotificationEvent',
-    'CustomMessageEvent',
-    'TagAliasEvent',
-    'MobileNumberEvent',
-    'InappMessageEvent',
-    'NotiInappMessageEvent',
-    'PlatformTokenEvent',
-    'VoipMessageEvent',
-]
-
-const subscribeRawEventProbe = () => {
-    if (!__DEV__) return
-    MTPUSH_ALL_LEGACY_EVENTS.forEach((eventName) => {
-        DeviceEventEmitter.addListener(eventName, (payload) => {
-            console.log(`[jpush][raw] ${eventName}:`, JSON.stringify(payload))
-        })
-    })
-}
-
-// 另一路展示方：expo-notifications。它的 ExpoFirebaseMessagingService 也注册了
-// com.google.firebase.MESSAGING_EVENT，而 gluestack-ui-provider 里的
-// setNotificationHandler（shouldShowBanner）会让它在前台把通知画出来。
-// 如果是它收下的，MTPush 侧永远不会有事件 —— 而 useNotifications.js（唯一注册
-// addNotificationResponseReceivedListener 的地方）从未被挂载，所以点击也无人处理。
-// 这里只做判定并打印原始 payload，确认后再决定是改发送端还是在 App 侧接管。
-const subscribeExpoNotificationProbe = () => {
-    if (!__DEV__) return
-    Notifications.addNotificationReceivedListener((notification) => {
-        console.log('[jpush][expo] received:', JSON.stringify(notification?.request?.content))
-    })
-    Notifications.addNotificationResponseReceivedListener((response) => {
-        console.log(
-            '[jpush][expo] tapped:',
-            JSON.stringify(response?.notification?.request?.content),
-        )
-    })
 }
 
 /** Android 13+ 通知权限为运行时权限，不申请则通知无法展示 */
@@ -496,7 +429,6 @@ export const initJPush = async () => {
     await requestIosNotificationPermissionSequenced()
 
     if (!(await hasLoginToken())) {
-        console.log('[jpush] 未登录，跳过初始化')
         // Android 的 stopPush 是持久化的，这里重复调不会有副作用；
         // iOS 上一轮登出已经 unregister 过，这次再兜一次防止中途装了新版本
         await stopPushDelivery()
@@ -520,7 +452,6 @@ export const initJPush = async () => {
         // 原生事件不做缓冲，注册晚了这条事件就永远收不到
         MTPush.addConnectEventListener(onConnectEvent)
         MTPush.addNotificationListener(onNotificationEvent)
-        MTPush.addCustomMessageListener(onCustomMessageEvent)
 
         // MTPushModuleReceiver.onNotificationArrived 会按 n_style 分流：
         //     if (message.getStyle() != 1) → NotificationEvent
@@ -542,13 +473,7 @@ export const initJPush = async () => {
                 MTPUSH_LEGACY_LOCAL_NOTIFICATION_EVENT,
                 onNotificationEvent,
             )
-            subscribeRawEventProbe()
         }
-        subscribeExpoNotificationProbe()
-
-        // 看到这一行才说明监听真的挂上了；只看到 bind 相关日志说明走的是
-        // enableJPushForUser 的 isInitialized 分支，initJPush 的监听注册没跑到
-        console.log('[jpush] listeners registered')
 
         try {
             if (Platform.OS === 'android') {
@@ -587,7 +512,6 @@ export const initJPush = async () => {
             MTPush.getLaunchNoti((res) => {
                 const launchNoti = res?.launchNoti
                 if (!launchNoti || Object.keys(launchNoti).length === 0) return
-                console.log('[jpush] launch noti:', launchNoti)
                 openNotificationClickLink(launchNoti)
             })
         }
