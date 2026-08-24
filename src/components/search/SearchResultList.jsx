@@ -12,15 +12,14 @@ import {
     useEnqueueOpeningCountdownOnExpire,
     useListOpeningCountdownContext,
 } from '@/features/opening-countdown'
-import {
-    useMiniTickerQuoteMap,
-} from '@/features/market/realtime/useMiniTickerQuoteMap'
+import { useMiniTickerQuoteMap } from '@/features/market/realtime/useMiniTickerQuoteMap'
 import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 import {
     getSearchMiniTickerItemKey,
     normalizeSearchMiniTickerItem,
     normalizeSearchMiniTickerList,
     resolveSearchMiniTickerCategoryHint,
+    resolveSearchProduct,
 } from '@/features/market/realtime/searchMiniTicker'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
@@ -248,14 +247,13 @@ const TradingItem = ({
                 : Number(liveChange)
             : (item.chg_pct ?? Number(liveChange) ?? 0)
     const isChangeDash = isMiniTickerDashPlaceholder(change)
-    const changeColor =
-        isChangeDash
-            ? colors.colorTextSubtle
-            : change > 0
-              ? priceColorConfig?.upColor || colors.colorTextUp
-              : change < 0
-                ? priceColorConfig?.downColor || colors.colorTextDown
-                : colors.colorTextSubtle
+    const changeColor = isChangeDash
+        ? colors.colorTextSubtle
+        : change > 0
+          ? priceColorConfig?.upColor || colors.colorTextUp
+          : change < 0
+            ? priceColorConfig?.downColor || colors.colorTextDown
+            : colors.colorTextSubtle
     const changeText = isChangeDash
         ? '--%'
         : change > 0
@@ -263,8 +261,8 @@ const TradingItem = ({
           : change < 0
             ? `${Number(change).toFixed(2)}%`
             : '0.00%'
-    const showFavorite = category !== 'crypto'
-    const product = item.product ?? (category === 'crypto' ? 3 : category === 'contract' ? 2 : 1)
+    const showFavorite = true
+    const product = item.product ?? resolveSearchProduct(category, item)
     const symbolItem = { ...item, product }
     const activeCategoryKey =
         category === 'crypto' ? 'crypto' : category === 'contract' ? 'crypto_futures' : 'rwa'
@@ -275,7 +273,11 @@ const TradingItem = ({
     const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
     const highlightColor = colors.colorTextGreenDeep
     const rowItem = useMemo(
-        () => normalizeSearchMiniTickerItem(item, category) || { ...item, __searchCategory: category },
+        () =>
+            normalizeSearchMiniTickerItem(item, category) || {
+                ...item,
+                __searchCategory: category,
+            },
         [item, category],
     )
     const countdownCtx = useListOpeningCountdownContext()
@@ -309,7 +311,10 @@ const TradingItem = ({
         }
 
         return (
-            <View style={tradingItemStyles.symbolStack} className="flex flex-col justify-start gap-1">
+            <View
+                style={tradingItemStyles.symbolStack}
+                className="flex flex-col justify-start gap-1"
+            >
                 <View style={tradingItemStyles.symbolNameRow}>
                     <HighlightLabel
                         text={primarySymbol}
@@ -518,8 +523,10 @@ const resolveFavoriteType = (item, category) => {
     if (product === 1) return 1
     if (product === 2) return 2
     if (product === 3) return 3
+    if (product === 5) return 5
 
     if (category === 'rwa') return 1
+    if (category === 'crypto') return 5
     if (category === 'contract') {
         const isRwaContract =
             item?.type == 1 || item?.coType == 1 || /\.M$/i.test(item?.symbol || '')
