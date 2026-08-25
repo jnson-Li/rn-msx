@@ -53,16 +53,23 @@ import type {
 } from './sdk/types'
 import { jsTheme } from '@/theme/jstheme'
 import { getDeviceInfo } from '@/utils/device-info'
+import { resolveWebGameApiBaseURL } from '@/utils/agentDomainSelector'
 
-const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
+const envApiBase = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
 
-const OPEN_PLATFORM_CONFIG: OpenPlatformConfig = {
-    baseUrl: `${BASE_API_URL}/open-api`,
+const openPlatformConfig: OpenPlatformConfig = {
+    baseUrl: `${envApiBase}/open-api`,
     authorizePath: '/oauth/authorize',
     appDetailPath: '/apps',
     privacyAgreementPath: '/apps',
     nativeTransferPrecheckPath: '/transfer/native/precheck',
     nativeTransferConfirmPath: '/transfer/native/confirm',
+}
+
+async function getOpenPlatformConfig(): Promise<OpenPlatformConfig> {
+    const apiBase = await resolveWebGameApiBaseURL()
+    openPlatformConfig.baseUrl = `${apiBase}/open-api`
+    return openPlatformConfig
 }
 
 async function getSession(): Promise<string> {
@@ -85,7 +92,7 @@ async function precheckTransfer(request: TransferAuthRequest): Promise<TransferP
     }
 
     return fetchTransferPrecheckViaOpenPlatform(
-        { config: OPEN_PLATFORM_CONFIG, getSession },
+        { config: await getOpenPlatformConfig(), getSession },
         request,
     )
 }
@@ -95,7 +102,7 @@ async function confirmTransfer(
     verificationCode?: string,
 ): Promise<TransferAuthResult> {
     return confirmTransferViaOpenPlatform(
-        { config: OPEN_PLATFORM_CONFIG, getSession },
+        { config: await getOpenPlatformConfig(), getSession },
         request,
         verificationCode,
     )
@@ -180,7 +187,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
             setLoadState('checking')
 
             try {
-                const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, appId)
+                const detail = await fetchAppDetail(await getOpenPlatformConfig(), appId)
                 if (cancelled) return
 
                 appInfoRef.current = detail
@@ -206,7 +213,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
 
     const getAppInfo = useCallback(
         async (requestAppId: string) => {
-            const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, requestAppId)
+            const detail = await fetchAppDetail(await getOpenPlatformConfig(), requestAppId)
             setAppInfo(detail)
             return {
                 ...detail,
@@ -234,7 +241,7 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
     )
 
     const { handleBridgeMessage: handleOAuthMessage, modalProps: oauthModalProps } = useOAuth({
-        config: OPEN_PLATFORM_CONFIG,
+        config: openPlatformConfig,
         getSession,
         getAppInfo,
         onCancel: onBack,
@@ -377,23 +384,6 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
         [handleOAuthMessage, handleSaveImageMessage, handleTransferMessage],
     )
 
-    if (loadState === 'blocked') {
-        return (
-            <View style={[styles.center, { backgroundColor: themeColors.bgColor }]}>
-                <Text style={styles.blockedTitle}>{t('web_game_cannot_open_page')}</Text>
-                <Text style={styles.blockedMessage}>{blockMessage}</Text>
-                <Text style={styles.blockedHint}>{t('web_game_auth_domain_hint')}</Text>
-                {onBack ? (
-                    <TouchableOpacity style={styles.backBtn} onPress={onBack}>
-                        <Text style={styles.backBtnText}>{t('web_game_back')}</Text>
-                    </TouchableOpacity>
-                ) : null}
-            </View>
-        )
-    }
-
-    const showLoading = loadState === 'checking' || !containerReady || (webLoading && !initialLoadDone)
-
     const handleWebViewLoadStart = useCallback(() => {
         if (!initialLoadDone) {
             setWebLoading(true)
@@ -419,6 +409,23 @@ export function GameWebView({ appId, uri, onBack, theme = 'dark' }: GameWebViewP
         },
         [initialLoadDone],
     )
+
+    if (loadState === 'blocked') {
+        return (
+            <View style={[styles.center, { backgroundColor: themeColors.bgColor }]}>
+                <Text style={styles.blockedTitle}>{t('web_game_cannot_open_page')}</Text>
+                <Text style={styles.blockedMessage}>{blockMessage}</Text>
+                <Text style={styles.blockedHint}>{t('web_game_auth_domain_hint')}</Text>
+                {onBack ? (
+                    <TouchableOpacity style={styles.backBtn} onPress={onBack}>
+                        <Text style={styles.backBtnText}>{t('web_game_back')}</Text>
+                    </TouchableOpacity>
+                ) : null}
+            </View>
+        )
+    }
+
+    const showLoading = loadState === 'checking' || !containerReady || (webLoading && !initialLoadDone)
 
     return (
         <View

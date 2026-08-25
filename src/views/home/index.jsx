@@ -19,8 +19,7 @@ import { totalUnread } from '@/api/message-center'
 import { useRequireLogin } from '@/hooks/useRequireLogin'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
 import EasUpdateBootstrap from '@/components/EasUpdateBootstrap'
-import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import { navigateCryptoDigitalItem } from '@/utils/cryptoDigitalItemNav'
+import { navigateSearchTradingItem } from '@/utils/searchItemNav'
 import { Image } from 'expo-image'
 import { AlertIcon } from '@/assets/icon'
 import AppText from '@/components/AppText'
@@ -202,19 +201,7 @@ export default function HomePage() {
                 hintText={hintText}
                 onItemPress={(item, category) => {
                     Keyboard.dismiss()
-                    if (category === 'rwa') {
-                        navigation.navigate('Stonks100ChartDetailsV2', {
-                            ...item,
-                            symbol: item.symbol.replace(/\.M$/i, ''),
-                        })
-                    } else if (category === 'contract') {
-                        navigation.navigate(
-                            'ContractDetails',
-                            buildContractDetailsRouteParams(item),
-                        )
-                    } else if (category === 'crypto') {
-                        navigateCryptoDigitalItem(navigation, item)
-                    }
+                    navigateSearchTradingItem(navigation, item, category)
                     queueMicrotask(() => setSearchVisible(false))
                 }}
                 onInfoPress={(item, category) => {

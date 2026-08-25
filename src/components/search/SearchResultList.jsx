@@ -262,15 +262,38 @@ const TradingItem = ({
             ? `${Number(change).toFixed(2)}%`
             : '0.00%'
     const showFavorite = true
-    const product = item.product ?? resolveSearchProduct(category, item)
+    const product =
+        category === 'crypto'
+            ? resolveSearchProduct(category, item)
+            : (item.product ?? resolveSearchProduct(category, item))
     const symbolItem = { ...item, product }
     const activeCategoryKey =
         category === 'crypto' ? 'crypto' : category === 'contract' ? 'crypto_futures' : 'rwa'
-    const primarySymbol = getMarketRowPrimarySymbol(symbolItem, activeCategoryKey)
+    // 搜索「合约」分区：展示 symbol+sub_symbol，并一律打永续（不走行情共用规则）
+    const isSearchContractSection = category === 'contract'
+    const searchContractDisplaySymbol = (() => {
+        const base = String(item?.symbol ?? '').trim()
+        const quote = String(item?.sub_symbol || '')
+            .replace('/', '')
+            .trim()
+        if (!base) return ''
+        if (!quote) return base
+        if (base.toUpperCase().endsWith(quote.toUpperCase())) return base
+        return `${base}${quote}`
+    })()
+    const primarySymbol = isSearchContractSection
+        ? searchContractDisplaySymbol
+        : getMarketRowPrimarySymbol(symbolItem, activeCategoryKey)
     const subtitleText = getMarketRowSubtitle(symbolItem, language)
-    const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
-    const showPerpetualTag = shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
-    const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
+    const showUsdtSuffix = isSearchContractSection
+        ? false
+        : shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
+    const showPerpetualTag = isSearchContractSection
+        ? true
+        : shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
+    const useStackedLayout = isSearchContractSection
+        ? true
+        : usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
     const highlightColor = colors.colorTextGreenDeep
     const rowItem = useMemo(
         () =>
@@ -519,6 +542,8 @@ const buildFavoriteSymbol = (item, type) => {
     return `${normalized}${quote}`
 }
 const resolveFavoriteType = (item, category) => {
+    if (category === 'crypto') return 5
+
     const product = Number(item?.product)
     if (product === 1) return 1
     if (product === 2) return 2
@@ -526,7 +551,6 @@ const resolveFavoriteType = (item, category) => {
     if (product === 5) return 5
 
     if (category === 'rwa') return 1
-    if (category === 'crypto') return 5
     if (category === 'contract') {
         const isRwaContract =
             item?.type == 1 || item?.coType == 1 || /\.M$/i.test(item?.symbol || '')
