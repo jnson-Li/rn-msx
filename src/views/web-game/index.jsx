@@ -21,14 +21,20 @@ import CloseXIcon from '@/assets/icon/CloseXIcon'
 import { GameWebView } from './GameWebView'
 import { jsTheme } from '@/theme/jstheme'
 import { fetchAppDetail, getLanguageId } from './sdk/openPlatformClient'
+import { rewriteAccessibleH5Url, resolveWebGameApiBaseURL } from '@/utils/agentDomainSelector'
 
-const BASE_API_URL = (process.env.EXPO_PUBLIC_VITE_API_PATH ?? '').replace(/\/+$/, '')
-
-const OPEN_PLATFORM_CONFIG = {
-    baseUrl: `${BASE_API_URL}/open-api`,
+const OPEN_PLATFORM_PATHS = {
     // local test
     // baseUrl: 'http://192.168.1.100:3000/open-api',
     appDetailPath: '/apps',
+}
+
+async function getOpenPlatformConfig() {
+    const apiBase = await resolveWebGameApiBaseURL()
+    return {
+        ...OPEN_PLATFORM_PATHS,
+        baseUrl: `${apiBase}/open-api`,
+    }
 }
 
 /**
@@ -168,7 +174,7 @@ export default function WebGameIndex() {
 
         async function loadAppDetail() {
             try {
-                const detail = await fetchAppDetail(OPEN_PLATFORM_CONFIG, appId)
+                const detail = await fetchAppDetail(await getOpenPlatformConfig(), appId)
                 if (cancelled) return
 
                 if (detail?.name) {
@@ -193,6 +199,9 @@ export default function WebGameIndex() {
                 if (!resolved) {
                     setErrorKey('web_game_missing_h5_url')
                 } else {
+                    const rewrittenUri = await rewriteAccessibleH5Url(resolved)
+                    if (cancelled) return
+
                     const language = await getLanguageId()
                     if (cancelled) return
                     const theme = resolveDisplayTheme({
@@ -202,7 +211,7 @@ export default function WebGameIndex() {
                         paramTheme,
                     })
 
-                    setH5Uri(appendH5QueryParams(resolved, { language, theme }))
+                    setH5Uri(appendH5QueryParams(rewrittenUri, { language, theme }))
                 }
             } catch (err) {
                 if (cancelled) return
@@ -243,7 +252,7 @@ export default function WebGameIndex() {
     if (!h5Uri) {
         return null
     }
-
+    console.log('h5Uri>>>>>>>>>>>>>>>>>', h5Uri)
     // return <GameWebView appId={appId} uri={h5Uri} onBack={() => navigation.goBack()} />
     // 测试url 禁止删除替换
     return (
