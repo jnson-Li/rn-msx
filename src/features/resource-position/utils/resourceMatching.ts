@@ -33,9 +33,13 @@ const judgeTargetUser = (item: ResourceItem, viewer: ResourceViewer): Verdict =>
     return item.targetUser === RESOURCE_TARGET_USER.XCARD ? viewer.hasXcard : !viewer.hasXcard
 }
 
-/** 用户子类型。no_deposit 没有数据来源，恒为「判断不了」 */
+/** 用户子类型 */
 const judgeSubType = (type: ResourceUserSubType, viewer: ResourceViewer): Verdict => {
     if (type === RESOURCE_USER_SUB_TYPE.UNVERIFIED_KYC) return !viewer.kycVerified
+
+    if (type === RESOURCE_USER_SUB_TYPE.NO_DEPOSIT) {
+        return viewer.hasDeposit == null ? null : !viewer.hasDeposit
+    }
 
     if (type === RESOURCE_USER_SUB_TYPE.NEW || type === RESOURCE_USER_SUB_TYPE.OLD) {
         if (viewer.registeredAt == null) return null
@@ -43,7 +47,6 @@ const judgeSubType = (type: ResourceUserSubType, viewer: ResourceViewer): Verdic
         return type === RESOURCE_USER_SUB_TYPE.NEW ? isNew : !isNew
     }
 
-    // no_deposit：profile 里没有入金信息，也没有「是否入过金」的接口
     return null
 }
 
@@ -55,13 +58,13 @@ const judgeSubType = (type: ResourceUserSubType, viewer: ResourceViewer): Verdic
  *
  * 判定依据：
  * - 未登录：不属于任何已知人群，凡是做了定向的一律不展示
- * - Xcard / 非 Xcard：services/xcardStatus 查卡列表，count > 0 即持卡
+ * - Xcard / 非 Xcard：services/userSegmentStatus 查卡列表，count > 0 即持卡
  * - unverified_kyc：profile 的 kyc 字段
+ * - no_deposit：services/userSegmentStatus 查充值记录，count > 0 即入过金
  * - new / old：profile 的 created_at 配 NEW_USER_WINDOW_DAYS 口径
- * - no_deposit：没有数据来源，恒放行
  *
  * user_sub_type 是「命中任意一个即可」，所以只有当每一条都能判定
- * 且都不成立时才拦得住 —— 例如 "no_deposit,new" 会因为 no_deposit 判不了而放行。
+ * 且都不成立时才拦得住；某一项取不到状态时整条规则放行，不做半截过滤。
  */
 export const matchesUser = (item: ResourceItem, viewer: ResourceViewer): boolean => {
     const targeted = item.targetUser !== RESOURCE_TARGET_USER.ALL || item.userSubTypes.length > 0

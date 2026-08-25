@@ -152,8 +152,10 @@ export interface ResourceViewer {
     isLoggedIn: boolean
     /** 已通过 KYC；未登录时恒为 false */
     kycVerified: boolean
-    /** 是否持有 Xcard；未取到时为 null（见 services/xcardStatus） */
+    /** 是否持有 Xcard；未取到时为 null（见 services/userSegmentStatus） */
     hasXcard: boolean | null
+    /** 是否入过金；未取到时为 null */
+    hasDeposit: boolean | null
     /** 注册时间（ms），来自 profile 的 created_at；缺失为 null */
     registeredAt: number | null
 }
