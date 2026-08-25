@@ -128,10 +128,17 @@ export const shouldShowMarketRowPerpetualTag = (
     item: MarketRowSymbolItem,
     activeCategoryKey?: string,
 ) => {
-    if (activeCategoryKey === 'rwa_futures' || activeCategoryKey === 'crypto_futures') {
+    const product = getItemProduct(item)
+
+    // 币币合约 Tab：product=3 显示永续（对齐改前 MarketList 特例）
+    if (activeCategoryKey === 'crypto_futures') {
+        return product === 3
+    }
+    // RWA 合约 Tab：整页是合约，不重复打标
+    if (activeCategoryKey === 'rwa_futures') {
         return false
     }
-    const product = getItemProduct(item)
+
     if (product === 2) return true
     if (product === 3 && activeCategoryKey !== 'crypto') return true
     return false
@@ -143,5 +150,6 @@ export const usesMarketRowStackedSymbolLayout = (
 ) => {
     if (activeCategoryKey === 'crypto') return true
     const product = getItemProduct(item)
-    return product === 1 || product === 2 || product === 5
+    // product=3 必须走堆叠行：永续标签只画在该分支里（见 MarketList / 搜索行）
+    return product === 1 || product === 2 || product === 3 || product === 5
 }
