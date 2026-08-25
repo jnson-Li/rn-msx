@@ -134,11 +134,8 @@ export const shouldShowMarketRowPerpetualTag = (
     if (activeCategoryKey === 'crypto_futures') {
         return product === 3
     }
-    // RWA 合约 Tab：整页是合约，不重复打标
-    if (activeCategoryKey === 'rwa_futures') {
-        return false
-    }
 
+    // product=2（RWA 合约）：含 rwa_futures Tab，改前不看 Tab 一律打标
     if (product === 2) return true
     if (product === 3 && activeCategoryKey !== 'crypto') return true
     return false
