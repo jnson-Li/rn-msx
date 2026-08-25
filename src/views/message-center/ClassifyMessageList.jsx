@@ -4,7 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { getMessageListByPage, getNoticeList } from '@/api/message-center'
+import { getMessageListByPage, getNoticeList, markNoticeClick } from '@/api/message-center'
 import { emitter } from '@/utils/bus'
 import { openBannerLink } from '@/utils/bannerLink'
 import { isMsxWebHost, resolveMsxWebLink, stripWebLocalePrefix } from '@/utils/msxWebLink'
@@ -303,6 +303,20 @@ export default function ClassifyMessageList() {
     // 跳转优先级：ipoLinkUrl > url > 站内信详情页
     const handleMessagePress = async (item) => {
         const linkUrl = item?.ipoLinkUrl || item?.url
+
+        const messageID = item?.messageID ?? item?.messageId ?? item?.id
+        const noticeClassKey = item?.classKey || classKey
+        if (messageID != null && noticeClassKey) {
+            markNoticeClick({
+                messageID: Number.isNaN(Number(messageID)) ? messageID : Number(messageID),
+                classKey: noticeClassKey,
+                clickURL: item?.clickURL || linkUrl || '',
+            }).catch((error) => {
+                // 埋点失败不应阻断消息详情或链接的正常打开。
+                console.warn('上报公告点击埋点失败:', error)
+            })
+        }
+
         // 自家地址（行情页、站内信详情、帮助中心文章）都留在 App 内
         const internalRoute = resolveMsxWebLink(linkUrl)
 

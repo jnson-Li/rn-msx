@@ -23,7 +23,16 @@ const STOCK_ICON_REPLACE_DOMAINS = ['https://testv2.test9529.xyz', 'https://myst
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com'])
 const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
+const SECONDS_TIMESTAMP_MAX = 1e11
 
+const toMillis = (value) => {
+    if (value == null || value === '') return null
+
+    const timestamp = Number(value)
+    if (!Number.isFinite(timestamp)) return value
+
+    return timestamp > 0 && timestamp < SECONDS_TIMESTAMP_MAX ? timestamp * 1000 : timestamp
+}
 const ArticleImgRenderer = (props) => {
     const imgProps = useIMGElementProps(props)
     const imageWidth = imgProps.contentWidth
@@ -296,7 +305,7 @@ const AnnouncementDetails = ({ route }) => {
         if (!timestamp) return ''
 
         const now = dayjs()
-        const publishTime = dayjs(timestamp)
+        const publishTime = dayjs(toMillis(timestamp))
         const hoursDiff = now.diff(publishTime, 'hour')
 
         if (hoursDiff < 24) {
@@ -403,12 +412,17 @@ const AnnouncementDetails = ({ route }) => {
 
         try {
             const res = await getAnnouncementDetail({
-                id: Number(id),
-                classKey: 'system_msg',
+                uniqueId: id,
                 langKey: i18n.language,
             })
             if (res?.extra?.code === 0) {
-                setAnnouncementDetails(res.data ?? {})
+                const detail = res.data ?? {}
+                setAnnouncementDetails({
+                    ...detail,
+                    actualTitle: detail.actualTitle ?? detail.title ?? '',
+                    actualContent: detail.actualContent ?? detail.content ?? '',
+                    ctime: detail.ctime ?? detail.publishTime,
+                })
             }
         } catch (error) {
             console.error('Failed to fetch announcement details:', error)

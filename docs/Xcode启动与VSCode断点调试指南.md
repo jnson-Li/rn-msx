@@ -1,0 +1,178 @@
+# RN 项目使用 Xcode 启动并通过 VSCode 断点调试
+
+本文用于统一团队在 macOS 上调试当前 React Native 工程的方式：
+
+- Xcode 负责编译、安装和启动 iOS 模拟器；
+- Expo Metro 负责提供 JavaScript bundle；
+- VSCode 通过 Hermes Attach 调试 `.js`、`.jsx`、`.ts`、`.tsx` 代码。
+
+## 一、环境要求
+
+- macOS、Xcode 和 iOS Simulator；
+- Node.js；
+- Yarn；
+- VSCode；
+- VSCode 扩展 `React Native Tools`；
+- 当前项目依赖已安装：
+
+```bash
+yarn install
+```
+
+## 二、安装 Metro 兼容依赖
+
+VSCode React Native Tools 某些版本会调用 React Native CLI 启动包生成工具。当前项目是 Expo 工程，但该工具仍会检查 `@react-native/metro-config`。
+
+必须安装与当前 RN 版本匹配的依赖：
+
+```bash
+yarn add -D @react-native/metro-config@0.83.4
+```
+
+注意：报错中提到的是 `@react-native/metro-config`，不是普通的 `metro-config`。团队成员安装后应提交 `package.json` 和 `yarn.lock` 的变更，其他成员只需执行：
+
+```bash
+yarn install
+```
+
+项目自身的 Metro 配置仍然使用 `expo/metro-config`，见根目录 `metro.config.js`，不要把它替换成 React Native 默认配置。
+
+## 三、启动 Metro
+
+当前项目的 iOS 调试端口是 `8089`，不要使用默认的 `8081`：
+
+```bash
+yarn start --port 8089
+```
+
+确认 Metro 启动后再继续下一步。
+
+## 四、使用 Xcode 启动工程
+
+必须打开 workspace，不要打开 xcodeproj：
+
+```text
+ios/DacThuanDEV.xcworkspace
+```
+
+在 Xcode 中选择：
+
+```text
+Scheme: DacThuanDEV
+Device: 任意 iPhone Simulator
+```
+
+点击 Run，等待 App 安装并启动。
+
+如果 App 无法连接 Metro，在 App 的 Dev Menu 中设置：
+
+```text
+Debug server host & port: 127.0.0.1:8089
+```
+
+## 五、VSCode Attach 配置
+
+项目已经提供 `.vscode/launch.json`，核心配置如下：
+
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "RN: Attach Hermes iOS (Xcode, Metro 8089)",
+            "type": "reactnativedirect",
+            "request": "attach",
+            "cwd": "${workspaceFolder}",
+            "useHermesEngine": true,
+            "address": "127.0.0.1",
+            "port": 8089,
+            "sourceMaps": true,
+            "trace": "log"
+        }
+    ]
+}
+```
+
+操作步骤：
+
+1. 在 VSCode 打开项目根目录；
+2. 打开“运行和调试”面板；
+3. 选择 `RN: Attach Hermes iOS (Xcode, Metro 8089)`；
+4. 按 `F5`；
+5. 在 RN 源码中设置断点并触发对应页面或操作。
+
+该配置是 `attach`，只连接已经由 Xcode 启动的 App，不负责编译和启动 iOS 工程。
+
+## 六、推荐启动顺序
+
+每次调试按下面顺序执行：
+
+```text
+1. yarn start --port 8089
+2. Xcode 打开 ios/DacThuanDEV.xcworkspace 并 Run
+3. VSCode 选择 RN: Attach Hermes iOS (Xcode, Metro 8089)
+4. 按 F5
+```
+
+## 七、常见问题
+
+### 1. Cannot resolve `@react-native/metro-config`
+
+执行：
+
+```bash
+yarn add -D @react-native/metro-config@0.83.4
+```
+
+然后重启 VSCode，并执行 `yarn install`。
+
+### 2. VSCode 日志出现“正在启动包生成工具”
+
+说明当前选择的不是 Attach 配置，或者 Metro 尚未启动。检查运行配置必须是：
+
+```text
+RN: Attach Hermes iOS (Xcode, Metro 8089)
+```
+
+不要选择：
+
+- `Debug iOS Hermes`；
+- `Run React Native`；
+- `Attach to packager`；
+- `Attach to Node Process`。
+
+### 3. 断点显示灰色或无法命中
+
+确认以下条件：
+
+- App 是 Debug 构建；
+- Metro 运行在 `8089`；
+- VSCode 使用的是 Hermes Attach；
+- 文件来自当前项目目录，而不是其他副本；
+- 先触发对应代码路径，再观察断点是否绑定。
+
+### 4. App 显示无法连接开发服务器
+
+打开 App Dev Menu，将开发服务器设置为：
+
+```text
+127.0.0.1:8089
+```
+
+如果使用真机，不能填写 `127.0.0.1`，需要填写开发电脑在同一局域网中的 IP 地址，例如：
+
+```text
+192.168.1.100:8089
+```
+
+### 5. 是否可以使用 Attach to Node Process
+
+不可以。`Attach to Node Process` 调试的是 Node.js 进程，不是 iOS App 内的 Hermes JavaScript 引擎。
+
+### 6. 是否打开 `.xcodeproj`
+
+不建议。当前工程包含 CocoaPods，应始终打开：
+
+```text
+ios/DacThuanDEV.xcworkspace
+```
