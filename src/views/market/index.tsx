@@ -24,8 +24,7 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import SearchPanel from '@/components/search/SearchPanel'
 import { getSearchHint } from '@/api/search'
 import SearchIcon from '@/assets/icon/search/SearchIcon'
-import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import { navigateCryptoDigitalItem } from '@/utils/cryptoDigitalItemNav'
+import { navigateSearchTradingItem } from '@/utils/searchItemNav'
 
 interface Props {
     route?: {
@@ -522,18 +521,7 @@ export default function MarketScreen({ route }: Props) {
                 hintText={hintText}
                 onItemPress={(item: any, category: string) => {
                     Keyboard.dismiss()
-                    if (category === 'rwa') {
-                        navigation.navigate('Stonks100ChartDetailsV2', {
-                            symbol: item.symbol.replace(/\.M$/i, ''),
-                        })
-                    } else if (category === 'contract') {
-                        navigation.navigate(
-                            'ContractDetails',
-                            buildContractDetailsRouteParams(item),
-                        )
-                    } else if (category === 'crypto') {
-                        navigateCryptoDigitalItem(navigation, item)
-                    }
+                    navigateSearchTradingItem(navigation, item, category)
                     queueMicrotask(() => setSearchVisible(false))
                 }}
                 onInfoPress={(item: any, category: string) => {
