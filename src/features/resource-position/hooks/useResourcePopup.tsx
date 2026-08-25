@@ -82,7 +82,6 @@ export const useResourcePopup = (page: ResourcePage) => {
                     pruneDisplayState(
                         current,
                         bundle.popups.map((item) => item.id),
-                        bundle.floatings.map((item) => item.id),
                     ),
                 )
 

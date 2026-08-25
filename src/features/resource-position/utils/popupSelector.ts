@@ -185,10 +185,8 @@ export const recordPopupShown = (
 export const pruneDisplayState = (
     state: ResourceDisplayState,
     knownPopupIds: string[],
-    knownFloatingIds: string[],
 ): ResourceDisplayState => {
     const popupIds = new Set(knownPopupIds)
-    const floatingIds = new Set(knownFloatingIds)
 
     const pickKnown = <T>(source: Record<string, T>, allowed: Set<string>) => {
         const keys = Object.keys(source)
@@ -203,20 +201,16 @@ export const pruneDisplayState = (
         return next
     }
 
-    // shownOnce 不裁剪：资源临时下架再上架不应让「仅展示一次」的弹窗复活
+    // shownOnce 与 floatingClosed 都不裁剪：用户主动关闭是永久静默，
+    // 资源临时下架再上架、或某次拉取正好落在生效时间外，都不该让它复活
     const lastShownAt = pickKnown(state.lastShownAt, popupIds)
-    const floatingClosed = pickKnown(state.floatingClosed, floatingIds)
     const cycleShownIds = state.cycleShownIds.filter((id) => popupIds.has(id))
 
-    if (
-        lastShownAt === state.lastShownAt &&
-        floatingClosed === state.floatingClosed &&
-        cycleShownIds.length === state.cycleShownIds.length
-    ) {
+    if (lastShownAt === state.lastShownAt && cycleShownIds.length === state.cycleShownIds.length) {
         return state
     }
 
-    return { ...state, lastShownAt, cycleShownIds, floatingClosed }
+    return { ...state, lastShownAt, cycleShownIds }
 }
 
 /**
