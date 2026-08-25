@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import MainSwipeTabsTabView from '@/components/market/MainSwipeTabsTabView'
 import MarketCategoryTabs from '@/components/market/MarketCategoryTabs'
-import MarketList from '@/components/market/MarketList'
+import MarketListWithLiveQuotes from '@/components/market/MarketListWithLiveQuotes'
 import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import type { RankingMainTabKey } from '@/types/market'
@@ -78,7 +78,7 @@ export default function RankingScreen() {
                     onChange={(category) => setActiveCategory(sceneTab, category)}
                 />
 
-                <MarketList
+                <MarketListWithLiveQuotes
                     items={tabState.cache.list}
                     loading={tabState.cache.loading}
                     error={tabState.cache.error}
