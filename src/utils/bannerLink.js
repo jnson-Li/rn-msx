@@ -36,7 +36,6 @@ const addEnvHosts = (value) => {
 
 addEnvHost(process.env.EXPO_PUBLIC_XCARD_API)
 addEnvHost(process.env.EXPO_PUBLIC_VITE_API_PATH)
-addEnvHosts(process.env.EXPO_PUBLIC_INTERNAL_WEB_HOSTS)
 
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0
 
