@@ -25,6 +25,7 @@ import { AlertIcon } from '@/assets/icon'
 import AppText from '@/components/AppText'
 import HomeFloatingResource from '@/features/resource-position/components/HomeFloatingResource'
 import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
+import { notifyResourceScroll } from '@/features/resource-position/services/floatingScrollSignal'
 import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 
 const styles = StyleSheet.create({
@@ -74,6 +75,22 @@ export default function HomePage() {
 
     // 站内资源位弹窗（首页）
     useResourcePopup(RESOURCE_PAGE.HOME)
+
+    // 浮窗挂在 ScrollView 外面，拿不到滚动事件，由页面转发给它做「滚动即收起」。
+    // begin/end 不能省：只转发 onScroll 的话，手指按住不动时浮窗会自己弹回来
+    const handleResourceScrollBegin = useCallback(() => {
+        notifyResourceScroll('begin')
+    }, [])
+
+    const handleResourceScroll = useCallback((event) => {
+        // 下拉刷新的负偏移不算滚动，否则一下拉浮窗就收起来
+        if (event.nativeEvent.contentOffset.y <= 0) return
+        notifyResourceScroll('move')
+    }, [])
+
+    const handleResourceScrollEnd = useCallback(() => {
+        notifyResourceScroll('end')
+    }, [])
     // 未登录时强制默认头像：登出后在途 profile 仍可能把 userInfo 写回，不能只看 preference.avatar
     const avatarSource =
         isLoggedIn && userInfo?.preference?.avatar
@@ -189,6 +206,12 @@ export default function HomePage() {
             <ScrollView
                 className="flex-1"
                 showsVerticalScrollIndicator={false}
+                onScrollBeginDrag={handleResourceScrollBegin}
+                onScroll={handleResourceScroll}
+                onScrollEndDrag={handleResourceScrollEnd}
+                onMomentumScrollEnd={handleResourceScrollEnd}
+                // 收起判定不需要逐帧精度，压到 ~15Hz 少走一些 JS 线程
+                scrollEventThrottle={64}
                 refreshControl={<RefreshControl tintColor="#d9d9d9" {...refreshControlProps} />}
             >
                 <HomeHead navigation={navigation} refreshKey={refreshKey} />
