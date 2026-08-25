@@ -22,6 +22,7 @@ import { hydrateDisplayState, updateDisplayState } from '../services/resourceRun
 import { resolveLocalizedText } from '../utils/localizedText'
 import { pruneDisplayState, recordPopupShown, selectPopup } from '../utils/popupSelector'
 import { hasRenderableContent } from '../utils/resourceMatching'
+import useResourceViewer from './useResourceViewer'
 
 /**
  * ModalStackProvider 是 JS 文件，createContext(null) 让 TS 推不出它的形状，
@@ -52,9 +53,7 @@ export const useResourcePopup = (page: ResourcePage) => {
     const { i18n } = useTranslation()
     const { showModal, hideModal } = useModalStack() as unknown as ModalStackApi
     const { forceUpgradeVisible } = useAppVersionGate()
-    const isLoggedIn = useSelector(
-        (state: { user: { isLoggedIn: boolean } }) => state.user.isLoggedIn,
-    )
+    const viewer = useResourceViewer()
     const userEmail = useSelector(
         (state: { user: { userInfo?: { email?: string } } }) => state.user.userInfo?.email || '',
     )
@@ -94,7 +93,7 @@ export const useResourcePopup = (page: ResourcePage) => {
                 const { popup, resetCycle } = selectPopup(renderable, {
                     page,
                     now,
-                    isLoggedIn,
+                    viewer,
                     state,
                     globalFrequencyMinutes: bundle.globalFrequencyMinutes,
                 })
@@ -128,7 +127,7 @@ export const useResourcePopup = (page: ResourcePage) => {
 
                 // 「每 N 小时」「每用户一次」的频控要跨设备生效，展示后回报给后端。
                 // 未登录用户没有身份可记，只靠本地历史。
-                if (isLoggedIn && popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER) {
+                if (viewer.isLoggedIn && popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER) {
                     void reportPopupShown(popup.id).catch((error) => {
                         console.warn('[resource-position] 弹窗曝光回报失败', popup.id, error)
                     })
@@ -145,7 +144,7 @@ export const useResourcePopup = (page: ResourcePage) => {
             forceUpgradeVisible,
             hideModal,
             i18n.language,
-            isLoggedIn,
+            viewer,
             page,
             scopeKey,
             showModal,

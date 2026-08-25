@@ -1,4 +1,9 @@
-import type { PopupFrequencyType, ResourcePage, ResourceUserScope } from './constants'
+import type {
+    PopupFrequencyType,
+    ResourcePage,
+    ResourceTargetUser,
+    ResourceUserSubType,
+} from './constants'
 
 /**
  * 多语言字段。
@@ -39,9 +44,9 @@ export interface RawResourceItem {
     name?: string
     /** 1-Web，2-App，3-Web+App */
     platform?: RawEnumField
-    /** 1-全部，2-Xcard，3-非 Xcard。人群判定在后端，App 不做二次过滤 */
+    /** 1-全部，2-Xcard，3-非 Xcard。见 utils/resourceMatching.matchesUser 的判定边界 */
     target_user_type?: RawEnumField
-    /** new / old / unverified_kyc / no_deposit，可逗号分隔。同样由后端判定 */
+    /** new / old / unverified_kyc / no_deposit，可逗号分隔，命中任意一个即算匹配 */
     user_sub_type?: string
     /** 弹窗：逗号分隔的页面，如 "home,trade" */
     page?: string
@@ -97,7 +102,10 @@ export interface ResourceItem {
     /** 是否启用暗黑模式独立图 */
     darkMode: boolean
     appUrl: string
-    userScope: ResourceUserScope
+    /** 展示用户：全部 / Xcard / 非 Xcard */
+    targetUser: ResourceTargetUser
+    /** 用户子类型，可多选；为空表示不限制。仅弹窗配置 */
+    userSubTypes: ResourceUserSubType[]
     /** 上架时间（ms）；无配置为 null 表示不限制 */
     startAt: number | null
     /** 下架时间（ms）；无配置为 null 表示不限制 */
@@ -136,10 +144,20 @@ export interface ResourceDisplayState {
     floatingClosed: Record<string, true>
 }
 
+/**
+ * 当前用户，用于人群定向判定。
+ * 只放 App 确实拿得到的字段：持卡状态、入金历史、注册时长口径都不在原生侧。
+ */
+export interface ResourceViewer {
+    isLoggedIn: boolean
+    /** 已通过 KYC；未登录时恒为 false */
+    kycVerified: boolean
+}
+
 export interface PopupSelectionContext {
     page: ResourcePage
     now: number
-    isLoggedIn: boolean
+    viewer: ResourceViewer
     state: ResourceDisplayState
     /** 全局控频间隔（分钟），由列表接口的 global_config 下发；0 表示未开启全局控频 */
     globalFrequencyMinutes: number

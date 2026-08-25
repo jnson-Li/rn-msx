@@ -90,14 +90,28 @@ export const POPUP_CONTENT_MODE = {
     IMAGE: 2,
 } as const
 
-/** 资源位可见用户范围，MRD「用户匹配」一项，后端字段名待确认。 */
-export const RESOURCE_USER_SCOPE = {
-    ALL: 'all',
-    LOGGED_IN: 'logged_in',
-    LOGGED_OUT: 'logged_out',
+/** target_user_type：展示用户。1-全部，2-Xcard 用户，3-非 Xcard 用户。 */
+export const RESOURCE_TARGET_USER = {
+    ALL: 1,
+    XCARD: 2,
+    NON_XCARD: 3,
 } as const
 
-export type ResourceUserScope = (typeof RESOURCE_USER_SCOPE)[keyof typeof RESOURCE_USER_SCOPE]
+export type ResourceTargetUser = (typeof RESOURCE_TARGET_USER)[keyof typeof RESOURCE_TARGET_USER]
+
+/**
+ * user_sub_type：用户子类型，仅弹窗有，可逗号分隔多选。
+ * 后端确认的取值就是这四个（历史文档里的 new_user / kyc_pass 已废弃）。
+ */
+export const RESOURCE_USER_SUB_TYPE = {
+    NEW: 'new',
+    OLD: 'old',
+    UNVERIFIED_KYC: 'unverified_kyc',
+    NO_DEPOSIT: 'no_deposit',
+} as const
+
+export type ResourceUserSubType =
+    (typeof RESOURCE_USER_SUB_TYPE)[keyof typeof RESOURCE_USER_SUB_TYPE]
 
 /**
  * 全局控频默认间隔（分钟）。

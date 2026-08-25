@@ -1,6 +1,6 @@
-import { RESOURCE_USER_SCOPE } from '../constants'
-import type { ResourcePage } from '../constants'
-import type { PopupResource, ResourceItem } from '../types'
+import { RESOURCE_TARGET_USER, RESOURCE_USER_SUB_TYPE } from '../constants'
+import type { ResourcePage, ResourceUserSubType } from '../constants'
+import type { PopupResource, ResourceItem, ResourceViewer } from '../types'
 import { resolveLocalizedText } from './localizedText'
 
 /**
@@ -20,10 +20,47 @@ export const matchesPage = (item: ResourceItem, page: ResourcePage): boolean => 
     return item.pages.includes(page)
 }
 
-/** 用户匹配：人群定向在后端完成，这里只保留登录态这一层兜底 */
-export const matchesUser = (item: ResourceItem, isLoggedIn: boolean): boolean => {
-    if (item.userScope === RESOURCE_USER_SCOPE.LOGGED_IN) return isLoggedIn
-    if (item.userScope === RESOURCE_USER_SCOPE.LOGGED_OUT) return !isLoggedIn
+/**
+ * 用户匹配。
+ *
+ * 只在「能证明不匹配」时拦截，证明不了一律放行 —— 误伤（该看的人看不到）
+ * 比漏放（不该看的人看到）更难被发现，也更难解释。
+ *
+ * 能判定的：
+ * - 未登录：不属于任何已知人群，凡是做了定向的（非「全部」、或配了子类型）都不展示
+ * - unverified_kyc：登录用户的 KYC 状态 App 是知道的
+ *
+ * 判定不了的（需要后端过滤）：
+ * - Xcard / 非 Xcard：App 原生侧没有任何持卡状态，Xcard 整块在 webview 里
+ * - new / old：缺少「注册多久算新用户」的口径
+ * - no_deposit：App 没有入金历史
+ *
+ * 因此登录用户的 Xcard 定向目前仍然会漏放，必须由 client 接口按登录身份过滤。
+ */
+export const matchesUser = (item: ResourceItem, viewer: ResourceViewer): boolean => {
+    const targeted = item.targetUser !== RESOURCE_TARGET_USER.ALL || item.userSubTypes.length > 0
+
+    // 未登录用户不属于任何人群，定向投放一律不展示
+    if (targeted && !viewer.isLoggedIn) return false
+
+    // 子类型是「命中任意一个即可」，所以只有当每一条都能判定且都不成立时才能拦
+    if (item.userSubTypes.length > 0) {
+        const allDecidable = item.userSubTypes.every(isDecidableSubType)
+        if (allDecidable && !item.userSubTypes.some((type) => matchesSubType(type, viewer))) {
+            return false
+        }
+    }
+
+    return true
+}
+
+/** App 能自行判定的子类型，其余交给后端 */
+const isDecidableSubType = (type: ResourceUserSubType) =>
+    type === RESOURCE_USER_SUB_TYPE.UNVERIFIED_KYC
+
+const matchesSubType = (type: ResourceUserSubType, viewer: ResourceViewer): boolean => {
+    if (type === RESOURCE_USER_SUB_TYPE.UNVERIFIED_KYC) return !viewer.kycVerified
+    // 判定不了的一律算命中，避免误伤
     return true
 }
 

@@ -13,6 +13,7 @@ import {
 } from '../services/resourceRuntime'
 import type { FloatingResource } from '../types'
 import { selectFloating } from '../utils/popupSelector'
+import useResourceViewer from './useResourceViewer'
 
 /**
  * 首页右下角浮窗资源位。
@@ -22,9 +23,7 @@ import { selectFloating } from '../utils/popupSelector'
  * 这里先按「关闭即长期不再展示」处理，关闭状态随展示历史一起持久化。
  */
 export const useFloatingResource = (page: ResourcePage) => {
-    const isLoggedIn = useSelector(
-        (state: { user: { isLoggedIn: boolean } }) => state.user.isLoggedIn,
-    )
+    const viewer = useResourceViewer()
     const userEmail = useSelector(
         (state: { user: { userInfo?: { email?: string } } }) => state.user.userInfo?.email || '',
     )
@@ -41,11 +40,11 @@ export const useFloatingResource = (page: ResourcePage) => {
             selectFloating(candidatesRef.current, {
                 page,
                 now: Date.now(),
-                isLoggedIn,
+                viewer,
                 state: getDisplayState(),
             }),
         )
-    }, [isLoggedIn, page])
+    }, [page, viewer])
 
     useFocusEffect(
         useCallback(() => {

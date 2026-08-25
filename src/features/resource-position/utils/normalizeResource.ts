@@ -8,9 +8,15 @@ import {
     RESOURCE_PAGES,
     RESOURCE_PLATFORM,
     RESOURCE_STATUS,
-    RESOURCE_USER_SCOPE,
+    RESOURCE_TARGET_USER,
+    RESOURCE_USER_SUB_TYPE,
 } from '../constants'
-import type { PopupFrequencyType, ResourcePage } from '../constants'
+import type {
+    PopupFrequencyType,
+    ResourcePage,
+    ResourceTargetUser,
+    ResourceUserSubType,
+} from '../constants'
 import type {
     FloatingResource,
     LocalizedField,
@@ -126,14 +132,27 @@ export const isAppPlatform = (item: RawResourceItem): boolean => {
     return platform === RESOURCE_PLATFORM.APP || platform === RESOURCE_PLATFORM.BOTH
 }
 
-/**
- * 用户匹配一律放行。
- *
- * target_user_type（全部/Xcard/非 Xcard）与 user_sub_type（new/old/unverified_kyc/no_deposit）
- * 都是后端业务规则：是否持卡、是否入金、是否过 KYC，客户端无从判断，
- * 未登录时更是一个都算不出来。后端已按登录身份过滤，App 再猜只会误伤。
- */
-const normalizeUserScope = () => RESOURCE_USER_SCOPE.ALL
+/** target_user_type：1-全部，2-Xcard，3-非 Xcard。解析不出来按「全部」处理 */
+const normalizeTargetUser = (item: RawResourceItem): ResourceTargetUser => {
+    const value = unwrapEnum(item.target_user_type)
+    if (value === RESOURCE_TARGET_USER.XCARD) return RESOURCE_TARGET_USER.XCARD
+    if (value === RESOURCE_TARGET_USER.NON_XCARD) return RESOURCE_TARGET_USER.NON_XCARD
+    return RESOURCE_TARGET_USER.ALL
+}
+
+const KNOWN_SUB_TYPES = new Set<string>(Object.values(RESOURCE_USER_SUB_TYPE))
+
+/** user_sub_type：逗号分隔的多选，如 "new,unverified_kyc"。认不出的取值直接丢掉 */
+const normalizeUserSubTypes = (item: RawResourceItem): ResourceUserSubType[] => {
+    if (!isNonEmptyString(item.user_sub_type)) return []
+
+    const values = item.user_sub_type
+        .split(',')
+        .map((value) => value.trim().toLowerCase())
+        .filter((value): value is ResourceUserSubType => KNOWN_SUB_TYPES.has(value))
+
+    return Array.from(new Set(values))
+}
 
 const normalizeFrequencyType = (value: unknown): PopupFrequencyType => {
     const numeric = unwrapEnum(value)
@@ -199,7 +218,8 @@ const normalizeBase = (item: RawResourceItem): ResourceItem => {
         darkMode: unwrapEnum(item.is_dark_mode) === 1,
         // app_url 缺省时退回 web_url：两者多数配置里就是同一个地址
         appUrl: firstNonEmpty(item.app_url, item.web_url),
-        userScope: normalizeUserScope(),
+        targetUser: normalizeTargetUser(item),
+        userSubTypes: normalizeUserSubTypes(item),
         startAt: toTimestamp(item.start_time),
         endAt: toTimestamp(item.end_time),
         disabled: status === RESOURCE_STATUS.DRAFT || status === RESOURCE_STATUS.OFFLINE,

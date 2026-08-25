@@ -80,7 +80,7 @@ export const selectPopup = (
     popups: PopupResource[],
     context: PopupSelectionContext,
 ): PopupSelectionResult => {
-    const { page, now, isLoggedIn, state, globalFrequencyMinutes } = context
+    const { page, now, viewer, state, globalFrequencyMinutes } = context
     const rejected: { id: string; reason: PopupRejectReason }[] = []
 
     const eligible = popups
@@ -96,7 +96,7 @@ export const selectPopup = (
                 rejected.push({ id: popup.id, reason: 'schedule' })
                 return false
             }
-            if (!matchesUser(popup, isLoggedIn)) {
+            if (!matchesUser(popup, viewer)) {
                 rejected.push({ id: popup.id, reason: 'user' })
                 return false
             }
@@ -220,7 +220,7 @@ export const selectFloating = (
     floatings: FloatingResource[],
     context: Omit<PopupSelectionContext, 'globalFrequencyMinutes'>,
 ): FloatingResource | null => {
-    const { page, now, isLoggedIn, state } = context
+    const { page, now, viewer, state } = context
 
     const candidates = floatings
         .filter(
@@ -228,7 +228,7 @@ export const selectFloating = (
                 !!item.id &&
                 matchesPage(item, page) &&
                 matchesSchedule(item, now) &&
-                matchesUser(item, isLoggedIn) &&
+                matchesUser(item, viewer) &&
                 !state.floatingClosed[item.id],
         )
         .sort(compareBySort)
