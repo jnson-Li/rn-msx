@@ -114,6 +114,14 @@ export type ResourceUserSubType =
     (typeof RESOURCE_USER_SUB_TYPE)[keyof typeof RESOURCE_USER_SUB_TYPE]
 
 /**
+ * 「新用户」口径：注册多少天以内算新用户。
+ *
+ * 后端与 PM 都没给过这个数，这里先按 30 天。改口径只要改这一个常量，
+ * 但它是业务规则，正式上线前需要产品确认 —— 放在 App 里意味着改口径要发版。
+ */
+export const NEW_USER_WINDOW_DAYS = 30
+
+/**
  * 全局控频默认间隔（分钟）。
  * MRD 举例 60 分钟，但该值应由后端随列表下发；下发缺失时用这个兜底。
  */

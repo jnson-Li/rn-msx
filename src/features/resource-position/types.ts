@@ -146,12 +146,16 @@ export interface ResourceDisplayState {
 
 /**
  * 当前用户，用于人群定向判定。
- * 只放 App 确实拿得到的字段：持卡状态、入金历史、注册时长口径都不在原生侧。
+ * null 一律表示「判断不了」，上层按放行处理。
  */
 export interface ResourceViewer {
     isLoggedIn: boolean
     /** 已通过 KYC；未登录时恒为 false */
     kycVerified: boolean
+    /** 是否持有 Xcard；未取到时为 null（见 services/xcardStatus） */
+    hasXcard: boolean | null
+    /** 注册时间（ms），来自 profile 的 created_at；缺失为 null */
+    registeredAt: number | null
 }
 
 export interface PopupSelectionContext {

@@ -1,4 +1,4 @@
-import { RESOURCE_TARGET_USER, RESOURCE_USER_SUB_TYPE } from '../constants'
+import { NEW_USER_WINDOW_DAYS, RESOURCE_TARGET_USER, RESOURCE_USER_SUB_TYPE } from '../constants'
 import type { ResourcePage, ResourceUserSubType } from '../constants'
 import type { PopupResource, ResourceItem, ResourceViewer } from '../types'
 import { resolveLocalizedText } from './localizedText'
@@ -20,22 +20,48 @@ export const matchesPage = (item: ResourceItem, page: ResourcePage): boolean => 
     return item.pages.includes(page)
 }
 
+/** 三态判定：true 命中，false 不命中，null 判断不了 */
+type Verdict = boolean | null
+
+const NEW_USER_WINDOW_MS = NEW_USER_WINDOW_DAYS * 24 * 60 * 60 * 1000
+
+/** 展示用户：全部 / 仅 Xcard / 仅非 Xcard */
+const judgeTargetUser = (item: ResourceItem, viewer: ResourceViewer): Verdict => {
+    if (item.targetUser === RESOURCE_TARGET_USER.ALL) return true
+    if (viewer.hasXcard == null) return null
+
+    return item.targetUser === RESOURCE_TARGET_USER.XCARD ? viewer.hasXcard : !viewer.hasXcard
+}
+
+/** 用户子类型。no_deposit 没有数据来源，恒为「判断不了」 */
+const judgeSubType = (type: ResourceUserSubType, viewer: ResourceViewer): Verdict => {
+    if (type === RESOURCE_USER_SUB_TYPE.UNVERIFIED_KYC) return !viewer.kycVerified
+
+    if (type === RESOURCE_USER_SUB_TYPE.NEW || type === RESOURCE_USER_SUB_TYPE.OLD) {
+        if (viewer.registeredAt == null) return null
+        const isNew = Date.now() - viewer.registeredAt <= NEW_USER_WINDOW_MS
+        return type === RESOURCE_USER_SUB_TYPE.NEW ? isNew : !isNew
+    }
+
+    // no_deposit：profile 里没有入金信息，也没有「是否入过金」的接口
+    return null
+}
+
 /**
  * 用户匹配。
  *
- * 只在「能证明不匹配」时拦截，证明不了一律放行 —— 误伤（该看的人看不到）
- * 比漏放（不该看的人看到）更难被发现，也更难解释。
+ * 只在「能证明不匹配」时拦截，判断不了一律放行 —— 误伤（该看的人看不到）
+ * 比漏放更难被发现，也更难解释。
  *
- * 能判定的：
- * - 未登录：不属于任何已知人群，凡是做了定向的（非「全部」、或配了子类型）都不展示
- * - unverified_kyc：登录用户的 KYC 状态 App 是知道的
+ * 判定依据：
+ * - 未登录：不属于任何已知人群，凡是做了定向的一律不展示
+ * - Xcard / 非 Xcard：services/xcardStatus 查卡列表，count > 0 即持卡
+ * - unverified_kyc：profile 的 kyc 字段
+ * - new / old：profile 的 created_at 配 NEW_USER_WINDOW_DAYS 口径
+ * - no_deposit：没有数据来源，恒放行
  *
- * 判定不了的（需要后端过滤）：
- * - Xcard / 非 Xcard：App 原生侧没有任何持卡状态，Xcard 整块在 webview 里
- * - new / old：缺少「注册多久算新用户」的口径
- * - no_deposit：App 没有入金历史
- *
- * 因此登录用户的 Xcard 定向目前仍然会漏放，必须由 client 接口按登录身份过滤。
+ * user_sub_type 是「命中任意一个即可」，所以只有当每一条都能判定
+ * 且都不成立时才拦得住 —— 例如 "no_deposit,new" 会因为 no_deposit 判不了而放行。
  */
 export const matchesUser = (item: ResourceItem, viewer: ResourceViewer): boolean => {
     const targeted = item.targetUser !== RESOURCE_TARGET_USER.ALL || item.userSubTypes.length > 0
@@ -43,24 +69,14 @@ export const matchesUser = (item: ResourceItem, viewer: ResourceViewer): boolean
     // 未登录用户不属于任何人群，定向投放一律不展示
     if (targeted && !viewer.isLoggedIn) return false
 
-    // 子类型是「命中任意一个即可」，所以只有当每一条都能判定且都不成立时才能拦
+    if (judgeTargetUser(item, viewer) === false) return false
+
     if (item.userSubTypes.length > 0) {
-        const allDecidable = item.userSubTypes.every(isDecidableSubType)
-        if (allDecidable && !item.userSubTypes.some((type) => matchesSubType(type, viewer))) {
-            return false
-        }
+        const verdicts = item.userSubTypes.map((type) => judgeSubType(type, viewer))
+        const allDecidable = verdicts.every((verdict) => verdict != null)
+        if (allDecidable && !verdicts.some(Boolean)) return false
     }
 
-    return true
-}
-
-/** App 能自行判定的子类型，其余交给后端 */
-const isDecidableSubType = (type: ResourceUserSubType) =>
-    type === RESOURCE_USER_SUB_TYPE.UNVERIFIED_KYC
-
-const matchesSubType = (type: ResourceUserSubType, viewer: ResourceViewer): boolean => {
-    if (type === RESOURCE_USER_SUB_TYPE.UNVERIFIED_KYC) return !viewer.kycVerified
-    // 判定不了的一律算命中，避免误伤
     return true
 }
 

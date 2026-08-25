@@ -11,7 +11,7 @@ import {
     hydrateDisplayState,
     updateDisplayState,
 } from '../services/resourceRuntime'
-import type { FloatingResource } from '../types'
+import type { FloatingResource, ResourceViewer } from '../types'
 import { selectFloating } from '../utils/popupSelector'
 import useResourceViewer from './useResourceViewer'
 
@@ -23,7 +23,7 @@ import useResourceViewer from './useResourceViewer'
  * 这里先按「关闭即长期不再展示」处理，关闭状态随展示历史一起持久化。
  */
 export const useFloatingResource = (page: ResourcePage) => {
-    const viewer = useResourceViewer()
+    const { viewer, resolveViewer } = useResourceViewer()
     const userEmail = useSelector(
         (state: { user: { userInfo?: { email?: string } } }) => state.user.userInfo?.email || '',
     )
@@ -35,16 +35,21 @@ export const useFloatingResource = (page: ResourcePage) => {
 
     floatingRef.current = floating
 
+    // 补齐持卡状态后的 viewer，只由下面的 run() 写入。
+    // 不能在渲染期同步回 viewer，否则关闭浮窗后重新选择会退回没有持卡状态的版本。
+    // 登录态或 KYC 变化时 resolveViewer 的引用会变，focus effect 会重新解析一次。
+    const viewerRef = useRef<ResourceViewer>(viewer)
+
     const evaluate = useCallback(() => {
         setFloating(
             selectFloating(candidatesRef.current, {
                 page,
                 now: Date.now(),
-                viewer,
+                viewer: viewerRef.current,
                 state: getDisplayState(),
             }),
         )
-    }, [page, viewer])
+    }, [page])
 
     useFocusEffect(
         useCallback(() => {
@@ -57,6 +62,10 @@ export const useFloatingResource = (page: ResourcePage) => {
                 const bundle = await loadResourceBundle(page)
                 if (cancelled) return
 
+                // 持卡状态要在选择之前拿到，否则「仅 Xcard」的浮窗会被放给非持卡用户
+                viewerRef.current = await resolveViewer(bundle.floatings)
+                if (cancelled) return
+
                 candidatesRef.current = bundle.floatings
                 evaluate()
             }
@@ -66,7 +75,7 @@ export const useFloatingResource = (page: ResourcePage) => {
             return () => {
                 cancelled = true
             }
-        }, [evaluate, page, scopeKey]),
+        }, [evaluate, page, resolveViewer, scopeKey]),
     )
 
     const close = useCallback(() => {

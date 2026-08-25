@@ -53,7 +53,7 @@ export const useResourcePopup = (page: ResourcePage) => {
     const { i18n } = useTranslation()
     const { showModal, hideModal } = useModalStack() as unknown as ModalStackApi
     const { forceUpgradeVisible } = useAppVersionGate()
-    const viewer = useResourceViewer()
+    const { viewer, resolveViewer } = useResourceViewer()
     const userEmail = useSelector(
         (state: { user: { userInfo?: { email?: string } } }) => state.user.userInfo?.email || '',
     )
@@ -90,10 +90,14 @@ export const useResourcePopup = (page: ResourcePage) => {
                     hasRenderableContent(item, theme === 'dark', i18n.language),
                 )
 
+                // 持卡状态要在选择之前拿到，否则「仅 Xcard」的弹窗会被放给非持卡用户
+                const resolvedViewer = await resolveViewer(renderable)
+                if (cancelled) return
+
                 const { popup, resetCycle } = selectPopup(renderable, {
                     page,
                     now,
-                    viewer,
+                    viewer: resolvedViewer,
                     state,
                     globalFrequencyMinutes: bundle.globalFrequencyMinutes,
                 })
@@ -145,6 +149,7 @@ export const useResourcePopup = (page: ResourcePage) => {
             hideModal,
             i18n.language,
             viewer,
+            resolveViewer,
             page,
             scopeKey,
             showModal,
