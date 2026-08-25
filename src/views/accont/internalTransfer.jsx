@@ -418,14 +418,17 @@ export default function InternalTransferScreen({ route, navigation }) {
     const validateUidField = useCallback(
         (value) => {
             const currentValue = String(value || '').trim()
+            const uidLength = currentValue.length
+            const isValidUidLength = uidLength >= 1 && uidLength <= 6
+
             if (focusedFieldRef.current === 'uid') {
-                if (currentValue.length === 6) {
+                if (isValidUidLength) {
                     return validateRecipient(currentValue)
                 }
                 return true
             }
             if (!currentValue) return t('internal_transfer_uid_placeholder')
-            if (currentValue.length !== 6) return t('internal_transfer_uid_placeholder')
+            if (!isValidUidLength) return t('internal_transfer_uid_placeholder')
             return validateRecipient(currentValue)
         },
         [t, validateRecipient],
@@ -441,8 +444,11 @@ export default function InternalTransferScreen({ route, navigation }) {
                 return
             }
 
-            if (recipientType === 'uid' && rawValue.length !== 6) {
-                return
+            if (recipientType === 'uid') {
+                const uidLength = rawValue.length
+                if (uidLength < 1 || uidLength > 6) {
+                    return
+                }
             }
 
             if (recipientType === 'email' && !EMAIL_PATTERN.test(rawValue)) {
@@ -529,7 +535,7 @@ export default function InternalTransferScreen({ route, navigation }) {
         ],
     )
 
-    /** 输入过程中触发：UID 满 6 位 / 邮箱合法后防抖请求；变更则取消上次并重新请求 */
+    /** 输入过程中触发：UID 1–6 位 / 邮箱合法后防抖请求；变更则取消上次并重新请求 */
     const handleRecipientValueChange = useCallback(
         (nextValue) => {
             const value = String(nextValue || '')
@@ -551,8 +557,11 @@ export default function InternalTransferScreen({ route, navigation }) {
             setRecipientInputCollapsed(false)
 
             if (recipientType === 'uid') {
-                if (value.length === 6) {
-                    lookupRecipient(value)
+                if (value.length >= 1 && value.length <= 6) {
+                    recipientLookupTimerRef.current = setTimeout(() => {
+                        recipientLookupTimerRef.current = null
+                        lookupRecipient(value)
+                    }, 400)
                 }
                 return
             }

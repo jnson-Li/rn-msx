@@ -21,6 +21,7 @@ import {
     normalizeSearchMiniTickerItem,
     normalizeSearchMiniTickerList,
     resolveSearchMiniTickerCategoryHint,
+    resolveSearchProduct,
 } from '@/features/market/realtime/searchMiniTicker'
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { favoriteAdd, favoriteDelete } from '@/api/us-trade'
@@ -264,15 +265,35 @@ const TradingItem = ({
             ? `${Number(change).toFixed(2)}%`
             : '0.00%'
     const showFavorite = category !== 'crypto'
-    const product = item.product ?? (category === 'crypto' ? 3 : category === 'contract' ? 2 : 1)
+    const product = resolveSearchProduct(category, item) ?? 1
     const symbolItem = { ...item, product }
     const activeCategoryKey =
         category === 'crypto' ? 'crypto' : category === 'contract' ? 'crypto_futures' : 'rwa'
-    const primarySymbol = getMarketRowPrimarySymbol(symbolItem, activeCategoryKey)
+    // 搜索「合约」分区：展示 symbol+sub_symbol，并一律打永续（不走行情共用规则）
+    const isSearchContractSection = category === 'contract'
+    const searchContractDisplaySymbol = (() => {
+        const base = String(item?.symbol ?? '').trim()
+        const quote = String(item?.sub_symbol || '')
+            .replace('/', '')
+            .trim()
+        if (!base) return ''
+        if (!quote) return base
+        if (base.toUpperCase().endsWith(quote.toUpperCase())) return base
+        return `${base}${quote}`
+    })()
+    const primarySymbol = isSearchContractSection
+        ? searchContractDisplaySymbol
+        : getMarketRowPrimarySymbol(symbolItem, activeCategoryKey)
     const subtitleText = getMarketRowSubtitle(symbolItem, language)
-    const showUsdtSuffix = shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
-    const showPerpetualTag = shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
-    const useStackedLayout = usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
+    const showUsdtSuffix = isSearchContractSection
+        ? false
+        : shouldShowMarketRowUsdtSuffix(symbolItem, activeCategoryKey)
+    const showPerpetualTag = isSearchContractSection
+        ? true
+        : shouldShowMarketRowPerpetualTag(symbolItem, activeCategoryKey)
+    const useStackedLayout = isSearchContractSection
+        ? true
+        : usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
     const highlightColor = colors.colorTextGreenDeep
     const rowItem = useMemo(
         () => normalizeSearchMiniTickerItem(item, category) || { ...item, __searchCategory: category },
