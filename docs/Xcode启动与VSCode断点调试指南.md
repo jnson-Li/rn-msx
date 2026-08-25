@@ -19,21 +19,33 @@
 yarn install
 ```
 
-## 二、安装 Metro 兼容依赖
+## 二、在工程外安装 Metro 兼容依赖
 
 VSCode React Native Tools 某些版本会调用 React Native CLI 启动包生成工具。当前项目是 Expo 工程，但该工具仍会检查 `@react-native/metro-config`。
 
-必须安装与当前 RN 版本匹配的依赖：
+当前先采用临时外部安装方案，不修改本工程的 `package.json` 和 `yarn.lock`。
+
+由于 Node.js 会从当前工程目录向父级目录查找依赖，外部依赖目录必须是当前工程的父级目录。以当前目录结构为例，在 `MSX_RN` 目录执行：
 
 ```bash
+cd /Users/chenlei/Documents/MSX_RN
 yarn add -D @react-native/metro-config@0.83.4
 ```
 
-注意：报错中提到的是 `@react-native/metro-config`，不是普通的 `metro-config`。团队成员安装后应提交 `package.json` 和 `yarn.lock` 的变更，其他成员只需执行：
+注意：报错中提到的是 `@react-native/metro-config`，不是普通的 `metro-config`。该命令会修改上一级 `MSX_RN` 目录的 `package.json` 和 `yarn.lock`，不会修改 `mystks_react_native` 工程文件。
+
+如果把依赖安装在与工程无关的目录，例如 `~/metro-debug-deps`，Node.js 不会自动查找到它，VSCode 仍会报找不到模块。
+
+安装后可在当前工程验证解析路径：
 
 ```bash
-yarn install
+cd /Users/chenlei/Documents/MSX_RN/mystks_react_native
+node -p "require.resolve('@react-native/metro-config')"
 ```
+
+输出路径应指向父级目录下的 `node_modules/@react-native/metro-config`。
+
+这是本地调试临时方案，不建议作为长期团队依赖管理方式。长期方案应将依赖安装在本工程并提交 `package.json`、`yarn.lock`。
 
 项目自身的 Metro 配置仍然使用 `expo/metro-config`，见根目录 `metro.config.js`，不要把它替换成 React Native 默认配置。
 
@@ -118,13 +130,14 @@ Debug server host & port: 127.0.0.1:8089
 
 ### 1. Cannot resolve `@react-native/metro-config`
 
-执行：
+确认依赖安装在当前工程的父级目录，并执行：
 
 ```bash
+cd /Users/chenlei/Documents/MSX_RN
 yarn add -D @react-native/metro-config@0.83.4
 ```
 
-然后重启 VSCode，并执行 `yarn install`。
+然后重启 VSCode。不要在当前 `mystks_react_native` 目录执行安装，也不要手动修改当前工程的 `package.json`。
 
 ### 2. VSCode 日志出现“正在启动包生成工具”
 
