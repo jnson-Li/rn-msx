@@ -28,7 +28,7 @@ VSCode React Native Tools 某些版本会调用 React Native CLI 启动包生成
 由于 Node.js 会从当前工程目录向父级目录查找依赖，外部依赖目录必须是当前工程的父级目录。以当前目录结构为例，在 `MSX_RN` 目录执行：
 
 ```bash
-cd /Users/chenlei/Documents/MSX_RN
+cd ..
 yarn add -D @react-native/metro-config@0.83.4
 ```
 
@@ -39,7 +39,7 @@ yarn add -D @react-native/metro-config@0.83.4
 安装后可在当前工程验证解析路径：
 
 ```bash
-cd /Users/chenlei/Documents/MSX_RN/mystks_react_native
+cd <项目根目录>
 node -p "require.resolve('@react-native/metro-config')"
 ```
 
@@ -133,7 +133,7 @@ Debug server host & port: 127.0.0.1:8089
 确认依赖安装在当前工程的父级目录，并执行：
 
 ```bash
-cd /Users/chenlei/Documents/MSX_RN
+cd ..
 yarn add -D @react-native/metro-config@0.83.4
 ```
 
