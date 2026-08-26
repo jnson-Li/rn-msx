@@ -252,17 +252,13 @@ const isDuplicateNotification = (key) => {
     return false
 }
 
-// 冷启动会先进 SplashScreenPage，动画结束后 AnimatedSplashScreen.launch() 会
-// navigation.reset 到 Advertisement / BottomTabs（Advertisement 之后还会再 reset 一次）。
-// 这个 reset 会把我们提前跳好的页面整个冲掉，表现为「先到目标页，约 1 秒后弹回首页」。
-// 所以不能只等 navigationRef.isReady()（容器一挂载就为 true），必须等启动流程 reset 完。
-const BOOTSTRAP_ROUTE_NAMES = new Set(['SplashScreenPage', 'Advertisement'])
+// 冷启动 initialRoute 是 BottomTabs。Advertisement 仍可能作为中间页，热启动则立刻通过。
+const BOOTSTRAP_ROUTE_NAMES = new Set(['Advertisement'])
 
 const waitForNavigationReady = async () => {
     const deadline = Date.now() + NAVIGATION_READY_TIMEOUT
     while (Date.now() < deadline) {
-        // getCurrentRoute 取的是最内层聚焦路由：启动期是 SplashScreenPage/Advertisement，
-        // 落到 BottomTabs 之后变成具体 tab；热启动时本来就不在启动路由上，会立刻通过
+        // getCurrentRoute 取的是最内层聚焦路由：落到 BottomTabs 之后变成具体 tab
         if (
             navigationRef.isReady() &&
             !BOOTSTRAP_ROUTE_NAMES.has(navigationRef.getCurrentRoute()?.name)
@@ -419,12 +415,84 @@ const requestNotificationPermission = async () => {
     }
 }
 
+/** 等系统权限框消失后 App 回到前台；超时兜底，避免一直卡住 */
+const waitUntilAppActive = (timeoutMs) => {
+    if (AppState.currentState === 'active') return Promise.resolve()
+
+    return new Promise((resolve) => {
+        let settled = false
+        const finish = () => {
+            if (settled) return
+            settled = true
+            subscription.remove()
+            clearTimeout(timer)
+            resolve()
+        }
+
+        const subscription = AppState.addEventListener('change', (nextState) => {
+            if (nextState === 'active') finish()
+        })
+        const timer = setTimeout(finish, timeoutMs)
+    })
+}
+
+/**
+ * 错开 iOS 网络权限框和通知权限框：
+ * 不关心网络是否可用，只等网络框出现并被点掉（或确认它不会出现）。
+ */
+const waitForIosPermissionGap = async () => {
+    const NETWORK_ALERT_APPEAR_MS = 2000
+    const NETWORK_ALERT_DISMISS_MS = 60 * 1000
+
+    if (AppState.currentState !== 'active') {
+        await waitUntilAppActive(NETWORK_ALERT_DISMISS_MS)
+        return
+    }
+
+    const networkAlertAppeared = await new Promise((resolve) => {
+        let settled = false
+        const finish = (appeared) => {
+            if (settled) return
+            settled = true
+            subscription.remove()
+            clearTimeout(timer)
+            resolve(appeared)
+        }
+
+        const subscription = AppState.addEventListener('change', (nextState) => {
+            if (nextState === 'inactive' || nextState === 'background') finish(true)
+        })
+        const timer = setTimeout(() => finish(false), NETWORK_ALERT_APPEAR_MS)
+    })
+
+    if (networkAlertAppeared) {
+        await waitUntilAppActive(NETWORK_ALERT_DISMISS_MS)
+    }
+}
+
+/** 首次安装未询问过通知权限时：等网络框过完再弹通知。已授权/已拒绝不会再弹。 */
+const requestIosNotificationPermissionSequenced = async () => {
+    if (Platform.OS !== 'ios') return
+    try {
+        const { status } = await Notifications.getPermissionsAsync()
+        if (status !== 'undetermined') return
+        await waitForIosPermissionGap()
+        await Notifications.requestPermissionsAsync()
+    } catch (error) {
+        console.warn('[jpush] request iOS notification permission failed:', error)
+    }
+}
+
 /**
  * 进项目时调用一次（组件挂载后，保证通知点击事件回调正常）
  * 只有登录用户才开推送：未登录时不初始化 SDK，并把上一次登录遗留的通道关掉
  */
 export const initJPush = async () => {
     if (isInitialized) return
+
+    // 未登录也要申请一次系统通知权限；等网络框结束后再弹，避免叠框。
+    // 已询问过则 request 是空操作。SDK 初始化仍只在登录后走。
+    await requestIosNotificationPermissionSequenced()
 
     if (!(await hasLoginToken())) {
         console.log('[jpush] 未登录，跳过初始化')
