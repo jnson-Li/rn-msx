@@ -21,7 +21,6 @@ import ScreenQrcode from '@/views/screenqrcode'
 import Guide from '@/views/guide'
 import Login from '@/views/login'
 import Advertisement from '@/views/advertisement'
-import SplashScreenPage from '@/views/splash-screen'
 import StocksDetails from '@/views/spot-stocks/components/StocksDetails'
 import NewsDetails from '@/views/news/details'
 import Announcement from '@/views/announcement'
@@ -103,13 +102,6 @@ function withSafeArea(Component, safeAreaProps) {
 
 export const publicRoutes = [
     {
-        routeName: 'SplashScreenPage',
-        component: SplashScreenPage,
-        title: 'SplashScreenPage',
-        headerShown: false,
-        presentation: 'card',
-    },
-    {
         routeName: 'BottomTabs',
         component: BottomTabs,
         title: 'Tabs',
@@ -117,6 +109,7 @@ export const publicRoutes = [
         presentation: 'card',
         animation: 'none',
         useLayout: true,
+        hideSplashOnMount: true,
     },
     {
         routeName: 'Guide',
