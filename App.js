@@ -1,4 +1,4 @@
-// import SplashScreenPage from '@/views/globalpage/splash-screen'
+import { useFonts } from 'expo-font'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import RootRouter from '@/navigation'
@@ -24,6 +24,17 @@ import ModalStackProvider from '@/components/ModalStackProvider'
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true
 // bootstrapApiDomain()
 export default function App() {
+    const [fontsLoaded, fontError] = useFonts({
+        iconfont: require('@/assets/iconfont/iconfont.ttf'),
+        androidFont: require('@/assets/fonts/NotoSansSC-Regular.ttf'),
+        androidFontMedium: require('@/assets/fonts/NotoSansSCVariableFontwght.ttf'),
+        TestMartinaPlantijn: require('@/assets/fonts/TestMartinaPlantijn.otf'),
+        MaisonNeueMedium: require('@/assets/fonts/MaisonNeueMedium.otf'),
+        MaisonNeueBook: require('@/assets/fonts/MaisonNeueBook.otf'),
+        MaisonNeueDemi: require('@/assets/fonts/MaisonNeueDemi.otf'),
+    })
+    const fontsReady = fontsLoaded || !!fontError
+
     return (
         <Provider store={appStore}>
             <PersistGate loading={null} persistor={persistor}>
@@ -40,7 +51,7 @@ export default function App() {
                                 <ModalStackProvider>
                                     <AppVersionGateProvider>
                                         <WebViewSync />
-                                        <RootRouter />
+                                        {fontsReady ? <RootRouter /> : null}
                                     </AppVersionGateProvider>
                                 </ModalStackProvider>
                             </WebViewProvider>

@@ -186,13 +186,11 @@ export default ({ config }) => {
                 'expo-splash-screen',
                 {
                     backgroundColor: '#ffffff',
-                    android: {
-                        drawable: {
-                            icon: './assets/splash-transparent.xml',
-                            darkIcon: './assets/splash-transparent.xml',
-                        },
-                    },
+                    image: './src/assets/images/msxLogo.png',
+                    imageWidth: 136,
+                    resizeMode: 'contain',
                     dark: {
+                        image: './src/assets/images/msxLogo_dark.png',
                         backgroundColor: '#000000',
                     },
                 },
