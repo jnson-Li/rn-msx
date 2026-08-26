@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,7 @@ import {
     RESOURCE_POPUP_MODAL_PRIORITY,
 } from '../constants'
 import type { ResourcePage } from '../constants'
+import type { PopupResource } from '../types'
 import { buildDisplayScopeKey } from '../services/resourceDisplayStore'
 import { loadResourceBundle } from '../services/resourceRepository'
 import { openResourceLink } from '../services/resourceRouter'
@@ -22,6 +23,7 @@ import { hydrateDisplayState, updateDisplayState } from '../services/resourceRun
 import { resolveLocalizedText } from '../utils/localizedText'
 import { pruneDisplayState, recordPopupShown, selectPopup } from '../utils/popupSelector'
 import { hasRenderableContent } from '../utils/resourceMatching'
+import usePopupImpression from './usePopupImpression'
 import useResourceViewer from './useResourceViewer'
 
 /**
@@ -37,6 +39,8 @@ interface ModalStackApi {
         content: ReactNode
     }) => void
     hideModal: (id: string) => void
+    /** 当前栈顶弹窗 id；栈里非栈顶的弹窗会被上层遮罩盖住，等于没展示 */
+    topModalId: string | null
 }
 
 /**
@@ -51,7 +55,7 @@ interface ModalStackApi {
  */
 export const useResourcePopup = (page: ResourcePage) => {
     const { i18n } = useTranslation()
-    const { showModal, hideModal } = useModalStack() as unknown as ModalStackApi
+    const { showModal, hideModal, topModalId } = useModalStack() as unknown as ModalStackApi
     const { forceUpgradeVisible } = useAppVersionGate()
     const { viewer, resolveViewer } = useResourceViewer()
     const userEmail = useSelector(
@@ -59,6 +63,34 @@ export const useResourcePopup = (page: ResourcePage) => {
     )
     const theme = useSelector((state: { user: { theme: string } }) => state.user.theme)
     const scopeKey = buildDisplayScopeKey(userEmail)
+
+    // 选中但尚未确认曝光的弹窗。频控只有在 usePopupImpression 判定「真的看见了」之后才写入
+    const pendingRef = useRef<{ popup: PopupResource; now: number; resetCycle: boolean } | null>(
+        null,
+    )
+
+    const { commit, arm } = usePopupImpression({
+        modalId: RESOURCE_POPUP_MODAL_ID,
+        topModalId,
+        onImpression: () => {
+            const pending = pendingRef.current
+            if (!pending) return
+            pendingRef.current = null
+
+            // MRD 3.5 第 14 步：实际展示成功后才写展示历史
+            updateDisplayState((current) =>
+                recordPopupShown(current, pending.popup, pending.now, pending.resetCycle),
+            )
+
+            // 「每 N 小时」「每用户一次」的频控要跨设备生效，展示后回报给后端。
+            // 未登录用户没有身份可记，只靠本地历史。
+            if (viewer.isLoggedIn && pending.popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER) {
+                void reportPopupShown(pending.popup.id).catch((error) => {
+                    console.warn('[resource-position] 弹窗曝光回报失败', pending.popup.id, error)
+                })
+            }
+        },
+    })
 
     useFocusEffect(
         useCallback(() => {
@@ -104,7 +136,15 @@ export const useResourcePopup = (page: ResourcePage) => {
 
                 if (cancelled || !popup) return
 
-                const close = () => hideModal(RESOURCE_POPUP_MODAL_ID)
+                // 曝光先挂起，等 usePopupImpression 确认真的看见了再写频控
+                pendingRef.current = { popup, now, resetCycle }
+                arm()
+
+                const close = () => {
+                    // 用户能点关闭就说明看见了，不必等满 300ms
+                    commit()
+                    hideModal(RESOURCE_POPUP_MODAL_ID)
+                }
 
                 showModal({
                     id: RESOURCE_POPUP_MODAL_ID,
@@ -125,26 +165,19 @@ export const useResourcePopup = (page: ResourcePage) => {
                         />
                     ),
                 })
-
-                // MRD 3.5 第 14 步：实际展示成功后才写展示历史
-                updateDisplayState((current) => recordPopupShown(current, popup, now, resetCycle))
-
-                // 「每 N 小时」「每用户一次」的频控要跨设备生效，展示后回报给后端。
-                // 未登录用户没有身份可记，只靠本地历史。
-                if (viewer.isLoggedIn && popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER) {
-                    void reportPopupShown(popup.id).catch((error) => {
-                        console.warn('[resource-position] 弹窗曝光回报失败', popup.id, error)
-                    })
-                }
             }
 
             void run()
 
             return () => {
                 cancelled = true
+                // 没看满就离开：丢掉这次曝光，下次进页面重新选，不补记
+                pendingRef.current = null
                 hideModal(RESOURCE_POPUP_MODAL_ID)
             }
         }, [
+            arm,
+            commit,
             forceUpgradeVisible,
             hideModal,
             i18n.language,
