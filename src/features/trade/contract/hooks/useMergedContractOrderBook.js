@@ -120,15 +120,15 @@ function hasValidUpdateId(value) {
     return Number.isFinite(value) && value >= 0
 }
 
-// 盘口中间价：大字标记价、小字最新价。内部盘口仍按快照/WS 的 currentPrice→midPrice、markPrice→midPriceSub 存储。
+// 盘口中间价：大字最新价、小字标记价。内部盘口仍按快照/WS 的 currentPrice→midPrice、markPrice→midPriceSub 存储。
 function resolveContractMidPrices(book, market) {
     if (!book) return book
     const markPrice = market?.markPrice ?? book.midPriceSub ?? null
     const lastPrice = market?.latestPrice ?? book.midPrice ?? null
     return {
         ...book,
-        midPrice: markPrice,
-        midPriceSub: lastPrice,
+        midPrice: lastPrice,
+        midPriceSub: markPrice,
     }
 }
 
@@ -475,7 +475,7 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
         setSelectedStep: setOrderBookPriceStep,
         asks: displayOrderBook?.asks ?? [],
         bids: displayOrderBook?.bids ?? [],
-        latestPrice: displayOrderBook?.midPriceSub ?? null,
+        latestPrice: displayOrderBook?.midPrice ?? null,
         midPrice: displayOrderBook?.midPrice ?? null,
         midPriceSub: displayOrderBook?.midPriceSub ?? null,
         serverAggregated: true,
