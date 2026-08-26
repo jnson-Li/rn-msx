@@ -4,6 +4,7 @@ import { AppState, DeviceEventEmitter, Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import MTPush from 'mtpush-react-native'
 import Constants from 'expo-constants'
+import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
 import pkg from '../../package.json'
 import i18n from '@/utils/i18n'
@@ -431,6 +432,13 @@ export const initJPush = async () => {
         // Android 的 stopPush 是持久化的，这里重复调不会有副作用；
         // iOS 上一轮登出已经 unregister 过，这次再兜一次防止中途装了新版本
         await stopPushDelivery()
+        return
+    }
+
+    // iOS 模拟器无法完成 APNs 设备注册，MTPush 不会返回 registrationID。
+    // 提前跳过可以避免无意义的长连接重试；推送功能请在真实 iPhone 上验证。
+    if (Platform.OS === 'ios' && !Device.isDevice) {
+        console.log('[jpush] iOS 模拟器不支持推送注册，跳过初始化')
         return
     }
 
