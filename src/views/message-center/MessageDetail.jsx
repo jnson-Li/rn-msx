@@ -119,22 +119,14 @@ const MessageDetail = ({ route }) => {
     const [loadError, setLoadError] = useState(false)
     const [isEmpty, setIsEmpty] = useState(false)
     const { t, i18n } = useTranslation()
-    const {
-        alias,
-        title,
-        id,
-        uniqueId,
-        classKey,
-        ctime,
-        app_url: routeAppUrl,
-    } = route?.params ?? {}
+    const { alias, title, id, uniqueId, classKey, ctime } = route?.params ?? {}
     const { width } = useWindowDimensions()
     const contentWidth = Math.max(width - CONTENT_HORIZONTAL_PADDING * 2, 0)
     // 列表页带过来的消息时间优先。帮助中心文章接口只返回文章自己的 publishTime，
     // 那是「文章发布时刻」，跟列表展示的「消息时刻」不是同一个时间，不对齐两页会打架。
     // 没有时间时 formatRelativeTime 返回空串，此时整行不渲染，避免只剩「发布于」。
     const publishedAt = formatRelativeTime(toMillis(ctime) ?? messageDetails?.actualCtime, t)
-    const rawAppUrl = routeAppUrl || messageDetails?.app_url || ''
+    const rawAppUrl = messageDetails?.app_url || ''
     const appUrl = normalizeAppUrl(rawAppUrl)
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
@@ -246,7 +238,7 @@ const MessageDetail = ({ route }) => {
             const res = uniqueId
                 ? await getArticlDetail(i18n.language, uniqueId)
                 : alias && classKey
-                  ? await getMessageDetail({classKey, alias, langKey: i18n.language })
+                  ? await getMessageDetail({ classKey, alias, langKey: i18n.language })
                   : classKey && id != null
                     ? await getMessageDetail({ classKey, id, langKey: i18n.language })
                     : await getArticlDetail(i18n.language, id)
