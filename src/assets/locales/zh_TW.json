@@ -1415,6 +1415,7 @@
     "web_game_missing_h5_url": "該應用未配置 H5 (webUrl) 地址",
     "web_game_load_app_failed": "無法載入應用資訊，請稍後重試",
     "web_game_msx_account": "資金帳戶",
+    "web_game_ai_quant_deposit": "AI量化儲值",
     "date_range_picker_title": "時間篩選",
     "date_range_picker_last_7_days": "最近7天",
     "date_range_picker_last_30_days": "最近30天",

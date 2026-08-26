@@ -1421,6 +1421,7 @@
     "web_game_missing_h5_url": "This app has no H5 game URL configured (webUrl)",
     "web_game_load_app_failed": "Unable to load app information. Please try again later.",
     "web_game_msx_account": "Fund Account",
+    "web_game_ai_quant_deposit": "AI Quant Deposit",
     "date_range_picker_title": "Time Filter",
     "date_range_picker_last_7_days": "Last 7 Days",
     "date_range_picker_last_30_days": "Last 30 Days",

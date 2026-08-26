@@ -1385,6 +1385,7 @@
     "web_game_missing_h5_url": "Esta app no tiene configurada la URL del juego H5 (webUrl)",
     "web_game_load_app_failed": "No se pudo cargar la información de la app. Inténtalo más tarde.",
     "web_game_msx_account": "Cuenta de fondos",
+    "web_game_ai_quant_deposit": "Recarga AI Quant",
     "date_range_picker_title": "Filtro de tiempo",
     "date_range_picker_last_7_days": "Últimos 7 días",
     "date_range_picker_last_30_days": "Últimos 30 días",

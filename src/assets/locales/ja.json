@@ -1404,6 +1404,7 @@
     "web_game_missing_h5_url": "このアプリには H5 ゲーム URL（webUrl）が設定されていません",
     "web_game_load_app_failed": "アプリ情報を読み込めません。後でもう一度お試しください",
     "web_game_msx_account": "資金アカウント",
+    "web_game_ai_quant_deposit": "AIクオンツ入金",
     "date_range_picker_title": "期間フィルター",
     "date_range_picker_last_7_days": "過去7日間",
     "date_range_picker_last_30_days": "過去30日間",

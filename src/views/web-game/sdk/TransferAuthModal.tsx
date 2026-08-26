@@ -218,10 +218,10 @@ export function TransferAuthModal({
         !isBlocked
     const codeValid = !needs2FA || /^\d{6}$/.test(verificationCode)
     const confirmDisabled = loading || precheckLoading || isBlocked || !codeValid
-    const transferTargetName =
-        request?.type === 'deposit'
-            ? (appInfo?.extraInfo?.displayName ?? request?.appId ?? '')
-            : t('web_game_msx_account')
+    const transferTargetName = t('web_game_ai_quant_deposit')
+    // request?.type === 'deposit'
+    //     ? (appInfo?.extraInfo?.displayName ?? request?.appId ?? '')
+    //     : t('web_game_msx_account')
 
     useEffect(() => {
         if (visible) {
@@ -402,32 +402,32 @@ export function TransferAuthModal({
                     )}
 
                     {request?.type === 'deposit' ? (
-                    <View style={baseStyles.actions}>
-                        <AppButton
-                            type="darkgray"
-                            themeOverride={theme}
-                            className="flex-1 rounded-full"
-                            style={baseStyles.actionBtn}
-                            disabled={loading}
-                            onPress={onCancel}
-                        >
-                            {displayInfo?.cancelText ?? t('colisting_general_btn_cancel')}
-                        </AppButton>
-
-                        {!isBlocked ? (
+                        <View style={baseStyles.actions}>
                             <AppButton
-                                type="contrast"
+                                type="darkgray"
                                 themeOverride={theme}
                                 className="flex-1 rounded-full"
                                 style={baseStyles.actionBtn}
-                                loading={loading}
-                                disabled={confirmDisabled}
-                                onPress={onConfirm}
+                                disabled={loading}
+                                onPress={onCancel}
                             >
-                                {displayInfo?.confirmText ?? t('web_game_transfer_confirm')}
+                                {displayInfo?.cancelText ?? t('colisting_general_btn_cancel')}
                             </AppButton>
-                        ) : null}
-                    </View>
+
+                            {!isBlocked ? (
+                                <AppButton
+                                    type="contrast"
+                                    themeOverride={theme}
+                                    className="flex-1 rounded-full"
+                                    style={baseStyles.actionBtn}
+                                    loading={loading}
+                                    disabled={confirmDisabled}
+                                    onPress={onConfirm}
+                                >
+                                    {displayInfo?.confirmText ?? t('web_game_transfer_confirm')}
+                                </AppButton>
+                            ) : null}
+                        </View>
                     ) : !isBlocked ? (
                         <View style={baseStyles.autoSubmitLoader}>
                             <ActivityIndicator size="small" color={colors.loader} />
