@@ -4,6 +4,25 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
 
+function LabeledBody({ label, children, style }) {
+    return (
+        <AppText
+            className="font-[400] text-[--color-text]"
+            style={[styles.body, style]}
+            useFontForAllLanguages
+        >
+            <AppText
+                fontFamily="semibold"
+                className="font-[600] text-[--color-text]"
+                useFontForAllLanguages
+            >
+                {label}
+            </AppText>
+            {children}
+        </AppText>
+    )
+}
+
 /**
  * @param {Object} props
  * @param {boolean} props.visible
@@ -43,35 +62,34 @@ export default function CostPriceExplainModal({ visible, onClose }) {
                         showsVerticalScrollIndicator={true}
                         bounces={false}
                     >
+                        <LabeledBody label={t('stonks_cost_price_modal_rule_label')}>
+                            {t('stonks_cost_price_modal_rule_text')}
+                        </LabeledBody>
                         <AppText
                             className="font-[400] text-[--color-text]"
-                            style={styles.body}
-                            useFontForAllLanguages
-                        >
-                            {t('stonks_cost_price_modal_p1')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="font-[500] text-[--color-text]"
-                            style={[styles.body, styles.bodyGap]}
+                            style={[styles.body, styles.formulaGap]}
                             useFontForAllLanguages
                         >
                             {t('stonks_cost_price_modal_formula')}
                         </AppText>
-                        <AppText
-                            className="font-[400] text-[--color-text]"
-                            style={[styles.body, styles.bodyGap]}
-                            useFontForAllLanguages
+                        <LabeledBody
+                            label={t('stonks_cost_price_modal_buy_label')}
+                            style={styles.bodyGap}
                         >
-                            {t('stonks_cost_price_modal_formula_update')}
-                        </AppText>
-                        <AppText
-                            className="font-[400] text-[--color-text]"
-                            style={[styles.body, styles.bodyGap]}
-                            useFontForAllLanguages
+                            {t('stonks_cost_price_modal_buy_text')}
+                        </LabeledBody>
+                        <LabeledBody
+                            label={t('stonks_cost_price_modal_dash_label')}
+                            style={styles.bodyGap}
                         >
-                            {t('stonks_cost_price_modal_p4')}
-                        </AppText>
+                            {t('stonks_cost_price_modal_dash_text')}
+                        </LabeledBody>
+                        <LabeledBody
+                            label={t('stonks_cost_price_modal_dash_to_num_label')}
+                            style={styles.bodyGap}
+                        >
+                            {t('stonks_cost_price_modal_dash_to_num_text')}
+                        </LabeledBody>
                     </ScrollView>
                     <View className="bg-[--color-border-line04]" style={styles.divider} />
                     <Pressable onPress={onClose} style={styles.okBtn} accessibilityRole="button">
@@ -123,6 +141,9 @@ const styles = StyleSheet.create({
     body: {
         fontSize: proportionalScale(14),
         lineHeight: verticalScale(22),
+    },
+    formulaGap: {
+        marginTop: verticalScale(4),
     },
     bodyGap: {
         marginTop: verticalScale(12),
