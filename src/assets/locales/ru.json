@@ -1382,6 +1382,7 @@
     "web_game_missing_h5_url": "Для этого приложения не настроен URL H5-игры (webUrl)",
     "web_game_load_app_failed": "Не удалось загрузить информацию о приложении. Попробуйте позже.",
     "web_game_msx_account": "финансовый аккаунт",
+    "web_game_ai_quant_deposit": "Пополнение AI Quant",
     "date_range_picker_title": "Фильтр по времени",
     "date_range_picker_last_7_days": "Последние 7 дней",
     "date_range_picker_last_30_days": "Последние 30 дней",
