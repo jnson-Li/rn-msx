@@ -87,15 +87,34 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.msx.dev'
+    namespace 'com.msx.exapp'
     defaultConfig {
-        applicationId 'com.msx.dev'
+            manifestPlaceholders = [
+                ENGAGELAB_PRIVATES_APPKEY: "5794c8dc6a02435bb5cc01ed",
+                ENGAGELAB_PRIVATES_CHANNEL: "production",
+                ENGAGELAB_PRIVATES_PROCESS: ":remote",
+                XIAOMI_APPID: "",
+                XIAOMI_APPKEY: "",
+                MEIZU_APPID: "",
+                MEIZU_APPKEY: "",
+                OPPO_APPID: "",
+                OPPO_APPKEY: "",
+                OPPO_APPSECRET: "",
+                VIVO_APPID: "",
+                VIVO_APPKEY: "",
+                HONOR_APPID: ""
+            ]
+        applicationId 'com.msx.exapp'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 100632
-        versionName "1.5.3"
+        versionCode 100656
+        versionName "1.6.1"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+
     }
     signingConfigs {
         debug {
@@ -153,6 +172,8 @@ android {
 }
 
 dependencies {
+    implementation("com.engagelab:engagelab:5.4.2")
+    implementation("com.engagelab.plugin:google:5.4.2")
     implementation("com.google.firebase:firebase-messaging:24.1.2")
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
@@ -181,3 +202,5 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+apply plugin: 'com.google.gms.google-services'

@@ -1,27 +1,29 @@
-import React, { useEffect, useCallback, useRef, useState } from 'react'
-import { Text, View, useColorScheme } from 'react-native'
+import React, { useEffect, useCallback, useRef } from 'react'
+import { Text, View, Image, useColorScheme, StyleSheet } from 'react-native'
 import { useFonts } from 'expo-font'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
-import LottieView from 'lottie-react-native'
-import launchDark from '@/assets/images/homeImgs/launchDark.json'
-import launchLight from '@/assets/images/homeImgs/launchLight.json'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { hideNativeSplashOnce } from '@/utils/native-splash'
 import { jsTheme } from '@/theme/jstheme'
 
-const SPLASH_DELAY_MS = 1000
-const SPLASH_READY_FALLBACK_MS = 1500
+const SPLASH_DELAY_MS = 300
+const LOGO_WIDTH = 136
+
+const msxLogoLight = require('@/assets/images/msxLogo.png')
+const msxLogoDark = require('@/assets/images/msxLogo_dark.png')
 
 function AnimatedSplashScreen() {
-    const adConfig = false
-    const [isSplashImageReady, setIsSplashImageReady] = useState(false)
-    const hasPreparedRef = useRef(false)
     const navigation = useNavigation()
     const insets = useSafeAreaInsets()
+    const { t } = useTranslation()
     const colorScheme = useColorScheme()
     const theme = colorScheme === 'dark' ? 'dark' : 'light'
     const palette = jsTheme[theme]
+    const splashBg = theme === 'dark' ? '#000000' : '#ffffff'
+
+    const hasHiddenNativeRef = useRef(false)
+    const hasLaunchedRef = useRef(false)
 
     const [loaded, error] = useFonts({
         iconfont: require('@/assets/iconfont/iconfont.ttf'),
@@ -32,101 +34,74 @@ function AnimatedSplashScreen() {
         MaisonNeueBook: require('@/assets/fonts/MaisonNeueBook.otf'),
         MaisonNeueDemi: require('@/assets/fonts/MaisonNeueDemi.otf'),
     })
-    const { t } = useTranslation()
 
-    const onImageLoaded = useCallback(async () => {
-        try {
-            await hideNativeSplashOnce()
-        } catch (e) {
-        } finally {
-            setIsSplashImageReady(true)
-        }
+    const dismissNativeSplash = useCallback(() => {
+        if (hasHiddenNativeRef.current) return
+        hasHiddenNativeRef.current = true
+        hideNativeSplashOnce()
     }, [])
 
+    const goHome = useCallback(() => {
+        if (hasLaunchedRef.current) return
+        hasLaunchedRef.current = true
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'BottomTabs' }],
+        })
+    }, [navigation])
+
     useEffect(() => {
-        if (isSplashImageReady) return
+        dismissNativeSplash()
+    }, [dismissNativeSplash])
 
-        const timer = setTimeout(async () => {
-            try {
-                await hideNativeSplashOnce()
-            } catch (e) {
-            } finally {
-                setIsSplashImageReady(true)
-            }
-        }, SPLASH_READY_FALLBACK_MS)
+    // 字体就绪后再短停一下进首页，避免首页字体闪一下
+    useEffect(() => {
+        if (!loaded && !error) return
 
+        const timer = setTimeout(goHome, SPLASH_DELAY_MS)
         return () => clearTimeout(timer)
-    }, [isSplashImageReady])
-
-    const launch = useCallback(() => {
-        if (adConfig) {
-            navigation.reset({
-                index: 0,
-                routes: [{ name: 'Advertisement' }],
-            })
-        } else {
-            navigation.reset({
-                index: 0,
-                routes: [{ name: 'BottomTabs' }],
-            })
-        }
-    }, [adConfig, navigation])
-
-    useEffect(() => {
-        async function prepare() {
-            try {
-                if ((loaded || error) && isSplashImageReady && !hasPreparedRef.current) {
-                    hasPreparedRef.current = true
-                    await new Promise((resolve) => setTimeout(resolve, SPLASH_DELAY_MS))
-                    launch()
-                }
-            } catch (e) {
-                console.warn('prepare:', e)
-            } finally {
-            }
-        }
-        prepare()
-    }, [error, isSplashImageReady, launch, loaded])
+    }, [loaded, error, goHome])
 
     return (
-        <View className="relative flex-1">
-            <View
-                style={{
-                    position: 'absolute',
-                    top: 0,
-                    right: 0,
-                    bottom: 0,
-                    left: 0,
-                    zIndex: 999,
-                    backgroundColor: palette.bgColor,
-                }}
-            >
-                <LottieView
-                    source={theme === 'dark' ? launchDark : launchLight}
-                    style={{
-                        width: '100%',
-                        height: '90%',
-                    }}
-                    resizeMode="contain"
-                    autoPlay
-                    loop
-                    onAnimationLoaded={onImageLoaded}
-                />
-                <Text
-                    style={{
+        <View style={[styles.container, { backgroundColor: splashBg }]}>
+            <Image
+                source={theme === 'dark' ? msxLogoDark : msxLogoLight}
+                style={styles.logo}
+                resizeMode="contain"
+                onLoad={dismissNativeSplash}
+            />
+            <Text
+                style={[
+                    styles.slogan,
+                    {
                         color: palette.colorText,
-                        fontSize: 14,
-                        position: 'absolute',
                         bottom: 44 + insets.bottom,
-                        left: 0,
-                        right: 0,
-                        textAlign: 'center',
-                    }}
-                >
-                    {t('stonks_brand_slogan')}
-                </Text>
-            </View>
+                    },
+                ]}
+            >
+                {t('stonks_brand_slogan')}
+            </Text>
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    logo: {
+        width: LOGO_WIDTH,
+        height: LOGO_WIDTH,
+    },
+    slogan: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        fontSize: 14,
+        textAlign: 'center',
+    },
+})
+
 export default AnimatedSplashScreen

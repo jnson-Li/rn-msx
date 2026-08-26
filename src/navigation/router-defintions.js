@@ -116,7 +116,6 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         animation: 'none',
-        hideSplashOnMount: true,
         useLayout: true,
     },
     {
@@ -125,7 +124,6 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'Guide',
-        hideSplashOnMount: true,
     },
     {
         routeName: 'Login',
@@ -147,7 +145,6 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'Advertisement',
-        hideSplashOnMount: true,
     },
     {
         routeName: 'NewsDetails',

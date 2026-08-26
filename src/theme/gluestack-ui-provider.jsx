@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next'
 import { AlertProvider } from '@/layout/AlertContext'
 import { StatusBar } from 'expo-status-bar'
 import { ToastProvider } from '@/hooks/useToast.jsx'
-import * as SplashScreen from 'expo-splash-screen'
 import * as NavigationBar from 'expo-navigation-bar'
 import * as Notifications from 'expo-notifications'
 import {
@@ -65,7 +64,6 @@ function resolveLanguageFromDeviceLocale(localeItem) {
     return languageList.find((item) => item.id.toLowerCase() === primary) ?? null
 }
 
-SplashScreen.preventAutoHideAsync()
 if (Text.defaultProps == null) Text.defaultProps = {}
 Text.defaultProps.allowFontScaling = false
 
