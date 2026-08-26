@@ -1,7 +1,12 @@
-import { getArticlDetail, getMessageDetail, markReadAll } from '@/api/message-center'
+import {
+    getArticlDetail,
+    getMessageDetail,
+    markNoticeClick,
+    markReadAll,
+} from '@/api/message-center'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
@@ -89,19 +94,48 @@ const normalizeDetail = (raw) => {
 
 const hasDetailContent = (detail) => Boolean(detail?.actualTitle || detail?.actualContent)
 
+const normalizeAppUrl = (url) => {
+    if (typeof url !== 'string') return ''
+
+    const value = url.trim()
+    if (!value) return ''
+
+    // 后台 msx://xxx 链接约定映射为 App 内部 app://navigate/xxx 路由。
+    if (/^msx:\/\//i.test(value)) {
+        return `app://navigate/${value.replace(/^msx:\/\//i, '').replace(/^\/+/, '')}`
+    }
+
+    // 兼容后台下发的 msx.com/... 简写地址。
+    if (/^msx\.com(?:\/|$)/i.test(value)) {
+        return `https://${value}`
+    }
+
+    return value
+}
+
 const MessageDetail = ({ route }) => {
     const [messageDetails, setMessageDetails] = useState({})
     const [loading, setLoading] = useState(true)
     const [loadError, setLoadError] = useState(false)
     const [isEmpty, setIsEmpty] = useState(false)
     const { t, i18n } = useTranslation()
-    const { alias, title, id, uniqueId, classKey, ctime } = route?.params ?? {}
+    const {
+        alias,
+        title,
+        id,
+        uniqueId,
+        classKey,
+        ctime,
+        app_url: routeAppUrl,
+    } = route?.params ?? {}
     const { width } = useWindowDimensions()
     const contentWidth = Math.max(width - CONTENT_HORIZONTAL_PADDING * 2, 0)
     // 列表页带过来的消息时间优先。帮助中心文章接口只返回文章自己的 publishTime，
     // 那是「文章发布时刻」，跟列表展示的「消息时刻」不是同一个时间，不对齐两页会打架。
     // 没有时间时 formatRelativeTime 返回空串，此时整行不渲染，避免只剩「发布于」。
     const publishedAt = formatRelativeTime(toMillis(ctime) ?? messageDetails?.actualCtime, t)
+    const rawAppUrl = routeAppUrl || messageDetails?.app_url || ''
+    const appUrl = normalizeAppUrl(rawAppUrl)
     const theme = useSelector((state) => state.user.theme)
     const insets = useSafeAreaInsets()
     const navigation = useNavigation()
@@ -171,6 +205,30 @@ const MessageDetail = ({ route }) => {
             })
         } catch (error) {
             console.error('Failed to open message link:', error)
+        }
+    }
+
+    const handleMorePress = async () => {
+        const normalizedUrl = normalizeAppUrl(appUrl)
+        if (!normalizedUrl) return
+
+        const messageID = id
+        if (messageID != null && classKey) {
+            const numericMessageID = Number(messageID)
+            markNoticeClick({
+                messageID: Number.isNaN(numericMessageID) ? messageID : numericMessageID,
+                classKey,
+                clickURL: rawAppUrl,
+            }).catch((error) => {
+                // 埋点失败不应阻断查看更多链接的正常打开。
+                console.warn('上报查看更多点击埋点失败:', error)
+            })
+        }
+
+        try {
+            await handleMessageLinkPress(null, normalizedUrl)
+        } catch (error) {
+            console.error('打开消息查看更多链接失败:', error)
         }
     }
 
@@ -335,6 +393,21 @@ const MessageDetail = ({ route }) => {
                         }}
                         {...articleHtmlProps}
                     />
+                    {!!appUrl && (
+                        <Pressable
+                            onPress={handleMorePress}
+                            accessibilityRole="button"
+                            style={styles.moreButton}
+                        >
+                            <AppText
+                                className="text-[--color-text-green-deep]"
+                                fontFamily="medium"
+                                style={styles.moreButtonText}
+                            >
+                                {t('commonall_text_btn_view_more')}
+                            </AppText>
+                        </Pressable>
+                    )}
                 </ScrollView>
             )}
         </View>
@@ -387,6 +460,17 @@ const styles = StyleSheet.create({
     },
     detailContent: {
         paddingHorizontal: scale(20),
+    },
+    moreButton: {
+        width: '100%',
+        height: scale(22),
+        marginTop: scale(20),
+        marginBottom: scale(84),
+        justifyContent: 'center',
+    },
+    moreButtonText: {
+        fontSize: scale(16),
+        lineHeight: scale(22),
     },
 })
 

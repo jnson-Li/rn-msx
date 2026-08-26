@@ -4,7 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { getMessageListByPage, getNoticeList, markNoticeClick } from '@/api/message-center'
+import { getMessageListByPage, getNoticeList } from '@/api/message-center'
 import { emitter } from '@/utils/bus'
 import { openBannerLink } from '@/utils/bannerLink'
 import { isMsxWebHost, resolveMsxWebLink, stripWebLocalePrefix } from '@/utils/msxWebLink'
@@ -304,19 +304,6 @@ export default function ClassifyMessageList() {
     const handleMessagePress = async (item) => {
         const linkUrl = item?.ipoLinkUrl || item?.url
 
-        const messageID = item?.messageID ?? item?.messageId ?? item?.id
-        const noticeClassKey = item?.classKey || classKey
-        if (messageID != null && noticeClassKey) {
-            markNoticeClick({
-                messageID: Number.isNaN(Number(messageID)) ? messageID : Number(messageID),
-                classKey: noticeClassKey,
-                clickURL: item?.clickURL || linkUrl || '',
-            }).catch((error) => {
-                // 埋点失败不应阻断消息详情或链接的正常打开。
-                console.warn('上报公告点击埋点失败:', error)
-            })
-        }
-
         // 自家地址（行情页、站内信详情、帮助中心文章）都留在 App 内
         const internalRoute = resolveMsxWebLink(linkUrl)
 
@@ -373,6 +360,7 @@ export default function ClassifyMessageList() {
             // 详情页优先用这个时间：帮助中心文章接口只有文章自己的 publishTime，
             // 不带过去两个页面显示的时间会对不上
             ctime: item?.ctime,
+            app_url: item?.app_url,
             // 带上列表当前的页码与筛选状态，方便详情页回带
             pageIndex: pageRef.current,
             subType: selectedSubType,
