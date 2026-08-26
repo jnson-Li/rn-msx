@@ -293,11 +293,7 @@ export const RWAStock = React.memo(function RWAStock({
             // style={[{ backgroundColor: 'red' }]}
         >
             {/* 头部 */}
-            <Pressable
-                onPress={handleClickSymbol}
-                className="flex-row"
-                style={proportStyles.pb12}
-            >
+            <Pressable onPress={handleClickSymbol} className="flex-row" style={proportStyles.pb12}>
                 {/* left */}
                 <View className="flex-row items-center flex-1" style={proportStyles.gap8}>
                     {/* <View
@@ -504,10 +500,10 @@ export const RWAStock = React.memo(function RWAStock({
                                 <AppText fontFamily="medium" className="text-[--color-text]">
                                     ***
                                 </AppText>
-                            ) : item?.costPrice == 0 || item?.costPrice ? (
-                                `$${formatNumberWithCommasFixed2(item?.costPrice, '0.00')}`
+                            ) : Number(item?.costPrice) ? (
+                                `$${formatNumberWithCommasFixed2(item?.costPrice, '--')}`
                             ) : (
-                                '0.00'
+                                '--'
                             )}
                         </AppText>
                     </View>
