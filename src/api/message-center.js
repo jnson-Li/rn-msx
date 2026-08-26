@@ -44,7 +44,7 @@ export const getArticlDetail = (lang, uniqueId) => {
 
 export const markReadAll = (data) => {
     return service({
-        url: '/api/v1/stat-msg/mark-read-all',
+        url: '/api/v2/stat-msg/mark-read-all',
         method: 'POST',
         data,
     })

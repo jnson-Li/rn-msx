@@ -245,8 +245,8 @@ const MessageDetail = ({ route }) => {
         try {
             const res = uniqueId
                 ? await getArticlDetail(i18n.language, uniqueId)
-                : alias
-                  ? await getMessageDetail({ alias, langKey: i18n.language })
+                : alias && classKey
+                  ? await getMessageDetail({classKey, alias, langKey: i18n.language })
                   : classKey && id != null
                     ? await getMessageDetail({ classKey, id, langKey: i18n.language })
                     : await getArticlDetail(i18n.language, id)
