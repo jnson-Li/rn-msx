@@ -4,6 +4,25 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { proportionalScale, scale, verticalScale } from '@/utils/size-matters'
 
+function LabeledBody({ label, children, style }) {
+    return (
+        <AppText
+            className="font-[400] text-[--color-text]"
+            style={[styles.body, style]}
+            useFontForAllLanguages
+        >
+            <AppText
+                fontFamily="semibold"
+                className="font-[600] text-[--color-text]"
+                useFontForAllLanguages
+            >
+                {label}
+            </AppText>
+            {children}
+        </AppText>
+    )
+}
+
 /**
  * @param {Object} props
  * @param {boolean} props.visible
@@ -56,28 +75,30 @@ export default function UnrealizedPnlExplainModal({ visible, onClose, variant = 
                                 {t('account_wallet_value_pnl_modal_p1')}
                             </AppText>
                         ) : null}
-                        <AppText
-                            className="font-[400] text-[--color-text]"
-                            style={[styles.body, isWallet ? styles.bodyGap : null]}
-                            useFontForAllLanguages
+                        <LabeledBody
+                            label={t('account_wallet_value_pnl_modal_rule_label')}
+                            style={isWallet ? styles.bodyGap : null}
                         >
-                            {t('account_wallet_value_pnl_modal_p2')}
-                        </AppText>
-                        <AppText
-                            fontFamily="medium"
-                            className="font-[500] text-[--color-text]"
-                            style={[styles.body, styles.bodyGap]}
-                            useFontForAllLanguages
+                            {t('account_wallet_value_pnl_modal_rule_text')}
+                        </LabeledBody>
+                        <LabeledBody
+                            label={t('account_wallet_value_pnl_modal_meaning_label')}
+                            style={styles.bodyGap}
                         >
-                            {t('account_wallet_value_pnl_modal_formula')}
-                        </AppText>
-                        <AppText
-                            className="font-[400] text-[--color-text]"
-                            style={[styles.body, styles.bodyGap]}
-                            useFontForAllLanguages
+                            {t('account_wallet_value_pnl_modal_meaning_text')}
+                        </LabeledBody>
+                        <LabeledBody
+                            label={t('account_wallet_value_pnl_modal_dash_label')}
+                            style={styles.bodyGap}
                         >
-                            {t('account_wallet_value_pnl_modal_p3')}
-                        </AppText>
+                            {t('account_wallet_value_pnl_modal_dash_text')}
+                        </LabeledBody>
+                        <LabeledBody
+                            label={t('account_wallet_value_pnl_modal_risk_label')}
+                            style={styles.bodyGap}
+                        >
+                            {t('account_wallet_value_pnl_modal_risk_text')}
+                        </LabeledBody>
                     </ScrollView>
                     <View className="bg-[--color-border-line04]" style={styles.divider} />
                     <Pressable onPress={onClose} style={styles.okBtn} accessibilityRole="button">
