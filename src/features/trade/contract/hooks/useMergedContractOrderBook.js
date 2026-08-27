@@ -120,6 +120,18 @@ function hasValidUpdateId(value) {
     return Number.isFinite(value) && value >= 0
 }
 
+// 盘口中间价：大字最新价、小字标记价。内部盘口仍按快照/WS 的 currentPrice→midPrice、markPrice→midPriceSub 存储。
+function resolveContractMidPrices(book, market) {
+    if (!book) return book
+    const markPrice = market?.markPrice ?? book.midPriceSub ?? null
+    const lastPrice = market?.latestPrice ?? book.midPrice ?? null
+    return {
+        ...book,
+        midPrice: lastPrice,
+        midPriceSub: markPrice,
+    }
+}
+
 function getPatchApplyAction(currentEndId, nextStartId, nextEndId) {
     if (!hasValidUpdateId(currentEndId)) return 'apply'
     if (!hasValidUpdateId(nextStartId) || !hasValidUpdateId(nextEndId)) return 'resync'
@@ -405,23 +417,24 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
     }, [orderBookPriceStep])
 
     const displayOrderBook = useMemo(() => {
-        if (!mergedOrderBook || !orderBookPriceStep) return mergedOrderBook
+        if (!mergedOrderBook) return mergedOrderBook
+        if (!orderBookPriceStep) return resolveContractMidPrices(mergedOrderBook, market)
 
         // v2 WS 推送全精度原始价位，展示前需按步长聚合并求和数量（与 MSX 现货一致）。
         if (isV2) {
             const asks = aggregateLevels(mergedOrderBook.asks ?? [], orderBookPriceStep, 'ask')
             const bids = aggregateLevels(mergedOrderBook.bids ?? [], orderBookPriceStep, 'bid')
-            const lowestAskPrice = asks.length ? asks[asks.length - 1][0] : null
-            return {
-                ...mergedOrderBook,
-                midPriceSub: market?.markPrice,
-                midPrice: lowestAskPrice ?? mergedOrderBook.midPriceSub ?? null,
-                asks,
-                bids,
-            }
+            return resolveContractMidPrices(
+                {
+                    ...mergedOrderBook,
+                    asks,
+                    bids,
+                },
+                market,
+            )
         }
 
-        if (stepDecimals == null) return mergedOrderBook
+        if (stepDecimals == null) return resolveContractMidPrices(mergedOrderBook, market)
         const fmt = (price) => {
             const num = Number(price)
             // Number(undefined/非法值).toFixed() 会得到 "NaN"，直接落到盘口价格上
@@ -435,12 +448,22 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
         }
         const asks = (mergedOrderBook.asks ?? []).map(formatLevel).filter(Boolean)
         const bids = (mergedOrderBook.bids ?? []).map(formatLevel).filter(Boolean)
-        return {
-            ...mergedOrderBook,
-            asks,
-            bids,
-        }
-    }, [mergedOrderBook, stepDecimals, isV2, orderBookPriceStep, market?.markPrice])
+        return resolveContractMidPrices(
+            {
+                ...mergedOrderBook,
+                asks,
+                bids,
+            },
+            market,
+        )
+    }, [
+        mergedOrderBook,
+        stepDecimals,
+        isV2,
+        orderBookPriceStep,
+        market?.markPrice,
+        market?.latestPrice,
+    ])
 
     if (!symbol) {
         return EMPTY

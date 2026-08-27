@@ -147,10 +147,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             !!lookupWhitelistConfig(contractV2ConfigBySymbol, symbol),
         [mode, contractV2ConfigBySymbol, symbol],
     )
-    // 最近一次 book_ticker（最优买一/卖一），用于给 v2 订单簿补中间价
+    // 最近一次 book_ticker（最优买一/卖一）
     const bookTickerRef = useRef(null)
-    // 当前展示价（与顶栏一致），给 v2 订单簿中间价用
-    const latestPriceRef = useRef(null)
     const [market, setMarket] = useState(null)
     const [markPricesMap, setMarkPricesMap] = useState({})
     const [orderBookEntry, setOrderBookEntry] = useState({ data: null, forMode: null })
@@ -248,8 +246,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
 
             const tickerSymbol = ticker.symbol ?? quoteSubscription.socketSymbol
 
-            latestPriceRef.current = ticker.markPrice
-
             // 标记价更新：顶栏/持仓/盘口都拿最新标记价
             // if (tickerSymbol != null && hasValue(ticker.latestPrice)) {
             //     setMarkPricesMap((prev) => {
@@ -306,17 +302,15 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         bookTickerRef.current = { ask: bookTicker.ask, bid: bookTicker.bid }
     }, [])
 
-    // v2 订单簿增量：无 step，中间价用最近一次 book_ticker 的最优卖价/买价补齐
+    // v2 订单簿增量：只推档位。中间价由展示层用 ticker 的 markPrice / lastPrice 覆盖。
     const handleV2OrderBook = useCallback(
         (orderBookPatch) => {
             if (!orderBookPatch) return
-            const bt = bookTickerRef.current
             const nextOrderBook = {
                 asks: orderBookPatch.asks || [],
                 bids: orderBookPatch.bids || [],
-                // midPrice: bt?.ask ?? null,
-                midPrice: latestPriceRef.current,
-                midPriceSub: bt?.bid ?? null,
+                midPrice: null,
+                midPriceSub: null,
                 step: null,
                 symbol: orderBookPatch.symbol ?? null,
                 lastUpdateIdStart: orderBookPatch.lastUpdateIdStart ?? null,
