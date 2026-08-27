@@ -418,10 +418,14 @@ export const RWAStock = React.memo(function RWAStock({
                                 <AppText fontFamily="medium" className="text-[--color-text]">
                                     ***
                                 </AppText>
-                            ) : parseFloat(item?.pnlAmt || 0) >= 0 ? (
-                                `$${formatNumberWithCommasFixed2(item?.pnlAmt, '0.00')}`
+                            ) : Number(item?.pnlAmt) ? (
+                                parseFloat(item?.pnlAmt) >= 0 ? (
+                                    `$${formatNumberWithCommasFixed2(item?.pnlAmt, '0.00')}`
+                                ) : (
+                                    `-$${formatNumberWithCommasFixed2(Math.abs(Number(item?.pnlAmt)), '0.00')}`
+                                )
                             ) : (
-                                `-$${formatNumberWithCommasFixed2(Math.abs(Number(item?.pnlAmt)), '0.00')}`
+                                '--'
                             )}
                         </AppText>
                         <AppText
@@ -439,7 +443,7 @@ export const RWAStock = React.memo(function RWAStock({
                             ) : item?.pnlRatio < 0 ? (
                                 `${formatNumberWithCommasFixed2(item?.pnlRatio, '0.00')}%`
                             ) : (
-                                '0.00%'
+                                '--'
                             )}
                         </AppText>
                     </View>
