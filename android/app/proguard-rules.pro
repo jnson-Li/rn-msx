@@ -19,4 +19,22 @@
 -keep class com.google.android.gms.common.GoogleApiAvailabilityLight { *; }
 -keep class com.google.android.gms.common.ConnectionResult { *; }
 -dontwarn com.google.android.gms.**
+-dontwarn com.engagelab.**
+-dontwarn cn.engagelab.**
+-dontwarn com.huawei.**
+-dontwarn com.hihonor.**
+-dontwarn com.xiaomi.**
+-dontwarn com.heytap.**
+-dontwarn com.vivo.**
+-dontwarn com.meizu.**
+-dontwarn android.telephony.HwTelephonyManager
+-keep class com.engagelab.** { *; }
+-keep class cn.engagelab.** { *; }
+-keep class com.sdk.** { *; }
+-keep class com.huawei.hms.** { *; }
+-keep class com.hihonor.push.** { *; }
+-keep class com.xiaomi.** { *; }
+-keep class com.heytap.msp.** { *; }
+-keep class com.vivo.push.** { *; }
+-keep class com.meizu.cloud.pushsdk.** { *; }
 # @generated end expo-build-properties

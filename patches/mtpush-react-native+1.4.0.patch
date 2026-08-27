@@ -1,0 +1,29 @@
+diff --git a/node_modules/mtpush-react-native/plugin/ios/MTPushAppDelegateHelper.m b/node_modules/mtpush-react-native/plugin/ios/MTPushAppDelegateHelper.m
+index 0bbaddf..b395675 100644
+--- a/node_modules/mtpush-react-native/plugin/ios/MTPushAppDelegateHelper.m
++++ b/node_modules/mtpush-react-native/plugin/ios/MTPushAppDelegateHelper.m
+@@ -22,19 +22,11 @@ + (instancetype)sharedInstance
+ - (void)application:(UIApplication *)application
+     didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+ {
+-  MTPushRegisterEntity *entity = [[MTPushRegisterEntity alloc] init];
+-  if (@available(iOS 12.0, *)) {
+-    entity.types = MTPushAuthorizationOptionAlert |
+-                   MTPushAuthorizationOptionBadge |
+-                   MTPushAuthorizationOptionSound |
+-                   MTPushAuthorizationOptionProvidesAppNotificationSettings;
+-  } else {
+-    entity.types = MTPushAuthorizationOptionAlert |
+-                   MTPushAuthorizationOptionBadge |
+-                   MTPushAuthorizationOptionSound;
+-  }
+-
+-  [MTPushService registerForRemoteNotificationConfig:entity delegate:application.delegate];
++  // 不在启动时申请通知权限。这里立刻 registerForRemoteNotificationConfig
++  // 会和首次联网弹出的本地网络/无线数据框叠在一起。
++  // 通知权限改由 JS（src/utils/jpush.js）在网络框结束后再申请。
++  (void)application;
++  (void)launchOptions;
+ }
+ 
+ - (void)application:(UIApplication *)application
