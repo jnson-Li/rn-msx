@@ -60,6 +60,20 @@ export const GLOBAL_FREQUENCY_STATUS = {
     ON: 2,
 } as const
 
+/**
+ * is_login：是否要求登录后才展示。1-需要，2-不需要。
+ *
+ * 接口文档里这个字段有三种自相矛盾的写法：
+ * - schema 写 integer「1-需要，2-不需要」
+ * - client 响应示例里是 { value: 1, name: "需要登录" }（对象形态）
+ * - options 接口示例里却是 [{value:0,name:"不登录"},{value:1,name:"登录"}]（0/1）
+ *
+ * 三种写法唯一一致的是「1 = 需要登录」，所以判定只认 1，
+ * 其余取值（0 / 2 / 缺失 / 解析失败）一律当作不要求登录 ——
+ * 宁可少拦一个，也不要因为取值口径变了就把所有弹窗都挡在登录后面。
+ */
+export const RESOURCE_LOGIN_REQUIRED = 1
+
 /** 单弹窗频控类型。数值以后端示例 frequencyType=2 配 frequencyHours=24 为准。 */
 export const POPUP_FREQUENCY_TYPE = {
     /** 每次进入页面均可展示 */

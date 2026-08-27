@@ -4,6 +4,7 @@ import {
     POPUP_CONTENT_MODE,
     POPUP_FREQUENCY_TYPE,
     POPUP_FREQUENCY_TYPE_ALIAS,
+    RESOURCE_LOGIN_REQUIRED,
     RESOURCE_PAGE,
     RESOURCE_PAGES,
     RESOURCE_PLATFORM,
@@ -223,6 +224,7 @@ const normalizeBase = (item: RawResourceItem): ResourceItem => {
         startAt: toTimestamp(item.start_time),
         endAt: toTimestamp(item.end_time),
         disabled: status === RESOURCE_STATUS.DRAFT || status === RESOURCE_STATUS.OFFLINE,
+        requiresLogin: unwrapEnum(item.is_login) === RESOURCE_LOGIN_REQUIRED,
         raw: item,
     }
 }

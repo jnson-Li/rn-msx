@@ -57,6 +57,7 @@ const judgeSubType = (type: ResourceUserSubType, viewer: ResourceViewer): Verdic
  * 比漏放更难被发现，也更难解释。
  *
  * 判定依据：
+ * - is_login：后台显式要求登录，未登录直接不展示
  * - 未登录：不属于任何已知人群，凡是做了定向的一律不展示
  * - Xcard / 非 Xcard：services/userSegmentStatus 查卡列表，count > 0 即持卡
  * - unverified_kyc：profile 的 kyc 字段
@@ -67,6 +68,9 @@ const judgeSubType = (type: ResourceUserSubType, viewer: ResourceViewer): Verdic
  * 且都不成立时才拦得住；某一项取不到状态时整条规则放行，不做半截过滤。
  */
 export const matchesUser = (item: ResourceItem, viewer: ResourceViewer): boolean => {
+    // 后台显式勾了「需要登录」
+    if (item.requiresLogin && !viewer.isLoggedIn) return false
+
     const targeted = item.targetUser !== RESOURCE_TARGET_USER.ALL || item.userSubTypes.length > 0
 
     // 未登录用户不属于任何人群，定向投放一律不展示

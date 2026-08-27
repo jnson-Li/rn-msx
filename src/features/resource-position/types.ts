@@ -75,6 +75,8 @@ export interface RawResourceItem {
     night_icon?: string
     /** 0-草稿，1-已上架，2-已下架，3-定时上架 */
     status?: RawEnumField
+    /** 是否要求登录后才展示。1-需要，2-不需要（文档里也出现过 0/1，见 constants） */
+    is_login?: RawEnumField
     [key: string]: unknown
 }
 
@@ -112,6 +114,8 @@ export interface ResourceItem {
     endAt: number | null
     /** 后端显式下架标记（status 为草稿/已下架） */
     disabled: boolean
+    /** 后台勾选了「需要登录」，未登录用户不展示 */
+    requiresLogin: boolean
     raw: RawResourceItem
 }
 
