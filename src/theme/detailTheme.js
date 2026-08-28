@@ -81,9 +81,19 @@ export const getKlineChartColors = (theme = 'dark', priceColorConfig = {}) => {
         // 长按时 Y 轴价格标签底色
         selectedPriceBoxBackground: isLight ? '#333333' : '#081724',
 
-        // 长按信息浮层，dark 取 Android 默认 (WHITE/WHITE/DKGRAY=#444444)
+        // 长按详情框：键和值分色；Android 的 70% 白需使用 #AARRGGBB。
         selectedInfoBox: isLight
-            ? { textColor: '#000000', borderColor: '#DDDDDD', backgroundColor: '#FFFFFF' }
-            : { textColor: '#FFFFFF', borderColor: '#FFFFFF', backgroundColor: '#444444' },
+            ? {
+                  textColor: '#000000',
+                  keyColor: '#626262',
+                  valueColor: '#000000',
+                  backgroundColor: '#F5F5F5',
+              }
+            : {
+                  textColor: '#FFFFFF',
+                  keyColor: '#B3FFFFFF',
+                  valueColor: '#FFFFFF',
+                  backgroundColor: '#141415',
+              },
     }
 }
