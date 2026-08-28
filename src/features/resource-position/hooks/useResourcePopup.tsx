@@ -65,9 +65,12 @@ export const useResourcePopup = (page: ResourcePage) => {
     const scopeKey = buildDisplayScopeKey(userEmail)
 
     // 选中但尚未确认曝光的弹窗。频控只有在 usePopupImpression 判定「真的看见了」之后才写入
-    const pendingRef = useRef<{ popup: PopupResource; now: number; resetCycle: boolean } | null>(
-        null,
-    )
+    const pendingRef = useRef<{
+        popup: PopupResource
+        now: number
+        resetCycle: boolean
+        cycleMemberIds: string[]
+    } | null>(null)
 
     const { commit, arm } = usePopupImpression({
         modalId: RESOURCE_POPUP_MODAL_ID,
@@ -79,7 +82,13 @@ export const useResourcePopup = (page: ResourcePage) => {
 
             // MRD 3.5 第 14 步：实际展示成功后才写展示历史
             updateDisplayState((current) =>
-                recordPopupShown(current, pending.popup, pending.now, pending.resetCycle),
+                recordPopupShown(
+                    current,
+                    pending.popup,
+                    pending.now,
+                    pending.resetCycle,
+                    pending.cycleMemberIds,
+                ),
             )
 
             // 「每 N 小时」「每用户一次」的频控要跨设备生效，展示后回报给后端。
@@ -126,7 +135,7 @@ export const useResourcePopup = (page: ResourcePage) => {
                 const resolvedViewer = await resolveViewer(renderable)
                 if (cancelled) return
 
-                const { popup, resetCycle } = selectPopup(renderable, {
+                const { popup, resetCycle, cycleMemberIds } = selectPopup(renderable, {
                     page,
                     now,
                     viewer: resolvedViewer,
@@ -137,7 +146,7 @@ export const useResourcePopup = (page: ResourcePage) => {
                 if (cancelled || !popup) return
 
                 // 曝光先挂起，等 usePopupImpression 确认真的看见了再写频控
-                pendingRef.current = { popup, now, resetCycle }
+                pendingRef.current = { popup, now, resetCycle, cycleMemberIds }
                 arm()
 
                 const close = () => {

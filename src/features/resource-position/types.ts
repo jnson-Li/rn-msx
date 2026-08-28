@@ -142,7 +142,14 @@ export interface ResourceDisplayState {
     lastShownPopupId: string | null
     /** 最近一次「受全局控频」弹窗的展示时间戳(ms) */
     globalLastShownAt: number
-    /** 当前轮次内已展示过的弹窗 id，轮空后重置，保证多个弹窗轮流展示 */
+    /**
+     * 当前轮次内已展示过的弹窗 id，轮空后重置，保证多个弹窗轮流展示。
+     *
+     * 四个 Tab 共用这一个数组（展示历史是进程内单例），所以重置必须按页面来：
+     * 交易页轮空时只能清掉交易页队列里的 id，首页的进度得留着。
+     * 全量清空会让首页每次进来都从 sort 最小的那个重新开始，
+     * 排在后面的弹窗永远轮不到 —— 见 recordPopupShown 的 cycleMemberIds。
+     */
     cycleShownIds: string[]
     /** floatingId -> true，浮窗关闭状态 */
     floatingClosed: Record<string, true>
@@ -186,6 +193,8 @@ export interface PopupSelectionResult {
     popup: PopupResource | null
     /** 是否消费掉了一整轮，需要在记录展示时重置 cycleShownIds */
     resetCycle: boolean
+    /** 本次参与轮转的弹窗（当前页面的队列）；重置轮次时只清这些 id */
+    cycleMemberIds: string[]
     /** 被淘汰的弹窗及原因，仅用于排查 */
     rejected: { id: string; reason: PopupRejectReason }[]
 }
