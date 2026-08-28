@@ -179,6 +179,17 @@ const CryptoCurrencyListComponents = React.memo(
                                 }
                             })
                             .catch((err) => {
+                                setContractList((prevList) =>
+                                    prevList.map((contract) =>
+                                        contract.id === itemId
+                                            ? { ...contract, is_favorite: item.is_favorite }
+                                            : contract,
+                                    ),
+                                )
+                                toast.show({
+                                    message: err?.message || t('commonall_error_toast'),
+                                    type: 'error',
+                                })
                                 console.warn('取消收藏失败:', err)
                             })
                     } else {
@@ -201,6 +212,17 @@ const CryptoCurrencyListComponents = React.memo(
                                 }
                             })
                             .catch((err) => {
+                                setContractList((prevList) =>
+                                    prevList.map((contract) =>
+                                        contract.id === itemId
+                                            ? { ...contract, is_favorite: item.is_favorite }
+                                            : contract,
+                                    ),
+                                )
+                                toast.show({
+                                    message: err?.message || t('commonall_error_toast'),
+                                    type: 'error',
+                                })
                                 console.warn('添加收藏失败:', err)
                             })
                     }

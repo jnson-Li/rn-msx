@@ -194,6 +194,13 @@ export default function TradePageSymbolHeader({
                     })
                 } catch (error) {
                     setSpotIsFavorite(previousValue)
+                    toast.show({
+                        message: error?.message || t('commonall_error_toast'),
+                        duration: 2000,
+                        position: 'center',
+                        offset: -20,
+                        type: 'error',
+                    })
                     console.warn('[TradePageSymbolHeader] toggle spot favorite error:', error)
                 } finally {
                     spotFavoritePendingRef.current = false

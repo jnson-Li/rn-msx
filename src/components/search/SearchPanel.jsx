@@ -203,11 +203,13 @@ const SearchPanel = ({
                 const res = await searchAll({ keyword })
                 if (res?.data) {
                     const favoriteFields = ['rwa', 'crypto', 'contract'].flatMap((category) =>
-                        (Array.isArray(res.data[category]) ? res.data[category] : []).map((item) => ({
-                            category,
-                            symbol: item.symbol,
-                            is_collect: item.is_collect,
-                        })),
+                        (Array.isArray(res.data[category]) ? res.data[category] : []).map(
+                            (item) => ({
+                                category,
+                                symbol: item.symbol,
+                                is_collect: item.is_collect,
+                            }),
+                        ),
                     )
                     setSearchResults(res.data)
                 }
@@ -260,6 +262,7 @@ const SearchPanel = ({
                             : it,
                     ),
                 )
+                showToast(e?.message || t('commonall_error_toast'), 'error')
                 console.warn('[search] hot favorite toggle failed:', e)
             } finally {
                 hotFavPendingRef.current.delete(lockKey)
@@ -291,7 +294,7 @@ const SearchPanel = ({
     const handleSubmitSearch = useCallback(() => {
         const typed = searchText.trim()
         if (typed) return
-        
+
         // 无输入时，用热搜占位词发起搜索（去掉 🔥 前缀）
         const hintKeyword = String(hintText || '')
             .replace(/^🔥\s*/, '')

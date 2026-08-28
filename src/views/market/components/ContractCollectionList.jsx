@@ -224,7 +224,12 @@ const ContractCollectionList = ({
                         type: 'success',
                     })
                 })
-                .catch(() => {})
+                .catch((error) => {
+                    toast.show({
+                        message: error?.message || t('commonall_error_toast'),
+                        type: 'error',
+                    })
+                })
         } else {
             favoriteDelete({
                 symbol: item.symbol,
@@ -237,7 +242,12 @@ const ContractCollectionList = ({
                         type: 'success',
                     })
                 })
-                .catch(() => {})
+                .catch((error) => {
+                    toast.show({
+                        message: error?.message || t('commonall_error_toast'),
+                        type: 'error',
+                    })
+                })
         }
     }
     return (

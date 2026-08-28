@@ -172,6 +172,17 @@ const HKStockContractsListComponents = React.memo(
                                 })
                             })
                             .catch((err) => {
+                                setContractList((prevList) =>
+                                    prevList.map((contract) =>
+                                        contract.id === itemId
+                                            ? { ...contract, is_favorite: item.is_favorite }
+                                            : contract,
+                                    ),
+                                )
+                                toast.show({
+                                    message: err?.message || t('commonall_error_toast'),
+                                    type: 'error',
+                                })
                                 console.warn('取消收藏失败:', err)
                             })
                     } else {
@@ -189,6 +200,17 @@ const HKStockContractsListComponents = React.memo(
                                 })
                             })
                             .catch((err) => {
+                                setContractList((prevList) =>
+                                    prevList.map((contract) =>
+                                        contract.id === itemId
+                                            ? { ...contract, is_favorite: item.is_favorite }
+                                            : contract,
+                                    ),
+                                )
+                                toast.show({
+                                    message: err?.message || t('commonall_error_toast'),
+                                    type: 'error',
+                                })
                                 console.warn('添加收藏失败:', err)
                             })
                     }
@@ -234,7 +256,8 @@ const HKStockContractsListComponents = React.memo(
                                 >
                                     {item.is_favorite ? (
                                         // 收藏图标
-                                        <AppText fontFamily="medium"
+                                        <AppText
+                                            fontFamily="medium"
                                             className="iconfont text-[--color-text-warning]"
                                             style={styles.favoriteIcon}
                                         >
@@ -242,7 +265,8 @@ const HKStockContractsListComponents = React.memo(
                                         </AppText>
                                     ) : (
                                         // 未收藏图标
-                                        <AppText fontFamily="medium"
+                                        <AppText
+                                            fontFamily="medium"
                                             className="iconfont text-[--color-text]"
                                             style={styles.favoriteIcon}
                                         >

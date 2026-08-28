@@ -2091,47 +2091,76 @@ function MarketListInner({
                     )
                     dispatch(bumpFavoriteSilentRefreshVersion())
 
-                    if (popover.isFavorite) {
-                        if (!isFavoritesList) {
+                    try {
+                        if (popover.isFavorite) {
+                            if (!isFavoritesList) {
+                                dispatch(bumpFavoritesVersion())
+                            }
+
+                            dispatch(removeFavoriteSymbol(popover.item.symbol))
+
+                            if (isFavoritesList) {
+                                setHiddenFavoriteKeys((prev) => ({
+                                    ...prev,
+                                    [popover.key]: true,
+                                }))
+                            }
+
+                            await favoriteDelete({
+                                symbol: popover.item.symbol,
+                                type: getFavoriteType(popover.item),
+                                silent: true,
+                            })
+                            toast?.show?.({
+                                message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                                duration: 2000,
+                                position: 'center',
+                                offset: -20,
+                                type: 'success',
+                            })
+                        } else {
                             dispatch(bumpFavoritesVersion())
+                            dispatch(addFavoriteSymbols([popover.item.symbol]))
+
+                            await favoriteAdd({
+                                symbol: popover.item.symbol,
+                                type: getFavoriteType(popover.item),
+                                silent: true,
+                            })
+                            toast?.show?.({
+                                message: t('stonks_add_to_favorites'),
+                                duration: 2000,
+                                position: 'center',
+                                offset: -20,
+                                type: 'success',
+                            })
                         }
-
-                        dispatch(removeFavoriteSymbol(popover.item.symbol))
-
-                        if (isFavoritesList) {
-                            setHiddenFavoriteKeys((prev) => ({
-                                ...prev,
-                                [popover.key]: true,
-                            }))
+                    } catch (error) {
+                        dispatch(
+                            updateMarketFavoriteStatus({
+                                symbol: popover.item.symbol,
+                                product: getFavoriteProduct(popover.item),
+                                isFavorite: popover.isFavorite,
+                            }),
+                        )
+                        if (popover.isFavorite) {
+                            dispatch(addFavoriteSymbols([popover.item.symbol]))
+                        } else {
+                            dispatch(removeFavoriteSymbol(popover.item.symbol))
                         }
-
-                        await favoriteDelete({
-                            symbol: popover.item.symbol,
-                            type: getFavoriteType(popover.item),
-                            silent: true,
-                        })
+                        if (popover.isFavorite && isFavoritesList) {
+                            setHiddenFavoriteKeys((prev) => {
+                                const next = { ...prev }
+                                delete next[popover.key]
+                                return next
+                            })
+                        }
                         toast?.show?.({
-                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                            message: error?.message || t('commonall_error_toast'),
                             duration: 2000,
                             position: 'center',
                             offset: -20,
-                            type: 'success',
-                        })
-                    } else {
-                        dispatch(bumpFavoritesVersion())
-                        dispatch(addFavoriteSymbols([popover.item.symbol]))
-
-                        await favoriteAdd({
-                            symbol: popover.item.symbol,
-                            type: getFavoriteType(popover.item),
-                            silent: true,
-                        })
-                        toast?.show?.({
-                            message: t('stonks_add_to_favorites'),
-                            duration: 2000,
-                            position: 'center',
-                            offset: -20,
-                            type: 'success',
+                            type: 'error',
                         })
                     }
                 },

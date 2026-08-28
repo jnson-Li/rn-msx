@@ -72,6 +72,13 @@ export function useSymbolFavorite({ symbol, type, initialIsFavorite }) {
                 await fetchFavoriteStatus()
             } catch (error) {
                 setIsFavorite(previousValue)
+                toast.show({
+                    message: error?.message || t('commonall_error_toast'),
+                    duration: 2000,
+                    position: 'center',
+                    offset: -20,
+                    type: 'error',
+                })
                 console.warn('[useSymbolFavorite] toggle favorite error:', error)
             } finally {
                 pendingRef.current = false

@@ -298,6 +298,10 @@ const ContractDialogV2 = forwardRef(
                                 return nextState
                             })
                             dataState.refetch()
+                            toast.show?.({
+                                message: error?.message || t('commonall_error_toast'),
+                                type: 'error',
+                            })
                         } finally {
                             favoritePendingRef.current.delete(mutationKey)
                             setFavoritePendingMap((prev) => {

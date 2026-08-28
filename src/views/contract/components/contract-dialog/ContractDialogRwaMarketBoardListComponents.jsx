@@ -279,6 +279,17 @@ const RwaMarketBoardListComponents = React.memo(
                                 })
                             })
                             .catch((err) => {
+                                setContractList((prevList) =>
+                                    (prevList ?? []).map((contract) =>
+                                        contract.id === itemId
+                                            ? { ...contract, isFavorite: item.isFavorite }
+                                            : contract,
+                                    ),
+                                )
+                                toast.show({
+                                    message: err?.message || t('commonall_error_toast'),
+                                    type: 'error',
+                                })
                                 console.warn('RWA 看板取消收藏失败:', err)
                             })
                     } else {
@@ -293,6 +304,17 @@ const RwaMarketBoardListComponents = React.memo(
                                 })
                             })
                             .catch((err) => {
+                                setContractList((prevList) =>
+                                    (prevList ?? []).map((contract) =>
+                                        contract.id === itemId
+                                            ? { ...contract, isFavorite: item.isFavorite }
+                                            : contract,
+                                    ),
+                                )
+                                toast.show({
+                                    message: err?.message || t('commonall_error_toast'),
+                                    type: 'error',
+                                })
                                 console.warn('RWA 看板添加收藏失败:', err)
                             })
                     }
