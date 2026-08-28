@@ -104,10 +104,10 @@ const SearchPanel = ({
     const [hideHotFavorite, setHideHotFavorite] = useState(false)
 
     const showToast = useCallback(
-        (message) => {
+        (message, type = 'success') => {
             toast.show({
                 message,
-                type: 'success',
+                type,
                 duration: 2000,
                 position: 'center',
                 offset: -20,
@@ -202,6 +202,13 @@ const SearchPanel = ({
                 addToHistory(keyword)
                 const res = await searchAll({ keyword })
                 if (res?.data) {
+                    const favoriteFields = ['rwa', 'crypto', 'contract'].flatMap((category) =>
+                        (Array.isArray(res.data[category]) ? res.data[category] : []).map((item) => ({
+                            category,
+                            symbol: item.symbol,
+                            is_collect: item.is_collect,
+                        })),
+                    )
                     setSearchResults(res.data)
                 }
             } catch (e) {

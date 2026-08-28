@@ -693,10 +693,16 @@ const SearchResultList = ({
 
             try {
                 if (wasCollected) {
-                    await favoriteDelete({ symbol, type })
+                    const response = await favoriteDelete({ symbol, type })
+                    if (response?.extra?.code !== 0) {
+                        throw new Error(response?.extra?.msg || t('commonall_error_toast'))
+                    }
                     onToast?.(t('trade_tutorials_tooltips_remove_from_favorites'))
                 } else {
-                    await favoriteAdd({ symbol, type })
+                    const response = await favoriteAdd({ symbol, type })
+                    if (response?.extra?.code !== 0) {
+                        throw new Error(response?.extra?.msg || t('commonall_error_toast'))
+                    }
                     onToast?.(t('stonks_add_to_favorites'))
                 }
             } catch (e) {
@@ -715,6 +721,7 @@ const SearchResultList = ({
                 } else {
                     dispatch(removeFavoriteSymbol(symbol))
                 }
+                onToast?.(e?.message || t('commonall_error_toast'), 'error')
                 console.warn('[search] toggle favorite failed:', e)
             } finally {
                 favoritePendingSet.delete(lockKey)
