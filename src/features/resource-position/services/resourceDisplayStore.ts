@@ -7,7 +7,7 @@ import { createEmptyDisplayState } from '../utils/popupSelector'
 /**
  * 资源位展示历史本地存储。
  *
- * 按用户分片：「每个用户仅展示 1 次」「N 小时内不再展示」都是用户维度的规则，
+ * 按用户分片：「每个用户仅展示 1 次」「N 分钟内不再展示」都是用户维度的规则，
  * 存成全局的话换号登录会串档。分片 key 沿用 useRechargeNotice 的写法（email，未登录用 guest）。
  *
  * 后端若最终决定把展示历史放服务端，这一层换成接口读写即可，

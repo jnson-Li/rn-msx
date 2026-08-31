@@ -56,8 +56,9 @@ export interface RawResourceItem {
     end_time?: string
     /** 1-定时，2-立刻 */
     popup_type?: RawEnumField
-    /** 1-每次进入页面均展示，2-每 N 小时最多展示一次，3-每个用户仅展示一次 */
+    /** 1-每次进入页面均展示，2-每 N 分钟最多展示一次，3-每个用户仅展示一次 */
     freq_type?: RawEnumField
+    /** 字段名叫 hours，实际下发的是分钟数，见 constants.POPUP_FREQUENCY_TYPE */
     freq_hours?: number | string
     sort?: number | string
     sort_updated_at?: string
@@ -125,7 +126,8 @@ export interface PopupResource extends ResourceItem {
     content: LocalizedField
     buttonText: LocalizedField
     frequencyType: PopupFrequencyType
-    frequencyHours: number
+    /** freq_type=2 时的间隔，单位分钟（接口字段叫 freq_hours，但下发的是分钟） */
+    frequencyMinutes: number
     /** 是否受全局控频约束 */
     globalFrequency: boolean
 }
@@ -134,7 +136,7 @@ export type FloatingResource = ResourceItem
 
 /** 本地展示历史，按用户分片存储 */
 export interface ResourceDisplayState {
-    /** popupId -> 最近一次展示时间戳(ms)，用于 N 小时频控 */
+    /** popupId -> 最近一次展示时间戳(ms)，用于「每 N 分钟」频控 */
     lastShownAt: Record<string, number>
     /** popupId -> true，用于「每个用户仅展示一次」 */
     shownOnce: Record<string, true>

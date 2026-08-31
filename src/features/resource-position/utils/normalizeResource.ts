@@ -44,7 +44,7 @@ const toNumber = (value: unknown, fallback: number): number => {
 /**
  * 枚举字段解包。
  *
- * 后端所有枚举都序列化成 { value, name }，例如 freq_type: { value: 2, name: '每 N 小时最多展示一次' }。
+ * 后端所有枚举都序列化成 { value, name }，例如 freq_type: { value: 2, name: '每 N 分钟最多展示一次' }。
  * 直接拿整个对象去和数字比较永远不相等 —— 这里必须先取出 value。
  */
 export const unwrapEnum = (value: RawEnumField | unknown): number | null => {
@@ -160,7 +160,7 @@ const normalizeFrequencyType = (value: unknown): PopupFrequencyType => {
 
     if (
         numeric === POPUP_FREQUENCY_TYPE.EVERY_ENTER ||
-        numeric === POPUP_FREQUENCY_TYPE.EVERY_N_HOURS ||
+        numeric === POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES ||
         numeric === POPUP_FREQUENCY_TYPE.ONCE_PER_USER
     ) {
         return numeric
@@ -248,7 +248,7 @@ export const normalizePopupList = (list: unknown): PopupResource[] => {
                 content: pickI18nField(i18n, 'content'),
                 buttonText: pickI18nField(i18n, 'button_name'),
                 frequencyType: normalizeFrequencyType(item.freq_type),
-                frequencyHours: Math.max(0, toNumber(item.freq_hours, 0)),
+                frequencyMinutes: Math.max(0, toNumber(item.freq_hours, 0)),
                 globalFrequency: unwrapEnum(item.is_global_freq) === 1,
             }
         })

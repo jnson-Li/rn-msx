@@ -74,12 +74,19 @@ export const GLOBAL_FREQUENCY_STATUS = {
  */
 export const RESOURCE_LOGIN_REQUIRED = 1
 
-/** 单弹窗频控类型。数值以后端示例 frequencyType=2 配 frequencyHours=24 为准。 */
+/**
+ * 单弹窗频控类型。
+ *
+ * 注意 type 2 的单位是「分钟」不是「小时」——接口字段名叫 freq_hours，
+ * 但线上下发的枚举名写得很清楚：{ value: 2, name: '每 N 分钟最多展示一次' }。
+ * 早期 MRD 写的是小时，按小时解析会把「2 分钟」放大成 2 小时（60 倍），
+ * 配合「冷却中的弹窗挡住整条队列」会让整页弹窗静默好几个小时。
+ */
 export const POPUP_FREQUENCY_TYPE = {
     /** 每次进入页面均可展示 */
     EVERY_ENTER: 1,
-    /** 每 N 小时最多展示 1 次，N 取 frequencyHours */
-    EVERY_N_HOURS: 2,
+    /** 每 N 分钟最多展示 1 次，N 取 frequencyMinutes（对应接口的 freq_hours） */
+    EVERY_N_MINUTES: 2,
     /** 每个用户仅展示 1 次 */
     ONCE_PER_USER: 3,
 } as const
@@ -91,9 +98,12 @@ export const POPUP_FREQUENCY_TYPE_ALIAS: Record<string, PopupFrequencyType> = {
     every: POPUP_FREQUENCY_TYPE.EVERY_ENTER,
     every_enter: POPUP_FREQUENCY_TYPE.EVERY_ENTER,
     always: POPUP_FREQUENCY_TYPE.EVERY_ENTER,
-    hours: POPUP_FREQUENCY_TYPE.EVERY_N_HOURS,
-    every_n_hours: POPUP_FREQUENCY_TYPE.EVERY_N_HOURS,
-    daily: POPUP_FREQUENCY_TYPE.EVERY_N_HOURS,
+    minutes: POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES,
+    every_n_minutes: POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES,
+    // 早期草稿用过的字符串形态，留着兜底
+    hours: POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES,
+    every_n_hours: POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES,
+    daily: POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES,
     once: POPUP_FREQUENCY_TYPE.ONCE_PER_USER,
     once_per_user: POPUP_FREQUENCY_TYPE.ONCE_PER_USER,
 }

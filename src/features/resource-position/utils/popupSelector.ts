@@ -9,11 +9,13 @@ import type {
 } from '../types'
 import { compareBySort, matchesPage, matchesSchedule, matchesUser } from './resourceMatching'
 
-const HOUR_MS = 60 * 60 * 1000
 const MINUTE_MS = 60 * 1000
 
-/** 「每 N 小时一次」缺省 N；MRD 说明「每日一次」即 N=24 */
-const DEFAULT_FREQUENCY_HOURS = 24
+/**
+ * 「每 N 分钟一次」缺省 N。
+ * 后端没下发间隔时按一天算 —— 宁可少弹，也不要因为缺个字段就变成每次进页面都弹。
+ */
+const DEFAULT_FREQUENCY_MINUTES = 24 * 60
 
 export const createEmptyDisplayState = (): ResourceDisplayState => ({
     lastShownAt: {},
@@ -41,9 +43,9 @@ export const isCoolingDown = (
     state: ResourceDisplayState,
     now: number,
 ): boolean => {
-    if (popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_N_HOURS) return false
+    if (popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_N_MINUTES) return false
 
-    const hours = popup.frequencyHours > 0 ? popup.frequencyHours : DEFAULT_FREQUENCY_HOURS
+    const minutes = popup.frequencyMinutes > 0 ? popup.frequencyMinutes : DEFAULT_FREQUENCY_MINUTES
     const lastShownAt = state.lastShownAt[popup.id]
     if (!lastShownAt) return false
 
@@ -51,13 +53,13 @@ export const isCoolingDown = (
     // 与其让它把整条队列静默到时钟追上，不如放行 —— 展示一次就会把它覆盖回正常值
     if (lastShownAt > now) return false
 
-    return now - lastShownAt < hours * HOUR_MS
+    return now - lastShownAt < minutes * MINUTE_MS
 }
 
 /**
  * 单弹窗频控。
  * - 每次进入页面均可展示
- * - 每 N 小时最多展示 1 次
+ * - 每 N 分钟最多展示 1 次
  * - 每个用户仅展示 1 次
  */
 export const passesSingleFrequency = (

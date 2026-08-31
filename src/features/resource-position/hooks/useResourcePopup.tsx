@@ -91,12 +91,37 @@ export const useResourcePopup = (page: ResourcePage) => {
                 ),
             )
 
-            // 「每 N 小时」「每用户一次」的频控要跨设备生效，展示后回报给后端。
+            // 「每 N 分钟」「每用户一次」的频控要跨设备生效，展示后回报给后端。
             // 未登录用户没有身份可记，只靠本地历史。
-            if (viewer.isLoggedIn && pending.popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER) {
-                void reportPopupShown(pending.popup.id).catch((error) => {
-                    console.warn('[resource-position] 弹窗曝光回报失败', pending.popup.id, error)
-                })
+            if (
+                viewer.isLoggedIn &&
+                pending.popup.frequencyType !== POPUP_FREQUENCY_TYPE.EVERY_ENTER
+            ) {
+                void reportPopupShown(pending.popup.id)
+                    .then((response) => {
+                        // request.js 只在 401 和网络层错误时 reject，业务码是 resolve 出来的。
+                        // 不显式看一眼 code，像 popup_id 类型不对（2001）这种会彻底静默 ——
+                        // 这个回报是跨设备频控的唯一来源，失败了必须留下痕迹
+                        const extra = (
+                            response as { extra?: { code?: number; msg?: string } } | undefined
+                        )?.extra
+
+                        if (extra?.code !== 0) {
+                            console.warn(
+                                '[resource-position] 弹窗曝光回报被服务端拒绝',
+                                pending.popup.id,
+                                extra?.code,
+                                extra?.msg,
+                            )
+                        }
+                    })
+                    .catch((error) => {
+                        console.warn(
+                            '[resource-position] 弹窗曝光回报失败',
+                            pending.popup.id,
+                            error,
+                        )
+                    })
             }
         },
     })
