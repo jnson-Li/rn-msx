@@ -71,7 +71,8 @@ export const getKlineChartColors = (theme = 'dark', priceColorConfig = {}) => {
         // 的 value.toColorInt()），它只认 #RRGGBB / #AARRGGBB —— 传 CSS 的 rgba(...) 会直接
         // 抛 IllegalArgumentException: Unknown color 让整页崩掉。带透明度一律写 #AARRGGBB。
         crossXLine: isLight ? '#333333' : '#CFD3E9',
-        crossYLine: isLight ? '#1A000000' : '#1ACFD3E9',
+        // Android 竖线已改为细虚线，必须使用不透明色，否则 10% alpha 基本不可见。
+        crossYLine: isLight ? '#333333' : '#CFD3E9',
         crossY: isLight ? '#333333' : '#CFD3E9',
         crossBig: isLight ? '#9A333333' : '#9ACFD3E9',
 
