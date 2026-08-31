@@ -79,22 +79,22 @@ export const getKlineChartColors = (theme = 'dark', priceColorConfig = {}) => {
         // 长按时 X 轴时间标签
         selectedLabelBackground: isLight ? '#333333' : '#CFD3E9',
         selectedLabelText: isLight ? '#ffffff' : '#6D87A8',
-        // 长按时 Y 轴价格标签底色
-        selectedPriceBoxBackground: isLight ? '#333333' : '#081724',
+        // 十字横线右侧价格/涨跌幅标签，明暗主题固定使用同一背景。
+        selectedPriceBoxBackground: '#383838',
 
-        // 长按详情框：键和值分色；Android 的 70% 白需使用 #AARRGGBB。
+        // 长按详情框：背景约 90% 不透明，可透出少量 K 线；Android 使用 #AARRGGBB。
         selectedInfoBox: isLight
             ? {
                   textColor: '#000000',
                   keyColor: '#626262',
                   valueColor: '#000000',
-                  backgroundColor: '#F5F5F5',
+                  backgroundColor: '#E6F5F5F5',
               }
             : {
                   textColor: '#FFFFFF',
                   keyColor: '#B3FFFFFF',
                   valueColor: '#FFFFFF',
-                  backgroundColor: '#141415',
+                  backgroundColor: '#E6141415',
               },
     }
 }
