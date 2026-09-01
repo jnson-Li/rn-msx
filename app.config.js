@@ -146,6 +146,15 @@ export default ({ config }) => {
 
                 NSMicrophoneUsageDescription:
                     'MSX requires microphone access when using camera-related features.',
+
+                NSCalendarsUsageDescription:
+                    'MSX needs calendar access to add event reminders you choose to save.',
+                NSCalendarsFullAccessUsageDescription:
+                    'MSX needs calendar access to add event reminders you choose to save.',
+                NSRemindersUsageDescription:
+                    'MSX needs reminders access to save calendar alerts you choose to add.',
+                NSRemindersFullAccessUsageDescription:
+                    'MSX needs reminders access to save calendar alerts you choose to add.',
             },
             // aps-environment 由 mtpush-react-native 的 config plugin 依据 iosPushEnvironment 注入
             // （见 plugins 配置），此处不再手动声明，避免两处来源漂移。
@@ -160,7 +169,11 @@ export default ({ config }) => {
             package: getAndroidIdentifier(),
             googleServicesFile: './assets/google-services.json',
             // edgeToEdgeEnabled: true,
-            permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
+            permissions: [
+                'android.permission.SCHEDULE_EXACT_ALARM',
+                'android.permission.READ_CALENDAR',
+                'android.permission.WRITE_CALENDAR',
+            ],
             blockedPermissions: [
                 'android.permission.READ_MEDIA_IMAGES',
                 'android.permission.READ_MEDIA_VIDEO',
@@ -203,6 +216,15 @@ export default ({ config }) => {
                         'MSX accesses your photo library so you can select existing photos of your identity documents for KYC identity verification.',
                     cameraPermission:
                         'MSX uses the camera to allow you to take photos of your identity documents for KYC identity verification.',
+                },
+            ],
+            [
+                'expo-calendar',
+                {
+                    calendarPermission:
+                        'MSX needs calendar access to add event reminders you choose to save.',
+                    remindersPermission:
+                        'MSX needs reminders access to save calendar alerts you choose to add.',
                 },
             ],
             ['expo-dev-client', { addGeneratedScheme: false }],
@@ -336,6 +358,7 @@ export default ({ config }) => {
                 },
             ],
             ['./plugins/withArm64Only', { abiFilters: ANDROID_ABI_FILTERS }],
+            './plugins/withFmtXcode26Fix',
             ['./plugins/withAssetStatements', { domain: getPasskeyDomain() }],
             // 通知栏小图标 mtpush_notification_icon，不放会退回启动图标 → 一块纯色方块
             './plugins/withPushNotificationIcon',

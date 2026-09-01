@@ -1,7 +1,7 @@
 {
     "name": "mystks_react_native",
     "version": "1.6.2",
-    "buildNumber": "100670",
+    "buildNumber": "100808",
     "main": "index.js",
     "expo": {
         "autolinking": {
@@ -110,6 +110,7 @@
         "expo-auth-session": "~55.0.10",
         "expo-background-task": "~55.0.10",
         "expo-build-properties": "~55.0.10",
+        "expo-calendar": "~55.0.19",
         "expo-clipboard": "~55.0.9",
         "expo-constants": "~55.0.9",
         "expo-crypto": "~55.0.10",
