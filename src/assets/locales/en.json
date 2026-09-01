@@ -882,7 +882,7 @@
     "invite_commission_type_indirect": "Trading Fee Rebate (Indirect)",
     "invite_commission_fee_rebate": "Trading Fee Rebate",
     "invite_empty_commission_records": "No rebate records yet",
-    "invite_rebate_update_hint": "Yesterday's rebate amount is updated before 12:00 Beijing time",
+    "invite_rebate_update_hint": "Credited no later than 23:59 (UTC+8) on the same day.",
     "invite_total_earnings_usdt": "Total Earnings (USDT)",
     "invite_empty_invitee_details": "No invitee details yet",
     "invite_direct_referral_count": "Direct Referrals",

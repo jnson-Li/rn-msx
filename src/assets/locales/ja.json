@@ -870,7 +870,7 @@
     "invite_commission_type_indirect": "手数料リベート(間接)",
     "invite_commission_fee_rebate": "手数料リベート",
     "invite_empty_commission_records": "リベート記録はありません",
-    "invite_rebate_update_hint": "昨日のリベート額は北京時間12:00前に更新されます",
+    "invite_rebate_update_hint": "当日23:59（UTC+8）までに着金します。",
     "invite_total_earnings_usdt": "総収益(USDT)",
     "invite_empty_invitee_details": "招待ユーザー明細はありません",
     "invite_direct_referral_count": "直接紹介人数",

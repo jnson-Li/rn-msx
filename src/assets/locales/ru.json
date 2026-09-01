@@ -848,7 +848,7 @@
     "invite_commission_type_indirect": "Рибейт комиссий (косвенный)",
     "invite_commission_fee_rebate": "Рибейт торговых комиссий",
     "invite_empty_commission_records": "Записей рибейта пока нет",
-    "invite_rebate_update_hint": "Сумма вчерашнего рибейта обновляется до 12:00 по пекинскому времени",
+    "invite_rebate_update_hint": "Зачисление не позднее 23:59 (UTC+8) в тот же день.",
     "invite_total_earnings_usdt": "Общий доход (USDT)",
     "invite_empty_invitee_details": "Деталей приглашённых пока нет",
     "invite_direct_referral_count": "Прямые рефералы",
