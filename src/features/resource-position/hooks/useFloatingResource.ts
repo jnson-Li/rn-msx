@@ -16,7 +16,7 @@ import { selectFloating } from '../utils/popupSelector'
 import useResourceViewer from './useResourceViewer'
 
 /**
- * 首页右下角浮窗资源位。
+ * Tab 页右下角浮窗资源位。
  *
  * 同一页面同一时间只展示一个浮窗：按 sort 取第一个未被关闭的。
  * 关闭后的再次展示规则 MRD 里写的是「待 PM/Backend 明确」，

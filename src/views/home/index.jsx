@@ -222,7 +222,7 @@ export default function HomePage() {
                     onPressOpenSearch={() => setSearchVisible(true)}
                 />
             </ScrollView>
-            <HomeFloatingResource />
+            <HomeFloatingResource page={RESOURCE_PAGE.HOME} />
             <SearchPanel
                 visible={searchVisible}
                 onClose={() => setSearchVisible(false)}

@@ -39,6 +39,7 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 import RecentRechargeStatus from './components/RecentRechargeStatus'
 import { TopTabsBar } from '@/components/Toptabs'
 import { xcardRechargeRate } from '@/api/xcard'
+import HomeFloatingResource from '@/features/resource-position/components/HomeFloatingResource'
 import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
 import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import { getUserType } from '@/api/auth'
@@ -1074,6 +1075,8 @@ export default function AccountPage({ route, navigation }) {
                     }
                 }}
             />
+
+            <HomeFloatingResource page={RESOURCE_PAGE.ASSETS} />
         </View>
     )
 }

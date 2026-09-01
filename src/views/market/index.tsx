@@ -10,6 +10,7 @@ import useMarketSceneState from '@/hooks/useMarketSceneState'
 import useMarketPolling from '@/hooks/useMarketPolling'
 import useFirstInstallFlag from '@/hooks/useFirstInstallFlag'
 import useFavoriteMarketCacheRefresh from '@/hooks/useFavoriteMarketCacheRefresh'
+import HomeFloatingResource from '@/features/resource-position/components/HomeFloatingResource'
 import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
 import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import { getFavoriteRecommendList } from '@/api/favorite'
@@ -520,6 +521,7 @@ export default function MarketScreen({ route }: Props) {
                 </>
             ) : null}
 
+            <HomeFloatingResource page={RESOURCE_PAGE.MARKET} />
             <SearchPanel
                 visible={searchVisible}
                 onClose={() => setSearchVisible(false)}

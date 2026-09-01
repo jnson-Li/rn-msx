@@ -1,5 +1,5 @@
 /**
- * 站内资源位（弹窗 / 首页右下角浮窗）常量。
+ * 站内资源位（弹窗 / Tab 页右下角浮窗）常量。
  *
  * 语义来源：《MSX 站内资源位管理 MRD》+ 后端《MSX APP Resource Position - Logic & API Specification》。
  * 两份文档对「频控由谁判断」的结论不一致：MRD 把频控算法写在 App 侧并列为待确认项，

@@ -18,7 +18,7 @@ import type { FloatingResource } from '../types'
 import { resolveResourceIcon } from '../utils/resourceMatching'
 
 /**
- * 首页右下角浮窗。纯展示组件，数据与频控由 useFloatingResource 负责。
+ * Tab 页右下角浮窗。纯展示组件，数据与频控由 useFloatingResource 负责。
  *
  * 位置说明：本组件挂在 Tab 页面内部，页面容器本身就是 TabBar 上方的兄弟节点，
  * 所以 bottom: 0 已经是 TabBar 的上沿 —— 不要再叠加 insets.bottom 或 TabBar 高度。
