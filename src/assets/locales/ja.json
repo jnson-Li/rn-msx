@@ -1512,6 +1512,7 @@
     "trade_buy_order": "買い注文",
     "trade_sell_order": "売り注文",
     "trade_contract_close_position_pnl": "決済損益",
+    "trade_contract_funding_fee": "資金調達手数料",
     "trade_contract_realized_pnl_formula": "ポジションの実現損益 = 決済損益＋資金調達手数料＋取引手数料。",
     "asset_selector_withdraw_method_title": "出金方法を選択",
     "asset_selector_withdraw_internal_transfer": "MSXユーザーへ送金",

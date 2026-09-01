@@ -1529,6 +1529,7 @@
     "trade_buy_order": "Buy Order",
     "trade_sell_order": "Sell Order",
     "trade_contract_close_position_pnl": "Closing PnL",
+    "trade_contract_funding_fee": "Funding Fee",
     "trade_contract_realized_pnl_formula": "Realized PnL of a position = Closing PnL + Funding Fee + Fees.",
     "asset_selector_withdraw_method_title": "Select withdrawal method",
     "asset_selector_withdraw_internal_transfer": "Transfer to MSX user",

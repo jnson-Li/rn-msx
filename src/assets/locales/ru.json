@@ -1490,6 +1490,7 @@
     "trade_buy_order": "Ордер на покупку",
     "trade_sell_order": "Ордер на продажу",
     "trade_contract_close_position_pnl": "Прибыль от закрытия",
+    "trade_contract_funding_fee": "Комиссия за финансирование",
     "trade_contract_realized_pnl_formula": "Реализованный PnL позиции = Прибыль от закрытия + Комиссия за финансирование + Комиссии.",
     "asset_selector_withdraw_method_title": "Выберите способ вывода",
     "asset_selector_withdraw_internal_transfer": "Перевод пользователю MSX",

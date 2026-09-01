@@ -1493,6 +1493,7 @@
     "trade_buy_order": "Orden de compra",
     "trade_sell_order": "Orden de venta",
     "trade_contract_close_position_pnl": "Ganancia de cierre",
+    "trade_contract_funding_fee": "Tarifa de financiación",
     "trade_contract_realized_pnl_formula": "PnL realizado de una posición = Ganancia de cierre + Tarifa de financiación + Comisiones.",
     "asset_selector_withdraw_method_title": "Seleccionar método de retiro",
     "asset_selector_withdraw_internal_transfer": "Transferir a usuario de MSX",

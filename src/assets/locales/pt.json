@@ -1501,6 +1501,7 @@
     "trade_buy_order": "Ordem de compra",
     "trade_sell_order": "Ordem de venda",
     "trade_contract_close_position_pnl": "Lucro de fechamento",
+    "trade_contract_funding_fee": "Taxa de financiamento",
     "trade_contract_realized_pnl_formula": "PnL realizado de uma posição = Lucro de fechamento + Taxa de financiamento + Taxas.",
     "asset_selector_withdraw_method_title": "Selecionar método de saque",
     "asset_selector_withdraw_internal_transfer": "Transferir para usuário MSX",

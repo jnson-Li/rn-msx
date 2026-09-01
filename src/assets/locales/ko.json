@@ -1502,6 +1502,7 @@
     "trade_buy_order": "매수 주문",
     "trade_sell_order": "매도 주문",
     "trade_contract_close_position_pnl": "청산 손익",
+    "trade_contract_funding_fee": "펀딩 수수료",
     "trade_contract_realized_pnl_formula": "포지션의 실현 손익 = 청산 손익 + 펀딩 수수료 + 수수료.",
     "asset_selector_withdraw_method_title": "출금 방법 선택",
     "asset_selector_withdraw_internal_transfer": "MSX 사용자에게 이체",
