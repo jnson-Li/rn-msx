@@ -38,7 +38,7 @@ const withdrawOptions = [
 ]
 
 /** 链上提现白名单：仅 USDT / UC，排除 RWA */
-const WITHDRAWABLE_SYMBOLS = ['USDT', 'UC']
+const WITHDRAWABLE_SYMBOLS = ['USDT', 'MSX', 'UC']
 const WITHDRAWABLE_FALLBACKS = [
     {
         name: 'USDT',
@@ -47,6 +47,14 @@ const WITHDRAWABLE_FALLBACKS = [
         balance: 0,
         price: 1,
         symbol: 'USDT',
+    },
+    {
+        name: 'MSX',
+        subtitle: 'Midas',
+        logo: require('@/assets/images/chain-logo/iconbg.png'),
+        balance: 0,
+        price: 0,
+        symbol: 'MSX',
     },
     {
         name: 'UC',
@@ -59,6 +67,7 @@ const WITHDRAWABLE_FALLBACKS = [
 ]
 const SEND_ASSET_LOGOS = {
     USDT: require('@/assets/images/chain-logo/USDT.png'),
+    MSX: require('@/assets/images/chain-logo/iconbg.png'),
     UC: require('@/assets/images/chain-logo/UC.jpg'),
 }
 
@@ -216,6 +225,14 @@ export default function SelectAssetScreen({ route, navigation }) {
                 })
                 return
             }
+            // MSX 不支持链上提现，直接进内部转账
+            if (item.name === 'MSX') {
+                navigation.navigate({
+                    name: 'InternalTransfer',
+                    params: { ...item, accountType },
+                })
+                return
+            }
             openWithdrawMethod(item)
         },
         [accountType, navigation, openWithdrawMethod],
@@ -313,8 +330,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                                     >
                                         $
                                         {formatNumberWithCommasFixed2(
-                                            Number(item.price) * Number(item.balance),
-                                            '0.00',
+                                            Number(item.price) * Number(item.balance), '0.00', 2
                                         )}
                                     </AppText>
                                 )}

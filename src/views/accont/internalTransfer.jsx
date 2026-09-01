@@ -611,6 +611,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             const params = {
                 account,
                 to_uid: toUid,
+                coin: assetInfo.symbol,
                 amount: Number(values.amount),
                 verify2FACode: code2FA || '',
                 ...(memo ? { memo } : {}),
