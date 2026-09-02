@@ -175,6 +175,10 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         return Array.from(next)
     }, [marklist, symbol])
 
+    // 合约深度灰价与持仓标记价统一订阅当前交易对和持仓交易对。
+    // 现货沿用原有 marklist，避免改变现货行情订阅参数。
+    const markPriceSymbols = mode === 'spot' || mode === 'cryptoSpot' ? marklist : activeSymbols
+
     // 当 symbol、模式或步距上下文变化时，清掉旧的深度数据。
     const resetOrderBook = useCallback(() => {
         setOrderBookEntry({ data: null, forMode: mode })
@@ -422,7 +426,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
                 quoteSubscription.socketSymbol,
                 handleV2Ticker,
             )
-            const markPriceUnsubs = (marklist || [])
+            const markPriceUnsubs = markPriceSymbols
                 .filter(Boolean)
                 .map((markSymbol) =>
                     contractV2SocketGateway.subscribeMarkPrice(markSymbol, handleV2MarkPrice),
@@ -439,7 +443,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
                 symbol: quoteSubscription.socketSymbol,
                 socketType: quoteSubscription.socketType,
                 resolution: quoteSubscription.resolution,
-                marklist,
+                marklist: markPriceSymbols,
             },
             handleQuoteData,
         )
@@ -453,7 +457,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         handleV2MarkPrice,
         isV2,
         active,
-        marklist,
+        markPriceSymbols,
         quoteSubscription,
     ])
 
