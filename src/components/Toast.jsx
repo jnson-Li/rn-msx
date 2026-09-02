@@ -28,6 +28,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { Path, Svg } from 'react-native-svg'
 import { useSelector } from 'react-redux'
 import AlignAndroidText from '@/components/AlignAndroidText'
+import { setToastModalBlocking } from '@/utils/nativeModalCoordinator'
 
 const { width, height } = Dimensions.get('window')
 
@@ -94,6 +95,9 @@ export default function Toast({
 
     useEffect(() => {
         if (!visible) {
+            if (useModal) {
+                setToastModalBlocking(false)
+            }
             cancelAnimation(opacity)
             opacity.value = 0
             return
@@ -149,7 +153,21 @@ export default function Toast({
     }
 
     return (
-        <Modal transparent visible={visible} statusBarTranslucent>
+        <Modal
+            transparent
+            visible={visible}
+            statusBarTranslucent
+            onShow={() => {
+                if (useModal) {
+                    setToastModalBlocking(true)
+                }
+            }}
+            onDismiss={() => {
+                if (useModal) {
+                    setToastModalBlocking(false)
+                }
+            }}
+        >
             {content}
         </Modal>
     )

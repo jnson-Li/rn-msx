@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux'
 import { reportPopupShown } from '@/api/resource-position'
 import { useAppVersionGate } from '@/components/AppVersionGate'
 import { useModalStack } from '@/components/ModalStackProvider'
+import { waitForNativeModalSlot } from '@/utils/nativeModalCoordinator'
 
 import ResourcePopupContent from '../components/ResourcePopupContent'
 import {
@@ -170,6 +171,9 @@ export const useResourcePopup = (page: ResourcePage) => {
 
                 if (cancelled || !popup) return
 
+                await waitForNativeModalSlot()
+                if (cancelled) return
+
                 // 曝光先挂起，等 usePopupImpression 确认真的看见了再写频控
                 pendingRef.current = { popup, now, resetCycle, cycleMemberIds }
                 arm()
@@ -215,7 +219,7 @@ export const useResourcePopup = (page: ResourcePage) => {
             forceUpgradeVisible,
             hideModal,
             i18n.language,
-            viewer,
+            viewer.isLoggedIn,
             resolveViewer,
             page,
             scopeKey,
