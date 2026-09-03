@@ -76,7 +76,7 @@
     "about_last_applied_none": "最後に適用 なし",
     "about_check_updates": "更新を確認",
     "app_version_update_title": "アプリを更新して最新版を利用",
-    "app_version_force_update_title": "必須アップデート",
+    "app_version_force_update_title": "バージョン更新",
     "app_version_update_content_title": "更新内容",
     "app_version_update_content_empty": "更新内容はありません",
     "app_version_upgrade_now": "今すぐ更新",
