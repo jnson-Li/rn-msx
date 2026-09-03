@@ -418,8 +418,7 @@ export default function InternalTransferScreen({ route, navigation }) {
     const validateUidField = useCallback(
         (value) => {
             const currentValue = String(value || '').trim()
-            const uidLength = currentValue.length
-            const isValidUidLength = uidLength >= 1 && uidLength <= 6
+            const isValidUidLength = currentValue.length >= 1
 
             if (focusedFieldRef.current === 'uid') {
                 if (isValidUidLength) {
@@ -444,11 +443,8 @@ export default function InternalTransferScreen({ route, navigation }) {
                 return
             }
 
-            if (recipientType === 'uid') {
-                const uidLength = rawValue.length
-                if (uidLength < 1 || uidLength > 6) {
-                    return
-                }
+            if (recipientType === 'uid' && rawValue.length < 1) {
+                return
             }
 
             if (recipientType === 'email' && !EMAIL_PATTERN.test(rawValue)) {
@@ -535,7 +531,7 @@ export default function InternalTransferScreen({ route, navigation }) {
         ],
     )
 
-    /** 输入过程中触发：UID 1–6 位 / 邮箱合法后防抖请求；变更则取消上次并重新请求 */
+    /** 输入过程中触发：UID 非空 / 邮箱合法后防抖请求；变更则取消上次并重新请求 */
     const handleRecipientValueChange = useCallback(
         (nextValue) => {
             const value = String(nextValue || '')
@@ -557,7 +553,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             setRecipientInputCollapsed(false)
 
             if (recipientType === 'uid') {
-                if (value.length >= 1 && value.length <= 6) {
+                if (value.length >= 1) {
                     recipientLookupTimerRef.current = setTimeout(() => {
                         recipientLookupTimerRef.current = null
                         lookupRecipient(value)
@@ -611,6 +607,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             const params = {
                 account,
                 to_uid: toUid,
+                coin: assetInfo.symbol,
                 amount: Number(values.amount),
                 verify2FACode: code2FA || '',
                 ...(memo ? { memo } : {}),
@@ -834,11 +831,8 @@ export default function InternalTransferScreen({ route, navigation }) {
                                         onFocus={handleRecipientFocus}
                                         onBlur={handleRecipientBlur}
                                         onValueChange={handleRecipientValueChange}
-                                        formatValue={(value) =>
-                                            value.replace(/\D/g, '').slice(0, 6)
-                                        }
+                                        formatValue={(value) => value.replace(/\D/g, '')}
                                         showClear
-                                        maxLength={6}
                                         rules={{
                                             validate: validateUidField,
                                         }}

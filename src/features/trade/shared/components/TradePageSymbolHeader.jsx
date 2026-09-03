@@ -61,6 +61,7 @@ export default function TradePageSymbolHeader({
     } = useBottomSheetArrowAnimation()
 
     const [spotIsFavorite, setSpotIsFavorite] = useState(false)
+    const spotFavoritePendingRef = useRef(false)
 
     // 现货类模式（RWA 现货 / 数字货币现货）共用同一套顶栏展示与收藏逻辑
     const isSpotLike = activeMode === 'spot' || activeMode === 'cryptoSpot'
@@ -72,9 +73,13 @@ export default function TradePageSymbolHeader({
         symbol: activeMode === 'rwaContract' ? symbol : '',
         type: 2,
     })
+    const cryptoFavoriteType = spotCryptoDetailLayout ? 5 : 3
+    const cryptoFavoriteSymbol = spotCryptoDetailLayout
+        ? formatMarketCryptoSpotBaseSymbol(symbol).replace(/\.M$/i, '')
+        : symbol
     const cryptoFavorite = useSymbolFavorite({
-        symbol: activeMode === 'cryptoContract' ? symbol : '',
-        type: 3,
+        symbol: activeMode === 'cryptoContract' ? cryptoFavoriteSymbol : '',
+        type: cryptoFavoriteType,
     })
 
     const contractBadge = useMemo(() => <TradePerpetualBadge />, [])
@@ -109,6 +114,10 @@ export default function TradePageSymbolHeader({
     }, [activeMode, contractDetailOverride, currentContractDetail, isSameContractSymbol, symbol])
 
     const spotSymbol = isSpotLike ? symbol : spotDetail?.symbol
+    const spotFavoriteType = isCryptoSpot ? 5 : 1
+    const spotFavoriteSymbol = isCryptoSpot
+        ? formatMarketCryptoSpotBaseSymbol(spotSymbol).replace(/\.M$/i, '')
+        : spotSymbol
 
     const spotPreview = useMemo(() => {
         if (!isSpotLike || !symbol) return null
@@ -117,11 +126,11 @@ export default function TradePageSymbolHeader({
     }, [isSpotLike, symbol, spotDetail, stonkList])
 
     const fetchSpotFavoriteStatus = useCallback(async () => {
-        if (!spotSymbol || !isSpotLike) return
+        if (!spotFavoriteSymbol || !isSpotLike) return
         try {
             const res = await favoriteCheck({
-                symbol: spotSymbol,
-                type: 1,
+                symbol: spotFavoriteSymbol,
+                type: spotFavoriteType,
             })
             if (res?.extra?.code === 0) {
                 setSpotIsFavorite(res.data.is_favorite)
@@ -129,7 +138,7 @@ export default function TradePageSymbolHeader({
         } catch (error) {
             console.warn('[TradePageSymbolHeader] fetchSpotFavoriteStatus error:', error)
         }
-    }, [isSpotLike, spotSymbol])
+    }, [isSpotLike, spotFavoriteSymbol, spotFavoriteType])
 
     // useEffect(() => {
     //     if (activeMode !== 'spot') return
@@ -154,41 +163,62 @@ export default function TradePageSymbolHeader({
     const handleSpotFavoritePress = useCallback(() => {
         requireLogin(
             async () => {
-                if (!spotSymbol) return
+                if (!spotFavoriteSymbol || spotFavoritePendingRef.current) return
 
-                if (spotIsFavorite) {
-                    setSpotIsFavorite(false)
-                    await favoriteDelete({
-                        symbol: spotSymbol,
-                        type: 1,
-                    })
+                const previousValue = spotIsFavorite
+                const nextValue = !previousValue
+                spotFavoritePendingRef.current = true
+                setSpotIsFavorite(nextValue)
+
+                try {
+                    if (nextValue) {
+                        await favoriteAdd({
+                            symbol: spotFavoriteSymbol,
+                            type: spotFavoriteType,
+                        })
+                    } else {
+                        await favoriteDelete({
+                            symbol: spotFavoriteSymbol,
+                            type: spotFavoriteType,
+                        })
+                    }
+
                     toast.show({
-                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                        message: nextValue
+                            ? t('stonks_add_to_favorites')
+                            : t('trade_tutorials_tooltips_remove_from_favorites'),
                         duration: 2000,
                         position: 'center',
                         offset: -20,
                         type: 'success',
                     })
-                } else {
-                    setSpotIsFavorite(true)
-                    await favoriteAdd({
-                        symbol: spotSymbol,
-                        type: 1,
-                    })
+                } catch (error) {
+                    setSpotIsFavorite(previousValue)
                     toast.show({
-                        message: t('stonks_add_to_favorites'),
+                        message: error?.message || t('commonall_error_toast'),
                         duration: 2000,
                         position: 'center',
                         offset: -20,
-                        type: 'success',
+                        type: 'error',
                     })
+                    console.warn('[TradePageSymbolHeader] toggle spot favorite error:', error)
+                } finally {
+                    spotFavoritePendingRef.current = false
                 }
 
                 fetchSpotFavoriteStatus()
             },
             { stack: 'Stonks100DetailsV2' },
         )
-    }, [spotSymbol, fetchSpotFavoriteStatus, spotIsFavorite, requireLogin, t, toast])
+    }, [
+        spotFavoriteSymbol,
+        spotFavoriteType,
+        fetchSpotFavoriteStatus,
+        spotIsFavorite,
+        requireLogin,
+        t,
+        toast,
+    ])
 
     const handleSymbolPress = useCallback(() => {
         openSymbolArrow()
@@ -337,7 +367,7 @@ export default function TradePageSymbolHeader({
                 changePercent={resolvedChangePercent}
                 theme={theme}
                 badge={isSpotLike || spotCryptoDetailLayout ? undefined : contractBadge}
-                showFavoriteButton={!isCryptoSpot && !disableSymbolPicker}
+                showFavoriteButton={!disableSymbolPicker || spotCryptoDetailLayout}
                 isFavorite={isFavorite}
                 onFavoritePress={onFavoritePress}
                 onChartPress={handleChartPress}

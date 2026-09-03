@@ -298,6 +298,11 @@ export const favoriteAdd = (params) => {
         url: `/api/v1/favorite/${params.symbol}/${params.type}`,
         method: 'post',
     }).then((res) => {
+        if (res?.extra?.code !== 0) {
+            const error = new Error(res?.extra?.msg || 'Favorite add failed')
+            error.response = res
+            throw error
+        }
         if (res?.extra?.code === 0 && !params?.silent) {
             notifyFavoriteAdded(params?.symbol)
         }
@@ -311,6 +316,11 @@ export const favoriteDelete = (params) => {
         url: `/api/v1/favorite/del/${params.symbol}/${params.type}`,
         method: 'post',
     }).then((res) => {
+        if (res?.extra?.code !== 0) {
+            const error = new Error(res?.extra?.msg || 'Favorite delete failed')
+            error.response = res
+            throw error
+        }
         if (res?.extra?.code === 0 && !params?.silent) {
             notifyFavoriteRemoved(params?.symbol)
         }

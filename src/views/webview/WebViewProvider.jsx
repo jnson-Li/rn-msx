@@ -7,9 +7,13 @@ import {
     Platform,
     ActivityIndicator,
     PanResponder,
+    Modal,
+    ScrollView,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
 import * as Linking from 'expo-linking'
+import Constants from 'expo-constants'
+import * as Application from 'expo-application'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
 import { getInjectScript } from './inject'
@@ -29,6 +33,7 @@ import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
 import { navigationRef } from '@/navigation/navigation'
 import * as MediaLibrary from 'expo-media-library'
 import * as FileSystemLegacy from 'expo-file-system/legacy'
+import * as Clipboard from 'expo-clipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 
 export const webviewControl = {
@@ -52,6 +57,17 @@ const WEBVIEW_LOADING_WATCHDOG_MS = 10000
 /** 同 URL soft-reopen 窗口：此期间若误触发 onLoadStart，用短超时清掉 */
 const SOFT_REOPEN_WINDOW_MS = 2500
 const SOFT_REOPEN_LOADING_CAP_MS = 400
+const WEBVIEW_CACHE_VERSION_KEY = '__msx_webview_http_cache_version__'
+// WebView 调试日志只允许在 Metro Debug 开发模式开启，发布包不保留调试输出。
+const isWebViewDebugEnabled = __DEV__
+const DEBUG_FIELD_LABELS = {
+    versionChanged: '版本发生变化',
+    accountChanged: '账号发生变化',
+    httpCacheCleared: 'HTTP缓存已清理',
+    localStorageCleared: '本地存储已清理',
+    sessionStorageCleared: '会话存储已清理',
+    hasAccountKey: '存在账号标识',
+}
 const CONTRACT_TAB_MESSAGE_PARAMS = {
     cryptoSpot: {
         mode: 'cryptoSpot',
@@ -106,7 +122,14 @@ export default function WebViewProvider({ children }) {
     const theme = useSelector((state) => state.user.theme)
     const language = useSelector((state) => state.user.language)
     const isLoggedIn = useSelector((state) => state.user.isLoggedIn)
+    const userInfo = useSelector((state) => state.user.userInfo)
     const keyboardHeight = useKeyboardHeight()
+
+    const accountId = userInfo?.id
+    // 已登录但真实 accountId 尚未就绪时，占位为 'guest'（不产生空串），
+    // 让 WebView key 在「未登录 -> 已登录待 id -> 真实 id」期间尽量稳定，
+    // 避免 key 连续变化导致 WebView 被重复销毁/创建；真实 id 到位后再 remount 完成账号隔离。
+    const accountKey = isLoggedIn ? String(accountId ?? '').trim() || 'guest' : 'guest'
 
     const effectiveTheme = appearanceTheme === 'dark' ? 'dark' : theme === 'dark' ? 'dark' : 'light'
     const palette = useMemo(() => jsTheme[effectiveTheme], [effectiveTheme])
@@ -120,10 +143,17 @@ export default function WebViewProvider({ children }) {
     const customWebUriRef = useRef('')
     const loadingWatchdogRef = useRef(null)
     const softReopenUntilRef = useRef(0)
+    const cacheVersionCheckRef = useRef(false)
+    const previousAccountKeyRef = useRef(null)
+    const debugLogsRef = useRef([])
+    const [debugLogs, setDebugLogs] = useState([])
+    const [debugVisible, setDebugVisible] = useState(false)
     const toast = useToast()
     // token 初始为 null（尚未从 storage 读取），读取后为 '' (未登录) 或真实值 (已登录)。
     // 用 token !== null 作为「token 已就绪」信号：未登录(need_login=0 的公开页)也能加载，
     // 同时保证已登录用户等 token 就绪后再挂载 WebView，避免注入脚本缺失 token。
+    // WebView 是否挂载只取决于地址和 token 是否读取完成，不依赖用户信息接口时序。
+    // accountId 仅用于账号隔离标识，避免用户信息加载延迟导致 WebView 被意外卸载。
     const shouldLoadWebView = Boolean(webApi) && token !== null
 
     customWebUriRef.current = customWebUri
@@ -179,7 +209,76 @@ export default function WebViewProvider({ children }) {
         navigationRef.goBack()
     }, [])
 
-    const logWebViewState = useCallback((label, extra = {}) => {}, [])
+    const logWebViewState = useCallback((label, extra = {}) => {
+        if (!isWebViewDebugEnabled) return
+
+        const safeExtra = Object.entries(extra || {}).reduce((result, [key, value]) => {
+            if (/token|cookie|authorization/i.test(key)) {
+                result[key] = value ? '[已设置]' : '[未设置]'
+            } else if (key === 'accountKey') {
+                const account = String(value || '')
+                result[key] = account ? `***${account.slice(-4)}` : ''
+            } else {
+                result[key] = value
+            }
+            return result
+        }, {})
+        const entry = {
+            time: new Date().toLocaleTimeString(),
+            label,
+            extra: safeExtra,
+        }
+        const nextLogs = [...debugLogsRef.current, entry].slice(-200)
+        debugLogsRef.current = nextLogs
+        setDebugLogs(nextLogs)
+        // 发布上线期间临时关闭控制台输出；需要排查 WebView 问题时取消下一行注释。
+        // console.log(`[WebViewDebug] ${label}`, safeExtra)
+    }, [])
+
+    const clearDebugLogs = useCallback(() => {
+        debugLogsRef.current = []
+        setDebugLogs([])
+    }, [])
+
+    const getDebugLogText = useCallback(
+        () =>
+            debugLogs
+                .map((item) => {
+                    const extra = formatDebugExtra(item.extra)
+                    return `${item.time} ${item.label}${extra ? `\n  ${extra}` : ''}`
+                })
+                .join('\n'),
+        [debugLogs],
+    )
+
+    const copyDebugLogs = useCallback(async () => {
+        await Clipboard.setStringAsync(getDebugLogText())
+        toast.show({ message: 'WebView 日志已复制', type: 'success' })
+    }, [getDebugLogText, toast])
+
+    const formatDebugExtra = (extra) => {
+        const entries = Object.entries(extra || {})
+        if (!entries.length) return ''
+        return entries
+            .map(
+                ([key, value]) =>
+                    `${DEBUG_FIELD_LABELS[key] || key}=${typeof value === 'string' ? value : JSON.stringify(value)}`,
+            )
+            .join('  ')
+    }
+
+    useEffect(() => {
+        const handleExternalWebViewDebug = ({ label, extra }) => {
+            logWebViewState(label, extra)
+        }
+
+        emitter.on('WEBVIEW_DEBUG', handleExternalWebViewDebug)
+        return () => emitter.off('WEBVIEW_DEBUG', handleExternalWebViewDebug)
+    }, [logWebViewState])
+
+    useEffect(() => {
+        if (!visible) setDebugVisible(false)
+    }, [visible])
 
     const appUserAgent = useMemo(() => getAppUserAgent(), [])
 
@@ -242,6 +341,74 @@ export default function WebViewProvider({ children }) {
     }, [isLoggedIn])
 
     useEffect(() => {
+        if (!shouldLoadWebView || !ref.current || cacheVersionCheckRef.current) return
+
+        const appVersion =
+            Application.nativeApplicationVersion || Constants.expoConfig?.version || ''
+        const buildNumber =
+            Application.nativeBuildVersion ||
+            Constants.expoConfig?.ios?.buildNumber ||
+            Constants.expoConfig?.android?.versionCode ||
+            ''
+        const currentCacheVersion = `${appVersion}-${buildNumber}`
+        if (!currentCacheVersion || currentCacheVersion === '-') return
+
+        cacheVersionCheckRef.current = true
+
+        const clearCacheOnceAfterUpgrade = async () => {
+            try {
+                const previousCacheVersion = await AsyncStorage.getItem(WEBVIEW_CACHE_VERSION_KEY)
+                const versionChanged = previousCacheVersion !== currentCacheVersion
+
+                logWebViewState(
+                    versionChanged ? '网页存储状态变化' : 'App 版本检查',
+                    versionChanged
+                        ? {
+                              versionChanged: true,
+                              accountChanged: false,
+                              httpCacheCleared: true,
+                              localStorageCleared: false,
+                              sessionStorageCleared: false,
+                          }
+                        : { versionChanged: false },
+                )
+
+                if (!versionChanged) return
+
+                // 只清理 HTTP 资源缓存，不触碰 localStorage/sessionStorage/Cookie/IndexedDB。
+                ref.current?.clearCache?.(false)
+                await AsyncStorage.setItem(WEBVIEW_CACHE_VERSION_KEY, currentCacheVersion)
+                logWebViewState('App 版本变化，已清理 WebView HTTP 缓存', {
+                    previousCacheVersion,
+                    currentCacheVersion,
+                })
+                ref.current?.reload?.()
+            } catch (error) {
+                cacheVersionCheckRef.current = false
+                console.warn(
+                    '[WebViewProvider] clear WebView cache after app upgrade failed:',
+                    error,
+                )
+            }
+        }
+
+        void clearCacheOnceAfterUpgrade()
+    }, [logWebViewState, shouldLoadWebView])
+
+    useEffect(() => {
+        if (!isLoggedIn || !accountKey) return
+
+        const previousAccountKey = previousAccountKeyRef.current
+        const accountChanged = previousAccountKey != null && previousAccountKey !== accountKey
+
+        logWebViewState('网页存储状态变化', {
+            accountChanged,
+            accountKey,
+        })
+        previousAccountKeyRef.current = accountKey
+    }, [accountKey, isLoggedIn, logWebViewState])
+
+    useEffect(() => {
         loadErrorRef.current = false
         setLoadError(false)
         setRetrying(false)
@@ -273,6 +440,14 @@ export default function WebViewProvider({ children }) {
                 description: nativeEvent.description,
                 domain: nativeEvent.domain,
             })
+            logWebViewState('网页加载结果', {
+                result: '失败',
+                reason: nativeEvent.description || 'WebView 加载错误',
+                code: nativeEvent.code,
+                domain: nativeEvent.domain,
+                uri: nativeEvent.url ?? webSource?.uri,
+            })
+            WebViewManager.invalidate()
             markLoadFailed()
         },
         [logWebViewState, markLoadFailed, webSource?.uri],
@@ -288,6 +463,13 @@ export default function WebViewProvider({ children }) {
                 description: nativeEvent.description,
             })
             if (code == null || code >= 400) {
+                logWebViewState('网页加载结果', {
+                    result: '失败',
+                    reason: nativeEvent.description || `HTTP ${code ?? '未知状态码'}`,
+                    statusCode: code,
+                    uri: nativeEvent.url ?? webSource?.uri,
+                })
+                WebViewManager.invalidate()
                 markLoadFailed()
             }
         },
@@ -346,6 +528,10 @@ export default function WebViewProvider({ children }) {
             loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
+            logWebViewState('网页加载结果', {
+                result: '成功',
+                uri: event?.nativeEvent?.url ?? webSource?.uri,
+            })
             clearWebLoading()
         },
         [clearWebLoading, logWebViewState, webSource?.uri],
@@ -411,7 +597,20 @@ export default function WebViewProvider({ children }) {
                     }
                     break
                 case 'INJECTION_COMPLETE':
+                    logWebViewState('INJECTION_COMPLETE', data.payload)
                     WebViewManager.markReady()
+                    break
+
+                case 'WEBVIEW_STORAGE_STATE':
+                    logWebViewState('网页存储状态变化', data.payload)
+                    break
+
+                case 'WEBVIEW_STORAGE_RESET_ERROR':
+                    logWebViewState('网页存储清理异常', data.payload)
+                    break
+
+                case 'INJECTION_ERROR':
+                    logWebViewState('INJECTION_ERROR', data.payload)
                     break
 
                 case 'SAVE_IMAGE':
@@ -431,6 +630,7 @@ export default function WebViewProvider({ children }) {
     const handleRetry = useCallback(() => {
         logWebViewState('retry', { uri: webSource?.uri })
         loadErrorRef.current = false
+        WebViewManager.invalidate()
         setLoadError(false)
         setRetrying(true)
         ref.current?.reload?.()
@@ -465,9 +665,10 @@ export default function WebViewProvider({ children }) {
             webApi,
             uri: webSource?.uri,
             hasToken: Boolean(token),
+            accountKey,
             shouldLoadWebView,
         })
-    }, [logWebViewState, shouldLoadWebView, token, webApi, webKey, webSource?.uri])
+    }, [accountKey, logWebViewState, shouldLoadWebView, token, webApi, webKey, webSource?.uri])
 
     useEffect(() => {
         if (ref.current) {
@@ -485,6 +686,7 @@ export default function WebViewProvider({ children }) {
             logWebViewState('control.reload', { uri: webSource?.uri })
             softReopenUntilRef.current = 0
             loadErrorRef.current = false
+            WebViewManager.invalidate()
             setLoadError(false)
             setRetrying(false)
             beginWebLoading()
@@ -505,6 +707,13 @@ export default function WebViewProvider({ children }) {
         }
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
+            const isSameWebPath = key === webKey && !customWebUriRef.current
+            const shouldReload = isSameWebPath && loadErrorRef.current
+
+            if (!isSameWebPath) {
+                WebViewManager.invalidate()
+            }
+
             softReopenUntilRef.current = 0
             loadErrorRef.current = false
             setLoadError(false)
@@ -513,19 +722,26 @@ export default function WebViewProvider({ children }) {
             customWebUriRef.current = ''
             setCustomWebUri('')
             setWebKey(key)
+
+            if (shouldReload) {
+                beginWebLoading(WEBVIEW_LOADING_WATCHDOG_MS, { failOnTimeout: true })
+                ref.current?.reload?.()
+            }
         }
         webviewControl.setWebUri = (uri) => {
             logWebViewState('control.setWebUri', { uri })
+            const nextUri = uri || ''
+            const wasLoadFailed = loadErrorRef.current
+            const isSameCustomUri =
+                Boolean(nextUri) && nextUri === customWebUriRef.current && !wasLoadFailed
+
             loadErrorRef.current = false
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
 
-            const nextUri = uri || ''
             // 注意：不要依赖 ref.current。快速进出时 ref 可能暂为空，
             // 若误判成「换 URL」会 setWebLoading(true) 但 key 不变 → 永不 onLoad → 卡死。
-            const isSameCustomUri = Boolean(nextUri) && nextUri === customWebUriRef.current
-
             if (isSameCustomUri) {
                 softReopenUntilRef.current = Date.now() + SOFT_REOPEN_WINDOW_MS
                 clearWebLoading()
@@ -539,6 +755,7 @@ export default function WebViewProvider({ children }) {
 
             softReopenUntilRef.current = 0
             // 换 URL 会 remount WKWebView：先盖住原生白屏；看门狗防止 onLoad* 丢失。
+            WebViewManager.invalidate()
             beginWebLoading(WEBVIEW_LOADING_WATCHDOG_MS, { failOnTimeout: true })
             customWebUriRef.current = nextUri
             setCustomWebUri(nextUri)
@@ -553,6 +770,7 @@ export default function WebViewProvider({ children }) {
             setLoadError(false)
             setRetrying(false)
             canGoBackRef.current = false
+            WebViewManager.invalidate()
             customWebUriRef.current = ''
             setCustomWebUri('')
             setWebKey(key)
@@ -606,6 +824,7 @@ export default function WebViewProvider({ children }) {
             webKey,
             uri: webSource?.uri,
             shouldLoadWebView,
+            accountKey,
             loadError,
             retrying,
             webLoading,
@@ -613,6 +832,7 @@ export default function WebViewProvider({ children }) {
     }, [
         loadError,
         logWebViewState,
+        accountKey,
         retrying,
         shouldLoadWebView,
         visible,
@@ -643,7 +863,7 @@ export default function WebViewProvider({ children }) {
                 {shouldLoadWebView && (
                     <View className="flex-1" collapsable={false}>
                         <WebView
-                            key={`webview-${webKey}-${webApi}-${token ? 'auth' : 'guest'}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
+                            key={`webview-${webKey}-${webApi}-${token ? 'auth' : 'guest'}-${accountKey}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
                             ref={(node) => {
                                 ref.current = node
                                 if (node) {
@@ -659,6 +879,9 @@ export default function WebViewProvider({ children }) {
                             pointerEvents={obscuringWebView ? 'none' : 'auto'}
                             javaScriptEnabled
                             domStorageEnabled
+                            // 允许 WebView 使用 HTTP 缓存；资源是否更新由 HTML 的缓存校验、
+                            // JS/CSS 文件 hash 和服务端 Cache-Control/ETag 策略决定。
+                            cacheEnabled
                             injectedJavaScriptBeforeContentLoaded={
                                 injectedJavaScriptBeforeContentLoaded
                             }
@@ -730,6 +953,69 @@ export default function WebViewProvider({ children }) {
                     </View>
                 )}
             </View>
+
+            {/*
+                发布上线期间暂时关闭 WebView 日志按钮入口，避免调试控件出现在用户界面。
+                后续需要现场排查时，取消本段 JSX 注释即可恢复入口。
+            {isWebViewDebugEnabled && visible && (
+                <>
+                    <Pressable
+                        accessibilityLabel="打开 WebView 调试日志"
+                        onPress={() => setDebugVisible(true)}
+                        style={[styles.debugEntry, { bottom: webviewBottomOffset + 12 }]}
+                    >
+                        <Text style={styles.debugEntryText}>WebView 日志</Text>
+                    </Pressable>
+                    <Modal
+                        visible={debugVisible}
+                        transparent
+                        animationType="slide"
+                        onRequestClose={() => setDebugVisible(false)}
+                    >
+                        <View style={styles.debugModalBackdrop}>
+                            <View style={styles.debugModalCard}>
+                                <View style={styles.debugModalHeader}>
+                                    <Text style={styles.debugModalTitle}>WebView 调试日志</Text>
+                                    <View style={styles.debugHeaderActions}>
+                                        <Pressable onPress={copyDebugLogs}>
+                                            <Text style={styles.debugCopyText}>复制</Text>
+                                        </Pressable>
+                                        <Pressable onPress={() => setDebugVisible(false)}>
+                                            <Text style={styles.debugCloseText}>关闭</Text>
+                                        </Pressable>
+                                    </View>
+                                </View>
+                                <Text style={styles.debugHintText}>
+                                    存储关键词：网页存储状态变化、网页存储清理异常、本地存储已清理、会话存储已清理
+                                </Text>
+                                <ScrollView style={styles.debugLogList}>
+                                    {debugLogs.length === 0 ? (
+                                        <Text style={styles.debugEmptyText}>
+                                            暂无日志，请先进入并操作 WebView
+                                        </Text>
+                                    ) : (
+                                        debugLogs.map((item, index) => (
+                                            <Text
+                                                key={`${item.time}-${index}`}
+                                                style={styles.debugLogText}
+                                            >
+                                                {item.time} {item.label}
+                                                {formatDebugExtra(item.extra)
+                                                    ? `\n  ${formatDebugExtra(item.extra)}`
+                                                    : ''}
+                                            </Text>
+                                        ))
+                                    )}
+                                </ScrollView>
+                                <Pressable onPress={clearDebugLogs} style={styles.debugClearButton}>
+                                    <Text style={styles.debugClearText}>清空日志</Text>
+                                </Pressable>
+                            </View>
+                        </View>
+                    </Modal>
+                </>
+            )}
+            */}
         </View>
     )
 }
@@ -785,5 +1071,97 @@ const styles = StyleSheet.create({
         width: 24,
         zIndex: 1001,
         backgroundColor: 'transparent',
+    },
+    debugEntry: {
+        position: 'absolute',
+        right: 12,
+        bottom: 12,
+        zIndex: 2000,
+        borderRadius: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        backgroundColor: '#55b813',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.45)',
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.24,
+        shadowRadius: 6,
+        elevation: 6,
+    },
+    debugEntryText: {
+        color: '#ffffff',
+        fontSize: 12,
+        fontWeight: '600',
+    },
+    debugModalBackdrop: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    },
+    debugModalCard: {
+        maxHeight: '88%',
+        minHeight: 420,
+        padding: 16,
+        borderTopLeftRadius: 14,
+        borderTopRightRadius: 14,
+        backgroundColor: '#ffffff',
+    },
+    debugModalHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 10,
+    },
+    debugModalTitle: {
+        color: '#111111',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    debugCloseText: {
+        color: '#55b813',
+        fontSize: 14,
+    },
+    debugHeaderActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+    },
+    debugCopyText: {
+        color: '#55b813',
+        fontSize: 14,
+    },
+    debugHintText: {
+        marginBottom: 8,
+        color: '#777777',
+        fontSize: 11,
+        lineHeight: 16,
+    },
+    debugLogList: {
+        flex: 1,
+        marginBottom: 10,
+    },
+    debugLogText: {
+        paddingVertical: 6,
+        color: '#333333',
+        fontSize: 12,
+        lineHeight: 18,
+        fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    },
+    debugEmptyText: {
+        paddingVertical: 20,
+        color: '#888888',
+        fontSize: 13,
+        textAlign: 'center',
+    },
+    debugClearButton: {
+        alignItems: 'center',
+        borderRadius: 6,
+        paddingVertical: 10,
+        backgroundColor: '#f1f1f1',
+    },
+    debugClearText: {
+        color: '#333333',
+        fontSize: 13,
     },
 })

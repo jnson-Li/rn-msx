@@ -3,7 +3,6 @@ import Animated from 'react-native-reanimated'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useBottomSheetArrowAnimation } from '@/features/trade/contract/hooks/useBottomSheetArrowAnimation'
 import { HStack, VStack } from '@/components/ui'
-import { useTranslation } from 'react-i18next'
 // import { useIsFocused } from '@react-navigation/native'
 import SkeletonLoading from 'expo-skeleton-loading'
 import { truncateDecimals } from '@/utils/utils.js'
@@ -18,9 +17,6 @@ import {
 import { useNavigation, StackActions } from '@react-navigation/native'
 import Icon from '@/components/Icon'
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
-import { favoriteAdd, favoriteCheck, favoriteDelete } from '@/api/us-trade.js'
-import { useRequireLogin } from '@/hooks/useRequireLogin'
-import { useToast } from '@/hooks/useToast.jsx'
 import { jsTheme } from '@/theme/jstheme'
 import KlineIcon from '@/assets/icon/trade/KlineIcon'
 import AppText from '@/components/AppText'
@@ -28,6 +24,8 @@ import ContractDialogV2 from '@/views/contract/components/contract-picker-v2/Con
 import Blurred3DBadge from '@/components/Blurred3DImage'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
+import { useSymbolFavorite } from '@/features/trade/shared/hooks/useSymbolFavorite'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 
 const scaleUp = (size) => proportionalScale(size)
 const scaleUpVertical = (size) => proportionalVerticalScale(size)
@@ -53,16 +51,13 @@ const DetailHeader = ({
     forceContractDialogDark = false,
     forceFavoriteDark = false,
     isLoading = false,
+    favoriteType = 1,
 }) => {
     const [goodsRWA, setGoodsRWA] = useState({})
     // const isFocused = useIsFocused()
-    const { theme, isLoggedIn } = useSelector((state) => state.user)
+    const { theme } = useSelector((state) => state.user)
     const navigation = useNavigation()
 
-    const { t } = useTranslation()
-    const { requireLogin } = useRequireLogin()
-    const toast = useToast()
-    const [isFavorite, setIsFavorite] = useState(currentUS?.is_favorite || false)
     const [contractPickerOpen, setContractPickerOpen] = useState(false)
     // const currentSymbolRef = useRef('')
     const contractDialogRef = useRef(null)
@@ -71,6 +66,18 @@ const DetailHeader = ({
         openArrow,
         syncArrow,
     } = useBottomSheetArrowAnimation()
+
+    const initialIsFavorite = Boolean(currentUS?.is_favorite || currentUS?.isFavorite)
+    const favoriteSymbol =
+        Number(favoriteType) === 5
+            ? formatMarketCryptoSpotBaseSymbol(currentUS?.symbol).replace(/\.M$/i, '')
+            : currentUS?.symbol
+    const symbolFavorite = useSymbolFavorite({
+        symbol: favoriteSymbol,
+        type: Number(favoriteType),
+        initialIsFavorite,
+    })
+    const isFavorite = symbolFavorite.isFavorite
 
     useEffect(() => {
         syncArrow(contractPickerOpen)
@@ -98,67 +105,9 @@ const DetailHeader = ({
     //     currentSymbolRef.current = currentUS?.symbol || ''
     // }, [currentUS?.symbol])
 
-    useEffect(() => {
-        setIsFavorite(currentUS?.is_favorite || false)
-    }, [currentUS?.is_favorite, currentUS?.symbol])
-
-    useEffect(() => {
-        if (!isLoggedIn || !currentUS?.symbol) return
-        getFavoriteCheck()
-    }, [currentUS?.symbol, isLoggedIn])
-
-    const getFavoriteCheck = async () => {
-        const params = {
-            symbol: currentUS.symbol,
-            type: 1,
-        }
-
-        const res = await favoriteCheck(params)
-        if (res.extra.code == 0) {
-            setIsFavorite(res.data.is_favorite)
-        }
-    }
-
-    const handleFollow = async () => {
-        requireLogin(
-            async () => {
-                if (!currentUS?.symbol) return
-
-                if (isFavorite) {
-                    setIsFavorite(false)
-
-                    await favoriteDelete({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
-                    toast.show({
-                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                        type: 'success',
-                    })
-                } else {
-                    setIsFavorite(true)
-
-                    await favoriteAdd({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
-                    toast.show({
-                        message: t('stonks_add_to_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                        type: 'success',
-                    })
-                }
-
-                getFavoriteCheck()
-            },
-            { stack: 'Stonks100DetailsV2' },
-        )
-    }
+    const handleFollow = useCallback(() => {
+        symbolFavorite.onFavoritePress()
+    }, [symbolFavorite])
 
     const handleChartPress = () => {
         const payload =
@@ -432,16 +381,13 @@ const DetailHeader = ({
                         )}
                     </VStack>
                     <HStack className="items-center justify-end gap-2">
-                        {/* msx 隐藏收藏 */}
-                        {/* {isLoggedIn ? (
-                            <Pressable
-                                onPress={handleFollow}
-                                className="flex-row items-center justify-center"
-                                style={styles.favoriteButton}
-                            >
-                                <FavoriteIcon {...favoriteIconProps} isCheck={isFavorite} />
-                            </Pressable>
-                        ) : null} */}
+                        <Pressable
+                            onPress={handleFollow}
+                            className="flex-row items-center justify-center"
+                            style={styles.favoriteButton}
+                        >
+                            <FavoriteIcon {...favoriteIconProps} isCheck={isFavorite} />
+                        </Pressable>
 
                         {showChartButton ? (
                             <Pressable

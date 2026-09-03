@@ -45,35 +45,43 @@ const DetailTopBar = ({ currentUS, detailInfo = {}, showChartButton = true }) =>
             async () => {
                 if (!currentUS?.symbol) return
 
-                if (isFavorite) {
-                    setIsFavorite(false)
+                try {
+                    if (isFavorite) {
+                        setIsFavorite(false)
 
-                    await favoriteDelete({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
-                    toast.show({
-                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                    })
-                } else {
-                    setIsFavorite(true)
+                        await favoriteDelete({
+                            symbol: currentUS.symbol,
+                            type: 1,
+                        })
+                        toast.show({
+                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                            duration: 2000,
+                            position: 'center',
+                            offset: -20,
+                        })
+                    } else {
+                        setIsFavorite(true)
 
-                    await favoriteAdd({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
+                        await favoriteAdd({
+                            symbol: currentUS.symbol,
+                            type: 1,
+                        })
+                        toast.show({
+                            message: t('stonks_add_to_favorites'),
+                            duration: 2000,
+                            position: 'center',
+                            offset: -20,
+                        })
+                    }
+
+                    getFavoriteCheck()
+                } catch (error) {
+                    setIsFavorite(isFavorite)
                     toast.show({
-                        message: t('stonks_add_to_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
+                        message: error?.message || t('commonall_error_toast'),
+                        type: 'error',
                     })
                 }
-
-                getFavoriteCheck()
             },
             { stack: 'Stonks100DetailsV2' },
         )

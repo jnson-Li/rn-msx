@@ -123,37 +123,45 @@ const DetailHeader = ({
             async () => {
                 if (!currentUS?.symbol) return
 
-                if (isFavorite) {
-                    setIsFavorite(false)
+                try {
+                    if (isFavorite) {
+                        setIsFavorite(false)
 
-                    await favoriteDelete({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
-                    toast.show({
-                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                        type: 'success',
-                    })
-                } else {
-                    setIsFavorite(true)
+                        await favoriteDelete({
+                            symbol: currentUS.symbol,
+                            type: 1,
+                        })
+                        toast.show({
+                            message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                            duration: 2000,
+                            position: 'center',
+                            offset: -20,
+                            type: 'success',
+                        })
+                    } else {
+                        setIsFavorite(true)
 
-                    await favoriteAdd({
-                        symbol: currentUS.symbol,
-                        type: 1,
-                    })
+                        await favoriteAdd({
+                            symbol: currentUS.symbol,
+                            type: 1,
+                        })
+                        toast.show({
+                            message: t('stonks_add_to_favorites'),
+                            duration: 2000,
+                            position: 'center',
+                            offset: -20,
+                            type: 'success',
+                        })
+                    }
+
+                    getFavoriteCheck()
+                } catch (error) {
+                    setIsFavorite(isFavorite)
                     toast.show({
-                        message: t('stonks_add_to_favorites'),
-                        duration: 2000,
-                        position: 'center',
-                        offset: -20,
-                        type: 'success',
+                        message: error?.message || t('commonall_error_toast'),
+                        type: 'error',
                     })
                 }
-
-                getFavoriteCheck()
             },
             { stack: 'Stonks100DetailsV2' },
         )
@@ -305,12 +313,7 @@ const DetailHeader = ({
             change: currentUS?.todaysChange,
             change_prec: currentUS?.todaysChangePerc,
         })
-    }, [
-        currentUS?.symbol,
-        currentUS?.price,
-        currentUS?.todaysChange,
-        currentUS?.todaysChangePerc,
-    ])
+    }, [currentUS?.symbol, currentUS?.price, currentUS?.todaysChange, currentUS?.todaysChangePerc])
 
     const displayPrice = hasValue(goodsRWA?.close) ? goodsRWA.close : currentUS?.price
     const displayChange = hasValue(goodsRWA?.change) ? goodsRWA.change : currentUS?.todaysChange
