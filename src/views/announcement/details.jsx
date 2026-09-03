@@ -5,7 +5,7 @@ import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from '
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
-import { getAnnouncementDetail } from '@/api/announcement'
+import { getAnnouncementDetail, getLegacyAnnouncementDetail } from '@/api/announcement'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import AppText from '@/components/AppText'
@@ -23,7 +23,16 @@ const STOCK_ICON_REPLACE_DOMAINS = ['https://testv2.test9529.xyz', 'https://myst
 const STOCK_ICON_REPLACE_DOMAIN_TO = 'https://app1.fdahuiugga2da9cc.com'
 const INTERNAL_STOCK_DETAILS_HOSTS = new Set(['msx.com', 'www.msx.com'])
 const CONTENT_HORIZONTAL_PADDING = proportionalScale(16)
+const SECONDS_TIMESTAMP_MAX = 1e11
 
+const toMillis = (value) => {
+    if (value == null || value === '') return null
+
+    const timestamp = Number(value)
+    if (!Number.isFinite(timestamp)) return value
+
+    return timestamp > 0 && timestamp < SECONDS_TIMESTAMP_MAX ? timestamp * 1000 : timestamp
+}
 const ArticleImgRenderer = (props) => {
     const imgProps = useIMGElementProps(props)
     const imageWidth = imgProps.contentWidth
@@ -208,7 +217,7 @@ const AnnouncementDetails = ({ route }) => {
     const [announcementDetails, setAnnouncementDetails] = useState({})
     const [loading, setLoading] = useState(true)
     const { t, i18n } = useTranslation()
-    const { id } = route?.params ?? {}
+    const { id, uniqueId } = route?.params ?? {}
     const { width } = useWindowDimensions()
     const contentWidth = width - CONTENT_HORIZONTAL_PADDING * 2
     const theme = useSelector((state) => state.user.theme)
@@ -296,7 +305,7 @@ const AnnouncementDetails = ({ route }) => {
         if (!timestamp) return ''
 
         const now = dayjs()
-        const publishTime = dayjs(timestamp)
+        const publishTime = dayjs(toMillis(timestamp))
         const hoursDiff = now.diff(publishTime, 'hour')
 
         if (hoursDiff < 24) {
@@ -402,13 +411,24 @@ const AnnouncementDetails = ({ route }) => {
         setLoading(true)
 
         try {
-            const res = await getAnnouncementDetail({
-                id: Number(id),
-                classKey: 'system_msg',
-                langKey: i18n.language,
-            })
+            const res =
+                id !== undefined && id !== null
+                    ? await getLegacyAnnouncementDetail({
+                          id: Number(id),
+                          classKey: 'system_msg',
+                      })
+                    : await getAnnouncementDetail({
+                          uniqueId,
+                          langKey: i18n.language,
+                      })
             if (res?.extra?.code === 0) {
-                setAnnouncementDetails(res.data ?? {})
+                const detail = res.data ?? {}
+                setAnnouncementDetails({
+                    ...detail,
+                    actualTitle: detail.actualTitle ?? detail.title ?? '',
+                    actualContent: detail.actualContent ?? detail.content ?? '',
+                    ctime: detail.ctime ?? detail.publishTime,
+                })
             }
         } catch (error) {
             console.error('Failed to fetch announcement details:', error)
@@ -419,7 +439,7 @@ const AnnouncementDetails = ({ route }) => {
 
     useEffect(() => {
         loadAnnouncementDetails()
-    }, [id, i18n.language])
+    }, [id, uniqueId, i18n.language])
 
     return (
         <View style={[styles.container, { paddingBottom: insets.bottom }]}>

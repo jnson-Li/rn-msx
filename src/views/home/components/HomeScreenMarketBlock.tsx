@@ -14,6 +14,16 @@ import { setSceneActiveCategory, setSceneActiveMainTab } from '@/store/slices/ma
 import { proportionalScale, proportionalVerticalScale } from '@/utils/size-matters'
 
 const ANNOUNCEMENT_PREVIEW_SIZE = 3
+const SECONDS_TIMESTAMP_MAX = 1e11
+
+const toMillis = (value?: number | string) => {
+    if (value == null || value === '') return null
+
+    const timestamp = Number(value)
+    if (!Number.isFinite(timestamp)) return value
+
+    return timestamp > 0 && timestamp < SECONDS_TIMESTAMP_MAX ? timestamp * 1000 : timestamp
+}
 
 const styles = StyleSheet.create({
     container: {
@@ -43,7 +53,7 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
         if (!timestamp) return ''
 
         const now = dayjs()
-        const publishTime = dayjs(timestamp)
+        const publishTime = dayjs(toMillis(timestamp))
         const hoursDiff = now.diff(publishTime, 'hour')
 
         if (hoursDiff < 24) {
@@ -89,16 +99,17 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
                     lang: i18n.language,
                     pageIndex: 1,
                     pageSize: 10,
-                    classKey: 'system_msg',
+                    contentType: 2, // 2 for home messages
                 })
                 if (res?.extra?.code === 0) {
                     setAnnouncementList(
                         (res.data?.list ?? [])
+                            .filter((item: any) => item.uniqueId != null)
                             .slice(0, ANNOUNCEMENT_PREVIEW_SIZE)
                             .map((item: any) => ({
-                                id: String(item.id),
-                                title: item.actualTitle ?? '',
-                                time: formatAnnouncementTime(item.ctime),
+                                uniqueId: String(item.uniqueId),
+                                title: item.title ?? item.actualTitle ?? '',
+                                time: formatAnnouncementTime(item.publishTime ?? item.ctime),
                             })),
                     )
                 }
@@ -144,7 +155,7 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
                     list={announcementList}
                     loading={announcementLoading}
                     onPressItem={(item) => {
-                        navigation.navigate('AnnouncementDetails', { id: Number(item.id) })
+                        navigation.navigate('AnnouncementDetails', { uniqueId: item.uniqueId })
                     }}
                     onPressMore={() => {
                         navigation.navigate('Announcement')

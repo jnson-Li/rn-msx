@@ -33,6 +33,8 @@ export function normalizeTradeItem(raw) {
     if (!raw || typeof raw !== 'object') return null
     const p = raw.p ?? raw.price
     const q = raw.q ?? raw.qty ?? raw.quantity ?? raw.volume
+    // HTTP 快照 / WS 增量共用：数量为 0（含 "0"、"0.00"）的成交不进列表
+    if (Number(q) === 0) return null
     const t = pickTradeTime(raw)
     const id = pickTradeId(raw) || (t && p != null ? `${t}-${p}-${q ?? ''}` : '')
     if (!id) return null

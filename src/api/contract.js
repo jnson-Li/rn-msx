@@ -235,7 +235,7 @@ export const getStockContractOrderPriceScaleSnapshot = (params = {}) => {
         return service({
             url: `/api/v1/futures/market/orderbook/${symbol}`,
             method: 'get',
-            params: { depth: depth ?? 100, with_id, step },
+            params: { depth: depth ?? 400, with_id, step },
         })
     }
 

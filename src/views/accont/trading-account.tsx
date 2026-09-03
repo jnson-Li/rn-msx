@@ -322,9 +322,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     const renderRow = (item: SpotPositionItem, index: number, listLen: number) => {
         const symbolUpper = String(item.symbol || '').toUpperCase()
         const isUsdt = symbolUpper === 'USDT'
-        const symLabel = isUsdt
-            ? 'USDT'
-            : formatSpotHoldingPairBase(item.symbol, item.stockType)
+        const symLabel = isUsdt ? 'USDT' : formatSpotHoldingPairBase(item.symbol, item.stockType)
         const qtyLine = showBalance ? '***' : String(item.balance ?? '0')
         const onRowPress = () => {
             navigateToStonks100Chart(nav, item, { mode: 'navigate' })
@@ -338,16 +336,18 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
 
         const pnlNum = Number(item?.pnlAmt)
         const ratioNum = Number(item?.pnlRatio)
+        const hasPnl = Number.isFinite(pnlNum) && pnlNum !== 0
+        const hasRatio = Number.isFinite(ratioNum) && ratioNum !== 0
         const pnlStr = showBalance
             ? '***'
-            : Number.isFinite(pnlNum)
-              ? `${pnlNum >= 0 ? '$' : '-$'}${formatNumberWithCommasFixed2(Math.abs(pnlNum), '0.00')}`
-              : '$0.00'
+            : hasPnl
+              ? `${pnlNum > 0 ? '$' : '-$'}${formatNumberWithCommasFixed2(Math.abs(pnlNum), '0.00')}`
+              : '--'
         const ratioStr = showBalance
             ? ''
-            : Number.isFinite(ratioNum)
-              ? ` (${ratioNum >= 0 ? '+' : ''}${truncateDecimalTrimZero(ratioNum, 2)}%)`
-              : ' (0%)'
+            : hasRatio
+              ? ` (${ratioNum > 0 ? '+' : ''}${truncateDecimalTrimZero(ratioNum, 2)}%)`
+              : ''
         const pnlNeutral =
             (!Number.isFinite(pnlNum) || pnlNum === 0) &&
             (!Number.isFinite(ratioNum) || ratioNum === 0)

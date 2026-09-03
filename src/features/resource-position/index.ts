@@ -1,0 +1,8 @@
+export { RESOURCE_PAGE, RESOURCE_PAGES } from './constants'
+export type { ResourcePage } from './constants'
+export { default as ResourcePositionProvider } from './context/ResourcePositionProvider'
+export { default as HomeFloatingResource } from './components/HomeFloatingResource'
+export { default as useResourcePopup } from './hooks/useResourcePopup'
+export { default as useFloatingResource } from './hooks/useFloatingResource'
+export { openResourceLink } from './services/resourceRouter'
+export { invalidateResourceCache } from './services/resourceRepository'

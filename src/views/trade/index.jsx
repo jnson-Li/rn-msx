@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { View } from 'react-native'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -10,6 +11,9 @@ import { EMPTY_TRADE_SYMBOL, TRADE_MODES, normalizeTradeModeSymbol } from '@/fea
 import { useTradeModeRoute } from '@/features/trade/shared/hooks/useTradeModeRoute'
 import { useTradePageSymbol } from '@/features/trade/shared/hooks/useTradePageSymbol'
 import { useSyncTradeRealtimeTarget } from '@/features/trade/shared/hooks/useSyncTradeRealtimeTarget'
+import HomeFloatingResource from '@/features/resource-position/components/HomeFloatingResource'
+import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
+import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import SharedContractPortfolioBottom from '@/features/trade/contract/components/SharedContractPortfolioBottom'
 import SharedContractConfigBar from '@/features/trade/contract/components/SharedContractConfigBar'
 import { useContractAccountState } from '@/features/trade/contract/hooks/useContractAccountState'
@@ -22,8 +26,15 @@ import { buildOpeningSeedFromRoute, useOpeningQuoteMask } from '@/features/openi
 
 export default function TradePage({ route }) {
     const dispatch = useDispatch()
+
+    // 站内资源位弹窗（交易页）
+    useResourcePopup(RESOURCE_PAGE.TRADE)
     const navigation = useNavigation()
-    const { mode: initialMode, symbol: initialSymbol, params: routeParams } = useTradeModeRoute(route)
+    const {
+        mode: initialMode,
+        symbol: initialSymbol,
+        params: routeParams,
+    } = useTradeModeRoute(route)
     const [activeMode, setActiveMode] = useState(initialMode)
     const [spotDetail, setSpotDetail] = useState(null)
     const regionCountryCode = useSelector((state) => state.appFlags.regionCountryCode)
@@ -298,26 +309,29 @@ export default function TradePage({ route }) {
     ) : null
 
     return (
-        <TradePageShell
-            modeTabs={
-                <TradeModeTabs
-                    activeMode={activeMode}
-                    onChange={handleModeChange}
-                    modes={visibleModes}
-                />
-            }
-            symbolHeader={
-                <TradePageSymbolHeader
-                    activeMode={activeMode}
-                    symbol={symbol}
-                    spotDetail={spotDetail}
-                    onContractSymbolSelect={handleContractSymbolSelect}
-                    maskQuoteForOpening={maskQuoteForOpening}
-                />
-            }
-            stickyHeader={contractStickyHeader}
-            content={content}
-            bottomArea={contractBottom}
-        />
+        <View className="flex-1">
+            <TradePageShell
+                modeTabs={
+                    <TradeModeTabs
+                        activeMode={activeMode}
+                        onChange={handleModeChange}
+                        modes={visibleModes}
+                    />
+                }
+                symbolHeader={
+                    <TradePageSymbolHeader
+                        activeMode={activeMode}
+                        symbol={symbol}
+                        spotDetail={spotDetail}
+                        onContractSymbolSelect={handleContractSymbolSelect}
+                        maskQuoteForOpening={maskQuoteForOpening}
+                    />
+                }
+                stickyHeader={contractStickyHeader}
+                content={content}
+                bottomArea={contractBottom}
+            />
+            <HomeFloatingResource page={RESOURCE_PAGE.TRADE} />
+        </View>
     )
 }

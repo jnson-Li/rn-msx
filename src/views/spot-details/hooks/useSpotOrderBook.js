@@ -11,7 +11,7 @@ import {
     toSortedArrays,
 } from '../utils/spotOrderBookMerge'
 
-const SNAPSHOT_DEPTH = 100
+const SNAPSHOT_DEPTH = 400
 // 增量重连/缺口后重新拉快照的最小间隔，防止抖动时频繁请求
 const RESYNC_COOLDOWN = 800
 

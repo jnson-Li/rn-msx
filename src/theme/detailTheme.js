@@ -71,19 +71,30 @@ export const getKlineChartColors = (theme = 'dark', priceColorConfig = {}) => {
         // 的 value.toColorInt()），它只认 #RRGGBB / #AARRGGBB —— 传 CSS 的 rgba(...) 会直接
         // 抛 IllegalArgumentException: Unknown color 让整页崩掉。带透明度一律写 #AARRGGBB。
         crossXLine: isLight ? '#333333' : '#CFD3E9',
-        crossYLine: isLight ? '#1A000000' : '#1ACFD3E9',
+        // Android 竖线已改为细虚线，必须使用不透明色，否则 10% alpha 基本不可见。
+        crossYLine: isLight ? '#333333' : '#CFD3E9',
         crossY: isLight ? '#333333' : '#CFD3E9',
         crossBig: isLight ? '#9A333333' : '#9ACFD3E9',
 
         // 长按时 X 轴时间标签
         selectedLabelBackground: isLight ? '#333333' : '#CFD3E9',
         selectedLabelText: isLight ? '#ffffff' : '#6D87A8',
-        // 长按时 Y 轴价格标签底色
-        selectedPriceBoxBackground: isLight ? '#333333' : '#081724',
+        // 十字横线右侧价格/涨跌幅标签，明暗主题固定使用同一背景。
+        selectedPriceBoxBackground: '#383838',
 
-        // 长按信息浮层，dark 取 Android 默认 (WHITE/WHITE/DKGRAY=#444444)
+        // 长按详情框：背景约 90% 不透明，可透出少量 K 线；Android 使用 #AARRGGBB。
         selectedInfoBox: isLight
-            ? { textColor: '#000000', borderColor: '#DDDDDD', backgroundColor: '#FFFFFF' }
-            : { textColor: '#FFFFFF', borderColor: '#FFFFFF', backgroundColor: '#444444' },
+            ? {
+                  textColor: '#000000',
+                  keyColor: '#626262',
+                  valueColor: '#000000',
+                  backgroundColor: '#E6F5F5F5',
+              }
+            : {
+                  textColor: '#FFFFFF',
+                  keyColor: '#B3FFFFFF',
+                  valueColor: '#FFFFFF',
+                  backgroundColor: '#E6141415',
+              },
     }
 }

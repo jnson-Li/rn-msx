@@ -11,12 +11,30 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AppText from '@/components/AppText'
 
 const PAGE_SIZE = 10
+const SECONDS_TIMESTAMP_MAX = 1e11
+
+const toMillis = (value) => {
+    if (value == null || value === '') return null
+
+    const timestamp = Number(value)
+    if (!Number.isFinite(timestamp)) return value
+
+    return timestamp > 0 && timestamp < SECONDS_TIMESTAMP_MAX ? timestamp * 1000 : timestamp
+}
+
+const normalizeAnnouncement = (item = {}) => ({
+    ...item,
+    uniqueId: item.uniqueId,
+    actualTitle: item.actualTitle ?? item.title ?? '',
+    actualSmallTitle: item.actualSmallTitle ?? item.smallTitle ?? '',
+    ctime: toMillis(item.ctime ?? item.publishTime),
+})
 
 const dedupeAnnouncementsById = (list) => {
     const seen = new Set()
 
     return list.filter((item) => {
-        const key = String(item?.id ?? '')
+        const key = String(item?.uniqueId ?? '')
         if (!key || seen.has(key)) {
             return false
         }
@@ -70,12 +88,12 @@ const Announcement = () => {
             const res = await getAnnouncementPage({
                 lang: i18n.language,
                 pageIndex: pageNo,
+                contentType: 2,
                 pageSize: PAGE_SIZE,
-                classKey: 'system_msg',
             })
             if (res?.extra?.code === 0) {
-                const nextList = res.data?.list ?? []
-                const total = Number(res.data?.count ?? 0)
+                const nextList = (res.data?.list ?? []).map(normalizeAnnouncement)
+                const total = Number(res.data?.total ?? res.data?.count ?? 0)
                 const currentPage = Number(res.data?.pageIndex ?? pageNo)
                 const currentPageSize = Number(res.data?.pageSize ?? PAGE_SIZE)
                 const nextHasMore = total > currentPage * currentPageSize
@@ -138,8 +156,8 @@ const Announcement = () => {
         getAnnouncements({ pageNo: pageRef.current + 1, append: true })
     }
 
-    const handleDetails = (id) => {
-        navigation.navigate('AnnouncementDetails', { id })
+    const handleDetails = (uniqueId) => {
+        navigation.navigate('AnnouncementDetails', { uniqueId })
     }
 
     const renderFooter = () => {
@@ -229,9 +247,9 @@ const Announcement = () => {
         >
             <FlatList
                 data={announcementList}
-                keyExtractor={(item) => String(item.id)}
+                keyExtractor={(item) => String(item.uniqueId)}
                 renderItem={({ item }) => (
-                    <Pressable className="py-5 " onPress={() => handleDetails(Number(item.id))}>
+                    <Pressable className="py-5 " onPress={() => handleDetails(item.uniqueId)}>
                         <AppText
                             className="text-[--color-text] text-[16px] font-medium"
                             fontFamily="medium"

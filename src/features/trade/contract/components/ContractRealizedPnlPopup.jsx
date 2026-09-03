@@ -109,7 +109,7 @@ function ContractRealizedPnlPopup(_props, ref) {
                         />
                     ) : null}
                     <DetailRow
-                        label={t('stonks_funding_rate')}
+                        label={t('trade_contract_funding_fee')}
                         value={detail?.fundingRate}
                         unit={unit}
                     />

@@ -4,6 +4,7 @@ import { useNavigation, usePreventRemove, useRoute } from '@react-navigation/nat
 import { WebView } from 'react-native-webview'
 import { useSelector } from 'react-redux'
 import { jsTheme } from '@/theme/jstheme'
+import { emitter } from '@/utils/bus'
 
 const EXTERNAL_WEB_THEME_SCRIPT = `
 ;(function () {
@@ -74,6 +75,13 @@ export default function ExternalWebPage() {
     const palette = jsTheme[theme === 'dark' ? 'dark' : 'light']
     const webUrl = route?.params?.webUrl
 
+    const logWebViewDebug = useCallback((label, extra = {}) => {
+        if (!__DEV__) return
+
+        // 发布上线期间临时关闭外链 WebView 调试日志；需要排查时取消下一行注释。
+        // emitter.emit('WEBVIEW_DEBUG', { label, extra })
+    }, [])
+
     const goBackInWebView = useCallback(() => {
         if (!canGoBackRef.current) return false
 
@@ -121,10 +129,46 @@ export default function ExternalWebPage() {
                 style={{ flex: 1, backgroundColor: palette.bgColor }}
                 javaScriptEnabled
                 domStorageEnabled
+                // 允许 WebView 使用 HTTP 缓存；资源更新由服务端缓存校验和资源版本管理。
+                cacheEnabled
                 injectedJavaScript={EXTERNAL_WEB_THEME_SCRIPT}
                 setSupportMultipleWindows={false}
-                onLoadStart={() => setLoading(true)}
-                onLoadEnd={() => setLoading(false)}
+                onLoadStart={() => {
+                    setLoading(true)
+                    logWebViewDebug('external.onLoadStart', { uri: webUrl })
+                }}
+                onLoadEnd={() => {
+                    setLoading(false)
+                    logWebViewDebug('external.onLoadEnd', { uri: webUrl })
+                }}
+                onLoad={() => {
+                    logWebViewDebug('网页加载结果', {
+                        result: '成功',
+                        uri: webUrl,
+                    })
+                }}
+                onError={(event) => {
+                    const nativeEvent = event?.nativeEvent || {}
+                    logWebViewDebug('网页加载结果', {
+                        result: '失败',
+                        reason: nativeEvent.description || 'WebView 加载错误',
+                        code: nativeEvent.code,
+                        domain: nativeEvent.domain,
+                        uri: nativeEvent.url || webUrl,
+                    })
+                }}
+                onHttpError={(event) => {
+                    const nativeEvent = event?.nativeEvent || {}
+                    const statusCode = nativeEvent.statusCode
+                    if (statusCode == null || statusCode >= 400) {
+                        logWebViewDebug('网页加载结果', {
+                            result: '失败',
+                            reason: nativeEvent.description || `HTTP ${statusCode ?? '未知状态码'}`,
+                            statusCode,
+                            uri: nativeEvent.url || webUrl,
+                        })
+                    }
+                }}
                 onNavigationStateChange={(navState) => {
                     const nextCanGoBack = Boolean(navState?.canGoBack)
                     canGoBackRef.current = nextCanGoBack
@@ -150,6 +194,12 @@ export default function ExternalWebPage() {
                     }
 
                     const backgroundColor = data?.payload?.backgroundColor
+                    if (data?.type === 'WEBVIEW_STORAGE_STATE') {
+                        logWebViewDebug('网页存储状态变化', data.payload)
+                    }
+                    if (data?.type === 'WEBVIEW_STORAGE_RESET_ERROR') {
+                        logWebViewDebug('网页存储清理异常', data.payload)
+                    }
                     if (
                         data?.type === 'EXTERNAL_WEB_THEME' &&
                         typeof backgroundColor === 'string' &&

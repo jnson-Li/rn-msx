@@ -23,7 +23,7 @@ export const createArticleRenderHtmlProps = ({
     const baseTextStyle = {
         color: resolvedTextColor,
         fontSize: proportionalFontScale(baseFontSize),
-        lineHeight: proportionalVerticalScale(baseFontSize * 1.75),
+        lineHeight: proportionalVerticalScale(24),
     }
 
     return {
@@ -85,8 +85,8 @@ export const createArticleRenderHtmlProps = ({
             },
             p: {
                 ...baseTextStyle,
-                marginTop: emVertical(baseFontSize, 1),
-                marginBottom: emVertical(baseFontSize, 1),
+                marginTop: emVertical(baseFontSize, 0.375),
+                marginBottom: emVertical(baseFontSize, 0.375),
             },
             ul: {
                 ...baseTextStyle,

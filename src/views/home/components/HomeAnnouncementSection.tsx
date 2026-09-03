@@ -10,7 +10,7 @@ import {
 } from '@/utils/size-matters'
 
 export interface AnnouncementItem {
-    id: string | number
+    uniqueId: string | number
     title: string
     time: string
 }
@@ -101,7 +101,7 @@ export default function HomeAnnouncementSection({
                   ))
                 : list.map((item) => (
                       <Pressable
-                          key={item.id}
+                          key={item.uniqueId}
                           onPress={() => onPressItem?.(item)}
                           style={styles.listItem}
                       >
