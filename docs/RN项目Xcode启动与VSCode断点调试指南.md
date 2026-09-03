@@ -6,6 +6,19 @@
 - Expo Metro 负责提供 JavaScript bundle；
 - VSCode 通过 Hermes Attach 调试 `.js`、`.jsx`、`.ts`、`.tsx` 代码。
 
+## 端口统一规范
+
+本项目所有本地 Metro 调试统一使用 `8089`：
+
+| 用途 | 端口 | 说明 |
+| --- | --- | --- |
+| iOS 模拟器 | `8089` | `yarn ios` 已固定使用 |
+| Android 模拟器 | `8089` | `yarn android` 已固定使用 |
+| VSCode Hermes Attach | `8089` | 必须连接当前 Metro |
+| `8081` | 不使用 | Expo/RN 默认端口，不作为本项目调试端口 |
+
+同一台电脑只启动一个 Metro 服务。若 `8089` 已被其他进程占用，应先停止占用进程，不要让 iOS 和 Android 分别启动在不同端口。
+
 ## 一、环境要求
 
 - macOS、Xcode 和 iOS Simulator；
@@ -51,10 +64,10 @@ node -p "require.resolve('@react-native/metro-config')"
 
 ## 三、启动 Metro
 
-当前项目的 iOS 调试端口是 `8089`，不要使用默认的 `8081`：
+当前项目的 iOS、Android 调试端口均为 `8089`，不要使用默认的 `8081`：
 
 ```bash
-yarn start --port 8089
+yarn start
 ```
 
 确认 Metro 启动后再继续下一步。
@@ -82,7 +95,23 @@ Device: 任意 iPhone Simulator
 Debug server host & port: 127.0.0.1:8089
 ```
 
-## 五、VSCode Attach 配置
+## 五、使用命令启动模拟器
+
+也可以在 VSCode“运行和调试”中选择以下配置：
+
+- `RN: Run iOS Simulator`：执行 `yarn ios`，使用 Metro `8089`；
+- `RN: Run Android Emulator`：执行 `yarn android`，使用 Metro `8089`。
+
+也可以直接执行：
+
+```bash
+yarn ios
+yarn android
+```
+
+两个命令不要同时启动各自的 Metro。需要同时调试多个平台时，共用同一个 `yarn start` Metro 服务。
+
+## 六、VSCode Attach 配置
 
 项目已经提供 `.vscode/launch.json`，核心配置如下：
 
@@ -115,18 +144,18 @@ Debug server host & port: 127.0.0.1:8089
 
 该配置是 `attach`，只连接已经由 Xcode 启动的 App，不负责编译和启动 iOS 工程。
 
-## 六、推荐启动顺序
+## 七、推荐启动顺序
 
 每次调试按下面顺序执行：
 
 ```text
-1. yarn start --port 8089
+1. yarn start
 2. Xcode 打开 ios/DacThuanDEV.xcworkspace 并 Run
 3. VSCode 选择 RN: Attach Hermes iOS (Xcode, Metro 8089)
 4. 按 F5
 ```
 
-## 七、常见问题
+## 八、常见问题
 
 ### 1. Cannot resolve `@react-native/metro-config`
 
