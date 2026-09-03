@@ -16,7 +16,7 @@ import Constants from 'expo-constants'
 import * as Application from 'expo-application'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
-import { getInjectScript } from './inject'
+import { getCalendarBridgeAttachScript, getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncToken, syncWebViewInsets } from './sync'
@@ -35,6 +35,7 @@ import * as MediaLibrary from 'expo-media-library'
 import * as FileSystemLegacy from 'expo-file-system/legacy'
 import * as Clipboard from 'expo-clipboard'
 import { useToast } from '@/hooks/useToast.jsx'
+import { addCalendarEvent } from '@/utils/addCalendarEvent'
 
 export const webviewControl = {
     show: () => {},
@@ -507,6 +508,10 @@ export default function WebViewProvider({ children }) {
         [beginWebLoading, logWebViewState, webSource?.uri],
     )
 
+    const attachCalendarBridge = useCallback(() => {
+        ref.current?.injectJavaScript?.(getCalendarBridgeAttachScript())
+    }, [])
+
     const handleLoadEnd = useCallback(
         (event) => {
             logWebViewState('onLoadEnd', {
@@ -516,8 +521,9 @@ export default function WebViewProvider({ children }) {
             if (!loadErrorRef.current) {
                 clearWebLoading()
             }
+            attachCalendarBridge()
         },
-        [clearWebLoading, logWebViewState, webSource?.uri],
+        [attachCalendarBridge, clearWebLoading, logWebViewState, webSource?.uri],
     )
 
     const handleLoad = useCallback(
@@ -533,8 +539,9 @@ export default function WebViewProvider({ children }) {
                 uri: event?.nativeEvent?.url ?? webSource?.uri,
             })
             clearWebLoading()
+            attachCalendarBridge()
         },
-        [clearWebLoading, logWebViewState, webSource?.uri],
+        [attachCalendarBridge, clearWebLoading, logWebViewState, webSource?.uri],
     )
 
     const navigateToContractTab = useCallback((params) => {
@@ -568,6 +575,61 @@ export default function WebViewProvider({ children }) {
             type: 'success',
         })
     }
+
+    const notifyCalendarEventResult = useCallback((result) => {
+        WebViewManager.inject(`
+            try {
+                window.dispatchEvent(new CustomEvent('ADD_CALENDAR_EVENT_RESULT', {
+                    detail: ${JSON.stringify(result)}
+                }));
+            } catch (e) {}
+            true;
+        `)
+    }, [])
+
+    const handleAddCalendarEvent = useCallback(
+        async (payload) => {
+            console.log('[WebViewProvider] ADD_CALENDAR_EVENT', payload)
+            try {
+            const result = await addCalendarEvent(payload)
+            notifyCalendarEventResult({ ok: true })
+            if (result?.openedSystemCalendar) {
+                return
+            }
+            toast.show({
+                message: t('calendar_event_added'),
+                type: 'success',
+            })
+            } catch (error) {
+                const reason = error?.code || 'unknown'
+                notifyCalendarEventResult({ ok: false, reason })
+                console.warn('[WebViewProvider] add calendar event failed:', error)
+
+                if (reason === 'invalid') {
+                    toast.show({ message: t('calendar_event_invalid') })
+                    return
+                }
+                if (reason === 'denied') {
+                    toast.show({ message: t('calendar_event_permission_denied') })
+                    return
+                }
+                if (reason === 'need_settings') {
+                    toast.show({ message: t('calendar_event_permission_settings') })
+                    return
+                }
+                if (reason === 'no_calendar') {
+                    toast.show({ message: t('calendar_event_no_calendar') })
+                    return
+                }
+                if (reason === 'unavailable') {
+                    toast.show({ message: t('calendar_event_unavailable') })
+                    return
+                }
+                toast.show({ message: t('calendar_event_failed') })
+            }
+        },
+        [notifyCalendarEventResult, t, toast],
+    )
 
     const handleWebViewMessage = useCallback(
         (event) => {
@@ -619,12 +681,16 @@ export default function WebViewProvider({ children }) {
                     })
                     break
 
+                case 'ADD_CALENDAR_EVENT':
+                    void handleAddCalendarEvent(data.payload ?? data.params)
+                    break
+
                 default:
                     logWebViewState('unhandled message', data)
                     break
             }
         },
-        [logWebViewState, navigateToContractTab],
+        [handleAddCalendarEvent, logWebViewState, navigateToContractTab],
     )
 
     const handleRetry = useCallback(() => {

@@ -5255,6 +5255,11 @@ expo-build-properties@~55.0.10:
     resolve-from "^5.0.0"
     semver "^7.6.0"
 
+expo-calendar@~55.0.19:
+  version "55.0.19"
+  resolved "https://registry.yarnpkg.com/expo-calendar/-/expo-calendar-55.0.19.tgz#9c2ee52e81f42c396ec7f3ff2a5d82a84c2da64a"
+  integrity sha512-IK9TtGnJ5nDdhcSmf7RGSHgEWX3AcPg+GcD14NVfGl9cIXC6kk05rvjHRP33bvVauqgXTDkFGlDYCxU9Ab3AsA==
+
 expo-clipboard@~55.0.9:
   version "55.0.9"
   resolved "https://registry.yarnpkg.com/expo-clipboard/-/expo-clipboard-55.0.9.tgz#7e9d658433d01c1cc35cfc9a7942dca423444bb9"

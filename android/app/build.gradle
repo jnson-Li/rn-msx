@@ -87,11 +87,11 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.msx.exapp'
+    namespace 'com.dac.dev'
     defaultConfig {
             manifestPlaceholders = [
-                ENGAGELAB_PRIVATES_APPKEY: "5794c8dc6a02435bb5cc01ed",
-                ENGAGELAB_PRIVATES_CHANNEL: "production",
+                ENGAGELAB_PRIVATES_APPKEY: "c759f95e062b4495837e222d",
+                ENGAGELAB_PRIVATES_CHANNEL: "development",
                 ENGAGELAB_PRIVATES_PROCESS: ":remote",
                 XIAOMI_APPID: "",
                 XIAOMI_APPKEY: "",
@@ -104,15 +104,15 @@ android {
                 VIVO_APPKEY: "",
                 HONOR_APPID: ""
             ]
-        applicationId 'com.msx.exapp'
+        applicationId 'com.dac.dev'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 100802
-        versionName "1.6.1"
+        versionCode 100805
+        versionName "1.6.2"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
         ndk {
-            abiFilters "arm64-v8a"
+            abiFilters "arm64-v8a", "x86_64"
         }
 
     }
