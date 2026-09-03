@@ -292,6 +292,7 @@ export default ({ config }) => {
                     savePhotosPermission:
                         'MSX uses your photo library permission to save generated share images when you choose to.',
                     isAccessMediaLocationEnabled: true,
+                    preventAutomaticLimitedAccessAlert: true,
                     granularPermissions: [], // 不添加任何 READ_MEDIA_* 权限
                 },
             ],
