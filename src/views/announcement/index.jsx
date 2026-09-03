@@ -24,7 +24,7 @@ const toMillis = (value) => {
 
 const normalizeAnnouncement = (item = {}) => ({
     ...item,
-    id: item.uniqueId ?? item.id,
+    uniqueId: item.uniqueId,
     actualTitle: item.actualTitle ?? item.title ?? '',
     actualSmallTitle: item.actualSmallTitle ?? item.smallTitle ?? '',
     ctime: toMillis(item.ctime ?? item.publishTime),
@@ -34,7 +34,7 @@ const dedupeAnnouncementsById = (list) => {
     const seen = new Set()
 
     return list.filter((item) => {
-        const key = String(item?.uniqueId ?? item?.id ?? '')
+        const key = String(item?.uniqueId ?? '')
         if (!key || seen.has(key)) {
             return false
         }
@@ -156,8 +156,8 @@ const Announcement = () => {
         getAnnouncements({ pageNo: pageRef.current + 1, append: true })
     }
 
-    const handleDetails = (id) => {
-        navigation.navigate('AnnouncementDetails', { id })
+    const handleDetails = (uniqueId) => {
+        navigation.navigate('AnnouncementDetails', { uniqueId })
     }
 
     const renderFooter = () => {
@@ -247,9 +247,9 @@ const Announcement = () => {
         >
             <FlatList
                 data={announcementList}
-                keyExtractor={(item) => String(item.id)}
+                keyExtractor={(item) => String(item.uniqueId)}
                 renderItem={({ item }) => (
-                    <Pressable className="py-5 " onPress={() => handleDetails(item.id)}>
+                    <Pressable className="py-5 " onPress={() => handleDetails(item.uniqueId)}>
                         <AppText
                             className="text-[--color-text] text-[16px] font-medium"
                             fontFamily="medium"

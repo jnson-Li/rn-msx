@@ -5,7 +5,7 @@ import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from '
 import SkeletonLoading from 'expo-skeleton-loading'
 import { useSelector } from 'react-redux'
 import RenderHTML, { useIMGElementProps } from 'react-native-render-html'
-import { getAnnouncementDetail } from '@/api/announcement'
+import { getAnnouncementDetail, getLegacyAnnouncementDetail } from '@/api/announcement'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import AppText from '@/components/AppText'
@@ -217,7 +217,7 @@ const AnnouncementDetails = ({ route }) => {
     const [announcementDetails, setAnnouncementDetails] = useState({})
     const [loading, setLoading] = useState(true)
     const { t, i18n } = useTranslation()
-    const { id } = route?.params ?? {}
+    const { id, uniqueId } = route?.params ?? {}
     const { width } = useWindowDimensions()
     const contentWidth = width - CONTENT_HORIZONTAL_PADDING * 2
     const theme = useSelector((state) => state.user.theme)
@@ -411,10 +411,16 @@ const AnnouncementDetails = ({ route }) => {
         setLoading(true)
 
         try {
-            const res = await getAnnouncementDetail({
-                uniqueId: id,
-                langKey: i18n.language,
-            })
+            const res =
+                id !== undefined && id !== null
+                    ? await getLegacyAnnouncementDetail({
+                          id: Number(id),
+                          classKey: 'system_msg',
+                      })
+                    : await getAnnouncementDetail({
+                          uniqueId,
+                          langKey: i18n.language,
+                      })
             if (res?.extra?.code === 0) {
                 const detail = res.data ?? {}
                 setAnnouncementDetails({
@@ -433,7 +439,7 @@ const AnnouncementDetails = ({ route }) => {
 
     useEffect(() => {
         loadAnnouncementDetails()
-    }, [id, i18n.language])
+    }, [id, uniqueId, i18n.language])
 
     return (
         <View style={[styles.container, { paddingBottom: insets.bottom }]}>

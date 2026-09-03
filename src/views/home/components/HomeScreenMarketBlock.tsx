@@ -104,9 +104,10 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
                 if (res?.extra?.code === 0) {
                     setAnnouncementList(
                         (res.data?.list ?? [])
+                            .filter((item: any) => item.uniqueId != null)
                             .slice(0, ANNOUNCEMENT_PREVIEW_SIZE)
                             .map((item: any) => ({
-                                id: String(item.uniqueId ?? item.id),
+                                uniqueId: String(item.uniqueId),
                                 title: item.title ?? item.actualTitle ?? '',
                                 time: formatAnnouncementTime(item.publishTime ?? item.ctime),
                             })),
@@ -154,7 +155,7 @@ export default function HomeScreenMarketBlock({ refreshKey, onPressOpenSearch }:
                     list={announcementList}
                     loading={announcementLoading}
                     onPressItem={(item) => {
-                        navigation.navigate('AnnouncementDetails', { id: item.id })
+                        navigation.navigate('AnnouncementDetails', { uniqueId: item.uniqueId })
                     }}
                     onPressMore={() => {
                         navigation.navigate('Announcement')

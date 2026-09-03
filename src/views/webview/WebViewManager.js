@@ -13,8 +13,16 @@ class WebViewManager {
     }
 
     setRef(ref) {
+        if (this.webviewRef !== ref) {
+            this.ready = false
+        }
         this.webviewRef = ref
         this.flushQueue()
+    }
+
+    invalidate() {
+        this.ready = false
+        this.queue = []
     }
 
     markReady() {
