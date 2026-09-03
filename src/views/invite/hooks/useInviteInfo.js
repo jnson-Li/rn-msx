@@ -3,7 +3,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { getUserProfile } from '@/api/auth'
 import { getInviteCode, getAgentInviteLink } from '@/api/invite'
 
-const getInviteBaseUrl = () => process.env.EXPO_PUBLIC_VITE_URL || ''
+const getInviteBaseUrl = () => process.env.EXPO_PUBLIC_VITE_API_PATH || ''
 
 export const buildInviteLink = (code) => {
     if (!code) return ''
@@ -32,8 +32,7 @@ export const useInviteInfo = () => {
             setIdentityResolved(false)
 
             const profileRes = await getUserProfile()
-            const agent =
-                profileRes?.extra?.code === 0 && profileRes?.data?.user_type === 'agent'
+            const agent = profileRes?.extra?.code === 0 && profileRes?.data?.user_type === 'agent'
             setIsAgentUser(agent)
             setIdentityResolved(true)
 
