@@ -18,7 +18,7 @@ const RESYNC_COOLDOWN = 800
 /**
  * MSX 现货实时订单簿 + 最新价。
  * - 步进：REST /api/v1/stock/market/price-steps/{symbol}
- * - 快照：REST /api/v1/stock/market/orderbook/{symbol}?depth&with_id&step
+ * - 快照：REST /api/v1/stock/market/orderbook/{symbol}
  * - 增量/最新价：spot WS（{symbol}@order_book_update / {symbol}@ticker）
  * 合并基于全精度原始价位，调用方负责按步长聚合展示。
  */
@@ -36,8 +36,6 @@ export function useSpotOrderBook(symbol) {
     const resyncingRef = useRef(false)
     const lastResyncAtRef = useRef(0)
     const requestIdRef = useRef(0)
-    const selectedStepRef = useRef(selectedStep)
-    selectedStepRef.current = selectedStep
 
     const streamSymbol = String(symbol || '')
         .replace(/\.M$/i, '')
@@ -50,10 +48,6 @@ export function useSpotOrderBook(symbol) {
             setSelectedStep(null)
             return undefined
         }
-
-        // 换币种先清空，避免用旧 step 请求新 symbol 快照
-        setSelectedStep(null)
-        setSteps([])
 
         let cancelled = false
         getStockMarketPriceSteps(symbol)
@@ -79,21 +73,17 @@ export function useSpotOrderBook(symbol) {
 
     const loadSnapshot = useCallback(async () => {
         if (!symbol) return
-        const step = selectedStepRef.current
-        if (step == null || step === '') return
+        if (resyncingRef.current) return
 
-        // 允许覆盖进行中的请求（切步进 / 缺口 resync）
         resyncingRef.current = true
         snapshotReadyRef.current = false
         lastResyncAtRef.current = Date.now()
         const requestId = ++requestIdRef.current
-        const stepForRequest = step
 
         try {
             const res = await getStockMarketOrderbook(symbol, {
                 depth: SNAPSHOT_DEPTH,
                 with_id: true,
-                step: stepForRequest,
             })
             if (requestId !== requestIdRef.current) return
             if (res?.extra?.code === 0 && res?.data) {
@@ -130,7 +120,7 @@ export function useSpotOrderBook(symbol) {
         }
     }, [symbol, publish])
 
-    // 订阅增量 + ticker；快照等 selectedStep 就绪后再拉（见下方 effect）
+    // 订阅增量 + ticker，并拉取初始快照
     useEffect(() => {
         if (!streamSymbol || !isFocused) return undefined
 
@@ -176,19 +166,14 @@ export function useSpotOrderBook(symbol) {
             }
         })
 
+        loadSnapshot()
+
         return () => {
             requestIdRef.current += 1
             unsubscribeOrderBook()
             unsubscribeTicker()
         }
     }, [streamSymbol, isFocused, loadSnapshot, publish])
-
-    // 步进就绪或切换后拉快照
-    useEffect(() => {
-        if (!streamSymbol || !isFocused) return
-        if (selectedStep == null || selectedStep === '') return
-        loadSnapshot()
-    }, [streamSymbol, isFocused, selectedStep, loadSnapshot])
 
     return {
         steps,
