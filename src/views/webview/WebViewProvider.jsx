@@ -210,6 +210,11 @@ export default function WebViewProvider({ children }) {
         navigationRef.goBack()
     }, [])
 
+    const handleWebViewRef = useCallback((node) => {
+        ref.current = node
+        WebViewManager.setRef(node)
+    }, [])
+
     const logWebViewState = useCallback((label, extra = {}) => {
         if (!isWebViewDebugEnabled) return
 
@@ -930,12 +935,7 @@ export default function WebViewProvider({ children }) {
                     <View className="flex-1" collapsable={false}>
                         <WebView
                             key={`webview-${webKey}-${webApi}-${token ? 'auth' : 'guest'}-${accountKey}-${webKey === CUSTOM_WEBVIEW_KEY ? customWebUri : 'base'}`}
-                            ref={(node) => {
-                                ref.current = node
-                                if (node) {
-                                    WebViewManager.setRef(node)
-                                }
-                            }}
+                            ref={handleWebViewRef}
                             source={webSource}
                             userAgent={appUserAgent}
                             style={[
