@@ -349,7 +349,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                                 >
                                     $
                                     {
-                                        formatNumberWithCommasFixed2(Number(item.price) * Number(item.balance), '0.00', 2)
+                                        formatNumberWithCommasFixed2(item.amtTotal, '0.00', 2)
                                     }
                                 </AppText>
                                 
