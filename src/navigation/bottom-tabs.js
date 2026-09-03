@@ -26,6 +26,7 @@ import {
     proportionalVerticalScale,
 } from '@/utils/size-matters'
 import GlobalIpRestrictionGuard from '@/components/GlobalIpRestrictionGuard'
+import ResourcePositionProvider from '@/features/resource-position/context/ResourcePositionProvider'
 
 const TAB_HOVER_ANIMATIONS = {
     HomePage: {
@@ -139,6 +140,8 @@ export default function BottomTabs() {
     return (
         <>
             <GlobalIpRestrictionGuard />
+            {/* 站内资源位：只维护展示历史与列表缓存，不渲染 UI */}
+            <ResourcePositionProvider />
             <Tab.Navigator
                 lazy={true} // 启用懒加载
                 lazyPreloadDistance={1} // 预加载距离
