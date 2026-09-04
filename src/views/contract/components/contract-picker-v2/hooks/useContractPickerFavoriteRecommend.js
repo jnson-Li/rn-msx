@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { addUserFavorites, getFavoriteRecommendList } from '@/api/favorite'
 import { setRecommendList } from '@/store/slices/favorite-slice'
@@ -52,8 +52,9 @@ export default function useContractPickerFavoriteRecommend({
     const recommendList = useSelector((state) => state.favorite.recommendList)
     const { requireLogin } = useRequireLogin()
     const [recommendLoading, setRecommendLoading] = useState(false)
-    const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
     const [submittingFavorites, setSubmittingFavorites] = useState(false)
+    const recommendRequestInFlightRef = useRef(false)
+    const mountedRef = useRef(true)
 
     const isFavoritesAllTab =
         primaryTab === 'favorites' && activeCategory === 'all' && !String(keyword ?? '').trim()
@@ -71,36 +72,41 @@ export default function useContractPickerFavoriteRecommend({
         isFavoritesAllTab && hasResolvedFavoritesRequest && !hasFavoritesData
 
     useEffect(() => {
-        if (!shouldLoadRecommendFallback || recommendLoading || hasTriedLoadRecommend) {
+        mountedRef.current = true
+
+        return () => {
+            mountedRef.current = false
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!shouldLoadRecommendFallback || recommendRequestInFlightRef.current) {
             return undefined
         }
 
-        let cancelled = false
-
         const loadRecommendList = async () => {
+            recommendRequestInFlightRef.current = true
+
             try {
                 setRecommendLoading(true)
                 const recommendRes = await getFavoriteRecommendList()
 
-                if (cancelled) return
+                if (!mountedRef.current) return
 
                 dispatch(setRecommendList(mapFavoriteRecommendItems(recommendRes.data.list ?? [])))
             } catch (fetchError) {
                 console.error('Failed to load favorite recommend list:', fetchError)
             } finally {
-                if (!cancelled) {
+                recommendRequestInFlightRef.current = false
+
+                if (mountedRef.current) {
                     setRecommendLoading(false)
-                    setHasTriedLoadRecommend(true)
                 }
             }
         }
 
         loadRecommendList()
-
-        return () => {
-            cancelled = true
-        }
-    }, [dispatch, hasTriedLoadRecommend, recommendLoading, shouldLoadRecommendFallback])
+    }, [dispatch, shouldLoadRecommendFallback])
 
     const submitRecommendFavorites = useCallback(
         (selectedItems) => {

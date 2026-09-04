@@ -186,7 +186,8 @@ export default function FavoritesContent({
     const isWsQuoteEnabled = useMarketWsQuoteEnabled()
     const { submitFavoriteItems, submittingFavorites } = useRequireLogin()
     const [recommendLoading, setRecommendLoading] = useState(false)
-    const [hasTriedLoadRecommend, setHasTriedLoadRecommend] = useState(false)
+    const [recommendError, setRecommendError] = useState<string | null>(null)
+    const [recommendRetryVersion, setRecommendRetryVersion] = useState(0)
     const [orderedList, setOrderedList] = useState(list)
     const [quoteMap, setQuoteMap] = useState<Record<string, any>>(() => mergeQuoteMap({}, list))
     const liveQuoteMap = useMiniTickerQuoteMap(
@@ -204,6 +205,8 @@ export default function FavoritesContent({
     const shouldUseNextInterfaceOrderRef = useRef(false)
     const pendingDragFavIdOrderKeyRef = useRef('')
     const lastHandledOrderSyncVersionRef = useRef(0)
+    const recommendRequestInFlightRef = useRef(false)
+    const mountedRef = useRef(true)
 
     const hasFavoritesData = list.length > 0
     const hasRecommendData = favoriteState.recommendList.length > 0
@@ -349,35 +352,54 @@ export default function FavoritesContent({
     )
 
     useEffect(() => {
-        if (!shouldLoadRecommendFallback || recommendLoading || hasTriedLoadRecommend) {
+        mountedRef.current = true
+
+        return () => {
+            mountedRef.current = false
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!shouldLoadRecommendFallback || recommendRequestInFlightRef.current) {
             return
         }
 
-        let cancelled = false
-
         const loadRecommendList = async () => {
+            recommendRequestInFlightRef.current = true
+
             try {
+                setRecommendError(null)
                 setRecommendLoading(true)
                 const recommendRes = await getFavoriteRecommendList()
 
-                if (cancelled) return
+                if (!mountedRef.current) return
 
                 dispatch(setRecommendList(mapFavoriteRecommendItems(recommendRes.data.list ?? [])))
-            } catch {
+            } catch (fetchError: any) {
+                if (mountedRef.current) {
+                    setRecommendError(fetchError?.message || 'Failed to load recommendations')
+                }
             } finally {
-                if (!cancelled) {
+                recommendRequestInFlightRef.current = false
+
+                if (mountedRef.current) {
                     setRecommendLoading(false)
-                    setHasTriedLoadRecommend(true)
                 }
             }
         }
 
         loadRecommendList()
+    }, [dispatch, recommendRetryVersion, shouldLoadRecommendFallback])
 
-        return () => {
-            cancelled = true
+    const handleRetry = useCallback(() => {
+        if (recommendError && shouldLoadRecommendFallback) {
+            setRecommendError(null)
+            setRecommendRetryVersion((prev) => prev + 1)
+            return
         }
-    }, [dispatch, hasTriedLoadRecommend, recommendLoading, shouldLoadRecommendFallback])
+
+        onRetry?.()
+    }, [onRetry, recommendError, shouldLoadRecommendFallback])
 
     if (shouldShowRecommendGrid) {
         return (
@@ -432,7 +454,7 @@ export default function FavoritesContent({
                 items={visibleDisplayList}
                 quoteMap={effectiveQuoteMap}
                 loading={loading}
-                error={error}
+                error={recommendError ?? error}
                 hasRequested={hasRequested}
                 limit={limit}
                 mainTabKey="favorites"
@@ -448,7 +470,7 @@ export default function FavoritesContent({
                 onPressSortChange={onPressSortChange}
                 contentContainerStyle={contentContainerStyle}
                 onPressMore={onPressMore}
-                onRetry={onRetry}
+                onRetry={handleRetry}
                 showEmptyActionButton
                 shouldDisableItemPress={shouldDisableItemPress}
                 isFavoritesList
