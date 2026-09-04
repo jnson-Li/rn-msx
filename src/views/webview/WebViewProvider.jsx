@@ -508,7 +508,7 @@ export default function WebViewProvider({ children }) {
                 beginWebLoading(SOFT_REOPEN_LOADING_CAP_MS)
                 return
             }
-            beginWebLoading()
+            beginWebLoading(WEBVIEW_LOADING_WATCHDOG_MS, { failOnTimeout: true })
         },
         [beginWebLoading, logWebViewState, webSource?.uri],
     )
@@ -779,7 +779,7 @@ export default function WebViewProvider({ children }) {
         webviewControl.setWebPath = (key) => {
             logWebViewState('control.setWebPath', { key })
             const isSameWebPath = key === webKey && !customWebUriRef.current
-            const shouldReload = isSameWebPath && loadErrorRef.current
+            const shouldReload = isSameWebPath && (loadErrorRef.current || loadError)
 
             if (!isSameWebPath) {
                 WebViewManager.invalidate()
@@ -849,7 +849,7 @@ export default function WebViewProvider({ children }) {
         webviewControl.setTabBarHeight = (h) => setTabBarHeight(h)
         webviewControl.setInsetsTop = (h) => setInsetsTop(h)
         webviewControl.setInseTsBottom = (h) => setInsetsBottom(h)
-    }, [beginWebLoading, clearWebLoading, logWebViewState, visible, webSource?.uri])
+    }, [beginWebLoading, clearWebLoading, loadError, logWebViewState, visible, webSource?.uri])
 
     const effectiveTabBarHeight =
         tabBarHeight > 0 ? tabBarHeight : getScaledTabBarBaseHeight() + insetsBottom
