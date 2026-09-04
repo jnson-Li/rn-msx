@@ -257,6 +257,7 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
     const orderBook = realtime.orderBook
     const isConnected = realtime.isConnected
     const setOrderBookStepFilter = realtime.setOrderBookStepFilter || noop
+    const markPrice = market?.markPrice
     const { isV2 } = useContractWsVersion(symbol)
     const { steps: orderBookSteps } = useContractOrderBookSteps({ symbol, contractType, isV2 })
     const [orderBookPriceStep, setOrderBookPriceStep] = useState(null)

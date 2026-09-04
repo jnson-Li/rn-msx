@@ -70,8 +70,11 @@ export default function ModalStackProvider({ children }) {
         () => ({
             showModal,
             hideModal,
+            // 栈里所有弹窗都会被渲染，非栈顶的那些被上层的遮罩盖住且不可交互。
+            // 「推进栈」因此不等于「用户看见了」——需要按曝光计数的调用方要自己盯这个值。
+            topModalId: topModal?.id ?? null,
         }),
-        [hideModal, showModal],
+        [hideModal, showModal, topModal?.id],
     )
 
     return (

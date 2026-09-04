@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import Toast from '@/components/Toast'
 import { setGlobalToast, setTFunction } from '@/utils/handle-response-error'
 import { useTranslation } from 'react-i18next'
+import { setToastModalBlocking } from '@/utils/nativeModalCoordinator'
 
 const ToastContext = createContext(null)
 
@@ -24,6 +25,10 @@ export const ToastProvider = ({ children }) => {
     const { t } = useTranslation()
 
     const show = useCallback((options) => {
+        const useModal = options?.useModal ?? defaultOptions.useModal
+        if (useModal) {
+            setToastModalBlocking(true)
+        }
         setToastKey((k) => k + 1)
         setToastState({
             visible: true,
@@ -33,7 +38,12 @@ export const ToastProvider = ({ children }) => {
     }, [])
 
     const hide = useCallback(() => {
-        setToastState((prev) => ({ ...prev, visible: false }))
+        setToastState((prev) => {
+            if (prev.useModal !== false) {
+                setToastModalBlocking(false)
+            }
+            return { ...prev, visible: false }
+        })
     }, [])
 
     useEffect(() => {

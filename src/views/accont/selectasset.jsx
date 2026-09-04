@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState, useEffect, useCallback } from 'react'
+import React, { useLayoutEffect, useState, useEffect, useCallback, useRef } from 'react'
 import {
     View,
     TouchableOpacity,
@@ -16,6 +16,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { truncateDecimalTrimZero, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { useToast } from '@/hooks/useToast'
+import { useIsFocused } from '@react-navigation/native'
 import {
     Actionsheet,
     ActionsheetBackdrop,
@@ -38,7 +39,7 @@ const withdrawOptions = [
 ]
 
 /** 链上提现白名单：仅 USDT / UC，排除 RWA */
-const WITHDRAWABLE_SYMBOLS = ['USDT', 'UC']
+const WITHDRAWABLE_SYMBOLS = ['USDT', 'MSX', 'UC']
 const WITHDRAWABLE_FALLBACKS = [
     {
         name: 'USDT',
@@ -49,16 +50,25 @@ const WITHDRAWABLE_FALLBACKS = [
         symbol: 'USDT',
     },
     {
+        name: 'MSX',
+        subtitle: '',
+        logo: require('@/assets/images/chain-logo/iconbg.png'),
+        balance: 0,
+        price: 0,
+        symbol: 'MSX',
+    },
+    {
         name: 'UC',
         subtitle: 'UC',
         logo: require('@/assets/images/chain-logo/UC.jpg'),
         balance: 0,
-        price: 1,
+        price: 0,
         symbol: 'UC',
     },
 ]
 const SEND_ASSET_LOGOS = {
     USDT: require('@/assets/images/chain-logo/USDT.png'),
+    MSX: require('@/assets/images/chain-logo/iconbg.png'),
     UC: require('@/assets/images/chain-logo/UC.jpg'),
 }
 
@@ -68,6 +78,9 @@ export default function SelectAssetScreen({ route, navigation }) {
     const { type, accountType } = route.params ?? {}
     const { t } = useTranslation()
     const toast = useToast()
+    const toastRef = useRef(toast)
+    toastRef.current = toast
+    const isFocused = useIsFocused()
     const [showWithdrawMethod, setShowWithdrawMethod] = useState(false)
     const [selectedWithdrawAsset, setSelectedWithdrawAsset] = useState(null)
     const [options, setOptions] = useState(
@@ -136,11 +149,17 @@ export default function SelectAssetScreen({ route, navigation }) {
     }, [type])
 
     useEffect(() => {
-        if (type !== 'send') return
+        if (type !== 'send' || !isFocused) return
 
-        const fetchData = async () => {
+        let cancelled = false
+        let inFlight = false
+
+        const fetchData = async (isInitial) => {
+            if (inFlight) return
+            inFlight = true
             try {
                 const stockData = await stockMyAcctPos({ symbol: '', userId: 1 })
+                if (cancelled) return
 
                 if (!Array.isArray(stockData.data.items)) {
                     setOptions(WITHDRAWABLE_FALLBACKS)
@@ -168,17 +187,27 @@ export default function SelectAssetScreen({ route, navigation }) {
                 )
                 setOptions(newOptions)
             } catch (error) {
-                toast.show({
+                // 轮询失败静默重试，避免每 3 秒弹一次错误提示
+                if (cancelled || !isInitial) return
+                toastRef.current?.show({
                     message: error?.message || error?.msg || 'Error fetching data',
                     type: 'error',
                     duration: 2000,
                 })
             } finally {
-                setLoading(false)
+                inFlight = false
+                if (!cancelled && isInitial) setLoading(false)
             }
         }
-        fetchData()
-    }, [type, toast])
+
+        fetchData(true)
+        const timer = setInterval(() => fetchData(false), 3000)
+
+        return () => {
+            cancelled = true
+            clearInterval(timer)
+        }
+    }, [type, isFocused])
 
     const closeWithdrawMethod = useCallback(() => {
         setShowWithdrawMethod(false)
@@ -212,6 +241,14 @@ export default function SelectAssetScreen({ route, navigation }) {
             if (item.name === 'UC') {
                 navigation.navigate({
                     name: 'withdrawalScreen',
+                    params: { ...item, accountType },
+                })
+                return
+            }
+            // MSX 不支持链上提现，直接进内部转账
+            if (item.name === 'MSX') {
+                navigation.navigate({
+                    name: 'InternalTransfer',
                     params: { ...item, accountType },
                 })
                 return
@@ -304,31 +341,27 @@ export default function SelectAssetScreen({ route, navigation }) {
                                 )}
                             </View>
                             <View className="flex-col items-end justify-center">
-                                {item.balance && (
-                                    <AppText
-                                        fontFamily="medium"
-                                        className="text-[--color-text] font-[500]"
-                                        style={[proportStyles.fs14, { textAlign: 'right' }]}
-                                        useFontForAllLanguages
-                                    >
-                                        $
-                                        {formatNumberWithCommasFixed2(
-                                            Number(item.price) * Number(item.balance),
-                                            '0.00',
-                                        )}
-                                    </AppText>
-                                )}
-
-                                {item.price && (
-                                    <AppText
-                                        fontFamily="medium"
-                                        className="text-[--color-text-weak] font-[400]"
-                                        style={[proportStyles.fs12, { textAlign: 'right' }]}
-                                        useFontForAllLanguages
-                                    >
-                                        {'$' + formatNumberWithCommasFixed2(item.price, '0.00')}
-                                    </AppText>
-                                )}
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text] font-[500]"
+                                    style={[proportStyles.fs14, { textAlign: 'right' }]}
+                                    useFontForAllLanguages
+                                >
+                                    $
+                                    {
+                                        formatNumberWithCommasFixed2(item.amtTotal, '0.00', 2)
+                                    }
+                                </AppText>
+                                
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-weak] font-[400]"
+                                    style={[proportStyles.fs12, { textAlign: 'right' }]}
+                                    useFontForAllLanguages
+                                >   
+                                    $
+                                    {formatNumberWithCommasFixed2(item.price, '0.00')}
+                                </AppText>
                             </View>
                         </View>
                     </TouchableOpacity>

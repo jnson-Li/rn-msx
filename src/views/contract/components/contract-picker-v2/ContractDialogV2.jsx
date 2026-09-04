@@ -14,15 +14,13 @@ import navigation from '@/navigation/navigation'
 import { proportStyles } from '@/styles/proportStyles'
 import { scale } from '@/utils/size-matters'
 import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
-import {
-    CRYPTO_DIGITAL_NAV_TYPE,
-    resolveCryptoDigitalItemNav,
-} from '@/utils/cryptoDigitalItemNav'
+import { CRYPTO_DIGITAL_NAV_TYPE, resolveCryptoDigitalItemNav } from '@/utils/cryptoDigitalItemNav'
 import { CONTRACT_DIALOG_DARK_THEME } from '../contract-dialog/contractDialogDarkTheme'
 import {
     getContractPickerTags,
     resolveContractPickerSelectionMeta,
 } from './contractPickerV2.config'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
 import useContractPickerV2Controller from './hooks/useContractPickerV2Controller'
 import useContractPickerV2Data from './hooks/useContractPickerV2Data'
 import ContractPickerSearchBar from './components/ContractPickerSearchBar'
@@ -39,9 +37,21 @@ import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQ
 
 const FIXED_DARK_THEME_NAME = 'dark'
 
-function buildFavoriteMutationKey(item) {
-    const symbol = String(item?.symbol ?? '').replace(/\.M$/i, '')
-    const type = Number(item?.product ?? item?.favoriteType ?? item?.type ?? 0)
+function resolveFavoriteType(item, category) {
+    const type = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    if (Number.isFinite(type) && type > 0) return type
+    if (category === 'crypto') return 5
+    if (category === 'rwa') return 1
+    return 0
+}
+
+function buildFavoriteMutationKey(item, category) {
+    const type = resolveFavoriteType(item, category)
+    const rawSymbol = String(item?.symbol ?? '')
+    const symbol =
+        type === 5
+            ? formatMarketCryptoSpotBaseSymbol(rawSymbol).replace(/\.M$/i, '')
+            : rawSymbol.replace(/\.M$/i, '')
 
     return `${symbol}:${type}`
 }
@@ -130,7 +140,7 @@ const ContractDialogV2 = forwardRef(
         const displayList = useMemo(
             () =>
                 dataState.list.map((item) => {
-                    const mutationKey = buildFavoriteMutationKey(item)
+                    const mutationKey = buildFavoriteMutationKey(item, controller.activeCategory)
 
                     if (!(mutationKey in favoriteOptimisticMap)) {
                         return item
@@ -180,7 +190,9 @@ const ContractDialogV2 = forwardRef(
                 )
 
                 if (selectionMeta.selectionMode === 'cryptoSpot') {
-                    const dest = resolveCryptoDigitalItemNav(item, { allowTrade: Boolean(onSelect) })
+                    const dest = resolveCryptoDigitalItemNav(item, {
+                        allowTrade: Boolean(onSelect),
+                    })
                     if (dest.type === CRYPTO_DIGITAL_NAV_TYPE.NONE) return
 
                     if (dest.type === CRYPTO_DIGITAL_NAV_TYPE.TRADE) {
@@ -235,16 +247,21 @@ const ContractDialogV2 = forwardRef(
                 requireLogin(
                     async () => {
                         const nextFavorite = !isFavorite
-                        const mutationKey = buildFavoriteMutationKey(item)
+                        const mutationKey = buildFavoriteMutationKey(
+                            item,
+                            controller.activeCategory,
+                        )
 
                         if (favoritePendingRef.current.has(mutationKey)) {
                             return
                         }
 
-                        const favoriteType = Number(
-                            item?.product ?? item?.favoriteType ?? item?.type,
-                        )
-                        const favoriteSymbol = String(item?.symbol ?? '').replace(/\.M$/i, '')
+                        const favoriteType = resolveFavoriteType(item, controller.activeCategory)
+                        const rawSymbol = String(item?.symbol ?? '')
+                        const favoriteSymbol =
+                            favoriteType === 5
+                                ? formatMarketCryptoSpotBaseSymbol(rawSymbol).replace(/\.M$/i, '')
+                                : rawSymbol.replace(/\.M$/i, '')
 
                         favoritePendingRef.current.add(mutationKey)
                         setFavoritePendingMap((prev) => ({ ...prev, [mutationKey]: true }))
@@ -281,6 +298,10 @@ const ContractDialogV2 = forwardRef(
                                 return nextState
                             })
                             dataState.refetch()
+                            toast.show?.({
+                                message: error?.message || t('commonall_error_toast'),
+                                type: 'error',
+                            })
                         } finally {
                             favoritePendingRef.current.delete(mutationKey)
                             setFavoritePendingMap((prev) => {
@@ -297,7 +318,7 @@ const ContractDialogV2 = forwardRef(
                     },
                 )
             },
-            [closePicker, dataState, requireLogin, t, toast],
+            [closePicker, controller.activeCategory, dataState, requireLogin, t, toast],
         )
 
         const renderBackdrop = useCallback(

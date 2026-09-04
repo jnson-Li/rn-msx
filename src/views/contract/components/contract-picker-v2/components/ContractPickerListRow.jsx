@@ -185,20 +185,15 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
     const isChangeDash = isMiniTickerDashPlaceholder(changeSource)
     const price = isPriceDash ? MINI_TICKER_DASH : Number(priceSource)
     const changePct = isChangeDash ? MINI_TICKER_DASH : Number(changeSource)
-    const changeColor =
-        isChangeDash
-            ? jsTheme[theme].colorTextSubtle
-            : Number(changePct) > 0
-              ? priceColorConfig?.upColor || '#00C805'
-              : Number(changePct) < 0
-                ? priceColorConfig?.downColor || '#FF5000'
-                : jsTheme[theme].colorTextSubtle
+    const changeColor = isChangeDash
+        ? jsTheme[theme].colorTextSubtle
+        : Number(changePct) > 0
+          ? priceColorConfig?.upColor || '#00C805'
+          : Number(changePct) < 0
+            ? priceColorConfig?.downColor || '#FF5000'
+            : jsTheme[theme].colorTextSubtle
     const product = getItemProduct(item)
-    const priceText = `$${formatNumberWithCommasFixed2(
-        price,
-        '--',
-        product === 1 ? 2 : undefined,
-    )}`
+    const priceText = `$${formatNumberWithCommasFixed2(price, '--', product === 1 ? 2 : undefined)}`
     const changeText = isChangeDash
         ? '--%'
         : `${Number(changePct) > 0 ? '+' : ''}${truncateDecimals2(changePct, 2)}%`
@@ -286,22 +281,21 @@ const ContractPickerListRow = memo(function ContractPickerListRow({
 
     return (
         <View style={styles.row}>
-            {activeCategory !== 'crypto' && 
-                <Pressable
-                    style={styles.favoriteWrap}
-                    disabled={isFavoritePending}
-                    onPress={() => onToggleFavorite(item, isFavorite)}
-                >
-                    <FavoriteIcon
-                        isCheck={isFavorite}
-                        fill={isFavorite ? '#FEAE2B' : forceDark ? '#000000' : undefined}
-                        borderColor={isFavorite ? '#FEAE2B' : forceDark ? '#FFFFFF' : undefined}
-                    />
-                </Pressable>
-            }
-            <Pressable style={styles.content} onPress={() => onPressItem(
-                countdownCtx?.enrichItemForNavigation?.(item) ?? item,
-            )}>
+            <Pressable
+                style={styles.favoriteWrap}
+                disabled={isFavoritePending}
+                onPress={() => onToggleFavorite(item, isFavorite)}
+            >
+                <FavoriteIcon
+                    isCheck={isFavorite}
+                    fill={isFavorite ? '#FEAE2B' : forceDark ? '#000000' : undefined}
+                    borderColor={isFavorite ? '#FEAE2B' : forceDark ? '#FFFFFF' : undefined}
+                />
+            </Pressable>
+            <Pressable
+                style={styles.content}
+                onPress={() => onPressItem(countdownCtx?.enrichItemForNavigation?.(item) ?? item)}
+            >
                 <View className="flex-row items-center" style={styles.left}>
                     <View style={styles.iconWrap}>
                         <Blurred3DBadge

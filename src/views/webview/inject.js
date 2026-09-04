@@ -4,6 +4,71 @@ import { isProductionApiEnv } from '@/api/api-domain-selector'
 const defaultLanguage = { id: 'en', title: 'English' }
 const isProductionEnv = isProductionApiEnv()
 
+/** H5 常会整体替换 window.MSXBridge；用 setter 把 addCalendarEvent 钉回去。 */
+export function getCalendarBridgeAttachScript() {
+    return `
+        (function () {
+            function sendCalendarEvent(type, payload) {
+                if (!window.ReactNativeWebView || !window.ReactNativeWebView.postMessage) return;
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: type,
+                    payload: payload
+                }));
+            }
+
+            function addCalendarEvent(payload) {
+                sendCalendarEvent('ADD_CALENDAR_EVENT', payload || {});
+            }
+
+            function patchBridge(bridge) {
+                var target = bridge && typeof bridge === 'object' ? bridge : {};
+                try {
+                    Object.defineProperty(target, 'addCalendarEvent', {
+                        configurable: true,
+                        enumerable: true,
+                        writable: false,
+                        value: addCalendarEvent
+                    });
+                } catch (e) {
+                    target.addCalendarEvent = addCalendarEvent;
+                }
+                return target;
+            }
+
+            window.APP_ENV = 'expo';
+
+            if (!window.__MSX_CALENDAR_BRIDGE_LOCKED__) {
+                var current = patchBridge(window.MSXBridge);
+                try {
+                    Object.defineProperty(window, 'MSXBridge', {
+                        configurable: true,
+                        enumerable: true,
+                        get: function () { return current; },
+                        set: function (next) {
+                            current = patchBridge(next);
+                        }
+                    });
+                    window.__MSX_CALENDAR_BRIDGE_LOCKED__ = true;
+                } catch (e) {
+                    window.MSXBridge = current;
+                }
+            } else {
+                window.MSXBridge = patchBridge(window.MSXBridge);
+            }
+
+            function reattach() {
+                window.MSXBridge = patchBridge(window.MSXBridge);
+            }
+            document.addEventListener('DOMContentLoaded', reattach);
+            window.addEventListener('load', reattach);
+            setTimeout(reattach, 0);
+            setTimeout(reattach, 300);
+            setTimeout(reattach, 1500);
+        })();
+        true;
+    `
+}
+
 export function getInjectScript({
     token = '',
     theme = 'light',
@@ -86,6 +151,7 @@ export function getInjectScript({
                 window.__MSX_APPLY_INITIAL_THEME__(${safeInitialTheme});
             }, { once: true });
             window.APP_ENV = 'expo';
+            ${getCalendarBridgeAttachScript()}
 
             localStorage.setItem('token', ${safeToken});
             window.token = ${safeToken};

@@ -4,17 +4,21 @@ import type { MarketRowItem } from '@/types/market'
 
 const ENABLE_FAVORITE_MOCK = false
 
+type FavoriteRecommendResponse = {
+    data: {
+        list: any[]
+    }
+}
+
+let favoriteRecommendRequest: Promise<FavoriteRecommendResponse> | null = null
+
 function mockDelay<T>(data: T, ms = 400): Promise<{ data: T }> {
     return new Promise((resolve) => {
         setTimeout(() => resolve({ data }), ms)
     })
 }
 
-export const getFavoriteRecommendList = async (): Promise<{
-    data: {
-        list: any[]
-    }
-}> => {
+export const getFavoriteRecommendList = (): Promise<FavoriteRecommendResponse> => {
     if (ENABLE_FAVORITE_MOCK) {
         return mockDelay({
             list: [
@@ -30,15 +34,21 @@ export const getFavoriteRecommendList = async (): Promise<{
         })
     }
 
-    return service({
-        url: `/api/v1/stockhome/market_board`,
-        method: 'get',
-        params: {
-            tab: 'select',
-            product: 3,
-            limit: 7,
-        },
-    })
+    if (!favoriteRecommendRequest) {
+        favoriteRecommendRequest = service({
+            url: `/api/v1/stockhome/market_board`,
+            method: 'get',
+            params: {
+                tab: 'select',
+                product: 3,
+                limit: 7,
+            },
+        }).finally(() => {
+            favoriteRecommendRequest = null
+        })
+    }
+
+    return favoriteRecommendRequest
 }
 
 export const addUserFavorites = async (data: {

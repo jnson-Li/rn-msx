@@ -25,7 +25,8 @@ import {
     TransferRecordIcon,
     HistoryIcon2,
 } from '@/assets/icon'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { setUserType as setUserTypeAction } from '@/store/slices/userslices'
 import { formatNumber, formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { RWAStock, RWAContract } from './components/PortfolioScreen'
 import UnrealizedPnlExplainModal from './components/UnrealizedPnlExplainModal'
@@ -38,6 +39,9 @@ import AssetBalanceCard from './components/AssetBalanceCard'
 import RecentRechargeStatus from './components/RecentRechargeStatus'
 import { TopTabsBar } from '@/components/Toptabs'
 import { xcardRechargeRate } from '@/api/xcard'
+import HomeFloatingResource from '@/features/resource-position/components/HomeFloatingResource'
+import useResourcePopup from '@/features/resource-position/hooks/useResourcePopup'
+import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
 import NotYetOpen from '@/components/NotYetOpen'
@@ -423,23 +427,32 @@ const MarginBalanceCard = ({ navigation, snapshotData }) => {
 // 主页面
 // ─────────────────────────────────────────────────────────────
 export default function AccountPage({ route, navigation }) {
+    // 站内资源位弹窗（资产页）
+    useResourcePopup(RESOURCE_PAGE.ASSETS)
     const [activeTab, setActiveTab] = useState(0)
     const [activeInvestTab, setActiveInvestTab] = useState(0) // 0现货 1合约 2 Pre-IPO
     const [ipoList, setIpoList] = useState([])
     const [ipoLoading, setIpoLoading] = useState(false)
     const [ipoInited, setIpoInited] = useState(false)
+    const dispatch = useDispatch()
     const userInfo = useSelector((state) => state.user.userInfo)
+    // store 在登录/首页会写入；user slice 已 persist，断网时可回退到上次结果
+    const userTypeFromStore = useSelector((state) => state.user.userType)
+    const userTypeRaw =
+        userTypeFromStore != null && typeof userTypeFromStore === 'object'
+            ? userTypeFromStore?.userType
+            : userTypeFromStore
+    const userType = normalizeUserType(userTypeRaw)
 
     const isUserRechageRef = useRef(null)
     // 本次聚焦拉到的用户类型 + 对应的请求，点充值时若还没回来就等它（与首页 HomeHead 一致）
-    const depositUserTypeRef = useRef(null)
+    const depositUserTypeRef = useRef(userType)
     const depositGateRef = useRef(null)
     const [depositChecking, setDepositChecking] = useState(false)
     const shareModalRef = useRef(null)
     const handleShare = useCallback((data) => {
         shareModalRef.current?.open(data)
     }, [])
-    const [userType, setUserType] = useState(null)
     const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
@@ -509,16 +522,27 @@ export default function AccountPage({ route, navigation }) {
         fetchIpoList()
     }, [activeInvestTab, activeTab, fetchIpoList, ipoInited, isFocused])
 
+    // store 已有值时同步到 ref，断网点充值/划转也能用上次类型做门禁
+    useEffect(() => {
+        if (userType != null) {
+            depositUserTypeRef.current = userType
+        }
+    }, [userType])
+
     // 获取用户来源（老用户 / xcard 用户），用于控制充值入口逻辑
     const loadDepositGate = useCallback(() => {
-        const typeReq = getUserType({ email: userInfo?.email })
-            .then((res) => {
-                depositUserTypeRef.current = res.data?.userType ?? null
-                setUserType(res.data?.userType)
-            })
-            .catch((err) => {
-                console.log('获取用户来源失败', err)
-            })
+        const typeReq = !userInfo?.email
+            ? Promise.resolve()
+            : getUserType({ email: userInfo.email })
+                  .then((res) => {
+                      if (res?.extra?.code !== 0) return
+                      depositUserTypeRef.current = res.data?.userType ?? null
+                      // 同步回 store，资金/交易账户页读同一份
+                      dispatch(setUserTypeAction(res.data))
+                  })
+                  .catch((err) => {
+                      console.log('获取用户来源失败', err)
+                  })
 
         const rateReq = xcardRechargeRate()
             .then((res) => {
@@ -531,7 +555,7 @@ export default function AccountPage({ route, navigation }) {
         const gate = Promise.all([typeReq, rateReq]).then(() => {})
         depositGateRef.current = gate
         return gate
-    }, [userInfo?.email])
+    }, [dispatch, userInfo?.email])
 
     useEffect(() => {
         if (!isFocused) return
@@ -861,15 +885,33 @@ export default function AccountPage({ route, navigation }) {
 
                         {/* 划转 */}
                         <Pressable
-                            onPress={() => {
-                                // 老用户暂未开放划转
-                                if (userType && userType === 1) {
+                            onPress={async () => {
+                                // 优先用本次拉取 / store；未知时先等 gate，避免断网失败放行
+                                let transferUserType = normalizeUserType(
+                                    depositUserTypeRef.current ?? userType,
+                                )
+                                if (transferUserType == null) {
+                                    try {
+                                        await withTimeout(
+                                            depositGateRef.current ?? loadDepositGate(),
+                                            8000,
+                                        )
+                                    } catch {
+                                        // ignore
+                                    }
+                                    transferUserType = normalizeUserType(
+                                        depositUserTypeRef.current ?? userType,
+                                    )
+                                }
+                                // 老用户暂未开放；仍未知则禁止跳转（与资金账户「拿到前不放行」一致）
+                                if (transferUserType === 1) {
                                     setNotYetOpenSheet((s) => ({
                                         visible: true,
                                         presentKey: s.presentKey + 1,
                                     }))
                                     return
                                 }
+                                if (transferUserType == null) return
                                 navigation.navigate('Transfer')
                             }}
                             className="flex-col items-center"
@@ -1033,6 +1075,8 @@ export default function AccountPage({ route, navigation }) {
                     }
                 }}
             />
+
+            <HomeFloatingResource page={RESOURCE_PAGE.ASSETS} />
         </View>
     )
 }

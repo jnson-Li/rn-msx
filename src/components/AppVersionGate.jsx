@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { AppState, StyleSheet, View } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import NetInfo from '@react-native-community/netinfo'
 
@@ -35,6 +35,7 @@ export default function AppVersionGateProvider({ children }) {
     const mountedRef = useRef(true)
     const lastNetworkAvailableRef = useRef(null)
     const triedReachabilityUnknownRef = useRef(false)
+    const appStateRef = useRef(AppState.currentState)
     const { i18n } = useTranslation()
     const languageRef = useRef(i18n.language)
 
@@ -83,6 +84,23 @@ export default function AppVersionGateProvider({ children }) {
         languageRef.current = i18n.language
         loadAppVersion()
     }, [loadAppVersion, i18n.language])
+
+    useEffect(() => {
+        const sub = AppState.addEventListener('change', (nextState) => {
+            const prevState = appStateRef.current
+
+            if (
+                (prevState === 'background' || prevState === 'inactive') &&
+                nextState === 'active'
+            ) {
+                loadAppVersion()
+            }
+
+            appStateRef.current = nextState
+        })
+
+        return () => sub.remove()
+    }, [loadAppVersion])
 
     useEffect(() => {
         mountedRef.current = true

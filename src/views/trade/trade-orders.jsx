@@ -220,7 +220,7 @@ export default function TradeOrdersPage() {
                 { key: CONTRACT_TABS.HISTORY_ORDERS, label: t('stonks_new_trade_history_orders') },
                 { key: CONTRACT_TABS.HISTORY_POSITIONS, label: t('stonks_position_history') },
                 { key: CONTRACT_TABS.TRADE_HISTORY, label: t('stonks_trade_history') },
-                { key: CONTRACT_TABS.FUNDING_RATE, label: t('stonks_funding_rate') },
+                { key: CONTRACT_TABS.FUNDING_RATE, label: t('trade_contract_funding_fee') },
             ]
           : [
                 { key: ASSET_BILL_TABS.DEPOSIT, label: t('ipo_subscribe_deposit') },

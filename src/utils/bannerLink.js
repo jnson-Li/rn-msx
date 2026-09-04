@@ -1,6 +1,20 @@
 import { getProductionAccessibleWebViewBaseURL } from '@/api/api-domain-selector'
 
 const APP_NAVIGATE_PREFIX = 'app://navigate/'
+const MSX_SCHEME_PREFIX = 'msx://'
+
+/**
+ * 站内资源位（弹窗/浮窗）下发的 msx:// 业务路径 → 原生路由名。
+ * path 取小写、去掉首尾斜杠后的完整路径，例如 'activity/bonus'。
+ *
+ * 后端《Resource Position》文档给的示例是 msx://activity/bonus、msx://reward/home，
+ * 这类业务路径与 App 现有路由名对不上，属于「App URL 统一格式」待确认项。
+ * 确认前这张表保持为空：没配的 path 会落到 unknown 分支，只是点了没反应，
+ * 好过瞎猜路由名把用户带到错误页面。运营需要新路径时在这里补一行即可。
+ *
+ * 另外 msx://navigate/RouteName/Nested?a=1 与 app://navigate/ 同语法，无需配置。
+ */
+const MSX_PATH_ROUTE_MAP = {}
 
 // 是否自家地址
 const INTERNAL_WEB_HOSTS = new Set([
@@ -36,7 +50,6 @@ const addEnvHosts = (value) => {
 
 addEnvHost(process.env.EXPO_PUBLIC_XCARD_API)
 addEnvHost(process.env.EXPO_PUBLIC_VITE_API_PATH)
-addEnvHosts(process.env.EXPO_PUBLIC_INTERNAL_WEB_HOSTS)
 
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0
 
@@ -104,6 +117,57 @@ const isInternalWebUrl = (url) => {
     }
 }
 
+/**
+ * 解析资源位下发的 msx:// 链接。
+ * 统一产出与 app://navigate/ 相同的 { type: 'app', routeName, navigationParams } 结构，
+ * 这样 openBannerLink 以及现有的 banner / 推送调用方都不用改。
+ */
+const parseMsxSchemeUrl = (linkUrl, normalizedLink) => {
+    const routePath = normalizedLink.slice(MSX_SCHEME_PREFIX.length)
+    const [pathname = '', queryString = ''] = routePath.split('?')
+    const segments = pathname
+        .split('/')
+        .map((segment) => decodeURIComponent(segment.trim()))
+        .filter(Boolean)
+    const queryParams = toQueryParams(queryString)
+
+    if (segments.length === 0) {
+        return { type: 'invalid', raw: linkUrl }
+    }
+
+    // msx://navigate/RouteName/Nested?a=1 —— 与 app://navigate/ 完全同义
+    if (segments[0].toLowerCase() === 'navigate' && segments.length > 1) {
+        const [, routeName, ...nestedSegments] = segments
+
+        return {
+            type: 'app',
+            raw: linkUrl,
+            routeName,
+            routeSegments: segments.slice(1),
+            queryParams,
+            navigationParams:
+                nestedSegments.length > 0
+                    ? buildNestedScreenParams(nestedSegments, queryParams)
+                    : queryParams,
+        }
+    }
+
+    const routeName = MSX_PATH_ROUTE_MAP[segments.join('/').toLowerCase()]
+
+    if (!routeName) {
+        return { type: 'unknown', raw: linkUrl, scheme: 'msx' }
+    }
+
+    return {
+        type: 'app',
+        raw: linkUrl,
+        routeName,
+        routeSegments: segments,
+        queryParams,
+        navigationParams: queryParams,
+    }
+}
+
 export const parseBannerLinkUrl = (linkUrl) => {
     if (!isNonEmptyString(linkUrl)) {
         return { type: 'invalid', raw: linkUrl }
@@ -117,6 +181,10 @@ export const parseBannerLinkUrl = (linkUrl) => {
             raw: linkUrl,
             url: normalizedLink,
         }
+    }
+
+    if (normalizedLink.toLowerCase().startsWith(MSX_SCHEME_PREFIX)) {
+        return parseMsxSchemeUrl(linkUrl, normalizedLink)
     }
 
     if (!normalizedLink.startsWith(APP_NAVIGATE_PREFIX)) {

@@ -12,9 +12,7 @@ import {
     useEnqueueOpeningCountdownOnExpire,
     useListOpeningCountdownContext,
 } from '@/features/opening-countdown'
-import {
-    useMiniTickerQuoteMap,
-} from '@/features/market/realtime/useMiniTickerQuoteMap'
+import { useMiniTickerQuoteMap } from '@/features/market/realtime/useMiniTickerQuoteMap'
 import { useMarketWsQuoteEnabled } from '@/features/market/realtime/useMarketWsQuoteEnabled'
 import {
     getSearchMiniTickerItemKey,
@@ -249,14 +247,13 @@ const TradingItem = ({
                 : Number(liveChange)
             : (item.chg_pct ?? Number(liveChange) ?? 0)
     const isChangeDash = isMiniTickerDashPlaceholder(change)
-    const changeColor =
-        isChangeDash
-            ? colors.colorTextSubtle
-            : change > 0
-              ? priceColorConfig?.upColor || colors.colorTextUp
-              : change < 0
-                ? priceColorConfig?.downColor || colors.colorTextDown
-                : colors.colorTextSubtle
+    const changeColor = isChangeDash
+        ? colors.colorTextSubtle
+        : change > 0
+          ? priceColorConfig?.upColor || colors.colorTextUp
+          : change < 0
+            ? priceColorConfig?.downColor || colors.colorTextDown
+            : colors.colorTextSubtle
     const changeText = isChangeDash
         ? '--%'
         : change > 0
@@ -264,8 +261,11 @@ const TradingItem = ({
           : change < 0
             ? `${Number(change).toFixed(2)}%`
             : '0.00%'
-    const showFavorite = category !== 'crypto'
-    const product = resolveSearchProduct(category, item) ?? 1
+    const showFavorite = true
+    const product =
+        category === 'crypto'
+            ? resolveSearchProduct(category, item)
+            : (item.product ?? resolveSearchProduct(category, item))
     const symbolItem = { ...item, product }
     const activeCategoryKey =
         category === 'crypto' ? 'crypto' : category === 'contract' ? 'crypto_futures' : 'rwa'
@@ -296,7 +296,11 @@ const TradingItem = ({
         : usesMarketRowStackedSymbolLayout(symbolItem, activeCategoryKey)
     const highlightColor = colors.colorTextGreenDeep
     const rowItem = useMemo(
-        () => normalizeSearchMiniTickerItem(item, category) || { ...item, __searchCategory: category },
+        () =>
+            normalizeSearchMiniTickerItem(item, category) || {
+                ...item,
+                __searchCategory: category,
+            },
         [item, category],
     )
     const countdownCtx = useListOpeningCountdownContext()
@@ -330,7 +334,10 @@ const TradingItem = ({
         }
 
         return (
-            <View style={tradingItemStyles.symbolStack} className="flex flex-col justify-start gap-1">
+            <View
+                style={tradingItemStyles.symbolStack}
+                className="flex flex-col justify-start gap-1"
+            >
                 <View style={tradingItemStyles.symbolNameRow}>
                     <HighlightLabel
                         text={primarySymbol}
@@ -535,10 +542,13 @@ const buildFavoriteSymbol = (item, type) => {
     return `${normalized}${quote}`
 }
 const resolveFavoriteType = (item, category) => {
+    if (category === 'crypto') return 5
+
     const product = Number(item?.product)
     if (product === 1) return 1
     if (product === 2) return 2
     if (product === 3) return 3
+    if (product === 5) return 5
 
     if (category === 'rwa') return 1
     if (category === 'contract') {
@@ -683,10 +693,16 @@ const SearchResultList = ({
 
             try {
                 if (wasCollected) {
-                    await favoriteDelete({ symbol, type })
+                    const response = await favoriteDelete({ symbol, type })
+                    if (response?.extra?.code !== 0) {
+                        throw new Error(response?.extra?.msg || t('commonall_error_toast'))
+                    }
                     onToast?.(t('trade_tutorials_tooltips_remove_from_favorites'))
                 } else {
-                    await favoriteAdd({ symbol, type })
+                    const response = await favoriteAdd({ symbol, type })
+                    if (response?.extra?.code !== 0) {
+                        throw new Error(response?.extra?.msg || t('commonall_error_toast'))
+                    }
                     onToast?.(t('stonks_add_to_favorites'))
                 }
             } catch (e) {
@@ -705,6 +721,7 @@ const SearchResultList = ({
                 } else {
                     dispatch(removeFavoriteSymbol(symbol))
                 }
+                onToast?.(e?.message || t('commonall_error_toast'), 'error')
                 console.warn('[search] toggle favorite failed:', e)
             } finally {
                 favoritePendingSet.delete(lockKey)

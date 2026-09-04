@@ -14,6 +14,26 @@ import {
     proportionalScale,
     proportionalVerticalScale,
 } from '@/utils/size-matters'
+import { formatMarketCryptoSpotBaseSymbol } from '@/utils/marketCryptoSpotSymbol'
+
+const getFavoritePendingKey = (item, activeCategory) => {
+    const rawType = Number(item?.product ?? item?.favoriteType ?? item?.type)
+    const favoriteType =
+        Number.isFinite(rawType) && rawType > 0
+            ? rawType
+            : activeCategory === 'crypto'
+              ? 5
+              : activeCategory === 'rwa'
+                ? 1
+                : 0
+    const rawSymbol = String(item?.symbol ?? '')
+    const favoriteSymbol =
+        favoriteType === 5
+            ? formatMarketCryptoSpotBaseSymbol(rawSymbol).replace(/\.M$/i, '')
+            : rawSymbol.replace(/\.M$/i, '')
+
+    return `${favoriteSymbol}:${favoriteType}`
+}
 
 const styles = StyleSheet.create({
     headerContainer: {
@@ -132,11 +152,7 @@ const ContractPickerList = memo(function ContractPickerList({
                     onPressItem={onPressItem}
                     onToggleFavorite={onToggleFavorite}
                     isFavoritePending={
-                        !!favoritePendingMap[
-                            `${String(item?.symbol ?? '').replace(/\.M$/i, '')}:${Number(
-                                item?.product ?? item?.favoriteType ?? item?.type ?? 0,
-                            )}`
-                        ]
+                        !!favoritePendingMap[getFavoritePendingKey(item, activeCategory)]
                     }
                     forceDark={forceDark}
                 />

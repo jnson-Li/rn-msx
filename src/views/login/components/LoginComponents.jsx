@@ -483,13 +483,14 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
 
                 if (res.extra.code === 0) {
                     // 显式传邮箱：initForm 里的 reset() 会清空表单，storeData 里再取就是空的了
-                    await storeData(res.data?.token, allData.email || '')
-                    initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
-                    recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                     toast.show({
                         message: t_local.stonks_welcome_back,
                         type: 'success',
+                        position: 'top',
                     })
+                    await storeData(res.data?.token, allData.email || '')
+                    initForm(1, res.data?.token, allData.email || '', res.data?.zendeskToken)
+                    recordAccountActivity(ActivityType.PASSWORD_LOGIN_VERIFIED)
                 } else {
                     toast.show({
                         message: res.extra.msg || t_local.stonks_login_failed_retry,
@@ -692,7 +693,11 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
             })
 
             if (finishRes?.extra?.code === 0 && finishRes.data?.token) {
-                toast.show({ message: t_local.stonks_welcome_back, type: 'success' })
+                toast.show({
+                    message: t_local.stonks_welcome_back,
+                    type: 'success',
+                    position: 'top',
+                })
                 await storeData(finishRes.data.token, loginEmail)
             } else {
                 setPasskeyFailedVisible(true)

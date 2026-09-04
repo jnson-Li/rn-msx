@@ -103,6 +103,12 @@ export const AppVersionUpdateContent = ({ versionInfo, onClose }) => {
         typeof versionInfo?.updateContent === 'string'
             ? versionInfo.updateContent
             : t('app_version_update_content_empty')
+    const updateTitle =
+        typeof versionInfo?.updateTitle === 'string' && versionInfo.updateTitle.trim()
+            ? versionInfo.updateTitle
+            : isForceUpgrade
+              ? t('app_version_force_update_title')
+              : t('app_version_update_title')
     const htmlTextColor = jsTheme[theme]?.colorTextWeak || jsTheme.light.colorTextWeak
     const strongTextColor = jsTheme[theme]?.colorText || jsTheme.light.colorText
     const borderColor = jsTheme[theme]?.colorBorderLine || 'rgba(127, 127, 127, 0.24)'
@@ -137,9 +143,7 @@ export const AppVersionUpdateContent = ({ versionInfo, onClose }) => {
                     <IconComponent />
                 </View>
                 <AppText className="text-[--color-text]" style={styles.title} fontFamily="bold">
-                    {isForceUpgrade
-                        ? t('app_version_force_update_title')
-                        : t('app_version_update_title')}
+                    {updateTitle}
                 </AppText>
                 <AppText
                     className="text-[--color-text-subtle]"

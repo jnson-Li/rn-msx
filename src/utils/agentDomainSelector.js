@@ -6,7 +6,7 @@ const PROBE_TIMEOUT_MS = 5000
 const QUANTPIC_HOST = 'agent.quantpic.com'
 
 const QUANTPIC_MIRROR_RULE = {
-    pool: ['https://agent.msxrvwu.click', 'https://agent.msxqyzt.click'],
+    pool: ['https://agent.msxnpci.click', 'https://agent.msxmfed.click'],
     selected: '',
     selectingPromise: null,
 }

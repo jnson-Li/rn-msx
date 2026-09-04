@@ -510,14 +510,14 @@ const Stonks100ChartDetails = ({ route }) => {
                                 tickerPrice={market?.latestPrice}
                                 symbol={currentUS?.symbol}
                                 icons={currentUS?.icons}
-                                product={currentUS?.product ?? 3}
+                                product={currentUS?.product ?? 5}
                                 onContentVisibleChange={onOpeningContentVisibleChange}
                             >
                                 <KLinePage
-                                    key={`${normalizeRwaChartSymbol(currentUS?.symbol)}-1`}
+                                    key={`${normalizeRwaChartSymbol(currentUS?.symbol)}-5`}
                                     useNewKlineApi={true}
                                     symbol={currentUS?.symbol}
-                                    type={1}
+                                    type={5}
                                     pricePrecision={currentUS?.pricePrecision}
                                 />
                             </OpeningCountdownPanel>
@@ -633,6 +633,7 @@ const Stonks100ChartDetails = ({ route }) => {
                 forceContractDialogDark={isDarkTheme}
                 forceFavoriteDark={isDarkTheme}
                 isLoading={detailLoading}
+                favoriteType={5}
             />
             {showLoadErrorState ? (
                 <View style={styles.errorStateWrap}>

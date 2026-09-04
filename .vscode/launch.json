@@ -1,0 +1,48 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RN: Attach Hermes iOS (Xcode, Metro 8089)",
+      "type": "reactnativedirect",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "useHermesEngine": true,
+      "address": "127.0.0.1",
+      "port": 8089,
+      "sourceMaps": true,
+      "trace": "log",
+      "presentation": {
+        "order": 1
+      }
+    },
+    {
+      "name": "RN: Run iOS Simulator",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "yarn ios",
+      "env": {
+        "RCT_METRO_PORT": "8089"
+      },
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "focus": false,
+        "order": 2
+      }
+    },
+    {
+      "name": "RN: Run Android Emulator",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "yarn android",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "focus": false,
+        "order": 3
+      }
+    }
+  ]
+}

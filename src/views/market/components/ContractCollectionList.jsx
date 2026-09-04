@@ -8,7 +8,11 @@ import {
     FlatList,
     Platform,
 } from 'react-native'
-import Animated, { useAnimatedScrollHandler, scrollTo, useSharedValue } from 'react-native-reanimated'
+import Animated, {
+    useAnimatedScrollHandler,
+    scrollTo,
+    useSharedValue,
+} from 'react-native-reanimated'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import { useToast } from '@/hooks/useToast.jsx'
@@ -19,11 +23,12 @@ import Icon from '@/components/Icon'
 import { useNavigation } from '@react-navigation/core'
 import { useTranslation } from 'react-i18next'
 import SkeletonLoading from 'expo-skeleton-loading'
-import { getStockContractProducts, favoriteAdd, favoriteDelete } from '@/api/contract'
+import { getMarketList } from '@/api/market-home'
+import { favoriteAdd, favoriteDelete } from '@/api/contract'
 import { useSelector, useDispatch } from 'react-redux'
+import { bumpFavoritesVersion } from '@/store/slices/favorite-slice'
 import frameLightPic from '@/assets/images/frame-light.png'
 import frameDarkPic from '@/assets/images/frame-dark.png'
-import { buildContractDetailsRouteParams } from '@/features/trade/shared/utils/contractDetailsRoute'
 const ITEM_HEIGHT = 80
 import FavoriteIcon from '@/assets/icon/FavoriteIcon'
 const envImg = process.env.EXPO_PUBLIC_APP_VARIANT
@@ -66,14 +71,26 @@ const ContractCollectionList = ({
         [t],
     )
     const paramsRef = useRef({
-        pageIndex: 1,
-        pageSize: 200,
-        favorite: 1,
-        coType: 3,
+        scene: 'market',
+        tab: 'favorites',
+        category: 'crypto',
     })
 
     const [hasMore, setHasMore] = useState(true)
     const timerAccectRef = useRef(null) // 定时器引用
+
+    const filteredContractStonkList = useMemo(() => {
+        const text = String(Stext || '')
+            .trim()
+            .toUpperCase()
+        if (!text) return contractStonkList
+        return contractStonkList.filter((item) => {
+            const symbol = String(item?.symbol || '').toUpperCase()
+            const name = String(item?.name || '').toUpperCase()
+            const nameZh = String(item?.nameZh || '').toUpperCase()
+            return symbol.includes(text) || name.includes(text) || nameZh.includes(text)
+        })
+    }, [contractStonkList, Stext])
 
     const prevInnerY = useSharedValue(0)
     const scrollHandler = useAnimatedScrollHandler({
@@ -102,7 +119,6 @@ const ContractCollectionList = ({
     })
 
     useEffect(() => {
-        paramsRef.current.search = Stext
         getData('type')
         if (isFocused && !timerAccectRef.current) {
             timerAccectRef.current = setInterval(() => {
@@ -118,7 +134,7 @@ const ContractCollectionList = ({
                 timerAccectRef.current = null
             }
         }
-    }, [isFocused, Stext])
+    }, [isFocused])
 
     // const loadMoreThrottled = () => {
     //     setLoadMoreLoading(true)
@@ -137,24 +153,24 @@ const ContractCollectionList = ({
     //         ), // 禁用首次立即执行
     //     [loadMoreLoading, pageRef.current],
     // )
+    const mapMarketFavoriteItem = (item) => ({
+        ...item,
+        symbol: item?.symbol ?? '',
+        price: item?.price ?? item?.lastPrice ?? 0,
+        upDownsScope: item?.todaysChangePerc ?? item?.changePct ?? 0,
+        is_favorite: item?.is_favorite ?? item?.isFavorite ?? 1,
+        type: item?.product ?? item?.type ?? 5,
+    })
+
     const getData = useCallback(
         (isMore) => {
             if (refreshing) return
 
-            getStockContractProducts(paramsRef.current)
+            getMarketList(paramsRef.current)
                 .then((res) => {
-                    if (res.data?.list?.length && res.data?.list?.length > 0) {
-                        setContractStonkList(res.data.list)
-                        // pageRef.current = res.data.list.length
-                    } else {
-                        setContractStonkList([])
-                        // pageRef.current = 0
-                    }
-
-                    // if (res.data?.count >= 0 && isMore != 'interval') {
-                    //     console.log('[ 合约---收藏--数量] >', res.data.count)
-                    //     totalRef.current = res.data?.count
-                    // }
+                    const list = res.data?.list ?? []
+                    const mapped = list.map(mapMarketFavoriteItem)
+                    setContractStonkList(mapped)
                 })
                 .catch((err) => {
                     console.error('合约收藏-error', err)
@@ -183,32 +199,55 @@ const ContractCollectionList = ({
             })
             return
         }
+        const favoriteType = item.type == 2 ? 2 : 5
+        const nextIsFavorite = item.is_favorite == 0 ? 1 : 0
+        const updateItemFavorite = () => {
+            setContractStonkList((prev) =>
+                prev.map((it) =>
+                    it.symbol === item.symbol && it.type === item.type
+                        ? { ...it, is_favorite: nextIsFavorite }
+                        : it,
+                ),
+            )
+            dispatch(bumpFavoritesVersion())
+        }
+
         if (item.is_favorite == 0) {
             favoriteAdd({
                 symbol: item.symbol,
-                type: item.type == 3 ? 3 : 2,
-            }).then((res) => {
-                toast.show({
-                    message: t('stonks_add_to_favorites'),
-                    type: 'success',
-                    // duration: 2000,
-                    // position: 'top',
-                    // offset: -20,
-                })
+                type: favoriteType,
             })
+                .then((res) => {
+                    updateItemFavorite()
+                    toast.show({
+                        message: t('stonks_add_to_favorites'),
+                        type: 'success',
+                    })
+                })
+                .catch((error) => {
+                    toast.show({
+                        message: error?.message || t('commonall_error_toast'),
+                        type: 'error',
+                    })
+                })
         } else {
             favoriteDelete({
                 symbol: item.symbol,
-                type: item.type == 3 ? 3 : 2,
-            }).then((res) => {
-                toast.show({
-                    message: t('trade_tutorials_tooltips_remove_from_favorites'),
-                    type: 'success',
-                    // duration: 2000,
-                    // position: 'top',
-                    // offset: -20,
-                })
+                type: favoriteType,
             })
+                .then((res) => {
+                    updateItemFavorite()
+                    toast.show({
+                        message: t('trade_tutorials_tooltips_remove_from_favorites'),
+                        type: 'success',
+                    })
+                })
+                .catch((error) => {
+                    toast.show({
+                        message: error?.message || t('commonall_error_toast'),
+                        type: 'error',
+                    })
+                })
         }
     }
     return (
@@ -273,7 +312,7 @@ const ContractCollectionList = ({
                 />
             ) : (
                 <Animated.FlatList
-                    data={contractStonkList}
+                    data={filteredContractStonkList}
                     renderItem={({ item, index }) => (
                         <HStack
                             className="flex items-center flex-1 gap-3"
@@ -291,10 +330,7 @@ const ContractCollectionList = ({
                             <TouchableOpacity
                                 onPress={() => {
                                     close && close()
-                                    navigation.navigate(
-                                        'ContractDetails',
-                                        buildContractDetailsRouteParams(item),
-                                    )
+                                    navigation.navigate('CryptoSpotChartDetails', { ...item })
                                 }}
                                 className="flex-row items-center justify-between flex-1"
                             >
