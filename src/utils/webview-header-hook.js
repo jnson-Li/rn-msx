@@ -26,7 +26,7 @@ export function buildWebViewHeaderHookScript(headers = {}, allowedHosts = []) {
   window.__MSX_HEADERS__ = HEADERS;
 
   function isFirstPartyRequest(input) {
-    if (!ALLOWED_HOSTS.length) return true;
+    if (!ALLOWED_HOSTS.length) return false;
     try {
       var href = typeof input === 'string' ? input : (input && input.url);
       var host = new URL(href, location.href).hostname.toLowerCase();

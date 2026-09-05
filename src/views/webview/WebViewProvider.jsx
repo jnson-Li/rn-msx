@@ -16,12 +16,7 @@ import Constants from 'expo-constants'
 import * as Application from 'expo-application'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
-import {
-    collectFirstPartyHosts,
-    getCalendarBridgeAttachScript,
-    getInjectScript,
-    isGoogleFormUrl,
-} from './inject'
+import { collectHeaderHookHosts, getCalendarBridgeAttachScript, getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncToken, syncWebViewInsets } from './sync'
@@ -35,7 +30,7 @@ import { getAppUserAgent, isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/u
 import { getWebViewHeaders } from '@/utils/webview-header-hook'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
-import navigation, { navigationRef } from '@/navigation/navigation'
+import { navigationRef } from '@/navigation/navigation'
 import * as MediaLibrary from 'expo-media-library'
 import * as FileSystemLegacy from 'expo-file-system/legacy'
 import * as Clipboard from 'expo-clipboard'
@@ -295,7 +290,7 @@ export default function WebViewProvider({ children }) {
 
     const webViewHeaders = useMemo(() => getWebViewHeaders(), [])
 
-    const firstPartyHosts = useMemo(() => collectFirstPartyHosts(webApi), [webApi])
+    const headerHookHosts = useMemo(() => collectHeaderHookHosts(webApi), [webApi])
 
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
@@ -306,9 +301,9 @@ export default function WebViewProvider({ children }) {
                 url: webKey,
                 userAgent: appUserAgent,
                 headers: webViewHeaders,
-                allowedHosts: firstPartyHosts,
+                allowedHosts: headerHookHosts,
             }),
-        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders, firstPartyHosts],
+        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders, headerHookHosts],
     )
 
     useEffect(() => {
@@ -644,26 +639,6 @@ export default function WebViewProvider({ children }) {
         [notifyCalendarEventResult, t, toast],
     )
 
-    const openGoogleFormInExternalWeb = useCallback((url) => {
-        if (!isGoogleFormUrl(url)) return false
-
-        webviewControl.hide()
-        navigation.navigate('ExternalWebPage', { webUrl: url })
-        return true
-    }, [])
-
-    const handleShouldStartLoadWithRequest = useCallback(
-        (request) => {
-            const url = request?.url || ''
-            if (request?.isTopFrame === false) return true
-            if (!isGoogleFormUrl(url)) return true
-
-            logWebViewState('intercept google form', { url })
-            return !openGoogleFormInExternalWeb(url)
-        },
-        [logWebViewState, openGoogleFormInExternalWeb],
-    )
-
     const handleWebViewMessage = useCallback(
         (event) => {
             const raw = event?.nativeEvent?.data
@@ -982,7 +957,6 @@ export default function WebViewProvider({ children }) {
                             onError={handleWebViewError}
                             renderError={renderWebViewError}
                             onHttpError={handleHttpError}
-                            onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
                             onLoadStart={handleLoadStart}
                             onLoad={handleLoad}
                             onLoadEnd={handleLoadEnd}
