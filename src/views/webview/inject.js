@@ -4,6 +4,52 @@ import { isProductionApiEnv } from '@/api/api-domain-selector'
 const defaultLanguage = { id: 'en', title: 'English' }
 const isProductionEnv = isProductionApiEnv()
 
+const FIRST_PARTY_HOSTS = [
+    'x.msx.com',
+    'msx.com',
+    'www.msx.com',
+    'app1.fdahuiugga2da9cc.com',
+    'app1.skuyigbjda999adx.com',
+    'app1.jkioujhgga8888kkox.com',
+]
+
+const addHost = (hosts, value) => {
+    String(value || '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .forEach((item) => {
+            try {
+                const href = item.includes('://') ? item : `https://${item}`
+                const host = new URL(href).host
+                if (host) hosts.add(host)
+            } catch {}
+        })
+}
+
+export function collectFirstPartyHosts(webApi = '') {
+    const hosts = new Set(FIRST_PARTY_HOSTS)
+    addHost(hosts, webApi)
+    addHost(hosts, process.env.EXPO_PUBLIC_XCARD_API)
+    addHost(hosts, process.env.EXPO_PUBLIC_VITE_API_PATH)
+    addHost(hosts, process.env.EXPO_PUBLIC_INTERNAL_WEB_HOSTS)
+    return [...hosts]
+}
+
+export function isGoogleFormUrl(url) {
+    try {
+        const parsed = new URL(url)
+        const host = parsed.hostname.toLowerCase()
+        if (host === 'forms.gle' || host === 'forms.google.com') return true
+        if (host === 'docs.google.com' || host.endsWith('.docs.google.com')) {
+            return parsed.pathname.includes('/forms')
+        }
+        return false
+    } catch {
+        return false
+    }
+}
+
 /** H5 常会整体替换 window.MSXBridge；用 setter 把 addCalendarEvent 钉回去。 */
 export function getCalendarBridgeAttachScript() {
     return `
@@ -76,6 +122,7 @@ export function getInjectScript({
     url = 'xcard',
     userAgent = '',
     headers = {},
+    allowedHosts = [],
 } = {}) {
     const safeToken = JSON.stringify(String(token ?? ''))
     const safeTheme = JSON.stringify(String(theme ?? 'light'))
@@ -87,11 +134,27 @@ export function getInjectScript({
         url === 'xcard' ? 'xcard' : url === 'ipo' ? '/ipo' : '/global-transfer',
     )
     const safeUserAgent = JSON.stringify(String(userAgent ?? ''))
+    const safeAllowedHosts = JSON.stringify(allowedHosts.filter(Boolean))
 
-    const headerHookScript = isProductionEnv ? buildWebViewHeaderHookScript(headers) : ''
+    const headerHookScript = isProductionEnv
+        ? buildWebViewHeaderHookScript(headers, allowedHosts)
+        : ''
 
     return `
-    ${headerHookScript}
+    (function () {
+        var allowedHosts = ${safeAllowedHosts};
+        var host = String(location.hostname || '').toLowerCase();
+        var isFirstParty = allowedHosts.length === 0;
+        for (var i = 0; i < allowedHosts.length; i++) {
+            var allowedHost = String(allowedHosts[i] || '').toLowerCase();
+            if (!allowedHost) continue;
+            if (host === allowedHost || host.slice(-(allowedHost.length + 1)) === '.' + allowedHost) {
+                isFirstParty = true;
+                break;
+            }
+        }
+        if (!isFirstParty) return;
+        ${headerHookScript}
     (function () {
         function send(type, payload) {
             if (!window.ReactNativeWebView || !window.ReactNativeWebView.postMessage) return;
@@ -195,6 +258,7 @@ export function getInjectScript({
             });
         }
 
+    })();
     })();
     true;
     `

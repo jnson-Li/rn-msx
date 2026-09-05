@@ -16,7 +16,12 @@ import Constants from 'expo-constants'
 import * as Application from 'expo-application'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
-import { getCalendarBridgeAttachScript, getInjectScript } from './inject'
+import {
+    collectFirstPartyHosts,
+    getCalendarBridgeAttachScript,
+    getInjectScript,
+    isGoogleFormUrl,
+} from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncToken, syncWebViewInsets } from './sync'
@@ -30,7 +35,7 @@ import { getAppUserAgent, isAndroidXiaomiOrOnePlusWebViewKeyboardPad } from '@/u
 import { getWebViewHeaders } from '@/utils/webview-header-hook'
 import { emitter } from '@/utils/bus'
 import { getActiveWebViewBaseURL } from '@/api/api-domain-selector'
-import { navigationRef } from '@/navigation/navigation'
+import navigation, { navigationRef } from '@/navigation/navigation'
 import * as MediaLibrary from 'expo-media-library'
 import * as FileSystemLegacy from 'expo-file-system/legacy'
 import * as Clipboard from 'expo-clipboard'
@@ -290,6 +295,8 @@ export default function WebViewProvider({ children }) {
 
     const webViewHeaders = useMemo(() => getWebViewHeaders(), [])
 
+    const firstPartyHosts = useMemo(() => collectFirstPartyHosts(webApi), [webApi])
+
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
             getInjectScript({
@@ -299,8 +306,9 @@ export default function WebViewProvider({ children }) {
                 url: webKey,
                 userAgent: appUserAgent,
                 headers: webViewHeaders,
+                allowedHosts: firstPartyHosts,
             }),
-        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders],
+        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders, firstPartyHosts],
     )
 
     useEffect(() => {
@@ -596,15 +604,15 @@ export default function WebViewProvider({ children }) {
         async (payload) => {
             console.log('[WebViewProvider] ADD_CALENDAR_EVENT', payload)
             try {
-            const result = await addCalendarEvent(payload)
-            notifyCalendarEventResult({ ok: true })
-            if (result?.openedSystemCalendar) {
-                return
-            }
-            toast.show({
-                message: t('calendar_event_added'),
-                type: 'success',
-            })
+                const result = await addCalendarEvent(payload)
+                notifyCalendarEventResult({ ok: true })
+                if (result?.openedSystemCalendar) {
+                    return
+                }
+                toast.show({
+                    message: t('calendar_event_added'),
+                    type: 'success',
+                })
             } catch (error) {
                 const reason = error?.code || 'unknown'
                 notifyCalendarEventResult({ ok: false, reason })
@@ -634,6 +642,26 @@ export default function WebViewProvider({ children }) {
             }
         },
         [notifyCalendarEventResult, t, toast],
+    )
+
+    const openGoogleFormInExternalWeb = useCallback((url) => {
+        if (!isGoogleFormUrl(url)) return false
+
+        webviewControl.hide()
+        navigation.navigate('ExternalWebPage', { webUrl: url })
+        return true
+    }, [])
+
+    const handleShouldStartLoadWithRequest = useCallback(
+        (request) => {
+            const url = request?.url || ''
+            if (request?.isTopFrame === false) return true
+            if (!isGoogleFormUrl(url)) return true
+
+            logWebViewState('intercept google form', { url })
+            return !openGoogleFormInExternalWeb(url)
+        },
+        [logWebViewState, openGoogleFormInExternalWeb],
     )
 
     const handleWebViewMessage = useCallback(
@@ -954,6 +982,7 @@ export default function WebViewProvider({ children }) {
                             onError={handleWebViewError}
                             renderError={renderWebViewError}
                             onHttpError={handleHttpError}
+                            onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
                             onLoadStart={handleLoadStart}
                             onLoad={handleLoad}
                             onLoadEnd={handleLoadEnd}
