@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native'
 import { useSelector } from 'react-redux'
 import WalletH5Page from './components/WalletH5Page'
@@ -22,34 +22,89 @@ export default function Wallet() {
     const [userType, setUserType] = useState(null)
     const [loading, setLoading] = useState(true)
     const [loadError, setLoadError] = useState(false)
+    // 用于区分“首次加载失败”和“已经成功显示过后的刷新失败”。
+    // 一旦 XCard 成功显示过，后续切回钱包时 check-user-type 的临时失败不应
+    // 立即销毁当前 WebView，否则用户会看到黑屏或失败页，而不是之前可用的 XCard。
+    const [hasLoadedSuccessfully, setHasLoadedSuccessfully] = useState(false)
+    const hasLoadedSuccessfullyRef = useRef(false)
+    const previousAccountKeyRef = useRef(null)
+    const requestIdRef = useRef(0)
     const isFocused = useIsFocused()
     const { t } = useTranslation()
 
     const fetchUserType = useCallback(() => {
-        if (!userInfo?.email) {
+        const email = userInfo?.email?.trim() || ''
+        // id 是账号的真实稳定标识；email 仅作为旧数据/登录信息尚未完整时的兼容标识。
+        // 这里不拼接、不生成任何虚假的 uid/user_id，避免把不同账号错误当成同一账号。
+        const accountKey = String(userInfo?.id ?? email).trim()
+        const accountChanged =
+            previousAccountKeyRef.current != null && previousAccountKeyRef.current !== accountKey
+
+        if (accountChanged) {
+            // 账号切换不能沿用上一个账号的成功页面，必须重新通过准入检查。
+            hasLoadedSuccessfullyRef.current = false
+            setHasLoadedSuccessfully(false)
+            setUserType(null)
+            setLoadError(false)
+        }
+        previousAccountKeyRef.current = accountKey
+
+        const requestId = ++requestIdRef.current
+
+        if (!email) {
             setLoadError(true)
             setLoading(false)
             return
         }
 
         setLoading(true)
-        getUserType({ email: userInfo.email })
+        getUserType({ email })
             .then((res) => {
+                // 钱包 Tab 快速切换或账号切换时，旧请求可能晚于新请求返回；
+                // 丢弃旧请求结果，避免旧账号的 userType 覆盖当前账号状态。
+                if (requestId !== requestIdRef.current) return
+
                 const nextUserType = res?.data?.userType
                 if (nextUserType == null) {
                     throw new Error('check-user-type response missing userType')
                 }
                 setUserType(nextUserType)
                 setLoadError(false)
+                hasLoadedSuccessfullyRef.current = true
+                setHasLoadedSuccessfully(true)
             })
             .catch((err) => {
+                if (requestId !== requestIdRef.current) return
+
                 console.log('获取用户来源失败', err)
+                const statusCode = err?.response?.status
+                const isTransientFailure =
+                    statusCode == null ||
+                    statusCode === 408 ||
+                    statusCode === 429 ||
+                    statusCode >= 500
+
+                if (hasLoadedSuccessfullyRef.current && isTransientFailure) {
+                    // XCard 已经成功显示过：这里按 stale-while-revalidate 处理。
+                    // 保留旧 userType 和共享 WebView，让用户继续使用当前页面；
+                    // 下一次切回钱包或手动重试时再重新请求，不把一次 429/网络抖动
+                    // 放大成黑屏或错误页。
+                    return
+                }
+
+                // 首次加载失败，或者已成功显示但本次是 401/403 等鉴权失败时，
+                // 都不能继续保留旧 XCard；清掉成功标记并显示失败重试页，避免
+                // 旧登录态页面继续暴露在当前账号下。
+                hasLoadedSuccessfullyRef.current = false
+                setHasLoadedSuccessfully(false)
+                setUserType(null)
                 setLoadError(true)
             })
             .finally(() => {
+                if (requestId !== requestIdRef.current) return
                 setLoading(false)
             })
-    }, [userInfo?.email])
+    }, [userInfo?.email, userInfo?.id])
 
     useEffect(() => {
         if (!isFocused) return
@@ -57,15 +112,18 @@ export default function Wallet() {
     }, [isFocused, fetchUserType])
 
     useEffect(() => {
-        if (!isFocused || (!loadError && userType != null)) return
+        if (!isFocused || hasLoadedSuccessfully || (!loadError && userType != null)) return
 
         // 共享 WebView 是全局绝对定位层。原生准入接口失败或尚未完成时主动隐藏，
-        // 避免旧 XCard WebView 继续覆盖在原生 loading/失败重试页上形成黑屏。
+        // 避免旧 XCard WebView 继续覆盖在原生 loading/首次失败重试页上形成黑屏。
+        // 已经成功显示过的页面不执行 hide，保证刷新失败时继续保留 XCard。
         webviewControl.hide()
-    }, [isFocused, loadError, userType])
+    }, [isFocused, hasLoadedSuccessfully, loadError, userType])
 
-    // 本次请求失败时优先显示重试页，不能继续使用上一次成功留下的 userType。
-    if (loadError || userType == null) {
+    // 首次加载没有成功页面时，才显示原生 loading/失败重试页。
+    // 成功显示过后，即使本次刷新请求失败，也继续走下面的 userType 渲染分支，
+    // 从而保留已有 XCard，而不是闪成黑屏或错误页。
+    if (!hasLoadedSuccessfully && (loadError || userType == null)) {
         return (
             <View className="flex-1 px-[20px]">
                 <View className="flex-1 flex-col items-center justify-center">
