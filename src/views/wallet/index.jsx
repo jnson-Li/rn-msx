@@ -20,11 +20,13 @@ export default function Wallet() {
     const userInfo = useSelector((state) => state.user.userInfo)
     const [userType, setUserType] = useState(null)
     const [loading, setLoading] = useState(true)
+    const [loadError, setLoadError] = useState(false)
     const isFocused = useIsFocused()
     const { t } = useTranslation()
 
     const fetchUserType = useCallback(() => {
         if (!userInfo?.email) {
+            setLoadError(true)
             setLoading(false)
             return
         }
@@ -32,10 +34,16 @@ export default function Wallet() {
         setLoading(true)
         getUserType({ email: userInfo.email })
             .then((res) => {
-                setUserType(res.data?.userType)
+                const nextUserType = res?.data?.userType
+                if (nextUserType == null) {
+                    throw new Error('check-user-type response missing userType')
+                }
+                setUserType(nextUserType)
+                setLoadError(false)
             })
             .catch((err) => {
                 console.log('获取用户来源失败', err)
+                setLoadError(true)
             })
             .finally(() => {
                 setLoading(false)
@@ -43,11 +51,12 @@ export default function Wallet() {
     }, [userInfo?.email])
 
     useEffect(() => {
+        if (!isFocused) return
         fetchUserType()
     }, [isFocused, fetchUserType])
 
-    // 未拿到用户类型：加载中 / 失败兜底引导刷新
-    if (userType == null) {
+    // 本次请求失败时优先显示重试页，不能继续使用上一次成功留下的 userType。
+    if (loadError || userType == null) {
         return (
             <View className="flex-1 px-[20px]">
                 <View className="flex-1 flex-col items-center justify-center">
