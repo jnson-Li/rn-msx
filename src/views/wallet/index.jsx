@@ -10,6 +10,7 @@ import { proportStyles } from '@/styles/proportStyles'
 import { useIsFocused } from '@react-navigation/core'
 import AppButton from '@/components/AppButton'
 import AppText from '@/components/AppText'
+import { webviewControl } from '@/views/webview/WebViewProvider'
 import {
     proportionalFontScale,
     proportionalScale,
@@ -54,6 +55,14 @@ export default function Wallet() {
         if (!isFocused) return
         fetchUserType()
     }, [isFocused, fetchUserType])
+
+    useEffect(() => {
+        if (!isFocused || (!loadError && userType != null)) return
+
+        // 共享 WebView 是全局绝对定位层。原生准入接口失败或尚未完成时主动隐藏，
+        // 避免旧 XCard WebView 继续覆盖在原生 loading/失败重试页上形成黑屏。
+        webviewControl.hide()
+    }, [isFocused, loadError, userType])
 
     // 本次请求失败时优先显示重试页，不能继续使用上一次成功留下的 userType。
     if (loadError || userType == null) {
