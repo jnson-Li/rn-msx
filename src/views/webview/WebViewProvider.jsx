@@ -36,6 +36,7 @@ import * as FileSystemLegacy from 'expo-file-system/legacy'
 import * as Clipboard from 'expo-clipboard'
 import { useToast } from '@/hooks/useToast.jsx'
 import { addCalendarEvent } from '@/utils/addCalendarEvent'
+import LoadFailed from '@/components/LoadFailed'
 
 export const webviewControl = {
     show: () => {},
@@ -711,26 +712,27 @@ export default function WebViewProvider({ children }) {
     }, [logWebViewState, webSource?.uri])
 
     const renderLoadFailedPanel = () => (
-        <>
-            <Text style={[styles.overlayMessage, { color: palette.colorText }]}>
-                {t('webview_xcard_load_failed')}
-            </Text>
-            <Pressable
-                onPress={handleRetry}
-                style={[styles.retryBtn, { backgroundColor: palette.btnBgColor }]}
-            >
-                <Text
-                    style={[
-                        styles.retryBtnText,
-                        {
-                            color: effectiveTheme === 'dark' ? '#000000' : '#ffffff',
-                        },
-                    ]}
-                >
-                    {t('webview_xcard_tap_refresh')}
-                </Text>
-            </Pressable>
-        </>
+        <LoadFailed onRetry={handleRetry} retrying={retrying} />
+        // <>
+        //     <Text style={[styles.overlayMessage, { color: palette.colorText }]}>
+        //         {t('webview_xcard_load_failed')}
+        //     </Text>
+        //     <Pressable
+        //         onPress={handleRetry}
+        //         style={[styles.retryBtn, { backgroundColor: palette.btnBgColor }]}
+        //     >
+        //         <Text
+        //             style={[
+        //                 styles.retryBtnText,
+        //                 {
+        //                     color: effectiveTheme === 'dark' ? '#000000' : '#ffffff',
+        //                 },
+        //             ]}
+        //         >
+        //             {t('webview_xcard_tap_refresh')}
+        //         </Text>
+        //     </Pressable>
+        // </>
     )
 
     useEffect(() => {
