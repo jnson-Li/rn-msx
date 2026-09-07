@@ -16,7 +16,7 @@ import Constants from 'expo-constants'
 import * as Application from 'expo-application'
 import { useTranslation } from 'react-i18next'
 import WebViewManager from './WebViewManager'
-import { getCalendarBridgeAttachScript, getInjectScript } from './inject'
+import { collectHeaderHookHosts, getCalendarBridgeAttachScript, getInjectScript } from './inject'
 import { useSelector } from 'react-redux'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { syncToken, syncWebViewInsets } from './sync'
@@ -290,6 +290,8 @@ export default function WebViewProvider({ children }) {
 
     const webViewHeaders = useMemo(() => getWebViewHeaders(), [])
 
+    const headerHookHosts = useMemo(() => collectHeaderHookHosts(webApi), [webApi])
+
     const injectedJavaScriptBeforeContentLoaded = useMemo(
         () =>
             getInjectScript({
@@ -299,8 +301,9 @@ export default function WebViewProvider({ children }) {
                 url: webKey,
                 userAgent: appUserAgent,
                 headers: webViewHeaders,
+                allowedHosts: headerHookHosts,
             }),
-        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders],
+        [token, effectiveTheme, language, webKey, appUserAgent, webViewHeaders, headerHookHosts],
     )
 
     useEffect(() => {
@@ -596,15 +599,15 @@ export default function WebViewProvider({ children }) {
         async (payload) => {
             console.log('[WebViewProvider] ADD_CALENDAR_EVENT', payload)
             try {
-            const result = await addCalendarEvent(payload)
-            notifyCalendarEventResult({ ok: true })
-            if (result?.openedSystemCalendar) {
-                return
-            }
-            toast.show({
-                message: t('calendar_event_added'),
-                type: 'success',
-            })
+                const result = await addCalendarEvent(payload)
+                notifyCalendarEventResult({ ok: true })
+                if (result?.openedSystemCalendar) {
+                    return
+                }
+                toast.show({
+                    message: t('calendar_event_added'),
+                    type: 'success',
+                })
             } catch (error) {
                 const reason = error?.code || 'unknown'
                 notifyCalendarEventResult({ ok: false, reason })

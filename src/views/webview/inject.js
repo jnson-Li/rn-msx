@@ -4,6 +4,29 @@ import { isProductionApiEnv } from '@/api/api-domain-selector'
 const defaultLanguage = { id: 'en', title: 'English' }
 const isProductionEnv = isProductionApiEnv()
 
+const addHost = (hosts, value) => {
+    String(value || '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .forEach((item) => {
+            try {
+                const href = item.includes('://') ? item : `https://${item}`
+                const host = new URL(href).host
+                if (host) hosts.add(host)
+            } catch {}
+        })
+}
+
+/** header hook 白名单：只来自当前 webApi 和环境变量，不额外写死业务域名 */
+export function collectHeaderHookHosts(webApi = '') {
+    const hosts = new Set()
+    addHost(hosts, webApi)
+    addHost(hosts, process.env.EXPO_PUBLIC_VITE_API_PATH)
+    addHost(hosts, process.env.EXPO_PUBLIC_XCARD_API)
+    return [...hosts]
+}
+
 /** H5 常会整体替换 window.MSXBridge；用 setter 把 addCalendarEvent 钉回去。 */
 export function getCalendarBridgeAttachScript() {
     return `
@@ -76,6 +99,7 @@ export function getInjectScript({
     url = 'xcard',
     userAgent = '',
     headers = {},
+    allowedHosts = [],
 } = {}) {
     const safeToken = JSON.stringify(String(token ?? ''))
     const safeTheme = JSON.stringify(String(theme ?? 'light'))
@@ -88,7 +112,9 @@ export function getInjectScript({
     )
     const safeUserAgent = JSON.stringify(String(userAgent ?? ''))
 
-    const headerHookScript = isProductionEnv ? buildWebViewHeaderHookScript(headers) : ''
+    const headerHookScript = isProductionEnv
+        ? buildWebViewHeaderHookScript(headers, allowedHosts)
+        : ''
 
     return `
     ${headerHookScript}
