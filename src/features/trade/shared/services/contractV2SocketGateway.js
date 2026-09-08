@@ -250,9 +250,7 @@ class ContractV2SocketGateway {
 
     subscribeTrade(symbol, callback) {
         if (!symbol || typeof callback !== 'function') return () => {}
-        const apiSymbol = String(symbol)
-            .replace(/\.M$/i, '')
-            .toUpperCase()
+        const apiSymbol = String(symbol).replace(/\.M$/i, '').toUpperCase()
         return this.subscribeStream(`${apiSymbol}@trade`, callback)
     }
 
@@ -262,7 +260,10 @@ class ContractV2SocketGateway {
     }
 
     subscribeMarkPrice(symbol, callback) {
-        return this.subscribeStream(`${symbol}@markPrice`, (msg) => {
+        if (!symbol || typeof callback !== 'function') return () => {}
+        // v2 futures 的 symbol 不带 .M 后缀，统一归一化后再订阅，避免 XAGUSDT.M 导致流不匹配。
+        const apiSymbol = String(symbol).replace(/\.M$/i, '').toUpperCase()
+        return this.subscribeStream(`${apiSymbol}@markPrice`, (msg) => {
             const normalized = normalizeV2MarkPrice(msg)
             if (normalized) callback(normalized)
         })
