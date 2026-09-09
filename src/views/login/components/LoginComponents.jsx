@@ -1041,23 +1041,27 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                             >
                                 {t('personal_center_passkey_title')}
                             </AppButton>
+                            <View className="flex-row justify-center w-full mt-4">
+                                <Pressable onPress={() => navigation.push('UnableToLogin')}>
+                                    <AppText
+                                        className="text-[14px] font-medium text-[--color-text]"
+                                        fontFamily="medium"
+                                    >
+                                        {t('unable_login_title')}
+                                    </AppText>
+                                </Pressable>
+                            </View>
                         </>
                     )}
 
                     {step == 2 && (
                         <View className="flex-row justify-start w-full mt-4">
-                            <Pressable
-                                onPress={() =>
-                                    navigation.push('VerificationCode', {
-                                        type: 'forget',
-                                    })
-                                }
-                            >
+                            <Pressable onPress={() => navigation.push('UnableToLogin')}>
                                 <AppText
                                     className="text-[14px] font-medium text-[--color-text-green-deep]"
                                     fontFamily="medium"
                                 >
-                                    {t_local.login_forgot_password}
+                                    {t('unable_login_title')}
                                 </AppText>
                             </Pressable>
                         </View>

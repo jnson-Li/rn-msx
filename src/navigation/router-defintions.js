@@ -27,6 +27,14 @@ import Announcement from '@/views/announcement'
 import AnnouncementDetails from '@/views/announcement/details'
 import LoginSuccess from '@/views/login/components/LoginSuccess'
 import VerificationCode from '@/views/login/components/VerificationCode'
+import UnableToLogin from '@/views/login/unable-to-login/UnableToLogin'
+import AccountConfirm from '@/views/login/unable-to-login/AccountConfirm'
+import IdentityVerify from '@/views/login/unable-to-login/IdentityVerify'
+import SetNewEmail from '@/views/login/unable-to-login/SetNewEmail'
+import RebindSuccess from '@/views/login/unable-to-login/RebindSuccess'
+import ForgotPasswordVerify from '@/views/login/forgot-password/ForgotPasswordVerify'
+import ForgotPasswordReset from '@/views/login/forgot-password/ForgotPasswordReset'
+import ForgotPasswordSuccess from '@/views/login/forgot-password/ForgotPasswordSuccess'
 import Transfer from '@/views/accont/transfer'
 import TransferState from '@/views/accont/transferstate'
 import RankingScreen from '@/views/ranking'
@@ -131,6 +139,62 @@ export const publicRoutes = [
         headerShown: false,
         presentation: 'card',
         title: 'VerificationCode',
+    },
+    {
+        routeName: 'UnableToLogin',
+        component: UnableToLogin,
+        headerShown: false,
+        presentation: 'card',
+        title: 'UnableToLogin',
+    },
+    {
+        routeName: 'EmailUnavailableConfirm',
+        component: AccountConfirm,
+        headerShown: false,
+        presentation: 'card',
+        title: 'EmailUnavailableConfirm',
+    },
+    {
+        routeName: 'EmailUnavailableVerify',
+        component: IdentityVerify,
+        headerShown: false,
+        presentation: 'card',
+        title: 'EmailUnavailableVerify',
+    },
+    {
+        routeName: 'EmailUnavailableSetEmail',
+        component: SetNewEmail,
+        headerShown: false,
+        presentation: 'card',
+        title: 'EmailUnavailableSetEmail',
+    },
+    {
+        routeName: 'EmailUnavailableSuccess',
+        component: RebindSuccess,
+        headerShown: false,
+        presentation: 'card',
+        title: 'EmailUnavailableSuccess',
+    },
+    {
+        routeName: 'ForgotPasswordVerify',
+        component: ForgotPasswordVerify,
+        headerShown: false,
+        presentation: 'card',
+        title: 'ForgotPasswordVerify',
+    },
+    {
+        routeName: 'ForgotPasswordReset',
+        component: ForgotPasswordReset,
+        headerShown: false,
+        presentation: 'card',
+        title: 'ForgotPasswordReset',
+    },
+    {
+        routeName: 'ForgotPasswordSuccess',
+        component: ForgotPasswordSuccess,
+        headerShown: false,
+        presentation: 'card',
+        title: 'ForgotPasswordSuccess',
     },
     {
         routeName: 'Advertisement',
