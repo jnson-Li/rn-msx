@@ -19,11 +19,14 @@ import FormInput from '@/components/FormInput'
 import Icon from '@/components/Icon'
 import LoginBack from '@/assets/icon/LoginBack'
 import AliyunCaptcha from '@/components/AliyunCaptcha'
+import AlignAndroidText from '@/components/AlignAndroidText'
 import { HStack } from '@/components/ui'
+import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { useToast } from '@/hooks/useToast.jsx'
 import { xcardUserV3SendRegisterCode, checkEmailCode } from '@/api/auth'
 import { rebindEmailAfterRecovery } from '@/api/email-unavailable'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
+import { showCustomerService } from '@/utils/intercom'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -35,11 +38,29 @@ const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
+    },
+    nav: {
         paddingHorizontal: proportionalScale(20),
         paddingTop: proportionalVerticalScale(16),
+        minHeight: proportionalVerticalScale(44),
+    },
+    tipBanner: {
+        marginTop: proportionalVerticalScale(8),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(12),
+        columnGap: proportionalScale(4),
+        marginHorizontal: proportionalScale(20),
+        paddingVertical: proportionalVerticalScale(12),
+    },
+    tipText: {
+        flex: 1,
+        flexShrink: 1,
+        fontSize: proportionalFontScale(12),
+        lineHeight: 'normal',
     },
     scrollContent: {
         flexGrow: 1,
+        paddingHorizontal: proportionalScale(20),
         paddingBottom: proportionalVerticalScale(24),
     },
     title: {
@@ -48,7 +69,7 @@ const styles = StyleSheet.create({
         marginTop: proportionalVerticalScale(24),
     },
     formSection: {
-        marginTop: proportionalVerticalScale(32),
+        marginTop: proportionalVerticalScale(24),
         gap: proportionalVerticalScale(20),
     },
     label: {
@@ -70,6 +91,13 @@ const styles = StyleSheet.create({
     sendCodeText: {
         fontSize: proportionalFontScale(12),
     },
+    helperRow: {
+        marginTop: proportionalVerticalScale(-8),
+    },
+    helperText: {
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalVerticalScale(17),
+    },
     actionButton: {
         height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(22),
@@ -77,6 +105,32 @@ const styles = StyleSheet.create({
     },
     actionButtonText: {
         fontSize: proportionalFontScale(16),
+    },
+    modalTitle: {
+        fontSize: proportionalFontScale(18),
+        lineHeight: proportionalVerticalScale(25),
+        marginBottom: proportionalVerticalScale(16),
+    },
+    tipList: {
+        gap: proportionalVerticalScale(8),
+    },
+    tipItem: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
+    tipRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+    },
+    modalButton: {
+        height: proportionalVerticalScale(50),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalButtonText: {
+        fontSize: proportionalFontScale(16),
+        lineHeight: proportionalVerticalScale(22),
     },
 })
 
@@ -95,6 +149,7 @@ const SetNewEmail = () => {
     const [codeLoading, setCodeLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
     const [firstSent, setFirstSent] = useState(false)
+    const [codeHelpModal, setCodeHelpModal] = useState(false)
 
     const currentLang = i18n.language || 'en'
 
@@ -115,6 +170,7 @@ const SetNewEmail = () => {
     })
 
     const email = watch('email')
+    const code = watch('code')
 
     useEffect(() => {
         return () => {
@@ -253,8 +309,39 @@ const SetNewEmail = () => {
         }
     }
 
+    // 测试跳转成功态用的
+    const handSuccess = () => {
+        navigation.navigate('EmailUnavailableSuccess', {
+            email: 'newemail@gmail.com', // 可选，成功页会展示
+        })
+    }
+
     return (
         <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-[--bg-color]">
+            <HStack className="items-center w-full" style={styles.nav}>
+                <Pressable onPress={goBack}>
+                    <LoginBack size={proportionalScale(26)} />
+                </Pressable>
+            </HStack>
+
+            <HStack
+                className="items-center bg-[--background-color-bg-tip]"
+                style={styles.tipBanner}
+            >
+                <Icon
+                    size={proportionalScale(14)}
+                    className="text-[--color-text-perpetual]"
+                    icon="&#xe66f;"
+                />
+                <AppText
+                    className="text-[--color-text-perpetual]"
+                    style={styles.tipText}
+                    fontFamily="regular"
+                >
+                    {t('unable_login_rebind_security_tip')}
+                </AppText>
+            </HStack>
+
             <KeyboardAvoidingView
                 className="flex-1"
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -263,137 +350,219 @@ const SetNewEmail = () => {
                     keyboardShouldPersistTaps="handled"
                     contentContainerStyle={styles.scrollContent}
                 >
-                    <View style={styles.safeArea}>
-                        <HStack className="items-center w-full">
-                            <Pressable onPress={goBack}>
-                                <LoginBack size={proportionalScale(26)} />
-                            </Pressable>
-                        </HStack>
+                    <AppText
+                        className="text-[--color-text]"
+                        style={styles.title}
+                        fontFamily="medium"
+                    >
+                        {t('unable_login_set_new_email_title')}
+                    </AppText>
 
-                        <AppText
-                            className="text-[--color-text]"
-                            style={styles.title}
-                            fontFamily="medium"
-                        >
-                            {t('unable_login_set_new_email_title')}
-                        </AppText>
+                    <View style={styles.formSection}>
+                        <Controller
+                            control={control}
+                            name="email"
+                            rules={{
+                                validate: (value) =>
+                                    EMAIL_RE.test(value || '') || t('switch_account_invalid_email'),
+                            }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <FormInput
+                                    label={t('commonall_enterfield_title_email')}
+                                    value={value ?? ''}
+                                    onBlur={onBlur}
+                                    onChangeText={(text) => onChange(text.replace(/\s+/g, ''))}
+                                    placeholder={t('forgot_password_email_placeholder')}
+                                    autoCapitalize="none"
+                                    keyboardType="email-address"
+                                    error={
+                                        errors.email?.message
+                                            ? String(errors.email.message)
+                                            : undefined
+                                    }
+                                    rightIcon={
+                                        email ? (
+                                            <Icon
+                                                size={proportionalScale(16)}
+                                                className="text-[--color-icon-subtle]"
+                                                icon="&#xe6b8;"
+                                            />
+                                        ) : null
+                                    }
+                                    onPressRightIcon={email ? handleClearEmail : undefined}
+                                    labelStyle={styles.label}
+                                    inputWrapperStyle={styles.inputWrapper}
+                                    inputStyle={styles.inputText}
+                                    errorStyle={styles.errorText}
+                                />
+                            )}
+                        />
 
-                        <View style={styles.formSection}>
-                            <Controller
-                                control={control}
-                                name="email"
-                                rules={{
-                                    validate: (value) =>
-                                        EMAIL_RE.test(value || '') ||
-                                        t('switch_account_invalid_email'),
-                                }}
-                                render={({ field: { onChange, onBlur, value } }) => (
-                                    <FormInput
-                                        label={t('commonall_enterfield_title_email')}
-                                        value={value ?? ''}
-                                        onBlur={onBlur}
-                                        onChangeText={(text) => onChange(text.replace(/\s+/g, ''))}
-                                        placeholder={t('switch_account_enter_email')}
-                                        autoCapitalize="none"
-                                        keyboardType="email-address"
-                                        error={
-                                            errors.email?.message
-                                                ? String(errors.email.message)
-                                                : undefined
-                                        }
-                                        rightIcon={
-                                            email ? (
-                                                <Icon
-                                                    size={proportionalScale(16)}
-                                                    className="text-[--color-icon-subtle]"
-                                                    icon="&#xe6b8;"
-                                                />
-                                            ) : null
-                                        }
-                                        onPressRightIcon={email ? handleClearEmail : undefined}
-                                        labelStyle={styles.label}
-                                        inputWrapperStyle={styles.inputWrapper}
-                                        inputStyle={styles.inputText}
-                                        errorStyle={styles.errorText}
-                                    />
-                                )}
-                            />
-
-                            <Controller
-                                control={control}
-                                name="code"
-                                rules={{
-                                    validate: (value) =>
-                                        /^\d{6}$/.test(value || '') || t('login_code_check'),
-                                }}
-                                render={({ field: { onChange, onBlur, value } }) => (
-                                    <FormInput
-                                        label={t('unable_login_email_code')}
-                                        value={value ?? ''}
-                                        onBlur={onBlur}
-                                        onChangeText={(text) =>
-                                            onChange(text.replace(/\D/g, '').slice(0, 6))
-                                        }
-                                        placeholder={t('unable_login_enter_ga_code')}
-                                        keyboardType="number-pad"
-                                        maxLength={6}
-                                        error={
-                                            errors.code?.message
-                                                ? String(errors.code.message)
-                                                : undefined
-                                        }
-                                        rightIcon={
-                                            codeLoading ? (
-                                                <ActivityIndicator size="small" />
-                                            ) : (
-                                                <Pressable
-                                                    className={`rounded-lg px-2 py-2 ${
+                        <Controller
+                            control={control}
+                            name="code"
+                            rules={{
+                                validate: (value) =>
+                                    /^\d{6}$/.test(value || '') || t('login_code_check'),
+                            }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <FormInput
+                                    label={t('unable_login_email_code')}
+                                    value={value ?? ''}
+                                    onBlur={onBlur}
+                                    onChangeText={(text) =>
+                                        onChange(text.replace(/\D/g, '').slice(0, 6))
+                                    }
+                                    placeholder={t('forgot_password_code_placeholder')}
+                                    keyboardType="number-pad"
+                                    maxLength={6}
+                                    error={
+                                        errors.code?.message
+                                            ? String(errors.code.message)
+                                            : undefined
+                                    }
+                                    rightIcon={
+                                        codeLoading ? (
+                                            <ActivityIndicator size="small" />
+                                        ) : (
+                                            <Pressable
+                                                className={`rounded-lg px-2 py-2 ${
+                                                    countdown > 0
+                                                        ? 'bg-[--color-text-placeholder]'
+                                                        : 'bg-[--color-text-green]'
+                                                }`}
+                                                style={styles.sendCodeButton}
+                                                onPress={handleSendCode}
+                                            >
+                                                <AppText
+                                                    className={`text-[12px] font-medium ${
                                                         countdown > 0
-                                                            ? 'bg-[--color-text-placeholder]'
-                                                            : 'bg-[--color-text-green]'
+                                                            ? 'text-[--color-text-subtle]'
+                                                            : 'text-[#000]'
                                                     }`}
-                                                    style={styles.sendCodeButton}
-                                                    onPress={handleSendCode}
+                                                    style={styles.sendCodeText}
+                                                    fontFamily="medium"
                                                 >
-                                                    <AppText
-                                                        className={`text-[12px] font-medium ${
-                                                            countdown > 0
-                                                                ? 'text-[--color-text-subtle]'
-                                                                : 'text-[#000]'
-                                                        }`}
-                                                        style={styles.sendCodeText}
-                                                        fontFamily="medium"
-                                                    >
-                                                        {countdown > 0
-                                                            ? `${countdown}S`
-                                                            : !firstSent
-                                                              ? t('unable_login_send_code')
-                                                              : t('unable_login_resend_code')}
-                                                    </AppText>
-                                                </Pressable>
-                                            )
-                                        }
-                                        labelStyle={styles.label}
-                                        inputWrapperStyle={styles.inputWrapper}
-                                        inputStyle={styles.inputText}
-                                        errorStyle={styles.errorText}
-                                    />
-                                )}
-                            />
+                                                    {countdown > 0
+                                                        ? `${countdown}S`
+                                                        : !firstSent
+                                                          ? t('forgot_password_get_code')
+                                                          : t('unable_login_resend_code')}
+                                                </AppText>
+                                            </Pressable>
+                                        )
+                                    }
+                                    labelStyle={styles.label}
+                                    inputWrapperStyle={styles.inputWrapper}
+                                    inputStyle={styles.inputText}
+                                    errorStyle={styles.errorText}
+                                />
+                            )}
+                        />
 
-                            <AppButton
-                                onPress={handleSubmit}
-                                loading={loading}
-                                type="primary"
-                                style={styles.actionButton}
-                                textStyle={styles.actionButtonText}
+                        <Pressable
+                            className="flex-row items-center justify-start"
+                            style={styles.helperRow}
+                            onPress={() => setCodeHelpModal(true)}
+                        >
+                            <AlignAndroidText
+                                className="text-[--color-text]"
+                                style={styles.helperText}
                             >
-                                {t('unable_login_confirm')}
-                            </AppButton>
-                        </View>
+                                {t('forgot_password_code_not_received')}
+                            </AlignAndroidText>
+                        </Pressable>
+
+                        <AppButton
+                            onPress={handleSubmit}
+                            loading={loading}
+                            disabled={!EMAIL_RE.test(email || '') || !/^\d{6}$/.test(code || '')}
+                            type="primary"
+                            style={styles.actionButton}
+                            textStyle={styles.actionButtonText}
+                        >
+                            {t('forgot_password_submit')}
+                        </AppButton>
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
+
+            <Modal isOpen={codeHelpModal} onClose={() => setCodeHelpModal(false)} className="px-5">
+                <ModalBackdrop />
+                <ModalContent>
+                    <ModalBody className="px-6">
+                        <AppText
+                            className="text-center text-[--color-text]"
+                            style={styles.modalTitle}
+                            fontFamily="medium"
+                        >
+                            {t('forgot_password_code_help_title')}
+                        </AppText>
+                        <View style={styles.tipList}>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.tipItem}
+                                fontFamily="regular"
+                            >
+                                {t('forgot_password_code_help_tip1')}
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.tipItem}
+                                fontFamily="regular"
+                            >
+                                {t('forgot_password_code_help_tip2')}
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.tipItem}
+                                fontFamily="regular"
+                            >
+                                {t('forgot_password_code_help_tip3')}
+                            </AppText>
+                            <View style={styles.tipRow}>
+                                <AppText
+                                    className="text-[--color-text]"
+                                    style={styles.tipItem}
+                                    fontFamily="regular"
+                                >
+                                    {t('forgot_password_code_help_tip4_prefix')}
+                                </AppText>
+                                <Pressable
+                                    onPress={() => {
+                                        setCodeHelpModal(false)
+                                        showCustomerService()
+                                    }}
+                                >
+                                    <AppText
+                                        className="text-[--color-text-green-deep]"
+                                        style={styles.tipItem}
+                                        fontFamily="regular"
+                                    >
+                                        {t('unable_login_contact_support')}
+                                    </AppText>
+                                </Pressable>
+                            </View>
+                        </View>
+                    </ModalBody>
+                    <ModalFooter className="border-t border-[--color-border-line] p-0">
+                        <Pressable
+                            className="w-full"
+                            style={styles.modalButton}
+                            onPress={() => setCodeHelpModal(false)}
+                        >
+                            <AppText
+                                className="text-center text-[--color-text]"
+                                style={styles.modalButtonText}
+                                fontFamily="medium"
+                            >
+                                {t('stonks_got_it')}
+                            </AppText>
+                        </Pressable>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+
             <AliyunCaptcha ref={aliyunCaptchaRef} lang={currentLang} timeout={30000} />
         </SafeAreaView>
     )

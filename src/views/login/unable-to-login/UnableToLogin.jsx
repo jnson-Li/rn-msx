@@ -55,11 +55,7 @@ const OptionCard = ({ title, description, onPress }) => (
         style={styles.optionCard}
     >
         <View className="flex-1 pr-3">
-            <AppText
-                className="text-[--color-text]"
-                style={styles.optionTitle}
-                fontFamily="medium"
-            >
+            <AppText className="text-[--color-text]" style={styles.optionTitle} fontFamily="medium">
                 {title}
             </AppText>
             <AppText
@@ -70,7 +66,7 @@ const OptionCard = ({ title, description, onPress }) => (
                 {description}
             </AppText>
         </View>
-        <Icon size={proportionalScale(16)} className="text-[--color-icon-subtle]" icon="&#xe606;" />
+        <Icon size={proportionalScale(14)} className="text-[--color-icon-subtle]" icon="&#xe69c;" />
     </Pressable>
 )
 

@@ -7,6 +7,7 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
+    ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Controller, useForm } from 'react-hook-form'
@@ -19,6 +20,8 @@ import AppButton from '@/components/AppButton'
 import FormInput from '@/components/FormInput'
 import Icon from '@/components/Icon'
 import LoginBack from '@/assets/icon/LoginBack'
+import PasskeyVerifyFaceIcon from '@/assets/icon/forgot-password/PasskeyVerifyFaceIcon'
+import PasskeyVerifiedIcon from '@/assets/icon/forgot-password/PasskeyVerifiedIcon'
 import { HStack } from '@/components/ui'
 import { useToast } from '@/hooks/useToast.jsx'
 import { loginBegin } from '@/api/pass-key'
@@ -49,10 +52,6 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         paddingBottom: proportionalVerticalScale(40),
     },
-    navTitle: {
-        fontSize: proportionalFontScale(18),
-        lineHeight: proportionalVerticalScale(25),
-    },
     title: {
         fontSize: proportionalFontScale(22),
         lineHeight: proportionalVerticalScale(32),
@@ -63,8 +62,25 @@ const styles = StyleSheet.create({
         lineHeight: proportionalVerticalScale(17),
         marginTop: proportionalVerticalScale(4),
     },
+    accountCard: {
+        marginTop: proportionalVerticalScale(12),
+        borderRadius: proportionalScale(12),
+        paddingHorizontal: proportionalScale(16),
+        paddingVertical: proportionalVerticalScale(12),
+        minHeight: proportionalVerticalScale(62),
+        justifyContent: 'center',
+    },
+    accountLabel: {
+        fontSize: proportionalFontScale(12),
+        lineHeight: proportionalVerticalScale(17),
+    },
+    accountValue: {
+        fontSize: proportionalFontScale(13),
+        lineHeight: proportionalVerticalScale(17),
+        marginTop: proportionalVerticalScale(4),
+    },
     formSection: {
-        marginTop: proportionalVerticalScale(32),
+        marginTop: proportionalVerticalScale(24),
         gap: proportionalVerticalScale(20),
     },
     label: {
@@ -104,10 +120,20 @@ const styles = StyleSheet.create({
         borderRadius: proportionalScale(12),
         paddingHorizontal: proportionalScale(16),
         paddingVertical: proportionalVerticalScale(16),
-        minHeight: proportionalVerticalScale(56),
+        minHeight: proportionalVerticalScale(48),
+        flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'center',
+        gap: proportionalScale(6),
     },
 })
+
+const maskVerifyEmail = (value) => {
+    if (!value || typeof value !== 'string') return ''
+    const [name, domain] = value.split('@')
+    if (!name || !domain) return value
+    return `${name.slice(0, Math.min(3, name.length))}***@${domain}`
+}
 
 const IdentityVerify = () => {
     const navigation = useNavigation()
@@ -194,11 +220,7 @@ const IdentityVerify = () => {
             Keyboard.dismiss()
 
             // TODO(api): recovery-specific passkey challenge may differ from loginBegin
-            const beginRes = await withTimeout(
-                loginBegin({ email }),
-                20000,
-                'PasskeyTimeout',
-            )
+            const beginRes = await withTimeout(loginBegin({ email }), 20000, 'PasskeyTimeout')
             if (beginRes?.extra?.code !== 0) {
                 toast.show({ message: t('passkey_create_fail'), type: 'error' })
                 return
@@ -303,18 +325,10 @@ const IdentityVerify = () => {
                     contentContainerStyle={styles.scrollContent}
                 >
                     <View style={styles.safeArea}>
-                        <HStack className="items-center justify-between w-full">
+                        <HStack className="items-center w-full">
                             <Pressable onPress={goBack}>
                                 <LoginBack size={proportionalScale(26)} />
                             </Pressable>
-                            <AppText
-                                className="text-[--color-text]"
-                                style={styles.navTitle}
-                                fontFamily="medium"
-                            >
-                                {t('unable_login_email_unavailable_title')}
-                            </AppText>
-                            <View style={{ width: proportionalScale(26) }} />
                         </HStack>
 
                         <AppText
@@ -331,6 +345,26 @@ const IdentityVerify = () => {
                         >
                             {t('unable_login_identity_verify_desc')}
                         </AppText>
+
+                        <View
+                            className="bg-[--color-background-primary50]"
+                            style={styles.accountCard}
+                        >
+                            <AppText
+                                className="text-[--color-text-weak]"
+                                style={styles.accountLabel}
+                                fontFamily="regular"
+                            >
+                                {t('unable_login_verify_account')}
+                            </AppText>
+                            <AppText
+                                className="text-[--color-text]"
+                                style={styles.accountValue}
+                                fontFamily="regular"
+                            >
+                                {maskVerifyEmail(email)}
+                            </AppText>
+                        </View>
 
                         <View style={styles.formSection}>
                             {needsPassword ? (
@@ -356,13 +390,19 @@ const IdentityVerify = () => {
                                                     : undefined
                                             }
                                             rightIcon={
-                                                <Icon
-                                                    size={proportionalScale(16)}
-                                                    className="text-[--color-icon-subtle]"
-                                                    icon={
-                                                        passwordVisible ? '&#xe6b7;' : '&#xe6b6;'
-                                                    }
-                                                />
+                                                passwordVisible ? (
+                                                    <Icon
+                                                        size={proportionalScale(16)}
+                                                        className="text-[--color-icon-subtle]"
+                                                        icon="&#xe6b7;"
+                                                    />
+                                                ) : (
+                                                    <Icon
+                                                        size={proportionalScale(16)}
+                                                        className="text-[--color-icon-subtle]"
+                                                        icon="&#xe6b6;"
+                                                    />
+                                                )
                                             }
                                             onPressRightIcon={() =>
                                                 setPasswordVisible((prev) => !prev)
@@ -392,9 +432,7 @@ const IdentityVerify = () => {
                                                 value={value ?? ''}
                                                 onBlur={onBlur}
                                                 onChangeText={(text) =>
-                                                    onChange(
-                                                        text.replace(/\D/g, '').slice(0, 6),
-                                                    )
+                                                    onChange(text.replace(/\D/g, '').slice(0, 6))
                                                 }
                                                 placeholder={t('unable_login_enter_ga_code')}
                                                 keyboardType="number-pad"
@@ -410,7 +448,9 @@ const IdentityVerify = () => {
                                                             className="text-[12px] text-[--color-text-green-deep]"
                                                             fontFamily="medium"
                                                         >
-                                                            {t('passkey_security_verification_paste')}
+                                                            {t(
+                                                                'passkey_security_verification_paste',
+                                                            )}
                                                         </AppText>
                                                     </Pressable>
                                                 }
@@ -446,19 +486,20 @@ const IdentityVerify = () => {
                                         className="border border-[--color-border-line] bg-[--color-background-primary50]"
                                         style={styles.passkeyBox}
                                     >
+                                        {passkeyVerified ? (
+                                            <PasskeyVerifiedIcon size={proportionalScale(16)} />
+                                        ) : passkeyLoading ? (
+                                            <ActivityIndicator size="small" />
+                                        ) : (
+                                            <PasskeyVerifyFaceIcon size={proportionalScale(20)} />
+                                        )}
                                         <AppText
-                                            className={
-                                                passkeyVerified
-                                                    ? 'text-[--color-text-green-deep]'
-                                                    : 'text-[--color-text]'
-                                            }
+                                            className="text-[--color-text]"
                                             fontFamily="medium"
                                         >
                                             {passkeyVerified
                                                 ? t('unable_login_passkey_verified')
-                                                : passkeyLoading
-                                                  ? '...'
-                                                  : t('unable_login_verify_passkey')}
+                                                : t('unable_login_verify_passkey')}
                                         </AppText>
                                     </Pressable>
                                 </View>
@@ -474,14 +515,11 @@ const IdentityVerify = () => {
                                 {t('unable_login_next')}
                             </AppButton>
 
-                            <Pressable
-                                style={styles.switchLink}
-                                onPress={() => setSheetOpen(true)}
-                            >
+                            <Pressable style={styles.switchLink} onPress={() => setSheetOpen(true)}>
                                 <AppText
-                                    className="text-[--color-text-green-deep]"
+                                    className="text-[--color-text]"
                                     style={styles.switchText}
-                                    fontFamily="medium"
+                                    fontFamily="regular"
                                 >
                                     {t('unable_login_switch_verify_method')}
                                 </AppText>

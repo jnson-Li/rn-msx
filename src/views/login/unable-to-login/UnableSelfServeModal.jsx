@@ -4,10 +4,7 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { ConfirmOutcome } from './confirmOutcome'
-import {
-    proportionalVerticalScale,
-    proportionalFontScale,
-} from '@/utils/size-matters'
+import { proportionalVerticalScale, proportionalFontScale } from '@/utils/size-matters'
 
 const styles = StyleSheet.create({
     title: {
@@ -40,10 +37,10 @@ const UnableSelfServeModal = ({ isOpen, outcome, onClose, onContactSupport }) =>
             : 'unable_login_self_serve_no_factors'
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="md">
+        <Modal isOpen={isOpen} onClose={onClose} className="px-5">
             <ModalBackdrop />
             <ModalContent>
-                <ModalBody className="px-4 py-8">
+                <ModalBody className="px-6">
                     <AppText
                         className="text-center text-[--color-text]"
                         style={styles.title}
@@ -52,7 +49,7 @@ const UnableSelfServeModal = ({ isOpen, outcome, onClose, onContactSupport }) =>
                         {t('unable_login_self_serve_title')}
                     </AppText>
                     <AppText
-                        className="text-center text-[--color-text-weak]"
+                        className="text-[--color-text-weak]"
                         style={styles.body}
                         fontFamily="regular"
                     >

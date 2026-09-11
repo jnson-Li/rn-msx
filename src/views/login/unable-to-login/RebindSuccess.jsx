@@ -84,7 +84,7 @@ const RebindSuccess = () => {
                     <LoginBack size={proportionalScale(26)} />
                 </Pressable>
 
-                <View className="items-center justify-center flex-1">
+                <View className="items-center mt-[50px] flex-1">
                     <LottieView
                         ref={animationRef}
                         source={finsh_big}
@@ -101,11 +101,15 @@ const RebindSuccess = () => {
                         {t('unable_login_rebind_success_title')}
                     </AppText>
                     <AppText
-                        className="text-[--color-text]"
+                        className="text-center text-[--color-text-weak]"
                         style={styles.description}
                         fontFamily="regular"
                     >
-                        {t('unable_login_rebind_success_desc', { email })}
+                        {t('unable_login_rebind_success_desc_prefix')}
+                        <AppText className="text-[--color-text]" fontFamily="regular">
+                            {email}
+                        </AppText>
+                        {t('unable_login_rebind_success_desc_suffix')}
                     </AppText>
                     <AppText
                         className="text-[--color-text-weak]"
@@ -118,7 +122,7 @@ const RebindSuccess = () => {
 
                 <View style={styles.actionArea}>
                     <AppButton
-                        type="primary"
+                        type="contrast"
                         onPress={goLogin}
                         style={styles.actionButton}
                         textStyle={styles.actionButtonText}

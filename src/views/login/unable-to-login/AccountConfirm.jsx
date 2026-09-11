@@ -202,7 +202,7 @@ const AccountConfirm = () => {
                                         value={value ?? ''}
                                         onBlur={onBlur}
                                         onChangeText={(text) => onChange(text.replace(/\s+/g, ''))}
-                                        placeholder={t('switch_account_enter_email')}
+                                        placeholder={t('unable_login_original_email_placeholder')}
                                         autoCapitalize="none"
                                         keyboardType="email-address"
                                         error={
@@ -231,7 +231,8 @@ const AccountConfirm = () => {
                             <AppButton
                                 onPress={handleNext}
                                 loading={loading}
-                                type="primary"
+                                disabled={!EMAIL_RE.test(email || '')}
+                                type="contrast"
                                 style={styles.actionButton}
                                 textStyle={styles.actionButtonText}
                             >
