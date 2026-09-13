@@ -158,7 +158,7 @@ export const coAcctUsdBalance = (data) => {
 // 我的持仓
 export const stockMyAcctPos = (data) => {
     return service({
-        url: `/api/v1/stock/myAcctList`,
+        url: `/api/v2/stock/myAcctList`,
         method: 'post',
         data,
     })
@@ -187,7 +187,7 @@ export const getDepositAddress = () => {
 // 用户提币
 export const stockWithdraw = (data) => {
     return service({
-        url: `/api/v1/withdraw/create`,
+        url: `/api/v2/withdraw/create`,
         method: 'post',
         data,
     })
@@ -205,7 +205,7 @@ export const getUnavailableBalanceInfo = (params = {}) => {
 // 内部转账（account 为邮箱 / UID / 钱包地址，to_uid 为解析出的收款人）
 export const internalTransferPost = (data) => {
     return service({
-        url: `/api/v1/int_trf/fundTransfer`,
+        url: `/api/v2/int_trf/fundTransfer`,
         method: 'post',
         data,
     })
