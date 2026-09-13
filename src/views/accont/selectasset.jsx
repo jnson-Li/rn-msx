@@ -268,6 +268,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                                 name: 'selectNetworkScreen',
                                 params: {
                                     name: item.name,
+                                    accountType,
                                 },
                             })
                         }

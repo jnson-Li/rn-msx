@@ -443,13 +443,6 @@ export default function PersonalCenter({ navigation }) {
                     break
                 case 'campaign':
                 case 'transfer':
-                    if (userType && userType === 1) {
-                        setNotYetOpenSheet((s) => ({
-                            visible: true,
-                            presentKey: s.presentKey + 1,
-                        }))
-                        return
-                    }
                     navigation.navigate('Transfer')
                     break
                 case 'wallet':
@@ -460,24 +453,7 @@ export default function PersonalCenter({ navigation }) {
                     break
                 case 'transferrecord':
                 case 'globaltransfer':
-                    if (userType == null) return
-
-                    // 判断当前用户来源 1:老用户 2:xcard用户
-                    if (userType && userType === 1) {
-                        navigation.navigate('GlobalTransfer')
-                        return
-                    }
-                    if (isUserRechageRef.current === null) {
-                        return
-                    }
-
-                    if (isUserRechageRef.current) {
-                        navigation.navigate('GlobalTransfer')
-                    } else {
-                        setBindcardcontent('xcard_bind_card_before_transfer')
-                        setBindCardPresentKey((k) => k + 1)
-                        setBindCardPopVisible(true)
-                    }
+                    navigation.navigate('GlobalTransfer')
                     break
                 case 'rwa':
                     navigation.navigate('BottomTabs', {

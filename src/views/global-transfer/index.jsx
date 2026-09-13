@@ -1,56 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { View, Text, Image } from 'react-native'
-import { useSelector } from 'react-redux'
 import GlobalTransferPage from './components/GlobalTransferPage'
-import UnDevelopDark from '@/assets/images/undeveloped/undevelop_dark.png'
-import UnDevelopLight from '@/assets/images/undeveloped/undevelop_light.png'
 
-import { getUserType } from '@/api/auth'
-import { useTranslation } from 'react-i18next'
-import { useFocusEffect, useIsFocused } from '@react-navigation/core'
 export default function GlobalTransfer() {
-    const userInfo = useSelector((state) => state.user.userInfo)
-    const [userType, setUserType] = useState(null)
-    const { theme } = useSelector((state) => state.user)
-    const isFocused = useIsFocused()
-    const { t } = useTranslation()
-
-    useEffect(() => {
-        getUserType({ email: userInfo?.email })
-            .then((res) => {
-                setUserType(res.data?.userType)
-            })
-            .catch((err) => {
-                console.log('获取用户来源失败', err)
-            })
-    }, [isFocused, userInfo?.email])
-
-    // 确保获取到用户类型
-    if (!userType) return null
-
-    if (userType === 2) {
-        return (
-            <View className="flex-1">
-                <GlobalTransferPage />
-            </View>
-        )
-    }
-
-    return (
-        <View className="flex-1 px-[20px]">
-            <View className="flex-1 flex-col items-center justify-center">
-                <Image
-                    source={theme === 'dark' ? UnDevelopDark : UnDevelopLight}
-                    style={{ width: 130, height: 130 }}
-                    resizeMode="contain"
-                />
-                <Text
-                    style={{ width: '70%' }}
-                    className="mt-[20px] text-center text-[16px] font-[500] text-[--color-text]"
-                >
-                    {t('stonks_service_not_activated')}
-                </Text>
-            </View>
-        </View>
-    )
+    return <GlobalTransferPage />
 }

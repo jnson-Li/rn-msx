@@ -24,6 +24,7 @@ import {
     WithdrawalRecordIcon,
     TransferRecordIcon,
     HistoryIcon2,
+    GlobalRemitIcon,
 } from '@/assets/icon'
 import { useDispatch, useSelector } from 'react-redux'
 import { setUserType as setUserTypeAction } from '@/store/slices/userslices'
@@ -44,7 +45,6 @@ import useResourcePopup from '@/features/resource-position/hooks/useResourcePopu
 import { RESOURCE_PAGE } from '@/features/resource-position/constants'
 import { getUserType } from '@/api/auth'
 import CardBindingPop from './components/CardBindingPop'
-import NotYetOpen from '@/components/NotYetOpen'
 import { proportStyles } from '@/styles/proportStyles'
 import EmptyDataComponent from '@/components/EmptyDataComponent'
 import { usePortfolioData } from './hooks/usePortfolioData'
@@ -453,7 +453,6 @@ export default function AccountPage({ route, navigation }) {
     const handleShare = useCallback((data) => {
         shareModalRef.current?.open(data)
     }, [])
-    const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
@@ -885,33 +884,7 @@ export default function AccountPage({ route, navigation }) {
 
                         {/* 划转 */}
                         <Pressable
-                            onPress={async () => {
-                                // 优先用本次拉取 / store；未知时先等 gate，避免断网失败放行
-                                let transferUserType = normalizeUserType(
-                                    depositUserTypeRef.current ?? userType,
-                                )
-                                if (transferUserType == null) {
-                                    try {
-                                        await withTimeout(
-                                            depositGateRef.current ?? loadDepositGate(),
-                                            8000,
-                                        )
-                                    } catch {
-                                        // ignore
-                                    }
-                                    transferUserType = normalizeUserType(
-                                        depositUserTypeRef.current ?? userType,
-                                    )
-                                }
-                                // 老用户暂未开放；仍未知则禁止跳转（与资金账户「拿到前不放行」一致）
-                                if (transferUserType === 1) {
-                                    setNotYetOpenSheet((s) => ({
-                                        visible: true,
-                                        presentKey: s.presentKey + 1,
-                                    }))
-                                    return
-                                }
-                                if (transferUserType == null) return
+                            onPress={() => {
                                 navigation.navigate('Transfer')
                             }}
                             className="flex-col items-center"
@@ -953,7 +926,27 @@ export default function AccountPage({ route, navigation }) {
                             </AppText>
                         </Pressable>
 
-                        {/* 全球速汇暂时不加 */}
+                        {/* <Pressable
+                            onPress={() => {
+                                navigation.navigate('GlobalTransfer')
+                            }}
+                            className="flex-col items-center"
+                            style={proportStyles.gap4}
+                        >
+                            <View
+                                className="flex justify-center items-center bg-[--color-text-green]"
+                                style={[proportStyles.wh44, proportStyles.br16]}
+                            >
+                                <GlobalRemitIcon width={24} height={24} fill="#000000" />
+                            </View>
+                            <AppText
+                                fontFamily="medium"
+                                className="text-[--color-text] font-[400] leading-normal text-center"
+                                style={proportStyles.fs12}
+                            >
+                                {t('xcard_transfer')}
+                            </AppText>
+                        </Pressable> */}
                     </View>
 
                     {/* 最近充值状态 */}
@@ -1055,13 +1048,6 @@ export default function AccountPage({ route, navigation }) {
                     navigation.navigate('BottomTabs', { screen: 'Wallet' })
                 }}
                 content={t(bindcardcontent)}
-            />
-
-            {/* ── 功能未开放提示 ── */}
-            <NotYetOpen
-                open={notYetOpenSheet.visible}
-                presentKey={notYetOpenSheet.presentKey}
-                onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
             />
 
             <AccountHistoryPickerSheet

@@ -9,7 +9,7 @@ import { proportStyles } from '@/styles/proportStyles'
 export default function selectNetworkScreen({ route, navigation }) {
     const fillColor = useSelector((state) => (state.user.theme === 'light' ? '#000' : '#fff'))
     const selectNetWorkExplain = useRef(null)
-    const { name } = route.params
+    const { name, accountType } = route.params ?? {}
     const { t, i18n } = useTranslation()
 
     const slectNetWorkList = useMemo(() => {
@@ -92,9 +92,9 @@ export default function selectNetworkScreen({ route, navigation }) {
     const handleSelectNetWork = useCallback(
         (item) => {
             // 跳转充值页面
-            navigation.navigate('rechargeScreen', { name, netWork: item.netWork })
+            navigation.navigate('rechargeScreen', { name, netWork: item.netWork, accountType })
         },
-        [name],
+        [accountType, name],
     )
 
     return (
