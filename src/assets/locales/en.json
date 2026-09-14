@@ -1712,5 +1712,9 @@
     "forgot_password_code_help_tip1": "1. Check that the email address is correct",
     "forgot_password_code_help_tip2": "2. Check your spam or promotions folder",
     "forgot_password_code_help_tip3": "3. Wait 1–2 minutes, then request a new code",
-    "forgot_password_code_help_tip4_prefix": "4. Still having issues? "
+    "forgot_password_code_help_tip4_prefix": "4. Still having issues? ",
+    "unable_login_token_expired": "Verification expired. Please verify your identity again",
+    "unable_login_email_same_as_old": "New email cannot be the same as the current email",
+    "unable_login_change_cooldown": "Email cannot be changed right now. Please try again later",
+    "unable_login_change_cooldown_seconds": "Email cannot be changed right now. Please try again in {{seconds}} seconds"
 }

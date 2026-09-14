@@ -1685,5 +1685,9 @@
     "forgot_password_code_help_tip1": "1. 이메일이 올바른지 확인해 주세요",
     "forgot_password_code_help_tip2": "2. 스팸 또는 프로모션 폴더를 확인해 주세요",
     "forgot_password_code_help_tip3": "3. 1~2분 기다린 후 다시 받아 주세요",
-    "forgot_password_code_help_tip4_prefix": "4. 문제가 계속되면 "
+    "forgot_password_code_help_tip4_prefix": "4. 문제가 계속되면 ",
+    "unable_login_token_expired": "인증이 만료되었습니다. 본인 인증을 다시 진행해 주세요",
+    "unable_login_email_same_as_old": "새 이메일은 기존 이메일과 같을 수 없습니다",
+    "unable_login_change_cooldown": "지금은 이메일을 변경할 수 없습니다. 나중에 다시 시도해 주세요",
+    "unable_login_change_cooldown_seconds": "지금은 이메일을 변경할 수 없습니다. {{seconds}}초 후 다시 시도해 주세요"
 }

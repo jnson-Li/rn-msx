@@ -1,37 +1,46 @@
-/**
- * TODO(api): 对接账户确认「下一步」真实接口后，在 mapConfirmResponse 内映射字段。
- * 预期需能区分至少：可自助验证 / 未绑 GA 且未绑 Passkey / 分销系统用户。
- */
+/** Distributor / xcard accounts blocked from self-serve email change. */
+export const DISTRIBUTOR_ERROR_CODE = 4114
+
+/** Backend method value for 账户密码+身份验证器 (only method enabled this release). */
+export const PASSWORD_GA_METHOD_VALUE = 1
+
 export const ConfirmOutcome = {
     PROCEED: 'proceed',
     NO_GA_OR_PASSKEY: 'no_ga_or_passkey',
     DISTRIBUTOR: 'distributor',
+    COOLDOWN: 'cooldown',
+    ERROR: 'error',
+}
+
+export const hasPasswordGaMethod = (methods) => {
+    if (!Array.isArray(methods) || methods.length === 0) return false
+    return methods.some((item) => Number(item?.value) === PASSWORD_GA_METHOD_VALUE)
 }
 
 /**
- * Map server response → ConfirmOutcome.
- * Replace body when real API contract is available.
+ * Map can-change response → ConfirmOutcome + payload for the page.
+ * @param {{ data?: object, extra?: { code?: number, msg?: string } }} response
  */
-export const mapConfirmResponse = (response) => {
-    // TODO(api): map real fields, e.g. response?.data?.is_distributor / has_2fa / has_passkey
+export const mapCanChangeResponse = (response) => {
     const code = response?.extra?.code
-    if (code !== 0 && code !== undefined) {
-        const flag = response?.data?.block_reason || response?.extra?.block_reason
-        if (flag === 'distributor' || flag === ConfirmOutcome.DISTRIBUTOR) {
-            return ConfirmOutcome.DISTRIBUTOR
-        }
-        if (flag === 'no_ga_or_passkey' || flag === ConfirmOutcome.NO_GA_OR_PASSKEY) {
-            return ConfirmOutcome.NO_GA_OR_PASSKEY
-        }
-    }
-
     const data = response?.data || {}
-    if (data.is_distributor || data.user_type === 'agent' || data.user_type === 'distributor') {
-        return ConfirmOutcome.DISTRIBUTOR
-    }
-    if (data.has_2fa === false && data.has_passkey === false) {
-        return ConfirmOutcome.NO_GA_OR_PASSKEY
+    const msg = response?.extra?.msg || ''
+
+    if (code === DISTRIBUTOR_ERROR_CODE) {
+        return { outcome: ConfirmOutcome.DISTRIBUTOR, data, msg }
     }
 
-    return ConfirmOutcome.PROCEED
+    if (code !== 0 && code !== undefined) {
+        return { outcome: ConfirmOutcome.ERROR, data, msg }
+    }
+
+    if (data.canChange === false) {
+        return { outcome: ConfirmOutcome.COOLDOWN, data, msg }
+    }
+
+    if (!hasPasswordGaMethod(data.methods)) {
+        return { outcome: ConfirmOutcome.NO_GA_OR_PASSKEY, data, msg }
+    }
+
+    return { outcome: ConfirmOutcome.PROCEED, data, msg }
 }

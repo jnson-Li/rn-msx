@@ -1706,5 +1706,9 @@
     "forgot_password_code_help_tip1": "1. 檢查電子郵件是否填寫正確",
     "forgot_password_code_help_tip2": "2. 查看垃圾郵件或廣告資料夾",
     "forgot_password_code_help_tip3": "3. 等待 1-2 分鐘後重新獲取",
-    "forgot_password_code_help_tip4_prefix": "4. 仍有問題請 "
+    "forgot_password_code_help_tip4_prefix": "4. 仍有問題請 ",
+    "unable_login_token_expired": "驗證已過期，請重新驗證身分",
+    "unable_login_email_same_as_old": "新電子郵件不能與原電子郵件相同",
+    "unable_login_change_cooldown": "暫不可修改電子郵件，請稍後再試",
+    "unable_login_change_cooldown_seconds": "暫不可修改電子郵件，請 {{seconds}} 秒後再試"
 }

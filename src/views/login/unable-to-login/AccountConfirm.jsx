@@ -20,8 +20,8 @@ import LoginBack from '@/assets/icon/LoginBack'
 import { HStack } from '@/components/ui'
 import { useToast } from '@/hooks/useToast.jsx'
 import { showCustomerService } from '@/utils/intercom'
-import { confirmEmailUnavailableAccount } from '@/api/email-unavailable'
-import { ConfirmOutcome, mapConfirmResponse } from './confirmOutcome'
+import { canChangeEmail } from '@/api/email-unavailable'
+import { ConfirmOutcome, mapCanChangeResponse } from './confirmOutcome'
 import UnableSelfServeModal from './UnableSelfServeModal'
 import { VerifyMethod } from './constants'
 import {
@@ -31,6 +31,15 @@ import {
 } from '@/utils/size-matters'
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
+const DOMAINS = [
+    '@gmail.com',
+    '@hotmail.com',
+    '@yahoo.com',
+    '@163.com',
+    '@qq.com',
+    '@outlook.com',
+    '@icloud.com',
+]
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -71,6 +80,18 @@ const styles = StyleSheet.create({
     errorText: {
         fontSize: proportionalFontScale(12),
     },
+    suggestionList: {
+        marginTop: proportionalVerticalScale(8),
+        borderRadius: proportionalScale(12),
+    },
+    suggestionItem: {
+        paddingVertical: proportionalVerticalScale(12),
+        paddingHorizontal: proportionalScale(12),
+    },
+    suggestionText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
+    },
     actionButton: {
         height: proportionalVerticalScale(44),
         borderRadius: proportionalScale(22),
@@ -87,6 +108,9 @@ const AccountConfirm = () => {
     const toast = useToast()
     const [loading, setLoading] = useState(false)
     const [modalOutcome, setModalOutcome] = useState(null)
+    const [showSuggestions, setShowSuggestions] = useState(false)
+    const [suggestions, setSuggestions] = useState([])
+    const [isFocused, setIsFocused] = useState(false)
 
     const {
         control,
@@ -114,6 +138,46 @@ const AccountConfirm = () => {
     const handleClearEmail = () => {
         setValue('email', '', { shouldValidate: true })
         clearErrors('email')
+        setSuggestions([])
+        setShowSuggestions(false)
+    }
+
+    const handleEmailChange = (text, onChange) => {
+        const normalizedText = (text || '').replace(/\s+/g, '')
+        onChange(normalizedText)
+
+        if (!normalizedText) {
+            setSuggestions([])
+            setShowSuggestions(false)
+            clearErrors('email')
+            return
+        }
+
+        const atIndex = normalizedText.indexOf('@')
+        if (atIndex === -1) {
+            setSuggestions(DOMAINS.map((domain) => normalizedText + domain))
+            setShowSuggestions(normalizedText.length > 0)
+            return
+        }
+
+        const username = normalizedText.substring(0, atIndex)
+        const partialDomain = normalizedText.substring(atIndex)
+        const matchedDomains = DOMAINS.filter((domain) =>
+            domain.startsWith(partialDomain.toLowerCase()),
+        )
+
+        if (matchedDomains.length > 0 && partialDomain.length > 0) {
+            setSuggestions(matchedDomains.map((domain) => username + domain))
+            setShowSuggestions(true)
+        } else {
+            setShowSuggestions(false)
+        }
+    }
+
+    const handleSuggestionPress = async (item) => {
+        setValue('email', item, { shouldValidate: true, shouldDirty: true })
+        setShowSuggestions(false)
+        await trigger('email')
     }
 
     const handleNext = async () => {
@@ -124,11 +188,37 @@ const AccountConfirm = () => {
             setLoading(true)
             Keyboard.dismiss()
             const normalizedEmail = (getValues('email') || '').replace(/\s+/g, '')
-            const res = await confirmEmailUnavailableAccount({ email: normalizedEmail })
-            const outcome = mapConfirmResponse(res)
+            const res = await canChangeEmail({ email: normalizedEmail })
+            const { outcome, data, msg } = mapCanChangeResponse(res)
 
-            if (outcome === ConfirmOutcome.NO_GA_OR_PASSKEY || outcome === ConfirmOutcome.DISTRIBUTOR) {
+            if (
+                outcome === ConfirmOutcome.NO_GA_OR_PASSKEY ||
+                outcome === ConfirmOutcome.DISTRIBUTOR
+            ) {
                 setModalOutcome(outcome)
+                return
+            }
+
+            if (outcome === ConfirmOutcome.COOLDOWN) {
+                const remaining = Number(data?.remainingSeconds) || 0
+                let message = msg || t('unable_login_change_cooldown')
+                if (remaining > 0) {
+                    message = msg
+                        ? `${msg} (${remaining}s)`
+                        : t('unable_login_change_cooldown_seconds', { seconds: remaining })
+                }
+                toast.show({
+                    message,
+                    type: 'error',
+                })
+                return
+            }
+
+            if (outcome === ConfirmOutcome.ERROR) {
+                toast.show({
+                    message: msg || t('login_failed'),
+                    type: 'error',
+                })
                 return
             }
 
@@ -139,7 +229,7 @@ const AccountConfirm = () => {
         } catch (error) {
             console.error('[ AccountConfirm handleNext ]', error)
             toast.show({
-                message: t('login_failed'),
+                message: error?.message || t('login_failed'),
                 type: 'error',
             })
         } finally {
@@ -200,8 +290,12 @@ const AccountConfirm = () => {
                                     <FormInput
                                         label={t('unable_login_original_email')}
                                         value={value ?? ''}
-                                        onBlur={onBlur}
-                                        onChangeText={(text) => onChange(text.replace(/\s+/g, ''))}
+                                        onFocus={() => setIsFocused(true)}
+                                        onBlur={() => {
+                                            setIsFocused(false)
+                                            onBlur()
+                                        }}
+                                        onChangeText={(text) => handleEmailChange(text, onChange)}
                                         placeholder={t('unable_login_original_email_placeholder')}
                                         autoCapitalize="none"
                                         keyboardType="email-address"
@@ -227,6 +321,31 @@ const AccountConfirm = () => {
                                     />
                                 )}
                             />
+
+                            {isFocused && showSuggestions && suggestions.length > 0 ? (
+                                <View
+                                    className="w-full rounded-xl bg-[--color-background-primary50]"
+                                    style={styles.suggestionList}
+                                >
+                                    {suggestions.map((item) => (
+                                        <Pressable
+                                            key={item}
+                                            className="w-full"
+                                            style={styles.suggestionItem}
+                                            onPress={() => handleSuggestionPress(item)}
+                                        >
+                                            <AppText
+                                                className="text-[--color-text]"
+                                                style={styles.suggestionText}
+                                                fontFamily="regular"
+                                                useFontForAllLanguages
+                                            >
+                                                {item}
+                                            </AppText>
+                                        </Pressable>
+                                    ))}
+                                </View>
+                            ) : null}
 
                             <AppButton
                                 onPress={handleNext}

@@ -25,10 +25,10 @@ import PasskeyVerifiedIcon from '@/assets/icon/forgot-password/PasskeyVerifiedIc
 import { HStack } from '@/components/ui'
 import { useToast } from '@/hooks/useToast.jsx'
 import { loginBegin } from '@/api/pass-key'
-import { submitEmailUnavailableVerify } from '@/api/email-unavailable'
+import { verifyEmailChange } from '@/api/email-unavailable'
 import { md5Password } from '@/utils/crypto'
 import { isAndroidPasskeySupported, isPasskeyUserCancelled } from '@/utils/passkeySupport'
-import { VerifyMethod } from './constants'
+import { ENABLE_VERIFY_METHOD_SWITCH, VerifyMethod } from './constants'
 import VerifyMethodSheet from './VerifyMethodSheet'
 import {
     proportionalScale,
@@ -142,7 +142,11 @@ const IdentityVerify = () => {
     const toast = useToast()
 
     const email = (route?.params?.email || '').replace(/\s+/g, '')
-    const [method, setMethod] = useState(route?.params?.method || VerifyMethod.PASSWORD_GA)
+    const [method, setMethod] = useState(
+        ENABLE_VERIFY_METHOD_SWITCH
+            ? route?.params?.method || VerifyMethod.PASSWORD_GA
+            : VerifyMethod.PASSWORD_GA,
+    )
     const [sheetOpen, setSheetOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [passkeyLoading, setPasskeyLoading] = useState(false)
@@ -265,6 +269,7 @@ const IdentityVerify = () => {
     const handleSubmit = async () => {
         if (loading) return
 
+        // This release only supports password + GA (valid_type=1). Passkey paths are gated off.
         const fields = []
         if (needsPassword) fields.push('password')
         if (needsGa) fields.push('googlecode')
@@ -279,18 +284,16 @@ const IdentityVerify = () => {
             setLoading(true)
             Keyboard.dismiss()
             const values = getValues()
-            const encryptedPwd = needsPassword
-                ? await md5Password(values.password || '')
-                : undefined
+            const encryptedPwd = await md5Password(values.password || '')
 
-            const res = await submitEmailUnavailableVerify({
-                email,
-                method,
-                password: encryptedPwd,
-                two_fa_code: needsGa ? values.googlecode : undefined,
-                // TODO(api): pass assertion shape expected by recovery verify endpoint
-                passkey_assertion: needsPasskey ? passkeyAssertion : undefined,
-            })
+            const res = await verifyEmailChange(
+                {
+                    email,
+                    Password: encryptedPwd,
+                    googleCode: values.googlecode || '',
+                },
+                { validType: 1 },
+            )
 
             if (res?.extra?.code !== 0) {
                 toast.show({
@@ -300,13 +303,20 @@ const IdentityVerify = () => {
                 return
             }
 
+            const token = res?.data?.token
+            if (!token) {
+                toast.show({ message: t('login_failed'), type: 'error' })
+                return
+            }
+
             navigation.push('EmailUnavailableSetEmail', {
                 email,
-                verifyTicket: res?.data?.verify_ticket,
+                changeEmailToken: token,
+                expiresAt: res?.data?.expiresAt,
             })
         } catch (error) {
             console.error('[ IdentityVerify submit ]', error)
-            toast.show({ message: t('login_failed'), type: 'error' })
+            toast.show({ message: error?.message || t('login_failed'), type: 'error' })
         } finally {
             setLoading(false)
         }
@@ -515,26 +525,33 @@ const IdentityVerify = () => {
                                 {t('unable_login_next')}
                             </AppButton>
 
-                            <Pressable style={styles.switchLink} onPress={() => setSheetOpen(true)}>
-                                <AppText
-                                    className="text-[--color-text]"
-                                    style={styles.switchText}
-                                    fontFamily="regular"
+                            {ENABLE_VERIFY_METHOD_SWITCH ? (
+                                <Pressable
+                                    style={styles.switchLink}
+                                    onPress={() => setSheetOpen(true)}
                                 >
-                                    {t('unable_login_switch_verify_method')}
-                                </AppText>
-                            </Pressable>
+                                    <AppText
+                                        className="text-[--color-text]"
+                                        style={styles.switchText}
+                                        fontFamily="regular"
+                                    >
+                                        {t('unable_login_switch_verify_method')}
+                                    </AppText>
+                                </Pressable>
+                            ) : null}
                         </View>
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
 
-            <VerifyMethodSheet
-                isOpen={sheetOpen}
-                selectedMethod={method}
-                onClose={() => setSheetOpen(false)}
-                onSelect={handleMethodSelect}
-            />
+            {ENABLE_VERIFY_METHOD_SWITCH ? (
+                <VerifyMethodSheet
+                    isOpen={sheetOpen}
+                    selectedMethod={method}
+                    onClose={() => setSheetOpen(false)}
+                    onSelect={handleMethodSelect}
+                />
+            ) : null}
         </SafeAreaView>
     )
 }

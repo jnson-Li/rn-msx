@@ -1646,5 +1646,9 @@
     "forgot_password_code_help_tip1": "1. Compruebe que la dirección de correo sea correcta",
     "forgot_password_code_help_tip2": "2. Revise la carpeta de spam o promociones",
     "forgot_password_code_help_tip3": "3. Espere 1–2 minutos y solicite un nuevo código",
-    "forgot_password_code_help_tip4_prefix": "4. ¿Sigue teniendo problemas? "
+    "forgot_password_code_help_tip4_prefix": "4. ¿Sigue teniendo problemas? ",
+    "unable_login_token_expired": "La verificación ha caducado. Vuelve a verificar tu identidad",
+    "unable_login_email_same_as_old": "El nuevo correo no puede ser igual al correo actual",
+    "unable_login_change_cooldown": "No se puede cambiar el correo ahora. Inténtalo más tarde",
+    "unable_login_change_cooldown_seconds": "No se puede cambiar el correo ahora. Inténtalo en {{seconds}} segundos"
 }

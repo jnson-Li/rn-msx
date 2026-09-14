@@ -8,6 +8,12 @@ export const VerifyMethod = {
     GA_PASSKEY: 'ga_passkey',
 }
 
+/**
+ * 暂时只开放账户密码+身份验证器（valid_type=1）。
+ * method 2/3 与 Passkey 暂不对接；恢复其它方式与切换入口时改回 true，并补齐 verify 的 valid_type。
+ */
+export const ENABLE_VERIFY_METHOD_SWITCH = false
+
 export const VERIFY_METHOD_OPTIONS = [
     {
         id: VerifyMethod.PASSWORD_GA,
@@ -25,3 +31,7 @@ export const VERIFY_METHOD_OPTIONS = [
         Icon: VerifyMethodGaPasskeyIcon,
     },
 ]
+
+export const VISIBLE_VERIFY_METHOD_OPTIONS = ENABLE_VERIFY_METHOD_SWITCH
+    ? VERIFY_METHOD_OPTIONS
+    : VERIFY_METHOD_OPTIONS.filter((option) => option.id === VerifyMethod.PASSWORD_GA)

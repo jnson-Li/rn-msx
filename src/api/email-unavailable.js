@@ -1,71 +1,98 @@
 /**
- * Email-unavailable recovery APIs.
- * TODO(api): replace stubs with real endpoints once backend contract is ready.
+ * Email-unavailable self-serve rebind APIs.
+ *
+ * Method 2/3 (Passkey combos) are not wired this release — verify always sends valid_type=1.
+ * Re-enable when ENABLE_VERIFY_METHOD_SWITCH is turned back on.
  */
+import { Platform } from 'react-native'
+import * as Device from 'expo-device'
+import { v4 } from 'uuid'
+import service from '@/api/request'
+
+let cachedDeviceId = null
+
+/** Stable device fields for verify body within this JS runtime. */
+export const getEmailChangeDevicePayload = () => {
+    if (!cachedDeviceId) {
+        const brand = Device.brand || 'unknown'
+        const model =
+            Platform.OS === 'android'
+                ? Device.deviceName || Device.modelName || 'unknown'
+                : Device.modelName || 'unknown'
+        cachedDeviceId = `${brand}_${model}:${v4()}`
+    }
+
+    return {
+        deviceId: cachedDeviceId,
+        deviceName: Device.deviceName || Device.modelName || 'unknown',
+        deviceType: Platform.OS,
+    }
+}
 
 /**
- * Confirm account identity before email rebind recovery.
+ * Gate: whether the account can self-serve change email + available methods.
  * @param {{ email: string }} data
  */
-export const confirmEmailUnavailableAccount = async (data) => {
-    // TODO(api): POST real confirm endpoint
-    // Temporary switch for UI testing:
-    //   EXPO_PUBLIC_EMAIL_UNAVAILABLE_STUB_OUTCOME=no_ga_or_passkey|distributor|proceed
-    const stubOutcome = process.env.EXPO_PUBLIC_EMAIL_UNAVAILABLE_STUB_OUTCOME || 'proceed'
+export const canChangeEmail = (data) => {
+    return service({
+        url: '/api/v1/admin/email-change/can-change',
+        method: 'POST',
+        data: { email: data?.email },
+        // Unauthenticated recovery — do not attach a stale login token.
+        authToken: '',
+    })
+}
 
-    await new Promise((resolve) => setTimeout(resolve, 300))
+/**
+ * Identity verify (password + GA). Returns change_email_token payload.
+ * @param {{
+ *   email: string,
+ *   Password: string,
+ *   googleCode: string,
+ *   deviceId?: string,
+ *   deviceName?: string,
+ *   deviceType?: string,
+ * }} data
+ * @param {{ validType?: number|string }} [options]
+ */
+export const verifyEmailChange = (data, options = {}) => {
+    const device = getEmailChangeDevicePayload()
+    const validType = options.validType ?? 1
 
-    if (stubOutcome === 'distributor') {
-        return {
-            extra: { code: 0 },
-            data: { is_distributor: true, email: data?.email },
-        }
-    }
-    if (stubOutcome === 'no_ga_or_passkey') {
-        return {
-            extra: { code: 0 },
-            data: { has_2fa: false, has_passkey: false, email: data?.email },
-        }
-    }
-
-    return {
-        extra: { code: 0 },
+    return service({
+        url: '/api/v1/admin/email-change/verify',
+        method: 'POST',
+        headers: {
+            valid_type: String(validType),
+        },
         data: {
             email: data?.email,
-            has_2fa: true,
-            has_passkey: true,
-            is_distributor: false,
+            deviceId: data?.deviceId || device.deviceId,
+            deviceName: data?.deviceName || device.deviceName,
+            deviceType: data?.deviceType || device.deviceType,
+            googleCode: data?.googleCode,
+            Password: data?.Password,
         },
-    }
+        authToken: '',
+    })
 }
 
 /**
- * Submit identity verification for email recovery.
- * @param {object} payload
+ * Submit new email + code. Backend verifies the email code.
+ * @param {{ email: string, emailCode: string }} data
+ * @param {string} changeEmailToken — from verify `data.token`
  */
-export const submitEmailUnavailableVerify = async (payload) => {
-    // TODO(api): POST real verify endpoint
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    return {
-        extra: { code: 0 },
-        data: {
-            verify_ticket: `stub_ticket_${Date.now()}`,
-            email: payload?.email,
+export const changeEmail = (data, changeEmailToken) => {
+    return service({
+        url: '/api/v1/admin/email-change/change',
+        method: 'POST',
+        headers: {
+            'change-email-token': changeEmailToken || '',
         },
-    }
-}
-
-/**
- * Rebind email after successful recovery verification.
- * @param {object} payload
- */
-export const rebindEmailAfterRecovery = async (payload) => {
-    // TODO(api): POST real rebind endpoint
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    return {
-        extra: { code: 0 },
         data: {
-            email: payload?.new_email,
+            email: data?.email,
+            emailCode: data?.emailCode,
         },
-    }
+        authToken: '',
+    })
 }

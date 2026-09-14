@@ -23,8 +23,8 @@ import AlignAndroidText from '@/components/AlignAndroidText'
 import { HStack } from '@/components/ui'
 import { Modal, ModalBackdrop, ModalContent, ModalBody, ModalFooter } from '@/components/ui/modal'
 import { useToast } from '@/hooks/useToast.jsx'
-import { xcardUserV3SendRegisterCode, checkEmailCode } from '@/api/auth'
-import { rebindEmailAfterRecovery } from '@/api/email-unavailable'
+import { xcardUserV3SendRegisterCode, sendEmailCodeVerify } from '@/api/auth'
+import { changeEmail } from '@/api/email-unavailable'
 import { buildAliyunCaptchaParams } from '@/utils/aliyun-captcha'
 import { showCustomerService } from '@/utils/intercom'
 import {
@@ -34,6 +34,15 @@ import {
 } from '@/utils/size-matters'
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
+const DOMAINS = [
+    '@gmail.com',
+    '@hotmail.com',
+    '@yahoo.com',
+    '@163.com',
+    '@qq.com',
+    '@outlook.com',
+    '@icloud.com',
+]
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -83,6 +92,18 @@ const styles = StyleSheet.create({
     },
     errorText: {
         fontSize: proportionalFontScale(12),
+    },
+    suggestionList: {
+        marginTop: proportionalVerticalScale(8),
+        borderRadius: proportionalScale(12),
+    },
+    suggestionItem: {
+        paddingVertical: proportionalVerticalScale(12),
+        paddingHorizontal: proportionalScale(12),
+    },
+    suggestionText: {
+        fontSize: proportionalFontScale(14),
+        lineHeight: proportionalVerticalScale(20),
     },
     sendCodeButton: {
         minWidth: proportionalScale(80),
@@ -143,13 +164,17 @@ const SetNewEmail = () => {
     const timerRef = useRef(null)
 
     const oldEmail = (route?.params?.email || '').replace(/\s+/g, '')
-    const verifyTicket = route?.params?.verifyTicket
+    const changeEmailToken = route?.params?.changeEmailToken || ''
+    const expiresAt = Number(route?.params?.expiresAt) || 0
 
     const [loading, setLoading] = useState(false)
     const [codeLoading, setCodeLoading] = useState(false)
     const [countdown, setCountdown] = useState(0)
     const [firstSent, setFirstSent] = useState(false)
     const [codeHelpModal, setCodeHelpModal] = useState(false)
+    const [showSuggestions, setShowSuggestions] = useState(false)
+    const [suggestions, setSuggestions] = useState([])
+    const [isFocused, setIsFocused] = useState(false)
 
     const currentLang = i18n.language || 'en'
 
@@ -203,6 +228,46 @@ const SetNewEmail = () => {
     const handleClearEmail = () => {
         setValue('email', '', { shouldValidate: true })
         clearErrors('email')
+        setSuggestions([])
+        setShowSuggestions(false)
+    }
+
+    const handleEmailChange = (text, onChange) => {
+        const normalizedText = (text || '').replace(/\s+/g, '')
+        onChange(normalizedText)
+
+        if (!normalizedText) {
+            setSuggestions([])
+            setShowSuggestions(false)
+            clearErrors('email')
+            return
+        }
+
+        const atIndex = normalizedText.indexOf('@')
+        if (atIndex === -1) {
+            setSuggestions(DOMAINS.map((domain) => normalizedText + domain))
+            setShowSuggestions(normalizedText.length > 0)
+            return
+        }
+
+        const username = normalizedText.substring(0, atIndex)
+        const partialDomain = normalizedText.substring(atIndex)
+        const matchedDomains = DOMAINS.filter((domain) =>
+            domain.startsWith(partialDomain.toLowerCase()),
+        )
+
+        if (matchedDomains.length > 0 && partialDomain.length > 0) {
+            setSuggestions(matchedDomains.map((domain) => username + domain))
+            setShowSuggestions(true)
+        } else {
+            setShowSuggestions(false)
+        }
+    }
+
+    const handleSuggestionPress = async (item) => {
+        setValue('email', item, { shouldValidate: true, shouldDirty: true })
+        setShowSuggestions(false)
+        await trigger('email')
     }
 
     const handleSendCode = async () => {
@@ -218,7 +283,7 @@ const SetNewEmail = () => {
             const captchaResult = await aliyunCaptchaRef.current?.verify()
             if (!captchaResult?.captchaVerifyParam) return
 
-            // TODO(api): recovery rebind may use a dedicated code_type
+            // 发码走原有接口；code_type 与已登录换绑新邮箱一致
             const response = await xcardUserV3SendRegisterCode({
                 email: targetEmail,
                 code_type: 'change_new',
@@ -262,26 +327,31 @@ const SetNewEmail = () => {
             const newEmail = (values.email || '').replace(/\s+/g, '')
             const emailCode = (values.code || '').replace(/\s+/g, '')
 
-            const checkRes = await checkEmailCode({
-                email: newEmail,
-                email_code: emailCode,
-                code_type: 'change_new',
-            })
-
-            if (!(checkRes?.extra?.code === 0 && checkRes?.data?.valid)) {
+            if (oldEmail && newEmail.toLowerCase() === oldEmail.toLowerCase()) {
                 toast.show({
-                    message: checkRes?.extra?.msg || t('login_code_check'),
+                    message: t('unable_login_email_same_as_old'),
                     type: 'error',
                 })
                 return
             }
 
-            const res = await rebindEmailAfterRecovery({
-                old_email: oldEmail,
-                new_email: newEmail,
-                email_code: emailCode,
-                verify_ticket: verifyTicket,
-            })
+            const nowSec = Math.floor(Date.now() / 1000)
+            if (!changeEmailToken || (expiresAt > 0 && nowSec >= expiresAt)) {
+                toast.show({
+                    message: t('unable_login_token_expired'),
+                    type: 'error',
+                })
+                goBack()
+                return
+            }
+
+            const res = await changeEmail(
+                {
+                    email: newEmail,
+                    emailCode,
+                },
+                changeEmailToken,
+            )
 
             if (res?.extra?.code !== 0) {
                 toast.show({
@@ -303,7 +373,7 @@ const SetNewEmail = () => {
             })
         } catch (error) {
             console.error('[ SetNewEmail handleSubmit ]', error)
-            toast.show({ message: t('login_failed'), type: 'error' })
+            toast.show({ message: error?.message || t('login_failed'), type: 'error' })
         } finally {
             setLoading(false)
         }
@@ -370,8 +440,12 @@ const SetNewEmail = () => {
                                 <FormInput
                                     label={t('commonall_enterfield_title_email')}
                                     value={value ?? ''}
-                                    onBlur={onBlur}
-                                    onChangeText={(text) => onChange(text.replace(/\s+/g, ''))}
+                                    onFocus={() => setIsFocused(true)}
+                                    onBlur={() => {
+                                        setIsFocused(false)
+                                        onBlur()
+                                    }}
+                                    onChangeText={(text) => handleEmailChange(text, onChange)}
                                     placeholder={t('forgot_password_email_placeholder')}
                                     autoCapitalize="none"
                                     keyboardType="email-address"
@@ -397,6 +471,31 @@ const SetNewEmail = () => {
                                 />
                             )}
                         />
+
+                        {isFocused && showSuggestions && suggestions.length > 0 ? (
+                            <View
+                                className="w-full rounded-xl bg-[--color-background-primary50]"
+                                style={styles.suggestionList}
+                            >
+                                {suggestions.map((item) => (
+                                    <Pressable
+                                        key={item}
+                                        className="w-full"
+                                        style={styles.suggestionItem}
+                                        onPress={() => handleSuggestionPress(item)}
+                                    >
+                                        <AppText
+                                            className="text-[--color-text]"
+                                            style={styles.suggestionText}
+                                            fontFamily="regular"
+                                            useFontForAllLanguages
+                                        >
+                                            {item}
+                                        </AppText>
+                                    </Pressable>
+                                ))}
+                            </View>
+                        ) : null}
 
                         <Controller
                             control={control}

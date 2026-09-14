@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import BottomCard from '@/components/BottomCard'
 import VerifyMethodSelectedIcon from '@/assets/icon/forgot-password/VerifyMethodSelectedIcon'
-import { VERIFY_METHOD_OPTIONS } from './constants'
+import { VISIBLE_VERIFY_METHOD_OPTIONS } from './constants'
 import {
     proportionalScale,
     proportionalVerticalScale,
@@ -85,7 +85,7 @@ const VerifyMethodSheet = ({ isOpen, selectedMethod, onClose, onSelect }) => {
                 {t('unable_login_select_verify_method')}
             </AppText>
 
-            {VERIFY_METHOD_OPTIONS.map((option) => {
+            {VISIBLE_VERIFY_METHOD_OPTIONS.map((option) => {
                 const selected = option.id === selectedMethod
                 const LeftIcon = option.Icon
                 return (

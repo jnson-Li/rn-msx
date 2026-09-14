@@ -1709,5 +1709,9 @@
     "forgot_password_code_help_tip1": "1. 检查邮箱是否填写正确",
     "forgot_password_code_help_tip2": "2. 查看垃圾邮件或广告文件夹",
     "forgot_password_code_help_tip3": "3. 等待 1-2 分钟后重新获取",
-    "forgot_password_code_help_tip4_prefix": "4. 仍有问题请 "
+    "forgot_password_code_help_tip4_prefix": "4. 仍有问题请 ",
+    "unable_login_token_expired": "验证已过期，请重新验证身份",
+    "unable_login_email_same_as_old": "新邮箱不能与原邮箱相同",
+    "unable_login_change_cooldown": "暂不可修改邮箱，请稍后再试",
+    "unable_login_change_cooldown_seconds": "暂不可修改邮箱，请 {{seconds}} 秒后再试"
 }
