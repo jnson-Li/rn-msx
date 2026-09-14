@@ -24,7 +24,7 @@ export const myFundAcctList = (params = {}) => {
 export const getLastInAcctType = () => {
     return service({
         url: `/api/v1/user_wallet/lastInAcctType`,
-        method: 'get',
+        method: 'post',
     })
 }
 
