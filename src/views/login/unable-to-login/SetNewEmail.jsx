@@ -327,14 +327,6 @@ const SetNewEmail = () => {
             const newEmail = (values.email || '').replace(/\s+/g, '')
             const emailCode = (values.code || '').replace(/\s+/g, '')
 
-            if (oldEmail && newEmail.toLowerCase() === oldEmail.toLowerCase()) {
-                toast.show({
-                    message: t('unable_login_email_same_as_old'),
-                    type: 'error',
-                })
-                return
-            }
-
             const nowSec = Math.floor(Date.now() / 1000)
             if (!changeEmailToken || (expiresAt > 0 && nowSec >= expiresAt)) {
                 toast.show({
@@ -431,8 +423,19 @@ const SetNewEmail = () => {
                             control={control}
                             name="email"
                             rules={{
-                                validate: (value) =>
-                                    EMAIL_RE.test(value || '') || t('switch_account_invalid_email'),
+                                validate: (value) => {
+                                    const normalized = (value || '').replace(/\s+/g, '')
+                                    if (!EMAIL_RE.test(normalized)) {
+                                        return t('switch_account_invalid_email')
+                                    }
+                                    if (
+                                        oldEmail &&
+                                        normalized.toLowerCase() === oldEmail.toLowerCase()
+                                    ) {
+                                        return t('unable_login_email_same_as_old')
+                                    }
+                                    return true
+                                },
                             }}
                             render={({ field: { onChange, onBlur, value } }) => (
                                 <FormInput
@@ -442,6 +445,7 @@ const SetNewEmail = () => {
                                     onBlur={() => {
                                         setIsFocused(false)
                                         onBlur()
+                                        trigger('email')
                                     }}
                                     onChangeText={(text) => handleEmailChange(text, onChange)}
                                     placeholder={t('forgot_password_email_placeholder')}
@@ -573,7 +577,12 @@ const SetNewEmail = () => {
                         <AppButton
                             onPress={handleSubmit}
                             loading={loading}
-                            disabled={!EMAIL_RE.test(email || '') || !/^\d{6}$/.test(code || '')}
+                            disabled={
+                                !EMAIL_RE.test(email || '') ||
+                                !/^\d{6}$/.test(code || '') ||
+                                (!!oldEmail &&
+                                    (email || '').toLowerCase() === oldEmail.toLowerCase())
+                            }
                             type="contrast"
                             style={styles.actionButton}
                             textStyle={styles.actionButtonText}
