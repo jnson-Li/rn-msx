@@ -1668,7 +1668,7 @@
     "unable_login_passkey": "Passkey",
     "unable_login_verify_passkey": "Verify with Passkey",
     "unable_login_self_serve_title": "Cannot change email yourself",
-    "unable_login_self_serve_no_factors": "This account has no authenticator or passkey bound, so email cannot be changed via self-service. Please contact support",
+    "unable_login_self_serve_no_factors": "This account has no authenticator bound, so email cannot be changed via self-service. Please contact support",
     "unable_login_self_serve_distributor": "This account belongs to a distribution system user and does not support self-service email changes. Please contact support",
     "unable_login_cancel": "Cancel",
     "unable_login_contact_support": "Contact support",

@@ -1602,7 +1602,7 @@
     "unable_login_passkey": "Clave de acceso (Passkey)",
     "unable_login_verify_passkey": "Verificar con Passkey",
     "unable_login_self_serve_title": "No puede cambiar el correo usted mismo",
-    "unable_login_self_serve_no_factors": "Esta cuenta no tiene autenticador ni clave de acceso vinculados, por lo que no se puede cambiar el correo de forma autónoma. Contacte con soporte",
+    "unable_login_self_serve_no_factors": "Esta cuenta no tiene autenticador vinculado, por lo que no se puede cambiar el correo de forma autónoma. Contacte con soporte",
     "unable_login_self_serve_distributor": "Esta cuenta pertenece a un usuario del sistema de distribución y no admite cambios de correo autónomos. Contacte con soporte",
     "unable_login_cancel": "Cancelar",
     "unable_login_contact_support": "Contactar soporte",

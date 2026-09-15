@@ -1665,7 +1665,7 @@
     "unable_login_passkey": "通行密钥 (Passkey)",
     "unable_login_verify_passkey": "使用 Passkey 验证",
     "unable_login_self_serve_title": "无法自助修改邮箱",
-    "unable_login_self_serve_no_factors": "该账户没有绑定身份验证器或通行密钥，无法通过自助修改邮箱，请联系客服",
+    "unable_login_self_serve_no_factors": "该账户没有绑定身份验证器，无法通过自助修改邮箱，请联系客服",
     "unable_login_self_serve_distributor": "该账户属于分销系统用户，不支持自助修改邮箱，请联系客服处理",
     "unable_login_cancel": "取消",
     "unable_login_contact_support": "联系客服",

@@ -1610,7 +1610,7 @@
     "unable_login_passkey": "Chave de acesso (Passkey)",
     "unable_login_verify_passkey": "Verificar com Passkey",
     "unable_login_self_serve_title": "Não é possível alterar o e-mail sozinho",
-    "unable_login_self_serve_no_factors": "Esta conta não tem autenticador nem chave de acesso vinculados, por isso o e-mail não pode ser alterado por autoatendimento. Entre em contato com o suporte",
+    "unable_login_self_serve_no_factors": "Esta conta não tem autenticador vinculado, por isso o e-mail não pode ser alterado por autoatendimento. Entre em contato com o suporte",
     "unable_login_self_serve_distributor": "Esta conta pertence a um usuário do sistema de distribuição e não oferece alteração de e-mail por autoatendimento. Entre em contato com o suporte",
     "unable_login_cancel": "Cancelar",
     "unable_login_contact_support": "Contatar suporte",

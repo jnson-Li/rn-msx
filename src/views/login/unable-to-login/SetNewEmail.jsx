@@ -574,7 +574,7 @@ const SetNewEmail = () => {
                             onPress={handleSubmit}
                             loading={loading}
                             disabled={!EMAIL_RE.test(email || '') || !/^\d{6}$/.test(code || '')}
-                            type="primary"
+                            type="contrast"
                             style={styles.actionButton}
                             textStyle={styles.actionButtonText}
                         >

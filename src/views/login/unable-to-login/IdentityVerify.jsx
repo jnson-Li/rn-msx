@@ -165,6 +165,7 @@ const IdentityVerify = () => {
         getValues,
         setValue,
         trigger,
+        watch,
         formState: { errors },
     } = useForm({
         defaultValues: {
@@ -173,6 +174,11 @@ const IdentityVerify = () => {
         },
         mode: 'onChange',
     })
+
+    const password = watch('password')
+    const googlecode = watch('googlecode')
+    const canSubmit =
+        !!(password || '').trim() && /^\d{6}$/.test(googlecode || '')
 
     const goBack = () => {
         if (navigation.canGoBack()) {
@@ -518,7 +524,8 @@ const IdentityVerify = () => {
                             <AppButton
                                 onPress={handleSubmit}
                                 loading={loading}
-                                type="primary"
+                                disabled={!canSubmit}
+                                type="contrast"
                                 style={styles.actionButton}
                                 textStyle={styles.actionButtonText}
                             >

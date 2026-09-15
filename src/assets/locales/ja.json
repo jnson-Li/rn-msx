@@ -1651,7 +1651,7 @@
     "unable_login_passkey": "パスキー (Passkey)",
     "unable_login_verify_passkey": "Passkey で確認",
     "unable_login_self_serve_title": "メールを自分で変更できません",
-    "unable_login_self_serve_no_factors": "このアカウントには認証アプリまたはパスキーが設定されていないため、セルフサービスでメールを変更できません。サポートにお問い合わせください",
+    "unable_login_self_serve_no_factors": "このアカウントには認証アプリが設定されていないため、セルフサービスでメールを変更できません。サポートにお問い合わせください",
     "unable_login_self_serve_distributor": "このアカウントは流通システムユーザーのため、セルフサービスでのメール変更はサポートされていません。サポートにお問い合わせください",
     "unable_login_cancel": "キャンセル",
     "unable_login_contact_support": "サポートに連絡",

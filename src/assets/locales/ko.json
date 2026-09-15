@@ -1641,7 +1641,7 @@
     "unable_login_passkey": "패스키 (Passkey)",
     "unable_login_verify_passkey": "Passkey로 확인",
     "unable_login_self_serve_title": "이메일을 직접 변경할 수 없음",
-    "unable_login_self_serve_no_factors": "이 계정에 인증기 또는 패스키가 연결되어 있지 않아 셀프서비스로 이메일을 변경할 수 없습니다. 고객센터에 문의해 주세요",
+    "unable_login_self_serve_no_factors": "이 계정에 인증기가 연결되어 있지 않아 셀프서비스로 이메일을 변경할 수 없습니다. 고객센터에 문의해 주세요",
     "unable_login_self_serve_distributor": "이 계정은 유통 시스템 사용자로 셀프서비스 이메일 변경을 지원하지 않습니다. 고객센터에 문의해 주세요",
     "unable_login_cancel": "취소",
     "unable_login_contact_support": "고객센터 문의",
