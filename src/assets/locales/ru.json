@@ -1677,5 +1677,6 @@
     "unable_login_token_expired": "Срок проверки истёк. Подтвердите личность ещё раз",
     "unable_login_email_same_as_old": "Новый email не может совпадать с текущим",
     "unable_login_change_cooldown": "Сейчас нельзя сменить email. Попробуйте позже",
-    "unable_login_change_cooldown_seconds": "Сейчас нельзя сменить email. Попробуйте через {{seconds}} сек."
+    "unable_login_change_cooldown_seconds": "Сейчас нельзя сменить email. Попробуйте через {{seconds}} сек.",
+    "unable_login_change_within_24h": "Email уже менялся в течение 24 часов, сейчас изменить нельзя"
 }

@@ -1716,5 +1716,6 @@
     "unable_login_token_expired": "Verification expired. Please verify your identity again",
     "unable_login_email_same_as_old": "New email cannot be the same as the current email",
     "unable_login_change_cooldown": "Email cannot be changed right now. Please try again later",
-    "unable_login_change_cooldown_seconds": "Email cannot be changed right now. Please try again in {{seconds}} seconds"
+    "unable_login_change_cooldown_seconds": "Email cannot be changed right now. Please try again in {{seconds}} seconds",
+    "unable_login_change_within_24h": "Email was changed within 24 hours and cannot be changed again yet"
 }

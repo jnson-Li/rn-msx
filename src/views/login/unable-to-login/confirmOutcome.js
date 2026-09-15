@@ -1,6 +1,9 @@
 /** Distributor / xcard accounts blocked from self-serve email change. */
 export const DISTRIBUTOR_ERROR_CODE = 4114
 
+/** Email changed within 24h — cannot self-serve change again yet. */
+export const EMAIL_CHANGE_COOLDOWN_ERROR_CODE = 4116
+
 /** Backend method value for 账户密码+身份验证器 (only method enabled this release). */
 export const PASSWORD_GA_METHOD_VALUE = 1
 
@@ -19,6 +22,8 @@ export const hasPasswordGaMethod = (methods) => {
 
 /**
  * Map can-change response → ConfirmOutcome + payload for the page.
+ * Order: 4114 distributor → 4116 24h cooldown → other errors → no method 1 → proceed.
+ * Does not use canChange / remainingSeconds / nextAvailableAt.
  * @param {{ data?: object, extra?: { code?: number, msg?: string } }} response
  */
 export const mapCanChangeResponse = (response) => {
@@ -30,12 +35,12 @@ export const mapCanChangeResponse = (response) => {
         return { outcome: ConfirmOutcome.DISTRIBUTOR, data, msg }
     }
 
-    if (code !== 0 && code !== undefined) {
-        return { outcome: ConfirmOutcome.ERROR, data, msg }
+    if (code === EMAIL_CHANGE_COOLDOWN_ERROR_CODE) {
+        return { outcome: ConfirmOutcome.COOLDOWN, data, msg }
     }
 
-    if (data.canChange === false) {
-        return { outcome: ConfirmOutcome.COOLDOWN, data, msg }
+    if (code !== 0 && code !== undefined) {
+        return { outcome: ConfirmOutcome.ERROR, data, msg }
     }
 
     if (!hasPasswordGaMethod(data.methods)) {

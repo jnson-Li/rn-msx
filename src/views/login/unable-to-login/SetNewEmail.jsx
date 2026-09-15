@@ -345,13 +345,11 @@ const SetNewEmail = () => {
                 return
             }
 
-            const res = await changeEmail(
-                {
-                    email: newEmail,
-                    emailCode,
-                },
+            const res = await changeEmail({
+                email: newEmail,
+                emailCode,
                 changeEmailToken,
-            )
+            })
 
             if (res?.extra?.code !== 0) {
                 toast.show({

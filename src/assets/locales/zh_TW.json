@@ -1710,5 +1710,6 @@
     "unable_login_token_expired": "驗證已過期，請重新驗證身分",
     "unable_login_email_same_as_old": "新電子郵件不能與原電子郵件相同",
     "unable_login_change_cooldown": "暫不可修改電子郵件，請稍後再試",
-    "unable_login_change_cooldown_seconds": "暫不可修改電子郵件，請 {{seconds}} 秒後再試"
+    "unable_login_change_cooldown_seconds": "暫不可修改電子郵件，請 {{seconds}} 秒後再試",
+    "unable_login_change_within_24h": "電子郵件24小時內已修改過，暫不能修改"
 }

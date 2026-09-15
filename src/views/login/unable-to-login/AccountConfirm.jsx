@@ -189,7 +189,7 @@ const AccountConfirm = () => {
             Keyboard.dismiss()
             const normalizedEmail = (getValues('email') || '').replace(/\s+/g, '')
             const res = await canChangeEmail({ email: normalizedEmail })
-            const { outcome, data, msg } = mapCanChangeResponse(res)
+            const { outcome, msg } = mapCanChangeResponse(res)
 
             if (
                 outcome === ConfirmOutcome.NO_GA_OR_PASSKEY ||
@@ -200,12 +200,8 @@ const AccountConfirm = () => {
             }
 
             if (outcome === ConfirmOutcome.COOLDOWN) {
-                const remaining = Number(data?.remainingSeconds) || 0
                 toast.show({
-                    message:
-                        remaining > 0
-                            ? t('unable_login_change_cooldown_seconds', { seconds: remaining })
-                            : t('unable_login_change_cooldown'),
+                    message: t('unable_login_change_within_24h'),
                     type: 'error',
                 })
                 return

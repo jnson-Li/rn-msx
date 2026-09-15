@@ -79,19 +79,16 @@ export const verifyEmailChange = (data, options = {}) => {
 
 /**
  * Submit new email + code. Backend verifies the email code.
- * @param {{ email: string, emailCode: string }} data
- * @param {string} changeEmailToken — from verify `data.token`
+ * @param {{ email: string, emailCode: string,changeEmailToken:string }} data
  */
-export const changeEmail = (data, changeEmailToken) => {
+export const changeEmail = (data) => {
     return service({
         url: '/api/v1/admin/email-change/change',
         method: 'POST',
-        headers: {
-            'change-email-token': changeEmailToken || '',
-        },
         data: {
             email: data?.email,
             emailCode: data?.emailCode,
+            'change-email-token': data.changeEmailToken || '',
         },
         authToken: '',
     })

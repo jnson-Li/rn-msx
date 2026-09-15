@@ -1650,5 +1650,6 @@
     "unable_login_token_expired": "La verificación ha caducado. Vuelve a verificar tu identidad",
     "unable_login_email_same_as_old": "El nuevo correo no puede ser igual al correo actual",
     "unable_login_change_cooldown": "No se puede cambiar el correo ahora. Inténtalo más tarde",
-    "unable_login_change_cooldown_seconds": "No se puede cambiar el correo ahora. Inténtalo en {{seconds}} segundos"
+    "unable_login_change_cooldown_seconds": "No se puede cambiar el correo ahora. Inténtalo en {{seconds}} segundos",
+    "unable_login_change_within_24h": "El correo ya se modificó en las últimas 24 horas y no se puede cambiar aún"
 }

@@ -1713,5 +1713,6 @@
     "unable_login_token_expired": "验证已过期，请重新验证身份",
     "unable_login_email_same_as_old": "新邮箱不能与原邮箱相同",
     "unable_login_change_cooldown": "暂不可修改邮箱，请稍后再试",
-    "unable_login_change_cooldown_seconds": "暂不可修改邮箱，请 {{seconds}} 秒后再试"
+    "unable_login_change_cooldown_seconds": "暂不可修改邮箱，请 {{seconds}} 秒后再试",
+    "unable_login_change_within_24h": "邮箱24小时内已经修改过，暂不能修改"
 }

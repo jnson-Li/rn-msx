@@ -1689,5 +1689,6 @@
     "unable_login_token_expired": "인증이 만료되었습니다. 본인 인증을 다시 진행해 주세요",
     "unable_login_email_same_as_old": "새 이메일은 기존 이메일과 같을 수 없습니다",
     "unable_login_change_cooldown": "지금은 이메일을 변경할 수 없습니다. 나중에 다시 시도해 주세요",
-    "unable_login_change_cooldown_seconds": "지금은 이메일을 변경할 수 없습니다. {{seconds}}초 후 다시 시도해 주세요"
+    "unable_login_change_cooldown_seconds": "지금은 이메일을 변경할 수 없습니다. {{seconds}}초 후 다시 시도해 주세요",
+    "unable_login_change_within_24h": "이메일을 24시간 이내에 이미 변경하여 지금은 변경할 수 없습니다"
 }
