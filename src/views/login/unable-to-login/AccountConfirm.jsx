@@ -201,14 +201,11 @@ const AccountConfirm = () => {
 
             if (outcome === ConfirmOutcome.COOLDOWN) {
                 const remaining = Number(data?.remainingSeconds) || 0
-                let message = msg || t('unable_login_change_cooldown')
-                if (remaining > 0) {
-                    message = msg
-                        ? `${msg} (${remaining}s)`
-                        : t('unable_login_change_cooldown_seconds', { seconds: remaining })
-                }
                 toast.show({
-                    message,
+                    message:
+                        remaining > 0
+                            ? t('unable_login_change_cooldown_seconds', { seconds: remaining })
+                            : t('unable_login_change_cooldown'),
                     type: 'error',
                 })
                 return
