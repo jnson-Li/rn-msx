@@ -323,8 +323,8 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {item?.createTime
-                                            ? getFormatTimeStr(item.createTime)
+                                        {item?.tradedTime
+                                            ? getFormatTimeStr(item.tradedTime)
                                             : isTradeHistoryMode
                                               ? '--'
                                               : ''}
@@ -397,8 +397,8 @@ const OrderHistory = ({ statusFilter = null, removeTopPadding = false, fillConta
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {item?.createTime
-                                            ? getFormatTimeStr(item.createTime)
+                                        {item?.tradedTime
+                                            ? getFormatTimeStr(item.tradedTime)
                                             : isTradeHistoryMode
                                               ? '--'
                                               : ''}
