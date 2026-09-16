@@ -22,7 +22,7 @@ import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw, checkWithdrawInternalAddress } from '@/api/us-trade.js'
-import { getTrialFundSummary, getStockContractPositions } from '@/api/contract'
+import { getStockContractPositions } from '@/api/contract'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
@@ -32,7 +32,6 @@ import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import AppButton from '@/components/AppButton'
-import TransferTrialFundTipsSheet from '@/views/accont/components/TransferTrialFundTipsSheet'
 import TransferTrialFundTipsBanner from '@/views/accont/components/TransferTrialFundTipsBanner'
 import {
     proportionalFontScale,
@@ -91,8 +90,6 @@ export default function withdrawalScreen({ route, navigation }) {
     const [localBalance, setLocalBalance] = useState(withdrawalInfo?.balance)
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
-    const [trialFundSummary, setTrialFundSummary] = useState(null)
-    const [trialFundTipsOpen, setTrialFundTipsOpen] = useState(false)
     const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
     // 提现地址确认提示弹窗
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
@@ -274,40 +271,6 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [withdrawalInfo?.accountType, normalizedUserType])
 
     const isTradingAccount = accountType === ACCOUNT_TYPES.TRADING
-
-    const remainingTrialFund = useMemo(() => {
-        const value = Number(trialFundSummary?.remainingTrialFund)
-        return Number.isFinite(value) && value > 0 ? value : 0
-    }, [trialFundSummary])
-
-    const shouldShowTrialFundTips = useMemo(() => {
-        return isTradingAccount && remainingTrialFund > 0
-    }, [isTradingAccount, remainingTrialFund])
-
-    useEffect(() => {
-        if (!isFocused || !isTradingAccount) {
-            setTrialFundSummary(null)
-            return
-        }
-        let cancelled = false
-        getTrialFundSummary()
-            .then((res) => {
-                if (cancelled) return
-                if (res.extra?.code === 0) {
-                    setTrialFundSummary(res.data ?? {})
-                } else {
-                    setTrialFundSummary(null)
-                }
-            })
-            .catch((err) => {
-                if (!cancelled) {
-                    setTrialFundSummary(null)
-                }
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [isFocused, isTradingAccount])
 
     useEffect(() => {
         if (!isFocused || !isTradingAccount) return
@@ -674,23 +637,8 @@ export default function withdrawalScreen({ route, navigation }) {
 
     const handleWithdrawPress = useCallback(() => {
         if (userProfileLoading || !userProfile || !hasResolvedUserType) return
-        if (shouldShowTrialFundTips) {
-            setTrialFundTipsOpen(true)
-            return
-        }
         proceedWithdrawPress()
-    }, [
-        hasResolvedUserType,
-        userProfile,
-        userProfileLoading,
-        shouldShowTrialFundTips,
-        proceedWithdrawPress,
-    ])
-
-    const handleTrialFundTipsConfirm = useCallback(() => {
-        setTrialFundTipsOpen(false)
-        proceedWithdrawPress()
-    }, [proceedWithdrawPress])
+    }, [hasResolvedUserType, userProfile, userProfileLoading, proceedWithdrawPress])
 
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -1443,11 +1391,6 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
-            <TransferTrialFundTipsSheet
-                open={trialFundTipsOpen}
-                onClose={() => setTrialFundTipsOpen(false)}
-                onConfirm={handleTrialFundTipsConfirm}
-            />
         </>
     )
 }
