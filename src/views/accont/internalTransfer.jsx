@@ -25,11 +25,16 @@ import ModalAlert from '@/components/ModalAlert'
 import Withdraw2FASheet from '@/views/accont/components/Withdraw2FASheet'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { HistoryIcon, Tips } from '@/assets/icon'
+import Icon from '@/components/Icon'
 import { useToast } from '@/hooks/useToast'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { proportionalFontScale, proportionalVerticalScale, ps } from '@/utils/size-matters'
-import { truncateDecimalTrimZero, truncateDecimals2, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import {
+    truncateDecimalTrimZero,
+    truncateDecimals2,
+    formatNumberWithCommasFixed2,
+} from '@/utils/utils'
 import { internalTransferPost, queryInternalTransferReceiver } from '@/api/us-trade'
 import { getUserProfile } from '@/api/auth'
 import { setUserInfo } from '@/store/slices/userslices'
@@ -107,7 +112,11 @@ function UnavailableBalanceRow({ label, value }) {
             </AppText>
             <AppText
                 fontFamily="medium"
-                className={active ? 'text-[--color-text] font-[500]' : 'text-[--color-text-subtle] font-[400]'}
+                className={
+                    active
+                        ? 'text-[--color-text] font-[500]'
+                        : 'text-[--color-text-subtle] font-[400]'
+                }
                 style={proportStyles.fs14}
                 useFontForAllLanguages
             >
@@ -237,9 +246,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             title: t('internal_transfer_nav_title', { symbol: assetInfo.symbol }),
             headerRight: () => (
                 <Pressable
-                    onPress={() =>
-                        navigation.navigate('WithdrawalRecord', { tab: 'internal' })
-                    }
+                    onPress={() => navigation.navigate('WithdrawalRecord', { tab: 'internal' })}
                     style={{
                         ...proportStyles.pt5,
                         ...proportStyles.pl8,
@@ -309,7 +316,13 @@ export default function InternalTransferScreen({ route, navigation }) {
         // 预填已解析收款人：折叠输入框，只展示 card
         setRecipientInputCollapsed(true)
         clearErrors([fieldName])
-    }, [prefillRecipient, routeParams.prefillAccount, routeParams.recipientType, setValue, clearErrors])
+    }, [
+        prefillRecipient,
+        routeParams.prefillAccount,
+        routeParams.recipientType,
+        setValue,
+        clearErrors,
+    ])
 
     useEffect(() => {
         if (!hasPosition || riskConfirmed.current) return
@@ -625,8 +638,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                     setCode2FA('')
                     confirmCardRef.current?.close()
                     setTransferResult({
-                        recipient:
-                            submitRecipientType === 'email' ? values.email : values.uid,
+                        recipient: submitRecipientType === 'email' ? values.email : values.uid,
                         amount: Math.max(Number(values.amount || 0) - TRANSFER_FEE, 0),
                         symbol: assetInfo.symbol,
                     })
@@ -740,6 +752,10 @@ export default function InternalTransferScreen({ route, navigation }) {
         })()
     }, [handleSubmit, hasPosition])
 
+    const handleGoToTransfer = useCallback(() => {
+        navigation.navigate('Transfer')
+    }, [navigation])
+
     const handleTransferResultClose = useCallback(() => {
         resultCardRef.current?.close()
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -763,7 +779,10 @@ export default function InternalTransferScreen({ route, navigation }) {
                         showsVerticalScrollIndicator={false}
                         contentContainerStyle={[proportStyles.pt12, proportStyles.ph20]}
                     >
-                        <View className="flex-row items-center" style={[proportStyles.gap8, proportStyles.mb10]}>
+                        <View
+                            className="flex-row items-center"
+                            style={[proportStyles.gap8, proportStyles.mb10]}
+                        >
                             {RECIPIENT_TABS.map((tab) => {
                                 const isActive = recipientType === tab.value
                                 return (
@@ -775,7 +794,11 @@ export default function InternalTransferScreen({ route, navigation }) {
                                                 ? 'bg-[--color-background-primary100]'
                                                 : 'bg-transparent'
                                         }
-                                        style={[proportStyles.ph12, proportStyles.pv6, styles.tabPill]}
+                                        style={[
+                                            proportStyles.ph12,
+                                            proportStyles.pv6,
+                                            styles.tabPill,
+                                        ]}
                                     >
                                         <AppText
                                             fontFamily="medium"
@@ -865,9 +888,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                                     }
                                     selected={recipientInputCollapsed}
                                     onPress={
-                                        recipientInputCollapsed
-                                            ? undefined
-                                            : handleSelectRecipient
+                                        recipientInputCollapsed ? undefined : handleSelectRecipient
                                     }
                                     onClear={
                                         recipientInputCollapsed
@@ -924,23 +945,33 @@ export default function InternalTransferScreen({ route, navigation }) {
                             className="flex-row items-center justify-between"
                             style={[proportStyles.mb16, { marginTop: -ps(8) }]}
                         >
-                            <AppText
-                                fontFamily="regular"
-                                className="text-[--color-text-subtle] font-[400]"
-                                style={proportStyles.fs12}
-                                useFontForAllLanguages
-                            >
-                                {t('internal_transfer_available')}:{' '}
+                            <View className="flex-row items-center" style={proportStyles.gap4}>
                                 <AppText
                                     fontFamily="regular"
-                                    className="text-[--color-text]"
+                                    className="text-[--color-text-subtle] font-[400]"
                                     style={proportStyles.fs12}
                                     useFontForAllLanguages
                                 >
-                                    {formatNumberWithCommasFixed2(assetInfo.balance, '0.00')}
-                                </AppText>{' '}
-                                {assetInfo.symbol}
-                            </AppText>
+                                    {t('internal_transfer_available')}:{' '}
+                                    <AppText
+                                        fontFamily="regular"
+                                        className="text-[--color-text]"
+                                        style={proportStyles.fs12}
+                                        useFontForAllLanguages
+                                    >
+                                        {formatNumberWithCommasFixed2(assetInfo.balance, '0.00')}
+                                    </AppText>{' '}
+                                    {assetInfo.symbol}
+                                </AppText>
+                                <Pressable onPress={handleGoToTransfer} hitSlop={8}>
+                                    <Icon
+                                        icon="&#xe605;"
+                                        size={proportStyles.fs12.fontSize}
+                                        className="text-[--color-text-subtle]"
+                                        style={{ transform: [{ rotate: '180deg' }] }}
+                                    />
+                                </Pressable>
+                            </View>
 
                             <Pressable
                                 className="flex-row items-center"
@@ -962,7 +993,8 @@ export default function InternalTransferScreen({ route, navigation }) {
                                     style={proportStyles.fs12}
                                     useFontForAllLanguages
                                 >
-                                    {formatNumberWithCommasFixed2(unavailableBalance, '0.00')} {assetInfo.symbol}
+                                    {formatNumberWithCommasFixed2(unavailableBalance, '0.00')}{' '}
+                                    {assetInfo.symbol}
                                 </AppText>
                             </Pressable>
                         </View>
@@ -1095,7 +1127,12 @@ export default function InternalTransferScreen({ route, navigation }) {
 
                     <View
                         className="flex-row items-center bg-[--color-bg-rh]"
-                        style={[proportStyles.gap6, proportStyles.p8, proportStyles.br8, proportStyles.mb20]}
+                        style={[
+                            proportStyles.gap6,
+                            proportStyles.p8,
+                            proportStyles.br8,
+                            proportStyles.mb20,
+                        ]}
                     >
                         <Tips size={proportStyles.w14.width} fill={fillColor} />
                         <AppText
@@ -1126,7 +1163,11 @@ export default function InternalTransferScreen({ route, navigation }) {
                 <View style={[proportStyles.pb16, proportStyles.pt16]}>
                     <View className="items-center" style={proportStyles.mb38}>
                         <Image
-                            source={theme === 'dark' ? require('@/assets/images/assetselector/processing_dark.png') : require('@/assets/images/assetselector/processing_light.png')}
+                            source={
+                                theme === 'dark'
+                                    ? require('@/assets/images/assetselector/processing_dark.png')
+                                    : require('@/assets/images/assetselector/processing_light.png')
+                            }
                             style={styles.waitingIcon}
                         />
                         <AppText

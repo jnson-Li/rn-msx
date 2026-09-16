@@ -921,15 +921,25 @@ export default function withdrawalScreen({ route, navigation }) {
                                     )}
                             </View>
 
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle] font-[500]"
-                                style={proportStyles.fs12}
-                                useFontForAllLanguages
-                            >
-                                {t('account_asset_available')}:{' '}
-                                {formatNumberWithCommasFixed2(localBalance, '0.00')}
-                            </AppText>
+                            <View className="flex-row items-center" style={proportStyles.gap4}>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[500]"
+                                    style={proportStyles.fs12}
+                                    useFontForAllLanguages
+                                >
+                                    {t('account_asset_available')}:{' '}
+                                    {formatNumberWithCommasFixed2(localBalance, '0.00')}
+                                </AppText>
+                                <Pressable onPress={handleTransfer} hitSlop={8}>
+                                    <Icon
+                                        icon="&#xe605;"
+                                        size={proportStyles.fs12.fontSize}
+                                        className="text-[--color-text-subtle]"
+                                        style={{ transform: [{ rotate: '180deg' }] }}
+                                    />
+                                </Pressable>
+                            </View>
                         </View>
 
                         {!!errors.amount && (
