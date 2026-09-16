@@ -448,8 +448,8 @@ const OrderHistory = ({
                                         fontFamily="medium"
                                         useFontForAllLanguages
                                     >
-                                        {item?.tradedTime
-                                            ? getFormatTimeStr(item.tradedTime)
+                                        {item?.createTime
+                                            ? getFormatTimeStr(item.createTime)
                                             : isTradeHistoryMode
                                               ? '--'
                                               : ''}
