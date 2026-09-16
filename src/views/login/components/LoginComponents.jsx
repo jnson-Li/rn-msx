@@ -1029,7 +1029,7 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                                 className="text-[--color-text] leading-normal"
                                 style={styles.orContent}
                             >
-                                或
+                                {t('login_or')}
                             </AppText>
                             <AppButton
                                 type="darkdeal"

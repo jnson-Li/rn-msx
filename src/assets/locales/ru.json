@@ -1285,6 +1285,7 @@
     "personal_center_phishing_unset": "Не задано",
     "personal_center_phishing_recommended": "Рекомендуется",
     "personal_center_passkey_title": "Ключ доступа",
+    "login_or": "Или",
     "personal_center_passkey_unbound": "Не привязан",
     "personal_center_passkey_manage": "Управление",
     "personal_center_security_verification_title": "Проверка безопасности",

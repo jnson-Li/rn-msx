@@ -1288,6 +1288,7 @@
     "personal_center_phishing_unset": "No configurado",
     "personal_center_phishing_recommended": "Recomendado",
     "personal_center_passkey_title": "Clave de acceso",
+    "login_or": "O",
     "personal_center_passkey_unbound": "No vinculada",
     "personal_center_passkey_manage": "Gestionar",
     "personal_center_security_verification_title": "Verificación de seguridad",

@@ -1324,6 +1324,7 @@
     "personal_center_phishing_unset": "Not Set",
     "personal_center_phishing_recommended": "Recommended",
     "personal_center_passkey_title": "Passkey",
+    "login_or": "Or",
     "personal_center_passkey_unbound": "Not Bound",
     "personal_center_passkey_manage": "Manage",
     "personal_center_security_verification_title": "Security Verification",
