@@ -1042,7 +1042,17 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                                 {t('personal_center_passkey_title')}
                             </AppButton>
                             <View className="flex-row justify-center w-full mt-4">
-                                <Pressable onPress={() => navigation.push('UnableToLogin')}>
+                                <Pressable
+                                    onPress={() =>
+                                        navigation.push('UnableToLogin', {
+                                            email: (
+                                                getValues('email') ||
+                                                formData.email ||
+                                                ''
+                                            ).replace(/\s+/g, ''),
+                                        })
+                                    }
+                                >
                                     <AppText
                                         className="text-[14px] font-medium text-[--color-text]"
                                         fontFamily="medium"
@@ -1056,7 +1066,17 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
 
                     {step == 2 && (
                         <View className="flex-row justify-start w-full mt-4">
-                            <Pressable onPress={() => navigation.push('UnableToLogin')}>
+                            <Pressable
+                                onPress={() =>
+                                    navigation.push('UnableToLogin', {
+                                        email: (
+                                            getValues('email') ||
+                                            formData.email ||
+                                            ''
+                                        ).replace(/\s+/g, ''),
+                                    })
+                                }
+                            >
                                 <AppText
                                     className="text-[14px] font-medium text-[--color-text-green-deep]"
                                     fontFamily="medium"

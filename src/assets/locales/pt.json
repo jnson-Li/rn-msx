@@ -1596,6 +1596,7 @@
     "unable_login_account_confirm_desc": "Insira o e-mail usado no registro para confirmar sua conta. É necessária verificação de identidade antes de redefinir o e-mail",
     "unable_login_original_email": "E-mail original da conta",
     "unable_login_original_email_placeholder": "Insira o e-mail usado no registro",
+    "unable_login_email_not_registered": "Este e-mail não está registrado",
     "unable_login_identity_verify_title": "Verificação de identidade",
     "unable_login_identity_verify_desc": "Conclua as 2 verificações a seguir para confirmar sua identidade",
     "unable_login_verify_account": "Verificar conta",

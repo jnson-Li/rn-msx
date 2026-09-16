@@ -1627,6 +1627,7 @@
     "unable_login_account_confirm_desc": "가입 시 사용한 이메일 주소를 입력해 계정을 확인하세요. 이메일 재설정 전 신원 확인이 필요합니다",
     "unable_login_original_email": "기존 계정 이메일",
     "unable_login_original_email_placeholder": "가입 시 사용한 이메일을 입력하세요",
+    "unable_login_email_not_registered": "등록되지 않은 이메일입니다",
     "unable_login_identity_verify_title": "신원 확인",
     "unable_login_identity_verify_desc": "신원을 확인하려면 다음 2가지 인증을 완료하세요",
     "unable_login_verify_account": "인증 계정",

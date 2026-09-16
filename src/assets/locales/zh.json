@@ -1651,6 +1651,7 @@
     "unable_login_account_confirm_desc": "请输入您注册时使用的邮箱地址以确认账户身份，确认后需完成身份验证方可重置邮箱",
     "unable_login_original_email": "原账户邮箱",
     "unable_login_original_email_placeholder": "请输入注册时使用的邮箱",
+    "unable_login_email_not_registered": "该邮箱尚未注册",
     "unable_login_identity_verify_title": "身份验证",
     "unable_login_identity_verify_desc": "请完成以下2项验证以确认您的身份",
     "unable_login_verify_account": "验证账户",

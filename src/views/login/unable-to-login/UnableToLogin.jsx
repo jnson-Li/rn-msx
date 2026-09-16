@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import Icon from '@/components/Icon'
@@ -72,7 +72,9 @@ const OptionCard = ({ title, description, onPress }) => (
 
 const UnableToLogin = () => {
     const navigation = useNavigation()
+    const route = useRoute()
     const { t } = useTranslation()
+    const email = (route?.params?.email || '').replace(/\s+/g, '')
 
     const goBack = () => {
         if (navigation.canGoBack()) {
@@ -84,6 +86,8 @@ const UnableToLogin = () => {
             routes: [{ name: 'Login' }],
         })
     }
+
+    const emailParams = email ? { email } : undefined
 
     return (
         <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-[--bg-color]">
@@ -109,12 +113,12 @@ const UnableToLogin = () => {
                     <OptionCard
                         title={t('unable_login_forgot_password_title')}
                         description={t('unable_login_forgot_password_desc')}
-                        onPress={() => navigation.push('ForgotPasswordVerify')}
+                        onPress={() => navigation.push('ForgotPasswordVerify', emailParams)}
                     />
                     <OptionCard
                         title={t('unable_login_email_unavailable_title')}
                         description={t('unable_login_email_unavailable_desc')}
-                        onPress={() => navigation.push('EmailUnavailableConfirm')}
+                        onPress={() => navigation.push('EmailUnavailableConfirm', emailParams)}
                     />
                 </View>
             </View>

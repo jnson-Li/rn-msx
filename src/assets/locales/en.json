@@ -1654,6 +1654,7 @@
     "unable_login_account_confirm_desc": "Enter the email used at registration to confirm your account. Identity verification is required before resetting the email",
     "unable_login_original_email": "Original account email",
     "unable_login_original_email_placeholder": "Enter the email used at registration",
+    "unable_login_email_not_registered": "This email is not registered",
     "unable_login_identity_verify_title": "Identity verification",
     "unable_login_identity_verify_desc": "Complete the following 2 verifications to confirm your identity",
     "unable_login_verify_account": "Verify account",

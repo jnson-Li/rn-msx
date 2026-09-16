@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     View,
     Pressable,
@@ -10,7 +10,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Controller, useForm } from 'react-hook-form'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import AppText from '@/components/AppText'
 import AppButton from '@/components/AppButton'
@@ -20,6 +20,7 @@ import LoginBack from '@/assets/icon/LoginBack'
 import { HStack } from '@/components/ui'
 import { useToast } from '@/hooks/useToast.jsx'
 import { showCustomerService } from '@/utils/intercom'
+import { getUserType } from '@/api/auth'
 import { canChangeEmail } from '@/api/email-unavailable'
 import { ConfirmOutcome, mapCanChangeResponse } from './confirmOutcome'
 import UnableSelfServeModal from './UnableSelfServeModal'
@@ -104,6 +105,7 @@ const styles = StyleSheet.create({
 
 const AccountConfirm = () => {
     const navigation = useNavigation()
+    const route = useRoute()
     const { t } = useTranslation()
     const toast = useToast()
     const [loading, setLoading] = useState(false)
@@ -121,11 +123,20 @@ const AccountConfirm = () => {
         clearErrors,
         formState: { errors },
     } = useForm({
-        defaultValues: { email: '' },
+        defaultValues: {
+            email: (route?.params?.email || '').replace(/\s+/g, ''),
+        },
         mode: 'onChange',
     })
 
     const email = watch('email')
+
+    useEffect(() => {
+        const routeEmail = (route?.params?.email || '').replace(/\s+/g, '')
+        if (routeEmail) {
+            setValue('email', routeEmail, { shouldValidate: true })
+        }
+    }, [route?.params?.email, setValue])
 
     const goBack = () => {
         if (navigation.canGoBack()) {
@@ -188,6 +199,23 @@ const AccountConfirm = () => {
             setLoading(true)
             Keyboard.dismiss()
             const normalizedEmail = (getValues('email') || '').replace(/\s+/g, '')
+
+            const userTypeRes = await getUserType({ email: normalizedEmail })
+            if (userTypeRes?.extra?.code !== 0) {
+                toast.show({
+                    message: userTypeRes?.extra?.msg || t('login_failed'),
+                    type: 'error',
+                })
+                return
+            }
+            if (!userTypeRes?.data?.exists) {
+                toast.show({
+                    message: t('unable_login_email_not_registered'),
+                    type: 'error',
+                })
+                return
+            }
+
             const res = await canChangeEmail({ email: normalizedEmail })
             const { outcome, msg } = mapCanChangeResponse(res)
 

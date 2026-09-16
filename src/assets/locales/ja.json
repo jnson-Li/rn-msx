@@ -1637,6 +1637,7 @@
     "unable_login_account_confirm_desc": "登録時に使用したメールアドレスを入力してアカウントを確認してください。メールをリセットする前に本人確認が必要です",
     "unable_login_original_email": "元のアカウントメール",
     "unable_login_original_email_placeholder": "登録時に使用したメールアドレスを入力",
+    "unable_login_email_not_registered": "このメールアドレスは未登録です",
     "unable_login_identity_verify_title": "本人確認",
     "unable_login_identity_verify_desc": "本人確認のため、次の2項目を完了してください",
     "unable_login_verify_account": "確認するアカウント",

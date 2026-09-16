@@ -1615,6 +1615,7 @@
     "unable_login_account_confirm_desc": "Введите адрес электронной почты, указанный при регистрации, чтобы подтвердить аккаунт. Перед сбросом почты требуется проверка личности",
     "unable_login_original_email": "Исходная электронная почта аккаунта",
     "unable_login_original_email_placeholder": "Введите email, использованный при регистрации",
+    "unable_login_email_not_registered": "Этот email не зарегистрирован",
     "unable_login_identity_verify_title": "Проверка личности",
     "unable_login_identity_verify_desc": "Пройдите следующие 2 проверки, чтобы подтвердить личность",
     "unable_login_verify_account": "Подтвердить аккаунт",

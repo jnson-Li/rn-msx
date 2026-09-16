@@ -177,8 +177,7 @@ const IdentityVerify = () => {
 
     const password = watch('password')
     const googlecode = watch('googlecode')
-    const canSubmit =
-        !!(password || '').trim() && /^\d{6}$/.test(googlecode || '')
+    const canSubmit = (password || '').trim().length >= 6 && /^\d{6}$/.test(googlecode || '')
 
     const goBack = () => {
         if (navigation.canGoBack()) {
@@ -389,7 +388,7 @@ const IdentityVerify = () => {
                                     name="password"
                                     rules={{
                                         validate: (value) =>
-                                            !!(value || '').trim() ||
+                                            (value || '').trim().length >= 6 ||
                                             t('unable_login_enter_password'),
                                     }}
                                     render={({ field: { onChange, onBlur, value } }) => (

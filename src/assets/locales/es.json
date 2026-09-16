@@ -1588,6 +1588,7 @@
     "unable_login_account_confirm_desc": "Ingrese el correo usado al registrarse para confirmar su cuenta. Se requiere verificación de identidad antes de restablecer el correo",
     "unable_login_original_email": "Correo original de la cuenta",
     "unable_login_original_email_placeholder": "Introduce el correo usado en el registro",
+    "unable_login_email_not_registered": "Este correo no está registrado",
     "unable_login_identity_verify_title": "Verificación de identidad",
     "unable_login_identity_verify_desc": "Complete las siguientes 2 verificaciones para confirmar su identidad",
     "unable_login_verify_account": "Verificar cuenta",

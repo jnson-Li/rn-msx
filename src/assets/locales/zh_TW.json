@@ -1648,6 +1648,7 @@
     "unable_login_account_confirm_desc": "請輸入您註冊時使用的電子郵件地址以確認帳戶身份，確認後需完成身份驗證方可重設電子郵件",
     "unable_login_original_email": "原帳戶電子郵件",
     "unable_login_original_email_placeholder": "請輸入註冊時使用的電子郵件",
+    "unable_login_email_not_registered": "該電子郵件尚未註冊",
     "unable_login_identity_verify_title": "身份驗證",
     "unable_login_identity_verify_desc": "請完成以下2項驗證以確認您的身份",
     "unable_login_verify_account": "驗證帳戶",
