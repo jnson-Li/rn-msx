@@ -14,26 +14,15 @@ function normalizeSymbol(value) {
 function isAllowedSymbol(symbol) {
     if (allowedSymbols === null) return true
     if (allowedSymbols.size === 0) return false
-
-    const target = normalizeSymbol(symbol)
-    if (!target) return false
-
-    for (const item of allowedSymbols) {
-        const next = normalizeSymbol(item)
-        if (!next) continue
-        if (target === next || target.includes(next) || next.includes(target)) {
-            return true
-        }
-    }
-
-    return false
+    return allowedSymbols.has(normalizeSymbol(symbol))
 }
 
 export const markPriceStore = {
     setPrice(symbol, price) {
-        if (!isAllowedSymbol(symbol)) return
-        if (prices[symbol] === price) return
-        prices = { ...prices, [symbol]: price }
+        const key = normalizeSymbol(symbol)
+        if (!key || !isAllowedSymbol(key)) return
+        if (prices[key] === price) return
+        prices = { ...prices, [key]: price }
         listeners.forEach((fn) => fn())
     },
 
@@ -44,9 +33,10 @@ export const markPriceStore = {
         const next = { ...prices }
 
         for (const symbol of Object.keys(pricesMap)) {
-            if (!isAllowedSymbol(symbol)) continue
-            if (next[symbol] !== pricesMap[symbol]) {
-                next[symbol] = pricesMap[symbol]
+            const key = normalizeSymbol(symbol)
+            if (!key || !isAllowedSymbol(key)) continue
+            if (next[key] !== pricesMap[symbol]) {
+                next[key] = pricesMap[symbol]
                 changed = true
             }
         }
@@ -66,12 +56,14 @@ export const markPriceStore = {
     },
 
     setAllowedSymbols(symbols = []) {
-        const nextSet = new Set((symbols || []).filter(Boolean))
+        const nextSet = new Set(
+            (symbols || []).filter(Boolean).map((value) => normalizeSymbol(value)),
+        )
         allowedSymbols = nextSet.size > 0 ? nextSet : new Set()
         // 白名单变化后立即裁剪历史缓存，避免旧 symbol 常驻内存。
         const nextPrices = {}
         for (const key of Object.keys(prices)) {
-            if (isAllowedSymbol(key)) nextPrices[key] = prices[key]
+            if (allowedSymbols.has(key)) nextPrices[key] = prices[key]
         }
         prices = nextPrices
         listeners.forEach((fn) => fn())
@@ -87,6 +79,6 @@ export const markPriceStore = {
 export function useMarkPrice(symbol) {
     return useSyncExternalStore(
         markPriceStore.subscribe,
-        () => markPriceStore.getSnapshot()[symbol],
+        () => markPriceStore.getSnapshot()[normalizeSymbol(symbol)],
     )
 }

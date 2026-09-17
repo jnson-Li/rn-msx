@@ -17,6 +17,7 @@ import {
 } from '@/features/opening-countdown/openingFields'
 
 const ORDER_BOOK_MAX_LEVELS = 30
+const EMPTY_MARK_PRICE_SYMBOLS = []
 
 /** 设为 false 时不再订阅 depth / 不处理 order_book_update，订单簿无实时推送（排查性能或 WS 时可临时关） */
 const ENABLE_ORDER_BOOK_DEPTH_PUSH = true
@@ -119,17 +120,6 @@ function normalizeSymbol(value) {
         .replace(/[^A-Z0-9]/g, '')
 }
 
-// 为当前活跃 symbol 集合生成匹配函数。
-function createSymbolMatcher(symbols = []) {
-    const normalized = (symbols || []).map((item) => normalizeSymbol(item)).filter(Boolean)
-
-    return (target) => {
-        const key = normalizeSymbol(target)
-        if (!key) return false
-        return normalized.some((item) => key === item || key.includes(item) || item.includes(key))
-    }
-}
-
 // 向交易实时上下文提供行情数据和轻量订单簿增量数据。
 export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = true }) {
     // 当前订单簿 step 过滤值，由外部调用 setOrderBookStepFilter 设置
@@ -165,15 +155,23 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
     )
     const depthStream = useMemo(() => resolveDepthStream(mode, symbol), [mode, symbol])
 
-    // 只追踪当前交易对与持仓相关 symbol，限制 mark price 状态规模。
-    const activeSymbols = useMemo(() => {
-        const next = new Set()
-        if (symbol) next.add(symbol)
-        ;(marklist || []).forEach((item) => {
-            if (item) next.add(item)
-        })
-        return Array.from(next)
-    }, [marklist, symbol])
+    // 标记价统一使用 v2 @markPrice，与行情/深度的 v1/v2 选择无关。
+    // 用稳定字符串做 key，避免持仓轮询产生的新数组引用导致反复退订/重订。
+    const markPriceSymbolsKey = useMemo(() => {
+        if (mode === 'spot' || mode === 'cryptoSpot') {
+            return Array.from(new Set((marklist || []).filter(Boolean)))
+                .sort()
+                .join(',')
+        }
+        return Array.from(new Set([symbol, ...(marklist || [])].filter(Boolean)))
+            .sort()
+            .join(',')
+    }, [mode, symbol, marklist])
+
+    const markPriceSymbols = useMemo(
+        () => (markPriceSymbolsKey ? markPriceSymbolsKey.split(',') : EMPTY_MARK_PRICE_SYMBOLS),
+        [markPriceSymbolsKey],
+    )
 
     // 当 symbol、模式或步距上下文变化时，清掉旧的深度数据。
     const resetOrderBook = useCallback(() => {
@@ -208,27 +206,6 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             if (subscriptionKey) {
                 quoteSnapshotByKeyRef.current.set(subscriptionKey, nextMarket)
             }
-            if (data?.mark_prices && typeof data.mark_prices === 'object') {
-                const isActiveSymbol = createSymbolMatcher(activeSymbols)
-                setMarkPricesMap((prev) => {
-                    const next = { ...prev }
-                    let changed = false
-
-                    Object.keys(data.mark_prices).forEach((key) => {
-                        if (!isActiveSymbol(key)) return
-                        const value = data.mark_prices[key]
-                        if (next[key] !== value) {
-                            next[key] = value
-                            changed = true
-                        }
-                    })
-
-                    return changed ? next : prev
-                })
-            }
-            // 供弹窗实时价格使用
-            markPriceStore.setPrices(data.mark_prices)
-
             emitter.emit('kline', data)
             // if (mode === 'spot') {
             //     pubSub.publish('RwaRealTime', data)
@@ -236,7 +213,7 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             //     pubSub.publish('RealTimeData', data)
             // }
         },
-        [activeSymbols, mode, quoteSubscription],
+        [mode, quoteSubscription],
     )
 
     // v2 行情：把 ticker 归一化结果写入 market，并用 ticker.latestPrice 更新当前 symbol 标记价
@@ -280,20 +257,40 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         [mode, quoteSubscription],
     )
 
-    // v2 持仓标记价：来自每个持仓 symbol 的 @markPrice 流
+    // v2 标记价：来自每个 symbol 的 @markPrice 流，与行情/深度 v1/v2 选择无关。
     const handleV2MarkPrice = useCallback(
         (mp) => {
-            if (!mp || mp.symbol == null) return
-            const isActiveSymbol = createSymbolMatcher(activeSymbols)
-            if (!isActiveSymbol(mp.symbol)) return
+            if (!mp || mp.symbol == null || mp.markPrice == null) return
+            const rawSymbol = String(mp.symbol)
+            const normalizedMpSymbol = normalizeSymbol(rawSymbol)
+            if (!normalizedMpSymbol) return
 
             setMarkPricesMap((prev) => {
-                if (prev[mp.symbol] === mp.markPrice) return prev
-                return { ...prev, [mp.symbol]: mp.markPrice }
+                const next = { ...prev }
+                let changed = false
+                const add = (key, value) => {
+                    if (!key) return
+                    if (next[key] !== value) {
+                        next[key] = value
+                        changed = true
+                    }
+                }
+
+                // 同时写入 v2 原始 symbol、规范化 key，以及与该 key 匹配的所有活跃 symbol
+                //（如 XAGUSDT.M），保证展示层用 position.symbol 直接取也能命中。
+                add(rawSymbol, mp.markPrice)
+                add(normalizedMpSymbol, mp.markPrice)
+                markPriceSymbols.forEach((activeSymbol) => {
+                    if (normalizeSymbol(activeSymbol) === normalizedMpSymbol) {
+                        add(activeSymbol, mp.markPrice)
+                    }
+                })
+
+                return changed ? next : prev
             })
-            markPriceStore.setPrice(mp.symbol, mp.markPrice)
+            markPriceStore.setPrice(rawSymbol, mp.markPrice)
         },
-        [activeSymbols],
+        [markPriceSymbols],
     )
 
     // v2 最优买一/卖一：仅缓存，供订单簿增量补中间价
@@ -392,8 +389,8 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
             return
         }
 
-        markPriceStore.setAllowedSymbols(activeSymbols)
-    }, [activeSymbols, active])
+        markPriceStore.setAllowedSymbols(markPriceSymbols)
+    }, [markPriceSymbols, active])
 
     useEffect(() => {
         if (!active || !quoteSubscription) {
@@ -417,20 +414,13 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         prevQuoteSubscriptionRef.current = quoteSubscription
 
         if (isV2) {
-            // v2：行情只订当前 symbol 的 @ticker；持仓实时价各自订 @markPrice
+            // v2：行情只订当前 symbol 的 @ticker
             const unsubscribeTicker = contractV2SocketGateway.subscribeTicker(
                 quoteSubscription.socketSymbol,
                 handleV2Ticker,
             )
-            const markPriceUnsubs = (marklist || [])
-                .filter(Boolean)
-                .map((markSymbol) =>
-                    contractV2SocketGateway.subscribeMarkPrice(markSymbol, handleV2MarkPrice),
-                )
-
             return () => {
                 unsubscribeTicker?.()
-                markPriceUnsubs.forEach((unsub) => unsub?.())
             }
         }
 
@@ -453,9 +443,24 @@ export function useTradeRealtimeMarket({ mode, symbol, marklist = [], enabled = 
         handleV2MarkPrice,
         isV2,
         active,
-        marklist,
+        markPriceSymbols,
         quoteSubscription,
     ])
+
+    // 标记价统一使用 v2 @markPrice，独立于行情和深度的 v1/v2 选择。
+    useEffect(() => {
+        if (!active || !markPriceSymbols.length) return
+
+        const markPriceUnsubs = markPriceSymbols
+            .filter(Boolean)
+            .map((markSymbol) =>
+                contractV2SocketGateway.subscribeMarkPrice(markSymbol, handleV2MarkPrice),
+            )
+
+        return () => {
+            markPriceUnsubs.forEach((unsub) => unsub?.())
+        }
+    }, [active, handleV2MarkPrice, markPriceSymbols])
 
     useEffect(() => {
         if (!ENABLE_ORDER_BOOK_DEPTH_PUSH) {

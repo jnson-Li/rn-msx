@@ -5,6 +5,7 @@ import { useContractOrderBookSnapshot } from '@/features/trade/contract/hooks/us
 import { useContractOrderBookSteps } from '@/features/trade/contract/hooks/useContractOrderBookSteps'
 import {
     useTradeMarketRealtime,
+    useTradeMarkPricesRealtime,
     useTradeOrderBookRealtime,
 } from '@/features/trade/shared/context/TradeRealtimeContext'
 import { useContractWsVersion } from '@/features/trade/shared/hooks/useContractWsVersion'
@@ -120,10 +121,45 @@ function hasValidUpdateId(value) {
     return Number.isFinite(value) && value >= 0
 }
 
-// 盘口中间价：大字最新价、小字标记价。内部盘口仍按快照/WS 的 currentPrice→midPrice、markPrice→midPriceSub 存储。
-function resolveContractMidPrices(book, market) {
+// 盘口中间价：大字最新价、小字标记价。灰价只使用实时标记价 WS。
+function resolveMarkPriceFromMap(markPricesMap, symbols = []) {
+    if (!markPricesMap || typeof markPricesMap !== 'object') return null
+
+    for (const symbol of symbols) {
+        if (!symbol) continue
+        if (Object.prototype.hasOwnProperty.call(markPricesMap, symbol)) {
+            const value = markPricesMap[symbol]
+            if (value !== undefined && value !== null && value !== '') return value
+        }
+    }
+
+    const normalizedSymbols = symbols
+        .filter(Boolean)
+        .map((value) =>
+            String(value)
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, ''),
+        )
+        .filter(Boolean)
+    if (!normalizedSymbols.length) return null
+
+    const entry = Object.entries(markPricesMap).find(([key, value]) => {
+        if (value === undefined || value === null || value === '') return false
+        const normalizedKey = String(key)
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, '')
+        return normalizedSymbols.includes(normalizedKey)
+    })
+
+    return entry?.[1] ?? null
+}
+
+function resolveContractMidPrices(book, market, markPricesMap, symbol) {
     if (!book) return book
-    const markPrice = market?.markPrice ?? book.midPriceSub ?? null
+    const markPrice =
+        resolveMarkPriceFromMap(markPricesMap, [symbol, book.symbol, market?.symbol]) ??
+        book.midPriceSub ??
+        null
     const lastPrice = market?.latestPrice ?? book.midPrice ?? null
     return {
         ...book,
@@ -217,6 +253,7 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
     const hasConnectedOnceRef = useRef(false)
     const realtime = useTradeOrderBookRealtime() || {}
     const { market } = useTradeMarketRealtime() || {}
+    const { markPricesMap } = useTradeMarkPricesRealtime() || {}
     const orderBook = realtime.orderBook
     const isConnected = realtime.isConnected
     const setOrderBookStepFilter = realtime.setOrderBookStepFilter || noop
@@ -419,7 +456,9 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
 
     const displayOrderBook = useMemo(() => {
         if (!mergedOrderBook) return mergedOrderBook
-        if (!orderBookPriceStep) return resolveContractMidPrices(mergedOrderBook, market)
+        if (!orderBookPriceStep) {
+            return resolveContractMidPrices(mergedOrderBook, market, markPricesMap, symbol)
+        }
 
         // v2 WS 推送全精度原始价位，展示前需按步长聚合并求和数量（与 MSX 现货一致）。
         if (isV2) {
@@ -432,10 +471,14 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
                     bids,
                 },
                 market,
+                markPricesMap,
+                symbol,
             )
         }
 
-        if (stepDecimals == null) return resolveContractMidPrices(mergedOrderBook, market)
+        if (stepDecimals == null) {
+            return resolveContractMidPrices(mergedOrderBook, market, markPricesMap, symbol)
+        }
         const fmt = (price) => {
             const num = Number(price)
             // Number(undefined/非法值).toFixed() 会得到 "NaN"，直接落到盘口价格上
@@ -456,6 +499,8 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
                 bids,
             },
             market,
+            markPricesMap,
+            symbol,
         )
     }, [
         mergedOrderBook,
@@ -464,6 +509,8 @@ export function useMergedContractOrderBook({ symbol, contractType } = {}) {
         orderBookPriceStep,
         market?.markPrice,
         market?.latestPrice,
+        markPricesMap,
+        symbol,
     ])
 
     if (!symbol) {
