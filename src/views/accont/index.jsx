@@ -84,6 +84,7 @@ const noop = () => {}
 
 const PORTFOLIO_SKELETON_ROWS = 5
 const IPO_PAGE_SIZE = 1000
+const IPO_POLL_INTERVAL_MS = 8000
 const IPO_STATUS_LABEL_KEYS = {
     1: 'ipo_tab_pending',
     2: 'ipo_card_subscribing',
@@ -496,7 +497,6 @@ export default function AccountPage({ route, navigation }) {
     )
 
     const fetchIpoList = useCallback(async () => {
-        setIpoLoading(true)
         try {
             const res = await getIpoMyAsset({
                 pageIndex: 1,
@@ -518,9 +518,10 @@ export default function AccountPage({ route, navigation }) {
 
     useEffect(() => {
         if (!isFocused || activeTab !== 0 || activeInvestTab !== 2) return
-        if (ipoInited) return
         fetchIpoList()
-    }, [activeInvestTab, activeTab, fetchIpoList, ipoInited, isFocused])
+        const timer = setInterval(fetchIpoList, IPO_POLL_INTERVAL_MS)
+        return () => clearInterval(timer)
+    }, [activeInvestTab, activeTab, fetchIpoList, isFocused])
 
     // store 已有值时同步到 ref，断网点充值/划转也能用上次类型做门禁
     useEffect(() => {
