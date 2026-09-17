@@ -1029,7 +1029,7 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                                 className="text-[--color-text] leading-normal"
                                 style={styles.orContent}
                             >
-                                或
+                                {t('login_or')}
                             </AppText>
                             <AppButton
                                 type="darkdeal"
@@ -1041,6 +1041,26 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                             >
                                 {t('personal_center_passkey_title')}
                             </AppButton>
+                            <View className="flex-row justify-center w-full mt-4">
+                                <Pressable
+                                    onPress={() =>
+                                        navigation.push('UnableToLogin', {
+                                            email: (
+                                                getValues('email') ||
+                                                formData.email ||
+                                                ''
+                                            ).replace(/\s+/g, ''),
+                                        })
+                                    }
+                                >
+                                    <AppText
+                                        className="text-[14px] font-medium text-[--color-text]"
+                                        fontFamily="medium"
+                                    >
+                                        {t('unable_login_title')}
+                                    </AppText>
+                                </Pressable>
+                            </View>
                         </>
                     )}
 
@@ -1048,8 +1068,12 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                         <View className="flex-row justify-start w-full mt-4">
                             <Pressable
                                 onPress={() =>
-                                    navigation.push('VerificationCode', {
-                                        type: 'forget',
+                                    navigation.push('UnableToLogin', {
+                                        email: (
+                                            getValues('email') ||
+                                            formData.email ||
+                                            ''
+                                        ).replace(/\s+/g, ''),
                                     })
                                 }
                             >
@@ -1057,7 +1081,7 @@ const LoginComponents = ({ redirectTo, accountFlow, initialEmail = '', setMACCod
                                     className="text-[14px] font-medium text-[--color-text-green-deep]"
                                     fontFamily="medium"
                                 >
-                                    {t_local.login_forgot_password}
+                                    {t('unable_login_title')}
                                 </AppText>
                             </Pressable>
                         </View>
