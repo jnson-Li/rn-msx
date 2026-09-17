@@ -181,10 +181,7 @@ const ContractOrderDetail = ({ route }) => {
                         label={`${t('stonks_filled_quantity')}(${unit})`}
                         value={`${safeTruncate(filledVol)}`}
                     />
-                    <InfoRow
-                        label={`${t('stonks_avg_trade_price')}`}
-                        value={Number(record?.orderType) === 1 ? record?.price : record.avgPrice}
-                    />
+                    <InfoRow label={`${t('stonks_avg_trade_price')}`} value={record.avgPrice} />
                 </View>
                 {/* 分割线 */}
                 <View

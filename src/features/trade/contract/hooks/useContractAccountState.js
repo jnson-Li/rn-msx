@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 
+import BigNumber from 'bignumber.js'
+
 import { getStockContractPositions, getTrialFundSummary } from '@/api/contract'
 import { setTradeContractAccountState } from '@/store/slices/trade-contract-slice'
 import { emitter } from '@/utils/bus'
@@ -10,6 +12,15 @@ import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 function toSafeNumber(value) {
     const nextValue = Number(value)
     return Number.isFinite(nextValue) ? nextValue : 0
+}
+
+function toSafeDecimal(value) {
+    if (value === null || value === undefined || value === '') {
+        return new BigNumber(0)
+    }
+    // number 先转字符串，避免 19.99 带着二进制误差进入 BigNumber
+    const bn = new BigNumber(typeof value === 'number' ? String(value) : value)
+    return bn.isFinite() ? bn : new BigNumber(0)
 }
 
 function formatUsdtAmount(value) {
@@ -60,7 +71,8 @@ export function useContractAccountState({ symbol, contractType }) {
             const remainingTrialFund = trialFundData
                 ? toSafeNumber(trialFundData.availableTrialFund)
                 : prevState.remainingTrialFund
-            const availableBalance = balance + remainingTrialFund
+            const availableBalanceBn = toSafeDecimal(balance).plus(toSafeDecimal(remainingTrialFund))
+            const availableBalance = availableBalanceBn.toNumber()
 
             dispatch(
                 setTradeContractAccountState({
@@ -71,7 +83,7 @@ export function useContractAccountState({ symbol, contractType }) {
                     remainingTrialFund,
                     remainingTrialFundText: `${formatUsdtAmount(remainingTrialFund)} USDT`,
                     availableBalance,
-                    availableBalanceText: `${formatUsdtAmount(availableBalance)} USDT`,
+                    availableBalanceText: `${formatUsdtAmount(availableBalanceBn.toFixed())} USDT`,
                 }),
             )
         } catch (error) {
