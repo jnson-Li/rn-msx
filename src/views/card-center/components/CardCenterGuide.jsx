@@ -10,7 +10,6 @@ const GUIDE_TABS = [{ key: 'trial_fund', labelKey: 'card_center_guide_tab_trial_
 
 const TRIAL_FUND_RULE_KEYS = [
     'card_center_guide_trial_fund_rule_1',
-    'card_center_guide_trial_fund_rule_2',
     'card_center_guide_trial_fund_rule_3',
     'card_center_guide_trial_fund_rule_4',
 ]
