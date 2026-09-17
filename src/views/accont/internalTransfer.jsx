@@ -29,7 +29,11 @@ import { useToast } from '@/hooks/useToast'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
 import { proportionalFontScale, proportionalVerticalScale, ps } from '@/utils/size-matters'
-import { truncateDecimalTrimZero, truncateDecimals2, formatNumberWithCommasFixed2 } from '@/utils/utils'
+import {
+    truncateDecimalTrimZero,
+    truncateDecimals2,
+    formatNumberWithCommasFixed2,
+} from '@/utils/utils'
 import { internalTransferPost, queryInternalTransferReceiver } from '@/api/us-trade'
 import { getUserProfile } from '@/api/auth'
 import { setUserInfo } from '@/store/slices/userslices'
@@ -107,7 +111,11 @@ function UnavailableBalanceRow({ label, value }) {
             </AppText>
             <AppText
                 fontFamily="medium"
-                className={active ? 'text-[--color-text] font-[500]' : 'text-[--color-text-subtle] font-[400]'}
+                className={
+                    active
+                        ? 'text-[--color-text] font-[500]'
+                        : 'text-[--color-text-subtle] font-[400]'
+                }
                 style={proportStyles.fs14}
                 useFontForAllLanguages
             >
@@ -153,6 +161,7 @@ export default function InternalTransferScreen({ route, navigation }) {
     const [resolvedRecipient, setResolvedRecipient] = useState(null)
     const [recipientNotFound, setRecipientNotFound] = useState(false)
     const [queryingRecipient, setQueryingRecipient] = useState(false)
+    const recipientNotFoundRef = useRef(false)
     /** 查到收款人后先展示候选卡片；点击卡片后才确认选中并收起输入框 */
     const [recipientInputCollapsed, setRecipientInputCollapsed] = useState(false)
     const recipientQuerySeq = useRef(0)
@@ -167,6 +176,11 @@ export default function InternalTransferScreen({ route, navigation }) {
     const bind2FACardRef = useRef(null)
     /** BottomSheet 关闭后再开下一层：避免两层 BottomCard 叠层抢手势 */
     const pendingAfterConfirmRef = useRef(null)
+
+    const updateRecipientNotFound = useCallback((next) => {
+        recipientNotFoundRef.current = !!next
+        setRecipientNotFound(!!next)
+    }, [])
 
     const {
         control,
@@ -237,9 +251,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             title: t('internal_transfer_nav_title', { symbol: assetInfo.symbol }),
             headerRight: () => (
                 <Pressable
-                    onPress={() =>
-                        navigation.navigate('WithdrawalRecord', { tab: 'internal' })
-                    }
+                    onPress={() => navigation.navigate('WithdrawalRecord', { tab: 'internal' })}
                     style={{
                         ...proportStyles.pt5,
                         ...proportStyles.pl8,
@@ -305,11 +317,18 @@ export default function InternalTransferScreen({ route, navigation }) {
         lastLookupKeyRef.current = `${nextRecipientType}:${rawValue}`
         resolvedRecipientRef.current = nextRecipient
         setResolvedRecipient(nextRecipient)
-        setRecipientNotFound(false)
+        updateRecipientNotFound(false)
         // 预填已解析收款人：折叠输入框，只展示 card
         setRecipientInputCollapsed(true)
         clearErrors([fieldName])
-    }, [prefillRecipient, routeParams.prefillAccount, routeParams.recipientType, setValue, clearErrors])
+    }, [
+        prefillRecipient,
+        routeParams.prefillAccount,
+        routeParams.recipientType,
+        setValue,
+        clearErrors,
+        updateRecipientNotFound,
+    ])
 
     useEffect(() => {
         if (!hasPosition || riskConfirmed.current) return
@@ -321,11 +340,11 @@ export default function InternalTransferScreen({ route, navigation }) {
         lastLookupKeyRef.current = ''
         resolvedRecipientRef.current = null
         setResolvedRecipient(null)
-        setRecipientNotFound(false)
+        updateRecipientNotFound(false)
         setQueryingRecipient(false)
         setRecipientInputCollapsed(false)
         clearErrors(['email', 'uid'])
-    }, [clearErrors])
+    }, [clearErrors, updateRecipientNotFound])
 
     const handleRecipientFocus = useCallback((name) => {
         focusedFieldRef.current = name
@@ -410,7 +429,11 @@ export default function InternalTransferScreen({ route, navigation }) {
             }
             if (!currentValue) return t('internal_transfer_email_placeholder')
             if (!EMAIL_PATTERN.test(currentValue)) return t('internal_transfer_email_invalid')
-            return validateRecipient(currentValue)
+            const selfCheck = validateRecipient(currentValue)
+            if (selfCheck !== true) return selfCheck
+            // 失焦 trigger 只做格式校验时，保留 lookup 的「找不到收款人」
+            if (recipientNotFoundRef.current) return t('internal_transfer_recipient_not_found')
+            return true
         },
         [t, validateRecipient],
     )
@@ -428,7 +451,10 @@ export default function InternalTransferScreen({ route, navigation }) {
             }
             if (!currentValue) return t('internal_transfer_uid_placeholder')
             if (!isValidUidLength) return t('internal_transfer_uid_placeholder')
-            return validateRecipient(currentValue)
+            const selfCheck = validateRecipient(currentValue)
+            if (selfCheck !== true) return selfCheck
+            if (recipientNotFoundRef.current) return t('internal_transfer_recipient_not_found')
+            return true
         },
         [t, validateRecipient],
     )
@@ -463,14 +489,14 @@ export default function InternalTransferScreen({ route, navigation }) {
                 setQueryingRecipient(false)
                 resolvedRecipientRef.current = null
                 setResolvedRecipient(null)
-                setRecipientNotFound(false)
+                updateRecipientNotFound(false)
                 setError(fieldName, { type: 'manual', message: selfCheck })
                 return
             }
 
             const seq = ++recipientQuerySeq.current
             setQueryingRecipient(true)
-            setRecipientNotFound(false)
+            updateRecipientNotFound(false)
             resolvedRecipientRef.current = null
             setResolvedRecipient(null)
             clearErrors([fieldName])
@@ -492,14 +518,14 @@ export default function InternalTransferScreen({ route, navigation }) {
                     )
                     resolvedRecipientRef.current = nextRecipient
                     setResolvedRecipient(nextRecipient)
-                    setRecipientNotFound(false)
+                    updateRecipientNotFound(false)
                     clearErrors([fieldName])
                     return
                 }
 
                 resolvedRecipientRef.current = null
                 setResolvedRecipient(null)
-                setRecipientNotFound(true)
+                updateRecipientNotFound(true)
                 setError(fieldName, {
                     type: 'manual',
                     message: t('internal_transfer_recipient_not_found'),
@@ -509,7 +535,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                 console.error('查询收款人失败', error)
                 resolvedRecipientRef.current = null
                 setResolvedRecipient(null)
-                setRecipientNotFound(true)
+                updateRecipientNotFound(true)
                 setError(fieldName, {
                     type: 'manual',
                     message: t('internal_transfer_recipient_not_found'),
@@ -527,6 +553,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             recipientType,
             setError,
             t,
+            updateRecipientNotFound,
             validateRecipient,
         ],
     )
@@ -549,7 +576,7 @@ export default function InternalTransferScreen({ route, navigation }) {
             resolvedRecipientRef.current = null
             setQueryingRecipient(false)
             setResolvedRecipient(null)
-            setRecipientNotFound(false)
+            updateRecipientNotFound(false)
             setRecipientInputCollapsed(false)
 
             if (recipientType === 'uid') {
@@ -569,7 +596,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                 }, 400)
             }
         },
-        [lookupRecipient, recipientType],
+        [lookupRecipient, recipientType, updateRecipientNotFound],
     )
 
     useEffect(() => {
@@ -625,8 +652,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                     setCode2FA('')
                     confirmCardRef.current?.close()
                     setTransferResult({
-                        recipient:
-                            submitRecipientType === 'email' ? values.email : values.uid,
+                        recipient: submitRecipientType === 'email' ? values.email : values.uid,
                         amount: Math.max(Number(values.amount || 0) - TRANSFER_FEE, 0),
                         symbol: assetInfo.symbol,
                     })
@@ -763,7 +789,10 @@ export default function InternalTransferScreen({ route, navigation }) {
                         showsVerticalScrollIndicator={false}
                         contentContainerStyle={[proportStyles.pt12, proportStyles.ph20]}
                     >
-                        <View className="flex-row items-center" style={[proportStyles.gap8, proportStyles.mb10]}>
+                        <View
+                            className="flex-row items-center"
+                            style={[proportStyles.gap8, proportStyles.mb10]}
+                        >
                             {RECIPIENT_TABS.map((tab) => {
                                 const isActive = recipientType === tab.value
                                 return (
@@ -775,7 +804,11 @@ export default function InternalTransferScreen({ route, navigation }) {
                                                 ? 'bg-[--color-background-primary100]'
                                                 : 'bg-transparent'
                                         }
-                                        style={[proportStyles.ph12, proportStyles.pv6, styles.tabPill]}
+                                        style={[
+                                            proportStyles.ph12,
+                                            proportStyles.pv6,
+                                            styles.tabPill,
+                                        ]}
                                     >
                                         <AppText
                                             fontFamily="medium"
@@ -865,9 +898,7 @@ export default function InternalTransferScreen({ route, navigation }) {
                                     }
                                     selected={recipientInputCollapsed}
                                     onPress={
-                                        recipientInputCollapsed
-                                            ? undefined
-                                            : handleSelectRecipient
+                                        recipientInputCollapsed ? undefined : handleSelectRecipient
                                     }
                                     onClear={
                                         recipientInputCollapsed
@@ -962,7 +993,8 @@ export default function InternalTransferScreen({ route, navigation }) {
                                     style={proportStyles.fs12}
                                     useFontForAllLanguages
                                 >
-                                    {formatNumberWithCommasFixed2(unavailableBalance, '0.00')} {assetInfo.symbol}
+                                    {formatNumberWithCommasFixed2(unavailableBalance, '0.00')}{' '}
+                                    {assetInfo.symbol}
                                 </AppText>
                             </Pressable>
                         </View>
@@ -1095,7 +1127,12 @@ export default function InternalTransferScreen({ route, navigation }) {
 
                     <View
                         className="flex-row items-center bg-[--color-bg-rh]"
-                        style={[proportStyles.gap6, proportStyles.p8, proportStyles.br8, proportStyles.mb20]}
+                        style={[
+                            proportStyles.gap6,
+                            proportStyles.p8,
+                            proportStyles.br8,
+                            proportStyles.mb20,
+                        ]}
                     >
                         <Tips size={proportStyles.w14.width} fill={fillColor} />
                         <AppText
@@ -1126,7 +1163,11 @@ export default function InternalTransferScreen({ route, navigation }) {
                 <View style={[proportStyles.pb16, proportStyles.pt16]}>
                     <View className="items-center" style={proportStyles.mb38}>
                         <Image
-                            source={theme === 'dark' ? require('@/assets/images/assetselector/processing_dark.png') : require('@/assets/images/assetselector/processing_light.png')}
+                            source={
+                                theme === 'dark'
+                                    ? require('@/assets/images/assetselector/processing_dark.png')
+                                    : require('@/assets/images/assetselector/processing_light.png')
+                            }
                             style={styles.waitingIcon}
                         />
                         <AppText
