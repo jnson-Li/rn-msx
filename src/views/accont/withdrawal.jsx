@@ -495,8 +495,7 @@ export default function withdrawalScreen({ route, navigation }) {
             userTypeLoading ||
             !userProfile ||
             !hasWithdrawableBalance ||
-            !hasResolvedUserType ||
-            hasTrialFundPosition
+            !hasResolvedUserType
         )
             return true
         const address = watch('address')
@@ -725,7 +724,6 @@ export default function withdrawalScreen({ route, navigation }) {
                     ]}
                 >
                     <View>
-                        {hasTrialFundPosition && <TransferTrialFundTipsBanner />}
                         <FormField
                             label={
                                 t('account_asset_withdraw') +
