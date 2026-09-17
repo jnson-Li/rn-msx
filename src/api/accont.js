@@ -20,6 +20,21 @@ export const myFundAcctList = (params = {}) => {
         },
     })
 }
+
+export const getLastInAcctType = () => {
+    return service({
+        url: `/api/v1/user_wallet/lastInAcctType`,
+        method: 'post',
+    })
+}
+
+export const updateLastAcctType = (data) => {
+    return service({
+        url: `/api/v1/user_wallet/updateLastAcctType`,
+        method: 'post',
+        data,
+    })
+}
 // 充值状态
 export const getRechargeStatus = (params) => {
     return service({

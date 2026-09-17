@@ -19,7 +19,6 @@ import { xcardRechargeRate } from '@/api/xcard'
 import { myFundAcctList } from '@/api/accont'
 import { formatNumberWithCommasFixed2 } from '@/utils/utils'
 import { proportStyles } from '@/styles/proportStyles'
-import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
 import AccountDisplaySettingsSheet, {
     isFundingUsdtRowHiddenBySmallFilter,
@@ -168,24 +167,10 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
         (s: { user: { userInfo?: { email?: string } } }) => s.user.userInfo,
     )
     const [transferInfo, setTransferInfo] = useState<TransferInfoData>({})
-    const userTypeFromStore = useSelector(
-        (s: { user: { userType?: number | { userType?: number | string } | null } }) =>
-            s.user.userType,
-    )
-    const userTypeRaw =
-        userTypeFromStore != null && typeof userTypeFromStore === 'object'
-            ? userTypeFromStore?.userType
-            : userTypeFromStore
-    const userType =
-        userTypeRaw === undefined || userTypeRaw === null || userTypeRaw === ''
-            ? null
-            : Number(userTypeRaw)
-    /** 在拿到 userType 之前禁止跳转，避免快速连点时 `userType` 仍为 null 绕过「暂未开放」 */
     const hasBindCardRef = useRef<boolean | null | undefined>(null)
     /** 同一次挂载内仅首进全量拉取；再聚焦依赖轮询 */
     const initialFullLoadDoneRef = useRef(false)
     const [loading, setLoading] = useState(true)
-    const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
@@ -278,26 +263,14 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
         dispatch(setShowBalance(!showBalance))
     }
 
-    const showFundingNotYetOpen = () => {
-        setNotYetOpenSheet((s) => ({ visible: true, presentKey: s.presentKey + 1 }))
-    }
-
     const goTransfer = () => {
-        if (userType === 1) {
-            showFundingNotYetOpen()
-            return
-        }
         // fromType/toType 与 `transfer.jsx` ACCOUNT_TYPES 一致：FUNDING=3、TRADING=1
         nav.navigate('Transfer', { fromType: 3, toType: 1 })
     }
 
     const goRecharge = () => {
-        if (userType === 1) {
-            showFundingNotYetOpen()
-            return
-        }
         if (hasBindCardRef.current) {
-            nav.navigate('SelectAssetScreen', { type: 'receive' })
+            nav.navigate('SelectAssetScreen', { type: 'receive', accountType: 3 })
             return
         }
         setBindcardcontent('xcard_bind_card_before_recharge')
@@ -306,10 +279,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
     }
 
     const goFundingHistory = () => {
-        if (userType === 1) {
-            showFundingNotYetOpen()
-            return
-        }
         setHistoryPickerOpen(true)
     }
 
@@ -386,16 +355,13 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                         label={t('ipo_subscribe_deposit')}
                         onPress={goRecharge}
                     />
-                    {/*资金账户 只有 Xcard用户的 提现 */}
-                    {userType === 2 && (
-                        <AccountActionPill
-                            icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
-                            label={t('account_asset_withdraw')}
-                            onPress={() =>
-                                nav.navigate('SelectAssetScreen', { type: 'send', accountType: 3 })
-                            }
-                        />
-                    )}
+                    <AccountActionPill
+                        icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
+                        label={t('account_asset_withdraw')}
+                        onPress={() =>
+                            nav.navigate('SelectAssetScreen', { type: 'send', accountType: 3 })
+                        }
+                    />
                     <AccountActionPill
                         icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
                         label={t('account_asset_transfer')}
@@ -513,14 +479,6 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                 )}
             </ScrollView>
 
-            <NotYetOpen
-                open={notYetOpenSheet.visible}
-                presentKey={notYetOpenSheet.presentKey}
-                onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
-                onConfirm={() => {}}
-                content={t('funding_account_not_yet_open')}
-            />
-
             <CardBindingPop
                 open={bindCardPopVisible}
                 presentKey={bindCardPresentKey}
@@ -530,6 +488,7 @@ export default function FundingAccount({ navigation }: FundingAccountProps) {
                     nav.navigate('BottomTabs', { screen: 'Wallet' })
                 }}
                 content={t(bindcardcontent)}
+                selectAssetParams={{ accountType: 3 }}
             />
 
             <AccountDisplaySettingsSheet

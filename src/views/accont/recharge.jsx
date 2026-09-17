@@ -1,7 +1,8 @@
-import React, { useLayoutEffect, useState, useEffect, useCallback, useRef, use } from 'react'
+import React, { useLayoutEffect, useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { View, Image, StyleSheet, ActivityIndicator, Pressable, ScrollView } from 'react-native'
 import AppText from '@/components/AppText'
 import { getDepositAddress } from '@/api/us-trade.js'
+import { getLastInAcctType, updateLastAcctType } from '@/api/accont'
 import QRCode from 'react-native-qrcode-svg'
 import { xcardRechargeRate } from '@/api/xcard'
 import { RightArrow2, SuccessIcon2, Tips, HistoryIcon, CopyIcon2, SelectIcon } from '@/assets/icon'
@@ -19,7 +20,22 @@ import { jsTheme } from '@/theme/jstheme'
 import { useSelector } from 'react-redux'
 import { useToast } from '@/hooks/useToast.jsx'
 import RechargeNotReceivedBanner from './components/RechargeNotReceivedBanner'
-// import { LightningIcon } from '@/assets/icon'
+
+const ACCOUNT_TYPES = {
+    FUNDING: 3,
+    TRADING: 1,
+}
+
+const SELECTABLE_ACCOUNT_COINS = ['USDT', 'USDC']
+
+const isKnownAccountType = (value) => {
+    const n = Number(value)
+    return n === ACCOUNT_TYPES.TRADING || n === ACCOUNT_TYPES.FUNDING
+}
+
+const canSelectRechargeAccount = (coinName) =>
+    SELECTABLE_ACCOUNT_COINS.includes(String(coinName || '').toUpperCase())
+
 export default function rechargeScreen({ route, navigation }) {
     const iconSize14 = proportStyles.w14.width
     const iconSize16 = proportStyles.w16.width
@@ -31,6 +47,7 @@ export default function rechargeScreen({ route, navigation }) {
     const [refreshing, setRefreshing] = useState(false)
     const BottomSendSpeedCardRef = useRef(null)
     const rechargeFeeCardRef = useRef(null)
+    const accountSelectCardRef = useRef(null)
     // const countdownRef = useRef(null)
     const copyTimerRef = useRef(null)
     const theme = useSelector((state) => state.user.theme)
@@ -38,6 +55,62 @@ export default function rechargeScreen({ route, navigation }) {
     const { t } = useTranslation()
     const toast = useToast()
     const rechargeInfo = route.params
+    const isAccountEntry = isKnownAccountType(rechargeInfo?.accountType)
+    const canSelectAccount = canSelectRechargeAccount(rechargeInfo?.name)
+    const [accountType, setAccountType] = useState(() => {
+        if (!canSelectAccount) return ACCOUNT_TYPES.TRADING
+        return isAccountEntry ? Number(rechargeInfo.accountType) : ACCOUNT_TYPES.FUNDING
+    })
+    const accountOptions = useMemo(
+        () => [
+            { value: ACCOUNT_TYPES.FUNDING, label: t('xcard_funding_account') },
+            { value: ACCOUNT_TYPES.TRADING, label: t('account_asset_trading_account') },
+        ],
+        [t],
+    )
+    const selectedAccountLabel =
+        accountOptions.find((item) => item.value === accountType)?.label ||
+        t('xcard_funding_account')
+
+    useEffect(() => {
+        let cancelled = false
+
+        if (!canSelectAccount) {
+            setAccountType(ACCOUNT_TYPES.TRADING)
+            updateLastAcctType({ acctType: ACCOUNT_TYPES.TRADING }).catch(() => {})
+            return () => {
+                cancelled = true
+            }
+        }
+
+        if (isAccountEntry) {
+            const entryType = Number(rechargeInfo.accountType)
+            updateLastAcctType({ acctType: entryType }).catch(() => {})
+            return () => {
+                cancelled = true
+            }
+        }
+
+        getLastInAcctType()
+            .then((res) => {
+                if (cancelled) return
+                if (res?.extra?.code === 0 && isKnownAccountType(res?.data?.acctType)) {
+                    setAccountType(Number(res.data.acctType))
+                }
+            })
+            .catch(() => {})
+
+        return () => {
+            cancelled = true
+        }
+    }, [canSelectAccount, isAccountEntry, rechargeInfo?.accountType])
+
+    const handleSelectAccount = useCallback((nextType) => {
+        accountSelectCardRef.current?.close()
+        if (!canSelectAccount || nextType === accountType) return
+        setAccountType(nextType)
+        updateLastAcctType({ acctType: nextType }).catch(() => {})
+    }, [accountType, canSelectAccount])
 
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -305,7 +378,12 @@ export default function rechargeScreen({ route, navigation }) {
                             hitSlop={10}
                             className="flex-row items-center"
                             style={proportStyles.gap4}
-                            onPress={() => navigation.goBack()}
+                            onPress={() =>
+                                navigation.navigate('selectNetworkScreen', {
+                                    name: rechargeInfo.name,
+                                    accountType,
+                                })
+                            }
                         >
                             <Image
                                 source={netWorkChain[rechargeInfo.netWork]}
@@ -331,6 +409,45 @@ export default function rechargeScreen({ route, navigation }) {
                                 </View>
                             </View>
                         </Pressable>
+                    </View>
+                    {/* 充值账户 */}
+                    <View className="flex-row items-center justify-between">
+                        <AppText
+                            fontFamily="medium"
+                            className="font-[500] text-[--color-text]"
+                            style={proportStyles.fs14}
+                        >
+                            {t('xcard_recharge_account')}
+                        </AppText>
+                        {canSelectAccount ? (
+                            <Pressable
+                                hitSlop={10}
+                                className="flex-row items-center"
+                                style={proportStyles.gap4}
+                                onPress={() => accountSelectCardRef.current?.open()}
+                            >
+                                <AppText
+                                    fontFamily="medium"
+                                    className="font-[500] text-[--color-text]"
+                                    style={proportStyles.fs14}
+                                    useFontForAllLanguages
+                                >
+                                    {selectedAccountLabel}
+                                </AppText>
+                                <View style={[{ marginTop: 1 }]}>
+                                    <RightArrow2 size={iconSize14} />
+                                </View>
+                            </Pressable>
+                        ) : (
+                            <AppText
+                                fontFamily="medium"
+                                className="font-[500] text-[--color-text]"
+                                style={proportStyles.fs14}
+                                useFontForAllLanguages
+                            >
+                                {t('account_asset_trading_account')}
+                            </AppText>
+                        )}
                     </View>
                     {/* 最小充值金额 */}
                     <View className="flex-row items-center justify-between">
@@ -477,6 +594,38 @@ export default function rechargeScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
+            <BottomCard ref={accountSelectCardRef} scrollEnabled={false} enableDynamicSizing>
+                <View style={[proportStyles.mt8]}>
+                    <AppText
+                        fontFamily="medium"
+                        className="text-center font-[600] text-[--color-text]"
+                        style={[proportStyles.fs18, proportStyles.lh24]}
+                    >
+                        {t('xcard_recharge_account')}
+                    </AppText>
+                    {accountOptions.map((item) => {
+                        const selected = item.value === accountType
+                        return (
+                            <Pressable
+                                key={item.value}
+                                className="flex-row items-center justify-between"
+                                style={proportStyles.pv20}
+                                onPress={() => handleSelectAccount(item.value)}
+                            >
+                                <AppText
+                                    fontFamily="medium"
+                                    className="font-[500] text-[--color-text]"
+                                    style={proportStyles.fs16}
+                                    useFontForAllLanguages
+                                >
+                                    {item.label}
+                                </AppText>
+                                {selected ? <SelectIcon size={iconSize16} /> : null}
+                            </Pressable>
+                        )
+                    })}
+                </View>
+            </BottomCard>
             <BottomCard ref={BottomSendSpeedCardRef}>
                 <View>
                     <View className="flex-col" style={[proportStyles.gap24, proportStyles.mt24]}>

@@ -11,7 +11,14 @@ import { scale, verticalScale } from '@/utils/size-matters'
 /** 充值是否要求 Xcard 先绑卡。关掉后未绑卡也可进充值页 */
 const REQUIRE_BIND_CARD_BEFORE_RECHARGE = false
 
-const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) => {
+const CardBindingPop = ({
+    open,
+    onClose,
+    onConfirm,
+    content,
+    presentKey = 0,
+    selectAssetParams,
+}) => {
     const { t } = useTranslation()
     const navigation = useNavigation()
     const cardRef = useRef(null)
@@ -20,12 +27,14 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
     const navigationRef = useRef(navigation)
     const contentRef = useRef(content)
     const tRef = useRef(t)
+    const selectAssetParamsRef = useRef(selectAssetParams)
     const theme = useSelector((state) => state.user.theme)
 
     onCloseRef.current = onClose
     navigationRef.current = navigation
     contentRef.current = content
     tRef.current = t
+    selectAssetParamsRef.current = selectAssetParams
 
     useEffect(() => {
         if (!open) {
@@ -42,7 +51,10 @@ const CardBindingPop = ({ open, onClose, onConfirm, content, presentKey = 0 }) =
             contentRef.current === tRef.current('xcard_bind_card_before_transfer')
         if (!REQUIRE_BIND_CARD_BEFORE_RECHARGE && !isTransferPrompt) {
             onCloseRef.current?.()
-            navigationRef.current.navigate('SelectAssetScreen', { type: 'receive' })
+            navigationRef.current.navigate('SelectAssetScreen', {
+                type: 'receive',
+                ...selectAssetParamsRef.current,
+            })
             return
         }
 

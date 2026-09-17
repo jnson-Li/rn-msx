@@ -134,11 +134,11 @@ export default function SelectAssetScreen({ route, navigation }) {
                     subtitle: 'USDC Coin',
                     logo: require('@/assets/images/chain-logo/USDC.png'),
                 },
-                // {
-                //     name: 'USDG',
-                //     subtitle: 'Global Dollar',
-                //     logo: require('@/assets/images/chain-logo/USDG.png'),
-                // },
+                {
+                    name: 'USDG',
+                    subtitle: 'Global Dollar',
+                    logo: require('@/assets/images/chain-logo/USDG.png'),
+                },
                 {
                     name: 'UC',
                     subtitle: 'UC',
@@ -268,6 +268,7 @@ export default function SelectAssetScreen({ route, navigation }) {
                                 name: 'selectNetworkScreen',
                                 params: {
                                     name: item.name,
+                                    accountType,
                                 },
                             })
                         }
@@ -347,20 +348,16 @@ export default function SelectAssetScreen({ route, navigation }) {
                                     style={[proportStyles.fs14, { textAlign: 'right' }]}
                                     useFontForAllLanguages
                                 >
-                                    $
-                                    {
-                                        formatNumberWithCommasFixed2(item.amtTotal, '0.00', 2)
-                                    }
+                                    ${formatNumberWithCommasFixed2(item.amtTotal, '0.00', 2)}
                                 </AppText>
-                                
+
                                 <AppText
                                     fontFamily="medium"
                                     className="text-[--color-text-weak] font-[400]"
                                     style={[proportStyles.fs12, { textAlign: 'right' }]}
                                     useFontForAllLanguages
-                                >   
-                                    $
-                                    {formatNumberWithCommasFixed2(item.price, '0.00')}
+                                >
+                                    ${formatNumberWithCommasFixed2(item.price, '0.00')}
                                 </AppText>
                             </View>
                         </View>

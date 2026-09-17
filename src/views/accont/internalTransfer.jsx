@@ -25,6 +25,7 @@ import ModalAlert from '@/components/ModalAlert'
 import Withdraw2FASheet from '@/views/accont/components/Withdraw2FASheet'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
 import { HistoryIcon, Tips } from '@/assets/icon'
+import Icon from '@/components/Icon'
 import { useToast } from '@/hooks/useToast'
 import { proportStyles } from '@/styles/proportStyles'
 import { jsTheme } from '@/theme/jstheme'
@@ -766,6 +767,10 @@ export default function InternalTransferScreen({ route, navigation }) {
         })()
     }, [handleSubmit, hasPosition])
 
+    const handleGoToTransfer = useCallback(() => {
+        navigation.navigate('Transfer')
+    }, [navigation])
+
     const handleTransferResultClose = useCallback(() => {
         resultCardRef.current?.close()
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -955,23 +960,33 @@ export default function InternalTransferScreen({ route, navigation }) {
                             className="flex-row items-center justify-between"
                             style={[proportStyles.mb16, { marginTop: -ps(8) }]}
                         >
-                            <AppText
-                                fontFamily="regular"
-                                className="text-[--color-text-subtle] font-[400]"
-                                style={proportStyles.fs12}
-                                useFontForAllLanguages
-                            >
-                                {t('internal_transfer_available')}:{' '}
+                            <View className="flex-row items-center" style={proportStyles.gap4}>
                                 <AppText
                                     fontFamily="regular"
-                                    className="text-[--color-text]"
+                                    className="text-[--color-text-subtle] font-[400]"
                                     style={proportStyles.fs12}
                                     useFontForAllLanguages
                                 >
-                                    {formatNumberWithCommasFixed2(assetInfo.balance, '0.00')}
-                                </AppText>{' '}
-                                {assetInfo.symbol}
-                            </AppText>
+                                    {t('internal_transfer_available')}:{' '}
+                                    <AppText
+                                        fontFamily="regular"
+                                        className="text-[--color-text]"
+                                        style={proportStyles.fs12}
+                                        useFontForAllLanguages
+                                    >
+                                        {formatNumberWithCommasFixed2(assetInfo.balance, '0.00')}
+                                    </AppText>{' '}
+                                    {assetInfo.symbol}
+                                </AppText>
+                                <Pressable onPress={handleGoToTransfer} hitSlop={8}>
+                                    <Icon
+                                        icon="&#xe605;"
+                                        size={proportStyles.fs12.fontSize}
+                                        className="text-[--color-text-subtle]"
+                                        style={{ transform: [{ rotate: '180deg' }] }}
+                                    />
+                                </Pressable>
+                            </View>
 
                             <Pressable
                                 className="flex-row items-center"

@@ -10,7 +10,6 @@ import Icon from '@/components/Icon'
 import EyeIcon from '@/assets/icon/home/EyeIcon'
 import {
     RechargeRecordIcon,
-    WithdrawalRecordIcon,
     TransferRecordIcon,
     HistoryIcon2,
 } from '@/assets/icon'
@@ -22,7 +21,6 @@ import { formatNumberWithCommasFixed2, truncateDecimalTrimZero } from '@/utils/u
 import { navigateToStonks100Chart } from '@/utils/rwaSpotChartNav'
 import { formatSpotHoldingPairBase } from '@/features/trade/shared/constants/tradeModes'
 import { proportStyles } from '@/styles/proportStyles'
-import NotYetOpen from '@/components/NotYetOpen'
 import CardBindingPop from './components/CardBindingPop'
 import AccountDisplaySettingsSheet, {
     filterSpotItemsBySmallAssetSetting,
@@ -216,7 +214,6 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     /** 首屏 true：避免尚未请求时 `spotItems=[]` 误判为「无资产」空态，应先展示列表骨架 */
     const [spotLoading, setSpotLoading] = useState(true)
     const [spotItems, setSpotItems] = useState<SpotPositionItem[]>([])
-    const [notYetOpenSheet, setNotYetOpenSheet] = useState({ visible: false, presentKey: 0 })
     const [bindCardPopVisible, setBindCardPopVisible] = useState(false)
     const [bindCardPresentKey, setBindCardPresentKey] = useState(0)
     const [bindcardcontent, setBindcardcontent] = useState('xcard_bind_card_before_recharge')
@@ -291,17 +288,13 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
     }
 
     const goTransfer = () => {
-        if (userType === 1) {
-            setNotYetOpenSheet((s) => ({ visible: true, presentKey: s.presentKey + 1 }))
-            return
-        }
         // fromType/toType 与 `transfer.jsx` ACCOUNT_TYPES 一致：FUNDING=3、TRADING=1
         nav.navigate('Transfer', { fromType: 1, toType: 3 })
     }
 
     const goRecharge = () => {
         if (userType === 1 || hasBindCardRef.current) {
-            nav.navigate('SelectAssetScreen', { type: 'receive' })
+            nav.navigate('SelectAssetScreen', { type: 'receive', accountType: 1 })
             return
         }
         setBindcardcontent('xcard_bind_card_before_recharge')
@@ -477,16 +470,6 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                         label={t('ipo_subscribe_deposit')}
                         onPress={goRecharge}
                     />
-                    {userType == 1 && (
-                        <AccountActionPill
-                            icon={<WithdrawalRecordIcon width={24} height={24} fill="#000000" />}
-                            label={t('account_asset_withdraw')}
-                            onPress={() =>
-                                nav.navigate('SelectAssetScreen', { type: 'send', accountType: 1 })
-                            }
-                        />
-                    )}
-
                     <AccountActionPill
                         icon={<TransferRecordIcon width={24} height={24} fill="#000000" />}
                         label={t('account_asset_transfer')}
@@ -564,14 +547,6 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                 )}
             </ScrollView>
 
-            <NotYetOpen
-                open={notYetOpenSheet.visible}
-                presentKey={notYetOpenSheet.presentKey}
-                onClose={() => setNotYetOpenSheet((s) => ({ ...s, visible: false }))}
-                onConfirm={() => {}}
-                content={t('not_yet_open')}
-            />
-
             <CardBindingPop
                 open={bindCardPopVisible}
                 presentKey={bindCardPresentKey}
@@ -581,6 +556,7 @@ export default function TradingAccount({ navigation }: TradingAccountProps) {
                     nav.navigate('BottomTabs', { screen: 'Wallet' })
                 }}
                 content={t(bindcardcontent)}
+                selectAssetParams={{ accountType: 1 }}
             />
 
             <AccountDisplaySettingsSheet

@@ -22,7 +22,7 @@ import FormField from '@/components/FormField.jsx'
 import { PublicKey } from '@solana/web3.js'
 import ModalAlert from '@/components/ModalAlert'
 import { stockWithdraw, checkWithdrawInternalAddress } from '@/api/us-trade.js'
-import { getTrialFundSummary, getStockContractPositions } from '@/api/contract'
+import { getStockContractPositions } from '@/api/contract'
 import { getUserType } from '@/api/auth'
 import { stockMyAcctPos } from '@/api/us-trade'
 import DashedUnderlineText from '@/views/home/components/DashedUnderlineText'
@@ -32,7 +32,6 @@ import { useIsFocused } from '@react-navigation/core'
 import { proportStyles } from '@/styles/proportStyles'
 import BigNumber from 'bignumber.js'
 import AppButton from '@/components/AppButton'
-import TransferTrialFundTipsSheet from '@/views/accont/components/TransferTrialFundTipsSheet'
 import TransferTrialFundTipsBanner from '@/views/accont/components/TransferTrialFundTipsBanner'
 import {
     proportionalFontScale,
@@ -91,12 +90,6 @@ export default function withdrawalScreen({ route, navigation }) {
     const [localBalance, setLocalBalance] = useState(withdrawalInfo?.balance)
     const [code2FA, setCode2FA] = useState('')
     const [step2Loading, setStep2Loading] = useState(false)
-    // 新增风险提示弹窗
-    const [showRiskModal, setShowRiskModal] = useState(false)
-    const [riskConfirmed, setRiskConfirmed] = useState(false)
-    const [hasPosition, setHasPosition] = useState(false)
-    const [trialFundSummary, setTrialFundSummary] = useState(null)
-    const [trialFundTipsOpen, setTrialFundTipsOpen] = useState(false)
     const [hasTrialFundPosition, setHasTrialFundPosition] = useState(false)
     // 提现地址确认提示弹窗
     const [showAddressTipModal, setShowAddressTipModal] = useState(false)
@@ -214,16 +207,11 @@ export default function withdrawalScreen({ route, navigation }) {
         }
     }, [isFocused, userProfile?.email])
 
-    // 初始加载及页面重新获得焦点时：检查持仓风险提示 + 刷新可用余额
+    // 初始加载及页面重新获得焦点时刷新可用余额
     useEffect(() => {
         if (!isFocused) return
         stockMyAcctPos({})
             .then((res) => {
-                const positionExists = !!res?.data?.hasPosition
-                setHasPosition(positionExists)
-                if (positionExists) {
-                    setShowRiskModal(true)
-                }
                 const items = res?.data?.items
                 if (Array.isArray(items)) {
                     const current = items.find((item) => item.symbol === withdrawalInfo.name)
@@ -283,40 +271,6 @@ export default function withdrawalScreen({ route, navigation }) {
     }, [withdrawalInfo?.accountType, normalizedUserType])
 
     const isTradingAccount = accountType === ACCOUNT_TYPES.TRADING
-
-    const remainingTrialFund = useMemo(() => {
-        const value = Number(trialFundSummary?.remainingTrialFund)
-        return Number.isFinite(value) && value > 0 ? value : 0
-    }, [trialFundSummary])
-
-    const shouldShowTrialFundTips = useMemo(() => {
-        return isTradingAccount && remainingTrialFund > 0
-    }, [isTradingAccount, remainingTrialFund])
-
-    useEffect(() => {
-        if (!isFocused || !isTradingAccount) {
-            setTrialFundSummary(null)
-            return
-        }
-        let cancelled = false
-        getTrialFundSummary()
-            .then((res) => {
-                if (cancelled) return
-                if (res.extra?.code === 0) {
-                    setTrialFundSummary(res.data ?? {})
-                } else {
-                    setTrialFundSummary(null)
-                }
-            })
-            .catch((err) => {
-                if (!cancelled) {
-                    setTrialFundSummary(null)
-                }
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [isFocused, isTradingAccount])
 
     useEffect(() => {
         if (!isFocused || !isTradingAccount) return
@@ -683,29 +637,8 @@ export default function withdrawalScreen({ route, navigation }) {
 
     const handleWithdrawPress = useCallback(() => {
         if (userProfileLoading || !userProfile || !hasResolvedUserType) return
-        if (hasPosition && !riskConfirmed) {
-            setShowRiskModal(true)
-            return
-        }
-        if (shouldShowTrialFundTips) {
-            setTrialFundTipsOpen(true)
-            return
-        }
         proceedWithdrawPress()
-    }, [
-        hasResolvedUserType,
-        userProfile,
-        userProfileLoading,
-        hasPosition,
-        riskConfirmed,
-        shouldShowTrialFundTips,
-        proceedWithdrawPress,
-    ])
-
-    const handleTrialFundTipsConfirm = useCallback(() => {
-        setTrialFundTipsOpen(false)
-        proceedWithdrawPress()
-    }, [proceedWithdrawPress])
+    }, [hasResolvedUserType, userProfile, userProfileLoading, proceedWithdrawPress])
 
     const handleSuccessConfirm = useCallback(() => {
         navigation.navigate('BottomTabs', { screen: 'AccontPage' })
@@ -988,15 +921,25 @@ export default function withdrawalScreen({ route, navigation }) {
                                     )}
                             </View>
 
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text-subtle] font-[500]"
-                                style={proportStyles.fs12}
-                                useFontForAllLanguages
-                            >
-                                {t('account_asset_available')}:{' '}
-                                {formatNumberWithCommasFixed2(localBalance, '0.00')}
-                            </AppText>
+                            <View className="flex-row items-center" style={proportStyles.gap4}>
+                                <AppText
+                                    fontFamily="medium"
+                                    className="text-[--color-text-subtle] font-[500]"
+                                    style={proportStyles.fs12}
+                                    useFontForAllLanguages
+                                >
+                                    {t('account_asset_available')}:{' '}
+                                    {formatNumberWithCommasFixed2(localBalance, '0.00')}
+                                </AppText>
+                                <Pressable onPress={handleTransfer} hitSlop={8}>
+                                    <Icon
+                                        icon="&#xe605;"
+                                        size={proportStyles.fs12.fontSize}
+                                        className="text-[--color-text-subtle]"
+                                        style={{ transform: [{ rotate: '180deg' }] }}
+                                    />
+                                </Pressable>
+                            </View>
                         </View>
 
                         {!!errors.amount && (
@@ -1298,80 +1241,6 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
-            {/* 风险提示模态框 */}
-            <ModalAlert
-                visible={showRiskModal}
-                onClose={() => setShowRiskModal(false)}
-                containerStyle={styles.modalContainer}
-                closeOnBackdrop={false}
-            >
-                <View style={[proportStyles.ph24, styles.modalTopSpace]}>
-                    <View className="flex-col" style={styles.modalGap}>
-                        <View className="flex-row items-center justify-center">
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text] font-[600]"
-                                style={[proportStyles.fs18]}
-                            >
-                                {t('account_asset_withdraw_risk_title')}
-                            </AppText>
-                        </View>
-                        <View className="flex-row">
-                            <AppText
-                                fontFamily="medium"
-                                className="text-[--color-text] font-[400] leading-normal"
-                                style={[proportStyles.fs14]}
-                            >
-                                {t('account_asset_withdraw_risk_content')}
-                            </AppText>
-                        </View>
-                        <View
-                            style={{ marginHorizontal: -ps(24) }}
-                            className="flex-row border-[--color-border-line] border-t"
-                        >
-                            <Pressable
-                                className="flex-row justify-center flex-1"
-                                onPress={() => setShowRiskModal(false)}
-                            >
-                                <AppText
-                                    fontFamily="medium"
-                                    className="text-[--color-text] font-[500]"
-                                    style={[
-                                        proportStyles.fs16,
-                                        proportStyles.lh17,
-                                        styles.modalButtonText,
-                                    ]}
-                                >
-                                    {t('colisting_general_btn_cancel')}
-                                </AppText>
-                            </Pressable>
-                            <View
-                                className="bg-[--color-background-primary100]"
-                                style={proportStyles.w1}
-                            />
-                            <Pressable
-                                className="flex-row justify-center flex-1"
-                                onPress={() => {
-                                    setRiskConfirmed(true)
-                                    setShowRiskModal(false)
-                                }}
-                            >
-                                <AppText
-                                    fontFamily="medium"
-                                    className="font-[600] text-[--color-text-down]"
-                                    style={[
-                                        proportStyles.fs16,
-                                        proportStyles.lh17,
-                                        styles.modalButtonText,
-                                    ]}
-                                >
-                                    {t('account_asset_withdraw_risk_continue')}
-                                </AppText>
-                            </Pressable>
-                        </View>
-                    </View>
-                </View>
-            </ModalAlert>
             {/* 2fa谷歌验证底部弹窗 */}
             <Withdraw2FASheet
                 visible={show2FAModal}
@@ -1532,11 +1401,6 @@ export default function withdrawalScreen({ route, navigation }) {
                     </View>
                 </View>
             </ModalAlert>
-            <TransferTrialFundTipsSheet
-                open={trialFundTipsOpen}
-                onClose={() => setTrialFundTipsOpen(false)}
-                onConfirm={handleTrialFundTipsConfirm}
-            />
         </>
     )
 }
